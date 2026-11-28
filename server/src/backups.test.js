@@ -16,6 +16,7 @@ import {
   isBackupDue,
   isCheckDue,
   isReportDue,
+  normalizeGdriveToken,
   nextAlert,
   readBackupConfig,
   resticEnv,
@@ -51,7 +52,7 @@ test('backups are simply off while no backup option is set', () => {
 test('a half-done configuration is an error to report, not a silent "off"', () => {
   assert.match(readBackupConfig({ backup_password: 'k' }).error, /backup_gdrive_token is empty/);
   assert.match(readBackupConfig({ backup_gdrive_token: TOKEN }).error, /backup_password/);
-  assert.match(readBackupConfig({ backup_password: 'k', backup_gdrive_token: '{"access_tok' }).error, /not the JSON/);
+  assert.match(readBackupConfig({ backup_password: 'k', backup_gdrive_token: '{"access_tok' }).error, /not what rclone authorize printed/);
   assert.equal(readBackupConfig({ backup_password: 'k' }).enabled, false);
 });
 
@@ -60,6 +61,33 @@ test('a complete configuration uses the Google Drive folder by default', () => {
   assert.equal(c.enabled, true);
   assert.equal(c.repository, DEFAULT_REPOSITORY);
   assert.equal(c.gdriveToken, TOKEN);
+});
+
+test('the Google token is accepted in every shape rclone authorize prints', () => {
+  const plain = JSON.parse(TOKEN);
+  const envelope = JSON.stringify({ client_id: '', client_secret: '', token: TOKEN });
+  const blob = Buffer.from(envelope).toString('base64');
+  const urlSafeBlob = Buffer.from(envelope).toString('base64url');
+  for (const pasted of [
+    TOKEN,
+    envelope,
+    blob,
+    urlSafeBlob,
+    `--->\n${blob.slice(0, 40)}\n${blob.slice(40)}\n<---`, // wrapped by the terminal, arrows included
+    `  ${blob}  `,
+  ]) {
+    assert.deepEqual(JSON.parse(normalizeGdriveToken(pasted)), plain, pasted.slice(0, 30));
+  }
+  const c = readBackupConfig({ backup_password: 'k', backup_gdrive_token: blob }, {});
+  assert.equal(c.enabled, true);
+  assert.deepEqual(JSON.parse(c.gdriveToken), plain);
+});
+
+test('anything else is refused with a clear message', () => {
+  for (const bad of ['hello', '{"foo":1}', 'eyJub3QganNvbg', '{"token":"{\\"nope\\":1}"}']) {
+    assert.equal(normalizeGdriveToken(bad), null, bad);
+  }
+  assert.match(readBackupConfig({ backup_password: 'k', backup_gdrive_token: 'hello' }).error, /not what rclone authorize printed/);
 });
 
 test('a local repository needs no Google token', () => {
@@ -377,7 +405,7 @@ test('scheduler: an unusable configuration emails the admin instead of staying s
     await sch.tick();
     sch.stop();
     assert.equal(mailer.sent.length, 1);
-    assert.match(mailer.sent[0].text, /not the JSON printed by rclone authorize/);
+    assert.match(mailer.sent[0].text, /not what rclone authorize printed/);
     assert.equal(mailer.sent[0].text.includes('{"half'), false);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

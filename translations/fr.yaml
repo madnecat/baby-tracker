@@ -98,10 +98,16 @@ configuration:
     description: Destinataire des demandes des foyers (par exemple pour configurer Maman).
   backup_gdrive_token:
     name: Jeton Google Drive (sauvegardes)
-    description: Le JSON affiché par `rclone authorize "drive" "eyJzY29wZSI6ImRyaXZlLmZpbGUifQ"`. Ne donne accès qu'aux fichiers créés par la sauvegarde. Laisser vide pour désactiver les sauvegardes.
+    description: Lancer `rclone authorize "drive" "eyJzY29wZSI6ImRyaXZlLmZpbGUifQ"` sur un PC et coller ce qui s'affiche entre les flèches, tel quel (la longue chaîne eyJ...). Ne donne accès qu'aux fichiers créés par la sauvegarde. Laisser vide pour désactiver les sauvegardes.
   backup_password:
     name: Clé de chiffrement des sauvegardes
     description: Chiffre les sauvegardes. Gardez-en une copie dans votre gestionnaire de mots de passe - sans elle, les sauvegardes sont illisibles. Ne jamais la changer une fois des sauvegardes créées.
   backup_repository:
     name: Emplacement des sauvegardes (avancé)
     description: Laisser vide pour le dossier « baby-tracker-backups » de Google Drive.
+  announcement_fr:
+    name: Annonce (français)
+    description: Court message affiché en haut de l'app pour tout le monde, par exemple « Perturbations possibles ce week-end (changement de serveur) ». Laisser vide pour aucune annonce. Enregistrer suffit, pas besoin de redémarrer. Public, ne jamais y mettre d'information privée.
+  announcement_en:
+    name: Annonce (anglais)
+    description: Le même message pour les personnes qui utilisent l'app en anglais. Si une seule langue est remplie, elle est affichée à tout le monde.

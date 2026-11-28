@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext.jsx';
 import { errorMessage } from '../api/client.js';
 import { t } from '../i18n/index.js';
+import { AnnouncementBanner } from '../components/AnnouncementBanner.jsx';
 
 export default function LoginPage() {
   const { user, loading, login } = useAuth();
@@ -28,6 +29,7 @@ export default function LoginPage() {
   return (
     <div className="login-page">
       <div className="login-card card">
+        <AnnouncementBanner />
         <h1>👶 Baby Tracker</h1>
         <form onSubmit={submit}>
           <div className="field">

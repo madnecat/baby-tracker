@@ -43,23 +43,49 @@ export function readBackupConfig(options = loadOptions(), env = process.env) {
   const token = String(options.backup_gdrive_token || '').trim();
   const usesDrive = repository.startsWith('rclone:gdrive:');
   const off = (error) => ({ enabled: false, error, repository });
+  let gdriveToken = null;
   if (!password) return off('backup_password (the encryption key) is empty');
   if (usesDrive) {
     if (!token) return off('backup_gdrive_token is empty');
-    try {
-      JSON.parse(token);
-    } catch {
-      return off('backup_gdrive_token is not the JSON printed by rclone authorize');
-    }
+    gdriveToken = normalizeGdriveToken(token);
+    if (!gdriveToken) return off('backup_gdrive_token is not what rclone authorize printed');
   }
   return {
     enabled: true,
     repository,
     password,
-    gdriveToken: usesDrive ? token : null,
+    gdriveToken,
     resticBin: env.RESTIC_BIN || 'restic',
     rcloneBin: env.RCLONE_BIN || 'rclone',
   };
+}
+
+/**
+ * The Google token as rclone wants it ({"access_token":...,"refresh_token":...}), from whatever
+ * `rclone authorize` printed and the admin pasted: that JSON itself, recent rclone's base64 blob
+ * (`eyJ...`, possibly wrapped over several lines or with the arrows around it), or the
+ * {"client_id","client_secret","token":"<JSON as a string>"} envelope inside that blob.
+ * Returns null when it is none of these.
+ */
+export function normalizeGdriveToken(raw, depth = 0) {
+  const text = String(raw || '').trim();
+  if (!text || depth > 2) return null;
+  if (text.startsWith('{')) {
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      return null;
+    }
+    if (parsed && typeof parsed.access_token === 'string') return JSON.stringify(parsed);
+    if (parsed && typeof parsed.token === 'string') return normalizeGdriveToken(parsed.token, depth + 1);
+    if (parsed && typeof parsed.token === 'object') return normalizeGdriveToken(JSON.stringify(parsed.token), depth + 1);
+    return null;
+  }
+  const b64 = text.replace(/[^A-Za-z0-9+/=_-]/g, '').replace(/^-+|-+$/g, '');
+  if (!b64.startsWith('eyJ')) return null;
+  const decoded = Buffer.from(b64.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
+  return normalizeGdriveToken(decoded, depth + 1);
 }
 
 /** The repository location for logs: any user:password in a URL is masked. */

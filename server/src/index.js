@@ -30,6 +30,7 @@ import { createMailer, readMailConfig } from './mailer.js';
 import { startReminderScheduler } from './reminders.js';
 import { securityHeaders } from './securityHeaders.js';
 import { readBackupConfig, startBackupScheduler } from './backups.js';
+import { announcementRouter } from './announcement.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 8099;
@@ -59,6 +60,7 @@ app.use('/api/milestones', milestonesRouter);
 app.use('/api/settings', settingsRouter);
 app.use('/api/notifications', notificationsRouter(mailer));
 app.use('/api/freezer', freezerRouter);
+app.use('/api/announcement', announcementRouter());
 
 const webDist = path.join(__dirname, '..', '..', 'web', 'dist');
 // Built files carry a content hash in their name, so they can be kept for ever. index.html is the
