@@ -12,7 +12,10 @@ export default {
   'errors.PASSWORD_WRONG': 'Le mot de passe actuel est incorrect.',
   'errors.LANGUAGE_INVALID': "Cette langue n’est pas prise en charge.",
   'errors.THEME_INVALID': "Ce thème n’est pas pris en charge.",
-  'errors.TOKEN_LABEL_REQUIRED': 'Saisissez un nom pour le jeton.',
+  'errors.PASSWORD_TOO_SHORT': 'Le nouveau mot de passe doit contenir au moins 12 caractères.',
+  'errors.PASSWORD_TOO_LONG': 'Le nouveau mot de passe est trop long.',
+  'errors.AUTH_RATE_LIMITED': 'Trop de tentatives de connexion échouées. Attendez quelques minutes et réessayez.',
+  'errors.PASSWORD_RATE_LIMITED': 'Trop de mots de passe actuels incorrects. Attendez quelques minutes et réessayez.',
 
   'errors.EVENT_TYPE_REQUIRED': "Le type d’événement est manquant.",
   'errors.EVENT_TYPE_INVALID': "Ce type d’événement n’est pas valide.",

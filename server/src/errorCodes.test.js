@@ -12,7 +12,6 @@ import { authRouter } from './routes/auth.js';
 import { eventsRouter } from './routes/events.js';
 import { growthRouter } from './routes/growth.js';
 import { childRouter } from './routes/child.js';
-import { apiTokensRouter } from './routes/apiTokens.js';
 import { notificationsRouter } from './routes/notifications.js';
 import { PrefsError, getUserLanguage, savePrefs } from './notificationsService.js';
 import { adminMomRequestEmail, reminderEmail, testEmail } from './emailTemplates.js';
@@ -140,12 +139,6 @@ test('child route: CHILD_FIELDS_REQUIRED', async (t) => {
     'CHILD_FIELDS_REQUIRED',
     'name, dateOfBirth and sex (male|female) are required'
   );
-});
-
-test('api token route: TOKEN_LABEL_REQUIRED', async (t) => {
-  const db = makeDb();
-  const call = await serve('/api/tokens', apiTokensRouter, db, t);
-  assertError(await call('POST', '/', { label: '   ' }), 400, 'TOKEN_LABEL_REQUIRED', 'label is required');
 });
 
 test('notifications routes without a mail server', async (t) => {
@@ -305,7 +298,7 @@ test('migration v6 adds users.language to a v5 database and keeps users', () => 
   db.exec(`ALTER TABLE users DROP COLUMN language`);
   db.pragma('user_version = 5');
   runMigrations(db);
-  assert.equal(db.pragma('user_version', { simple: true }), 7);
+  assert.equal(db.pragma('user_version', { simple: true }), 8);
   assert.deepEqual(
     db.prepare(`SELECT username, language FROM users ORDER BY id`).all(),
     [

@@ -10,8 +10,7 @@ import {
   savePrefs,
 } from '../notificationsService.js';
 
-// Cookie sessions only (requireAuth): API tokens are for the MCP, and must not be able to point
-// reminder emails at an address.
+// Cookie sessions only (requireAuth).
 export function notificationsRouter(mailer) {
   const router = Router();
   router.use(requireAuth);

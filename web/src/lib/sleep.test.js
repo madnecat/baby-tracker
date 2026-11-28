@@ -74,7 +74,7 @@ function windowsOf(values, { from = NOW - 3 * DAY, spacing = 3 * HOUR } = {}) {
 
 describe('normalizeSleeps', () => {
   it('merges overlapping sleeps rather than counting the overlap twice', () => {
-    // The MCP tool logging a sleep retroactively on top of one the timer already recorded.
+    // A sleep logged retroactively on top of one the timer already recorded.
     const events = [
       sleepEvent(NOW - 5 * HOUR, NOW - 3 * HOUR),
       sleepEvent(NOW - 4 * HOUR, NOW - 2 * HOUR),

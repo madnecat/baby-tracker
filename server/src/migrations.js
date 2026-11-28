@@ -1,3 +1,5 @@
+import { hashSessionToken } from './auth.js';
+
 /**
  * SQLite can't ALTER a CHECK constraint in place, so widening the `events.type`
  * allow-list needs a rebuild-and-swap.
@@ -122,14 +124,35 @@ const MIGRATIONS = [
     },
     log: 'Added users.theme',
   },
+  {
+    version: 8,
+    // Sessions were stored as the raw cookie value; from now on only its SHA-256 is stored.
+    // Hashing the existing rows in place keeps everyone signed in. The api_tokens table belonged
+    // to the MCP connector, which is removed: dropping it revokes every token that was issued.
+    run: (db) => {
+      db.transaction(() => {
+        const rows = db.prepare(`SELECT rowid AS id, token FROM sessions`).all();
+        const update = db.prepare(`UPDATE sessions SET token = ? WHERE rowid = ?`);
+        for (const row of rows) update.run(hashSessionToken(row.token), row.id);
+        db.exec(`DROP TABLE IF EXISTS api_tokens`);
+      })();
+    },
+    log: 'Hashed stored session tokens and removed API tokens',
+  },
 ];
+
+export const LATEST_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;
 
 export function runMigrations(db) {
   const currentVersion = db.pragma('user_version', { simple: true });
   for (const migration of MIGRATIONS) {
     if (currentVersion >= migration.version) continue;
-    migration.run(db);
-    db.pragma(`user_version = ${migration.version}`);
+    // The step and its version stamp commit together: a crash can't leave a step applied but
+    // unrecorded (migration 8 re-run would hash already-hashed sessions and sign everyone out).
+    db.transaction(() => {
+      migration.run(db);
+      db.pragma(`user_version = ${migration.version}`);
+    })();
     console.log(migration.log);
   }
 }

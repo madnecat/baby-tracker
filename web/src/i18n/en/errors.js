@@ -12,7 +12,10 @@ export default {
   'errors.PASSWORD_WRONG': 'Current password is incorrect.',
   'errors.LANGUAGE_INVALID': 'That language is not supported.',
   'errors.THEME_INVALID': 'That theme is not supported.',
-  'errors.TOKEN_LABEL_REQUIRED': 'Enter a label for the token.',
+  'errors.PASSWORD_TOO_SHORT': 'The new password must be at least 12 characters long.',
+  'errors.PASSWORD_TOO_LONG': 'The new password is too long.',
+  'errors.AUTH_RATE_LIMITED': 'Too many failed sign-in attempts. Wait a few minutes and try again.',
+  'errors.PASSWORD_RATE_LIMITED': 'Too many wrong current passwords. Wait a few minutes and try again.',
 
   'errors.EVENT_TYPE_REQUIRED': 'The event type is missing.',
   'errors.EVENT_TYPE_INVALID': 'That event type is not valid.',

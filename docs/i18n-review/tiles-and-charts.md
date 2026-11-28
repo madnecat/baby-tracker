@@ -26,9 +26,6 @@
 | Ask how a breastfeed went after I stop it | Me demander comment s'est passée la tétée après l'avoir arrêtée | |
 | Feeding settings hint quoting "efficient feed", "seemed full" | « tétée efficace », « satiété apparente » | Must match feed.tag.efficient / feed.after.satisfied (which are capitalised there). |
 | AI assistant access | Accès assistant IA | |
-| Example prompt: "log a 15 minute breastfeed on the left side from 3pm" | « enregistre une tétée de 15 minutes au sein gauche à partir de 15 h » | The user types this to Claude; French wording is a plausible example. |
-| In Claude: Settings → Connectors → Add custom connector | Dans Claude : Paramètres → Connecteurs → Ajouter un connecteur personnalisé | Guess at Claude's own French UI labels; verify against the real app. |
-| … (with a space, no line break) | … (avec une espace, sans saut de ligne) | "une espace" (typographic feminine noun) may read oddly; "un espace" is common. |
 | Label, e.g. Wife's Claude | Nom, par ex. le Claude de Papa | Example placeholder; Papa chosen to be neutral-ish. |
 | Created {d} · last used {d} / never used | Créé {d} · dernière utilisation {d} / jamais utilisé | "Créé" is masculine (le jeton). |
 | Revoke | Révoquer | |

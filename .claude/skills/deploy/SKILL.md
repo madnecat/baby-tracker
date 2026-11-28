@@ -48,7 +48,7 @@ the next feature then looks like it skips a number.
 2. **Build the frontend**: `cd web && npm run build` — do this even for
    backend-only changes if you're unsure; it's cheap and confirms nothing broke.
 3. **Test locally first** (see Testing below) — don't skip this for anything
-   touching the server, the DB schema, or MCP tools.
+   touching the server, the DB schema, or sign-in.
 4. **Sync files to the Pi.** Stage a clean copy, then swap it in — do NOT
    extract over the live directory:
    ```sh
@@ -93,23 +93,12 @@ the next feature then looks like it skips a number.
    A `401 {"error":"Not authenticated"}` means the server is up and routing
    correctly (that endpoint is supposed to reject you without a session).
 
-   Also check the MCP endpoint specifically — it's a separate subsystem (its
-   own auth path, beta SDK) and the check above doesn't exercise it at all:
+   Also check the security headers are served (Content-Security-Policy, HSTS...):
    ```sh
-   curl -sS -X POST https://baby.candelaresi.fr/mcp \
-     -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
-     -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}' \
-     --max-time 15 -w "\nHTTP %{http_code}\n"
+   curl -sSI --max-time 15 https://baby.candelaresi.fr/ | grep -iE "content-security-policy|strict-transport|x-frame-options"
    ```
-   Expect `401 {"error":"invalid_token","error_description":"Missing Authorization header"}`
-   — that confirms the route is mounted and the bearer-auth middleware is
-   live. If you have a valid token handy (ask the user — don't create one
-   without asking, it's tied to their account), repeat with
-   `-H "Authorization: Bearer <token>"` and confirm `tools/list` actually
-   returns the full tool set (currently 17 tools — see `server/src/mcp.js`)
-   rather than just checking the 401 case. (Count the tools in
-   `server/src/mcp.js` yourself rather than trusting a remembered number here
-   — it grows over time and this doc won't always be updated in lockstep.)
+   The MCP endpoint (`/mcp`) and API tokens were removed in 0.18.0: `/mcp` now
+   falls through to the web app like any unknown path.
 
 ## Rolling back
 
@@ -140,9 +129,7 @@ PARENT2_USERNAME=wife PARENT2_PASSWORD=testpass456 PARENT2_DISPLAY_NAME=Wife \
 node src/index.js
 ```
 (run in background, then curl against `http://localhost:8099`). Log in via
-`/api/auth/login`, exercise whatever endpoints changed, and for MCP changes
-create a token via `POST /api/tokens` (session-authed) and call `/mcp` with it
-directly — see `server/src/mcp.js` for the tool list. Clean up with
+`/api/auth/login`, exercise whatever endpoints changed. Clean up with
 `rm -rf server/data-dev` when done. There is no browser available in this
 environment to click through the UI — a clean build + a full curl pass through
 the changed endpoints is the verification bar, not "looks right."
@@ -150,7 +137,7 @@ the changed endpoints is the verification bar, not "looks right."
 For anything touching auth, sessions, or the per-household data path, also
 provision a second household (`DB_PATH=.../data-dev/baby-tracker.db node
 scripts/create-household.js household-2 someone:pw:Name`) and confirm its
-session/token can't see or modify household-1's child/events/growth/
+session can't see or modify household-1's child/events/growth/
 milestones — this is the property the whole multi-household design exists to
 guarantee, so don't skip it.
 
@@ -276,19 +263,19 @@ is ahead of the repo and something is unmerged.
   Supervisor options API replaces the whole options object, not a merge — a
   call that only sends `additional_hosts` wipes `tunnel_token` and drops the
   tunnel. Always fetch current options first and resend everything.
-- **The MCP SDK packages are pinned at a beta version**
-  (`@modelcontextprotocol/{server,express,node}` at `2.0.0-beta.5` in
-  `server/package.json`). Before bumping them, re-verify the API against the
-  official repo's `examples/bearer-auth/server.ts` and
-  `examples/guides/serving/express.examples.ts` — it's pre-1.0 and has already
-  restructured package names once (older docs/blog posts reference a
-  different split than what's on npm now).
-- **ChatGPT is intentionally not supported** for the MCP connector — it
-  requires full OAuth 2.1 + Dynamic Client Registration (bearer tokens
-  rejected outright); Claude's custom connectors accept a simple bearer token
-  configured as a request header, which is what `server/src/mcp.js` implements.
-  This was a deliberate scope decision, not an oversight — don't build OAuth
-  for this unless explicitly asked again.
-- Two Home Assistant users exist for this app: `thomas` and `maman` (Maman's
-  account is the one usually used for testing MCP tokens — check
-  `ha apps logs` or ask before assuming which token belongs to whom).
+- **Failed sign-ins are throttled in memory** (`server/src/loginThrottle.js`):
+  10 failures per client IP per 15 min (no per-username block, so nobody can
+  lock a parent out of their account), and 5 wrong current passwords per
+  account per 15 min on the password-change form. The client IP comes from
+  `CF-Connecting-IP`, believed only when the request arrives from the tunnel
+  connector's network (loopback or 172.16.0.0/12; override with
+  `TRUSTED_PROXY_PREFIXES`). A restart clears the counters.
+- **No port is published on the Pi's LAN since 0.18.0.** The app is only
+  reachable on the add-on network (`http://local-baby-tracker:8099`, which is
+  what the tunnel uses) and through `https://baby.candelaresi.fr`. Plain
+  http on the LAN never worked for signing in anyway (the session cookie is
+  `secure`).
+- **Rolling back below 0.18.0 signs everyone out**: sessions are stored hashed
+  since 0.18.0 and older code can't read them. Data is untouched; people just
+  sign in again.
+- Two Home Assistant users exist for this app: `thomas` and `maman`.
