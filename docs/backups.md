@@ -26,6 +26,8 @@ app itself (Pi today, VPS tomorrow): no PC, no cron job, nothing to remember.
 - **Alerts** (to `admin_email`, needs SMTP): one email on the first problem, a reminder if no backup
   has been sent for 48 hours (then daily), and one email when it works again. A backup option that is
   set but incomplete or invalid (half-pasted token...) also sends the email.
+  Once a month (and right after the very first backup), a short "backups are OK" email with the
+  last backup and the last restore test: if it doesn't come, something is wrong.
   Point `admin_email` at a mailbox that is **not** the Google account holding the backups: if that
   account is locked, the alert must still arrive.
 - **Logs:** `Backup sent: N household(s)...` or `Backup failed: ...` in the add-on log.
@@ -50,7 +52,8 @@ the repo.
    Without this key the backups can never be read. Never change it once backups exist.
    Keep a second copy outside the password manager (a sealed paper copy at home, or with your
    partner): losing access to the password manager must not mean losing the backups.
-3. Save and restart the add-on. Within a minute or two the log shows
+3. Set **Administrator email** to `thomas@candelaresi.fr` (alerts and the monthly report go there).
+4. Save and restart the add-on. Within a minute or two the log shows
    `Backups are on`, then `Backup sent: N household(s), new backup repository created, check and
    restore test OK`. A `baby-tracker-backups` folder appears in the Drive.
 

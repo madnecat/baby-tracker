@@ -283,7 +283,7 @@ export function isCheckDue(state, now) {
 /** Drops timestamps from the future (the clock jumped once): they would block backups and alerts. */
 export function sanitizeState(state, now) {
   const clean = { ...state };
-  for (const key of ['firstSeenAt', 'lastAttemptAt', 'lastSuccessAt', 'lastCheckAt', 'alertedAt']) {
+  for (const key of ['firstSeenAt', 'lastAttemptAt', 'lastSuccessAt', 'lastCheckAt', 'alertedAt', 'lastReportAt']) {
     const t = clean[key] ? new Date(clean[key]) : null;
     if (t && (Number.isNaN(t.getTime()) || t - now > RETRY_AFTER_MS)) delete clean[key];
   }
@@ -315,8 +315,31 @@ export function nextAlert(state, now, outcome) {
   return { alert: null, state: next };
 }
 
-export function alertEmail(kind, { lastSuccessAt, lastError }) {
-  const last = lastSuccessAt ? new Date(lastSuccessAt).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : 'never';
+/**
+ * True when the monthly "all good" email is due: the first clean run of each calendar month (and
+ * the very first one, which confirms the setup works). Its silence is itself a warning.
+ */
+export function isReportDue(state, now) {
+  if (!state.lastReportAt) return true;
+  const last = new Date(state.lastReportAt);
+  return last.getFullYear() !== now.getFullYear() || last.getMonth() !== now.getMonth();
+}
+
+const utc = (iso) => (iso ? new Date(iso).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : 'never');
+
+export function alertEmail(kind, { lastSuccessAt, lastError, lastCheckAt, lastHouseholds }) {
+  const last = utc(lastSuccessAt);
+  if (kind === 'monthly') {
+    return {
+      subject: 'Baby Tracker: backups are OK',
+      text:
+        'Monthly check: the nightly backups to Google Drive are working.\n' +
+        `Last backup sent: ${last}` +
+        (lastHouseholds ? ` (${lastHouseholds} household(s))` : '') +
+        `\nLast full check and restore test: ${utc(lastCheckAt)}\n` +
+        '\nYou get this email once a month. If one month it does not come, check the add-on log.\n',
+    };
+  }
   if (kind === 'recovered') {
     return {
       subject: 'Baby Tracker: backups are working again',
@@ -363,7 +386,8 @@ function problemOf(result) {
 
 /**
  * Checks every 10 minutes whether a backup is due and runs it; never two at once. Emails the admin
- * on trouble, including a configuration that is set but unusable. Silent when backups are off.
+ * on trouble (including a configuration that is set but unusable) and once a month when all is
+ * well. Silent when backups are off.
  */
 export function startBackupScheduler({
   config,
@@ -406,7 +430,11 @@ export function startBackupScheduler({
     let state = sanitizeState(before, now);
     if (!state.firstSeenAt) state.firstSeenAt = now.toISOString();
     const outcome = await step(state, now, () => writeState(stateFile, state));
-    const { alert, state: updated } = nextAlert(state, clock(), outcome);
+    let { alert, state: updated } = nextAlert(state, clock(), outcome);
+    if (outcome === 'success' && !alert && isReportDue(updated, clock())) {
+      alert = 'monthly';
+      updated = { ...updated, lastReportAt: clock().toISOString() };
+    }
     if (JSON.stringify(updated) !== JSON.stringify(before)) writeState(stateFile, updated);
     await notify(alert, updated);
   };
@@ -431,6 +459,7 @@ export function startBackupScheduler({
         allowInit: !state.lastSuccessAt,
       });
       state.lastSuccessAt = clock().toISOString();
+      state.lastHouseholds = result.households;
       if (withCheck) state.lastCheckAt = state.lastSuccessAt;
       const problem = problemOf(result);
       console.log(

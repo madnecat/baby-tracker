@@ -28,7 +28,7 @@ export default {
   'privacy.howLong.body': 'Tant que votre foyer utilise l’app. Après {years} ans sans aucune activité, le foyer et toutes ses données sont supprimés.',
 
   'privacy.rights.title': 'Copie ou suppression',
-  'privacy.rights.body': 'Vous pouvez demander à tout moment une copie de vos données ou la suppression de votre foyer, en écrivant par email à l’administrateur du service.',
+  'privacy.rights.body': 'Vous pouvez demander à tout moment une copie de vos données ou la suppression de votre foyer, en écrivant par email à l’administrateur du service. C’est aussi l’adresse pour toute question sur vos données :',
 
   'privacy.breach.title': 'En cas de fuite',
   'privacy.breach.body': 'Si vos données étaient un jour exposées, vous seriez prévenus sans attendre, avec le détail des données concernées. La fuite serait aussi signalée à l’autorité britannique de protection des données (ICO) quand la loi l’exige.',

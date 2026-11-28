@@ -15,6 +15,7 @@ import {
   ensureRepository,
   isBackupDue,
   isCheckDue,
+  isReportDue,
   nextAlert,
   readBackupConfig,
   resticEnv,
@@ -184,6 +185,16 @@ test('alerts: one email per problem streak, a reminder if still broken after 48 
 
 test('a scheduler that never manages to run warns after 48 h', () => {
   assert.equal(nextAlert({ firstSeenAt: '2026-11-26T03:00:00Z' }, at('2026-11-28T03:01:00Z'), null).alert, 'stale');
+});
+
+test('the "all good" email goes out once a month, on the first clean run', () => {
+  assert.equal(isReportDue({}, new Date(2026, 10, 28)), true);
+  assert.equal(isReportDue({ lastReportAt: new Date(2026, 10, 1, 4).toISOString() }, new Date(2026, 10, 28)), false);
+  assert.equal(isReportDue({ lastReportAt: new Date(2026, 10, 28, 4).toISOString() }, new Date(2026, 11, 1, 4)), true);
+  const mail = alertEmail('monthly', { lastSuccessAt: '2026-12-01T03:31:00Z', lastCheckAt: '2026-11-29T03:31:00Z', lastHouseholds: 6 });
+  assert.match(mail.subject, /OK/);
+  assert.match(mail.text, /6 household/);
+  assert.match(mail.text, /2026-11-29 03:31 UTC/);
 });
 
 test('alert emails say what happened', () => {
@@ -395,6 +406,16 @@ test('scheduler: a failure emails the admin once, the fix says so, and a done ni
     assert.equal(snapshotCount(s), afterFirst);
     assert.equal(mailer.sent.length, 2);
     assert.match(mailer.sent[1].subject, /working again/);
+
+    // Next night: clean run, first "all good" report of the month, then nothing more this month.
+    now = new Date(2026, 10, 29, 3, 40);
+    const later = scheduler(s, { mailer, clock: () => now });
+    await later.tick();
+    now = new Date(2026, 10, 30, 3, 40);
+    await later.tick();
+    later.stop();
+    assert.equal(mailer.sent.length, 3);
+    assert.match(mailer.sent[2].subject, /backups are OK/);
     const state = JSON.parse(fs.readFileSync(path.join(s.workDir, 'state.json'), 'utf8'));
     assert.ok(state.lastSuccessAt && state.lastCheckAt);
   } finally {
