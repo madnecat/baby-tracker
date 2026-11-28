@@ -671,13 +671,13 @@ textarea {
   cursor: pointer;
 }
 
-/* Administrator notice (planned maintenance...): a slim strip above everything, closable. */
+/* Administrator notice (planned maintenance...): a slim strip above everything, not closable. */
 .announcement {
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 0 0 16px;
-  padding: 8px 10px 8px 12px;
+  padding: 8px 12px;
   border: 1px solid rgba(214, 140, 0, 0.45);
   border-radius: 10px;
   background: rgba(214, 140, 0, 0.12);
@@ -689,14 +689,4 @@ textarea {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-.announcement-close {
-  flex: none;
-  border: none;
-  background: none;
-  color: var(--text-secondary);
-  font-size: 1.2rem;
-  line-height: 1;
-  padding: 4px 6px;
-  cursor: pointer;
 }
