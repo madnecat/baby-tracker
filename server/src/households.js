@@ -18,6 +18,10 @@ const LEGACY_DB_PATH =
 const DATA_DIR = process.env.DATA_DIR || path.dirname(LEGACY_DB_PATH);
 const HOUSEHOLDS_DIR = path.join(DATA_DIR, 'households');
 
+/** Where the household folders live, and where the backup keeps its state and cache. */
+export const householdsDir = () => HOUSEHOLDS_DIR;
+export const backupWorkDir = () => path.join(DATA_DIR, 'backup');
+
 const openDbs = new Map(); // slug -> Database
 
 const SLUG_PATTERN = /^[a-z0-9-]+$/;

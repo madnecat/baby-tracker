@@ -18,6 +18,9 @@ export default {
   'privacy.where.title': 'Where it is hosted',
   'privacy.where.body': 'On a server in the United Kingdom. Connections go through Cloudflare, which protects access to the site. Reminder emails are sent through our email provider.',
 
+  'privacy.backups.title': 'Backups',
+  'privacy.backups.body': 'Every night, an encrypted copy of your data is sent to Google Drive, with a different provider from the server, so everything can be recovered if something breaks. Google may store it outside the UK, but without the administrator’s key it is unreadable, Google included. Old copies are erased automatically after about 13 months, so deleted data also disappears from the backups within that time.',
+
   'privacy.who.title': 'Who can access it',
   'privacy.who.body': 'The members of your household, the service administrator and the app’s developers. Nobody else.',
 
@@ -25,7 +28,7 @@ export default {
   'privacy.howLong.body': 'For as long as your household uses the app. After {years} years without any activity, the household and all its data are deleted.',
 
   'privacy.rights.title': 'Copy or deletion',
-  'privacy.rights.body': 'You can ask at any time for a copy of your data or for your household to be deleted, by emailing the service administrator.',
+  'privacy.rights.body': 'You can ask at any time for a copy of your data or for your household to be deleted, by emailing the service administrator. This is also the address for any question about your data:',
 
   'privacy.breach.title': 'If there is a breach',
   'privacy.breach.body': 'If your data were ever exposed, you would be told straight away, with the details of the data concerned. The breach would also be reported to the UK data protection authority (ICO) when the law requires it.',

@@ -10,6 +10,9 @@ import {
 } from './bootstrap.js';
 import {
   allHouseholdDbs,
+  backupWorkDir,
+  householdsDir,
+  listHouseholdSlugs,
   migrateLegacySingleHouseholdDb,
   purgeExpiredSessionsEverywhere,
   runMigrationsForAllHouseholds,
@@ -26,6 +29,7 @@ import { freezerRouter } from './routes/freezer.js';
 import { createMailer, readMailConfig } from './mailer.js';
 import { startReminderScheduler } from './reminders.js';
 import { securityHeaders } from './securityHeaders.js';
+import { readBackupConfig, startBackupScheduler } from './backups.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 8099;
@@ -85,4 +89,12 @@ app.get('*', (req, res, next) => {
 app.listen(PORT, () => {
   console.log(`Baby Tracker listening on port ${PORT}`);
   startReminderScheduler({ getHouseholds: allHouseholdDbs, mailer });
+  startBackupScheduler({
+    config: readBackupConfig(),
+    getHouseholds: allHouseholdDbs,
+    listSlugs: listHouseholdSlugs,
+    householdsDir: householdsDir(),
+    workDir: backupWorkDir(),
+    mailer,
+  });
 });

@@ -96,3 +96,12 @@ configuration:
   admin_email:
     name: Administrator email
     description: Where households' requests (for example to set up Mum) are sent.
+  backup_gdrive_token:
+    name: Google Drive token (backups)
+    description: The JSON printed by `rclone authorize "drive" "eyJzY29wZSI6ImRyaXZlLmZpbGUifQ"`. Gives access only to the files the backup creates. Leave empty to turn backups off.
+  backup_password:
+    name: Backup encryption key
+    description: Encrypts the backups. Keep a copy in your password manager - without it the backups can never be read. Never change it once backups exist.
+  backup_repository:
+    name: Backup location (advanced)
+    description: Leave empty for the "baby-tracker-backups" folder in Google Drive.

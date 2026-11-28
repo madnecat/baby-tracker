@@ -18,6 +18,9 @@ export default {
   'privacy.where.title': 'Où elles sont hébergées',
   'privacy.where.body': 'Sur un serveur situé au Royaume-Uni. Les connexions passent par Cloudflare, qui protège l’accès au site. Les emails de rappel sont envoyés par notre fournisseur d’email.',
 
+  'privacy.backups.title': 'Sauvegardes',
+  'privacy.backups.body': 'Chaque nuit, une copie chiffrée de vos données est envoyée sur Google Drive, chez un autre fournisseur que le serveur, pour pouvoir tout récupérer en cas de panne. Google peut la stocker hors du Royaume-Uni, mais sans la clé de l’administrateur elle est illisible, y compris pour Google. Les anciennes copies sont effacées automatiquement après 13 mois environ : des données supprimées disparaissent donc aussi des sauvegardes dans ce délai.',
+
   'privacy.who.title': 'Qui y a accès',
   'privacy.who.body': 'Les membres de votre foyer, l’administrateur du service et les développeurs de l’application. Personne d’autre.',
 
@@ -25,7 +28,7 @@ export default {
   'privacy.howLong.body': 'Tant que votre foyer utilise l’app. Après {years} ans sans aucune activité, le foyer et toutes ses données sont supprimés.',
 
   'privacy.rights.title': 'Copie ou suppression',
-  'privacy.rights.body': 'Vous pouvez demander à tout moment une copie de vos données ou la suppression de votre foyer, en écrivant par email à l’administrateur du service.',
+  'privacy.rights.body': 'Vous pouvez demander à tout moment une copie de vos données ou la suppression de votre foyer, en écrivant par email à l’administrateur du service. C’est aussi l’adresse pour toute question sur vos données :',
 
   'privacy.breach.title': 'En cas de fuite',
   'privacy.breach.body': 'Si vos données étaient un jour exposées, vous seriez prévenus sans attendre, avec le détail des données concernées. La fuite serait aussi signalée à l’autorité britannique de protection des données (ICO) quand la loi l’exige.',

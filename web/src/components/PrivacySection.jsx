@@ -4,8 +4,10 @@ import { t } from '../i18n/index.js';
 // How long an inactive household is kept before it is deleted (by hand, by the administrator).
 // Shown in the text; change it here if the retention period changes.
 export const RETENTION_YEARS = 2;
+// Where households write for a copy or the deletion of their data (and other data-protection questions).
+export const CONTACT_EMAIL = 'thomas@candelaresi.fr';
 
-const TOPICS = ['why', 'where', 'who', 'howLong', 'rights', 'breach'];
+const TOPICS = ['why', 'where', 'backups', 'who', 'howLong', 'rights', 'breach'];
 const WHAT_ITEMS = ['account', 'child', 'entries', 'email', 'cookie'];
 
 const headingStyle = { margin: '16px 0 4px', fontSize: '0.95rem' };
@@ -44,6 +46,11 @@ export function PrivacySection() {
               <div key={topic}>
                 <h3 style={headingStyle}>{t(`privacy.${topic}.title`)}</h3>
                 <p style={textStyle}>{t(`privacy.${topic}.body`, { years: RETENTION_YEARS })}</p>
+                {topic === 'rights' && (
+                  <p style={{ ...textStyle, marginTop: 4 }}>
+                    <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+                  </p>
+                )}
               </div>
             ))}
           </div>
