@@ -105,3 +105,9 @@ configuration:
   backup_repository:
     name: Emplacement des sauvegardes (avancé)
     description: Laisser vide pour le dossier « baby-tracker-backups » de Google Drive.
+  announcement_fr:
+    name: Annonce (français)
+    description: Court message affiché en haut de l'app pour tout le monde, par exemple « Perturbations possibles ce week-end (changement de serveur) ». Laisser vide pour aucune annonce. Enregistrer suffit, pas besoin de redémarrer. Public, ne jamais y mettre d'information privée.
+  announcement_en:
+    name: Annonce (anglais)
+    description: Le même message pour les personnes qui utilisent l'app en anglais. Si une seule langue est remplie, elle est affichée à tout le monde.

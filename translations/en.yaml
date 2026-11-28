@@ -105,3 +105,9 @@ configuration:
   backup_repository:
     name: Backup location (advanced)
     description: Leave empty for the "baby-tracker-backups" folder in Google Drive.
+  announcement_fr:
+    name: Announcement (French)
+    description: Short notice shown at the top of the app to everyone, for example "Possible disruption this weekend (server move)". Leave empty for none. Saving is enough, no restart needed. Public, never put anything private.
+  announcement_en:
+    name: Announcement (English)
+    description: The same notice for people using the app in English. If only one language is filled in, it is shown to everyone.

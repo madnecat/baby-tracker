@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { t } from '../i18n/index.js';
+import { AnnouncementBanner } from './AnnouncementBanner.jsx';
 
 const NAV_ITEMS = [
   { to: '/', labelKey: 'nav.log', icon: '✏️', end: true },
@@ -13,7 +14,10 @@ const NAV_ITEMS = [
 export function Layout({ children }) {
   return (
     <div className="app-shell">
-      <main className="app-main">{children}</main>
+      <main className="app-main">
+        <AnnouncementBanner />
+        {children}
+      </main>
       <nav className="bottom-nav">
         {NAV_ITEMS.map((item) => (
           <NavLink

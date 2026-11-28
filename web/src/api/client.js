@@ -57,6 +57,7 @@ export const api = {
     request('/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) }),
   logout: () => request('/auth/logout', { method: 'POST' }),
   session: () => request('/auth/session'),
+  announcement: () => request('/announcement'),
   updateTheme: (theme) =>
     request('/auth/theme', { method: 'PATCH', body: JSON.stringify({ theme }) }),
   updateLanguage: (language) =>

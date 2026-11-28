@@ -40,6 +40,8 @@ options:
   admin_email: ""
   backup_gdrive_token: ""
   backup_password: ""
+  announcement_fr: ""
+  announcement_en: ""
 schema:
   parent1_username: str
   parent1_password: password
@@ -76,3 +78,5 @@ schema:
   backup_gdrive_token: password?
   backup_password: password?
   backup_repository: str?
+  announcement_fr: str?
+  announcement_en: str?
