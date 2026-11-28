@@ -284,4 +284,3 @@ is ahead of the repo and something is unmerged.
 - **Rolling back below 0.18.0 signs everyone out**: sessions are stored hashed
   since 0.18.0 and older code can't read them. Data is untouched; people just
   sign in again.
-- Two Home Assistant users exist for this app: `thomas` and `maman`.
