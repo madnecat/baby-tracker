@@ -5,7 +5,7 @@ import { t } from '../i18n/index.js';
 // Shown in the text; change it here if the retention period changes.
 export const RETENTION_YEARS = 2;
 
-const TOPICS = ['why', 'where', 'who', 'howLong', 'rights', 'breach'];
+const TOPICS = ['why', 'where', 'backups', 'who', 'howLong', 'rights', 'breach'];
 const WHAT_ITEMS = ['account', 'child', 'entries', 'email', 'cookie'];
 
 const headingStyle = { margin: '16px 0 4px', fontSize: '0.95rem' };

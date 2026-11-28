@@ -1,5 +1,5 @@
 name: "Baby Tracker"
-version: "0.18.0"
+version: "0.19.0"
 slug: "baby_tracker"
 description: "Private baby-care event tracker with WHO growth charts"
 arch:
@@ -10,6 +10,11 @@ startup: application
 boot: auto
 map:
   - data:rw
+# Home Assistant's own backups of this add-on skip the restic cache and the temporary plaintext copies.
+backup_exclude:
+  - backup/cache
+  - backup/staging
+  - backup/restore-test
 options:
   parent1_username: "parent1"
   parent1_password: ""
@@ -33,6 +38,8 @@ options:
   smtp_from: ""
   public_url: ""
   admin_email: ""
+  backup_gdrive_token: ""
+  backup_password: ""
 schema:
   parent1_username: str
   parent1_password: password
@@ -66,3 +73,6 @@ schema:
   smtp_from: str?
   public_url: str?
   admin_email: str?
+  backup_gdrive_token: password?
+  backup_password: password?
+  backup_repository: str?

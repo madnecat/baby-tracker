@@ -19,9 +19,11 @@ Live at `https://baby.candelaresi.fr` (household-only, behind login).
   household's parent accounts come from add-on options; additional households
   are declared in the add-on's `households` list option (any number, created
   at boot), or provisioned with `server/scripts/create-household.js`
-- Sign-in hardening: failed logins throttled per IP and per username,
+- Sign-in hardening: failed logins throttled per IP,
   sessions stored only as hashes, 12-character minimum for new passwords,
   "sign out on my other devices", strict security headers (CSP, HSTS...)
+- Nightly encrypted backups of every household to Google Drive (restic),
+  with a weekly restore test and an email if it fails — see `docs/backups.md`
 
 ## Stack
 

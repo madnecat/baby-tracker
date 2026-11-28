@@ -18,6 +18,9 @@ export default {
   'privacy.where.title': 'Where it is hosted',
   'privacy.where.body': 'On a server in the United Kingdom. Connections go through Cloudflare, which protects access to the site. Reminder emails are sent through our email provider.',
 
+  'privacy.backups.title': 'Backups',
+  'privacy.backups.body': 'Every night, an encrypted copy of your data is sent to Google Drive, with a different provider from the server, so everything can be recovered if something breaks. Google may store it outside the UK, but without the administrator’s key it is unreadable, Google included. Old copies are erased automatically after about 13 months, so deleted data also disappears from the backups within that time.',
+
   'privacy.who.title': 'Who can access it',
   'privacy.who.body': 'The members of your household, the service administrator and the app’s developers. Nobody else.',
 

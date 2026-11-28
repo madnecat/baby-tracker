@@ -275,6 +275,12 @@ is ahead of the repo and something is unmerged.
   what the tunnel uses) and through `https://baby.candelaresi.fr`. Plain
   http on the LAN never worked for signing in anyway (the session cookie is
   `secure`).
+- **Nightly encrypted backups to Google Drive since 0.19.0** (`server/src/backups.js`,
+  restic + rclone baked into the image). Off until `backup_password` and
+  `backup_gdrive_token` are set in the add-on options. Check the log for
+  `Backup sent` / `Backup failed`; setup and restore steps are in `docs/backups.md`.
+  The pre-deploy `ha backups new` above is still needed: the nightly copy can be
+  up to a day old.
 - **Rolling back below 0.18.0 signs everyone out**: sessions are stored hashed
   since 0.18.0 and older code can't read them. Data is untouched; people just
   sign in again.
