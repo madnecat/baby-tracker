@@ -45,8 +45,11 @@ the repo.
    ```
 
    (The second argument is `{"scope":"drive.file"}` in base64: access to its own files only.)
-   A Google page opens: sign in, allow. Copy the JSON printed between the arrows,
-   `{"access_token":...}`, into the add-on option **Google Drive token (backups)**.
+   A Google page opens: choose the account, allow. Copy what is printed between the arrows
+   `--->` and `<---` (recent rclone prints a long `eyJ...` string, older ones a `{"access_token":...}`
+   JSON; both work, even wrapped over several lines) into the add-on option
+   **Google Drive token (backups)**. In the add-on log, the token's own `expiry` an hour later is
+   normal: rclone gets a new access token from the refresh token at every run.
 2. **Encryption key.** Generate a long random password in your password manager (30+ characters),
    save it there as "Baby Tracker backup key", and paste it into **Backup encryption key**.
    Without this key the backups can never be read. Never change it once backups exist.
