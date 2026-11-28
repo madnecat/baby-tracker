@@ -20,13 +20,12 @@ import { eventsRouter } from './routes/events.js';
 import { growthRouter } from './routes/growth.js';
 import { childRouter } from './routes/child.js';
 import { milestonesRouter } from './routes/milestones.js';
-import { apiTokensRouter } from './routes/apiTokens.js';
 import { settingsRouter } from './routes/settings.js';
 import { notificationsRouter } from './routes/notifications.js';
 import { freezerRouter } from './routes/freezer.js';
 import { createMailer, readMailConfig } from './mailer.js';
 import { startReminderScheduler } from './reminders.js';
-import { mountMcp } from './mcp.js';
+import { securityHeaders } from './securityHeaders.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 8099;
@@ -44,6 +43,7 @@ const mailer = createMailer(readMailConfig());
 
 const app = express();
 app.disable('x-powered-by');
+app.use(securityHeaders);
 app.use(express.json());
 app.use(cookieParser());
 
@@ -52,11 +52,9 @@ app.use('/api/events', eventsRouter);
 app.use('/api/growth', growthRouter);
 app.use('/api/child', childRouter);
 app.use('/api/milestones', milestonesRouter);
-app.use('/api/tokens', apiTokensRouter);
 app.use('/api/settings', settingsRouter);
 app.use('/api/notifications', notificationsRouter(mailer));
 app.use('/api/freezer', freezerRouter);
-mountMcp(app);
 
 const webDist = path.join(__dirname, '..', '..', 'web', 'dist');
 // Built files carry a content hash in their name, so they can be kept for ever. index.html is the

@@ -1,5 +1,5 @@
 name: "Baby Tracker"
-version: "0.17.1"
+version: "0.18.0"
 slug: "baby_tracker"
 description: "Private baby-care event tracker with WHO growth charts"
 arch:
@@ -8,10 +8,6 @@ arch:
 init: false
 startup: application
 boot: auto
-ports:
-  8099/tcp: 8099
-ports_description:
-  8099/tcp: "Web UI (also reachable on the internal add-on network for Cloudflare Tunnel)"
 map:
   - data:rw
 options:

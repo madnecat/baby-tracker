@@ -17,9 +17,6 @@ const SKIP = [/[\\/]i18n[\\/]/, /\.test\.js$/, /sleepScenarios\.js$/, /sleepFixt
 const ALLOWED = new Set([
   'Baby Tracker', // the product name
   '👶 Baby Tracker', // the product name with its logo emoji (login heading)
-  'Authorization', // HTTP header name shown inside a code sample for the API token page
-  'Bearer', // HTTP auth scheme in that same code sample
-  ', value:', // JSON punctuation in that same code sample
   'useAuth must be used within AuthProvider', // developer error (wrong component tree), never shown to users
 ]);
 

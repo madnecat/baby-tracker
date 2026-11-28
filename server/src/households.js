@@ -2,13 +2,14 @@ import Database from 'better-sqlite3';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hashPassword } from './auth.js';
+import { hashPassword, hashSessionToken } from './auth.js';
+import { LATEST_VERSION } from './migrations.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const schemaSql = fs.readFileSync(path.join(__dirname, '..', 'schema.sql'), 'utf8');
 
 // Every household is a fully self-contained SQLite file with the exact same
-// schema (users, sessions, api_tokens, child, events, growth_measurements,
+// schema (users, sessions, child, events, growth_measurements,
 // milestone_completions). There is no shared "core" database and no
 // household_id column anywhere — two households can never be joined in a
 // single query because there is no query that can see both files at once.
@@ -35,7 +36,12 @@ function openHouseholdDb(slug) {
   try {
     db.pragma('journal_mode = WAL');
     db.pragma('foreign_keys = ON');
+    const brandNew = !db.prepare(`SELECT 1 FROM sqlite_master LIMIT 1`).get();
     db.exec(schemaSql);
+    // schema.sql always describes the latest shape, so a database created from it right now has
+    // nothing to migrate. Stamping it keeps migrations from running on it later (for example a
+    // household made by create-household.js while the server runs, used, then the server restarts).
+    if (brandNew) db.pragma(`user_version = ${LATEST_VERSION}`);
   } catch (e) {
     db.close();
     throw e;
@@ -381,7 +387,7 @@ const householdsOpenFailureLogged = new Set();
  * Every household that can currently be opened. A household whose database
  * fails to open is skipped (logged) rather than throwing, so one unreadable
  * file doesn't stop other households from logging in or using their
- * sessions and API tokens.
+ * sessions.
  */
 export function allHouseholdDbs() {
   const result = [];
@@ -461,24 +467,12 @@ export function findHouseholdBySessionToken(token) {
          FROM sessions JOIN users ON users.id = sessions.user_id
          WHERE sessions.token = ? AND sessions.expires_at > datetime('now')`
       )
-      .get(token)
+      .get(hashSessionToken(token))
   );
 }
 
 export function findHouseholdByUsername(username) {
   return findAcrossHouseholds((db) => db.prepare(`SELECT * FROM users WHERE username = ?`).get(username));
-}
-
-export function findHouseholdByTokenHash(tokenHash) {
-  return findAcrossHouseholds((db) =>
-    db
-      .prepare(
-        `SELECT users.id, users.username, users.display_name AS displayName, users.language, api_tokens.id AS tokenId
-         FROM api_tokens JOIN users ON users.id = api_tokens.user_id
-         WHERE api_tokens.token_hash = ?`
-      )
-      .get(tokenHash)
-  );
 }
 
 export function purgeExpiredSessionsEverywhere() {

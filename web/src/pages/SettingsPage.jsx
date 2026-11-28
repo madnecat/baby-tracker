@@ -3,11 +3,11 @@ import { useAuth } from '../lib/AuthContext.jsx';
 import { api, errorMessage } from '../api/client.js';
 import { t } from '../i18n/index.js';
 import { tRich } from '../i18n/rich.jsx';
-import { ApiTokensSection } from '../components/ApiTokensSection.jsx';
 import { ChildProfileSection } from '../components/ChildProfileSection.jsx';
 import { EmailRemindersSection } from '../components/EmailRemindersSection.jsx';
 import { FeedingSettingsSection } from '../components/FeedingSettingsSection.jsx';
 import { LanguageSection } from '../components/LanguageSection.jsx';
+import { PrivacySection } from '../components/PrivacySection.jsx';
 import { ThemeSection } from '../components/ThemeSection.jsx';
 import { runningScript } from '../lib/updateCheck.js';
 
@@ -17,6 +17,21 @@ export default function SettingsPage() {
   const [newPassword, setNewPassword] = useState('');
   const [status, setStatus] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [othersStatus, setOthersStatus] = useState(null);
+  const [signingOutOthers, setSigningOutOthers] = useState(false);
+
+  async function logoutOthers() {
+    setSigningOutOthers(true);
+    setOthersStatus(null);
+    try {
+      const { ended } = await api.logoutOthers();
+      setOthersStatus({ ok: true, ended });
+    } catch (err) {
+      setOthersStatus({ ok: false, error: err });
+    } finally {
+      setSigningOutOthers(false);
+    }
+  }
 
   async function changePassword(e) {
     e.preventDefault();
@@ -62,6 +77,7 @@ export default function SettingsPage() {
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               required
+              autoComplete="current-password"
             />
           </div>
           <div className="field">
@@ -72,8 +88,12 @@ export default function SettingsPage() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               required
-              minLength={8}
+              minLength={12}
+              autoComplete="new-password"
             />
+            <p style={{ margin: '8px 0 0', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+              {t('settings.password.hint')}
+            </p>
           </div>
           {status && (
             <p className={status.ok ? 'success-text' : 'error-text'}>{status.ok ? t('settings.password.changed') : errorMessage(status.error)}</p>
@@ -84,9 +104,27 @@ export default function SettingsPage() {
         </form>
       </div>
 
-      <ApiTokensSection />
+      <div className="card" style={{ marginTop: 20 }}>
+        <p style={{ margin: '0 0 12px', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+          {t('settings.logOutOthers.hint')}
+        </p>
+        {othersStatus && (
+          <p className={othersStatus.ok ? 'success-text' : 'error-text'}>
+            {othersStatus.ok
+              ? othersStatus.ended > 0
+                ? t('settings.logOutOthers.done', { count: othersStatus.ended })
+                : t('settings.logOutOthers.none')
+              : errorMessage(othersStatus.error)}
+          </p>
+        )}
+        <button className="btn btn-block" onClick={logoutOthers} disabled={signingOutOthers}>
+          {t('settings.logOutOthers')}
+        </button>
+      </div>
 
-      <button className="btn btn-block" style={{ marginTop: 24 }} onClick={logout}>
+      <PrivacySection />
+
+      <button className="btn btn-block" style={{ marginTop: 4 }} onClick={logout}>
         {t('settings.logOut')}
       </button>
 

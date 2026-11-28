@@ -19,12 +19,13 @@ Live at `https://baby.candelaresi.fr` (household-only, behind login).
   household's parent accounts come from add-on options; additional households
   are declared in the add-on's `households` list option (any number, created
   at boot), or provisioned with `server/scripts/create-household.js`
-- An MCP server endpoint (`/mcp`, bearer-token auth) so tools like Claude can
-  query and log events directly, scoped to the token's own household
+- Sign-in hardening: failed logins throttled per IP and per username,
+  sessions stored only as hashes, 12-character minimum for new passwords,
+  "sign out on my other devices", strict security headers (CSP, HSTS...)
 
 ## Stack
 
-- **Server**: Node.js (Express, better-sqlite3, MCP SDK) — `server/`
+- **Server**: Node.js (Express, better-sqlite3) — `server/`
 - **Web**: React + Vite + Recharts — `web/`
 - **Packaging**: Docker image built and run by Home Assistant Supervisor as a
   local add-on (see `config.yaml`, `Dockerfile`)

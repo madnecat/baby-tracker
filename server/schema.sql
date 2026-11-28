@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
+  -- SHA-256 of the cookie value (see auth.js hashSessionToken), never the value itself.
   token TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -38,15 +39,6 @@ CREATE TABLE IF NOT EXISTS events (
 );
 CREATE INDEX IF NOT EXISTS idx_events_type_started ON events(type, started_at);
 CREATE INDEX IF NOT EXISTS idx_events_started ON events(started_at);
-
-CREATE TABLE IF NOT EXISTS api_tokens (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  label TEXT NOT NULL,
-  token_hash TEXT NOT NULL UNIQUE,
-  created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  last_used_at TEXT
-);
 
 CREATE TABLE IF NOT EXISTS milestone_completions (
   milestone_key TEXT PRIMARY KEY,

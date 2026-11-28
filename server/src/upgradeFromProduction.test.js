@@ -16,7 +16,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 
 import { hashPassword, verifyPassword } from './auth.js';
-import { hashToken } from './apiTokens.js';
+import { hashSessionToken } from './auth.js';
 import { populateProductionRows, FIXTURE_DOSE } from './fixtures/productionData.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -35,7 +35,6 @@ const { getSettings } = await import('./settingsService.js');
 const { getChild } = await import('./childService.js');
 const { listGrowthMeasurements } = await import('./growthService.js');
 const { getMilestoneCompletions } = await import('./milestonesService.js');
-const { listApiTokens } = await import('./apiTokens.js');
 const { getUserLanguage, getMomUserId, savePrefs } = await import('./notificationsService.js');
 const { collectDueReminders } = await import('./reminders.js');
 const { authRouter } = await import('./routes/auth.js');
@@ -60,12 +59,22 @@ const SCENARIOS = [
     db.exec(`INSERT INTO notification_prefs (user_id, email, enabled, language, enabled_at)
              VALUES (2, 'bob@example.test', 1, 'en', '2026-09-02T00:00:00.000Z')`);
   } },
+  // 0.17.1, what production ran right before sessions were hashed and API tokens removed.
+  { slug: 'v7', schema: 'schema-v7.sql', version: 7, label: '0.17.1 (v7)', extras: (db) => {
+    db.exec(`UPDATE settings SET mom_user_id = 2`);
+    db.exec(`UPDATE users SET theme = 'dark' WHERE id = 2`);
+    db.exec(`INSERT INTO notification_prefs (user_id, email, enabled, language, enabled_at)
+             VALUES (2, 'bob@example.test', 1, 'en', '2026-11-01T00:00:00.000Z')`);
+    db.exec(`INSERT INTO freezer_bags (reference, quantity_ml, frozen_on, expires_on, created_by)
+             VALUES (1, 120, '2026-11-20', '2027-05-20', 2)`);
+    db.exec(`INSERT INTO freezer_alert_runs (run_on) VALUES ('2026-11-27')`);
+  } },
   // columns already present although user_version is lower (restored/hand-fixed DB): the ALTERs
   // must be guarded, not crash with "duplicate column name".
   { slug: 'cols-ahead', schema: 'schema-v5.sql', version: 2, label: 'v5 columns but user_version 2' },
 ];
 
-const ORIGINAL_USER_VERSION = { prod: 2, dev3: 3, dev4: 4, dev5: 5, 'cols-ahead': 2 };
+const ORIGINAL_USER_VERSION = { prod: 2, dev3: 3, dev4: 4, dev5: 5, v7: 7, 'cols-ahead': 2 };
 
 function dbFile(slug) {
   return path.join(DATA_DIR, 'households', slug, 'data.db');
@@ -115,7 +124,6 @@ function serviceView(db) {
     child: getChild(db),
     growth: listGrowthMeasurements(db),
     milestones: getMilestoneCompletions(db),
-    tokens: listApiTokens(db, 1).concat(listApiTokens(db, 2)),
   };
 }
 
@@ -245,13 +253,21 @@ for (const s of SCENARIOS) {
   test(`[${s.label}] every original row of every original table is unchanged, in order`, () => {
     const db = openAfter(s.slug);
     const b = before_[s.slug];
-    const after_ = dumpAll(db, b.columns);
+    const { api_tokens: _dropped, ...keptColumns } = b.columns;
+    const after_ = dumpAll(db, keptColumns);
     for (const table of Object.keys(b.columns)) {
       assert.ok(b.dump[table].length > 0 || ['notification_prefs', 'medication_reminders'].includes(table), `${table} had rows`);
-      assert.deepEqual(after_[table], b.dump[table], `table ${table} changed`);
+      if (table === 'api_tokens') continue; // dropped on purpose (migration 8), checked below
+      // migration 8 stores sessions as the hash of the cookie value; everything else is untouched
+      const expected =
+        table === 'sessions' ? b.dump.sessions.map((r) => ({ ...r, token: hashSessionToken(r.token) })) : b.dump[table];
+      assert.deepEqual(after_[table], expected, `table ${table} changed`);
     }
-    // autoincrement counters (next event / user / token ids) must not move either
-    assert.deepEqual(sequences(db), b.sequences);
+    assert.ok(!('api_tokens' in tableColumns(db)), 'api_tokens (MCP connector) is dropped');
+    // autoincrement counters (next event / user ids) must not move either; the dropped
+    // api_tokens table takes its own counter with it
+    const { api_tokens: _droppedCounter, ...expectedSequences } = b.sequences;
+    assert.deepEqual(sequences(db), expectedSequences);
     // every original index survived
     for (const idx of b.indexes) assert.ok(indexNames(db).includes(idx), `index ${idx} lost`);
   });
@@ -304,8 +320,8 @@ for (const s of SCENARIOS) {
     db.prepare(`UPDATE users SET language = NULL WHERE id = 2`).run(); // leave the db as found
   });
 
-  test(`[${s.label}] old password hashes verify; old sessions and api tokens resolve through the real queries`, () => {
-    openAfter(s.slug);
+  test(`[${s.label}] old password hashes verify; old sessions still resolve (stored hashed now), nobody is signed out`, () => {
+    const db = openAfter(s.slug);
     const found = households.findHouseholdByUsername(`alice-${s.slug}`);
     assert.equal(found.slug, s.slug);
     assert.ok(verifyPassword(PASSWORDS[0], found.result.password_hash));
@@ -321,11 +337,10 @@ for (const s of SCENARIOS) {
     assert.equal(households.findHouseholdBySessionToken(`expired-alice-${s.slug}`), null);
     assert.equal(households.findHouseholdBySessionToken('never-issued'), null);
 
-    // api tokens: the stored hash is looked up the way requireAuth/mcp do
-    const tok = households.findHouseholdByTokenHash(`hash-ha-${s.slug}`);
-    assert.equal(tok.result.username, `alice-${s.slug}`);
-    assert.equal(tok.result.language, aliceLanguage);
-    assert.equal(households.findHouseholdByTokenHash(hashToken('bt_unknown')), null);
+    // the raw cookie value is no longer in the database, only its hash
+    const stored = db.prepare(`SELECT token FROM sessions`).all().map((r) => r.token);
+    assert.ok(!stored.includes(`valid-alice-${s.slug}`));
+    assert.ok(stored.includes(hashSessionToken(`valid-alice-${s.slug}`)));
   });
 
   test(`[${s.label}] a second open (restart) is a no-op: schema, data and version identical, nothing logged`, () => {

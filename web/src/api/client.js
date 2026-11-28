@@ -61,6 +61,7 @@ export const api = {
     request('/auth/theme', { method: 'PATCH', body: JSON.stringify({ theme }) }),
   updateLanguage: (language) =>
     request('/auth/language', { method: 'PATCH', body: JSON.stringify({ language }) }),
+  logoutOthers: () => request('/auth/logout-others', { method: 'POST' }),
   changePassword: (currentPassword, newPassword) =>
     request('/auth/password', {
       method: 'PATCH',
@@ -115,7 +116,4 @@ export const api = {
       body: JSON.stringify({ completed }),
     }),
 
-  listApiTokens: () => request('/tokens'),
-  createApiToken: (label) => request('/tokens', { method: 'POST', body: JSON.stringify({ label }) }),
-  revokeApiToken: (id) => request(`/tokens/${id}`, { method: 'DELETE' }),
 };

@@ -1,5 +1,5 @@
 // Calendar-date helpers for the freezer. Dates are plain 'YYYY-MM-DD' strings in the household's
-// local time (Europe/London, as the MCP reports); nothing here depends on the server's time zone.
+// local time (Europe/London); nothing here depends on the server's time zone.
 
 export const HOUSEHOLD_TIME_ZONE = 'Europe/London';
 export const DEFAULT_SHELF_LIFE_MONTHS = 4;

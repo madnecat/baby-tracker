@@ -38,7 +38,7 @@ export function t(key, params) {
 
 /**
  * Label for a STORED value (a side, a tag, a consistency…): `t(`${prefix}.${value}`)` when that
- * message exists, otherwise the raw value — so an unexpected value from the API or the MCP still
+ * message exists, otherwise the raw value — so an unexpected value from the API still
  * shows something sensible instead of a raw key. Never use it to translate user-typed text.
  */
 export function tOr(prefix, value, params) {

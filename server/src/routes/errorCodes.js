@@ -1,5 +1,5 @@
 // Stable machine-readable codes for the JSON errors the web UI can show. The `error` text stays
-// English and unchanged (MCP / API-token clients read it); the web app translates by `code`.
+// English and unchanged (it is what logs and curl show); the web app translates by `code`.
 
 // Errors thrown by the services (eventsService, growthService, childService) carry only a message,
 // so the routes map the known messages to codes here. server/src/errorCodes.test.js runs the real

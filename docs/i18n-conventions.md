@@ -64,8 +64,8 @@ import { tRich } from '../i18n/rich.jsx';        // message with React nodes ins
    “invalid number” message, and send real numbers (points) to the server. Prefill edit fields
    with `String(value)`.
 8. **Server errors**: the server returns `{ error: '<English>', code: 'SOME_CODE' }`; the client shows
-   `tOr('errors', code)` and falls back to the English message. Keep `error` English (MCP/API clients).
-9. **Dev-only / not translated**: `sleepScenarios.js`, `sleepFixtures.js`, MCP tool texts, ops logs.
+   `tOr('errors', code)` and falls back to the English message. Keep `error` English.
+9. **Dev-only / not translated**: `sleepScenarios.js`, `sleepFixtures.js`, ops logs.
    The brand “Baby Tracker” stays as is.
 10. **Tests that assert English text**: `import '../i18n/testSetup.js'` first (it loads the catalogs
     under node); use `withLocale('fr', () => …)` to check French. Update assertions rather than
