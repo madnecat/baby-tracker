@@ -1,0 +1,44 @@
+# Builds the image and runs it the way the server does, with throw-away data.
+name: server-image
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: deploy/compose
+    steps:
+      - uses: actions/checkout@v4
+      - name: Throw-away secrets
+        run: |
+          mkdir data secrets
+          echo '{"parent1_username":"demo","parent1_password":"demo-password-123","announcement_en":"hello"}' > secrets/options.json
+          echo 'TUNNEL_TOKEN=none' > secrets/tunnel.env
+          chmod 600 secrets/*
+          sudo chown -R 1000:1000 data
+          sudo chown 1000:1000 secrets/options.json
+      - run: docker compose build app
+      - name: Starts, healthy, not root, with time zones and backup tools
+        run: |
+          docker compose up -d --wait --wait-timeout 90 app || { docker compose logs; exit 1; }
+          docker compose exec -T app sh -c 'test "$(id -u)" = 1000 && test -e /usr/share/zoneinfo/Europe/London && test -f /data/households/household-1/data.db && restic version && rclone version'
+          test -z "$(docker compose port app 8099 2>/dev/null | grep -v ':0$' || true)"
+      - name: Stops cleanly and keeps its data
+        run: |
+          docker compose stop app
+          docker compose logs app | grep 'Baby Tracker stopped'
+          test -z "$(sudo find data -name '*-wal')"
+          docker compose down
+          docker compose up -d --wait --wait-timeout 90 app
+          sudo test -f data/households/household-1/data.db
+      - name: Refuses a broken options file
+        run: |
+          docker compose down
+          echo 'broken' | sudo tee secrets/options.json > /dev/null
+          ! docker compose run --rm app > out.txt 2>&1
+          grep 'is not valid JSON' out.txt

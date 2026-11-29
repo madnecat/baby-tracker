@@ -2,3 +2,4 @@
 web/dist
 server/data-dev
 .git
+deploy

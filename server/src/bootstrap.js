@@ -9,6 +9,24 @@ import {
   syncConfigListHousehold,
 } from './households.js';
 
+/**
+ * When OPTIONS_PATH is set (the server, not the add-on), that file must be there and valid: starting
+ * on the fallback below would clear mum roles and quietly switch backups and emails off.
+ */
+export function assertOptionsFile(optionsPath = process.env.OPTIONS_PATH) {
+  if (!optionsPath) return;
+  let options;
+  try {
+    options = JSON.parse(fs.readFileSync(optionsPath, 'utf8'));
+  } catch (e) {
+    // Not e.message for a parse error: it can quote the file, which holds secrets.
+    throw new Error(`OPTIONS_PATH (${optionsPath}) ${e.code ? `can't be read (${e.code})` : 'is not valid JSON'}`);
+  }
+  if (!options || typeof options !== 'object' || Array.isArray(options)) {
+    throw new Error(`OPTIONS_PATH (${optionsPath}) must hold a JSON object`);
+  }
+}
+
 export function loadOptions() {
   const optionsPath = process.env.OPTIONS_PATH || '/data/options.json';
   if (fs.existsSync(optionsPath)) {

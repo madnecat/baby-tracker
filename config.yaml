@@ -1,5 +1,5 @@
 name: "Baby Tracker"
-version: "0.19.2"
+version: "0.20.0"
 slug: "baby_tracker"
 description: "Private baby-care event tracker with WHO growth charts"
 arch:

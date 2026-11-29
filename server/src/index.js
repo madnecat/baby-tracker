@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   applyMomRoles,
+  assertOptionsFile,
   bootstrapAdditionalHouseholds,
   bootstrapFirstHousehold,
   bootstrapListedHouseholds,
@@ -11,6 +12,7 @@ import {
 import {
   allHouseholdDbs,
   backupWorkDir,
+  closeAllHouseholdDbs,
   householdsDir,
   listHouseholdSlugs,
   migrateLegacySingleHouseholdDb,
@@ -35,6 +37,7 @@ import { announcementRouter } from './announcement.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 8099;
 
+assertOptionsFile();
 migrateLegacySingleHouseholdDb();
 bootstrapFirstHousehold();
 bootstrapAdditionalHouseholds();
@@ -88,7 +91,7 @@ app.get('*', (req, res, next) => {
   res.sendFile(path.join(webDist, 'index.html'));
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Baby Tracker listening on port ${PORT}`);
   startReminderScheduler({ getHouseholds: allHouseholdDbs, mailer });
   startBackupScheduler({
@@ -100,3 +103,21 @@ app.listen(PORT, () => {
     mailer,
   });
 });
+
+// Node as a container's first process ignores SIGTERM unless it is handled: without this, every stop
+// waits for the kill timeout and leaves -wal files behind.
+let stopping = false;
+function shutDown() {
+  if (stopping) return;
+  stopping = true;
+  const finish = () => {
+    closeAllHouseholdDbs();
+    console.log('Baby Tracker stopped.');
+    process.exit(0);
+  };
+  server.close(finish);
+  server.closeIdleConnections();
+  setTimeout(finish, 3000).unref();
+}
+process.on('SIGTERM', shutDown);
+process.on('SIGINT', shutDown);

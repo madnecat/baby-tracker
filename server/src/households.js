@@ -53,6 +53,12 @@ function openHouseholdDb(slug) {
   return db;
 }
 
+/** Closes every database, which folds its -wal file back into data.db. For shutdown only. */
+export function closeAllHouseholdDbs() {
+  for (const db of openDbs.values()) db.close();
+  openDbs.clear();
+}
+
 export function getHouseholdDb(slug) {
   if (!slug) throw new Error('getHouseholdDb requires a household slug');
   if (!openDbs.has(slug)) {
