@@ -110,7 +110,7 @@ jobs:
           sudo find secrets -not -user 1000 | grep . && exit 1 || true
       - name: apply.sh adds a household
         run: |
-          sudo cat secrets/options.applied.json | jq '.households = [{slug: "smith", parent1_username: "jo", parent1_password: "a-long-first-password"}]' > /tmp/o.json
+          sudo cat secrets/options.applied.json | jq '.households = [{slug: "smith", parent1_username: "kim", parent1_password: "a-long-first-password"}]' > /tmp/o.json
           sudo sh -c 'cat /tmp/o.json > secrets/options.json'
           sudo ./apply.sh | tee out.txt
           grep 'Listed households: 0 -> 1' out.txt
