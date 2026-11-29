@@ -1,0 +1,48 @@
+# The live server: the app, and the Cloudflare Tunnel connector that dials out to Cloudflare.
+# No port is published: only cloudflared, on the private network below, can reach the app.
+name: baby-tracker
+services:
+  app:
+    build: ../..
+    image: baby-tracker:local
+    user: "1000:1000"
+    environment:
+      TZ: Europe/London
+      OPTIONS_PATH: /run/secrets/options.json
+      TRUSTED_PROXY_PREFIXES: "172.28.0."
+    volumes:
+      - ./data:/data
+      - ./secrets/options.json:/run/secrets/options.json:ro
+    networks: [tunnel]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:8099/api/announcement').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+    logging: &logs
+      driver: json-file
+      options: { max-size: 10m, max-file: "5" }
+    restart: unless-stopped
+
+  cloudflared: # in the Cloudflare dashboard, the public hostname points at http://app:8099
+    image: cloudflare/cloudflared:2026.11.1
+    command: tunnel --no-autoupdate run
+    env_file: ./secrets/tunnel.env # TUNNEL_TOKEN=...
+    networks: [tunnel]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    logging: *logs
+    restart: unless-stopped
+
+networks:
+  tunnel:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
