@@ -55,7 +55,7 @@ the repo.
    Without this key the backups can never be read. Never change it once backups exist.
    Keep a second copy outside the password manager (a sealed paper copy at home, or with your
    partner): losing access to the password manager must not mean losing the backups.
-3. Set **Administrator email** to `thomas@candelaresi.fr` (alerts and the monthly report go there).
+3. Set **Administrator email** to your address (alerts and the monthly report go there).
 4. Save and restart the add-on. Within a minute or two the log shows
    `Backups are on`, then `Backup sent: N household(s), new backup repository created, check and
    restore test OK`. A `baby-tracker-backups` folder appears in the Drive.
