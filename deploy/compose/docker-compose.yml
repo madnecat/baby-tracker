@@ -7,7 +7,7 @@ services:
     image: baby-tracker:local
     user: "1000:1000"
     environment:
-      TZ: Europe/London
+      TZ: ${TZ:-Europe/London} # set TZ=... in a .env file next to this one
       OPTIONS_PATH: /run/secrets/options.json
       TRUSTED_PROXY_PREFIXES: "172.28.0."
     volumes:
@@ -32,7 +32,9 @@ services:
   cloudflared: # in the Cloudflare dashboard, the public hostname points at http://app:8099
     image: cloudflare/cloudflared:2026.11.1
     command: tunnel --no-autoupdate run
-    env_file: ./secrets/tunnel.env # TUNNEL_TOKEN=...
+    env_file: # TUNNEL_TOKEN=...
+      - path: ./secrets/tunnel.env
+        required: false # so that the app can run without the tunnel
     networks: [tunnel]
     read_only: true
     cap_drop: [ALL]

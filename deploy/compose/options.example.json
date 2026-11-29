@@ -1,0 +1,21 @@
+{
+  "parent1_username": "alex",
+  "parent1_password": "change-me-please",
+  "parent1_display_name": "Alex",
+  "parent2_username": "sam",
+  "parent2_password": "change-me-please-too",
+  "parent2_display_name": "Sam",
+  "mom_parent": 1,
+  "households": [],
+  "public_url": "https://baby.example.com",
+  "admin_email": "",
+  "smtp_host": "",
+  "smtp_port": 465,
+  "smtp_user": "",
+  "smtp_password": "",
+  "smtp_from": "",
+  "backup_password": "",
+  "backup_gdrive_token": "",
+  "announcement_fr": "",
+  "announcement_en": ""
+}
