@@ -68,7 +68,7 @@ jobs:
           test "$before" = "$(id)"
           put '.announcement_en = "hi there"'; sudo ./apply.sh | grep 'no restart needed'
           test "$before" = "$(id)"
-          docker compose exec -T app node -e "fetch('http://127.0.0.1:8099/api/announcement').then(r => r.text()).then(t => process.exit(t.includes('hi there') ? 0 : 1))"
+          sudo docker compose exec -T app node -e "fetch('http://127.0.0.1:8099/api/announcement').then(r => r.text()).then(t => process.exit(t.includes('hi there') ? 0 : 1))"
           put '.households = [{slug: "smith", parent1_username: "jo", parent1_password: "a-long-first-password"}]'
           if sudo APPLY_TEST_FAIL=1 ./apply.sh > out.txt 2>&1; then exit 1; fi
           grep 'previous version is back' out.txt
@@ -88,7 +88,7 @@ jobs:
           sudo find data -path '*/smith/data.db' | grep .
       - name: Refuses a broken options file
         run: |
-          docker compose down
+          sudo docker compose down
           echo 'broken' | sudo tee secrets/options.json > /dev/null
-          ! docker compose run --rm app > out.txt 2>&1
+          ! sudo docker compose run --rm app > out.txt 2>&1
           grep 'is not valid JSON' out.txt
