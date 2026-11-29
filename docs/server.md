@@ -4,7 +4,7 @@ The same image as the Home Assistant add-on, run by `deploy/compose/`. **One app
 Run the commands from `deploy/compose/`, as a user with uid 1000 (`data/` and `secrets/` must belong to it),
 with `sudo` before `docker` unless that user is in the `docker` group.
 
-You need a Linux server with Docker Compose, `git` and `jq`, a domain name, and something that serves HTTPS
+You need a Linux server with Docker Compose 2.24 or later, `git` and `jq`, a domain name, and something that serves HTTPS
 in front of the app (signing in does not work over plain http): the Cloudflare Tunnel included here, or
 your own reverse proxy. Once it runs, see [operations.md](operations.md).
 
@@ -26,11 +26,18 @@ previous one back if the app does not start.
 
 ```sh
 mkdir -p data
+sudo chown -R 1000:1000 data secrets   # the app runs as uid 1000
 docker compose build
 docker compose up -d      # or "up -d app" to leave the tunnel out
 docker compose logs --tail 30 app
 sudo ./apply.sh           # records this configuration as the one to come back to
 ```
+
+Reminders and the nightly backup follow London time, unless a `.env` file here says otherwise, for example
+`TZ=Europe/Paris`.
+
+**With Cloudflare**, create a tunnel, put its token in `secrets/tunnel.env`, and give it a published
+application (your hostname) whose service is `http://app:8099`.
 
 **Without Cloudflare**, start only `app`, and publish it to your reverse proxy on the server itself with a
 `docker-compose.override.yml`:

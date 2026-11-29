@@ -7,7 +7,7 @@ services:
     image: baby-tracker:local
     user: "1000:1000"
     environment:
-      TZ: Europe/London
+      TZ: ${TZ:-Europe/London} # set TZ=... in a .env file next to this one
       OPTIONS_PATH: /run/secrets/options.json
       TRUSTED_PROXY_PREFIXES: "172.28.0."
     volumes:

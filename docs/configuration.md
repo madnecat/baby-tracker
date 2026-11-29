@@ -21,6 +21,9 @@ They hold passwords: never commit them, never paste them in a chat or an issue.
 | `mom_parent` | `1` or `2`: which parent is Mum, for her medication reminders. Optional |
 | `session_secret` | No longer used, can stay empty |
 
+For this household, the usernames are read once too: changing one here later does **not** rename the
+account, and Mum's reminders stop if that parent is `mom_parent`.
+
 Passwords are only used **to create** an account. After that, parents change theirs in the app.
 
 ## More households
@@ -51,7 +54,7 @@ Entries are separated by a comma, with none after the last one.
   `household-1` is reserved for the first household.
 - A household needs at least one parent, and a parent needs both a username and a password.
 - **Usernames are unique across all households**: there is no household picker when signing in.
-- Changing a username here renames the account. Adding the second parent later creates the account.
+- For a listed household, changing a username renames the account. Adding the second parent later creates the account.
 - **Removing an entry deletes nothing**: the data stays and its parents can still sign in. Its slug
   can't be reused for another family.
 - A bad entry is skipped and logged (`Skipping "households" entry ...`), without affecting the others.

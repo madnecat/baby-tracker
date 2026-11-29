@@ -36,15 +36,28 @@ jobs:
           docker compose down
           docker compose up -d --wait --wait-timeout 90 app
           sudo test -f data/households/household-1/data.db
-      - name: The example options are accepted as they are
+      - name: The example options are accepted once the passwords are chosen
         run: |
           docker compose down
           sudo cp options.example.json secrets/options.json
           sudo chown -R 1000:1000 secrets
           sudo chmod 700 secrets
           sudo mv data data.ci && sudo install -d -o 1000 -g 1000 data
+          if sudo ./apply.sh > out.txt 2>&1; then exit 1; fi
+          grep 'still the one of the example' out.txt
+          sudo sed -i 's/change-me-please/chosen-password/' secrets/options.json
+          sudo docker compose up -d --wait app
+          sleep 2
+          sudo touch secrets/options.json
+          if sudo ./apply.sh > out.txt 2>&1; then exit 1; fi
+          grep 'no earlier version' out.txt
+          sudo touch -d '1 hour ago' secrets/options.json
+          sudo ./apply.sh | grep 'recorded the options'
+          sudo docker compose down
+          sudo chown root:root secrets
           sudo ./apply.sh | tee out.txt
           grep 'OK: the app restarted' out.txt
+          sudo chown 1000:1000 secrets
           sudo ./apply.sh | grep 'Nothing changed'
       - name: apply.sh refuses, restores, rolls back
         run: |
@@ -55,11 +68,12 @@ jobs:
           refused() { if sudo ./apply.sh > out.txt 2>&1; then cat out.txt; exit 1; fi; cat out.txt; grep -q REFUSED out.txt; grep -q "$1" out.txt; }
           before="$(id)"
           sudo sh -c "echo '{\"a\": 1,, }' > $f"; refused 'not valid JSON'
-          sudo ./apply.sh --restore; sudo ./apply.sh | grep 'Nothing changed'
+          sudo ./apply.sh --restore | grep 'Nothing changed'
+          sudo grep -q ',,' secrets/options.rejected.json
+          sudo sh -c "printf '{\"parent1_username\":\"u\",\"parent1_password\":\"a\nb\"}' > $f"; refused ''
+          put '.backup_password = "x"'; sudo sh -c "printf '\357\273\277' | cat - /tmp/o.json > $f"; refused ''
           sudo sh -c ": > $f"; refused 'exactly one object'
-          put '.parent1_password = "" | .parent2_password = ""'; refused 'first household needs'
           put '.households = [{slug: "x", parent1_username: "u"}]'; refused 'household #1 needs a parent'
-          put '.households = [{slug: "x", parent1_username: "u", parent1_password: "p", parent2_username: "v"}]'; refused 'without a password'
           put '.households = [{slug: "Bad Slug", parent1_username: "u", parent1_password: "p"}]'; refused 'lowercase'
           put '.households = [{slug: "household-1", parent1_username: "u", parent1_password: "p"}]'; refused 'reserved'
           put '.households = [{slug: "x", parent1_username: "alex", parent1_password: "p"}]'; refused 'same username'
@@ -73,6 +87,21 @@ jobs:
           if sudo APPLY_TEST_FAIL=1 ./apply.sh > out.txt 2>&1; then exit 1; fi
           grep 'previous version is back' out.txt
           sudo ./apply.sh | grep 'Nothing changed'
+          # Edited, rebooted on the edit, then restored: the app must be restarted.
+          put '.parent1_display_name = "Other"'; sudo docker compose restart app; sleep 8
+          sudo ./apply.sh --restore | grep 'OK: the app restarted'
+          # Valid for the app, so accepted.
+          put '.mom_parent = "2" | .parent1_password = "" | .parent2_username = "jo"'; sudo ./apply.sh > out.txt 2>&1; cat out.txt; grep 'OK: the app restarted' out.txt
+          # A damaged reference is never used.
+          sudo cp secrets/options.applied.json /tmp/good.json; sudo sh -c ': > secrets/options.applied.json'
+          if sudo ./apply.sh --restore; then exit 1; fi
+          sudo cp /tmp/good.json secrets/options.applied.json; sudo chown 1000:1000 secrets/options.applied.json
+          # The file is missing, and Docker made a folder of it.
+          sudo rm $f; sudo mkdir $f; sudo ./apply.sh --restore | grep 'is back'
+          # A lost connection during the restart.
+          put '.public_url = "https://x.example.com"'
+          sudo setsid ./apply.sh > out.txt 2>&1 & sleep 5; sudo pkill -HUP -f '[.]/apply.sh' || true; wait || true
+          cat out.txt; sudo ./apply.sh | grep 'Nothing changed'
           put '.smtp_host = "mail.example.com" | .smtp_user = "u" | .smtp_password = "sekret-value"'; sudo ./apply.sh > out.txt 2>&1; grep 'OK: the app restarted' out.txt
           if grep sekret-value out.txt; then exit 1; fi
           put '.smtp_password = ""'; refused 'smtp_password'

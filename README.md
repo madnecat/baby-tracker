@@ -39,9 +39,10 @@ The app needs HTTPS in front of it (a Cloudflare Tunnel or a reverse proxy).
   ```sh
   git clone https://github.com/madnecat/baby-tracker.git
   cd baby-tracker/deploy/compose
-  mkdir -p data secrets && chmod 700 data secrets
+  mkdir -p data secrets && sudo chmod 700 data secrets
   cp options.example.json secrets/options.json && chmod 600 secrets/options.json
-  # edit secrets/options.json, then follow docs/server.md
+  # edit secrets/options.json (choose your passwords), then follow docs/server.md
+  sudo chown -R 1000:1000 data secrets
   ```
 
 - **In Home Assistant:** copy this repository into a folder of `/addons` on the Home Assistant machine,
