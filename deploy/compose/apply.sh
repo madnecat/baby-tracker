@@ -24,6 +24,7 @@ flock -n 9 || die "Already running."
 
 # The app runs as uid 1000, whoever owns the folder.
 own() { chmod 600 "$1" && { [ "$(id -u)" != 0 ] || chown 1000:1000 "$1"; }; }
+own secrets/.apply.lock
 is_object() { [ -s "$1" ] && [ "$(jq -s 'length == 1 and (.[0] | type) == "object"' "$1" 2>/dev/null)" = true ]; }
 # Atomic, so that a full disk or a crash can't leave half a file.
 save() { cp "$1" "$2.tmp" && cmp -s "$1" "$2.tmp" && own "$2.tmp" && sync "$2.tmp" && mv -f "$2.tmp" "$2"; }
