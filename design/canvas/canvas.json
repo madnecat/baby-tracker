@@ -1,0 +1,1182 @@
+{
+ "v": 3,
+ "attachments": {},
+ "boards": {
+  "Decisions.dc.html": {
+   "h": 900,
+   "title": "03 · Décisions (renvoi vers la page ★ Décisions)",
+   "w": 1600,
+   "x": 3360,
+   "y": 0,
+   "page": "cadrage"
+  },
+  "Main.dc.html": {
+   "h": 1460,
+   "title": "01 · Existant — Baby Tracker 0.20 en production",
+   "w": 1600,
+   "x": 0,
+   "y": 0,
+   "page": "cadrage"
+  },
+  "Plan-Identite.dc.html": {
+   "h": 1460,
+   "title": "04 · Plan — Zone 01 Identité",
+   "w": 1600,
+   "x": 0,
+   "y": 0,
+   "page": "identite"
+  },
+  "Recherche-Identite.dc.html": {
+   "h": 3200,
+   "title": "05 · Recherche identité — paysage, inspirations, noms, langues",
+   "w": 1622,
+   "x": 3360,
+   "y": 0,
+   "page": "identite"
+  },
+  "Zones.dc.html": {
+   "h": 1460,
+   "title": "02 · Zones de travail v1.0",
+   "w": 1600,
+   "x": 1680,
+   "y": 0,
+   "page": "cadrage"
+  },
+  "Brief.dc.html": {
+   "x": 1680,
+   "y": 0,
+   "w": 1600,
+   "h": 2200,
+   "title": "06 · Brief de marque — Serelina",
+   "page": "identite"
+  },
+  "Logo-Pistes.dc.html": {
+   "x": 0,
+   "y": 2060,
+   "w": 1600,
+   "h": 1720,
+   "page": "logo",
+   "title": "07 · Logo — premier tour (gardés : E et F)"
+  },
+  "Logo-Tour2.dc.html": {
+   "x": 1680,
+   "y": 2060,
+   "w": 1600,
+   "h": 1640,
+   "page": "logo",
+   "title": "08 · Logo — deuxième tour (écarté)"
+  },
+  "Logo-Tour3.dc.html": {
+   "x": 3360,
+   "y": 2060,
+   "w": 1600,
+   "h": 1380,
+   "page": "logo",
+   "title": "09 · Logo — E avec pétales (E5 retenu)"
+  },
+  "Logo-E5.dc.html": {
+   "x": 5040,
+   "y": 2060,
+   "w": 1600,
+   "h": 1460,
+   "page": "logo",
+   "title": "10 · Logo — on affine E5 (pétales ronds retenus)"
+  },
+  "Logo-E5b.dc.html": {
+   "x": 6720,
+   "y": 2060,
+   "w": 1600,
+   "h": 1460,
+   "page": "logo",
+   "title": "11 · Logo — réglages fins (aucun retenu)"
+  },
+  "Logo-Retenu.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 1560,
+   "page": "logo",
+   "title": "12 · Logo retenu — E5 pétales ronds"
+  },
+  "Charte-Pistes.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 2100,
+   "page": "charte",
+   "title": "13 · Charte — cinq ambiances, trois typos (Prune écartée : trop féminin)"
+  },
+  "Charte-Degrades.dc.html": {
+   "x": 1680,
+   "y": 0,
+   "w": 1600,
+   "h": 1640,
+   "page": "charte",
+   "title": "14 · Charte — dégradés neutres (retenu : Aube, indigo et sable)"
+  },
+  "Charte-Typo.dc.html": {
+   "x": 3360,
+   "y": 0,
+   "w": 1600,
+   "h": 1260,
+   "page": "charte",
+   "title": "15 · Choix de la police (Nunito écartée ; Inter ≥ Manrope)"
+  },
+  "Charte-Typo2.dc.html": {
+   "x": 5040,
+   "y": 0,
+   "w": 1600,
+   "h": 2000,
+   "page": "charte",
+   "title": "16 · Polices plus marquées (trop classiques)"
+  },
+  "Charte-Typo3.dc.html": {
+   "x": 6720,
+   "y": 0,
+   "w": 1600,
+   "h": 1600,
+   "page": "charte",
+   "title": "17 · Sortir du classique (retenu : Inter en capitales)"
+  },
+  "Charte-Logotype.dc.html": {
+   "x": 0,
+   "y": 2220,
+   "w": 1600,
+   "h": 1360,
+   "page": "charte",
+   "title": "18 · Logotype en Inter (retenu : 1, capitales espacement large)"
+  },
+  "Identite-Finale.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 2160,
+   "page": "serelina",
+   "title": "Identité Serelina — planche finale"
+  },
+  "Perimetre.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 2800,
+   "page": "perimetre",
+   "title": "19 · Périmètre — v2 avec vos retours"
+  },
+  "Nav-Archi.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 1100,
+   "page": "nav",
+   "title": "20 · Les espaces de l’app"
+  },
+  "Nav-A.dc.html": {
+   "x": 1680,
+   "y": 0,
+   "w": 1600,
+   "h": 1160,
+   "page": "nav",
+   "title": "21 · Option A — Quatre onglets (écartée : trop de place prise)"
+  },
+  "Nav-B.dc.html": {
+   "x": 3360,
+   "y": 0,
+   "w": 1600,
+   "h": 1160,
+   "page": "nav",
+   "title": "22 · Option B — Le bouton + (retenue)"
+  },
+  "Nav-C.dc.html": {
+   "x": 5040,
+   "y": 0,
+   "w": 1600,
+   "h": 1160,
+   "page": "nav",
+   "title": "23 · Option C — Maintenant + dock (écartée : trop original)"
+  },
+  "Nav-B-Saisie.dc.html": {
+   "x": 3360,
+   "y": 1400,
+   "w": 1600,
+   "h": 2050,
+   "page": "nav",
+   "title": "24 · Option B — saisir sans clavier (validé)"
+  },
+  "Nav-B-Saisie2.dc.html": {
+   "x": 5040,
+   "y": 1400,
+   "w": 1600,
+   "h": 2900,
+   "page": "nav",
+   "title": "25 · Option B — sommeil, médicaments, température (validé, premier jet)"
+  },
+  "Nav-B-Plus.dc.html": {
+   "x": 6720,
+   "y": 1400,
+   "w": 1600,
+   "h": 1360,
+   "page": "nav",
+   "title": "26 · Le bouton + : enfant ou parents ? (retenu : A, sélecteur)"
+  },
+  "Recap-Produit.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 1500,
+   "page": "decisions",
+   "title": "Décisions : produit et identité"
+  },
+  "Recap-Perimetre.dc.html": {
+   "x": 1680,
+   "y": 0,
+   "w": 1600,
+   "h": 1500,
+   "page": "decisions",
+   "title": "Décisions : périmètre"
+  },
+  "Recap-Nav.dc.html": {
+   "x": 3360,
+   "y": 0,
+   "w": 1600,
+   "h": 2700,
+   "page": "decisions",
+   "title": "Décisions : navigation et saisie"
+  },
+  "Today.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 1500,
+   "page": "today",
+   "title": "27 · Aujourd’hui, en détail (décidé)"
+  },
+  "Journal.dc.html": {
+   "x": 1680,
+   "y": 0,
+   "w": 1600,
+   "h": 1500,
+   "page": "today",
+   "title": "28 · Le Journal, en détail (décidé)"
+  },
+  "Tendances.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 2300,
+   "page": "tendances",
+   "title": "29 · Tendances (décidé ; export : plus tard)"
+  },
+  "Foyer.dc.html": {
+   "x": 1680,
+   "y": 0,
+   "w": 1600,
+   "h": 1500,
+   "page": "tendances",
+   "title": "30 · Foyer et partage (décidé)"
+  },
+  "Enfants.dc.html": {
+   "x": 3360,
+   "y": 0,
+   "w": 1600,
+   "h": 1400,
+   "page": "tendances",
+   "title": "31 · Changer de personne (décidé)"
+  },
+  "Onboarding.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 4100,
+   "page": "reglages",
+   "title": "32 · Bienvenue et premier lancement"
+  },
+  "Reglages.dc.html": {
+   "x": 1680,
+   "y": 0,
+   "w": 1600,
+   "h": 3200,
+   "page": "reglages",
+   "title": "33 · Réglages"
+  },
+  "Contractions.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 2450,
+   "page": "contractions",
+   "title": "34 · Contractions et graphique"
+  },
+  "Recap-Compte.dc.html": {
+   "x": 5040,
+   "y": 0,
+   "w": 1600,
+   "h": 1100,
+   "page": "decisions",
+   "title": "Décisions : compte, réglages, contractions"
+  },
+  "Tailles.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 3150,
+   "page": "plateformes",
+   "title": "35 · Les tailles d’écran (règles)"
+  },
+  "Tailles-Today.dc.html": {
+   "x": 1680,
+   "y": 0,
+   "w": 1700,
+   "h": 3600,
+   "page": "plateformes",
+   "title": "36 · Aujourd’hui, moyen et large"
+  },
+  "Tailles-Saisie.dc.html": {
+   "x": 3460,
+   "y": 0,
+   "w": 1700,
+   "h": 3600,
+   "page": "plateformes",
+   "title": "37 · La saisie, moyen et large"
+  },
+  "Tailles-Journal.dc.html": {
+   "x": 5240,
+   "y": 0,
+   "w": 1700,
+   "h": 3600,
+   "page": "plateformes",
+   "title": "38 · Le Journal, moyen et large"
+  },
+  "Tailles-Tendances.dc.html": {
+   "x": 7020,
+   "y": 0,
+   "w": 1700,
+   "h": 2700,
+   "page": "plateformes",
+   "title": "39 · Les Tendances, moyen et large"
+  },
+  "Tailles-Foyer.dc.html": {
+   "x": 8800,
+   "y": 0,
+   "w": 1700,
+   "h": 3600,
+   "page": "plateformes",
+   "title": "40 · Foyer, personnes, réglages, moyen et large"
+  },
+  "Tailles-Compte.dc.html": {
+   "x": 10580,
+   "y": 0,
+   "w": 1700,
+   "h": 3600,
+   "page": "plateformes",
+   "title": "41 · Compte et onboarding, moyen et large"
+  },
+  "Tailles-Web.dc.html": {
+   "x": 12360,
+   "y": 0,
+   "w": 1700,
+   "h": 4650,
+   "page": "plateformes",
+   "title": "42 · Le web et l’administration"
+  },
+  "Recap-Plateformes.dc.html": {
+   "x": 6720,
+   "y": 0,
+   "w": 1600,
+   "h": 1100,
+   "page": "decisions",
+   "title": "Décisions : tablettes, pliants, web"
+  },
+  "DS-Couleurs.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1700,
+   "h": 2850,
+   "page": "ds",
+   "title": "43 · Couleurs des saisies, premier tour (écarté : hors charte)"
+  },
+  "DS-Couleurs2.dc.html": {
+   "x": 1780,
+   "y": 0,
+   "w": 1700,
+   "h": 2400,
+   "page": "ds",
+   "title": "44 · Couleurs des saisies, dans la charte (remplacé par 46)"
+  },
+  "DS-Sombre.dc.html": {
+   "x": 3560,
+   "y": 0,
+   "w": 1700,
+   "h": 2700,
+   "page": "ds",
+   "title": "45 · Le thème sombre (décidé : Crème + transparence, fond Indigo, cartes en creux)"
+  },
+  "Charte-Couleurs.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1600,
+   "h": 3900,
+   "page": "dsref",
+   "title": "Couleurs"
+  },
+  "DS-Couleurs3.dc.html": {
+   "x": 5340,
+   "y": 0,
+   "w": 1700,
+   "h": 2950,
+   "page": "ds",
+   "title": "46 · Couleurs des saisies (décidé : piste 1)"
+  },
+  "DS-Onglets.dc.html": {
+   "x": 7120,
+   "y": 0,
+   "w": 1700,
+   "h": 4900,
+   "page": "ds",
+   "title": "47 · La barre d’onglets (décidé : B)"
+  },
+  "DS-Typo.dc.html": {
+   "x": 8900,
+   "y": 0,
+   "w": 1700,
+   "h": 5250,
+   "page": "ds",
+   "title": "48 · Typographie (décidé)"
+  },
+  "DS-Espaces.dc.html": {
+   "x": 10680,
+   "y": 0,
+   "w": 1700,
+   "h": 4050,
+   "page": "ds",
+   "title": "49 · Espacements et formes (décidé)"
+  },
+  "DS-Icones.dc.html": {
+   "x": 12460,
+   "y": 0,
+   "w": 1700,
+   "h": 2550,
+   "page": "ds",
+   "title": "50 · Icônes : ce qui existe (décidé : Lucide)"
+  },
+  "DS-Icones2.dc.html": {
+   "x": 14240,
+   "y": 0,
+   "w": 1700,
+   "h": 2750,
+   "page": "ds",
+   "title": "51 · Icônes Serelina (Lucide + nos icônes)"
+  },
+  "Ref-Typo.dc.html": {
+   "x": 1680,
+   "y": 0,
+   "w": 1600,
+   "h": 2350,
+   "page": "dsref",
+   "title": "Typographie"
+  },
+  "Ref-Espaces.dc.html": {
+   "x": 3360,
+   "y": 0,
+   "w": 1600,
+   "h": 2200,
+   "page": "dsref",
+   "title": "Espacements et formes"
+  },
+  "Ref-Icones.dc.html": {
+   "x": 5040,
+   "y": 0,
+   "w": 1600,
+   "h": 2450,
+   "page": "dsref",
+   "title": "Icônes"
+  },
+  "Ref-Navigation.dc.html": {
+   "x": 6720,
+   "y": 0,
+   "w": 1600,
+   "h": 2560,
+   "page": "dsref",
+   "title": "Navigation"
+  },
+  "DS-Composants1.dc.html": {
+   "x": 16020,
+   "y": 0,
+   "w": 1700,
+   "h": 3550,
+   "page": "ds",
+   "title": "52 · Composants : les briques de base (décidé : K1 erreurs en rouge, K2 standard de chaque plateforme)"
+  },
+  "DS-Appui.dc.html": {
+   "x": 17800,
+   "y": 0,
+   "w": 1700,
+   "h": 1800,
+   "page": "ds",
+   "title": "53 · Appui sur un bouton : démo (écarté : on suit le standard de chaque plateforme)"
+  },
+  "Ref-Composants.dc.html": {
+   "x": 8400,
+   "y": 0,
+   "w": 1600,
+   "h": 3500,
+   "page": "dsref",
+   "title": "Composants"
+  },
+  "DS-Serelina1.dc.html": {
+   "x": 19580,
+   "y": 0,
+   "w": 1700,
+   "h": 2900,
+   "page": "ds",
+   "title": "54 · Composants Serelina : minuteur et frises (validé)"
+  },
+  "Ref-Minuteur.dc.html": {
+   "x": 10080,
+   "y": 0,
+   "w": 1600,
+   "h": 3700,
+   "page": "dsref",
+   "title": "Minuteur et frises"
+  },
+  "DS-Graphiques.dc.html": {
+   "x": 21360,
+   "y": 0,
+   "w": 1700,
+   "h": 2600,
+   "page": "ds",
+   "title": "55 · Composants Serelina : graphiques (validé)"
+  },
+  "Ref-Graphiques.dc.html": {
+   "x": 11760,
+   "y": 0,
+   "w": 1600,
+   "h": 3300,
+   "page": "dsref",
+   "title": "Graphiques"
+  },
+  "DS-Feuilles.dc.html": {
+   "x": 23140,
+   "y": 0,
+   "w": 1700,
+   "h": 4840,
+   "page": "ds",
+   "title": "56 · Composants Serelina : Noter et feuilles (validé)"
+  },
+  "Ref-Feuilles.dc.html": {
+   "x": 13440,
+   "y": 0,
+   "w": 1600,
+   "h": 4820,
+   "page": "dsref",
+   "title": "Noter et feuilles"
+  },
+  "Nav-B-Saisie2bis.dc.html": {
+   "x": 5040,
+   "y": 4540,
+   "w": 1600,
+   "h": 1150,
+   "page": "nav",
+   "title": "25 bis · Modifier un médicament (oubli, à reprendre en haute fidélité)"
+  },
+  "DS-Navigation.dc.html": {
+   "x": 24920,
+   "y": 0,
+   "w": 1700,
+   "h": 2000,
+   "page": "ds",
+   "title": "57 · Composants Serelina : navigation (validé)"
+  },
+  "HF-Onboarding.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1700,
+   "h": 7142,
+   "page": "hf",
+   "title": "H7 · Accueil et onboarding · 1/3 (premier jet, à revoir)"
+  },
+  "HF-Aujourdhui.dc.html": {
+   "x": 1780,
+   "y": 0,
+   "w": 1700,
+   "h": 7142,
+   "page": "hf",
+   "title": "H1 · Aujourd’hui · 1/2 (premier jet, à revoir)"
+  },
+  "HF-Saisie.dc.html": {
+   "x": 3560,
+   "y": 0,
+   "w": 1700,
+   "h": 7142,
+   "page": "hf",
+   "title": "H2 · Saisie · 1/3 (premier jet, à revoir)"
+  },
+  "HF-Journal.dc.html": {
+   "x": 5340,
+   "y": 0,
+   "w": 1700,
+   "h": 7080,
+   "page": "hf",
+   "title": "H3 · Journal (premier jet, à revoir)"
+  },
+  "HF-Tendances.dc.html": {
+   "x": 7120,
+   "y": 0,
+   "w": 1700,
+   "h": 7100,
+   "page": "hf",
+   "title": "H4 · Tendances (premier jet, à revoir)"
+  },
+  "HF-Foyer.dc.html": {
+   "x": 8900,
+   "y": 0,
+   "w": 1700,
+   "h": 7166,
+   "page": "hf",
+   "title": "H5 · Foyer et personnes · 1/2 (premier jet, à revoir)"
+  },
+  "HF-Reglages.dc.html": {
+   "x": 10680,
+   "y": 0,
+   "w": 1700,
+   "h": 7142,
+   "page": "hf",
+   "title": "H6 · Réglages et compte · 1/2 (premier jet, à revoir)"
+  },
+  "HF-Contractions.dc.html": {
+   "x": 12460,
+   "y": 0,
+   "w": 1700,
+   "h": 7099,
+   "page": "hf",
+   "title": "H8 · Contractions (premier jet, à revoir)"
+  },
+  "Nav-B-Congelateur.dc.html": {
+   "x": 6720,
+   "y": 4540,
+   "w": 1600,
+   "h": 3150,
+   "page": "nav",
+   "title": "27 · Congélateur, dans Foyer (validé)"
+  },
+  "Nav-B-Maman.dc.html": {
+   "x": 8400,
+   "y": 4540,
+   "w": 1600,
+   "h": 1150,
+   "page": "nav",
+   "title": "27 bis · L’Aujourd’hui d’un parent, vue normale (validé)"
+  },
+  "Compte-MotDePasse.dc.html": {
+   "x": 3360,
+   "y": 0,
+   "w": 1600,
+   "h": 2180,
+   "page": "reglages",
+   "title": "32 bis · Mot de passe oublié (validé : un seul champ)"
+  },
+  "HF-Tailles1.dc.html": {
+   "x": 14240,
+   "y": 0,
+   "w": 1700,
+   "h": 6743,
+   "page": "hf",
+   "title": "H9 · Tablettes et web (1) : Aujourd’hui, saisie, Journal · 1/3 (premier jet, à revoir)"
+  },
+  "HF-Tailles2.dc.html": {
+   "x": 16020,
+   "y": 0,
+   "w": 1700,
+   "h": 6952,
+   "page": "hf",
+   "title": "H10 · Tablettes et web (2) : Tendances, Foyer, compte, web · 1/6 (premier jet, à revoir)"
+  },
+  "HF-Tailles2-2.dc.html": {
+   "x": 16020,
+   "y": 7152,
+   "w": 1700,
+   "h": 6711,
+   "page": "hf",
+   "title": "H10 · Tablettes et web (2) : Tendances, Foyer, compte, web · 2/6 (premier jet, à revoir)"
+  },
+  "HF-Tailles2-3.dc.html": {
+   "x": 16020,
+   "y": 14063,
+   "w": 1700,
+   "h": 7582,
+   "page": "hf",
+   "title": "H10 · Tablettes et web (2) : Tendances, Foyer, compte, web · 3/6 (premier jet, à revoir)"
+  },
+  "HF-Tailles2-4.dc.html": {
+   "x": 16020,
+   "y": 21845,
+   "w": 1700,
+   "h": 7342,
+   "page": "hf",
+   "title": "H10 · Tablettes et web (2) : Tendances, Foyer, compte, web · 4/6 (premier jet, à revoir)"
+  },
+  "HF-Tailles2-5.dc.html": {
+   "x": 16020,
+   "y": 29387,
+   "w": 1700,
+   "h": 7787,
+   "page": "hf",
+   "title": "H10 · Tablettes et web (2) : Tendances, Foyer, compte, web · 5/6 (premier jet, à revoir)"
+  },
+  "HF-Saisie-2.dc.html": {
+   "x": 3560,
+   "y": 7342,
+   "w": 1700,
+   "h": 7850,
+   "page": "hf",
+   "title": "H2 · Saisie · 2/3 (premier jet, à revoir)"
+  },
+  "HF-Saisie-3.dc.html": {
+   "x": 3560,
+   "y": 15392,
+   "w": 1700,
+   "h": 5958,
+   "page": "hf",
+   "title": "H2 · Saisie · 3/3 (premier jet, à revoir)"
+  },
+  "HF-Tailles1-2.dc.html": {
+   "x": 14240,
+   "y": 6943,
+   "w": 1700,
+   "h": 7720,
+   "page": "hf",
+   "title": "H9 · Tablettes et web (1) : Aujourd’hui, saisie, Journal · 2/3 (premier jet, à revoir)"
+  },
+  "HF-Tailles1-3.dc.html": {
+   "x": 14240,
+   "y": 14863,
+   "w": 1700,
+   "h": 7302,
+   "page": "hf",
+   "title": "H9 · Tablettes et web (1) : Aujourd’hui, saisie, Journal · 3/3 (premier jet, à revoir)"
+  },
+  "HF-Onboarding-2.dc.html": {
+   "x": 0,
+   "y": 7342,
+   "w": 1700,
+   "h": 7850,
+   "page": "hf",
+   "title": "H7 · Accueil et onboarding · 2/3 (premier jet, à revoir)"
+  },
+  "HF-Onboarding-3.dc.html": {
+   "x": 0,
+   "y": 15392,
+   "w": 1700,
+   "h": 6904,
+   "page": "hf",
+   "title": "H7 · Accueil et onboarding · 3/3 (premier jet, à revoir)"
+  },
+  "HF-Aujourdhui-2.dc.html": {
+   "x": 1780,
+   "y": 7342,
+   "w": 1700,
+   "h": 6904,
+   "page": "hf",
+   "title": "H1 · Aujourd’hui · 2/2 (premier jet, à revoir)"
+  },
+  "HF-Foyer-2.dc.html": {
+   "x": 8900,
+   "y": 7366,
+   "w": 1700,
+   "h": 5012,
+   "page": "hf",
+   "title": "H5 · Foyer et personnes · 2/2 (premier jet, à revoir)"
+  },
+  "HF-Reglages-2.dc.html": {
+   "x": 10680,
+   "y": 7342,
+   "w": 1700,
+   "h": 5012,
+   "page": "hf",
+   "title": "H6 · Réglages et compte · 2/2 (premier jet, à revoir)"
+  },
+  "HF-Tailles2-6.dc.html": {
+   "x": 16020,
+   "y": 37374,
+   "w": 1700,
+   "h": 2537,
+   "page": "hf",
+   "title": "H10 · Tablettes et web (2) : Tendances, Foyer, compte, web · 6/6 (premier jet, à revoir)"
+  },
+  "Ref-Assets.dc.html": {
+   "x": 15120,
+   "y": 0,
+   "w": 1600,
+   "h": 3000,
+   "page": "dsref",
+   "title": "Assets (SVG)"
+  }
+ },
+ "createdOnFiles": {
+  "at": "2026-12-01T07:22:52Z",
+  "v": 1
+ },
+ "designSystems": [],
+ "launch": {
+  "view": "canvas",
+  "page": "dsref"
+ },
+ "noteOrder": [
+  "cadrage",
+  "retour-parents",
+  "favori-nom",
+  "serelina-titre",
+  "logo-titre",
+  "logo-explo",
+  "charte-titre",
+  "perimetre-titre",
+  "nav-titre",
+  "decisions-titre",
+  "today-titre",
+  "tendances-titre",
+  "reglages-titre",
+  "contractions-titre",
+  "plateformes-titre",
+  "ds-titre",
+  "dsref-titre",
+  "dsref-avenir",
+  "hf-titre",
+  "hf-todo"
+ ],
+ "notes": {
+  "cadrage": {
+   "kind": "title1",
+   "maxW": 4960,
+   "text": "Cadrage — l’existant, les zones de travail, les décisions",
+   "w": 240,
+   "x": 0,
+   "y": -260,
+   "page": "cadrage"
+  },
+  "retour-parents": {
+   "fill": "orange",
+   "size": 24,
+   "text": "Retour de Thomas et sa femme (1er déc.)\n\nCe qu’on déteste : les apps bébé sont moches et payantes. On veut une app GRATUITE et belle.\n→ décidé : gratuit et open source, avec un bouton de don\n\nSons et noms : pas d’idée, carte blanche.\n\nInspirations :\n• Oura — organisation, dashboards qui changent selon l’heure\n• Home Assistant — graphiques affichables à la carte\n• Design arrondi et transparent, type Liquid Glass\n• Barre de recherche en bas, comme les apps Apple\n\nRecherche faite → planche 05.",
+   "w": 560,
+   "x": 5062,
+   "y": 0,
+   "page": "identite"
+  },
+  "favori-nom": {
+   "x": 5062,
+   "y": 900,
+   "w": 520,
+   "size": "m",
+   "fill": "green",
+   "text": "NOM VALIDÉ (1er déc.) : SERELINA\n\nClin d’œil à Serena, sonne doux, se prononce pareil en FR / EN / ES / IT / PT / DE.\n\n✓ App Store : aucune app de ce nom (13 pays)\n✓ Google Play : rien trouvé (à confirmer dans l’app Play Store)\n✓ Aucune marque « Serelina » trouvée\n\nÀ vérifier : Serelys (compléments santé femme, FR) commence pareil → recherche TMview classes 5, 9, 10.\n\nAlternative : Serenka (« petite Serena »).\n\nÀ faire :\n• Réserver sur l’App Store (fiche dans App Store Connect)\n• Choisir l’identifiant d’app (ex. fr.candelaresi.serelina)\n• Recherche TMview\n\nCode : reste sur le dépôt GitHub madnecat/baby-tracker.",
+   "page": "identite"
+  },
+  "serelina-titre": {
+   "x": 0,
+   "y": -260,
+   "kind": "title1",
+   "maxW": 5600,
+   "text": "Serelina — identité",
+   "page": "identite"
+  },
+  "logo-titre": {
+   "x": 0,
+   "y": -260,
+   "kind": "title1",
+   "maxW": 1600,
+   "text": "Logo retenu",
+   "page": "logo"
+  },
+  "logo-explo": {
+   "x": 0,
+   "y": 1800,
+   "kind": "title1",
+   "maxW": 8320,
+   "text": "Exploration — les cinq tours, pour mémoire",
+   "page": "logo"
+  },
+  "charte-titre": {
+   "x": 0,
+   "y": -260,
+   "kind": "title1",
+   "maxW": 8320,
+   "text": "Couleurs et typographie",
+   "page": "charte"
+  },
+  "perimetre-titre": {
+   "x": 0,
+   "y": -260,
+   "kind": "title1",
+   "maxW": 1600,
+   "text": "Zone 2 — périmètre produit",
+   "page": "perimetre"
+  },
+  "nav-titre": {
+   "x": 0,
+   "y": -260,
+   "kind": "title1",
+   "maxW": 8320,
+   "text": "Zone 3 — navigation, en fil de fer",
+   "page": "nav"
+  },
+  "decisions-titre": {
+   "x": 0,
+   "y": -260,
+   "kind": "title1",
+   "maxW": 8320,
+   "text": "Ce qui est décidé",
+   "page": "decisions"
+  },
+  "today-titre": {
+   "x": 0,
+   "y": -260,
+   "kind": "title1",
+   "maxW": 3280,
+   "text": "Aujourd’hui et Journal, en fil de fer",
+   "page": "today"
+  },
+  "tendances-titre": {
+   "x": 0,
+   "y": -260,
+   "kind": "title1",
+   "maxW": 4960,
+   "text": "Tendances et Foyer, en fil de fer",
+   "page": "tendances"
+  },
+  "reglages-titre": {
+   "x": 0,
+   "y": -260,
+   "kind": "title1",
+   "maxW": 4960,
+   "text": "Réglages, bienvenue et onboarding, en fil de fer",
+   "page": "reglages"
+  },
+  "contractions-titre": {
+   "x": 0,
+   "y": -260,
+   "kind": "title1",
+   "maxW": 1600,
+   "text": "Contractions, en fil de fer",
+   "page": "contractions"
+  },
+  "plateformes-titre": {
+   "x": 0,
+   "y": -260,
+   "kind": "title1",
+   "maxW": 14060,
+   "text": "Tablettes, pliants et web, en fil de fer",
+   "page": "plateformes"
+  },
+  "ds-titre": {
+   "x": 0,
+   "y": -260,
+   "kind": "title1",
+   "maxW": 26620,
+   "text": "Design system — vers la haute fidélité",
+   "page": "ds"
+  },
+  "dsref-titre": {
+   "x": 0,
+   "y": -260,
+   "kind": "title1",
+   "maxW": 18320,
+   "text": "Design system Serelina — la référence (mise à jour à chaque décision)",
+   "page": "dsref"
+  },
+  "dsref-avenir": {
+   "x": 16800,
+   "y": 0,
+   "w": 520,
+   "size": "m",
+   "fill": "orange",
+   "text": "COMPOSANTS : TOUS DÉCIDÉS (5 déc.)\n\nSuite : les écrans en haute fidélité, zone par zone, en commençant par Aujourd’hui. Ne pas oublier la planche 25 bis (modifier un médicament).\n\nLes planches de travail sont sur la page « 12 · Design system ». Ici, seulement ce qui est décidé.",
+   "page": "dsref"
+  },
+  "hf-titre": {
+   "x": 0,
+   "y": -260,
+   "kind": "title1",
+   "maxW": 17720,
+   "text": "Haute fidélité — tous les écrans, premier jet (5 déc.)",
+   "page": "hf"
+  },
+  "hf-todo": {
+   "x": 17800,
+   "y": 0,
+   "w": 560,
+   "size": "m",
+   "fill": "orange",
+   "page": "hf",
+   "text": "À AJOUTER\n\n• Rien en attente côté écrans : tout est dessiné, à relire\n\nFAIT (6 déc.)\n• Congélateur dans Foyer, congeler une poche, rappel, aidant\n• Aujourd’hui d’un parent (H1.14)\n• « Me déconnecter de mes autres appareils », 12 caractères minimum\n• Mot de passe oublié (H7.11 à H7.15)\n• Tablettes et web : H9 et H10, avec la vue Mois et les écrans de compte en moyen\n• Vectoriels : planche Assets (★ Design system) et archive serelina-assets.zip\n\nIDÉES POUR PLUS TARD\n• Liste des appareils connectés (sessions) : pas en v1.0"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Zones.dc.html",
+  "Decisions.dc.html",
+  "Plan-Identite.dc.html",
+  "Brief.dc.html",
+  "Recherche-Identite.dc.html",
+  "Logo-Pistes.dc.html",
+  "Logo-Tour2.dc.html",
+  "Logo-Tour3.dc.html",
+  "Logo-E5.dc.html",
+  "Logo-E5b.dc.html",
+  "Logo-Retenu.dc.html",
+  "Charte-Pistes.dc.html",
+  "Charte-Degrades.dc.html",
+  "Charte-Typo.dc.html",
+  "Charte-Typo2.dc.html",
+  "Charte-Typo3.dc.html",
+  "Charte-Logotype.dc.html",
+  "Identite-Finale.dc.html",
+  "Perimetre.dc.html",
+  "Nav-Archi.dc.html",
+  "Nav-A.dc.html",
+  "Nav-B.dc.html",
+  "Nav-C.dc.html",
+  "Nav-B-Saisie.dc.html",
+  "Nav-B-Saisie2.dc.html",
+  "Nav-B-Plus.dc.html",
+  "Recap-Produit.dc.html",
+  "Recap-Perimetre.dc.html",
+  "Recap-Nav.dc.html",
+  "Today.dc.html",
+  "Journal.dc.html",
+  "Tendances.dc.html",
+  "Foyer.dc.html",
+  "Enfants.dc.html",
+  "Onboarding.dc.html",
+  "Reglages.dc.html",
+  "Contractions.dc.html",
+  "Recap-Compte.dc.html",
+  "Tailles.dc.html",
+  "Tailles-Today.dc.html",
+  "Tailles-Saisie.dc.html",
+  "Tailles-Journal.dc.html",
+  "Tailles-Tendances.dc.html",
+  "Tailles-Foyer.dc.html",
+  "Tailles-Compte.dc.html",
+  "Tailles-Web.dc.html",
+  "Recap-Plateformes.dc.html",
+  "DS-Couleurs.dc.html",
+  "DS-Couleurs2.dc.html",
+  "DS-Sombre.dc.html",
+  "Charte-Couleurs.dc.html",
+  "DS-Couleurs3.dc.html",
+  "DS-Onglets.dc.html",
+  "DS-Typo.dc.html",
+  "DS-Espaces.dc.html",
+  "DS-Icones.dc.html",
+  "DS-Icones2.dc.html",
+  "Ref-Typo.dc.html",
+  "Ref-Espaces.dc.html",
+  "Ref-Icones.dc.html",
+  "Ref-Navigation.dc.html",
+  "DS-Composants1.dc.html",
+  "DS-Appui.dc.html",
+  "Ref-Composants.dc.html",
+  "DS-Serelina1.dc.html",
+  "Ref-Minuteur.dc.html",
+  "DS-Graphiques.dc.html",
+  "Ref-Graphiques.dc.html",
+  "DS-Feuilles.dc.html",
+  "Ref-Feuilles.dc.html",
+  "Nav-B-Saisie2bis.dc.html",
+  "DS-Navigation.dc.html",
+  "HF-Onboarding.dc.html",
+  "HF-Aujourdhui.dc.html",
+  "HF-Saisie.dc.html",
+  "HF-Journal.dc.html",
+  "HF-Tendances.dc.html",
+  "HF-Foyer.dc.html",
+  "HF-Reglages.dc.html",
+  "HF-Contractions.dc.html",
+  "Nav-B-Congelateur.dc.html",
+  "Nav-B-Maman.dc.html",
+  "Compte-MotDePasse.dc.html",
+  "HF-Tailles1.dc.html",
+  "HF-Tailles2.dc.html",
+  "HF-Tailles2-2.dc.html",
+  "HF-Tailles2-3.dc.html",
+  "HF-Tailles2-4.dc.html",
+  "HF-Tailles2-5.dc.html",
+  "HF-Saisie-2.dc.html",
+  "HF-Saisie-3.dc.html",
+  "HF-Tailles1-2.dc.html",
+  "HF-Tailles1-3.dc.html",
+  "HF-Onboarding-2.dc.html",
+  "HF-Onboarding-3.dc.html",
+  "HF-Aujourdhui-2.dc.html",
+  "HF-Foyer-2.dc.html",
+  "HF-Reglages-2.dc.html",
+  "HF-Tailles2-6.dc.html",
+  "Ref-Assets.dc.html"
+ ],
+ "pages": [
+  {
+   "id": "decisions",
+   "name": "★ Décisions"
+  },
+  {
+   "id": "serelina",
+   "name": "★ Identité Serelina"
+  },
+  {
+   "id": "dsref",
+   "name": "★ Design system"
+  },
+  {
+   "id": "cadrage",
+   "name": "1 · Cadrage"
+  },
+  {
+   "id": "identite",
+   "name": "2 · Identité — brief et nom"
+  },
+  {
+   "id": "logo",
+   "name": "3 · Logo"
+  },
+  {
+   "id": "charte",
+   "name": "4 · Couleurs et typo"
+  },
+  {
+   "id": "perimetre",
+   "name": "5 · Périmètre produit"
+  },
+  {
+   "id": "nav",
+   "name": "6 · Navigation (basse fidélité)"
+  },
+  {
+   "id": "today",
+   "name": "7 · Aujourd’hui et Journal"
+  },
+  {
+   "id": "tendances",
+   "name": "8 · Tendances et Foyer"
+  },
+  {
+   "id": "reglages",
+   "name": "9 · Réglages et onboarding"
+  },
+  {
+   "id": "contractions",
+   "name": "10 · Contractions"
+  },
+  {
+   "id": "plateformes",
+   "name": "11 · Tablettes, pliants, web"
+  },
+  {
+   "id": "ds",
+   "name": "12 · Design system"
+  },
+  {
+   "id": "hf",
+   "name": "13 · Haute fidélité"
+  }
+ ],
+ "title": "Baby Tracker → v1.0 — Cadrage"
+}

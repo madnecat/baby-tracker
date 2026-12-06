@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Recherche identité</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3B5BDB}a:hover{color:#2B44A8}
+</style>
+</helmet>
+<div style="width: 1600px; height: 3200px; box-sizing: border-box; padding: 64px; background: #F6F5F1; color: #16181D; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 48px">
+
+<header style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #3B5BDB">Zone 01 · Identité · matière pour le brief</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 56px; font-weight: 600; letter-spacing: -0.02em">Recherche : paysage, inspirations, noms, langues</h1>
+<p style="margin: 0; font-size: 18px; color: #4F535C; max-width: 1100px">Ce que font les autres, ce qui vous inspire, une première matière de noms et les langues à viser. Rien n’est choisi ici : c’est l’entrée de la séance « brief de marque ».</p>
+</header>
+
+<section style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">1 · Le paysage des apps bébé</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{ apps }}" as="app" hint-placeholder-count="8">
+<div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 14px; align-items: center">
+<img src="{{ app.icon }}" alt="Icône de {{ app.name }}" style="width: 56px; height: 56px; border-radius: 13px; flex-shrink: 0; border: 1px solid #E3E1DA">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<p style="margin: 0; font-size: 16px; font-weight: 600">{{ app.name }}</p>
+<p style="margin: 0; font-size: 12px; color: #5B5F68">{{ app.price }}</p>
+</div>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #2A2D33"><strong>Icône :</strong> {{ app.visual }}</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #2A2D33"><strong>Ton :</strong> {{ app.tone }}</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #4F535C">{{ app.note }}</p>
+</div>
+</sc-for>
+</div>
+<div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 16px; padding: 20px 24px; display: flex; gap: 24px; align-items: center">
+<p style="margin: 0; font-size: 16px; font-weight: 600; flex-shrink: 0; width: 200px">Baby Buddy</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #2A2D33">Le concurrent direct sur l’open source : auto-hébergé, licence BSD-2, Python/Django, environ 2 300 étoiles GitHub, intégration Home Assistant, app Android communautaire. Fonctionnel mais présenté comme un tableau de bord d’admin, sans vraie identité de marque. <strong>L’espace « open source ET beau » est libre.</strong></p>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 12px">
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Codes surutilisés</h3>
+<ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.7; color: #2A2D33">
+<li>Visages de bébé souriants, avec ou sans boucle de cheveux</li>
+<li>Objets littéraux : biberon, couche, tétine, cubes ABC</li>
+<li>Lune et étoiles pour le sommeil</li>
+<li>Orange vif, turquoise, pastels, cœurs</li>
+<li>Tout est payant au-delà des bases : abonnements de 50 à 90 $/an</li>
+</ul>
+</div>
+<div style="background: #16181D; color: #F6F5F1; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 12px">
+<h3 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Espaces libres</h3>
+<ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.7; color: #D9DAD5">
+<li>Un symbole abstrait, sans bébé ni biberon (seul Nara s’en approche)</li>
+<li>Une palette sobre, presque premium, qui marche la nuit</li>
+<li>Un ton calme qui parle aux parents en adultes</li>
+<li>Gratuit, open source, données privées : une vraie valeur de marque</li>
+<li>Des surfaces hors de l’app : widgets, Live Activities, montre</li>
+</ul>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">2 · Inspirations hors bébé</h2>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{ inspirations }}" as="insp" hint-placeholder-count="5">
+<div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<img src="{{ insp.icon }}" alt="Icône de {{ insp.name }}" style="width: 56px; height: 56px; border-radius: 13px; border: 1px solid #E3E1DA">
+<p style="margin: 0; font-size: 16px; font-weight: 600">{{ insp.name }} <span style="font-size: 12px; font-weight: 500; color: #3B5BDB">{{ insp.tag }}</span></p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #2A2D33">{{ insp.why }}</p>
+</div>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 15px; color: #4F535C">Aussi retenu : les formes arrondies et translucides type Liquid Glass, et la barre de recherche en bas comme dans les apps Apple.</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">3 · Premières pistes de noms</h2>
+<p style="margin: 0; font-size: 15px; color: #4F535C; max-width: 1200px">Inventés, 2 à 3 syllabes, voyelles ouvertes et consonnes simples (l, m, n, v, k) pour sonner pareil en français, anglais, espagnol, allemand, italien et portugais. Le domaine ne compte pas (le web reste sur baby.candelaresi.fr) ; ce qui compte : nom libre sur les stores et pas de marque déposée proche.</p>
+<div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 16px; overflow: hidden">
+<div style="display: grid; grid-template-columns: 160px minmax(0, 2fr) minmax(0, 2fr) 160px; gap: 16px; padding: 14px 24px; background: #EFEDE7; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #4F535C">
+<span>Nom</span><span>Évoque</span><span>Vérification</span><span>Statut</span>
+</div>
+<sc-for list="{{ names }}" as="n" hint-placeholder-count="16">
+<div style="display: grid; grid-template-columns: 160px minmax(0, 2fr) minmax(0, 2fr) 160px; gap: 16px; padding: 12px 24px; border-top: 1px solid #ECEAE3; font-size: 14px; align-items: baseline">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">{{ n.name }}</span>
+<span style="color: #2A2D33">{{ n.evokes }}</span>
+<span style="color: #4F535C">{{ n.check }}</span>
+<span style="color: #2A2D33; font-weight: 500">{{ n.domains }}</span>
+</div>
+</sc-for>
+</div>
+<div style="background: #FFFFFF; border: 1px dashed #B9B6AC; border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 15px; font-weight: 600">Écartés, et pourquoi</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #4F535C">Déjà pris — Amilou : marque déposée (alimentation infantile) et trop proche d’Amila, éditeur de baby tracker · Ninoa : nom déjà utilisé sur l’App Store par une app santé (suivi de peau) · Nimova : marque déposée en logiciel et matériel médical · Lunedo, Ninaro : noms déjà utilisés sur l’App Store · Olavie : marque déposée (cosmétiques) · Famille « nana » : Nanela (app grossesse et bébé), Nanuka (babyphone), Nanea (méditation), Nanima (jeu), Nanora (App Store), Nanilo (marque de jouets), Nanaya (trop proche de Nanayo, jouets) ; éviter aussi tout ce qui rappelle Nanit (caméra bébé) ou Nanobébé (biberons) · Famille « Serena » : Serenya, Sereni, Serenio, Senera, Serana (apps sommeil et méditation), Serelo (marque déposée en 2026), Serelia (marque déposée, cosmétiques), Sereo (trop proche de Sereno, marque de logiciel).<br><br>Trop proches d’une marque — Mimolu (Momolu, marque enfant déposée en logiciel et jouets) · Nomila (Nomela, logiciel médical) · Melunia (Meliuna, dépôt en cours en logiciel).<br><br>Mauvais sens ou prononciation — Kimalo (« malo » = mauvais) · Bavelo (« bave ») · Sorea (« sore » = douloureux) · Talinou (« ou » se lit différemment selon les langues) · Nuvi, Lumi, Nuna, Mimo, Melio, Pomi : marques connues.</p>
+</div>
+<p style="margin: 0; font-size: 13px; color: #5B5F68">Vérifié le 1er décembre 2026 : App Store (7 pays) et recherche web des marques déposées (surtout USPTO). Les bases officielles EUIPO / INPI / UKIPO ne sont pas accessibles d’ici : recherche gratuite à faire sur TMview pour les finalistes.</p>
+</section>
+
+<section style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 600">4 · Langues à viser</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #4F535C">En plus de l’anglais et du français. Proposition argumentée, pas une étude de marché. En open source, la traduction peut être communautaire (Weblate ou équivalent).</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{ langs }}" as="l" hint-placeholder-count="7">
+<div style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 12px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px">
+<p style="margin: 0; font-size: 15px; font-weight: 600">{{ l.name }}</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #4F535C">{{ l.why }}</p>
+</div>
+</sc-for>
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":3200}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+apps: [
+{ name: 'Huckleberry', icon: '/_blob/b1cbf6d35f1ef4ee1ce4886f4c9e75d1', price: 'Gratuit + Premium ~50 $/an', visual: 'baie turquoise et deux feuilles sur blanc.', tone: 'amical, « expert du sommeil ».', note: 'Se distingue par la prédiction de sieste et le coaching. Le nom ne dit rien du bébé : un vrai nom de marque.' },
+{ name: 'Glow Baby', icon: '/_blob/91e7282aebf1a13d72e421bb1b0a36b2', price: 'Premium ~60 $/an (suite Glow)', visual: 'bébé 3D illustré avec biberon, fond jaune.', tone: 'ludique, très littéral.', note: 'L’icône la plus cliché du lot. Force : l’écosystème Glow (fertilité, grossesse).' },
+{ name: 'Nara Baby', icon: '/_blob/e129e67a306fedc6aa36710c98feb4a0', price: 'Gratuit', visual: 'demi-soleil orange sur crème.', tone: 'chaleureux, épuré, le plus « marque ».', note: 'Seul symbole abstrait. Suit aussi la récupération de la mère, comme notre onglet Maman.' },
+{ name: 'Napper', icon: '/_blob/e6815707f46874711b08829a00958c54', price: 'Gratuit + achats intégrés', visual: 'tétine blanche au trait sur bleu nuit.', tone: 'nocturne, calme.', note: 'Spécialiste du sommeil. Le fond sombre se remarque dans une catégorie très claire.' },
+{ name: 'Baby Tracker (Nighp)', icon: '/_blob/0419a8533890bcad2eb52d6223569cba', price: 'Essai puis abonnement', visual: 'maman et bébé au trait sur motif pastel chargé.', tone: 'utilitaire, encombré.', note: 'Riche en données, mais l’icône illisible en petit. Notre nom actuel est le même : il faut en changer.' },
+{ name: 'Baby Daybook', icon: '/_blob/ecde878fecc362b463b153e560f9e2ed', price: 'Gratuit + Premium', visual: 'visage de bébé et horloge, dégradé orange.', tone: 'utilitaire.', note: 'Lisible, mais interchangeable avec les autres.' },
+{ name: 'Robin Baby', icon: '/_blob/dcdf9ce4a6c156d75c84a3546822a57f', price: 'Gratuit + Premium', visual: 'visage de bébé entouré de biberon, couche, lune, sur turquoise.', tone: 'ludique.', note: 'Se distingue par la saisie à la voix.' },
+{ name: 'Baby Connect', icon: '/_blob/4be180e4f6f0de7e1d32da268441e0a3', price: 'Payant', visual: 'cœur blanc avec un bébé, fond bleu.', tone: 'classique, daté.', note: 'Fort sur le partage avec nounou, crèche et grands-parents.' }
+],
+inspirations: [
+{ name: 'Oura', tag: 'votre choix', icon: '/_blob/df5c5b654ec3db075179602b6b78c0aa', why: 'Symbole abstrait sur noir. Données de santé sans anxiété, écrans qui changent selon le moment de la journée.' },
+{ name: 'Home Assistant', tag: 'votre choix', icon: '/_blob/e167c559c61356f42a87ad9446f28da4', why: 'Open source avec une identité claire. Tableau de bord composé à la carte.' },
+{ name: 'Flighty', tag: 'proposé', icon: '/_blob/7025cfde055ee6326697f4814e316d93', why: 'Référence des Live Activities et de la Dynamic Island : l’info clé sans ouvrir l’app. Exactement nos timers.' },
+{ name: 'Things 3', tag: 'proposé', icon: '/_blob/4d27c2163482d6dc464a831e40a39cf9', why: 'Saisie rapide, sobriété, finition Apple. Un outil du quotidien peut être beau.' },
+{ name: 'Gentler Streak', tag: 'proposé', icon: '/_blob/973aa70bfdff717e70c21dedb3eec9ea', why: 'Santé bienveillante : une forme organique, une couleur chaude, aucune culpabilisation.' }
+],
+names: [
+{ name: 'Serenka', evokes: '« petite Serena » : -ka est le diminutif affectueux en tchèque, slovaque, polonais, russe', check: 'Rien sur les stores ni en marque', domains: 'Libre' },
+{ name: 'Serelina', evokes: 'sereine + Serena, sonne comme un prénom', check: 'Rien sur les stores ni en marque', domains: 'Libre' },
+{ name: 'Serilo', evokes: 'sereine, plus court et neutre', check: 'Rien d’identique ; « Serilia » (soins médicaux) existe', domains: 'Libre' },
+{ name: 'Serevo', evokes: 'sereine + élan', check: 'Rien d’identique ; « Serenevo » (commerce) existe', domains: 'Libre' },
+{ name: 'Nanalo', evokes: 'nana : berceuse (espagnol), ninna nanna (italien), mamie (anglais)', check: 'Rien sur les stores ni en marque', domains: 'Libre' },
+{ name: 'Nanelo', evokes: 'famille « nana », finale en -o plus douce', check: 'Rien sur les stores ni en marque', domains: 'Libre' },
+{ name: 'Naneli', evokes: 'famille « nana », finale en -i', check: 'Rien sur les stores ni en marque', domains: 'Libre' },
+{ name: 'Nanira', evokes: 'nani : grand-mère (hindi), beau (hawaïen)', check: 'Rien sur les stores ni en marque', domains: 'Libre' },
+{ name: 'Ninola', evokes: 'niño, ninna nanna — de la famille de Ninoa', check: 'Rien sur les stores ni en marque', domains: 'Libre' },
+{ name: 'Ninoma', evokes: 'niño + « ma » (maman dans beaucoup de langues)', check: 'Rien sur les stores ni en marque', domains: 'Libre' },
+{ name: 'Ninelia', evokes: 'doux, sonne comme un prénom', check: 'Rien sur les stores ni en marque', domains: 'Libre' },
+{ name: 'Nalima', evokes: 'doux, sans sens connu', check: 'Rien sur les stores ni en marque', domains: 'Libre' },
+{ name: 'Noviela', evokes: 'nouveau, novela', check: 'Rien sur les stores ni en marque', domains: 'Libre' },
+{ name: 'Halimo', evokes: 'proche de Halima (arabe : douce, patiente)', check: 'Rien d’identique ; « Holimo » est une marque de thé (autre domaine)', domains: 'Libre' },
+{ name: 'Olamu', evokes: '« ola » (vague, espagnol), rond', check: 'Rien sur les stores ni en marque', domains: 'Libre' },
+{ name: 'Mavelia', evokes: 'doux, prénom imaginaire', check: 'Rien sur les stores ni en marque', domains: 'Libre' },
+{ name: 'Kumelo', evokes: 'rond, enfantin sans être bébé', check: 'Rien sur les stores ni en marque', domains: 'Libre' },
+{ name: 'Sulemo', evokes: 'doux, neutre', check: 'Rien sur les stores ni en marque', domains: 'Libre' }
+],
+langs: [
+{ name: 'Espagnol', why: 'Espagne et Amérique latine : la plus grande audience après l’anglais.' },
+{ name: 'Portugais (Brésil)', why: 'Très gros volume de naissances, Android dominant : une app gratuite y a tout son sens.' },
+{ name: 'Allemand', why: 'Grand marché européen, forte sensibilité à la vie privée et à l’open source.' },
+{ name: 'Italien', why: 'Marché européen important, proche du français et de l’espagnol à traduire.' },
+{ name: 'Néerlandais', why: 'Communauté open source active, très équipée en smartphones.' },
+{ name: 'Polonais', why: 'Grand marché d’Europe centrale, bon test des pluriels complexes.' },
+{ name: 'Arabe', why: 'À prévoir tôt pour valider la mise en page de droite à gauche, même si la traduction vient plus tard.' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

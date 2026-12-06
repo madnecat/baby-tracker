@@ -1,0 +1,121 @@
+# Décisions — Serelina v1.0
+
+État au 6 décembre 2026. Les options écartées restent visibles sur le canvas (planches marquées « écarté »).
+
+## Produit et identité
+
+- Refonte complète de Baby Tracker 0.20, qui devient **Serelina v1.0**. Les fonctions de la 0.20 restent (la v1.0 en reprend au moins toutes les fonctions), la forme change.
+- Apps iOS et Android pour le grand public ; site web pour Thomas et ses proches (baby.candelaresi.fr), sans page de présentation.
+- Gratuit et open source, sans modèle économique ; un bouton de don (modèle à définir plus tard).
+- Nom : Serelina (clin d'œil à Serena), inventé, multilingue. Promesse : « Tout noter d'une main, tout comprendre d'un coup d'œil. » Signature : le carnet calme des premiers mois.
+- Public : les deux parents à égalité, ton neutre voire masculin, jamais « rose ».
+- Ton : calme, précis, simple. L'app ne s'adresse pas à l'utilisateur ; vouvoiement si nécessaire. Phrases courtes, chiffres d'abord, prénom de l'enfant. Accords selon le sexe de l'enfant, neutres si non précisé.
+- Identité : symbole E5 (douze points qui grandissent en cercle, cinq pétales ronds), couleurs « Aube » (indigo → ardoise → sable), logotype SERELINA en Inter Medium capitales espacées.
+
+## Données, serveur, méthode
+
+- Toutes les données sur le serveur de Thomas, hébergé au Royaume-Uni, sécurisées et sauvegardées. Une base SQLite par foyer.
+- **v1.0 = une API seule, sans tâche planifiée.** Pas de notifications, pas de rappels, pas d'e-mails de rappel. Seuls e-mails : confirmation d'adresse et mot de passe oublié. Les sauvegardes nocturnes restent un cron de la machine, hors API.
+- Ce qui se calcule « à la volée » à l'ouverture d'un écran reste permis (ex. poches qui périment).
+- La 0.20 reste en ligne jusqu'à ce que la v1.0 ait fait ses preuves. Code dans `madnecat/baby-tracker`.
+- Refonte de l'algorithme de sommeil : chantier séparé, après le redesign.
+- Méthode : basse fidélité avant toute haute fidélité ; décisions une par une ; on suit les standards de l'industrie plutôt que d'inventer.
+
+## Navigation
+
+- Barre du bas : Aujourd'hui · Journal · + · Tendances · Foyer.
+- Avatar en haut à droite : changer de personne (enfants, puis parents) et ouvrir les Réglages.
+- Le + ouvre une feuille avec un sélecteur de personne, ouvert sur la personne affichée. Pas d'appui long sur +, pas de recherche en v1.0.
+- Choisir un parent bascule toute l'app sur lui (son Aujourd'hui, son Journal, ses Tendances).
+- **Parents non genrés (6 déc.)** : un parent a un prénom, un rôle (parent ou aidant) et ses fonctions activées. « Grossesse et contractions » est une fonction de la personne enceinte. « Maman » et « Papa » ne sont que des prénoms d'exemple dans les maquettes.
+
+## Aujourd'hui
+
+- Uniquement des cartes, chacune ouvre son détail.
+- Frise glissante des dernières 24 h (maintenant à droite) avec une **légende compacte toujours visible**, résumé de la nuit le matin, prochain sommeil (estimation), dernières fois, à venir.
+- Cartes contextuelles (fièvre en cours, poches qui périment, prochaine dose…) et suggestions de fonctions une seule fois.
+- Plage de nuit unique et réglable : résumé du matin, mode nuit (sombre même en thème clair), ordre des cartes. « Modifier les cartes » en bas de la liste.
+
+## Journal
+
+- Trois zooms : jour, semaine, mois. Jours de minuit à minuit, trait du « maintenant ».
+- Jour : jusqu'à trois frises compactes, sorties en bande de contexte hachurée, liste filtrable avec l'avatar de qui a saisi.
+- Semaine : sept frises verticales côte à côte.
+- Mois : une petite barre par jour (valeur) et un anneau pour les rendez-vous ou premières fois (remplace la carte de chaleur, impossible sans nouvelles nuances).
+- Correction en glissant les poignées sur la frise (zoomée pendant le geste) ; oubli ajouté en dessinant le créneau.
+- Supprimer une saisie : couleur normale, sans rouge.
+
+## Minuteurs
+
+- Ne bloquent jamais l'app. Carte en haut d'Aujourd'hui, mini-barre sur les autres onglets, écran verrouillé (Live Activity iOS, notification en cours Android).
+- Deux minuteurs possibles en même temps (ex. sortie et sommeil), empilés.
+
+## Saisies
+
+- Zéro clavier : pastilles, roues, + / −, valeurs pré-remplies. Seul champ texte : le nom d'un médicament « Autre… » (et la note facultative d'une poche).
+- Toute valeur pré-remplie dit d'où elle vient ; le pas est écrit sur les boutons (−10 / +10).
+- Tétée : un appui, carte du minuteur directe, côté suggéré pré-choisi, qualité facultative à l'arrêt (fermeture seule après 6 s).
+- Couche : trois grands boutons texte (Pipi, Selles, Les deux), sans icône répétée.
+- Biberon pré-rempli avec le dernier volume. Sommeil : « Dort maintenant » ou « Endormie il y a… ».
+- Pas de « pour qui ? » dans les feuilles : l'en-tête montre l'avatar et le prénom.
+- Médicaments : intervalle et maximum sur la fiche ; prochaine dose recalculée selon l'heure de prise. « Repère indicatif, pas un avis médical. » Fiche modifiable (écran « Modifier un médicament », planche 25 bis), retrait sans rouge.
+
+## Congélateur (6 déc.)
+
+- Repris de la 0.20 sans rien ajouter : poches numérotées (numéro à écrire sur la poche), date limite calculée à 4 mois et modifiable, note facultative, quantité de 1 à 500 ml ; liste triée par date limite, historique (utilisée, périmée, jetée) ; modifier, décongeler, jeter ; « Décongeler du lait » propose jusqu'à 3 options de poches entières en privilégiant celles qui périment ; annulation possible.
+- **Le congélateur appartient au foyer** : vue « Congélateur » dans l'onglet Foyer, à côté de « Personnes ».
+- La tuile « Congeler une poche » est dans le +, quelle que soit la personne choisie.
+- Carte de rappel « poches qui périment » dans Aujourd'hui, calculée à l'ouverture (pas d'e-mail).
+- L'aidant y accède par une carte Congélateur dans son Aujourd'hui.
+- Jeter une poche : couleur normale avec confirmation.
+- Pas de séances de tire-lait (absentes de la 0.20).
+
+## Tendances
+
+- Par défaut : sommeil total et nombre de sommeils, repas comptés (tétées et biberons empilés), couches.
+- Périodes glissantes 7 j / 30 j / 3 mois. Catalogue à la carte, « Personnaliser » en bas de la liste ; nuit et siestes en option.
+- Pas de norme ni de verdict, sauf les courbes OMS avec leur avertissement toujours visible ; référence demandée si sexe non précisé.
+
+## Foyer et partage
+
+- Deux rôles : parent (tout) et aidant. Aidant : pas d'onglets, Aujourd'hui et le + (enfants), plus la carte Congélateur.
+- Invitation par QR code ou lien, 7 jours, usage unique, annulable.
+- Fonctions à la carte, activées par enfant (et par parent pour ses propres fonctions).
+- Ajouter un enfant : uniquement dans Foyer. Sexe : fille, garçon ou non précisé.
+
+## Compte, onboarding, réglages
+
+- Bienvenue : créer un compte, se connecter, rejoindre par invitation.
+- Compte : prénom, e-mail, mot de passe (**12 caractères minimum**, règle du backend), consentement santé explicite non pré-coché. Vérification de l'e-mail obligatoire.
+- Onboarding en trois étapes passables : enfant (pastille « À venir », pas de choix né / à venir), fonctions, inviter.
+- **Mot de passe oublié (6 déc.)** : adresse → « Vérifiez vos e-mails » (même message que le compte existe ou non) → nouveau mot de passe, **un seul champ avec « afficher »** → connecté, autres appareils déconnectés ; lien valable 1 heure, usage unique.
+- Réglages par l'avatar : enfant affiché, plage de nuit, langue, unités, apparence (clair, sombre, auto par défaut), compte (mot de passe, « Me déconnecter de mes autres appareils », qui existe déjà dans le backend), données (hébergement UK, export CSV / JSON, consentement retirable), aide (e-mail pré-rempli), à propos (pas un dispositif médical, open source, source OMS).
+- Suppression du compte dans l'app, immédiate et définitive, export mis en avant, confirmation par mot de passe ; le foyer reste s'il a un autre parent.
+
+## Contractions
+
+- Fonction de la personne enceinte, avant la naissance ; n'importe quel parent peut noter pour elle.
+- Un très grand bouton (120), intensité facultative à l'arrêt ; carte « Dernière heure » ; graphique de série ; nouvelle série après 1 h sans contraction.
+- Totalement neutre : aucun repère, aucune consigne, aucun bouton d'appel.
+
+## Tablettes, pliants, web
+
+- Trois classes : compacte (< 600), moyenne (600–840), large (> 840). Changement de classe en direct sans perdre l'état.
+- Compact : barre en bas ; moyen : rail avec libellés ; large : barre latérale avec « + Noter », minuteur, personne affichée en bas.
+- Le + ouvre un panneau à droite : par-dessus en moyen, à côté sans assombrir en large ; pas d'épinglage.
+- Pliant à moitié ouvert : seulement pendant un minuteur (chrono en haut, boutons en bas).
+- Web : une adresse par écran, survol, raccourcis ; sans connexion → connexion directe, « Télécharger l'app » et badges officiels des stores.
+- Administration dans l'app web, derrière le compte de Thomas : chiffres seulement, comptes (bloquer, supprimer), annonce, état du serveur.
+
+## Design system (résumé, détail dans `design-system.md`)
+
+- D1 couleurs des données « piste 1 » ; D3 sombre en Crème + transparences ; D4 fond Indigo, cartes Nuit en creux ; D5 rouge d'alerte restreint ; D6 barre d'onglets B.
+- T1 Medium pour le 11 pt ; T2 titre 34 ; T3 chrono 56 ; T4 chrono toujours avec deux-points, heure du jour selon la langue.
+- E1 marges 16 ; E2 rayon des cartes 20. I1 Lucide ; I2 jeu d'icônes Serelina.
+- K1 erreurs bloquantes en rouge ; K2 retour d'appui : le standard de chaque plateforme, fourni par le framework.
+- Le + reste un + (pas le logo) : standard de l'industrie, règle d'Apple sur le logo.
+
+## Technique déjà arrêtée côté clients
+
+- Clients en Kotlin : Compose Multiplatform (Android, iOS, web), le web en bêta accepté.
+- Projets séparés dans le même dépôt : backend, web, Android, iOS, avec des bibliothèques communes.

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Décisions, renvoi vers le récapitulatif</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3B5BDB}a:hover{color:#2B44A8}
+</style>
+</helmet>
+<div style="width: 1600px; height: 900px; box-sizing: border-box; padding: 64px; background: #F6F5F1; color: #16181D; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 32px">
+<header style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #3B5BDB">Mis à jour le 2 décembre 2026</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 56px; font-weight: 600; letter-spacing: -0.02em">Les décisions sont sur la page ★ Décisions</h1>
+<p style="margin: 0; font-size: 18px; color: #4F535C; max-width: 1100px">Cette planche servait de journal au fil de l’eau pendant le cadrage. Pour éviter deux listes à tenir, le récapitulatif à jour vit désormais sur la page ★ Décisions : produit et identité, périmètre, navigation et saisie.</p>
+</header>
+<section style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 16px; padding: 32px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600">Ce que cette planche listait « pour plus tard », et où c’en est</h2>
+<ul style="margin: 0; padding-left: 20px; font-size: 16px; line-height: 1.8; color: #2A2D33">
+<li><strong>Parcours tétée</strong> : résolu, un appui, carte du minuteur directe (planche 24)</li>
+<li><strong>Graphiques</strong> : résolu, trois par défaut et catalogue à la carte (planche 29)</li>
+<li><strong>Textes genrés, plusieurs enfants, contenus UK / FR</strong> : résolu en partie (accords selon le sexe, plusieurs enfants, jalons UK / FR retirés) ; langues et presets par pays à venir</li>
+<li><strong>Notifications mobiles</strong> : décidé, notifications sur le téléphone uniquement ; détail en zone Plateformes</li>
+<li><strong>Critères de « preuve en prod »</strong> pour retirer la 0.20 : à définir (zone Migration)</li>
+</ul>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
