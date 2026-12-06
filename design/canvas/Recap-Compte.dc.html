@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Décisions : compte, réglages, contractions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3B5BDB}a:hover{color:#2B44A8}
+</style>
+</helmet>
+<div style="width: 1600px; height: 1100px; box-sizing: border-box; padding: 64px; background: #F7F3EC; color: #1A1D3A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 32px">
+<header style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #3B5A7A">Récapitulatif · mis à jour le 2 décembre 2026</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 54px; font-weight: 600; letter-spacing: -0.02em">Décisions : compte, réglages, contractions</h1>
+<p style="margin: 0; font-size: 18px; color: #4F535C; max-width: 1240px">Planches 32 à 34, tranchées le 2 décembre. Règle de fond : la v1.0 est une API seule, sans tâche planifiée.</p>
+</header>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px"><section style="grid-column: span 1; background: #1A1D3A; border: none; border-radius: 20px; padding: 26px; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; color: #F6F5F1">Règle technique v1.0</h2><ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.65; color: #D9DAD5"><li>Une API seule : aucune tâche planifiée côté serveur</li><li>Donc pas de notifications ni de rappels en v1.0 (plus tard)</li><li>Gardé : minuteur sur l’écran verrouillé (100 % local)</li><li>Deux e-mails seulement : confirmation d’adresse et mot de passe oublié</li><li>Sauvegardes nocturnes : cron sur la machine, hors API</li></ul></section><section style="grid-column: span 1; background: #FFFFFF; border: 1px solid #E8E1D3; border-radius: 20px; padding: 26px; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; color: #1A1D3A">Compte et bienvenue</h2><ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.65; color: #2A2D33"><li>Bienvenue : créer un compte, se connecter, rejoindre par invitation</li><li>Compte : prénom, e-mail, mot de passe ; consentement santé explicite, non pré-coché</li><li>Vérification de l’e-mail obligatoire avant d’aller plus loin</li><li>Le compte se suffit : « Et maintenant ? » propose ajouter un enfant, rejoindre un foyer ou plus tard</li><li>Un foyer vide est créé avec le compte ; barre du bas entière et active, états vides utiles</li></ul></section><section style="grid-column: span 1; background: #FFFFFF; border: 1px solid #E8E1D3; border-radius: 20px; padding: 26px; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; color: #1A1D3A">Onboarding</h2><ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.65; color: #2A2D33"><li>Trois étapes, chacune peut se passer : enfant, fonctions, inviter l’autre parent</li><li>Pas de choix « né / à venir » : la pastille « À venir » dans l’écran enfant</li><li>Le jour J : une carte « La naissance » bascule en suivi de l’enfant</li><li>Invitation : 7 jours, usage unique, annulable depuis Foyer ; rôle annoncé avant le compte</li><li>Sur Android 13+, autorisation demandée au premier minuteur</li></ul></section><section style="grid-column: span 1; background: #FFFFFF; border: 1px solid #E8E1D3; border-radius: 20px; padding: 26px; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; color: #1A1D3A">Réglages</h2><ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.65; color: #2A2D33"><li>Par l’avatar ; une ligne = un écran</li><li>Enfant affiché, préférences (plage de nuit, langue, unités, apparence), compte</li><li>Apparence : clair, sombre, auto (par défaut)</li><li>Données : hébergement au Royaume-Uni, export CSV / JSON, consentement retirable</li><li>Aide : FAQ ; « Signaler un problème » = e-mail pré-rempli</li><li>À propos : pas un dispositif médical, licence open source, source OMS</li></ul></section><section style="grid-column: span 1; background: #FFFFFF; border: 1px solid #E8E1D3; border-radius: 20px; padding: 26px; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; color: #1A1D3A">Suppression du compte</h2><ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.65; color: #2A2D33"><li>Dans l’app (obligatoire Apple et Google)</li><li>Immédiate et définitive, export mis en avant, confirmation par mot de passe</li><li>Le foyer reste s’il a un autre parent, sinon tout est supprimé</li></ul></section><section style="grid-column: span 1; background: #FFFFFF; border: 1px solid #E8E1D3; border-radius: 20px; padding: 26px; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600; color: #1A1D3A">Contractions</h2><ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.65; color: #2A2D33"><li>Pour la personne enceinte, avant la naissance ; n’importe quel parent peut noter pour elle</li><li>Un très grand bouton, même place au début et à la fin ; intensité facultative à l’arrêt</li><li>Carte « Dernière heure » : nombre, écart moyen (début à début), durée moyenne</li><li>Graphique de série : l’écart descend, la durée monte, points selon l’intensité</li><li>Séries : nouvelle série après 1 h sans contraction</li><li>Totalement neutre : aucun repère, aucune consigne, aucun bouton d’appel</li></ul></section></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1100}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

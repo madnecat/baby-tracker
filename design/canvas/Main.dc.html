@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Existant — Baby Tracker 0.20</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3B5BDB}a:hover{color:#2B44A8}
+</style>
+</helmet>
+<div style="width: 1600px; height: 1460px; box-sizing: border-box; padding: 64px; background: #F6F5F1; color: #16181D; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 40px">
+
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #3B5BDB">Existant · v0.20.1 en production</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 56px; font-weight: 600; letter-spacing: -0.02em">Ce que fait Baby Tracker aujourd’hui</h1>
+<p style="margin: 0; font-size: 18px; color: #4F535C; max-width: 900px">Web app React auto-hébergée, un foyer = deux parents + un enfant. Inventaire tiré du code : écrans, saisies, logique métier, contraintes à ne pas casser.</p>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-width: 460px">
+<span style="font-size: 13px; padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E3E1DA">React 18 + Vite</span>
+<span style="font-size: 13px; padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E3E1DA">Recharts</span>
+<span style="font-size: 13px; padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E3E1DA">Node · Express</span>
+<span style="font-size: 13px; padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E3E1DA">SQLite par foyer</span>
+<span style="font-size: 13px; padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E3E1DA">Docker · add-on HA</span>
+<span style="font-size: 13px; padding: 6px 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E3E1DA">i18n en / fr</span>
+</div>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; flex-grow: 1">
+
+<div style="display: flex; flex-direction: column; gap: 24px">
+<section style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Navigation — 6 onglets en bas</h2>
+<ol style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.7; color: #2A2D33">
+<li><strong>Saisie</strong> — tuiles de saisie rapide, bascule Bébé / Maman</li>
+<li><strong>Historique</strong> — liste par jour, filtres par type, édition</li>
+<li><strong>Graphiques</strong> — Sommeil, Alimentation, Couches, Croissance</li>
+<li><strong>Maman</strong> — contractions, médicaments, congélateur</li>
+<li><strong>Calendrier</strong> — jalons admin / médicaux / développement</li>
+<li><strong>Réglages</strong> — profil, langue, thème, rappels, sécurité</li>
+</ol>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Saisie · Bébé</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; font-size: 14px">
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #2a78d6; flex-shrink: 0"></span>Couche (pipi / selles, consistance)</div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #1baf7a; flex-shrink: 0"></span>Tétée (timer, G / D / les deux, pause)</div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #eb6834; flex-shrink: 0"></span>Biberon (ml, contenu)</div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #e34948; flex-shrink: 0"></span>Sommeil (timer)</div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #e87ba4; flex-shrink: 0"></span>Sortie (timer)</div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #4a3aa7; flex-shrink: 0"></span>Médicament (presets perso)</div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #008300; flex-shrink: 0"></span>Température</div>
+<div style="display: flex; gap: 10px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #1c5cab; flex-shrink: 0"></span>Croissance (poids, taille, PC)</div>
+</div>
+<p style="margin: 0; font-size: 14px; color: #4F535C; line-height: 1.5">En tête : carte <strong>Prochain sommeil</strong> — prédiction à partir des fenêtres d’éveil de l’enfant, plage typique par âge, détection d’un timer oublié.</p>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Saisie · Maman</h2>
+<ul style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.7; color: #2A2D33">
+<li>Contractions — timer + intensité à l’arrêt</li>
+<li>Médicaments post-partum — presets NHS avec intervalle et prochaine dose</li>
+<li>Médicament libre, température</li>
+<li>Congélateur de lait — sachets numérotés, dates d’expiration, alertes</li>
+</ul>
+</section>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 24px">
+<section style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Graphiques</h2>
+<ul style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.7; color: #2A2D33">
+<li><strong>Sommeil</strong> — rythme jour/nuit, timeline, progression de la nuit, total par jour</li>
+<li><strong>Alimentation</strong> — minutes de tétée, ml de biberon, bilan qualité des tétées</li>
+<li><strong>Couches</strong> — pipi / selles par jour</li>
+<li><strong>Croissance</strong> — courbes OMS (3e → 97e percentile)</li>
+<li>Périodes : 24 h, 48 h, 7, 30, 90 jours</li>
+</ul>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Historique · Maman · Calendrier</h2>
+<ul style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.7; color: #2A2D33">
+<li>Historique bébé groupé par jour, filtre par type et par médicament, édition de chaque entrée</li>
+<li>Onglet Maman : graphique des contractions (écart début à début), historique, congélateur</li>
+<li>Calendrier mensuel de jalons : démarches UK, consulat FR, médical, maman, développement — à cocher</li>
+</ul>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Réglages &amp; plateforme</h2>
+<ul style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.7; color: #2A2D33">
+<li>Profil enfant, langue, thème clair / sombre</li>
+<li>Rappels de médicaments et alertes congélateur par e-mail</li>
+<li>Question « Comment s’est passée la tétée ? » activable</li>
+<li>Mot de passe, déconnexion des autres appareils, « Vos données » (RGPD)</li>
+<li>Multi-foyers isolés, sauvegardes chiffrées nocturnes, bannière d’annonce</li>
+</ul>
+</section>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 24px">
+<section style="background: #16181D; color: #F6F5F1; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">À préserver pour la prod</h2>
+<ul style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.7; color: #D9DAD5">
+<li>Identifiants stockés : 8 types d’événements, clés de jalons, noms de médicaments</li>
+<li>Champs <code style="font-size: 13px">details</code> JSON : côtés, pauses, intensité, qualité de tétée</li>
+<li>Comptes et sessions existants, préférences langue / thème</li>
+<li>Les deux modes d’installation (serveur et Home Assistant)</li>
+</ul>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Points forts</h2>
+<ul style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.7; color: #2A2D33">
+<li>Logique métier riche : prédiction de sommeil, pauses de tétée, sein suggéré, OMS</li>
+<li>Deux parents synchronisés sur le même timer</li>
+<li>i18n déjà propre (catalogues, pluriels, formats locaux)</li>
+<li>Palette par type testée daltonisme</li>
+</ul>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #E3E1DA; border-radius: 16px; padding: 28px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 600">Ce qui freine une v1 commerciale</h2>
+<ul style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.7; color: #2A2D33">
+<li>6 onglets (iOS et Material recommandent 3 à 5)</li>
+<li>Maman présent deux fois : bascule sur Saisie + onglet dédié</li>
+<li>Icônes emoji, pas de système d’icônes</li>
+<li>Tuiles sans « il y a 2 h 10 » : on ne voit pas la dernière fois</li>
+<li>Un seul enfant par foyer ; textes de sommeil au féminin</li>
+<li>Contenus très UK / FR : presets NHS, jalons consulat</li>
+<li>Web seulement : pas de notifications push, widgets ni montre</li>
+</ul>
+</section>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":1460}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

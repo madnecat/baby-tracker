@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Navigation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1A1D3A}a:hover{color:#1A1D3A}
+</style>
+</helmet>
+<div style="width: 1600px; height: 2560px; box-sizing: border-box; padding: 64px; background: #F7F3EC; color: #1A1D3A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 36px">
+<header style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #3B5A7A">Design system · Référence</p>
+<h1 style="margin: 0; font-size: 50px; font-weight: 700; letter-spacing: -0.02em">Navigation</h1>
+<p style="margin: 0; font-size: 18px; color: #3B5A7A; max-width: 1280px">La référence : barre d’onglets, rail, barre latérale et saisie. Clair et sombre côte à côte.</p>
+</header>
+<section style="background: #F7F3EC; border: 2px solid #1A1D3A; border-radius: 24px; padding: 24px 28px; display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font-size: 20px; font-weight: 700; color: #1A1D3A">Règles</p><ul style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.7; color: #1A1D3A"><li>Les quatre mêmes onglets partout : Aujourd’hui, Journal, Tendances, Foyer. Icônes Lucide : sun, calendar, chart-line, users</li><li>Le + : centre de la barre → haut du rail → « + Noter » en tête de la barre latérale. Toujours en bouton principal</li><li>Personne affichée : avatar en haut à droite (compact, moyen) → bloc en bas de la barre latérale (large)</li><li>Minuteur : mini-barre au-dessus de la barre d’onglets (compact, moyen) → rappel dans la barre latérale (large)</li><li>Onglet actif : barre d’onglets, couleur de texte seule ; rail et barre latérale, voile de la couleur du texte derrière (le standard de ces deux composants)</li><li>Libellés : 11 caractères au plus dans la barre d’onglets, dans toutes les langues ; règle du texte trop long ailleurs</li><li>Sombre : barre, rail et barre latérale en Nuit, sans filet ; clair : Crème avec filet Sable clair</li></ul></section><section style="background: #F7F3EC; border: 1px solid #E6C48E; border-radius: 24px; padding: 24px 28px; display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: 20px; font-weight: 700; color: #1A1D3A">1 · La barre d’onglets (téléphone)</p><p style="margin: 0; font-size: 14px; color: #3B5A7A; line-height: 1.5">Quatre onglets et le + au centre, cinq colonnes égales, 12 de marge. Actif : icône et libellé en couleur de texte, Semibold ; inactifs : texte-3. Clair : Crème et filet Sable clair en haut ; sombre : Nuit, sans filet. Pendant un minuteur, la mini-barre se pose juste au-dessus.</p><div style="display: flex; gap: 20px"><div style="flex: 1; background: #F7F3EC; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 18px; min-width: 0"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #3B5A7A">CLAIR</span><div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start"><div style="display: flex; flex-direction: column; gap: 8px"><div style="width: 375px; border-radius: 0 0 28px 28px; overflow: hidden; box-shadow: 0 0 0 1px #E6C48E"><div style="height: 36px; background: #F7F3EC"></div><div style="height: 82px; background: #F7F3EC; box-shadow: inset 0 1px 0 #E6C48E; display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); align-items: center; padding: 0 12px 14px; box-sizing: border-box"><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#1A1D3A"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="4" />
+  <path d="M12 2v2" />
+  <path d="M12 20v2" />
+  <path d="m4.93 4.93 1.41 1.41" />
+  <path d="m17.66 17.66 1.41 1.41" />
+  <path d="M2 12h2" />
+  <path d="M20 12h2" />
+  <path d="m6.34 17.66-1.41 1.41" />
+  <path d="m19.07 4.93-1.41 1.41" />
+</svg><span style="font-size: 11px; font-weight: 600; color: #1A1D3A; white-space: nowrap">Aujourd’hui</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(26,29,58,0.40)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8 2v3" />
+  <path d="M16 2v3" />
+  <rect x="3" y="3" width="18" height="18" rx="2" />
+  <path d="M3 9h18" />
+</svg><span style="font-size: 11px; font-weight: 500; color: rgba(26,29,58,0.40); white-space: nowrap">Journal</span></div><div style="display: flex; justify-content: center"><div style="width: 50px; height: 50px; border-radius: 50%; background: #1A1D3A; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#F7F3EC"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</svg></div></div><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(26,29,58,0.40)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+  <path d="m19 9-5 5-4-4-3 3" />
+</svg><span style="font-size: 11px; font-weight: 500; color: rgba(26,29,58,0.40); white-space: nowrap">Tendances</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(26,29,58,0.40)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+  <circle cx="9" cy="7" r="4" />
+</svg><span style="font-size: 11px; font-weight: 500; color: rgba(26,29,58,0.40); white-space: nowrap">Foyer</span></div></div></div><span style="font-size: 11px; font-weight: 500; color: #3B5A7A">Aujourd’hui actif</span></div><div style="display: flex; flex-direction: column; gap: 8px"><div style="width: 375px; border-radius: 0 0 28px 28px; overflow: hidden; box-shadow: 0 0 0 1px #E6C48E"><div style="height: 36px; background: #F7F3EC"></div><div style="padding: 0 16px 8px; background: #F7F3EC"><div style="height: 56px; border-radius: 28px; background: #F7F3EC; box-shadow: inset 0 0 0 1px #E6C48E; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 18px"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #C9A46C; flex-shrink: 0"></span><span style="flex: 1; font-size: 15px; color: #1A1D3A">Tétée · gauche</span><span style="font-size: 20px; font-weight: 700; color: #1A1D3A; letter-spacing: -0.02em; line-height: 1.05; font-variant-numeric: tabular-nums">18:42</span><div style="width: 44px; height: 44px; border-radius: 50%; background: #1A1D3A; display: flex; align-items: center; justify-content: center"><div style="width: 14px; height: 14px; border-radius: 3px; background: #F7F3EC"></div></div></div></div><div style="height: 82px; background: #F7F3EC; box-shadow: inset 0 1px 0 #E6C48E; display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); align-items: center; padding: 0 12px 14px; box-sizing: border-box"><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(26,29,58,0.40)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="4" />
+  <path d="M12 2v2" />
+  <path d="M12 20v2" />
+  <path d="m4.93 4.93 1.41 1.41" />
+  <path d="m17.66 17.66 1.41 1.41" />
+  <path d="M2 12h2" />
+  <path d="M20 12h2" />
+  <path d="m6.34 17.66-1.41 1.41" />
+  <path d="m19.07 4.93-1.41 1.41" />
+</svg><span style="font-size: 11px; font-weight: 500; color: rgba(26,29,58,0.40); white-space: nowrap">Aujourd’hui</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#1A1D3A"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8 2v3" />
+  <path d="M16 2v3" />
+  <rect x="3" y="3" width="18" height="18" rx="2" />
+  <path d="M3 9h18" />
+</svg><span style="font-size: 11px; font-weight: 600; color: #1A1D3A; white-space: nowrap">Journal</span></div><div style="display: flex; justify-content: center"><div style="width: 50px; height: 50px; border-radius: 50%; background: #1A1D3A; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#F7F3EC"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</svg></div></div><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(26,29,58,0.40)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+  <path d="m19 9-5 5-4-4-3 3" />
+</svg><span style="font-size: 11px; font-weight: 500; color: rgba(26,29,58,0.40); white-space: nowrap">Tendances</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(26,29,58,0.40)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+  <circle cx="9" cy="7" r="4" />
+</svg><span style="font-size: 11px; font-weight: 500; color: rgba(26,29,58,0.40); white-space: nowrap">Foyer</span></div></div></div><span style="font-size: 11px; font-weight: 500; color: #3B5A7A">Journal actif, minuteur en cours</span></div></div></div><div style="flex: 1; background: #1A1D3A; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 18px; min-width: 0"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: rgba(247,243,236,0.65)">SOMBRE</span><div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start"><div style="display: flex; flex-direction: column; gap: 8px"><div style="width: 375px; border-radius: 0 0 28px 28px; overflow: hidden; box-shadow: 0 0 0 1px #12142A"><div style="height: 36px; background: #1A1D3A"></div><div style="height: 82px; background: #12142A;  display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); align-items: center; padding: 0 12px 14px; box-sizing: border-box"><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#F7F3EC"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="4" />
+  <path d="M12 2v2" />
+  <path d="M12 20v2" />
+  <path d="m4.93 4.93 1.41 1.41" />
+  <path d="m17.66 17.66 1.41 1.41" />
+  <path d="M2 12h2" />
+  <path d="M20 12h2" />
+  <path d="m6.34 17.66-1.41 1.41" />
+  <path d="m19.07 4.93-1.41 1.41" />
+</svg><span style="font-size: 11px; font-weight: 600; color: #F7F3EC; white-space: nowrap">Aujourd’hui</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(247,243,236,0.40)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8 2v3" />
+  <path d="M16 2v3" />
+  <rect x="3" y="3" width="18" height="18" rx="2" />
+  <path d="M3 9h18" />
+</svg><span style="font-size: 11px; font-weight: 500; color: rgba(247,243,236,0.40); white-space: nowrap">Journal</span></div><div style="display: flex; justify-content: center"><div style="width: 50px; height: 50px; border-radius: 50%; background: #F7F3EC; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#12142A"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</svg></div></div><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(247,243,236,0.40)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+  <path d="m19 9-5 5-4-4-3 3" />
+</svg><span style="font-size: 11px; font-weight: 500; color: rgba(247,243,236,0.40); white-space: nowrap">Tendances</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(247,243,236,0.40)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+  <circle cx="9" cy="7" r="4" />
+</svg><span style="font-size: 11px; font-weight: 500; color: rgba(247,243,236,0.40); white-space: nowrap">Foyer</span></div></div></div><span style="font-size: 11px; font-weight: 500; color: rgba(247,243,236,0.65)">Aujourd’hui actif</span></div><div style="display: flex; flex-direction: column; gap: 8px"><div style="width: 375px; border-radius: 0 0 28px 28px; overflow: hidden; box-shadow: 0 0 0 1px #12142A"><div style="height: 36px; background: #1A1D3A"></div><div style="padding: 0 16px 8px; background: #1A1D3A"><div style="height: 56px; border-radius: 28px; background: #12142A;  display: flex; align-items: center; gap: 10px; padding: 0 6px 0 18px"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #C9A46C; flex-shrink: 0"></span><span style="flex: 1; font-size: 15px; color: #F7F3EC">Tétée · gauche</span><span style="font-size: 20px; font-weight: 700; color: #F7F3EC; letter-spacing: -0.02em; line-height: 1.05; font-variant-numeric: tabular-nums">18:42</span><div style="width: 44px; height: 44px; border-radius: 50%; background: #F7F3EC; display: flex; align-items: center; justify-content: center"><div style="width: 14px; height: 14px; border-radius: 3px; background: #12142A"></div></div></div></div><div style="height: 82px; background: #12142A;  display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); align-items: center; padding: 0 12px 14px; box-sizing: border-box"><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(247,243,236,0.40)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="4" />
+  <path d="M12 2v2" />
+  <path d="M12 20v2" />
+  <path d="m4.93 4.93 1.41 1.41" />
+  <path d="m17.66 17.66 1.41 1.41" />
+  <path d="M2 12h2" />
+  <path d="M20 12h2" />
+  <path d="m6.34 17.66-1.41 1.41" />
+  <path d="m19.07 4.93-1.41 1.41" />
+</svg><span style="font-size: 11px; font-weight: 500; color: rgba(247,243,236,0.40); white-space: nowrap">Aujourd’hui</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#F7F3EC"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8 2v3" />
+  <path d="M16 2v3" />
+  <rect x="3" y="3" width="18" height="18" rx="2" />
+  <path d="M3 9h18" />
+</svg><span style="font-size: 11px; font-weight: 600; color: #F7F3EC; white-space: nowrap">Journal</span></div><div style="display: flex; justify-content: center"><div style="width: 50px; height: 50px; border-radius: 50%; background: #F7F3EC; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#12142A"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</svg></div></div><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(247,243,236,0.40)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+  <path d="m19 9-5 5-4-4-3 3" />
+</svg><span style="font-size: 11px; font-weight: 500; color: rgba(247,243,236,0.40); white-space: nowrap">Tendances</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(247,243,236,0.40)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+  <circle cx="9" cy="7" r="4" />
+</svg><span style="font-size: 11px; font-weight: 500; color: rgba(247,243,236,0.40); white-space: nowrap">Foyer</span></div></div></div><span style="font-size: 11px; font-weight: 500; color: rgba(247,243,236,0.65)">Journal actif, minuteur en cours</span></div></div></div></div></section><section style="background: #F7F3EC; border: 1px solid #E6C48E; border-radius: 24px; padding: 24px 28px; display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: 20px; font-weight: 700; color: #1A1D3A">2 · Le rail (moyen) et la barre latérale (large)</p><p style="margin: 0; font-size: 14px; color: #3B5A7A; line-height: 1.5">Rail : le + en haut (56), les quatre onglets avec libellé. Barre latérale : logo, « + Noter » en tête, les onglets, le rappel du minuteur, la personne affichée en bas. L’onglet actif porte un voile de la couleur du texte (8 % en clair, 10 % en sombre), comme l’indicateur de Material 3 et la sélection des barres latérales d’Apple : la même transparence que l’appui (K2), pas une nouvelle couleur.</p><div style="display: flex; gap: 20px"><div style="flex: 1; background: #F7F3EC; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 18px; min-width: 0"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #3B5A7A">CLAIR</span><div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start"><div style="display: flex; flex-direction: column; gap: 8px"><div style="width: 92px; height: 600px; border-radius: 20px; overflow: hidden; background: #F7F3EC; box-shadow: inset 0 0 0 1px #E6C48E; display: flex; flex-direction: column; align-items: center; gap: 22px; padding-top: 24px; box-sizing: border-box; flex-shrink: 0"><div style="width: 56px; height: 56px; border-radius: 50%; background: #1A1D3A; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#F7F3EC"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</svg></div><div style="display: flex; flex-direction: column; gap: 18px; margin-top: 10px"><div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 56px; height: 32px; border-radius: 16px;  display: flex; align-items: center; justify-content: center"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#3B5A7A"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="4" />
+  <path d="M12 2v2" />
+  <path d="M12 20v2" />
+  <path d="m4.93 4.93 1.41 1.41" />
+  <path d="m17.66 17.66 1.41 1.41" />
+  <path d="M2 12h2" />
+  <path d="M20 12h2" />
+  <path d="m6.34 17.66-1.41 1.41" />
+  <path d="m19.07 4.93-1.41 1.41" />
+</svg></div><span style="font-size: 11px; font-weight: 500; color: #3B5A7A">Aujourd’hui</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 56px; height: 32px; border-radius: 16px; background: rgba(26,29,58,0.08); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#1A1D3A"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8 2v3" />
+  <path d="M16 2v3" />
+  <rect x="3" y="3" width="18" height="18" rx="2" />
+  <path d="M3 9h18" />
+</svg></div><span style="font-size: 11px; font-weight: 600; color: #1A1D3A">Journal</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 56px; height: 32px; border-radius: 16px;  display: flex; align-items: center; justify-content: center"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#3B5A7A"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+  <path d="m19 9-5 5-4-4-3 3" />
+</svg></div><span style="font-size: 11px; font-weight: 500; color: #3B5A7A">Tendances</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 56px; height: 32px; border-radius: 16px;  display: flex; align-items: center; justify-content: center"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#3B5A7A"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+  <circle cx="9" cy="7" r="4" />
+</svg></div><span style="font-size: 11px; font-weight: 500; color: #3B5A7A">Foyer</span></div></div></div><span style="font-size: 11px; font-weight: 500; color: #3B5A7A">rail · Journal actif</span></div><div style="display: flex; flex-direction: column; gap: 8px"><div style="width: 264px; height: 600px; border-radius: 20px; overflow: hidden; background: #F7F3EC; box-shadow: inset 0 0 0 1px #E6C48E; display: flex; flex-direction: column; gap: 16px; padding: 24px 14px 14px; box-sizing: border-box; flex-shrink: 0"><span style="font-size: 13px; font-weight: 500; letter-spacing: 0.32em; color: #1A1D3A; padding: 0 14px">SERELINA</span><div style="height: 48px; border-radius: 24px; background: #1A1D3A; color: #F7F3EC; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600"><svg width="20" height="20" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#F7F3EC"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</svg>Noter</div><div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 44px; border-radius: 22px; padding: 0 14px; display: flex; align-items: center; gap: 12px; background: rgba(26,29,58,0.08);"><svg width="22" height="22" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#1A1D3A"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="4" />
+  <path d="M12 2v2" />
+  <path d="M12 20v2" />
+  <path d="m4.93 4.93 1.41 1.41" />
+  <path d="m17.66 17.66 1.41 1.41" />
+  <path d="M2 12h2" />
+  <path d="M20 12h2" />
+  <path d="m6.34 17.66-1.41 1.41" />
+  <path d="m19.07 4.93-1.41 1.41" />
+</svg><span style="font-size: 15px; font-weight: 600; color: #1A1D3A">Aujourd’hui</span></div><div style="height: 44px; border-radius: 22px; padding: 0 14px; display: flex; align-items: center; gap: 12px; "><svg width="22" height="22" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#3B5A7A"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8 2v3" />
+  <path d="M16 2v3" />
+  <rect x="3" y="3" width="18" height="18" rx="2" />
+  <path d="M3 9h18" />
+</svg><span style="font-size: 15px; font-weight: 500; color: #3B5A7A">Journal</span></div><div style="height: 44px; border-radius: 22px; padding: 0 14px; display: flex; align-items: center; gap: 12px; "><svg width="22" height="22" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#3B5A7A"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+  <path d="m19 9-5 5-4-4-3 3" />
+</svg><span style="font-size: 15px; font-weight: 500; color: #3B5A7A">Tendances</span></div><div style="height: 44px; border-radius: 22px; padding: 0 14px; display: flex; align-items: center; gap: 12px; "><svg width="22" height="22" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#3B5A7A"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+  <circle cx="9" cy="7" r="4" />
+</svg><span style="font-size: 15px; font-weight: 500; color: #3B5A7A">Foyer</span></div></div><div style="border-radius: 16px; padding: 12px 14px; box-shadow: inset 0 0 0 1px #E6C48E; display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #3B5A7A"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #C9A46C; flex-shrink: 0"></span>Tétée · gauche</span><span style="font-size: 24px; font-weight: 700; color: #1A1D3A; letter-spacing: -0.02em; line-height: 1.05; font-variant-numeric: tabular-nums">18:42</span></div><div style="margin-top: auto"><div style="display: flex; align-items: center; gap: 10px; padding: 10px 8px; border-radius: 16px; box-shadow: inset 0 1px 0 #E6C48E;"><div style="width: 36px; height: 36px; border-radius: 50%; background: #3B5A7A; color: #F7F3EC; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; ">L</div><div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600; color: #1A1D3A">Léa</span><span style="font-size: 11px; color: #3B5A7A">changer · réglages</span></div><svg width="18" height="18" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#3B5A7A"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m7 15 5 5 5-5" />
+  <path d="m7 9 5-5 5 5" />
+</svg></div></div></div><span style="font-size: 11px; font-weight: 500; color: #3B5A7A">barre latérale · Aujourd’hui actif</span></div></div></div><div style="flex: 1; background: #1A1D3A; border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 18px; min-width: 0"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: rgba(247,243,236,0.65)">SOMBRE</span><div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start"><div style="display: flex; flex-direction: column; gap: 8px"><div style="width: 92px; height: 600px; border-radius: 20px; overflow: hidden; background: #12142A;  display: flex; flex-direction: column; align-items: center; gap: 22px; padding-top: 24px; box-sizing: border-box; flex-shrink: 0"><div style="width: 56px; height: 56px; border-radius: 50%; background: #F7F3EC; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#12142A"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</svg></div><div style="display: flex; flex-direction: column; gap: 18px; margin-top: 10px"><div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 56px; height: 32px; border-radius: 16px;  display: flex; align-items: center; justify-content: center"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(247,243,236,0.65)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="4" />
+  <path d="M12 2v2" />
+  <path d="M12 20v2" />
+  <path d="m4.93 4.93 1.41 1.41" />
+  <path d="m17.66 17.66 1.41 1.41" />
+  <path d="M2 12h2" />
+  <path d="M20 12h2" />
+  <path d="m6.34 17.66-1.41 1.41" />
+  <path d="m19.07 4.93-1.41 1.41" />
+</svg></div><span style="font-size: 11px; font-weight: 500; color: rgba(247,243,236,0.65)">Aujourd’hui</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 56px; height: 32px; border-radius: 16px; background: rgba(247,243,236,0.10); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#F7F3EC"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8 2v3" />
+  <path d="M16 2v3" />
+  <rect x="3" y="3" width="18" height="18" rx="2" />
+  <path d="M3 9h18" />
+</svg></div><span style="font-size: 11px; font-weight: 600; color: #F7F3EC">Journal</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 56px; height: 32px; border-radius: 16px;  display: flex; align-items: center; justify-content: center"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(247,243,236,0.65)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+  <path d="m19 9-5 5-4-4-3 3" />
+</svg></div><span style="font-size: 11px; font-weight: 500; color: rgba(247,243,236,0.65)">Tendances</span></div><div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 56px; height: 32px; border-radius: 16px;  display: flex; align-items: center; justify-content: center"><svg width="24" height="24" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(247,243,236,0.65)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+  <circle cx="9" cy="7" r="4" />
+</svg></div><span style="font-size: 11px; font-weight: 500; color: rgba(247,243,236,0.65)">Foyer</span></div></div></div><span style="font-size: 11px; font-weight: 500; color: rgba(247,243,236,0.65)">rail · Journal actif</span></div><div style="display: flex; flex-direction: column; gap: 8px"><div style="width: 264px; height: 600px; border-radius: 20px; overflow: hidden; background: #12142A;  display: flex; flex-direction: column; gap: 16px; padding: 24px 14px 14px; box-sizing: border-box; flex-shrink: 0"><span style="font-size: 13px; font-weight: 500; letter-spacing: 0.32em; color: #F7F3EC; padding: 0 14px">SERELINA</span><div style="height: 48px; border-radius: 24px; background: #F7F3EC; color: #12142A; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600"><svg width="20" height="20" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#12142A"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M5 12h14" />
+  <path d="M12 5v14" />
+</svg>Noter</div><div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 44px; border-radius: 22px; padding: 0 14px; display: flex; align-items: center; gap: 12px; background: rgba(247,243,236,0.10);"><svg width="22" height="22" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="#F7F3EC"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="4" />
+  <path d="M12 2v2" />
+  <path d="M12 20v2" />
+  <path d="m4.93 4.93 1.41 1.41" />
+  <path d="m17.66 17.66 1.41 1.41" />
+  <path d="M2 12h2" />
+  <path d="M20 12h2" />
+  <path d="m6.34 17.66-1.41 1.41" />
+  <path d="m19.07 4.93-1.41 1.41" />
+</svg><span style="font-size: 15px; font-weight: 600; color: #F7F3EC">Aujourd’hui</span></div><div style="height: 44px; border-radius: 22px; padding: 0 14px; display: flex; align-items: center; gap: 12px; "><svg width="22" height="22" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(247,243,236,0.65)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M8 2v3" />
+  <path d="M16 2v3" />
+  <rect x="3" y="3" width="18" height="18" rx="2" />
+  <path d="M3 9h18" />
+</svg><span style="font-size: 15px; font-weight: 500; color: rgba(247,243,236,0.65)">Journal</span></div><div style="height: 44px; border-radius: 22px; padding: 0 14px; display: flex; align-items: center; gap: 12px; "><svg width="22" height="22" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(247,243,236,0.65)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+  <path d="m19 9-5 5-4-4-3 3" />
+</svg><span style="font-size: 15px; font-weight: 500; color: rgba(247,243,236,0.65)">Tendances</span></div><div style="height: 44px; border-radius: 22px; padding: 0 14px; display: flex; align-items: center; gap: 12px; "><svg width="22" height="22" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(247,243,236,0.65)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <path d="M16 3.128a4 4 0 0 1 0 7.744" />
+  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+  <circle cx="9" cy="7" r="4" />
+</svg><span style="font-size: 15px; font-weight: 500; color: rgba(247,243,236,0.65)">Foyer</span></div></div><div style="border-radius: 16px; padding: 12px 14px; background: #1A1D3A; display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: rgba(247,243,236,0.65)"><span style="display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #C9A46C; flex-shrink: 0"></span>Tétée · gauche</span><span style="font-size: 24px; font-weight: 700; color: #F7F3EC; letter-spacing: -0.02em; line-height: 1.05; font-variant-numeric: tabular-nums">18:42</span></div><div style="margin-top: auto"><div style="display: flex; align-items: center; gap: 10px; padding: 10px 8px; border-radius: 16px; box-shadow: inset 0 1px 0 #3B5A7A;"><div style="width: 36px; height: 36px; border-radius: 50%; background: #3B5A7A; color: #F7F3EC; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; ">L</div><div style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600; color: #F7F3EC">Léa</span><span style="font-size: 11px; color: rgba(247,243,236,0.65)">changer · réglages</span></div><svg width="18" height="18" style="display: block; flex-shrink: 0"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="rgba(247,243,236,0.65)"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m7 15 5 5 5-5" />
+  <path d="m7 9 5-5 5 5" />
+</svg></div></div></div><span style="font-size: 11px; font-weight: 500; color: rgba(247,243,236,0.65)">barre latérale · Aujourd’hui actif</span></div></div></div></div></section><section style="background: #F7F3EC; border: 1px solid #E6C48E; border-radius: 22px; padding: 24px 28px; display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font-size: 20px; font-weight: 700; color: #1A1D3A">Selon la largeur</p><div style="display: grid; grid-template-columns: 1.2fr 1.3fr 1fr 1.2fr; gap: 14px; padding: 8px 0; border-bottom: 1px solid #E6C48E; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #3B5A7A"><span>CLASSE</span><span>NAVIGATION</span><span>LE +</span><span>PERSONNE AFFICHÉE</span></div><div style="display: grid; grid-template-columns: 1.2fr 1.3fr 1fr 1.2fr; gap: 14px; padding: 10px 0; border-bottom: 1px solid #E6C48E; align-items: center; font-size: 13px; color: #1A1D3A; line-height: 1.45"><span>Compacte < 600</span><span>Barre d’onglets en bas</span><span>Au centre de la barre</span><span>Avatar en haut à droite</span></div><div style="display: grid; grid-template-columns: 1.2fr 1.3fr 1fr 1.2fr; gap: 14px; padding: 10px 0; border-bottom: 1px solid #E6C48E; align-items: center; font-size: 13px; color: #1A1D3A; line-height: 1.45"><span>Moyenne 600–840</span><span>Rail à gauche, libellés courts</span><span>En haut du rail</span><span>Avatar en haut à droite</span></div><div style="display: grid; grid-template-columns: 1.2fr 1.3fr 1fr 1.2fr; gap: 14px; padding: 10px 0; border-bottom: 1px solid #E6C48E; align-items: center; font-size: 13px; color: #1A1D3A; line-height: 1.45"><span>Large > 840</span><span>Barre latérale</span><span>« + Noter » en tête</span><span>Bloc en bas de la barre latérale</span></div></section><section style="background: #F7F3EC; border: 1px solid #E6C48E; border-radius: 22px; padding: 24px 28px; display: flex; flex-direction: column; gap: 8px"><p style="margin: 0; font-size: 20px; font-weight: 700; color: #1A1D3A">Saisie</p><ul style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.7; color: #1A1D3A"><li>Compacte : feuille qui monte du bas (rayon 28 en haut)</li><li>Moyenne : panneau à droite, par-dessus, fond assombri</li><li>Large : panneau à droite, à côté, sans assombrir ; pas d’épinglage</li><li>Feuilles et panneaux en sombre : fond Nuit</li></ul></section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":2560}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
