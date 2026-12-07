@@ -12,8 +12,10 @@ by the process. So the order is fixed and the checks are a script, not a memory.
 **This is enforced, not advisory.** A `PreToolUse` hook (`.claude/settings.json` -> `.claude/hooks/guard.mjs`)
 refuses `git worktree add` until `preflight.sh start` passes, and refuses every command that touches the Pi
 or the add-on (`PI_SSH`, `/local_apps`, `ha apps|store`, the connection file) until `preflight.sh deploy`
-passes. A GitHub Action (`.github/workflows/version-bump.yml`) fails any PR to `main` whose `config.yaml`
-version is not exactly one step above `main`'s. Other people using the open-source repo are not bound by
+passes. A GitHub Action (`.github/workflows/version-bump.yml`) fails any PR to `main` that changes the app
+(`server/`, `web/`, `translations/`, `Dockerfile`, `config.yaml`) and whose `config.yaml` version is not exactly
+one step above `main`'s. **The version is the app's version: a PR that only touches documentation, design or
+tooling (`docs/`, `design/`, `.claude/`, `.github/`, `*.md`) never bumps it** (user's rule, 2026-12-07). Other people using the open-source repo are not bound by
 any of it; for this household's deployment there is no other path.
 
 `preflight.sh` (next to this file) exits non-zero with `REFUSED: ...` when a rule is broken. **A refusal
@@ -46,7 +48,8 @@ The number is never remembered or guessed. Read it from `origin/main`:
 bash .claude/skills/workflow/preflight.sh version
 ```
 
-A fix bumps the patch, a feature the minor, from **that** number. Run it again **right before opening the PR**
+Only when the PR changes the app (see above): a fix bumps the patch, a feature the minor, from **that** number.
+Documentation, design or tooling only: no bump, skip this step. Run it again **right before opening the PR**
 and after **every** rebase: if another PR merged meanwhile, the number moves. After a rebase, a conflict in
 `config.yaml` is resolved to "origin/main's version plus one step", then check
 `git diff origin/main -- config.yaml` shows that one line and `git grep -n '^<<<<<<<\|^>>>>>>>'` finds nothing
@@ -61,7 +64,7 @@ In this order:
    scratch `DATA_DIR` (outside the repo, never real data, never in tests or fixtures), run the server and
    `vite`, and give the user the URL and a login so they can look before anything is committed. Leave the
    servers running until the user says to stop, then stop them.
-3. Commit (including the version bump from step 2) and open the PR against `main`.
+3. Commit (including the version bump from step 2, if the app changed) and open the PR against `main`.
 4. **Stop.** The user reviews and merges. Do not deploy, do not "prepare" the deploy (no staging on
    the Pi, no `ha` commands), do not ask to deploy before the PR is merged.
 

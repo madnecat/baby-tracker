@@ -1,6 +1,9 @@
-# Every PR to main must move config.yaml's version exactly one step above main's, and must not
+# Every PR to main that changes the app (what ships in the image: server/, web/, translations/,
+# Dockerfile, config.yaml) must move config.yaml's version exactly one step above main's, and must not
 # contain conflict markers. Supervisor only updates an add-on when the version changes, and the
 # version on the Pi must always exist on main (see .claude/skills/workflow/SKILL.md).
+# A PR that only touches documentation, design or tooling (docs/, design/, .claude/, .github/, *.md)
+# keeps the version as it is.
 name: version-bump
 on:
   pull_request:
@@ -19,6 +22,10 @@ jobs:
           new="$(get < config.yaml)"
           echo "main: $base, this PR: $new"
           if grep -rnE '^(<<<<<<<|>>>>>>>) ' config.yaml; then echo "conflict markers in config.yaml"; exit 1; fi
+          app="$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -E '^(server/|web/|translations/|Dockerfile$|config\.yaml$)' | grep -vE '\.md$' || true)"
+          if [ -z "$app" ]; then
+            if [ "$new" = "$base" ]; then echo "no app change (documentation, design or tooling only): version stays $base"; exit 0; fi
+            echo "the version changed although the app did not"; fi
           IFS=. read -r bM bm bp <<< "$base"; IFS=. read -r nM nm np <<< "$new"
           ok=0
           [ "$nM" = "$bM" ] && [ "$nm" = "$bm" ] && [ "$np" = "$((bp+1))" ] && ok=1          # patch step
