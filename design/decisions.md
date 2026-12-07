@@ -119,3 +119,9 @@
 
 - Clients en Kotlin : Compose Multiplatform (Android, iOS, web), le web en bêta accepté.
 - Projets séparés dans le même dépôt : backend, web, Android, iOS, avec des bibliothèques communes.
+
+## Technique arrêtée côté backend
+
+- Backend en Kotlin / Ktor, en conteneur dans Kubernetes (k3s), déploiement sans coupure (2026-12-07, ADR `docs/v1/adr-001-backend.md`).
+- Toute la logique métier reste sur le serveur ; le seul code partagé avec les clients est le contrat d'API (formats et codes d'erreur), vérifié par un test d'architecture.
+- La v1.0 démarre sur `serelina.candelaresi.fr` à côté de la 0.20 (`baby.candelaresi.fr`) jusqu'à la bascule.
