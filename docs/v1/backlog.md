@@ -4,9 +4,9 @@ Chaque carte est faite pour **une session Claude Code indépendante** : elle dit
 
 ## Comment lancer une session
 
-Copier dans Claude Code, depuis la racine du dépôt, sur la branche `v1` :
+Copier dans Claude Code, depuis la racine du dépôt, à jour de `main` :
 
-> Lis `design/README.md`, `design/decisions.md` et `docs/v1/backlog.md`. Fais la carte **B-XXX** et rien d'autre. Ne touche jamais au code de la 0.20 (`server/`, `web/`) sauf si la carte le dit. Travaille sur une branche `v1/b-xxx-<sujet>` partie de `v1`, commits en français, et ouvre une PR vers `v1`. Si une décision manque, arrête-toi et pose la question au lieu d'inventer.
+> Lis `design/README.md`, `design/decisions.md` et `docs/v1/backlog.md`. Fais la carte **B-XXX** et rien d'autre. Ne touche jamais au code de la 0.20 (`server/`, `web/`) sauf si la carte le dit. Travaille sur une branche courte partie de `main` (par exemple `b-xxx-<sujet>`), commits en français, et ouvre une PR vers `main`. Si une décision manque, arrête-toi et pose la question au lieu d'inventer.
 
 Règles communes à toutes les cartes :
 
@@ -32,7 +32,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 - **Dépend de** : rien.
 
 ### B-002 · Architecture du dépôt et coexistence avec la 0.20 — M
-- **À faire** : `docs/v1/architecture.md` : arborescence cible (projet backend, projet web, projet Android, projet iOS, bibliothèques communes Kotlin), où reste la 0.20 (`server/`, `web/`), outils de build (Gradle pour Kotlin, npm ou autre pour le backend selon B-001), conventions de branches (`main` = 0.20 en prod, `v1` = travail v1.0), comment les deux versions tournent côte à côte (même machine, sous-domaine, ports), schéma d'ensemble.
+- **À faire** : `docs/v1/architecture.md` : arborescence cible (projet backend, projet web, projet Android, projet iOS, bibliothèques communes Kotlin), où reste la 0.20 (`server/`, `web/`), outils de build (Gradle pour Kotlin, npm ou autre pour le backend selon B-001), conventions de branches (trunk-based : branches courtes partant de `main`, mergées dans `main`, la 0.20 et la v1.0 vivant dans des dossiers séparés), comment les deux versions tournent côte à côte (même machine, sous-domaine, ports), schéma d'ensemble.
 - **Fini quand** : validé par Thomas.
 - **Dépend de** : B-001.
 
