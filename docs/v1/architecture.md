@@ -1,6 +1,6 @@
 # Architecture du dépôt et coexistence avec la 0.20
 
-- **Statut** : proposé ; points 1, 2, 3 et 5 tranchés par Thomas, 4 en attente
+- **Statut** : accepté par Thomas le 2026-12-08
 - **Date** : 2026-12-07
 - **Carte** : B-002
 - **S'appuie sur** : `docs/v1/adr-001-backend.md` (Kotlin / Ktor, k3s, logique métier uniquement côté serveur)
@@ -149,9 +149,9 @@ Le code est open source et doit pouvoir être partagé. On part donc du principe
 1. **Dossier `serelina/`** pour toute la v1.0 : oui. Le `README.md` à la racine le dit dès les premières lignes (0.20 à la racine, v1.0 dans `serelina/`).
 2. **Adresse de l'API** : `api-serelina.candelaresi.fr`. `api.serelina.candelaresi.fr` demanderait un certificat Cloudflare payant (deux niveaux de sous-domaine). Avec un vrai domaine plus tard, ce sera `api.<domaine>`.
 3. **Environnement de test** : seulement s'il reste simple, sinon tests en local (voir « Tests avant la prod »).
-4. **Registre d'images** : en attente (voir ci-dessous).
+4. **Images dans GHCR**, le registre d'images de GitHub : oui. k3s ne construit pas d'images, il les télécharge ; GitHub Actions les construit et les teste, et ce qui tourne en prod est exactement ce qui a été testé.
 5. **La 0.20 reste en Docker Compose**, sans y toucher, jusqu'à ce que toutes les familles aient migré.
 
-## Questions encore ouvertes
+## Laissé à B-003
 
-4. **Images dans GHCR**, le registre d'images de GitHub, plutôt que construites sur le VPS comme aujourd'hui.
+Le choix de la base (SQLite ou PostgreSQL) n'est pas tranché ici. Il conditionne le nombre de pods backend et le déploiement sans coupure : B-003 le compare avec cette contrainte en tête.
