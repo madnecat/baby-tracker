@@ -4,12 +4,12 @@
 
 - Modèle de don (mis de côté)
 - Langues prioritaires (la liste des langues dans les maquettes est provisoire)
-- Diversification alimentaire et tummy time : v1.0 ou plus tard ?
 - Option « mon propre serveur » ?
 - Durée du lien « mot de passe oublié » (1 heure proposée, usage unique) — à confirmer côté backend
 
 ## Plus tard (hors v1.0)
 
+- Rendez-vous, diversification alimentaire, premières fois : non dessinés, reportés le 8 déc. (`docs/v1/backlog.md`, « Après la v1.0 »)
 - Notifications et rappels (médicaments, rendez-vous, saisies des autres) : demandent des tâches planifiées
 - Écran « veilleuse » sur pliant posé, la nuit
 - Export PDF pour le pédiatre

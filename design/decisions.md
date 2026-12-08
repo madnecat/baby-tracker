@@ -14,12 +14,13 @@
 
 ## Données, serveur, méthode
 
-- Toutes les données sur le serveur de Thomas, hébergé au Royaume-Uni, sécurisées et sauvegardées. Une base SQLite par foyer.
+- Toutes les données sur le serveur de Thomas, hébergé au Royaume-Uni, sécurisées et sauvegardées. Une base PostgreSQL pour tous les foyers, isolés par une règle de la base (2026-12-08, `docs/v1/base-de-donnees.md`) ; la 0.20 garde sa base SQLite par foyer.
 - **v1.0 = une API seule, sans tâche planifiée.** Pas de notifications, pas de rappels, pas d'e-mails de rappel. Seuls e-mails : confirmation d'adresse et mot de passe oublié. Les sauvegardes nocturnes restent un cron de la machine, hors API.
 - Ce qui se calcule « à la volée » à l'ouverture d'un écran reste permis (ex. poches qui périment).
 - La 0.20 reste en ligne jusqu'à ce que la v1.0 ait fait ses preuves. Code dans `madnecat/baby-tracker`.
 - Refonte de l'algorithme de sommeil : chantier séparé, après le redesign.
 - Méthode : basse fidélité avant toute haute fidélité ; décisions une par une ; on suit les standards de l'industrie plutôt que d'inventer.
+- **La v1.0 ne fait que ce qui est dessiné (8 déc.).** Rendez-vous, diversification et premières fois sont reportés après la v1.0 (`docs/v1/backlog.md`, « Après la v1.0 »).
 
 ## Navigation
 

@@ -1,20 +1,20 @@
 # Base de données et migrations
 
-- **Statut** : proposé, en attente de la décision de Thomas (SQLite ou PostgreSQL)
+- **Statut** : proposé ; PostgreSQL choisi par Thomas le 2026-12-08, document en relecture
 - **Date** : 2026-12-08
 - **Carte** : B-003
 - **S'appuie sur** : `docs/v1/adr-001-backend.md` (Kotlin / Ktor, k3s) et `docs/v1/architecture.md` (dépôt public, coexistence avec la 0.20)
 
 ## En bref
 
-- **Une décision à prendre : SQLite ou PostgreSQL.** C'est elle qui dit si le backend peut être mis à jour sans aucune coupure. Ma recommandation est **PostgreSQL**, en un seul exemplaire dans k3s, avec deux pods backend. La comparaison est juste en dessous.
-- **Le modèle de données est le même dans les deux cas.**
+- **PostgreSQL**, en un seul exemplaire dans k3s, avec deux pods backend : mises à jour sans aucune coupure (choix de Thomas, 2026-12-08). La comparaison avec SQLite reste ci-dessous, pour mémoire.
+- **Le modèle de données** ne couvre que ce qui est dessiné dans `design/`. Les rendez-vous, la diversification et les premières fois sont reportés après la v1.0 (voir la fin du document).
   - Un niveau central : comptes, sessions, foyers, membres, invitations.
   - Les données d'un foyer : personnes (enfants et adultes), fonctions activées, saisies, médicaments, croissance, congélateur, préférences d'affichage.
 - **Migrations** : des fichiers SQL numérotés, joués une seule fois chacun, jamais modifiés après le merge, testés en CI. Une sauvegarde est faite avant chaque migration. Le retour arrière passe par l'image précédente de l'app, ou en dernier recours par la restauration de cette sauvegarde.
 - **Test d'upgrade** : des schémas figés et des données fictives, comme `server/src/upgradeFromProduction.test.js` aujourd'hui. Aucune copie de la prod dans le dépôt, même anonymisée.
 
-## La décision : SQLite ou PostgreSQL
+## La décision : PostgreSQL plutôt que SQLite
 
 | | A · SQLite, un fichier par foyer (comme la 0.20) | B · PostgreSQL, une base pour tous les foyers |
 |---|---|---|
@@ -30,15 +30,11 @@
 | Statistiques de l'admin (tous foyers) | il faut ouvrir tous les fichiers | une requête |
 | Migration depuis la 0.20 | proche : SQLite vers SQLite | un import par foyer (B-007, B-117) |
 
-**Pourquoi je recommande B.** L'exigence n° 4 de l'ADR demande un backend « disponible en permanence ». Avec A, chaque déploiement coupe l'API quelques secondes, et une panne coupe tout jusqu'au redémarrage. Avec B, ni l'un ni l'autre. Le prix, c'est un service de plus à faire tourner, et une isolation entre foyers qui ne vient plus des fichiers : elle passe par une règle appliquée par la base elle-même, et c'est testé.
+**Pourquoi B, choisi le 2026-12-08.** L'exigence n° 4 de l'ADR demande un backend « disponible en permanence ». Avec A, chaque déploiement coupe l'API quelques secondes, et une panne coupe tout jusqu'au redémarrage. Avec B, ni l'un ni l'autre. Le prix, c'est un service de plus à faire tourner, et une isolation entre foyers qui ne vient plus des fichiers : elle passe par une règle appliquée par la base elle-même, et c'est testé.
 
-**Ce que A garde pour lui** : la simplicité (un seul processus, des fichiers), l'isolation physique, et une migration depuis la 0.20 plus directe. Si une coupure de quelques secondes par déploiement te convient, A reste une option saine.
-
-`design/decisions.md` dit aujourd'hui « une base SQLite par foyer ». Cette ligne sera mise à jour selon ta décision.
+**Ce que A gardait pour lui** : la simplicité (un seul processus, des fichiers), l'isolation physique, et une migration depuis la 0.20 plus directe. `design/decisions.md` est mis à jour : la v1.0 n'a plus « une base SQLite par foyer ».
 
 ## Le modèle de données
-
-Il est écrit pour PostgreSQL. Avec SQLite, ce sont les mêmes tables, sans la colonne `household_id` dans les fichiers de foyer, et avec des types SQLite.
 
 ### Conventions
 
@@ -47,9 +43,9 @@ Il est écrit pour PostgreSQL. Avec SQLite, ce sont les mêmes tables, sans la c
 - **Dates du calendrier** (date limite d'une poche, date de naissance) : `date`.
 - **Mesures** : en entiers et en unités du système international : grammes, millimètres, millilitres, dixièmes de degré. Les unités choisies dans les réglages ne servent qu'à l'affichage.
 - **Toute table d'un foyer porte `household_id`**, et ses références vers une autre table du foyer passent par la paire `(household_id, id)`. Une saisie ne peut donc pas pointer vers la personne d'un autre foyer : la base le refuse.
-- `created_at` et `updated_at` sur chaque table. `created_by` désigne le compte qui a saisi (l'avatar « qui a saisi » du Journal).
+- `created_at` et `updated_at` sur chaque table. `entered_by` désigne le compte qui a fait la saisie (l'avatar « qui a saisi » du Journal), à ne pas confondre avec `person_id`, la personne dont parle la saisie.
 
-### Schéma complet (option B, PostgreSQL)
+### Schéma complet (PostgreSQL)
 
 `PK` clé primaire, `FK` clé étrangère, `UK` unique. Dans les tables d'un foyer, `household_id` fait partie de chaque clé étrangère vers une autre table du foyer : la référence se fait par la paire (`household_id`, `id`).
 
@@ -110,7 +106,7 @@ erDiagram
     uuid household_id FK
     text token_hash UK
     text role "parent, caregiver"
-    uuid created_by FK "accounts"
+    uuid entered_by FK "accounts"
     timestamptz expires_at "7 jours"
     timestamptz used_at
     uuid used_by FK "accounts"
@@ -152,7 +148,7 @@ erDiagram
     timestamptz ended_at "vide pendant un minuteur"
     uuid medication_id FK "type medication seulement"
     jsonb details "vérifié par backend/domain"
-    uuid created_by FK "accounts, vide si compte supprimé"
+    uuid entered_by FK "accounts, vide si compte supprimé"
     timestamptz created_at
     timestamptz updated_at
   }
@@ -180,26 +176,7 @@ erDiagram
     int length_mm
     int head_circumference_mm
     text notes
-    uuid created_by FK "accounts"
-    timestamptz created_at
-    timestamptz updated_at
-  }
-  milestones {
-    uuid household_id PK, FK
-    uuid person_id PK, FK
-    text milestone_key PK
-    date completed_on
-    uuid created_by FK "accounts"
-    timestamptz created_at
-  }
-  appointments {
-    uuid id PK
-    uuid household_id FK
-    uuid person_id FK
-    text title
-    timestamptz starts_at
-    text notes
-    uuid created_by FK "accounts"
+    uuid entered_by FK "accounts"
     timestamptz created_at
     timestamptz updated_at
   }
@@ -213,7 +190,7 @@ erDiagram
     text status "frozen, used, expired, discarded"
     timestamptz status_at
     text notes
-    uuid created_by FK "accounts"
+    uuid entered_by FK "accounts"
     timestamptz created_at
     timestamptz updated_at
   }
@@ -237,12 +214,10 @@ erDiagram
   households ||--o{ persons : "contient"
   persons ||--o{ person_features : "active"
   persons ||--o{ events : "concerne"
-  accounts |o--o{ events : "a saisi"
+  accounts |o--o{ events : "a fait la saisie"
   medications |o--o{ events : "prise de"
   persons ||--o{ medications : "suit"
   persons ||--o{ growth_measurements : "mesure"
-  persons ||--o{ milestones : "franchit"
-  persons ||--o{ appointments : "a rendez-vous"
   households ||--o{ freezer_bags : "stocke"
   accounts ||--o{ display_preferences : "choisit"
   households ||--o{ display_preferences : "pour ce foyer"
@@ -250,7 +225,7 @@ erDiagram
 ```
 
 **Suppressions en cascade** :
-- supprimer un compte supprime ses sessions, jetons, préférences et adhésions ; ses saisies restent, avec `created_by` vide (« ancien membre ») ;
+- supprimer un compte supprime ses sessions, jetons, préférences et adhésions ; ses saisies restent, avec `entered_by` vide (« ancien membre ») ;
 - supprimer un foyer supprime toutes ses lignes ;
 - supprimer une personne supprime ses saisies, fiches, mesures et fonctions, après confirmation dans l'app.
 
@@ -266,7 +241,7 @@ erDiagram
 | `login_attempts` | `key` (hachage de l'adresse IP ou de l'e-mail), `attempted_at` | Limitation des tentatives de connexion. Dans la 0.20, elle vit en mémoire, ce qui ne marche plus avec deux pods. |
 | `households` | `id`, `timezone`, `night_start`, `night_end`, `created_at` | La plage de nuit est unique pour le foyer. |
 | `memberships` | `household_id`, `account_id`, `role` (`parent` ou `caregiver`), `person_id` (la fiche de l'adulte dans ce foyer, vide pour un aidant), `joined_at` | Clé : (`household_id`, `account_id`). Le foyer survit à la suppression d'un compte s'il lui reste un parent. |
-| `invitations` | `id`, `household_id`, `token_hash`, `role`, `created_by`, `expires_at` (7 jours), `used_at`, `used_by`, `revoked_at` | QR code ou lien, usage unique, annulable. |
+| `invitations` | `id`, `household_id`, `token_hash`, `role`, `entered_by`, `expires_at` (7 jours), `used_at`, `used_by`, `revoked_at` | QR code ou lien, usage unique, annulable. |
 | `announcements` | `id`, `text_by_language`, `active_from`, `active_until` | L'annonce de l'administration. |
 
 ### Données d'un foyer
@@ -275,15 +250,13 @@ erDiagram
 |---|---|---|
 | `persons` | `id`, `household_id`, `kind` (`child` ou `adult`), `display_name`, `sex` (`female`, `male` ou `unspecified`, pour un enfant), `birth_date` (vide si « À venir »), `due_date`, `color` | Les enfants, et la fiche de chaque parent (pour ses propres saisies : contractions, médicaments, température). Un aidant n'a pas de fiche. |
 | `person_features` | `household_id`, `person_id`, `feature`, `enabled`, `changed_at` | Fonctions à la carte, par personne. Une fonction désactivée cache ses saisies sans les effacer. Liste des fonctions plus bas. |
-| `events` | `id`, `household_id`, `person_id`, `type`, `started_at`, `ended_at` (vide pendant un minuteur), `medication_id`, `details` (JSONB), `created_by`, `created_at`, `updated_at` | Une table pour toutes les saisies, comme dans la 0.20. Le contenu de `details` est vérifié par type dans `backend/domain` (détail plus bas). Une saisie supprimée est effacée ; l'« annuler » de l'app la recrée. |
+| `events` | `id`, `household_id`, `person_id`, `type`, `started_at`, `ended_at` (vide pendant un minuteur), `medication_id`, `details` (JSONB), `entered_by`, `created_at`, `updated_at` | Une table pour toutes les saisies, comme dans la 0.20. Le contenu de `details` est vérifié par type dans `backend/domain` (détail plus bas). Une saisie supprimée est effacée ; l'« annuler » de l'app la recrée. |
 | `medications` | `id`, `household_id`, `person_id`, `name`, `preset_key`, `dose_amount`, `dose_unit`, `interval_minutes`, `max_doses_per_24h`, `daily` (pour un médicament quotidien comme la vitamine D), `archived_at` | La fiche d'un médicament (planche 25 bis). La prochaine dose et le maximum sur 24 h sont calculés par le serveur à partir des saisies. Le retrait archive la fiche et garde l'historique. |
-| `growth_measurements` | `id`, `household_id`, `person_id`, `measured_on`, `weight_g`, `length_mm`, `head_circumference_mm`, `notes`, `created_by` | Courbes OMS. |
-| `milestones` | `household_id`, `person_id`, `milestone_key`, `completed_on` | Repris de la 0.20 (« premières fois »). |
-| `appointments` | `id`, `household_id`, `person_id`, `title`, `starts_at`, `notes` | Pour « Vaccin 4 mois · jeu. 11 déc. » dans « À venir » et les anneaux du Journal (mois). **Question pour Thomas, plus bas.** |
-| `freezer_bags` | `id`, `household_id`, `reference`, `quantity_ml` (1 à 500), `frozen_on`, `expires_on`, `status` (`frozen`, `used`, `expired`, `discarded`), `status_at`, `notes`, `created_by` | Au niveau du foyer, comme décidé. Un numéro est unique parmi les poches encore congelées du foyer. La 0.20 confond « périmée » et « jetée », alors que l'historique du design les distingue : `discarded` est ajouté. |
+| `growth_measurements` | `id`, `household_id`, `person_id`, `measured_on`, `weight_g`, `length_mm`, `head_circumference_mm`, `notes`, `entered_by` | Courbes OMS. |
+| `freezer_bags` | `id`, `household_id`, `reference`, `quantity_ml` (1 à 500), `frozen_on`, `expires_on`, `status` (`frozen`, `used`, `expired`, `discarded`), `status_at`, `notes`, `entered_by` | Au niveau du foyer, comme décidé. Un numéro est unique parmi les poches encore congelées du foyer. La 0.20 confond « périmée » et « jetée », alors que l'historique du design les distingue : `discarded` est ajouté. |
 | `display_preferences` | `account_id`, `household_id`, `displayed_person_id`, `today_cards` (ordre et cartes masquées, par personne), `trends_cards`, `dismissed_suggestions` | Ce que chaque compte a choisi d'afficher. Ce sont des réglages d'affichage, pas des règles métier. |
 
-**Fonctions** (`person_features.feature`) : `breastfeeding`, `bottle`, `pumping_freezer`, `solids`, `diapers`, `sleep`, `night_and_naps`, `outings`, `tummy_time`, `medication_temperature`, `growth`, `contractions` (pour la fiche d'un adulte).
+**Fonctions** (`person_features.feature`) : `breastfeeding`, `bottle`, `pumping_freezer`, `diapers`, `sleep`, `night_and_naps`, `outings`, `tummy_time`, `medication_temperature`, `growth`, `contractions` (pour la fiche d'un adulte).
 
 **Saisies** (`events.type`) et leur `details` :
 
@@ -291,7 +264,6 @@ erDiagram
 |---|---|---|
 | `breastfeeding` | oui | `firstSide`, `sides` (temps à gauche et à droite), `pauses` (début et fin), `quality` et `afterFeed` (facultatifs, à l'arrêt) |
 | `bottle` | non | `volumeMl`, `contents` (lait maternel ou infantile) |
-| `solids` | non | à préciser : le design active la fonction « Diversification » mais ne montre pas sa saisie (question plus bas) |
 | `diaper` | non | `wet`, `dirty`, `consistency` |
 | `sleep` | oui | rien en v1.0 (l'algorithme de sommeil est un chantier séparé) |
 | `outing` | oui | `location` (facultatif) |
@@ -312,7 +284,7 @@ Le nom d'un médicament « Autre… » et la note facultative d'une poche sont l
 - `freezer_bags (household_id, reference) UNIQUE WHERE status = 'frozen'`, et `freezer_bags (household_id, status, expires_on)` : « poches qui périment ».
 - `sessions (expires_at)`, `email_tokens (expires_at)`, `invitations (token_hash) UNIQUE`, `accounts (lower(email)) UNIQUE`.
 
-### Isolation des foyers (option B)
+### Isolation des foyers
 
 Trois barrières :
 
@@ -326,10 +298,10 @@ Trois barrières :
 |---|---|
 | Bienvenue, compte, connexion, mot de passe oublié | `accounts`, `email_tokens`, `sessions`, `login_attempts` |
 | Onboarding : enfant « À venir », fonctions, inviter | `persons` (`due_date`), `person_features`, `invitations` |
-| Aujourd'hui : frise 24 h, résumé de la nuit, prochain sommeil, dernières fois, à venir, cartes contextuelles, suggestions, ordre des cartes | `events`, `households` (plage de nuit, fuseau), `medications`, `appointments`, `freezer_bags`, `display_preferences` |
+| Aujourd'hui : frise 24 h, résumé de la nuit, prochain sommeil, dernières fois, à venir (prochaine dose), cartes contextuelles, suggestions, ordre des cartes | `events`, `households` (plage de nuit, fuseau), `medications`, `freezer_bags`, `display_preferences` |
 | Le + et les saisies (tétée, biberon, couche, sommeil, médicament, température, sortie, tummy time, contraction, congeler une poche) | `events`, `medications`, `freezer_bags` |
 | Minuteurs (deux au plus) | `events` (`ended_at` vide) |
-| Journal : jour, semaine, mois, « qui a saisi », correction, oubli, suppression | `events` (`created_by`), `appointments`, `milestones` |
+| Journal : jour, semaine, mois, « qui a saisi », correction, oubli, suppression | `events` (`entered_by`) |
 | Tendances, courbes OMS | `events`, `growth_measurements`, `persons` (sexe, naissance), `display_preferences` |
 | Contractions : séries, dernière heure | `events` (`contraction`) ; les séries sont calculées par le serveur |
 | Foyer : personnes, rôles, congélateur, ajouter un enfant | `persons`, `memberships`, `freezer_bags` |
@@ -340,7 +312,7 @@ Trois barrières :
 
 ## Migrations
 
-- **Outil** : Flyway. Il joue des fichiers SQL numérotés (`V001__comptes.sql`, `V002__...`) et note dans une table ce qui a été joué. Il marche avec PostgreSQL comme avec SQLite.
+- **Outil** : Flyway. Il joue des fichiers SQL numérotés (`V001__comptes.sql`, `V002__...`) et note dans une table ce qui a été joué.
 - **Pour accéder aux données en Kotlin**, deux candidats :
   - **Exposed** (JetBrains) : des requêtes écrites en Kotlin, l'option la plus courante avec Ktor ;
   - **SQLDelight** : on écrit le SQL, et il génère le code Kotlin typé.
@@ -362,7 +334,6 @@ Trois barrières :
 - **Retour arrière** :
   1. D'abord, revenir à l'image précédente de l'app. C'est sans risque, puisque la migration est compatible avec elle (règle 3).
   2. En dernier recours, restaurer la copie faite avant la migration. On perd alors les saisies faites depuis : c'est une décision de Thomas, jamais automatique.
-- **Option A (SQLite)** : les mêmes règles, mais les migrations sont rejouées sur chaque fichier de foyer au démarrage du pod unique, et la sauvegarde avant migration copie les fichiers.
 
 ## Depuis la 0.20 (pour B-007 et B-117)
 
@@ -378,17 +349,13 @@ Le modèle reprend tout ce que la 0.20 stocke :
 | `events` (`details.who = 'mom'` pour un médicament ou une température) | `events` rattachés à la fiche de ce parent ; les autres, à l'enfant |
 | médicaments saisis librement | une fiche `medications` créée par nom distinct |
 | `growth_measurements` (kg, cm) | `growth_measurements` (g, mm) |
-| `milestone_completions` | `milestones` |
+| `milestone_completions` | pas de table en v1.0 : exportées et gardées avec les sauvegardes de la bascule, pour être reprises quand les premières fois reviendront (carte P-03) |
 | `freezer_bags` | `freezer_bags` (le statut `expired` reste `expired`) |
 | `sessions` | non repris : une reconnexion |
 | `notification_prefs`, `medication_reminders`, `freezer_alert_runs` | non repris : la v1.0 n'a pas de tâche planifiée |
 
-## Questions pour Thomas
+## Décisions de Thomas (2026-12-08)
 
-1. **SQLite (A) ou PostgreSQL (B)** ? Je recommande B pour le déploiement sans coupure.
-2. **Ce que le design montre sans écran pour le saisir**, et qu'aucune carte du backlog ne couvre :
-   - les **rendez-vous** (« Vaccin 4 mois » dans « À venir », anneaux du mois dans le Journal) ;
-   - la **diversification** (fonction activable, sans feuille de saisie).
-
-   Je prévois les tables, et on ajoute au backlog une carte de design pour leurs écrans. Ou bien on les retire de la v1.0 ?
-3. **Premières fois** : la 0.20 a des jalons (`milestones`). On les garde en v1.0 (« les fonctions de la 0.20 restent »), même si aucune planche haute fidélité ne les montre ?
+1. **PostgreSQL**, un seul exemplaire dans k3s, deux pods backend.
+2. **Seulement ce qui est dessiné.** Rendez-vous, diversification et premières fois sont retirés de la v1.0 et gardés en rappel après la v1.0 (backlog, section « Après la v1.0 » ; board, cartes P-01 à P-03 ; note sur le canvas de design).
+3. **`entered_by`** plutôt que `created_by`, pour ne pas confondre la personne qui saisit et la personne concernée.
