@@ -49,6 +49,213 @@ Il est écrit pour PostgreSQL. Avec SQLite, ce sont les mêmes tables, sans la c
 - **Toute table d'un foyer porte `household_id`**, et ses références vers une autre table du foyer passent par la paire `(household_id, id)`. Une saisie ne peut donc pas pointer vers la personne d'un autre foyer : la base le refuse.
 - `created_at` et `updated_at` sur chaque table. `created_by` désigne le compte qui a saisi (l'avatar « qui a saisi » du Journal).
 
+### Schéma complet (option B, PostgreSQL)
+
+`PK` clé primaire, `FK` clé étrangère, `UK` unique. Dans les tables d'un foyer, `household_id` fait partie de chaque clé étrangère vers une autre table du foyer : la référence se fait par la paire (`household_id`, `id`).
+
+```mermaid
+erDiagram
+  accounts {
+    uuid id PK
+    text email UK "insensible à la casse"
+    timestamptz email_verified_at "vide tant que non vérifiée"
+    text password_hash "bcrypt"
+    text display_name
+    text language "fr, en"
+    text units "metric, imperial"
+    text theme "light, dark, vide = auto"
+    timestamptz health_consent_at "vide = consentement retiré"
+    boolean is_admin
+    timestamptz blocked_at
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  sessions {
+    text token_hash PK "SHA-256 du jeton"
+    uuid account_id FK
+    timestamptz created_at
+    timestamptz last_used_at
+    timestamptz expires_at
+  }
+  email_tokens {
+    text token_hash PK
+    uuid account_id FK
+    text purpose "verify_email, reset_password"
+    timestamptz expires_at
+    timestamptz used_at
+    timestamptz created_at
+  }
+  login_attempts {
+    uuid id PK
+    text key "hachage de l'IP ou de l'e-mail"
+    timestamptz attempted_at
+  }
+  households {
+    uuid id PK
+    text timezone "ex. Europe/London"
+    time night_start
+    time night_end
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  memberships {
+    uuid household_id PK, FK
+    uuid account_id PK, FK
+    text role "parent, caregiver"
+    uuid person_id FK "fiche de l'adulte, vide pour un aidant"
+    timestamptz joined_at
+  }
+  invitations {
+    uuid id PK
+    uuid household_id FK
+    text token_hash UK
+    text role "parent, caregiver"
+    uuid created_by FK "accounts"
+    timestamptz expires_at "7 jours"
+    timestamptz used_at
+    uuid used_by FK "accounts"
+    timestamptz revoked_at
+    timestamptz created_at
+  }
+  announcements {
+    uuid id PK
+    jsonb text_by_language
+    timestamptz active_from
+    timestamptz active_until
+    timestamptz created_at
+  }
+  persons {
+    uuid id PK
+    uuid household_id FK
+    text kind "child, adult"
+    text display_name
+    text sex "female, male, unspecified"
+    date birth_date "vide si à venir"
+    date due_date
+    text color
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  person_features {
+    uuid household_id PK, FK
+    uuid person_id PK, FK
+    text feature PK "breastfeeding, bottle, ..."
+    boolean enabled
+    timestamptz changed_at
+  }
+  events {
+    uuid id PK
+    uuid household_id FK
+    uuid person_id FK
+    text type "breastfeeding, bottle, diaper, ..."
+    timestamptz started_at
+    timestamptz ended_at "vide pendant un minuteur"
+    uuid medication_id FK "type medication seulement"
+    jsonb details "vérifié par backend/domain"
+    uuid created_by FK "accounts, vide si compte supprimé"
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  medications {
+    uuid id PK
+    uuid household_id FK
+    uuid person_id FK
+    text name
+    text preset_key "vide pour Autre"
+    numeric dose_amount
+    text dose_unit
+    int interval_minutes
+    int max_doses_per_24h
+    boolean daily "ex. vitamine D"
+    timestamptz archived_at
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  growth_measurements {
+    uuid id PK
+    uuid household_id FK
+    uuid person_id FK
+    date measured_on
+    int weight_g
+    int length_mm
+    int head_circumference_mm
+    text notes
+    uuid created_by FK "accounts"
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  milestones {
+    uuid household_id PK, FK
+    uuid person_id PK, FK
+    text milestone_key PK
+    date completed_on
+    uuid created_by FK "accounts"
+    timestamptz created_at
+  }
+  appointments {
+    uuid id PK
+    uuid household_id FK
+    uuid person_id FK
+    text title
+    timestamptz starts_at
+    text notes
+    uuid created_by FK "accounts"
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  freezer_bags {
+    uuid id PK
+    uuid household_id FK
+    int reference "UK parmi les poches congelées du foyer"
+    int quantity_ml "1 à 500"
+    date frozen_on
+    date expires_on
+    text status "frozen, used, expired, discarded"
+    timestamptz status_at
+    text notes
+    uuid created_by FK "accounts"
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  display_preferences {
+    uuid account_id PK, FK
+    uuid household_id PK, FK
+    uuid displayed_person_id FK "persons"
+    jsonb today_cards "ordre et cartes masquées, par personne"
+    jsonb trends_cards
+    jsonb dismissed_suggestions
+    timestamptz updated_at
+  }
+
+  accounts ||--o{ sessions : "ouvre"
+  accounts ||--o{ email_tokens : "reçoit"
+  accounts ||--o{ memberships : "appartient à"
+  households ||--o{ memberships : "réunit"
+  persons |o--o| memberships : "fiche de l'adulte"
+  households ||--o{ invitations : "invite"
+  accounts ||--o{ invitations : "crée ou utilise"
+  households ||--o{ persons : "contient"
+  persons ||--o{ person_features : "active"
+  persons ||--o{ events : "concerne"
+  accounts |o--o{ events : "a saisi"
+  medications |o--o{ events : "prise de"
+  persons ||--o{ medications : "suit"
+  persons ||--o{ growth_measurements : "mesure"
+  persons ||--o{ milestones : "franchit"
+  persons ||--o{ appointments : "a rendez-vous"
+  households ||--o{ freezer_bags : "stocke"
+  accounts ||--o{ display_preferences : "choisit"
+  households ||--o{ display_preferences : "pour ce foyer"
+  persons |o--o{ display_preferences : "personne affichée"
+```
+
+**Suppressions en cascade** :
+- supprimer un compte supprime ses sessions, jetons, préférences et adhésions ; ses saisies restent, avec `created_by` vide (« ancien membre ») ;
+- supprimer un foyer supprime toutes ses lignes ;
+- supprimer une personne supprime ses saisies, fiches, mesures et fonctions, après confirmation dans l'app.
+
+`login_attempts` et `announcements` ne sont liées à rien : la première est purgée au fil de l'eau, la seconde est gérée par l'administration.
+
 ### Niveau central
 
 | Table | Colonnes principales | Remarques |
