@@ -125,3 +125,4 @@
 - Backend en Kotlin / Ktor, en conteneur dans Kubernetes (k3s), déploiement sans coupure (2026-12-07, ADR `docs/v1/adr-001-backend.md`).
 - Toute la logique métier reste sur le serveur ; le seul code partagé avec les clients est le contrat d'API (formats et codes d'erreur), vérifié par un test d'architecture.
 - La v1.0 démarre sur `serelina.candelaresi.fr` à côté de la 0.20 (`baby.candelaresi.fr`) jusqu'à la bascule.
+- Architecture (2026-12-08, `docs/v1/architecture.md`) : toute la v1.0 dans `serelina/` ; web sur `serelina.candelaresi.fr`, API sur `api-serelina.candelaresi.fr` ; images construites par GitHub Actions et publiées dans GHCR ; la 0.20 reste en Docker Compose, sans y toucher, jusqu'à ce que toutes les familles aient migré ; aucun détail d'exploitation de la vraie instance dans le dépôt public.

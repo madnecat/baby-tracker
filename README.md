@@ -1,5 +1,14 @@
 # Baby Tracker
 
+> **Two versions live in this repository.**
+>
+> | | Where | Status |
+> |---|---|---|
+> | **0.20** (this README) | repository root: `server/`, `web/`, `Dockerfile`, `config.yaml`, `deploy/compose/` | in production, maintained |
+> | **Serelina v1.0** | `serelina/` (Kotlin: Ktor backend, Compose Multiplatform apps) | in development (folder created with the skeleton), see [`docs/v1/`](docs/v1/) |
+>
+> The two never share code. A pull request touches one or the other, never both.
+
 Private baby-care event tracker with WHO growth charts. Self-hosted, either on
 any Linux server with **Docker Compose** or as a local **Home Assistant add-on**.
 
