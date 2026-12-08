@@ -38,7 +38,7 @@
 
 ### Conventions
 
-- **Identifiants** : UUID (version 7, triés dans le temps) partout. Un identifiant ne permet pas de deviner les autres (pas de `/events/41`, `/events/42`).
+- **Identifiants** : UUID version 4, entièrement aléatoires, partout. Un identifiant ne permet pas de deviner les autres (pas de `/events/41`, `/events/42`), et ne contient aucune information (pas de date, contrairement à la version 7).
 - **Instants** : `timestamptz`, stockés en UTC. Le fuseau du foyer (`households.timezone`, par exemple `Europe/London`) sert au serveur pour couper les journées de minuit à minuit et calculer la plage de nuit.
 - **Dates du calendrier** (date limite d'une poche, date de naissance) : `date`.
 - **Mesures** : en entiers et en unités du système international : grammes, millimètres, millilitres, dixièmes de degré. Les unités choisies dans les réglages ne servent qu'à l'affichage.
@@ -55,13 +55,12 @@ erDiagram
     uuid id PK
     text email UK "insensible à la casse"
     timestamptz email_verified_at "vide tant que non vérifiée"
-    text password_hash "bcrypt"
+    text password_hash "Argon2id, ou bcrypt hérité de la 0.20"
     text display_name
     text language "fr, en"
     text units "metric, imperial"
     text theme "light, dark, vide = auto"
     timestamptz health_consent_at "vide = consentement retiré"
-    boolean is_admin
     timestamptz blocked_at
     timestamptz created_at
     timestamptz updated_at
@@ -83,8 +82,12 @@ erDiagram
   }
   login_attempts {
     uuid id PK
-    text key "hachage de l'IP ou de l'e-mail"
+    text key "HMAC de l'IP ou de l'e-mail, clé du serveur"
     timestamptz attempted_at
+  }
+  admins {
+    uuid account_id PK, FK "accounts ; jamais écrite par l'API"
+    timestamptz granted_at
   }
   households {
     uuid id PK
@@ -98,7 +101,7 @@ erDiagram
     uuid household_id PK, FK
     uuid account_id PK, FK
     text role "parent, caregiver"
-    uuid person_id FK "fiche de l'adulte, vide pour un aidant"
+    uuid person_id FK "avec household_id ; fiche de l'adulte, vide pour un aidant"
     timestamptz joined_at
   }
   invitations {
@@ -197,7 +200,7 @@ erDiagram
   display_preferences {
     uuid account_id PK, FK
     uuid household_id PK, FK
-    uuid displayed_person_id FK "persons"
+    uuid displayed_person_id FK "avec household_id"
     jsonb today_cards "ordre et cartes masquées, par personne"
     jsonb trends_cards
     jsonb dismissed_suggestions
@@ -219,26 +222,30 @@ erDiagram
   persons ||--o{ medications : "suit"
   persons ||--o{ growth_measurements : "mesure"
   households ||--o{ freezer_bags : "stocke"
-  accounts ||--o{ display_preferences : "choisit"
-  households ||--o{ display_preferences : "pour ce foyer"
+  accounts |o--o| admins : "administre"
+  memberships ||--o{ display_preferences : "membre qui choisit"
   persons |o--o{ display_preferences : "personne affichée"
 ```
 
 **Suppressions en cascade** :
 - supprimer un compte supprime ses sessions, jetons, préférences et adhésions ; ses saisies restent, avec `entered_by` vide (« ancien membre ») ;
 - supprimer un foyer supprime toutes ses lignes ;
+- quand le dernier parent supprime son compte, le foyer est supprimé en entier, aidants compris (le foyer ne reste que s'il a un autre parent) ;
 - supprimer une personne supprime ses saisies, fiches, mesures et fonctions, après confirmation dans l'app.
 
-`login_attempts` et `announcements` ne sont liées à rien : la première est purgée au fil de l'eau, la seconde est gérée par l'administration.
+`login_attempts` et `announcements` ne sont liées à rien : la première est purgée après 24 heures, la seconde est gérée par l'administration.
+
+`display_preferences` référence `memberships` : on ne peut enregistrer des préférences que pour un foyer dont on est membre.
 
 ### Niveau central
 
 | Table | Colonnes principales | Remarques |
 |---|---|---|
-| `accounts` | `id`, `email` (unique, insensible à la casse), `email_verified_at`, `password_hash`, `display_name`, `language`, `units`, `theme` (`light`, `dark` ou vide pour auto), `health_consent_at`, `is_admin`, `blocked_at` | Mot de passe : bcrypt, 12 caractères minimum (vérifié par `backend/domain`). Suppression du compte : immédiate et définitive (`DELETE`). |
+| `accounts` | `id`, `email` (unique, insensible à la casse), `email_verified_at`, `password_hash`, `display_name`, `language`, `units`, `theme` (`light`, `dark` ou vide pour auto), `health_consent_at`, `blocked_at` | Mot de passe : Argon2id, 12 caractères minimum (vérifié par `backend/domain`) ; les hachages bcrypt de la 0.20 sont acceptés et convertis à la connexion suivante. Suppression du compte : immédiate et définitive (`DELETE`). |
 | `sessions` | `token_hash` (clé), `account_id`, `created_at`, `last_used_at`, `expires_at` | Seul le hachage du jeton est stocké, comme dans la 0.20. « Me déconnecter de mes autres appareils » supprime les autres lignes. |
 | `email_tokens` | `token_hash`, `account_id`, `purpose` (`verify_email` ou `reset_password`), `expires_at`, `used_at` | Mot de passe oublié : 1 heure, usage unique. Le changement de mot de passe supprime toutes les sessions. |
-| `login_attempts` | `key` (hachage de l'adresse IP ou de l'e-mail), `attempted_at` | Limitation des tentatives de connexion. Dans la 0.20, elle vit en mémoire, ce qui ne marche plus avec deux pods. |
+| `login_attempts` | `key` (HMAC de l'adresse IP ou de l'e-mail, avec une clé du serveur), `attempted_at` | Limitation des tentatives de connexion. Dans la 0.20, elle vit en mémoire, ce qui ne marche plus avec deux pods. Purgée après 24 heures (l'adresse IP est une donnée personnelle). |
+| `admins` | `account_id`, `granted_at` | Les comptes administrateurs (Thomas). L'API ne sait pas écrire dans cette table : elle se remplit à la main, sur le serveur. |
 | `households` | `id`, `timezone`, `night_start`, `night_end`, `created_at` | La plage de nuit est unique pour le foyer. |
 | `memberships` | `household_id`, `account_id`, `role` (`parent` ou `caregiver`), `person_id` (la fiche de l'adulte dans ce foyer, vide pour un aidant), `joined_at` | Clé : (`household_id`, `account_id`). Le foyer survit à la suppression d'un compte s'il lui reste un parent. |
 | `invitations` | `id`, `household_id`, `token_hash`, `role`, `entered_by`, `expires_at` (7 jours), `used_at`, `used_by`, `revoked_at` | QR code ou lien, usage unique, annulable. |
@@ -291,6 +298,41 @@ Trois barrières :
 1. **Le code** : chaque requête d'un foyer passe par un dépôt de `backend/persistence` qui exige le foyer en paramètre. Le foyer vient de la session et de `memberships`, jamais de ce que le client envoie.
 2. **La base** : PostgreSQL applique une règle par ligne (*row-level security*) sur toutes les tables d'un foyer. Une transaction ne voit que les lignes du foyer qu'elle a déclaré. Une requête oubliée ne renvoie donc rien d'un autre foyer, au lieu de tout renvoyer.
 3. **Les tests** : pour chaque route, un test vérifie qu'un membre du foyer 1 ne peut ni lire ni modifier le foyer 2.
+
+## Sécurité du modèle
+
+Revue faite le 2026-12-08, avant le merge. Ce qui suit fait partie du modèle : B-101 (squelette) le met en place, et des tests le vérifient.
+
+### Dans la base
+
+1. **Le foyer est déclaré par transaction, jamais par connexion** (`SET LOCAL`). Le backend réutilise ses connexions : un foyer déclaré pour toute la connexion fuiterait vers la requête suivante, celle d'un autre parent. Un test enchaîne deux foyers sur la même connexion et vérifie que le second ne voit rien du premier.
+2. **Deux comptes PostgreSQL pour l'application** :
+   - un compte propriétaire des tables, utilisé seulement par le Job de migration ;
+   - un compte applicatif, sans droit de modifier la structure, soumis aux règles par ligne (`FORCE ROW LEVEL SECURITY` sur toutes les tables d'un foyer, pour que même le propriétaire y soit soumis).
+3. **L'administration est hors de `accounts`**, dans `admins`, que l'API ne sait pas écrire. Une route qui recopierait un champ de trop ne peut donc pas faire d'un compte un administrateur.
+4. **Les chiffres de l'administration** : l'admin, c'est Thomas, et il s'engage à ne pas regarder les données des familles. L'écran d'administration n'affiche que des comptages. Le compte administrateur est protégé comme tout le reste : mot de passe fort et unique, sessions courtes.
+5. **Aucune donnée dans les logs de PostgreSQL** : ni valeur dans les messages d'erreur (un doublon d'e-mail n'écrit pas l'e-mail), ni paramètre de requête, ni requête lente avec ses valeurs. Seuls les connexions, les erreurs sans détail et les durées sont journalisés.
+6. **Toutes les références d'un foyer passent par la paire (foyer, identifiant)**, y compris `memberships.person_id` et `display_preferences.displayed_person_id`. `display_preferences` exige en plus que le compte soit membre du foyer.
+7. **`login_attempts` ne stocke que des HMAC** (clé secrète du serveur), jamais un hachage simple d'e-mail ou d'adresse IP qui se retrouverait par essais, et est purgée après 24 heures.
+8. **Des tailles maximales dans la base** : `details` (4 Ko), les notes, le nom d'un médicament, les prénoms. Un client ne peut pas remplir le disque.
+9. **Un lien ne s'utilise qu'une fois, garanti par la base** (invitation, mot de passe oublié, vérification d'e-mail) : il est consommé en une seule requête, qui ne réussit que s'il n'est ni utilisé, ni annulé, ni expiré. Deux clics simultanés ne peuvent pas passer tous les deux. Les liens contiennent au moins 128 bits aléatoires.
+
+### Accès à PostgreSQL
+
+- Joignable **seulement depuis les pods backend et le Job de migration** (règle réseau de k3s). Aucun port publié.
+- **Thomas a son propre identifiant** pour interroger la base directement, à travers SSH (`kubectl port-forward` sur le VPS), jamais par un port ouvert sur Internet. Ses connexions sont journalisées, sans le contenu des requêtes.
+- Mots de passe forts, rangés dans des secrets Kubernetes créés sur le VPS, jamais dans le dépôt.
+
+### À reporter dans l'API (B-101, B-102)
+
+Ces règles ne sont pas dans la base, mais elles touchent aux mêmes données :
+- **Mots de passe** : Argon2id pour les nouveaux (bcrypt ignore tout au-delà de 72 octets) ; les hachages bcrypt de la 0.20 sont acceptés et convertis à la connexion suivante.
+- **Sessions** : une durée maximale et une fin après une période sans utilisation. Changer de mot de passe ou bloquer un compte supprime ses sessions, et le blocage est revérifié à chaque requête.
+- **Retrait du consentement santé** : il mène à l'export des données puis à la suppression du compte, deux fonctions déjà prévues, à adapter à la nouvelle base.
+
+### Risques acceptés
+
+- **Les données ne sont pas chiffrées sur le disque du VPS.** Les sauvegardes le sont (restic), mais l'hébergeur pourrait techniquement lire le volume. Le chiffrement du disque n'est pas simple sur ce VPS : risque accepté par Thomas le 2026-12-08.
 
 ## Couverture des écrans
 
@@ -359,3 +401,4 @@ Le modèle reprend tout ce que la 0.20 stocke :
 1. **PostgreSQL**, un seul exemplaire dans k3s, deux pods backend.
 2. **Seulement ce qui est dessiné.** Rendez-vous, diversification et premières fois sont retirés de la v1.0 et gardés en rappel après la v1.0 (backlog, section « Après la v1.0 » ; board, cartes P-01 à P-03 ; note sur le canvas de design).
 3. **`entered_by`** plutôt que `created_by`, pour ne pas confondre la personne qui saisit et la personne concernée.
+4. **Revue de sécurité du modèle** : intégrée (section « Sécurité du modèle »). Identifiants en UUID version 4, sans date. Risque du disque non chiffré accepté.
