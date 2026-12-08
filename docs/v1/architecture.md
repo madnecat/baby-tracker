@@ -1,6 +1,6 @@
 # Architecture du dépôt et coexistence avec la 0.20
 
-- **Statut** : proposé, en attente de la validation de Thomas
+- **Statut** : proposé ; points 1, 3 et 5 tranchés par Thomas, 2 et 4 en attente
 - **Date** : 2026-12-07
 - **Carte** : B-002
 - **S'appuie sur** : `docs/v1/adr-001-backend.md` (Kotlin / Ktor, k3s, logique métier uniquement côté serveur)
@@ -93,9 +93,10 @@ flowchart LR
 - **Noms de domaine** : `baby.candelaresi.fr` reste la 0.20, `serelina.candelaresi.fr` est la v1.0. La bascule (B-117) migre les données. Ensuite, `baby.candelaresi.fr` pourra rediriger vers `serelina.candelaresi.fr`.
 - **Tunnels** : un second tunnel Cloudflare (`serelina`), avec son connecteur `cloudflared` dans k3s. La 0.20 et son tunnel ne bougent pas, donc aucun risque pour la prod pendant la mise en place.
 - **Ports** : rien n'est publié sur Internet. Le pare-feu (ufw) garde seulement le port 22. Dans k3s, le backend écoute sur 8080 à l'intérieur du cluster.
-- **Docker et k3s sur la même machine** : k3s a son propre moteur de conteneurs (containerd) et ne touche pas à Docker. On vérifiera que les réseaux internes ne se chevauchent pas (172.28.0.0/24 côté Compose ; 10.42.0.0/16 et 10.43.0.0/16 par défaut côté k3s), et que le pare-feu laisse passer le trafic interne de k3s.
+- **La 0.20 ne doit avoir aucun problème, pendant tout le développement et après la sortie de la v1.0** : les familles migrent à leur rythme, après une annonce. Rien de la v1.0 ne modifie son conteneur, son tunnel, ses données ni ses sauvegardes. Chaque étape d'installation de k3s sur le VPS commence et finit par une vérification que la 0.20 répond.
+- **Docker et k3s sur la même machine** : k3s a son propre moteur de conteneurs (containerd) et ne touche pas à Docker. Avant l'installation, on vérifie sur le VPS que les réseaux internes de k3s ne chevauchent pas celui de Docker Compose, et que le pare-feu laisse passer le trafic interne de k3s.
 - **Mémoire** : la 0.20 est limitée à 1 Go, le backend v1.0 à environ 512 Mo, le reste de k3s à environ 500 Mo. Le VPS a 32 Go.
-- **Environnement de test** : `test-serelina.candelaresi.fr`, derrière Cloudflare Access (seul Thomas y entre), dans un namespace k3s séparé avec des données fictives. Chaque version y passe avant la prod.
+- **Tests avant la prod** : d'abord en local (backend et web lancés sur le PC, données fictives). Un environnement de test en ligne n'est ajouté **que s'il reste simple** : les mêmes images et les mêmes manifestes dans un namespace k3s séparé, une adresse de plus sur le tunnel, Cloudflare Access (gratuit) pour que seul Thomas y entre. B-116 le met en place si cela tient en une demi-journée, sinon on s'en tient au local.
 - **Sauvegardes** : un CronJob k3s la nuit, hors de l'API (la v1.0 n'a pas de tâche planifiée dans l'application), avec restic et rclone comme la 0.20. Le détail est en B-116.
 
 ## Déploiement
@@ -111,16 +112,46 @@ flowchart LR
 
 **Versions** : la v1.0 a sa propre version dans `serelina/gradle.properties`, indépendante de celle de l'add-on 0.20 (`config.yaml`). Elle ne monte que quand le code de la v1.0 change, jamais pour de la doc.
 
+## Dépôt public : ne rien donner contre la vraie instance
+
+Le code est open source et doit pouvoir être partagé. On part donc du principe que quelqu'un, ou une IA, le lira pour chercher des failles. Deux conséquences :
+
+1. **La sécurité ne repose jamais sur le fait que le code soit caché.** Elle repose sur des secrets qui ne sont jamais dans le dépôt, et sur des failles trouvées par nous avant les autres.
+2. **Les détails d'exploitation de la vraie instance restent hors du dépôt.** Le dépôt décrit comment faire tourner Serelina, pas comment notre serveur est configuré.
+
+**Ce qui n'entre jamais dans le dépôt** (ni dans un fichier, ni dans un commit, ni dans une PR) :
+- les secrets : jetons de tunnel, mots de passe, clés de chiffrement des sauvegardes, identifiants SMTP, clés de signature ;
+- l'adresse IP du VPS, son port et son utilisateur SSH ;
+- les identifiants du compte Cloudflare et des tunnels, les règles et les e-mails de Cloudflare Access ;
+- les cibles des sauvegardes, et les adresses e-mail réelles ;
+- les données de production, même anonymisées (les copies de test de B-008 restent en local ou sur le VPS) ;
+- les plans réseau internes du VPS et les réglages du pare-feu.
+
+**Comment on s'y tient** :
+- **Manifestes k3s génériques** dans `serelina/deploy/k3s/` : n'importe qui peut s'en servir pour sa propre instance. Ce qui est propre à notre instance (noms de domaine, réplicas, tailles) vient des variables de GitHub Actions ou du VPS, au moment du déploiement.
+- **Secrets Kubernetes créés sur le VPS**, jamais commités. GitHub Actions n'a que ce qui lui est strictement nécessaire, dans ses secrets chiffrés.
+- **Garde-fous automatiques, gratuits pour un dépôt public** : détection de secrets de GitHub avec blocage du push, Dependabot pour les dépendances, analyse CodeQL du code Kotlin en CI.
+- **Revue de sécurité avant chaque version** (avec le skill `security-review`), et des tests dédiés : un membre d'un foyer ne peut jamais lire un autre foyer, limitation des tentatives de connexion, sessions.
+- **Réponses d'erreur sobres** : ni pile d'appels, ni version exacte des composants renvoyées aux clients.
+- **Un `SECURITY.md`** qui explique comment signaler une faille en privé (signalement privé de GitHub).
+
 ## Conventions de branches
 
 - `main` est la seule branche longue : elle contient la 0.20 en production et la v1.0 en construction, dans des dossiers séparés.
 - Une branche courte par carte, partie de `main` (par exemple `b-101-squelette`), mergée dans `main` par PR après relecture.
 - La 0.20 ne change que pour des corrections. Une PR ne mélange jamais la 0.20 et la v1.0.
 
-## Questions pour Thomas
+## Décisions de Thomas (2026-12-08)
 
-1. **Dossier `serelina/`** pour toute la v1.0 (recommandé), ou les projets Gradle directement à la racine ?
-2. **Web et API sur la même adresse** (`serelina.candelaresi.fr` et `serelina.candelaresi.fr/api`, recommandé), ou une adresse séparée pour l'API (`api.serelina.candelaresi.fr`) ?
-3. **Environnement de test** `test-serelina.candelaresi.fr` derrière Cloudflare Access : d'accord ?
-4. **Images dans GHCR**, le registre de GitHub (recommandé, gratuit pour un dépôt public), plutôt que construites sur le VPS comme aujourd'hui ?
-5. **La 0.20 reste en Docker Compose jusqu'à la bascule**, et seule la v1.0 tourne dans k3s (recommandé : on apprend k3s sans risque pour la prod) ?
+1. **Dossier `serelina/`** pour toute la v1.0 : oui. Le `README.md` à la racine le dit dès les premières lignes (0.20 à la racine, v1.0 dans `serelina/`).
+2. **Adresse de l'API** : en attente (voir ci-dessous).
+3. **Environnement de test** : seulement s'il reste simple, sinon tests en local (voir « Tests avant la prod »).
+4. **Registre d'images** : en attente (voir ci-dessous).
+5. **La 0.20 reste en Docker Compose**, sans y toucher, jusqu'à ce que toutes les familles aient migré.
+
+## Questions encore ouvertes
+
+2. **Adresse de l'API.** Le certificat gratuit de Cloudflare couvre `candelaresi.fr` et un seul niveau de sous-domaine (`*.candelaresi.fr`). `api.serelina.candelaresi.fr` a deux niveaux : il faudrait l'option payante de Cloudflare (Advanced Certificate Manager), exclue. Restent :
+   - `serelina.candelaresi.fr/api` : même adresse que le web, pas de CORS ;
+   - `api-serelina.candelaresi.fr` : adresse séparée, gratuite, et que le tunnel sait servir. Le web et l'API restent sur le même site (`candelaresi.fr`), donc les cookies de session marchent ; il faut un CORS limité à l'adresse du web.
+4. **Images dans GHCR**, le registre d'images de GitHub, plutôt que construites sur le VPS comme aujourd'hui.
