@@ -1,6 +1,6 @@
 # Architecture du dépôt et coexistence avec la 0.20
 
-- **Statut** : proposé ; points 1, 3 et 5 tranchés par Thomas, 2 et 4 en attente
+- **Statut** : proposé ; points 1, 2, 3 et 5 tranchés par Thomas, 4 en attente
 - **Date** : 2026-12-07
 - **Carte** : B-002
 - **S'appuie sur** : `docs/v1/adr-001-backend.md` (Kotlin / Ktor, k3s, logique métier uniquement côté serveur)
@@ -9,7 +9,7 @@
 
 - Toute la v1.0 vit dans **un dossier `serelina/`**, avec un seul build Gradle. La 0.20 (`server/`, `web/`, `Dockerfile`, `config.yaml`, `deploy/compose/`) n'est pas touchée.
 - Sur le VPS, la 0.20 reste en **Docker Compose** sur `baby.candelaresi.fr`, et la v1.0 tourne dans **k3s** sur `serelina.candelaresi.fr`. Les deux sont sur la même machine, sans port public : tout passe par Cloudflare Tunnel, comme aujourd'hui.
-- Sur `serelina.candelaresi.fr`, l'app web est servie à la racine et l'API sous `/api`. C'est la même adresse, donc pas de CORS et des cookies simples.
+- L'app web est sur `serelina.candelaresi.fr`, l'API sur `api-serelina.candelaresi.fr`. Les deux restent sur le même site (`candelaresi.fr`), donc les cookies de session marchent ; l'API n'accepte les appels du navigateur que depuis l'adresse du web (CORS).
 - GitHub Actions construit les images et les publie dans le registre GitHub (GHCR). k3s les récupère de là.
 - Branches courtes partant de `main`, mergées dans `main`.
 
@@ -74,7 +74,7 @@ Comme `backend/*` est en JVM uniquement, il ne peut pas compiler pour Android, i
 ```mermaid
 flowchart LR
   U["Familles<br/>navigateur et apps"] --> CF["Cloudflare<br/>DNS, TLS, Access"]
-  CF -- "tunnel baby-vps" --> C1["cloudflared<br/>(Docker Compose)"]
+  CF -- "tunnel 0.20" --> C1["cloudflared<br/>(Docker Compose)"]
   CF -- "tunnel serelina" --> C2["cloudflared<br/>(pod k3s)"]
   subgraph VPS["VPS Hostinger (Ubuntu)"]
     subgraph DC["Docker Compose — 0.20"]
@@ -83,12 +83,15 @@ flowchart LR
     end
     subgraph K3S["k3s — v1.0"]
       C2 --> T["Traefik<br/>(ingress de k3s)"]
-      T -- "/api" --> B["backend<br/>Ktor, :8080"]
-      T -- "/" --> W["web<br/>fichiers statiques"]
+      T -- "api-serelina" --> B["conteneur backend<br/>Ktor, :8080"]
+      T -- "serelina" --> W["conteneur web<br/>fichiers statiques"]
       B --- D2[("volume persistant<br/>base v1.0")]
     end
   end
+  G["GHCR<br/>images construites et testées<br/>par GitHub Actions"] -. "k3s télécharge les images" .-> K3S
 ```
+
+**Docker et k3s font tourner la même chose : des conteneurs.** Une image construite avec Docker suit un format standard (OCI). k3s la fait tourner avec son propre moteur (containerd) au lieu du moteur Docker. Chaque boîte de k3s ci-dessus est donc un conteneur, exactement comme l'app 0.20. La différence : Docker Compose sait construire une image sur place (c'est ce que fait la 0.20 aujourd'hui), k3s non. Il la télécharge depuis un registre d'images, d'où GHCR.
 
 - **Noms de domaine** : `baby.candelaresi.fr` reste la 0.20, `serelina.candelaresi.fr` est la v1.0. La bascule (B-117) migre les données. Ensuite, `baby.candelaresi.fr` pourra rediriger vers `serelina.candelaresi.fr`.
 - **Tunnels** : un second tunnel Cloudflare (`serelina`), avec son connecteur `cloudflared` dans k3s. La 0.20 et son tunnel ne bougent pas, donc aucun risque pour la prod pendant la mise en place.
@@ -144,14 +147,11 @@ Le code est open source et doit pouvoir être partagé. On part donc du principe
 ## Décisions de Thomas (2026-12-08)
 
 1. **Dossier `serelina/`** pour toute la v1.0 : oui. Le `README.md` à la racine le dit dès les premières lignes (0.20 à la racine, v1.0 dans `serelina/`).
-2. **Adresse de l'API** : en attente (voir ci-dessous).
+2. **Adresse de l'API** : `api-serelina.candelaresi.fr`. `api.serelina.candelaresi.fr` demanderait un certificat Cloudflare payant (deux niveaux de sous-domaine). Avec un vrai domaine plus tard, ce sera `api.<domaine>`.
 3. **Environnement de test** : seulement s'il reste simple, sinon tests en local (voir « Tests avant la prod »).
 4. **Registre d'images** : en attente (voir ci-dessous).
 5. **La 0.20 reste en Docker Compose**, sans y toucher, jusqu'à ce que toutes les familles aient migré.
 
 ## Questions encore ouvertes
 
-2. **Adresse de l'API.** Le certificat gratuit de Cloudflare couvre `candelaresi.fr` et un seul niveau de sous-domaine (`*.candelaresi.fr`). `api.serelina.candelaresi.fr` a deux niveaux : il faudrait l'option payante de Cloudflare (Advanced Certificate Manager), exclue. Restent :
-   - `serelina.candelaresi.fr/api` : même adresse que le web, pas de CORS ;
-   - `api-serelina.candelaresi.fr` : adresse séparée, gratuite, et que le tunnel sait servir. Le web et l'API restent sur le même site (`candelaresi.fr`), donc les cookies de session marchent ; il faut un CORS limité à l'adresse du web.
 4. **Images dans GHCR**, le registre d'images de GitHub, plutôt que construites sur le VPS comme aujourd'hui.
