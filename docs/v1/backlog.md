@@ -44,7 +44,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 
 ### B-004 · Logs et observabilité — S
 - **Contexte** : la 0.20 utilise `console.log` (une quarantaine d'appels).
-- **À faire** : `docs/v1/logs.md` : logs structurés (JSON), niveaux, identifiant de requête, ce qu'on journalise (requêtes, erreurs, connexions, migrations, sauvegardes) et ce qu'on ne journalise **jamais** (données de santé, prénoms, e-mails en clair, jetons), rotation et rétention, où les lire (Docker), un état de santé (`/health`) et quelques compteurs simples.
+- **À faire** : `docs/v1/logs.md` : logs structurés (JSON), niveaux, identifiant de requête, ce qu'on journalise (requêtes, erreurs, connexions, migrations, sauvegardes) et ce qu'on ne journalise **jamais** (données de santé, prénoms, e-mails en clair, jetons), rotation et rétention, où les lire (k3s), un état de santé (`/health`) et quelques compteurs simples.
 - **Fini quand** : validé.
 - **Dépend de** : B-001.
 
@@ -71,6 +71,18 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 ### B-009 · Plan de dev — S
 - **À faire** : `docs/v1/plan.md` : ordre des lots, jalons (« API utilisable par un client », « app Android en test interne »…), risques et parades. Mettre à jour ce backlog si l'ordre change.
 - **Dépend de** : B-001 à B-008.
+
+### B-010 · Audit des écrans et du design — S
+- **Contexte** : des écarts existent entre les maquettes basse et haute définition, par exemple sur les écrans d'administration (constaté par Thomas le 2026-12-09).
+- **À faire** : `docs/v1/audit-design.md` : comparer, écran par écran, la basse et la haute définition de `design/canvas/`, ainsi que `design/decisions.md` et `design/design-system.md`. Lister les écarts (écran manquant, contenu différent, état oublié, composant hors du design system), et pour chacun la version qui fait foi ou la question à poser à Thomas.
+- **Fini quand** : la liste des écarts est validée par Thomas.
+- **Dépend de** : rien.
+
+### B-011 · Adapter le design aux décisions prises — M
+- **Contexte** : le design a été fait en supposant que la v1.0 garderait SQLite, une API sous Docker Compose et des sauvegardes par cron sur la machine. Depuis, B-001 à B-004 ont choisi Kotlin/Ktor, k3s, PostgreSQL et des sauvegardes par CronJob k3s. Certains écrans et textes ne sont donc plus vrais : par exemple l'écran 42.4 dit « les sauvegardes tournent par cron sur la machine, hors API ».
+- **À faire** : corriger `design/` (canvas, `decisions.md`) pour suivre les documents de `docs/v1/` validés, et corriger les écarts retenus par B-010. Mettre à jour les cartes de ce backlog qui décrivent l'ancienne hypothèse (B-101 `docker compose up`, B-116 Docker Compose et cron).
+- **Fini quand** : plus aucun écran ni aucune carte ne contredit `docs/v1/` ; validé par Thomas. C'est la dernière carte avant le code (lot 1).
+- **Dépend de** : B-001 à B-010.
 
 ---
 
@@ -196,3 +208,10 @@ Retirés de la v1.0 parce qu'ils ne sont pas dessinés (décision du 2026-12-08,
 - **P-01 · Rendez-vous** (vaccins, pédiatre) : le design montre « Vaccin 4 mois » dans « À venir » et des anneaux dans le Journal (mois), sans écran de saisie.
 - **P-02 · Diversification alimentaire** : fonction activable dans le design (« à partir de 4–6 mois »), sans écran de saisie.
 - **P-03 · Premières fois** (jalons de la 0.20) : pas encore dessinées. Les jalons déjà notés dans la 0.20 sont gardés de côté à la migration (B-117), pour être repris quand la fonction reviendra.
+
+Outillage d'exploitation (ce n'est pas une fonction de l'app, donc pas de passage de design) :
+
+- **P-04 · Skills Claude Code pour l'exploitation** : des skills dans `.claude/skills/` pour que Claude réponde seul à « on en est où ? » : lire et filtrer les logs (`kubectl logs`, fichiers de Vector, par `correlationId`, `accountId` ou `event`), interroger `/health/live`, `/health/ready` et `/metrics`, l'état des pods, des Jobs et de la dernière sauvegarde. En lecture seule, par SSH, sans rien recopier hors du VPS qui contienne une donnée. S'appuie sur `docs/v1/logs.md` (B-004) et sur le déploiement (B-116).
+- **P-05 · Historique des logs** : en v1.0, les logs ne vivent que tant que le pod existe (décision du 2026-12-09, B-004). Ajouter un collecteur (Vector) qui copie les logs dans un fichier par jour sur le VPS, avec une purge à 30 jours. Détail dans `docs/v1/logs.md`.
+- **P-06 · Surveillance et alertes** : en v1.0, seule l'alerte d'échec de sauvegarde existe (décision du 2026-12-09, B-004). Ajouter Healthchecks.io (gratuit, ne reçoit aucune donnée) : un signal après chaque sauvegarde réussie (e-mail si rien depuis 48 h) et un CronJob qui vérifie l'app toutes les 5 minutes (e-mail si elle ou le VPS ne répond plus). Garder l'e-mail mensuel « tout va bien » de la 0.20.
+- **P-07 · Métriques et outils de diagnostic** : retirés de la v1.0 pour rester minimal (décision du 2026-12-09, B-004). `/metrics` au format Prometheus (Micrometer : HTTP, JVM, pool de connexions), un test « canari » en CI qui vérifie qu'aucune donnée fictive reconnaissable n'arrive dans les logs (sur un vrai PostgreSQL), `pg_stat_statements` pour les requêtes lentes, réglages fins des sondes (seuils, pause à l'arrêt), en-tête `CF-Ray` dans les logs.
