@@ -1,6 +1,6 @@
 # Backlog Serelina v1.0
 
-Chaque carte est faite pour **une session Claude Code indépendante** : elle dit le contexte, ce qu'on attend, où regarder, et quand c'est fini. On les prend dans l'ordre des lots ; une carte ne démarre que si ses dépendances sont faites.
+Chaque carte est faite pour **une session Claude Code indépendante** : elle dit le contexte, ce qu'on attend, où regarder, et quand c'est fini. On les prend dans l'ordre de `docs/v1/plan.md` (ordre des lots, avec une seconde file pour les clients) ; une carte ne démarre que si ses dépendances sont faites.
 
 ## Comment lancer une session
 
@@ -112,7 +112,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 
 ### B-116 · Déploiement de la v1 à côté de la 0.20 — M
 - Docker Compose, sous-domaine, secrets, sauvegardes nocturnes (cron de la machine, hors API, comme la 0.20), procédure de mise à jour. Documenter dans `docs/v1/operations.md`.
-- **Dépend de** : B-101.
+- **Dépend de** : B-102, et k3s installé sur le VPS (action de Thomas).
 
 ---
 
@@ -168,7 +168,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 
 ### C-201 · Projet Kotlin Multiplatform — M
 - Projets Android, iOS (compilé sur le Mac de Thomas), web (Wasm, bêta assumée), bibliothèque commune ; CI qui compile Android et web ; retrait de l'onde Material sur iOS (une ligne de réglage).
-- **Dépend de** : B-002.
+- **Dépend de** : B-101 (il s'ajoute au build Gradle de `serelina/` créé par le squelette).
 
 ### C-202 · Design system en Compose — L
 - Jetons de `design/design-system.md` (couleurs, thèmes clair / sombre / nuit, typographie Inter, espacements, rayons), composants de `design/canvas/Ref-Composants`, icônes de `design/assets/svg/icones/`. Une page de démonstration.
@@ -201,6 +201,8 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 
 - Trancher les décisions ouvertes de `design/todo.md`
 - Identifiant d'app, réservation du nom sur les stores, recherche de marque
+- Installer k3s sur le VPS (phase « k »), en vérifiant la 0.20 avant et après chaque étape : avant B-116
+- Ouvrir les comptes développeur Google Play et Apple (payants) : avant le test interne Android et TestFlight (`docs/v1/plan.md`, J7 et J8)
 
 ## Après la v1.0 (rappels pour Thomas)
 
