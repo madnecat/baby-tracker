@@ -212,3 +212,4 @@ Retirés de la v1.0 parce qu'ils ne sont pas dessinés (décision du 2026-12-08,
 Outillage d'exploitation (ce n'est pas une fonction de l'app, donc pas de passage de design) :
 
 - **P-04 · Skills Claude Code pour l'exploitation** : des skills dans `.claude/skills/` pour que Claude réponde seul à « on en est où ? » : lire et filtrer les logs (`kubectl logs`, fichiers de Vector, par `correlationId`, `accountId` ou `event`), interroger `/health/live`, `/health/ready` et `/metrics`, l'état des pods, des Jobs et de la dernière sauvegarde. En lecture seule, par SSH, sans rien recopier hors du VPS qui contienne une donnée. S'appuie sur `docs/v1/logs.md` (B-004) et sur le déploiement (B-116).
+- **P-05 · Historique des logs** : en v1.0, les logs ne vivent que tant que le pod existe (décision du 2026-12-09, B-004). Ajouter un collecteur (Vector) qui copie les logs dans un fichier par jour sur le VPS, avec une purge à 30 jours. Détail dans `docs/v1/logs.md`.

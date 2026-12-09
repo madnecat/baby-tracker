@@ -7,7 +7,7 @@
 
 ## En bref
 
-- **Des logs JSON**, une ligne par événement, écrits sur la sortie standard des pods. k3s les garde ; un petit collecteur les copie sur le disque du VPS pour qu'ils survivent aux déploiements (à valider, question 1).
+- **Des logs JSON**, une ligne par événement, écrits sur la sortie standard des pods. k3s les garde jusqu'au remplacement du pod ; pas d'historique au-delà en v1.0 (un collecteur viendra après, carte P-05).
 - **Un identifiant de corrélation par requête** (`correlationId`), présent sur chaque ligne et renvoyé au client dans l'en-tête `X-Request-Id`.
 - **Rien de personnel dans les logs** : ni donnée de santé, ni texte libre, ni prénom, ni e-mail, ni adresse IP, ni jeton, ni message d'exception. Les comptes n'apparaissent que par leur UUID, qui reste une donnée pseudonyme. Ce n'est pas qu'une règle écrite : un test de la CI le vérifie à chaque PR, y compris pour les logs des bibliothèques.
 - **Deux sondes de santé**, `/health/live` et `/health/ready`, et les métriques standard au format Prometheus sur `/metrics`. Les trois sont sur un port interne, que le tunnel Cloudflare ne publie pas.
@@ -21,8 +21,8 @@
 |---|---|---|
 | Format | texte libre, une quarantaine de `console.log` | JSON structuré (Logback et son encodeur JSON) |
 | Suivre une requête | impossible | `correlationId` sur chaque ligne |
-| Où les lire | le journal de l'add-on dans Home Assistant | `kubectl logs` en direct, fichiers sur le VPS pour l'historique |
-| Durée de conservation | tant que l'add-on ne redémarre pas | 30 jours (question 1) |
+| Où les lire | le journal de l'add-on dans Home Assistant | `kubectl logs`, sur le VPS |
+| Durée de conservation | tant que l'add-on ne redémarre pas | tant que le pod existe (jusqu'au déploiement suivant), 50 Mo au plus par conteneur |
 | Ce qu'on ne journalise jamais | règle suivie à la main (commentaires dans `backups.js`) | règle vérifiée par un test |
 | Santé | aucune sonde | `/health/live`, `/health/ready` |
 | Alertes | e-mail à l'admin si la sauvegarde échoue, ou si elle n'a pas tourné depuis 48 h ; e-mail mensuel « tout va bien » | les mêmes, plus « l'app ne répond plus » et « le VPS ne répond plus » |
@@ -132,10 +132,9 @@ Les logs ne sont lisibles que sur le VPS, en SSH. Rien n'est envoyé hors du VPS
 
 - **En direct** : `kubectl logs -n serelina -l app=serelina-api -f --prefix`, ou `stern` (un outil qui suit tous les pods d'un coup). Pour un Job : `kubectl logs -n serelina job/<nom>`. Après un redémarrage de conteneur : `--previous`.
 - **Ce que k3s garde seul** : par conteneur, 5 fichiers de 10 Mo au plus (réglages `containerLogMaxSize` et `containerLogMaxFiles` du kubelet). Ils survivent au redémarrage d'un conteneur, **pas à la suppression du pod**, et chaque déploiement remplace les pods.
-- **L'historique** (question 1), deux options :
-  - **A · Rien de plus** : on s'en tient à ce que k3s garde. Simple, mais les logs d'avant un déploiement sont perdus, alors que c'est souvent juste après un déploiement qu'on en a besoin.
-  - **B · Un collecteur, Vector (proposé)** : un pod par nœud, ~30 Mo de RAM, qui copie toutes les lignes du namespace `serelina` dans un fichier par jour, `/var/log/serelina/AAAA-MM-JJ.jsonl`. Vector ne supprime pas les vieux fichiers : une ligne de cron sur le VPS (`find /var/log/serelina -mtime +30 -delete`) les efface après **30 jours**. On les lit avec `jq` : `jq 'select(.correlationId=="5b1e…")' 2026-12-09.jsonl`. Pour les événements de sécurité : `jq 'select(.event|startswith("auth.") or startswith("admin."))'`.
-- **Les logs ne sont pas sauvegardés** avec restic : perdre l'historique des logs n'est pas grave, et ils n'ont rien à faire dans une copie hors du VPS. Après une suppression de compte, l'UUID du compte reste au plus 30 jours dans les logs, puis disparaît.
+- **Pas d'historique en v1.0** (décision de Thomas, 2026-12-09) : on s'en tient à ce que k3s garde. Les logs d'avant un déploiement sont perdus ; c'est accepté pour la v1.0. Un collecteur (Vector, fichiers par jour sur le VPS, purge à 30 jours) viendra après la v1.0 (carte P-05).
+- **Lire en JSON** : `kubectl logs … | jq 'select(.correlationId=="5b1e…")'`, ou pour les événements de sécurité `jq 'select(.event|startswith("auth.") or startswith("admin."))'`.
+- **Les logs ne sont pas sauvegardés** avec restic : perdre l'historique des logs n'est pas grave, et ils n'ont rien à faire dans une copie hors du VPS. Après une suppression de compte, l'UUID du compte disparaît des logs au plus tard au déploiement suivant.
 
 ## Santé
 
@@ -170,7 +169,7 @@ Il est dessiné (`design/canvas/Tailles-Web.dc.html`, écran 42.4) et en lecture
 | Espace disque libre | idem : le CronJob note l'espace libre du volume chaque nuit. Les pods de l'API ne voient pas le disque du VPS |
 | Comptes non confirmés | un comptage dans `accounts` et `email_tokens` |
 
-L'écran 42.5 (comptes) montre un **journal des actions** : bloquer, supprimer, avec la date, le compte et le motif. Il lit la nouvelle table `admin_actions`, et non les logs : les logs ne sont pas faits pour être affichés dans l'app, et ils disparaissent au bout de 30 jours.
+L'écran 42.5 (comptes) montre un **journal des actions** : bloquer, supprimer, avec la date, le compte et le motif. Il lit la nouvelle table `admin_actions`, et non les logs : les logs ne sont pas faits pour être affichés dans l'app, et ils disparaissent à chaque déploiement.
 
 Le texte de l'écran 42.4 (« les sauvegardes tournent par cron sur la machine, hors API ») et les numéros courts de l'écran 42.5 (« Compte #0187 », que le modèle de B-003 n'a pas) datent de l'hypothèse SQLite : ils seront revus par la carte B-011.
 
@@ -201,7 +200,7 @@ Ces deux tables restent minuscules (quelques lignes par jour au plus) : elles ne
 
 ## Questions pour Thomas
 
-1. **Historique des logs** : option B, un collecteur (Vector) qui garde 30 jours de logs sur le VPS (proposé), ou option A, seulement ce que k3s garde, perdu à chaque déploiement ?
+1. ~~Historique des logs~~ : **tranché le 2026-12-09**, option A en v1.0 (ce que k3s garde), collecteur après la v1.0 (P-05).
 2. **UUID du compte dans les logs** : sur chaque ligne de requête (proposé, pour pouvoir suivre le problème d'une famille), l'UUID du foyer seulement sur les événements de sécurité ; ou aucun identifiant ?
 3. **Alertes externes** : d'accord pour Healthchecks.io (gratuit, ne reçoit aucune donnée), ou tout faire depuis le VPS, au risque que les alertes tombent avec lui ?
 4. **Les ajouts à B-003** (rôle de sauvegarde, deux tables) : on les écrit dans `base-de-donnees.md` dans cette même PR (proposé), ou dans une PR séparée ?
@@ -210,5 +209,5 @@ Ces deux tables restent minuscules (quelques lignes par jour au plus) : elles ne
 
 - **B-003** : le rôle `serelina_backup`, les tables `admin_actions` et `backup_runs`.
 - **B-101 (squelette)** : Logback JSON et le convertisseur de trace, le `correlationId` (plugin CallId) et le contexte des logs, la fonction de log à liste fermée, le test d'architecture, `/health/live`, `/health/ready`, `/metrics` sur le port interne, le test canari sur PostgreSQL.
-- **B-116 (déploiement)** : les sondes dans les manifestes, Vector et la purge à 30 jours si l'option B est retenue, les réglages de PostgreSQL, les alertes et le CronJob de surveillance.
+- **B-116 (déploiement)** : les sondes dans les manifestes, les réglages de PostgreSQL, les alertes et le CronJob de surveillance.
 - **B-011 (adapter le design)** : l'écran 42.4 (sauvegardes par CronJob k3s, plus par cron sur la machine), les numéros de compte de l'écran 42.5, et les cartes B-101 et B-116 qui parlent encore de Docker Compose.
