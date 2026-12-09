@@ -44,7 +44,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 
 ### B-004 · Logs et observabilité — S
 - **Contexte** : la 0.20 utilise `console.log` (une quarantaine d'appels).
-- **À faire** : `docs/v1/logs.md` : logs structurés (JSON), niveaux, identifiant de requête, ce qu'on journalise (requêtes, erreurs, connexions, migrations, sauvegardes) et ce qu'on ne journalise **jamais** (données de santé, prénoms, e-mails en clair, jetons), rotation et rétention, où les lire (Docker), un état de santé (`/health`) et quelques compteurs simples.
+- **À faire** : `docs/v1/logs.md` : logs structurés (JSON), niveaux, identifiant de requête, ce qu'on journalise (requêtes, erreurs, connexions, migrations, sauvegardes) et ce qu'on ne journalise **jamais** (données de santé, prénoms, e-mails en clair, jetons), rotation et rétention, où les lire (k3s), un état de santé (`/health`) et quelques compteurs simples.
 - **Fini quand** : validé.
 - **Dépend de** : B-001.
 
@@ -71,6 +71,18 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 ### B-009 · Plan de dev — S
 - **À faire** : `docs/v1/plan.md` : ordre des lots, jalons (« API utilisable par un client », « app Android en test interne »…), risques et parades. Mettre à jour ce backlog si l'ordre change.
 - **Dépend de** : B-001 à B-008.
+
+### B-010 · Audit des écrans et du design — S
+- **Contexte** : des écarts existent entre les maquettes basse et haute définition, par exemple sur les écrans d'administration (constaté par Thomas le 2026-12-09).
+- **À faire** : `docs/v1/audit-design.md` : comparer, écran par écran, la basse et la haute définition de `design/canvas/`, ainsi que `design/decisions.md` et `design/design-system.md`. Lister les écarts (écran manquant, contenu différent, état oublié, composant hors du design system), et pour chacun la version qui fait foi ou la question à poser à Thomas.
+- **Fini quand** : la liste des écarts est validée par Thomas.
+- **Dépend de** : rien.
+
+### B-011 · Adapter le design aux décisions prises — M
+- **Contexte** : le design a été fait en supposant que la v1.0 garderait SQLite, une API sous Docker Compose et des sauvegardes par cron sur la machine. Depuis, B-001 à B-004 ont choisi Kotlin/Ktor, k3s, PostgreSQL et des sauvegardes par CronJob k3s. Certains écrans et textes ne sont donc plus vrais : par exemple l'écran 42.4 dit « les sauvegardes tournent par cron sur la machine, hors API ».
+- **À faire** : corriger `design/` (canvas, `decisions.md`) pour suivre les documents de `docs/v1/` validés, et corriger les écarts retenus par B-010. Mettre à jour les cartes de ce backlog qui décrivent l'ancienne hypothèse (B-101 `docker compose up`, B-116 Docker Compose et cron).
+- **Fini quand** : plus aucun écran ni aucune carte ne contredit `docs/v1/` ; validé par Thomas. C'est la dernière carte avant le code (lot 1).
+- **Dépend de** : B-001 à B-010.
 
 ---
 
