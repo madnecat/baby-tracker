@@ -248,7 +248,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 
 | Quand | Quoi |
 |---|---|
-| Avant la sortie | B-117 : commande écrite et testée sur données fictives ; répétition à blanc sur tous les foyers, en mode essai, sur le VPS. |
+| Avant l'ouverture de la migration | B-117 : commande écrite et testée sur données fictives ; répétition à blanc sur tous les foyers, en mode essai, sur le VPS. |
 | Semaine 1 | **Foyer pilote : celui de Thomas.** Import, verrou, deux semaines d'usage réel. |
 | Semaine 3 | **Annonce** dans la 0.20 (la bannière, réglée dans les options sans changer de code) et un message direct à chaque famille. Chaque famille choisit son soir, envoie ses adresses et son accord ; chaque adresse répond OK. |
 | Jour J d'une famille | Voir ci-dessous. |
@@ -330,7 +330,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 3. **Verrouiller le foyer dans la 0.20 juste après l'import** (exception à « la 0.20 n'est pas touchée » : deux lignes SQL dans le fichier du foyer migré, réversibles). **Je recommande oui** : c'est la seule parade sûre contre une saisie, ou une double dose, notée dans l'ancienne app. Sinon : vérification à J + 1.
 4. **Tétées « les deux côtés »** : **je recommande** de laisser la répartition vide plutôt qu'un 50/50 inventé.
 5. **Notes des températures et des sorties** : **je recommande** de ne pas les reprendre (elles restent dans l'archive) plutôt que d'ajouter un champ « note ».
-6. **Date de fin de la 0.20** : **je recommande** de l'annoncer dès le premier message : trois mois après la sortie de la v1.0, et au moins quatre semaines après la dernière famille migrée.
+6. **Date de fin de la 0.20** : **je recommande** de l'annoncer dès le premier message : trois mois après l'ouverture de la migration (le jour où l'annonce et le message partent vers toutes les familles, voir `plan.md`), et au moins quatre semaines après la dernière famille migrée.
 
 ## Conséquences
 
