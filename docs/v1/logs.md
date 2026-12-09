@@ -11,7 +11,7 @@
 - **Un identifiant de corrélation par requête** (`correlationId`), présent sur chaque ligne et renvoyé au client dans l'en-tête `X-Request-Id`.
 - **Rien de personnel dans les logs** : ni donnée de santé, ni texte libre, ni prénom, ni e-mail, ni adresse IP, ni jeton, ni message d'exception. Les comptes n'apparaissent que par leur UUID, qui reste une donnée pseudonyme. Ce n'est pas qu'une règle écrite : un test de la CI le vérifie à chaque PR, y compris pour les logs des bibliothèques.
 - **Deux sondes de santé**, `/health/live` et `/health/ready`, et les métriques standard au format Prometheus sur `/metrics`. Les trois sont sur un port interne, que le tunnel Cloudflare ne publie pas.
-- **Pas de Prometheus ni de Grafana en v1.0.** L'écran « Serveur » de l'administration et des e-mails d'alerte, comme dans la 0.20, suffisent pour un seul VPS.
+- **Pas de Prometheus ni de Grafana en v1.0.** L'écran « Serveur » de l'administration et un e-mail quand la sauvegarde échoue suffisent pour un seul VPS.
 - **Deux tables et un rôle PostgreSQL à ajouter à B-003**, pour les écrans d'administration dessinés et pour la sauvegarde (voir « À ajouter à B-003 »).
 - **Le design n'est plus à jour** sur ce sujet : il supposait SQLite et des sauvegardes par cron sur la machine. Il sera corrigé par la carte B-011.
 
@@ -25,7 +25,7 @@
 | Durée de conservation | tant que l'add-on ne redémarre pas | tant que le pod existe (jusqu'au déploiement suivant), 50 Mo au plus par conteneur |
 | Ce qu'on ne journalise jamais | règle suivie à la main (commentaires dans `backups.js`) | règle vérifiée par un test |
 | Santé | aucune sonde | `/health/live`, `/health/ready` |
-| Alertes | e-mail à l'admin si la sauvegarde échoue, ou si elle n'a pas tourné depuis 48 h ; e-mail mensuel « tout va bien » | les mêmes, plus « l'app ne répond plus » et « le VPS ne répond plus » |
+| Alertes | e-mail à l'admin si la sauvegarde échoue, ou si elle n'a pas tourné depuis 48 h ; e-mail mensuel « tout va bien » | seulement « la sauvegarde a échoué » ; le reste après la v1.0 (P-06) |
 
 ## Le format
 
@@ -175,16 +175,9 @@ Le texte de l'écran 42.4 (« les sauvegardes tournent par cron sur la machine, 
 
 ## Alertes
 
-Comme dans la 0.20, par e-mail à l'adresse admin, et seulement quand il faut agir. Healthchecks.io (offre gratuite) sert de « battement de cœur » : c'est un service passif, qui attend des appels vides et envoie un e-mail quand ils cessent. Il ne reçoit aucune donnée.
+En v1.0, le plus simple (décision de Thomas, 2026-12-09) : **une seule alerte**, par e-mail à l'adresse admin, quand la sauvegarde de la nuit échoue. Le CronJob de sauvegarde l'envoie lui-même, comme `backups.js` dans la 0.20 ; il a donc les identifiants SMTP dans ses secrets.
 
-| Alerte | Comment |
-|---|---|
-| Sauvegarde en échec | le CronJob de sauvegarde envoie l'e-mail lui-même, à la première erreur d'une série (comme `backups.js` aujourd'hui). Il a donc les identifiants SMTP dans ses secrets |
-| Pas de sauvegarde réussie depuis 48 h | le CronJob appelle un premier check Healthchecks après chaque réussite ; sans appel pendant 48 h, e-mail |
-| L'app ne répond plus, ou le VPS est tombé | un petit CronJob k3s, toutes les 5 minutes, appelle l'adresse publique de l'app (donc à travers Cloudflare) ; si elle répond, il appelle un second check Healthchecks. Sans appel pendant 10 minutes, e-mail. Si le VPS entier tombe, plus rien n'appelle : l'alerte part quand même |
-| Tout va bien, une fois par mois | l'e-mail mensuel de la 0.20, gardé, envoyé par le CronJob de sauvegarde : s'il ne vient pas, c'est que les alertes elles-mêmes sont cassées |
-
-Pas d'alerte sur le taux d'erreurs ou la mémoire en v1.0 : avec quelques familles, une erreur se voit dans les logs ou par un message d'un parent.
+Rien d'autre en v1.0 : pas de surveillance de la disponibilité, pas d'alerte « pas de sauvegarde depuis 48 h », pas d'e-mail mensuel. Si l'app ou le VPS tombe, Thomas le voit en utilisant l'app ou par un message d'un parent. Une surveillance externe (Healthchecks.io) viendra après la v1.0 (carte P-06).
 
 ## À ajouter à B-003
 
@@ -202,12 +195,12 @@ Ces deux tables restent minuscules (quelques lignes par jour au plus) : elles ne
 
 1. ~~Historique des logs~~ : **tranché le 2026-12-09**, option A en v1.0 (ce que k3s garde), collecteur après la v1.0 (P-05).
 2. ~~UUID dans les logs~~ : **tranché le 2026-12-09**, l'UUID du compte sur chaque ligne ; le foyer se retrouve à partir du compte (`memberships`), donc son UUID n'est écrit que sur les événements de sécurité.
-3. **Alertes externes** : d'accord pour Healthchecks.io (gratuit, ne reçoit aucune donnée), ou tout faire depuis le VPS, au risque que les alertes tombent avec lui ?
+3. ~~Alertes externes~~ : **tranché le 2026-12-09**, pas en v1.0 ; seule l'alerte d'échec de sauvegarde reste. Healthchecks.io après la v1.0 (P-06).
 4. **Les ajouts à B-003** (rôle de sauvegarde, deux tables) : on les écrit dans `base-de-donnees.md` dans cette même PR (proposé), ou dans une PR séparée ?
 
 ## Conséquences
 
 - **B-003** : le rôle `serelina_backup`, les tables `admin_actions` et `backup_runs`.
 - **B-101 (squelette)** : Logback JSON et le convertisseur de trace, le `correlationId` (plugin CallId) et le contexte des logs, la fonction de log à liste fermée, le test d'architecture, `/health/live`, `/health/ready`, `/metrics` sur le port interne, le test canari sur PostgreSQL.
-- **B-116 (déploiement)** : les sondes dans les manifestes, les réglages de PostgreSQL, les alertes et le CronJob de surveillance.
+- **B-116 (déploiement)** : les sondes dans les manifestes, les réglages de PostgreSQL, l'e-mail d'échec de la sauvegarde.
 - **B-011 (adapter le design)** : l'écran 42.4 (sauvegardes par CronJob k3s, plus par cron sur la machine), les numéros de compte de l'écran 42.5, et les cartes B-101 et B-116 qui parlent encore de Docker Compose.
