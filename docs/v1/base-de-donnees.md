@@ -123,6 +123,23 @@ erDiagram
     timestamptz active_until
     timestamptz created_at
   }
+  admin_actions {
+    uuid id PK
+    uuid admin_account_id FK "accounts"
+    text action "block, unblock, delete"
+    uuid target_account_id "pas de FK : reste après la suppression du compte"
+    text reason "abus, demande_rgpd, autre ; vide pour un déblocage"
+    timestamptz created_at
+  }
+  backup_runs {
+    uuid id PK
+    text kind "nightly, pre_migration"
+    timestamptz started_at
+    timestamptz finished_at
+    text status "ok, failed"
+    bigint size_bytes
+    smallint disk_free_percent
+  }
   persons {
     uuid id PK
     uuid household_id FK
@@ -223,6 +240,7 @@ erDiagram
   persons ||--o{ growth_measurements : "mesure"
   households ||--o{ freezer_bags : "stocke"
   accounts |o--o| admins : "administre"
+  accounts ||--o{ admin_actions : "admin qui agit"
   memberships ||--o{ display_preferences : "membre qui choisit"
   persons |o--o{ display_preferences : "personne affichée"
 ```
@@ -233,7 +251,7 @@ erDiagram
 - quand le dernier parent supprime son compte, le foyer est supprimé en entier, aidants compris (le foyer ne reste que s'il a un autre parent) ;
 - supprimer une personne supprime ses saisies, fiches, mesures et fonctions, après confirmation dans l'app.
 
-`login_attempts` et `announcements` ne sont liées à rien : la première est purgée après 24 heures, la seconde est gérée par l'administration.
+`login_attempts`, `announcements` et `backup_runs` ne sont liées à rien : la première est purgée après 24 heures, la deuxième est gérée par l'administration, la troisième est écrite par la sauvegarde. `admin_actions` ne référence que l'admin qui agit : le compte visé peut avoir été supprimé.
 
 `display_preferences` référence `memberships` : on ne peut enregistrer des préférences que pour un foyer dont on est membre.
 
@@ -250,6 +268,8 @@ erDiagram
 | `memberships` | `household_id`, `account_id`, `role` (`parent` ou `caregiver`), `person_id` (la fiche de l'adulte dans ce foyer, vide pour un aidant), `joined_at` | Clé : (`household_id`, `account_id`). Le foyer survit à la suppression d'un compte s'il lui reste un parent. |
 | `invitations` | `id`, `household_id`, `token_hash`, `role`, `entered_by`, `expires_at` (7 jours), `used_at`, `used_by`, `revoked_at` | QR code ou lien, usage unique, annulable. |
 | `announcements` | `id`, `text_by_language`, `active_from`, `active_until` | L'annonce de l'administration. |
+| `admin_actions` | `id`, `admin_account_id`, `action` (`block`, `unblock`, `delete`), `target_account_id`, `reason` (`abus`, `demande_rgpd`, `autre`, ou vide), `created_at` | Le « Journal des actions » de l'écran d'administration des comptes (42.5). Aucun e-mail ni texte libre. Pas de purge en v1.0 : quelques lignes par an. Ajoutée le 2026-12-09 (B-004). |
+| `backup_runs` | `id`, `kind` (`nightly` ou `pre_migration`), `started_at`, `finished_at`, `status`, `size_bytes`, `disk_free_percent` | L'état des sauvegardes de l'écran « Serveur » (42.4) : dernière sauvegarde, taille, espace disque libre (les pods de l'API ne voient pas le disque du VPS). Une ligne par sauvegarde, écrite par le compte de sauvegarde. Pas de purge en v1.0. Ajoutée le 2026-12-09 (B-004). |
 
 ### Données d'un foyer
 
@@ -306,9 +326,10 @@ Revue faite le 2026-12-08, avant le merge. Ce qui suit fait partie du modèle : 
 ### Dans la base
 
 1. **Le foyer est déclaré par transaction, jamais par connexion** (`SET LOCAL`). Le backend réutilise ses connexions : un foyer déclaré pour toute la connexion fuiterait vers la requête suivante, celle d'un autre parent. Un test enchaîne deux foyers sur la même connexion et vérifie que le second ne voit rien du premier.
-2. **Deux comptes PostgreSQL pour l'application** :
+2. **Trois comptes PostgreSQL** :
    - un compte propriétaire des tables, utilisé seulement par le Job de migration ;
-   - un compte applicatif, sans droit de modifier la structure, soumis aux règles par ligne (`FORCE ROW LEVEL SECURITY` sur toutes les tables d'un foyer, pour que même le propriétaire y soit soumis).
+   - un compte applicatif, sans droit de modifier la structure, soumis aux règles par ligne (`FORCE ROW LEVEL SECURITY` sur toutes les tables d'un foyer, pour que même le propriétaire y soit soumis) ;
+   - un compte de sauvegarde (ajouté le 2026-12-09, B-004), utilisé seulement par la sauvegarde de la nuit et celle d'avant migration. `pg_dump` doit lire tous les foyers, ce que `FORCE ROW LEVEL SECURITY` empêche : ce compte a donc `BYPASSRLS`, mais il est en lecture seule, sauf le droit d'ajouter des lignes à `backup_runs`.
 3. **L'administration est hors de `accounts`**, dans `admins`, que l'API ne sait pas écrire. Une route qui recopierait un champ de trop ne peut donc pas faire d'un compte un administrateur.
 4. **Les chiffres de l'administration** : l'admin, c'est Thomas, et il s'engage à ne pas regarder les données des familles. L'écran d'administration n'affiche que des comptages. Le compte administrateur est protégé comme tout le reste : mot de passe fort et unique, sessions courtes.
 5. **Aucune donnée dans les logs de PostgreSQL** : ni valeur dans les messages d'erreur (un doublon d'e-mail n'écrit pas l'e-mail), ni paramètre de requête, ni requête lente avec ses valeurs. Seuls les connexions, les erreurs sans détail et les durées sont journalisés.
@@ -319,7 +340,7 @@ Revue faite le 2026-12-08, avant le merge. Ce qui suit fait partie du modèle : 
 
 ### Accès à PostgreSQL
 
-- Joignable **seulement depuis les pods backend et le Job de migration** (règle réseau de k3s). Aucun port publié.
+- Joignable **seulement depuis les pods backend, le Job de migration et le CronJob de sauvegarde** (règle réseau de k3s). Aucun port publié.
 - **Thomas a son propre identifiant** pour interroger la base directement, à travers SSH (`kubectl port-forward` sur le VPS), jamais par un port ouvert sur Internet. Ses connexions sont journalisées, sans le contenu des requêtes.
 - Mots de passe forts, rangés dans des secrets Kubernetes créés sur le VPS, jamais dans le dépôt.
 
@@ -350,7 +371,7 @@ Ces règles ne sont pas dans la base, mais elles touchent aux mêmes données :
 | Médicaments : fiche, modifier, retirer | `medications` |
 | Réglages : personne affichée, plage de nuit, langue, unités, apparence, compte, données, consentement, suppression du compte | `display_preferences`, `households`, `accounts` ; l'export CSV / JSON est calculé, sans table |
 | Aidant : Aujourd'hui, le +, carte Congélateur | `memberships` (`caregiver`) |
-| Administration web : chiffres, bloquer ou supprimer un compte, annonce, état du serveur | `accounts` (`blocked_at`), `announcements` ; les chiffres sont des comptages |
+| Administration web : chiffres, bloquer ou supprimer un compte, journal des actions, annonce, état du serveur | `accounts` (`blocked_at`), `admin_actions`, `announcements`, `backup_runs` ; les chiffres sont des comptages |
 
 ## Migrations
 
@@ -402,3 +423,11 @@ Le modèle reprend tout ce que la 0.20 stocke :
 2. **Seulement ce qui est dessiné.** Rendez-vous, diversification et premières fois sont retirés de la v1.0 et gardés en rappel après la v1.0 (backlog, section « Après la v1.0 » ; board, cartes P-01 à P-03 ; note sur le canvas de design).
 3. **`entered_by`** plutôt que `created_by`, pour ne pas confondre la personne qui saisit et la personne concernée.
 4. **Revue de sécurité du modèle** : intégrée (section « Sécurité du modèle »). Identifiants en UUID version 4, sans date. Risque du disque non chiffré accepté.
+
+## Ajouts du 2026-12-09 (B-004, logs et observabilité)
+
+Décidés en écrivant `docs/v1/logs.md`, et écrits ici parce que le schéma n'est décrit que dans ce document :
+
+1. **`admin_actions`** : le journal des actions de l'écran d'administration des comptes.
+2. **`backup_runs`** : l'état des sauvegardes affiché par l'écran « Serveur ».
+3. **Un troisième compte PostgreSQL, pour la sauvegarde**, sans lequel `pg_dump` ne peut pas lire la base protégée par `FORCE ROW LEVEL SECURITY`.
