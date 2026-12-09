@@ -74,6 +74,8 @@ On ne court pas après chaque version : on suit les versions **stables et suppor
 | **Gradle** | une version majeure par an environ | le wrapper, mis à jour à la main pendant la checklist (Dependabot ne met pas à jour le wrapper) |
 | **PostgreSQL** | une version majeure par an (automne), chacune supportée 5 ans | les correctifs par l'image Docker ; une version majeure demande une migration des données, à planifier une fois par an au plus |
 | **k3s** | suit Kubernetes : une version mineure tous les 4 mois environ | une version encore supportée, mise à jour à la main sur le VPS |
+| **Testcontainers** | plusieurs versions par an | une version récente, figée dans le version catalog, par Dependabot. D'anciennes versions ont cessé de marcher avec une nouvelle API de Docker (`tests.md`) |
+| **Docker Desktop (WSL 2)** | une mise à jour par mois environ | sur le PC Windows, pour Testcontainers (si Thomas valide la question 1 de B-008). Après une mise à jour, vérifier que `./gradlew check` passe ; sinon, monter Testcontainers |
 | **Compose Multiplatform** | suit Kotlin | la dernière stable, par Dependabot (avec le lot 3) |
 | **Android SDK** | Google Play exige chaque année, fin août, de cibler un niveau d'API récent | `targetSdk` relevé avant la fin août |
 | **Xcode et SDK iOS** | Apple exige chaque printemps (avril) le dernier Xcode pour publier | mise à jour de Xcode avant avril |
@@ -85,7 +87,7 @@ Le premier lundi du mois :
 1. **Merger les PR Dependabot** en attente, si la CI est verte. Lire les notes de version des PR majeures avant.
 2. **Regarder l'onglet *Security*** du dépôt : une alerte sur la v1.0 encore ouverte ?
 3. **Vérifier le calendrier** ci-dessus : une fin de support ou une échéance de store dans les 3 mois ? Si oui, créer une carte.
-4. **Mettre à jour le wrapper Gradle** si une nouvelle version est sortie (`./gradlew wrapper --gradle-version <version>`).
+4. **Mettre à jour le wrapper Gradle** si une nouvelle version est sortie (`./gradlew wrapper --gradle-version <version>`). Après une mise à jour de Docker Desktop, vérifier que Testcontainers marche encore.
 5. **k3s et le VPS** (une fois la v1.0 déployée) : mises à jour de sécurité du système, version de k3s encore supportée.
 
 ## Après la v1.0

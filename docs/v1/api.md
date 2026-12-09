@@ -47,7 +47,7 @@
 - **Une session = un jeton opaque** (128 bits aléatoires ou plus), stocké haché dans `sessions` (B-003), comme dans la 0.20.
 - **Web** : le jeton n'existe que dans un cookie `__Host-session` (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, sans `Domain`), posé par l'API. Il n'apparaît jamais dans un corps de réponse lisible par le JavaScript de la page.
 - **Android et iOS** : le client se déclare (`X-Client: android` ou `ios`) ; la connexion renvoie alors le jeton dans le corps, et le client l'envoie dans `Authorization: Bearer <jeton>`, rangé dans le stockage sécurisé du téléphone. Si `Authorization` est présent, le cookie est ignoré.
-- **Protection contre les requêtes forgées** : `SameSite` ne suffit pas, car les autres sous-domaines de `candelaresi.fr` (dont `baby.candelaresi.fr`) sont sur le même site. Donc toute requête autre que `GET`, y compris la connexion et l'inscription, exige l'en-tête `X-Requested-With: serelina`, que seul le web autorisé par CORS peut envoyer. CORS n'autorise qu'une origine exacte, `https://serelina.candelaresi.fr`. Aucun `GET` ne modifie quoi que ce soit.
+- **Protection contre les requêtes forgées** : `SameSite` ne suffit pas, car les autres sous-domaines de `candelaresi.fr` (dont `baby.candelaresi.fr`) sont sur le même site. Donc toute requête autre que `GET`, `HEAD` et `OPTIONS`, y compris la connexion et l'inscription, exige l'en-tête `X-Requested-With: serelina`, que seul le web autorisé par CORS peut envoyer. La règle vaut aussi avec un jeton `Bearer` : les apps envoient l'en-tête, comme le web (`tests.md`). CORS n'autorise qu'une origine exacte, `https://serelina.candelaresi.fr`. Aucun `GET` ne modifie quoi que ce soit.
 - **Pas d'expiration courte** (on ne veut pas être déconnecté à 3 h du matin) : une session dure tant qu'elle sert, et expire après 90 jours sans usage. C'est vrai aussi pour le compte de Thomas, admin et parent à la fois : les actions d'administration sont protégées par le mot de passe redemandé à chaque action.
 - **Bloquer un compte ou changer son mot de passe ferme ses sessions** immédiatement (sauf celle qui change le mot de passe).
 - **Les liens envoyés par e-mail et les invitations** portent le jeton dans le fragment de l'adresse (`https://serelina.candelaresi.fr/lien#token=…`), qui n'est ni envoyé au serveur web ni écrit dans les journaux de Cloudflare. Les liens d'app (Android App Links, iOS Universal Links) le lisent. Le web envoie `Referrer-Policy: no-referrer`.
@@ -79,6 +79,8 @@
 Le temps réel est dans le MVP (décision de Thomas, 2026-12-09) : c'est l'un des grands avantages d'une vraie app sur la 0.20. Un minuteur démarré, une couche notée, une poche décongelée par un parent apparaissent tout de suite chez l'autre parent et chez l'aidant.
 
 - **Une connexion WebSocket par app ouverte** : `GET /v1/households/{h}/live` (même authentification que le reste ; le web l'ouvre avec son cookie, les apps avec leur jeton).
+- **Origine vérifiée** : `X-Requested-With` ne protège pas ce `GET`. Avec un cookie, le serveur refuse toute origine autre que `https://serelina.candelaresi.fr`, et une connexion sans en-tête `Origin`. Les apps (jeton `Bearer`) ne sont pas concernées.
+- **Connexion fermée** à la déconnexion, au blocage du compte, quand le membre est retiré du foyer et quand son rôle change. L'app se reconnecte alors avec ses nouveaux droits.
 - **Le serveur n'envoie que des avis de changement, jamais de données** : `{"kind": "event", "personId": "…", "id": "…"}`, `{"kind": "freezer"}`, `{"kind": "household"}`, `{"kind": "medication", "personId": "…"}`. Le client recharge l'écran concerné avec les appels habituels. Un seul chemin pour les données, donc rien à recalculer côté client, et un aidant ne reçoit que les avis sur les enfants.
 - **Deux pods** : un changement fait sur un pod doit prévenir les téléphones branchés sur l'autre. PostgreSQL le fait déjà (`LISTEN` / `NOTIFY`) : pas de nouveau service à installer.
 - **Coupure** : le client se reconnecte tout seul et recharge l'écran affiché, au cas où il aurait manqué un avis.
@@ -99,14 +101,19 @@ Abréviations : `{h}` = `householdId`, `{p}` = `personId`. **P** = parents seule
 | `POST /auth/logout` | connecté | Ferme cette session. |
 | `POST /auth/logout-others` | connecté | Ferme toutes les autres sessions du compte (« Me déconnecter de mes autres appareils »). |
 | `POST /auth/password-reset` | — | `email`. Répond toujours `202` ; envoie le lien (1 h, usage unique) si le compte existe. |
-| `POST /auth/password-reset/inspect` | — | `token`. Répond l'adresse (« Pour thomas@exemple.fr », H7.13), ou `TOKEN_INVALID` (H7.15). Le jeton passe dans le corps, jamais dans l'adresse. |
+| `POST /auth/password-reset/inspect` | — | `token`. Répond l'adresse (« Pour parent@example.test », H7.13), ou `TOKEN_INVALID` (H7.15). Le jeton passe dans le corps, jamais dans l'adresse. |
 | `POST /auth/password-reset/confirm` | — | `token`, `newPassword`. Change le mot de passe, ferme toutes les autres sessions, marque l'adresse comme confirmée (le lien l'a prouvée), **ouvre une session** (H7.14). |
 | `GET /me` | connecté | Le compte : `displayName`, `email`, `language`, `units`, `theme`, `healthConsentAt`, `isAdmin`, et son foyer (`id`, `timezone`, `role`) avec **les personnes que ce compte peut voir** (seulement les enfants pour un aidant). C'est le premier appel de l'app, et celui qui donne la liste de « Changer de personne ». |
-| `PATCH /me` | connecté | `displayName`, `language`, `units` (`volume`, `weight`, `temperature`), `theme`. |
+| `PATCH /me` | connecté | `displayName`, `language`, `units` (`metric` ou `imperial`), `theme`. |
+| `POST /me/consent` | connecté | `healthConsent: true`, `termsAccepted: true`. Remplit `healthConsentAt` d'un compte repris de la 0.20 (si la question 2 de B-007 est validée, voir plus bas). |
 | `POST /me/password` | connecté | `currentPassword`, `newPassword`. Ferme les autres sessions. |
 | `POST /me/delete` | connecté | `password`. Suppression immédiate et définitive. Si c'était le dernier parent du foyer, tout le foyer part avec (B-003). Le retrait du consentement santé passe par ici, après l'export (B-003). |
 
-« Modifier l'adresse » sur l'écran de confirmation (H7.2 bis) ramène au formulaire : une nouvelle inscription avec la bonne adresse. Le compte non confirmé de l'ancienne adresse est supprimé quand son lien expire (au prochain passage du serveur sur ce compte, sans tâche planifiée).
+« Modifier l'adresse » sur l'écran de confirmation (H7.2 bis) ramène au formulaire : une nouvelle inscription avec la bonne adresse. Le compte non confirmé de l'ancienne adresse est supprimé quand son lien expire (au prochain passage du serveur sur ce compte, sans tâche planifiée). **Un compte qui a une adhésion n'est jamais supprimé ainsi** : les comptes repris de la 0.20 sont non confirmés et ont un foyer (`migration-0.20.md`). Seul un compte non confirmé sans adhésion est purgé.
+
+**`POST /auth/signup` sur un compte non confirmé qui a déjà une adhésion** (compte repris de la 0.20) : garde cette adhésion, et ne crée jamais un second foyer.
+
+**Consentement santé à la première connexion** (si Thomas valide la question 2 de B-007) : un compte repris de la 0.20 n'a pas de consentement (`healthConsentAt` vide). `POST /me/consent` (connecté), avec les mêmes cases que l'inscription (`healthConsent: true`, `termsAccepted: true`), le remplit. Tant qu'il est vide, les routes `/households/{h}/…` répondent `403 HEALTH_CONSENT_MISSING`, et l'app montre l'écran de consentement (B-011).
 
 ### Foyer, membres, invitations
 
@@ -222,7 +229,7 @@ Donner une dose = créer une saisie `medication` (`PUT /events/{id}`) ; la répo
 
 | Appel | Accès | Rôle |
 |---|---|---|
-| `GET /announcement` | — | L'annonce en cours, s'il y en a une : type, texte dans la langue demandée, fin. |
+| `GET /announcement` | — | L'annonce en cours, s'il y en a une : texte dans la langue demandée, fin. |
 
 ### Administration
 
@@ -236,7 +243,7 @@ Réservé aux comptes de `admins`. Les actions sur un compte demandent le mot de
 | `POST /admin/accounts/{id}/block`, `…/unblock` | `adminPassword`, `reason` (`abus`, `demande_rgpd` ou `autre` ; aucun pour un déblocage). Bloquer ferme les sessions du compte. |
 | `POST /admin/accounts/{id}/delete` | `adminPassword`, `reason`. La même suppression que `POST /me/delete`. |
 | `GET /admin/actions` | Le journal des actions (H10.19). |
-| `PUT /admin/announcement`, `DELETE /admin/announcement` | Publier ou retirer l'annonce : type (info, maintenance, nouvelle version), texte par langue, début, fin. |
+| `PUT /admin/announcement`, `DELETE /admin/announcement` | Publier ou retirer l'annonce : texte par langue, début, fin (pas de type). |
 | `GET /admin/server` | Version de l'API, dernière sauvegarde et son état, taille, espace disque libre (`backup_runs`), comptes non confirmés et liens expirés. |
 
 Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles sont sur le port interne (B-004).
@@ -248,6 +255,7 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 | H7.1 Bienvenue, H10.16 web non connecté | `GET /announcement` |
 | H7.2 Le compte, H10.21 | `POST /auth/signup` |
 | H7.2 bis Confirmer l'adresse | `POST /auth/verify-email/resend` ; le lien : `POST /auth/verify-email` |
+| Consentement santé à la première connexion (écran à dessiner par B-011, si la question 2 de B-007 est validée) | `POST /me/consent` |
 | H7.3 Et maintenant ? | rien (choix local) |
 | H7.3 bis à quinquies, H1.8 Sans enfant | `GET /me`, `GET /households/{h}` |
 | H7.3 sexies Le + sans enfant | `GET …/persons/{p}/today` (fiche adulte : `quickEntry`) |
@@ -313,7 +321,8 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 | `TOO_MANY_ATTEMPTS` | 429 | limitation des tentatives (connexion, renvoi d'e-mail) |
 | `PASSWORD_TOO_SHORT` | 400 | moins de 12 caractères |
 | `CURRENT_PASSWORD_WRONG` | 400 | changement de mot de passe, suppression du compte |
-| `CONSENT_REQUIRED` | 400 | inscription sans les deux cases cochées |
+| `CONSENT_REQUIRED` | 400 | inscription (ou `POST /me/consent`) sans les deux cases cochées |
+| `HEALTH_CONSENT_MISSING` | 403 | route d'un foyer appelée par un compte sans consentement santé (compte repris de la 0.20, si la question 2 de B-007 est validée) |
 | `TOKEN_INVALID` | 410 | lien de confirmation ou de mot de passe expiré ou déjà utilisé |
 | `INVITATION_INVALID` | 410 | invitation expirée, utilisée ou annulée |
 | `ALREADY_MEMBER` | 409 | invitation vers un foyer dont on est déjà membre |

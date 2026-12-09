@@ -23,8 +23,8 @@ La v1.0 est un MVP : le minimum pour comprendre une panne, sans rien installer d
 |---|---|---|
 | Format | texte libre, une quarantaine de `console.log` | JSON structuré (Logback et son encodeur JSON) |
 | Suivre une requête | impossible | `correlationId` sur chaque ligne |
-| Où les lire | le journal de l'add-on dans Home Assistant | `kubectl logs`, sur le VPS |
-| Durée de conservation | tant que l'add-on ne redémarre pas | tant que le pod existe (jusqu'au déploiement suivant) |
+| Où les lire | aujourd'hui `docker compose logs`, sur le VPS (Docker Compose depuis le passage du 2026-11-29) ; avant, le journal de l'add-on dans Home Assistant | `kubectl logs`, sur le VPS |
+| Durée de conservation | 5 fichiers de 10 Mo, tant que le conteneur n'est pas recréé | tant que le pod existe (jusqu'au déploiement suivant) |
 | Santé | aucune sonde | `/health/live`, `/health/ready` |
 | Alertes | e-mail si la sauvegarde échoue, ou n'a pas tourné depuis 48 h ; e-mail mensuel « tout va bien » | seulement « la sauvegarde a échoué » ; le reste après la v1.0 (P-06) |
 
@@ -67,7 +67,7 @@ Logback, avec l'encodeur JSON de `logstash-logback-encoder`. Une ligne par évé
 | Compte créé, confirmé, supprimé | `account.*` | — |
 | Invitation, membre retiré, rôle changé | `household.*` | UUID du foyer et des comptes concernés, rôle |
 | Action d'administration | `admin.*` | UUID du compte visé, motif |
-| E-mail envoyé ou en échec | `mail.*` | modèle (`verify`, `reset`, `invite`, `alert`) ; jamais l'adresse |
+| E-mail envoyé ou en échec | `mail.*` | modèle (`verify`, `reset` : les deux seuls e-mails de la v1.0, B-115 ; les invitations passent par un lien ou un QR code) ; jamais l'adresse |
 | Démarrage, arrêt | `app.*` | version |
 | Migration (Job Flyway) | `db.migration.*` | versions, durée, résultat |
 | Sauvegarde (CronJob) | `backup.*` | durée, taille, résultat |
@@ -76,7 +76,7 @@ Les saisies (tétée, couche, dose) n'ont pas d'événement à elles : la ligne 
 
 ## Ce qu'on ne journalise jamais
 
-- **Les données de santé**, y compris les deux textes libres (nom d'un médicament « Autre… », note d'une poche) et le contenu de `details`.
+- **Les données de santé**, y compris les textes libres (nom d'un médicament « Autre… », note d'une poche, note d'une mesure de croissance, lieu d'une sortie) et le contenu de `details`.
 - **Les prénoms, dates de naissance, e-mails, mots de passe.**
 - **Les jetons** : cookie de session, `Authorization`, jetons d'e-mail et d'invitation.
 - **Les adresses IP.**

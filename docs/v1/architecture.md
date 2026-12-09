@@ -96,7 +96,7 @@ flowchart LR
 - **Noms de domaine** : `baby.candelaresi.fr` reste la 0.20, `serelina.candelaresi.fr` est la v1.0. La bascule (B-117) migre les données. Ensuite, `baby.candelaresi.fr` pourra rediriger vers `serelina.candelaresi.fr`.
 - **Tunnels** : un second tunnel Cloudflare (`serelina`), avec son connecteur `cloudflared` dans k3s. La 0.20 et son tunnel ne bougent pas, donc aucun risque pour la prod pendant la mise en place.
 - **Ports** : rien n'est publié sur Internet. Le pare-feu (ufw) garde seulement le port 22. Dans k3s, le backend écoute sur 8080 à l'intérieur du cluster.
-- **La 0.20 ne doit avoir aucun problème, pendant tout le développement et après la sortie de la v1.0** : les familles migrent à leur rythme, après une annonce. Rien de la v1.0 ne modifie son conteneur, son tunnel, ses données ni ses sauvegardes. Chaque étape d'installation de k3s sur le VPS commence et finit par une vérification que la 0.20 répond.
+- **La 0.20 ne doit avoir aucun problème, pendant tout le développement et après l'ouverture de la migration** : les familles migrent à leur rythme, après une annonce. Rien de la v1.0 ne modifie son conteneur, son tunnel, ses données ni ses sauvegardes. Chaque étape d'installation de k3s sur le VPS commence et finit par une vérification que la 0.20 répond.
 - **Docker et k3s sur la même machine** : k3s a son propre moteur de conteneurs (containerd) et ne touche pas à Docker. Avant l'installation, on vérifie sur le VPS que les réseaux internes de k3s ne chevauchent pas celui de Docker Compose, et que le pare-feu laisse passer le trafic interne de k3s.
 - **Mémoire** : la 0.20 est limitée à 1 Go, le backend v1.0 à environ 512 Mo, le reste de k3s à environ 500 Mo. Le VPS a 32 Go.
 - **Tests avant la prod** : d'abord en local (backend et web lancés sur le PC, données fictives). Un environnement de test en ligne n'est ajouté **que s'il reste simple** : les mêmes images et les mêmes manifestes dans un namespace k3s séparé, une adresse de plus sur le tunnel, Cloudflare Access (gratuit) pour que seul Thomas y entre. B-116 le met en place si cela tient en une demi-journée, sinon on s'en tient au local.
@@ -133,7 +133,7 @@ Le code est open source et doit pouvoir être partagé. On part donc du principe
 **Comment on s'y tient** :
 - **Manifestes k3s génériques** dans `serelina/deploy/k3s/` : n'importe qui peut s'en servir pour sa propre instance. Ce qui est propre à notre instance (noms de domaine, réplicas, tailles) vient des variables de GitHub Actions ou du VPS, au moment du déploiement.
 - **Secrets Kubernetes créés sur le VPS**, jamais commités. GitHub Actions n'a que ce qui lui est strictement nécessaire, dans ses secrets chiffrés.
-- **Garde-fous automatiques, gratuits pour un dépôt public** : détection de secrets de GitHub avec blocage du push, Dependabot pour les dépendances, analyse CodeQL du code Kotlin en CI.
+- **Garde-fous automatiques, gratuits pour un dépôt public** : détection de secrets de GitHub avec blocage du push, Dependabot pour les dépendances. L'analyse CodeQL du code Kotlin passe après la v1.0 (P-08, voir `veille.md`).
 - **Revue de sécurité avant chaque version** (avec le skill `security-review`), et des tests dédiés : un membre d'un foyer ne peut jamais lire un autre foyer, limitation des tentatives de connexion, sessions.
 - **Réponses d'erreur sobres** : ni pile d'appels, ni version exacte des composants renvoyées aux clients.
 - **Un `SECURITY.md`** qui explique comment signaler une faille en privé (signalement privé de GitHub).

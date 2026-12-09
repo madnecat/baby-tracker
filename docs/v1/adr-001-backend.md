@@ -27,7 +27,7 @@ Le backend v1.0 est écrit en **Kotlin avec Ktor** et tourne en conteneur Docker
 - Connexion par e-mail vérifié, alors qu'un compte appartient aujourd'hui à un seul foyer.
 - Foyers à plusieurs parents et aidants, et invitations.
 - Fonctions activées par personne.
-- Congélateur au niveau du foyer.
+- Congélateur au niveau du foyer (déjà le cas dans la 0.20, qui a un fichier par foyer ; précisé par B-007).
 
 Il faut donc un niveau central (comptes, sessions, invitations) au-dessus des données par foyer (B-003). **Le cœur du modèle se refait, quel que soit le langage.**
 
@@ -109,8 +109,8 @@ Par exemple, l'API renvoie `nextDoseAt` (prochaine dose possible) déjà calcul�
 ### Disponibilité et logs
 
 - Logs JSON structurés (Logback, encodeur JSON) avec un identifiant par requête (plugin CallId de Ktor). Jamais de donnée de santé, de prénom, d'e-mail en clair ni de jeton (B-004).
-- Métriques au format Prometheus (Micrometer), état de santé, alertes simples.
-- Tests à trois niveaux : règles métier en tests unitaires, API avec le moteur de test de Ktor (requêtes en mémoire), migrations sur des copies anonymisées de la prod (B-008).
+- Métriques au format Prometheus (Micrometer), état de santé, alertes simples. Mis à jour le 2026-12-09 : en v1.0, seulement les sondes de santé et l'alerte d'échec de sauvegarde ; métriques et surveillance passent après la v1.0 (P-06, P-07, `logs.md`).
+- Tests à trois niveaux : règles métier en tests unitaires, intégration sur un vrai PostgreSQL (la base, puis l'API avec le moteur de test de Ktor, requêtes en mémoire), migrations sur des copies anonymisées de la prod (B-008, détail dans `tests.md`).
 
 ## Risques et parades
 
