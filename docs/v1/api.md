@@ -14,6 +14,7 @@
 - **Les saisies gardent le modèle générique de la 0.20** : une saisie = un type, un début, une fin facultative, des détails par type.
 - **Le client choisit l'identifiant d'une saisie** (UUID) : renvoyer la même saisie deux fois (réseau coupé, double appui) ne crée pas de doublon.
 - **Des codes d'erreur stables**, comme `server/src/routes/errorCodes.js` dans la 0.20 : les clients traduisent par code.
+- **Du temps réel** : quand un parent note quelque chose, l'écran de l'autre se met à jour tout de suite (WebSocket).
 - **Ce document est le contrat lisible** ; dans le code, le contrat est le module Kotlin partagé avec les clients (formats et codes d'erreur), comme prévu dans `design/decisions.md`.
 - **Des écarts entre le design et le modèle de B-003** sont listés à la fin : quatre petits ajouts au schéma, et des éléments de design à revoir en B-011.
 
@@ -70,9 +71,15 @@
 - `code` : stable, en majuscules, la seule chose que le client interprète. `message` : en anglais, pour un développeur, jamais affiché tel quel. `field` : le champ en cause, s'il y en a un.
 - Liste complète en fin de document.
 
-### Synchronisation entre les téléphones
+### Temps réel
 
-Pas de temps réel en v1.0 (MVP) : le client recharge l'écran quand il revient au premier plan, quand on tire pour rafraîchir, et toutes les 60 secondes sur Aujourd'hui pendant qu'un minuteur tourne. Un minuteur démarré par un parent apparaît chez l'autre au rechargement suivant.
+Le temps réel est dans le MVP (décision de Thomas, 2026-12-09) : c'est l'un des grands avantages d'une vraie app sur la 0.20. Un minuteur démarré, une couche notée, une poche décongelée par un parent apparaissent tout de suite chez l'autre parent et chez l'aidant.
+
+- **Une connexion WebSocket par app ouverte** : `GET /v1/households/{h}/live` (même authentification que le reste ; le web l'ouvre avec son cookie, les apps avec leur jeton).
+- **Le serveur n'envoie que des avis de changement, jamais de données** : `{"kind": "event", "personId": "…", "id": "…"}`, `{"kind": "freezer"}`, `{"kind": "household"}`, `{"kind": "medication", "personId": "…"}`. Le client recharge l'écran concerné avec les appels habituels. Un seul chemin pour les données, donc rien à recalculer côté client, et un aidant ne reçoit que les avis sur les enfants.
+- **Deux pods** : un changement fait sur un pod doit prévenir les téléphones branchés sur l'autre. PostgreSQL le fait déjà (`LISTEN` / `NOTIFY`) : pas de nouveau service à installer.
+- **Coupure** : le client se reconnecte tout seul et recharge l'écran affiché, au cas où il aurait manqué un avis.
+- **App en arrière-plan** : pas de temps réel ni de notification (la v1.0 n'a pas de notifications). L'app recharge en revenant au premier plan.
 
 ## Les appels, par domaine
 
@@ -332,20 +339,26 @@ En reliant chaque écran à ses appels, quelques écarts sont apparus.
 **À revoir dans le design** (pour B-011, aucun appel prévu en v1.0) :
 
 - **L'heure de naissance** (« Date et heure », H7.10) : le modèle ne garde que la date de naissance, ce qui suffit à l'âge et aux courbes OMS. L'écran ne demandera que la date.
-- **La photo d'un enfant** (« Photo · aucune », H5.3) : ni stockage ni envoi de fichiers dans la v1.0. À retirer de l'écran, ou à reporter après la v1.0.
-- **Rendez-vous et premières fois** : « Vaccin 4 mois » dans « À venir » (H1.2, H1.9) et les cercles du mois (H3.4). Retirés de la v1.0 (P-01, P-03).
-- **Diversification** dans les fonctions à la carte (H6.3) : retirée de la v1.0 (P-02).
-- **L'administration suppose SQLite** : « Base 1,8 Go · 128 fichiers SQLite », taille et version par foyer, « Foyer #0042 » et « Compte #0187 » (des numéros courts que le modèle n'a pas), « une base par foyer » dans Données (H6.8), « cron sur la machine » (H10.18).
+- **La ligne « Photo · aucune » du profil d'un enfant** (`HF-Foyer`, écran H5.3) : à supprimer. **Jamais de photo d'enfant dans Serelina** (règle de Thomas, 2026-12-09).
+- **Rendez-vous, premières fois, diversification** : « Vaccin 4 mois » dans « À venir » (H1.2, H1.9), les cercles du mois (H3.4), la diversification dans les fonctions (H6.3). Ils peuvent rester dessinés, mais ils ne sont pas dans la v1.0 (P-01 à P-03) : l'API v1.0 ne les sert pas, et B-011 les marque « après la v1.0 » sur les écrans.
+- **L'administration suppose SQLite** (l'API, elle, suit le modèle PostgreSQL ; B-011 aligne les écrans sur les appels `/admin` ci-dessus) : « Base 1,8 Go · 128 fichiers SQLite », taille et version par foyer, « Foyer #0042 » et « Compte #0187 » (des numéros courts que le modèle n'a pas), « une base par foyer » dans Données (H6.8), « cron sur la machine » (H10.18).
 
 ## Questions pour Thomas
 
-1. **Le format du contrat** : ce document lisible, plus le module Kotlin partagé dans le code (proposé), ou un fichier OpenAPI écrit à la main en plus ? Je propose sans OpenAPI en v1.0 : un deuxième fichier à tenir à jour, pour un seul développeur.
+1. **OpenAPI** : rien (ce document et le module Kotlin partagé), un fichier écrit à la main, ou un fichier **généré à partir du code** du serveur (en B-101) ?
 2. **« Prochain sommeil » et les suggestions** : B-003 dit que l'algorithme de sommeil est un chantier séparé. En v1.0, on garde la carte avec une règle simple (par exemple le temps d'éveil moyen des 7 derniers jours, toujours marqué « estimation ») et une seule suggestion (« Nuit et siestes »), ou on les retire du MVP ?
 3. **Les quatre ajouts au schéma** (nom du foyer, référence OMS, type d'annonce, trois unités) : on les écrit dans `base-de-donnees.md` dans cette PR, comme pour B-004 ?
 
 ## Conséquences
 
 - **B-003** : les quatre ajouts ci-dessus, selon la question 3.
-- **B-101 (squelette)** : le module partagé (formats, codes d'erreur), l'authentification par cookie ou jeton, le format d'erreur.
+- **B-101 (squelette)** : le module partagé (formats, codes d'erreur), l'authentification par cookie ou jeton, le format d'erreur, la connexion temps réel et `LISTEN` / `NOTIFY`.
 - **B-103 à B-114** : chaque carte implémente sa partie de ce contrat ; B-112 écrit les règles des cartes d'Aujourd'hui (fièvre, suggestion, prochain sommeil) et des Tendances.
 - **B-011 (adapter le design)** : la liste « À revoir dans le design » ci-dessus.
+
+## Décisions de Thomas (2026-12-09)
+
+1. **Une seule API, les mêmes contrats pour tous les clients.**
+2. **Temps réel dans le MVP** (WebSocket, avis de changement).
+3. **Jamais de photo d'enfant.**
+4. **Ce qui n'est pas dans la v1.0 peut rester dessiné** (rendez-vous, premières fois, diversification), sans appel dans l'API v1.0.
