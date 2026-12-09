@@ -208,3 +208,7 @@ Retirés de la v1.0 parce qu'ils ne sont pas dessinés (décision du 2026-12-08,
 - **P-01 · Rendez-vous** (vaccins, pédiatre) : le design montre « Vaccin 4 mois » dans « À venir » et des anneaux dans le Journal (mois), sans écran de saisie.
 - **P-02 · Diversification alimentaire** : fonction activable dans le design (« à partir de 4–6 mois »), sans écran de saisie.
 - **P-03 · Premières fois** (jalons de la 0.20) : pas encore dessinées. Les jalons déjà notés dans la 0.20 sont gardés de côté à la migration (B-117), pour être repris quand la fonction reviendra.
+
+Outillage d'exploitation (ce n'est pas une fonction de l'app, donc pas de passage de design) :
+
+- **P-04 · Skills Claude Code pour l'exploitation** : des skills dans `.claude/skills/` pour que Claude réponde seul à « on en est où ? » : lire et filtrer les logs (`kubectl logs`, fichiers de Vector, par `correlationId`, `accountId` ou `event`), interroger `/health/live`, `/health/ready` et `/metrics`, l'état des pods, des Jobs et de la dernière sauvegarde. En lecture seule, par SSH, sans rien recopier hors du VPS qui contienne une donnée. S'appuie sur `docs/v1/logs.md` (B-004) et sur le déploiement (B-116).
