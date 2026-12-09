@@ -39,7 +39,7 @@ Logback, avec l'encodeur JSON de `logstash-logback-encoder`. Une ligne par évé
 
 - **`event`** : un code stable (`http.request`, `auth.login.failed`, `admin.account.blocked`…), qui sert à filtrer et à compter. Le texte `message` est facultatif et n'est jamais construit à partir d'une donnée reçue.
 - **`route`** : le modèle de la route Ktor (`/api/households/{householdId}/events`), jamais le chemin réel ni la chaîne de requête, qui peut contenir un jeton (lien de confirmation d'e-mail, de mot de passe oublié, d'invitation). Une requête qui ne correspond à aucune route (404) a `"route":"unmatched"`.
-- **`accountId`** : l'UUID v4 du compte connecté. C'est une **donnée pseudonyme**, pas une donnée anonyme : l'administration retrouve un compte à partir de son e-mail. Elle permet de suivre le problème signalé par une famille sans écrire son e-mail. Elle sera mentionnée au registre des traitements et dans la politique de confidentialité.
+- **`accountId`** : l'UUID v4 du compte connecté, sur chaque ligne (décision de Thomas, 2026-12-09). C'est une **donnée pseudonyme**, pas une donnée anonyme : l'administration retrouve un compte à partir de son e-mail. Elle permet de suivre le problème signalé par une famille sans écrire son e-mail. Elle sera mentionnée au registre des traitements et dans la politique de confidentialité.
 - **`householdId`** : seulement sur les événements de sécurité (accès refusé, invitations, membres), **pas** sur `http.request`. Sinon les logs donneraient, foyer par foyer, l'heure de chaque saisie (les tétées de nuit, par exemple), c'est-à-dire une donnée de santé déduite, gardée après une suppression de compte.
 - **`version`** : la version de l'image, pour savoir quel déploiement a écrit la ligne.
 
@@ -201,7 +201,7 @@ Ces deux tables restent minuscules (quelques lignes par jour au plus) : elles ne
 ## Questions pour Thomas
 
 1. ~~Historique des logs~~ : **tranché le 2026-12-09**, option A en v1.0 (ce que k3s garde), collecteur après la v1.0 (P-05).
-2. **UUID du compte dans les logs** : sur chaque ligne de requête (proposé, pour pouvoir suivre le problème d'une famille), l'UUID du foyer seulement sur les événements de sécurité ; ou aucun identifiant ?
+2. ~~UUID dans les logs~~ : **tranché le 2026-12-09**, l'UUID du compte sur chaque ligne ; le foyer se retrouve à partir du compte (`memberships`), donc son UUID n'est écrit que sur les événements de sécurité.
 3. **Alertes externes** : d'accord pour Healthchecks.io (gratuit, ne reçoit aucune donnée), ou tout faire depuis le VPS, au risque que les alertes tombent avec lui ?
 4. **Les ajouts à B-003** (rôle de sauvegarde, deux tables) : on les écrit dans `base-de-donnees.md` dans cette même PR (proposé), ou dans une PR séparée ?
 
