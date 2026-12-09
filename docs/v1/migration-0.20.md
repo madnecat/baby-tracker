@@ -46,7 +46,7 @@ Lu dans le code (`server/schema.sql`, version 8 de `migrations.js`) :
 | `users.language` | `accounts.language` | Copié ; vide → `en`, comme la 0.20 (`getUserLanguage`). |
 | `users.theme` | `accounts.theme` | Copié ; vide = automatique dans les deux. |
 | — | `accounts.units` | `metric` : la 0.20 ne connaît que le métrique. |
-| — | `accounts.health_consent_at` | **Vide** : le consentement est demandé à la première connexion (question 2). Vide doit vouloir dire « pas de consentement en cours, accès bloqué », pas « retiré » (à corriger dans B-003 avant B-117). |
+| — | `accounts.health_consent_at` | **Vide** : le consentement est demandé à la première connexion (question 2). Vide doit vouloir dire « pas de consentement en cours, accès bloqué », pas « retiré » (corrigé dans `base-de-donnees.md`, même PR). |
 | `users.created_at` | `accounts.created_at` | Copié, lu comme UTC. |
 | chaque parent repris | `memberships` (`role` = `parent`) | Tous les comptes de la 0.20 sont des parents. Chaque adhésion pointe vers la fiche adulte du parent (`person_id`). |
 | `sessions` | rien | Non repris : chacun se reconnecte une fois. |
@@ -143,7 +143,7 @@ Une poche encore `frozen` dont la date est passée reste `frozen` : la v1.0 calc
 
 ## Comment chaque parent obtient son e-mail
 
-**Proposé : la famille donne les adresses, chaque adresse confirme qu'elle est la bonne, l'import crée des comptes non confirmés, le parent confirme à sa première connexion.** Côté app, tout passe par des écrans et des appels qui existent déjà dans `api.md`.
+**Proposé : la famille donne les adresses, chaque adresse confirme qu'elle est la bonne, l'import crée des comptes non confirmés, le parent confirme à sa première connexion.** Côté app, tout passe par des écrans et des appels qui existent déjà dans `api.md`, sauf l'écran de consentement si la question 2 est validée.
 
 1. **La famille écrit à Thomas** : une adresse par parent (« Alice : … ; Bob : … »), et son accord pour le transfert de ses données vers Serelina. Cet accord écrit est la base de l'import. Le consentement de chaque parent est ensuite demandé dans l'app (question 2).
 2. **Thomas écrit à chaque adresse**, depuis sa propre messagerie : « Cette adresse sera le compte Serelina de <prénom>, avec les données de votre foyer. Répondez OK. » **Il n'importe qu'après une réponse de chaque adresse.** C'est ce qui lie une adresse à un parent : une faute de frappe, ou deux adresses inversées, se voient ici, avant qu'un compte existe.
@@ -208,7 +208,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 ### Tests (dépôt public : rien de réel)
 
 - **Le schéma 0.20 figé** : `server/schema.sql` à la version 8 est copié dans les ressources de test du module, et n'est plus jamais modifié (comme `fixtures/schema-v*.sql` dans la 0.20).
-- **Des données fictives** sur le modèle de `server/src/fixtures/productionData.js` : Alice et Bob, des adresses en `@exemple.test`, des hachages bcrypt de mots de passe de test, et tous les cas de ce document :
+- **Des données fictives** sur le modèle de `server/src/fixtures/productionData.js` : Alice et Bob, des adresses en `@example.test`, des hachages bcrypt de mots de passe de test, et tous les cas de ce document :
   - une prise sans `who` (à Maman), une prise `baby` nommée « Paracetamol » (fiche enfant sans préréglage), une prise sans dose ni unité ;
   - une température sans `who` (à l'enfant) ;
   - une tétée `both` avec des pauses ;
@@ -335,7 +335,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 ## Conséquences
 
 - **B-117** : écrit la commande décrite ici (`serelina/backend/import-0-20/`), ses tests sur données fictives, la répétition à blanc et la procédure du jour J (copie, import, verrou, archive) dans `docs/v1/operations.md`, sans détails de notre instance.
-- **B-003** (`base-de-donnees.md`), **à corriger avant B-117** : la section « Depuis la 0.20 » selon ce document ; `health_consent_at` vide = « pas de consentement en cours, accès bloqué », et non « retiré » ; la liste des textes libres.
+- **B-003** (`base-de-donnees.md`), **corrigé dans la même PR** : la section « Depuis la 0.20 » selon ce document ; `health_consent_at` vide = « pas de consentement en cours, accès bloqué », et non « retiré » ; la liste des textes libres.
 - **`api.md` et B-103** :
   - un compte non confirmé n'est purgé à l'expiration de son lien **que s'il n'a aucune adhésion** ;
   - une inscription sur un compte importé non confirmé garde son foyer (elle peut remplacer le mot de passe : accepté) ;

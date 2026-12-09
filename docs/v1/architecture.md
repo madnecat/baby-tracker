@@ -133,7 +133,7 @@ Le code est open source et doit pouvoir être partagé. On part donc du principe
 **Comment on s'y tient** :
 - **Manifestes k3s génériques** dans `serelina/deploy/k3s/` : n'importe qui peut s'en servir pour sa propre instance. Ce qui est propre à notre instance (noms de domaine, réplicas, tailles) vient des variables de GitHub Actions ou du VPS, au moment du déploiement.
 - **Secrets Kubernetes créés sur le VPS**, jamais commités. GitHub Actions n'a que ce qui lui est strictement nécessaire, dans ses secrets chiffrés.
-- **Garde-fous automatiques, gratuits pour un dépôt public** : détection de secrets de GitHub avec blocage du push, Dependabot pour les dépendances, analyse CodeQL du code Kotlin en CI.
+- **Garde-fous automatiques, gratuits pour un dépôt public** : détection de secrets de GitHub avec blocage du push, Dependabot pour les dépendances. L'analyse CodeQL du code Kotlin passe après la v1.0 (P-08, voir `veille.md`).
 - **Revue de sécurité avant chaque version** (avec le skill `security-review`), et des tests dédiés : un membre d'un foyer ne peut jamais lire un autre foyer, limitation des tentatives de connexion, sessions.
 - **Réponses d'erreur sobres** : ni pile d'appels, ni version exacte des composants renvoyées aux clients.
 - **Un `SECURITY.md`** qui explique comment signaler une faille en privé (signalement privé de GitHub).

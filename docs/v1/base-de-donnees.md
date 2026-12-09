@@ -60,7 +60,7 @@ erDiagram
     text language "fr, en"
     text units "metric, imperial"
     text theme "light, dark, vide = auto"
-    timestamptz health_consent_at "vide = consentement retiré"
+    timestamptz health_consent_at "vide = pas de consentement en cours, accès bloqué"
     timestamptz blocked_at
     timestamptz created_at
     timestamptz updated_at
@@ -161,7 +161,7 @@ erDiagram
     timestamptz changed_at
   }
   events {
-    uuid id PK
+    uuid id PK "choisi par le client ; voir la note pour B-102"
     uuid household_id FK
     uuid person_id FK
     text type "breastfeeding, bottle, diaper, ..."
@@ -260,7 +260,7 @@ erDiagram
 
 | Table | Colonnes principales | Remarques |
 |---|---|---|
-| `accounts` | `id`, `email` (unique, insensible à la casse), `email_verified_at`, `password_hash`, `display_name`, `language`, `units`, `theme` (`light`, `dark` ou vide pour auto), `health_consent_at`, `blocked_at` | Mot de passe : Argon2id, 12 caractères minimum (vérifié par `backend/domain`) ; les hachages bcrypt de la 0.20 sont acceptés et convertis à la connexion suivante. Suppression du compte : immédiate et définitive (`DELETE`). |
+| `accounts` | `id`, `email` (unique, insensible à la casse), `email_verified_at`, `password_hash`, `display_name`, `language`, `units`, `theme` (`light`, `dark` ou vide pour auto), `health_consent_at`, `blocked_at` | `health_consent_at` vide : pas de consentement en cours, l'accès aux données du foyer est bloqué. Un compte repris de la 0.20 commence vide et consent à sa première connexion. Mot de passe : Argon2id, 12 caractères minimum (vérifié par `backend/domain`) ; les hachages bcrypt de la 0.20 sont acceptés et convertis à la connexion suivante. Suppression du compte : immédiate et définitive (`DELETE`). |
 | `sessions` | `token_hash` (clé), `account_id`, `created_at`, `last_used_at`, `expires_at` | Seul le hachage du jeton est stocké, comme dans la 0.20. « Me déconnecter de mes autres appareils » supprime les autres lignes. |
 | `email_tokens` | `token_hash`, `account_id`, `purpose` (`verify_email` ou `reset_password`), `expires_at`, `used_at` | Mot de passe oublié : 1 heure, usage unique. Le changement de mot de passe supprime toutes les sessions. |
 | `login_attempts` | `key` (HMAC de l'adresse IP ou de l'e-mail, avec une clé du serveur), `attempted_at` | Limitation des tentatives de connexion. Dans la 0.20, elle vit en mémoire, ce qui ne marche plus avec deux pods. Purgée après 24 heures (l'adresse IP est une donnée personnelle). |
@@ -278,7 +278,7 @@ erDiagram
 |---|---|---|
 | `persons` | `id`, `household_id`, `kind` (`child` ou `adult`), `display_name`, `sex` (`female`, `male` ou `unspecified`, pour un enfant), `birth_date` (vide si « À venir »), `due_date`, `color`, `growth_reference` (courbes OMS filles ou garçons, choisies quand le sexe est « non précisé ») | Les enfants, et la fiche de chaque parent (pour ses propres saisies : contractions, médicaments, température). Un aidant n'a pas de fiche. |
 | `person_features` | `household_id`, `person_id`, `feature`, `enabled`, `changed_at` | Fonctions à la carte, par personne. Une fonction désactivée cache ses saisies sans les effacer. Liste des fonctions plus bas. |
-| `events` | `id`, `household_id`, `person_id`, `type`, `started_at`, `ended_at` (vide pendant un minuteur), `medication_id`, `details` (JSONB), `entered_by`, `created_at`, `updated_at` | Une table pour toutes les saisies, comme dans la 0.20. Le contenu de `details` est vérifié par type dans `backend/domain` (détail plus bas). Une saisie supprimée est effacée ; l'« annuler » de l'app la recrée. |
+| `events` | `id`, `household_id`, `person_id`, `type`, `started_at`, `ended_at` (vide pendant un minuteur), `medication_id`, `details` (JSONB), `entered_by`, `created_at`, `updated_at` | Une table pour toutes les saisies, comme dans la 0.20. Le contenu de `details` est vérifié par type dans `backend/domain` (détail plus bas). Une saisie supprimée est effacée ; l'« annuler » de l'app la recrée. **Note pour B-102** : `id` est choisi par le client (`PUT` idempotent, `api.md`), et la clé est ici `id` seul. Un `id` déjà pris dans un autre foyer doit donner une création normale, jamais `409` ni `500`, pour ne rien révéler de l'autre foyer. Le plus simple : une clé (`household_id`, `id`). Même règle pour les autres identifiants choisis par le client. |
 | `medications` | `id`, `household_id`, `person_id`, `name`, `preset_key`, `dose_amount`, `dose_unit`, `interval_minutes`, `max_doses_per_24h`, `daily` (pour un médicament quotidien comme la vitamine D), `archived_at` | La fiche d'un médicament (planche 25 bis). La prochaine dose et le maximum sur 24 h sont calculés par le serveur à partir des saisies. Le retrait archive la fiche et garde l'historique. |
 | `growth_measurements` | `id`, `household_id`, `person_id`, `measured_on`, `weight_g`, `length_mm`, `head_circumference_mm`, `notes`, `entered_by` | Courbes OMS. |
 | `freezer_bags` | `id`, `household_id`, `reference`, `quantity_ml` (1 à 500), `frozen_on`, `expires_on`, `status` (`frozen`, `used`, `expired`, `discarded`), `status_at`, `notes`, `entered_by` | Au niveau du foyer, comme décidé. Un numéro est unique parmi les poches encore congelées du foyer. La 0.20 confond « périmée » et « jetée », alors que l'historique du design les distingue : `discarded` est ajouté. |
@@ -300,7 +300,7 @@ erDiagram
 | `temperature` | non | `tenthsC` (37,8 °C est stocké 378) |
 | `contraction` | oui | `intensity` (facultatif) |
 
-Le nom d'un médicament « Autre… » et la note facultative d'une poche sont les deux seuls textes libres. Ils sont traités comme des données de santé : jamais dans les logs.
+Les textes libres sont : le nom d'un médicament « Autre… », la note facultative d'une poche, la note d'une mesure de croissance (`growth_measurements.notes`) et le lieu d'une sortie (`location`). Ils sont tous traités comme des données de santé : jamais dans les logs.
 
 **Pourquoi une seule table `events` avec du JSONB**, plutôt qu'une table par type : les écrans Aujourd'hui, Journal et Tendances lisent toutes les saisies d'une personne sur une période, dans l'ordre du temps, et une seule table le fait en une requête. Les règles de chaque type sont écrites en Kotlin dans `backend/domain`, avec une classe par type, testées, et les seules à écrire dans `details`. La base garde, elle, ce qui ne doit jamais casser : le type autorisé, la personne du même foyer, `ended_at` après `started_at`.
 
@@ -350,7 +350,7 @@ Revue faite le 2026-12-08, avant le merge. Ce qui suit fait partie du modèle : 
 Ces règles ne sont pas dans la base, mais elles touchent aux mêmes données :
 - **Mots de passe** : Argon2id pour les nouveaux (bcrypt ignore tout au-delà de 72 octets) ; les hachages bcrypt de la 0.20 sont acceptés et convertis à la connexion suivante.
 - **Sessions** : une durée maximale et une fin après une période sans utilisation. Changer de mot de passe ou bloquer un compte supprime ses sessions, et le blocage est revérifié à chaque requête.
-- **Retrait du consentement santé** : il mène à l'export des données puis à la suppression du compte, deux fonctions déjà prévues, à adapter à la nouvelle base.
+- **Retrait du consentement santé** : il mène à l'export des données puis à la suppression du compte, deux fonctions déjà prévues, à adapter à la nouvelle base. `health_consent_at` vide ne veut donc pas dire « retiré » : c'est un compte qui n'a pas encore consenti (compte repris de la 0.20), et son accès aux données du foyer est bloqué jusqu'au consentement.
 
 ### Risques acceptés
 
@@ -401,20 +401,25 @@ Ces règles ne sont pas dans la base, mais elles touchent aux mêmes données :
 
 ## Depuis la 0.20 (pour B-007 et B-117)
 
-Le modèle reprend tout ce que la 0.20 stocke :
+Le modèle reprend tout ce que la 0.20 stocke. Le détail, ligne par ligne, est dans `docs/v1/migration-0.20.md` (B-007) ; ce tableau en est le résumé.
 
 | 0.20 | v1.0 |
 |---|---|
-| un fichier par foyer | une ligne `households` et ses données |
-| `users` (identifiant, nom, hachage bcrypt) | `accounts`. Le hachage est gardé, donc pas de nouveau mot de passe. **Il manque l'e-mail** : la 0.20 n'en a pas pour chaque parent. B-117 dit comment chacun ajoute le sien à la migration. |
+| un fichier par foyer | une ligne `households` et ses données. `timezone` = `Europe/London` par défaut, nuit de 19:00 à 07:00 (la 0.20 ne stocke pas de nuit) |
+| `users` (identifiant, nom, hachage bcrypt) | `accounts`. Le hachage est gardé, donc pas de nouveau mot de passe. **Il manque l'e-mail** : la 0.20 n'en a pas pour chaque parent. `docs/v1/migration-0.20.md` (B-007) : adresse donnée par la famille et confirmée par une réponse, compte créé non confirmé. `notification_prefs.email` existe pour certains parents, mais n'est pas utilisé. |
+| `users.language`, `users.theme` | `accounts.language` (vide → `en`), `accounts.theme` : copiés |
 | `child` | `persons` (`child`) |
-| `settings.mom_user_id` | la fiche `persons` (`adult`) de ce parent, avec la fonction `contractions` |
-| `settings.hide_contractions`, `hide_baby_medication` | `person_features` désactivées |
-| `events` (`details.who = 'mom'` pour un médicament ou une température) | `events` rattachés à la fiche de ce parent ; les autres, à l'enfant |
-| médicaments saisis librement | une fiche `medications` créée par nom distinct |
+| chaque parent repris | une fiche `persons` (`adult`) et son adhésion. Pas de fiche adulte sans adhésion |
+| `settings.mom_user_id` | L'onglet « Maman » est commun à tout le foyer. `mom_user_id` vient de la configuration de l'add-on et peut être vide. Ses données vont à la fiche adulte du parent qu'il désigne, avec les fonctions `contractions` et `medication_temperature`. Vide, ou parent non repris : l'import s'arrête, et Thomas désigne le parent. |
+| `settings.hide_contractions` = 1 | fonction `contractions` désactivée sur la fiche de Maman |
+| `settings.hide_baby_medication` | non repris : il ne fait que replier une section du Journal |
+| `settings.feed_prompt` | non repris |
+| `events` | Médicament : `who` = `baby` → l'enfant ; `mom` ou pas de `who` → Maman. Température : `who` = `mom` → Maman, sinon l'enfant. Contraction → Maman. Tout le reste → l'enfant. Aucun minuteur en cours (un `ended_at` vide arrête l'import). Tétée : `side` et `tags` → `firstSide`, `sides`, `quality` (`both` = répartition vide). `valueC` → `tenthsC`. |
+| notes des températures et des sorties | non reprises : gardées dans l'archive de bascule |
+| médicaments saisis librement | une fiche `medications` par personne et par nom distinct. Dose, unité et intervalle de la prise la plus récente, chacun peut être vide. Fiche d'enfant : `preset_key` toujours vide. Archivée si la dernière prise date de plus de 30 jours |
 | `growth_measurements` (kg, cm) | `growth_measurements` (g, mm) |
 | `milestone_completions` | pas de table en v1.0 : exportées et gardées avec les sauvegardes de la bascule, pour être reprises quand les premières fois reviendront (carte P-03) |
-| `freezer_bags` | `freezer_bags` (le statut `expired` reste `expired`) |
+| `freezer_bags` | `freezer_bags` (le statut `expired` reste `expired` ; `used_at` → `status_at` pour une poche utilisée ; `created_by` → `entered_by`). La 0.20 range déjà le congélateur par foyer |
 | `sessions` | non repris : une reconnexion |
 | `notification_prefs`, `medication_reminders`, `freezer_alert_runs` | non repris : la v1.0 n'a pas de tâche planifiée |
 
@@ -443,3 +448,12 @@ Décidés en écrivant `docs/v1/api.md` :
 4. **Le fuseau du foyer** (`households.timezone`) sert au serveur pour découper les jours, et les clients affichent les heures dans ce fuseau.
 5. **Médicament « à la demande »** : `interval_minutes` vide et `daily` faux. `max_doses_per_24h` vide = sans maximum.
 6. **Poches périmées** : l'API ne stocke pas le statut `expired`, elle le calcule à partir de `expires_on`. Le statut `expired` ne vient que des poches reprises de la 0.20.
+
+## Ajouts du 2026-12-09 (B-007, B-008)
+
+Décidés en écrivant `docs/v1/migration-0.20.md` et `docs/v1/tests.md` :
+
+1. **« Depuis la 0.20 »** suit `migration-0.20.md` : e-mails donnés par la famille, comptes non confirmés, onglet « Maman » commun rattaché au parent de `mom_user_id`, règles de `who`, fiches de médicament, réglages non repris.
+2. **`accounts.health_consent_at` vide** = pas de consentement en cours, accès aux données du foyer bloqué (et non « retiré »). Les comptes repris commencent vides et consentent à la première connexion. Le retrait reste : export, puis suppression du compte.
+3. **Textes libres** : nom d'un médicament « Autre », note d'une poche, `growth_measurements.notes`, lieu d'une sortie. Tous des données de santé, jamais dans les logs.
+4. **`events.id` choisi par le client** : B-102 rend le `PUT` sûr quand l'identifiant existe dans un autre foyer (clé (`household_id`, `id`) le plus simplement).
