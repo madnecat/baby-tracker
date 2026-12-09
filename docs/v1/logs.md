@@ -196,7 +196,7 @@ Ces deux tables restent minuscules (quelques lignes par jour au plus) : elles ne
 1. ~~Historique des logs~~ : **tranché le 2026-12-09**, option A en v1.0 (ce que k3s garde), collecteur après la v1.0 (P-05).
 2. ~~UUID dans les logs~~ : **tranché le 2026-12-09**, l'UUID du compte sur chaque ligne ; le foyer se retrouve à partir du compte (`memberships`), donc son UUID n'est écrit que sur les événements de sécurité.
 3. ~~Alertes externes~~ : **tranché le 2026-12-09**, pas en v1.0 ; seule l'alerte d'échec de sauvegarde reste. Healthchecks.io après la v1.0 (P-06).
-4. **Les ajouts à B-003** (rôle de sauvegarde, deux tables) : on les écrit dans `base-de-donnees.md` dans cette même PR (proposé), ou dans une PR séparée ?
+4. ~~Les ajouts à B-003~~ : **tranché le 2026-12-09**, dans une PR séparée qui modifie `base-de-donnees.md` : le schéma de la base n'est décrit que dans B-003. La section « À ajouter à B-003 » ci-dessus en est la liste.
 
 ## Conséquences
 
