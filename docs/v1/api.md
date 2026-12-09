@@ -1,6 +1,6 @@
 # Contrat d'API v1
 
-- **Statut** : proposé, en relecture
+- **Statut** : proposé ; décisions de Thomas du 2026-12-09 intégrées, en relecture
 - **Date** : 2026-12-09
 - **Carte** : B-006
 - **S'appuie sur** : les écrans haute fidélité de `design/canvas/HF-*` (et `Tailles-Web` pour l'administration), `docs/v1/base-de-donnees.md` (B-003), `docs/v1/logs.md` (B-004), `design/decisions.md` (toute la logique métier sur le serveur)
@@ -147,7 +147,7 @@ Réponse :
   - `fever` : dernière mesure, son heure, dernière dose de médicament (seulement s'il y a une mesure récente, règle en B-112) ;
   - `birth` : un enfant « à venir » (H7.10) ;
   - `nightSummary` : sommeil total, réveils, plus long sommeil, compteurs (le matin, après la plage de nuit) ;
-  - `nextSleep` : heure estimée et temps d'éveil, ou `null` tant qu'il n'y a pas assez de sommeils (voir la question 2) ;
+  - `nextSleep` : heure estimée et temps d'éveil, ou `null` tant qu'il n'y a pas assez de sommeils (logique de la 0.20, portée sur le serveur) ;
   - `last24h` : les segments de la frise par type, les compteurs, les deux dernières saisies ;
   - `lastTimes` : dernière tétée (et son côté), dernière couche, médicament dû ;
   - `upcoming` : prochaines doses possibles ;
@@ -332,7 +332,7 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 
 En reliant chaque écran à ses appels, quelques écarts sont apparus.
 
-**Dessinés, mais absents du modèle de B-003** (revus avec Thomas le 2026-12-09) :
+**Dessinés, mais absents du modèle de B-003** (revus avec Thomas le 2026-12-09 ; `base-de-donnees.md` est à jour) :
 
 1. **Le nom du foyer** (« Foyer de Thomas », « Le foyer de Léa », H7.3 quinquies, H5.1) : **pas de nom stocké** (décision de Thomas). Chaque compte a un seul foyer, il n'y a donc rien à distinguer. Le titre « Le foyer de Léa » se compose à l'affichage à partir des prénoms des enfants (« Le foyer de Thomas » tant qu'il n'y a pas d'enfant). B-011 retire la ligne « Nom du foyer » de H7.3 quinquies.
 2. **La référence OMS d'un enfant de sexe « non précisé »** : l'écran existe (H4.7, « Quelle référence ? », demandé une seule fois dans Croissance), mais la fiche de l'enfant (H5.3) n'a pas de ligne pour la changer ensuite. **Retenu** (Thomas, 2026-12-09) : ajouter `persons.growth_reference` (`female`, `male` ou vide), rempli par H4.7 ; B-011 ajoute à la fiche H5.3 une ligne « Courbes OMS : filles · garçons », visible seulement quand le sexe est « non précisé ».
@@ -346,19 +346,11 @@ En reliant chaque écran à ses appels, quelques écarts sont apparus.
 - **Rendez-vous, premières fois, diversification** : « Vaccin 4 mois » dans « À venir » (H1.2, H1.9), les cercles du mois (H3.4), la diversification dans les fonctions (H6.3). Ils peuvent rester dessinés, mais ils ne sont pas dans la v1.0 (P-01 à P-03) : l'API v1.0 ne les sert pas, et B-011 les marque « après la v1.0 » sur les écrans.
 - **L'administration suppose SQLite** (l'API, elle, suit le modèle PostgreSQL ; B-011 aligne les écrans sur les appels `/admin` ci-dessus) : « Base 1,8 Go · 128 fichiers SQLite », taille et version par foyer, « Foyer #0042 » et « Compte #0187 » (des numéros courts que le modèle n'a pas), « une base par foyer » dans Données (H6.8), « cron sur la machine » (H10.18).
 
-## Questions pour Thomas
-
-1. **« Prochain sommeil » et la suggestion « Nuit et siestes »** : la 0.20 a déjà toute cette logique, testée (`web/src/lib/sleep.js`, `sleepGuidance.js`, `sleepProgress.js`… et environ 95 tests). Elle tourne aujourd'hui **dans le navigateur**, pas sur le serveur. **Proposé** : la porter telle quelle en Kotlin dans `backend/domain`, avec ses tests, pour respecter « toute la logique sur le serveur » :
-   - `predictNextSleep` (fenêtres d'éveil selon l'âge, remplacées peu à peu par celles de l'enfant) donne la carte « Prochain sommeil » ;
-   - `detectPhase` donne la suggestion : quand l'enfant atteint la phase 2 (nuits consolidées 5 jours sur 7), Aujourd'hui et Tendances proposent une fois « Nuit et siestes séparées ».
-   Rien à inventer : c'est un portage, à prévoir dans B-112.
-2. **L'ajout au schéma** (la référence OMS, `persons.growth_reference`) : on l'écrit dans `base-de-donnees.md` dans cette PR, comme pour B-004 ?
-
 ## Conséquences
 
-- **B-003** : la colonne `persons.growth_reference`, selon la question 2.
+- **B-003** : écrit dans `base-de-donnees.md` (section « Ajouts du 2026-12-09 (B-006) ») : `persons.growth_reference`, un foyer par compte, pas de nom de foyer.
 - **B-101 (squelette)** : le module partagé (formats, codes d'erreur), l'authentification par cookie ou jeton, le format d'erreur, la connexion temps réel et `LISTEN` / `NOTIFY`, la génération OpenAPI et sa page.
-- **B-103 à B-114** : chaque carte implémente sa partie de ce contrat ; B-112 écrit les règles des cartes d'Aujourd'hui (fièvre, suggestion, prochain sommeil) et des Tendances.
+- **B-103 à B-114** : chaque carte implémente sa partie de ce contrat ; B-112 écrit les règles des cartes d'Aujourd'hui et des Tendances, et porte la logique de sommeil de la 0.20 sur le serveur.
 - **B-011 (adapter le design)** : la liste « À revoir dans le design » ci-dessus.
 
 ## Décisions de Thomas (2026-12-09)
@@ -369,4 +361,6 @@ En reliant chaque écran à ses appels, quelques écarts sont apparus.
 4. **OpenAPI généré à partir du code** (B-101), jamais écrit à la main.
 5. **Pas d'heure de naissance, seulement la date.**
 6. **Dates en UTC, et un fuseau par foyer** : le serveur découpe les jours avec le fuseau du foyer, le client affiche dans ce fuseau.
-7. **Ce qui n'est pas dans la v1.0 peut rester dessiné** (rendez-vous, premières fois, diversification), sans appel dans l'API v1.0.
+7. **Prochain sommeil et suggestion : la logique de la 0.20 portée sur le serveur**, telle quelle, même imparfaite (B-112).
+8. **Pas de nom de foyer, pas de type d'annonce, une seule préférence d'unités** (métrique ou impérial) ; **référence OMS** gardée dans la fiche de l'enfant.
+9. **Ce qui n'est pas dans la v1.0 peut rester dessiné** (rendez-vous, premières fois, diversification), sans appel dans l'API v1.0.
