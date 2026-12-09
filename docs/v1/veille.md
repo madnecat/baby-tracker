@@ -1,6 +1,6 @@
 # Veille technique et mises à jour
 
-- **Statut** : proposé, en relecture
+- **Statut** : proposé ; décisions de Thomas du 2026-12-09 intégrées, en relecture
 - **Date** : 2026-12-09
 - **Carte** : B-005
 - **S'appuie sur** : `docs/v1/adr-001-backend.md` (Kotlin, Ktor, JDK LTS, Gradle), `docs/v1/architecture.md` (k3s, images dans GHCR) et `docs/v1/base-de-donnees.md` (PostgreSQL)
@@ -90,16 +90,13 @@ Le premier lundi du mois :
 
 ## Après la v1.0
 
-- **CodeQL**, l'analyse de code de GitHub (question 1 ci-dessous, si elle n'entre pas en v1.0).
+- **CodeQL**, l'analyse de sécurité du code par GitHub (carte P-08).
 - **Renovate**, si Dependabot devient trop limité (plusieurs projets, regroupements plus fins).
-
-## Questions pour Thomas
-
-1. **CodeQL** (l'analyse de sécurité du code par GitHub, gratuite sur un dépôt public) : on l'active avec B-101, en configuration par défaut (un clic dans les réglages, aucun fichier, mais un peu plus de temps de CI à chaque PR), ou après la v1.0 ? Je propose après la v1.0, pour rester minimal.
 
 ## Décisions de Thomas (2026-12-09)
 
 1. **Veille sur la v1.0 et la suite seulement**, pas sur la 0.20.
+2. **CodeQL après la v1.0** (P-08), pour rester minimal.
 
 ## Conséquences
 
