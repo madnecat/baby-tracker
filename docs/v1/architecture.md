@@ -9,7 +9,7 @@
 
 - Toute la v1.0 vit dans **un dossier `serelina/`**, avec un seul build Gradle. La 0.20 (`server/`, `web/`, `Dockerfile`, `config.yaml`, `deploy/compose/`) n'est pas touchée.
 - Sur le VPS, la 0.20 reste en **Docker Compose** sur `baby.candelaresi.fr`, et la v1.0 tourne dans **k3s** sur `serelina.candelaresi.fr`. Les deux sont sur la même machine, sans port public : tout passe par Cloudflare Tunnel, comme aujourd'hui.
-- L'app web est sur `serelina.candelaresi.fr`, l'API sur `api-serelina.candelaresi.fr`. Les deux restent sur le même site (`candelaresi.fr`), donc les cookies de session marchent ; l'API n'accepte les appels du navigateur que depuis l'adresse du web (CORS).
+- L'app web est sur `serelina.candelaresi.fr`, l'API sur `api-serelina.candelaresi.fr`. Les deux restent sur le même site (`candelaresi.fr`), donc les cookies de session marchent ; l'API n'accepte les appels du navigateur que depuis l'adresse du web (CORS). Le temps réel passe par une connexion WebSocket vers l'API, que Cloudflare Tunnel transporte ; entre les deux pods, PostgreSQL relaie les avis de changement (`LISTEN` / `NOTIFY`), sans autre service (B-006).
 - GitHub Actions construit les images et les publie dans le registre GitHub (GHCR). k3s les récupère de là.
 - Branches courtes partant de `main`, mergées dans `main`.
 

@@ -14,6 +14,7 @@ Règles communes à toutes les cartes :
 - Rien d'inventé : une fonction qui n'est ni dans `design/decisions.md` ni dans la 0.20 n'entre pas sans accord de Thomas.
 - v1.0 = une API **sans tâche planifiée** (pas de notifications, pas de rappels, pas d'e-mails de rappel).
 - Jamais de donnée de santé ni de prénom dans les logs.
+- Jamais de photo d'enfant (règle de Thomas, 2026-12-09).
 - Mot de passe : 12 caractères minimum (règle actuelle du backend).
 - Pas de modifications non commitées en fin de session : on commit ou on supprime.
 
@@ -80,7 +81,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 
 ### B-011 · Adapter le design aux décisions prises — M
 - **Contexte** : le design a été fait en supposant que la v1.0 garderait SQLite, une API sous Docker Compose et des sauvegardes par cron sur la machine. Depuis, B-001 à B-004 ont choisi Kotlin/Ktor, k3s, PostgreSQL et des sauvegardes par CronJob k3s. Certains écrans et textes ne sont donc plus vrais : par exemple l'écran 42.4 dit « les sauvegardes tournent par cron sur la machine, hors API ».
-- **À faire** : corriger `design/` (canvas, `decisions.md`) pour suivre les documents de `docs/v1/` validés, et corriger les écarts retenus par B-010. Mettre à jour les cartes de ce backlog qui décrivent l'ancienne hypothèse (B-101 `docker compose up`, B-116 Docker Compose et cron).
+- **À faire** : corriger `design/` (canvas, `decisions.md`) pour suivre les documents de `docs/v1/` validés, et corriger les écarts retenus par B-010 et la liste « À revoir dans le design » de `docs/v1/api.md`. Mettre à jour les cartes de ce backlog qui décrivent l'ancienne hypothèse (B-101 `docker compose up`, B-116 Docker Compose et cron).
 - **Fini quand** : plus aucun écran ni aucune carte ne contredit `docs/v1/` ; validé par Thomas. C'est la dernière carte avant le code (lot 1).
 - **Dépend de** : B-001 à B-010.
 
@@ -89,7 +90,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 ## Lot 1 — Fondations du backend
 
 ### B-101 · Squelette du backend v1 — M
-- Projet backend selon B-001/B-002, qui démarre à côté de la 0.20 sans la gêner : configuration (fichier d'options comme la 0.20), logs structurés (B-004), `/health`, gestion d'erreurs avec codes stables, tests, image Docker, CI.
+- Projet backend selon B-001/B-002, qui démarre à côté de la 0.20 sans la gêner : configuration (fichier d'options comme la 0.20), logs structurés (B-004), `/health`, gestion d'erreurs avec codes stables, tests, image Docker, CI. Selon B-006 : module partagé (formats, codes d'erreur), authentification par cookie (web) ou jeton (apps), connexion temps réel (WebSocket, `LISTEN` / `NOTIFY` de PostgreSQL), description OpenAPI générée à partir du code avec sa page.
 - **Fini quand** : `docker compose up` lance la v1 sur son port, la CI est verte.
 - **Dépend de** : lot 0 validé.
 
@@ -146,7 +147,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 - **Dépend de** : B-107.
 
 ### B-112 · Agrégats pour Aujourd'hui et Tendances — M
-- Selon B-006 : dernières 24 h, résumé de la nuit (plage de nuit), dernières fois, compteurs par jour sur 7 j / 30 j / 3 mois, nuit et siestes. Estimation du prochain sommeil : reprendre l'existant sans le refondre (refonte de l'algorithme = chantier à part).
+- Selon B-006 : dernières 24 h, résumé de la nuit (plage de nuit), dernières fois, compteurs par jour sur 7 j / 30 j / 3 mois, nuit et siestes. Estimation du prochain sommeil et suggestion « Nuit et siestes » : porter en Kotlin, côté serveur, la logique de la 0.20 qui tourne aujourd'hui dans le navigateur (`web/src/lib/sleep.js`, `sleepGuidance.js` et les fichiers voisins, avec leurs tests) : `predictNextSleep` pour la carte, `detectPhase` (phase 2) pour la suggestion. Sans la refondre, même imparfaite (décision de Thomas, 2026-12-09) ; refonte de l'algorithme = chantier à part.
 - **Dépend de** : B-107.
 
 ### B-113 · Réglages, export, suppression du compte — M

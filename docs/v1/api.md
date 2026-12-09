@@ -1,0 +1,366 @@
+# Contrat d'API v1
+
+- **Statut** : proposé ; décisions de Thomas du 2026-12-09 intégrées, en relecture
+- **Date** : 2026-12-09
+- **Carte** : B-006
+- **S'appuie sur** : les écrans haute fidélité de `design/canvas/HF-*` (et `Tailles-Web` pour l'administration), `docs/v1/base-de-donnees.md` (B-003), `docs/v1/logs.md` (B-004), `design/decisions.md` (toute la logique métier sur le serveur)
+
+## En bref
+
+- **Une API JSON sous `https://api-serelina.candelaresi.fr/v1`**, la même pour l'app web, Android et iOS.
+- **Toute la logique sur le serveur** : prochaine dose, prochain sommeil, résumé de la nuit, frises, moyennes des Tendances, planificateur du congélateur, séries de contractions. Les clients affichent ce que le serveur calcule.
+- **Un appel par écran, le plus souvent** : Aujourd'hui, le Journal, les Tendances, le congélateur arrivent chacun en une réponse prête à afficher.
+- **Un compte appartient à un seul foyer en v1.0** : aucun écran ne permet de passer d'un foyer à l'autre.
+- **Les saisies gardent le modèle générique de la 0.20** : une saisie = un type, un début, une fin facultative, des détails par type.
+- **Le client choisit l'identifiant d'une saisie** (UUID) : renvoyer la même saisie deux fois (réseau coupé, double appui) ne crée pas de doublon.
+- **Des codes d'erreur stables**, comme `server/src/routes/errorCodes.js` dans la 0.20 : les clients traduisent par code.
+- **Du temps réel** : quand un parent note quelque chose, l'écran de l'autre se met à jour tout de suite (WebSocket).
+- **Ce document est le contrat lisible** ; dans le code, le contrat est le module Kotlin partagé avec les clients (formats et codes d'erreur), comme prévu dans `design/decisions.md`. **Une description OpenAPI est générée à partir du code du serveur**, avec une page pour voir et tester l'API : jamais écrite à la main, donc toujours à jour.
+- **Des écarts entre le design et le modèle de B-003** sont listés à la fin : un petit ajout au schéma, et des éléments de design à revoir en B-011.
+
+## Conventions
+
+### Adresse et versions
+
+- Base : `https://api-serelina.candelaresi.fr/v1`. L'app web est sur `serelina.candelaresi.fr` (même site : les cookies marchent, voir `architecture.md`).
+- Dans `v1`, on n'ajoute que des champs et des routes ; on ne renomme ni ne supprime rien. Les clients ignorent les champs qu'ils ne connaissent pas. Un changement incompatible fera une `v2`.
+
+### Format
+
+- JSON, noms de champs en `camelCase`.
+- **Instants** en ISO 8601 UTC (`2026-12-02T13:50:00Z`). **Dates sans heure** en `AAAA-MM-JJ`. **Heures de la journée** en `HH:MM` (plage de nuit).
+- **Tout est en UTC** dans l'API et dans la base, et **chaque foyer a son fuseau horaire** (`households.timezone`, par exemple `Europe/London`) (décision de Thomas, 2026-12-09). Le serveur découpe les jours avec le fuseau du foyer : le client n'envoie pas le sien.
+- **Le client affiche les heures dans le fuseau du foyer**, que l'API renvoie (`GET /me`, `GET /households/{h}`). Ainsi, les heures affichées et les journées calculées par le serveur sont toujours d'accord, même en voyage. Le fuseau est proposé à la création du foyer à partir de celui du téléphone, et se change dans les réglages du foyer.
+- Règles des vues découpées en jours :
+  - toutes les séries (Journal, Tendances) sont en **jours calendaires** du fuseau du foyer ; « 7 jours » = les 6 jours précédents et aujourd'hui (partiel) ;
+  - un jour de changement d'heure dure 23 h ou 25 h : les totaux du jour sont ceux de ce jour réel ;
+  - **une nuit appartient à la date du matin** où elle finit (résumé de la nuit, plus longue nuit du mois) ;
+  - la plage de nuit (« 19:00 → 07:00 ») est une heure locale du fuseau du foyer ;
+  - si le fuseau du foyer change, le nouveau s'applique à toutes les données, anciennes comprises.
+- **L'heure du serveur fait foi** : chaque réponse d'écran contient `serverNow`, et les clients affichent les chronos à partir de lui, pas de l'horloge du téléphone. Une saisie peut être datée jusqu'à 5 minutes dans le futur (horloges décalées), pas plus.
+- **Unités** : le serveur stocke et renvoie en unités métriques (ml, g, mm, dixièmes de °C). La conversion en oz, lb, °F se fait à l'affichage, selon les trois réglages du compte (volume, poids et taille, température, H6.5). C'est une mise en forme, pas une règle métier.
+- **Identifiants** : UUID v4 partout.
+- **Textes affichés** : le serveur renvoie des valeurs, jamais des phrases. « éveillée depuis 1 h 35 » arrive sous la forme `{"awakeSinceMinutes": 95}` ; les accords (« éveillée », « éveillé ») et la langue sont l'affaire du client. Le serveur renvoie le sexe de l'enfant pour ça.
+
+### Authentification
+
+- **Une session = un jeton opaque** (128 bits aléatoires ou plus), stocké haché dans `sessions` (B-003), comme dans la 0.20.
+- **Web** : le jeton n'existe que dans un cookie `__Host-session` (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, sans `Domain`), posé par l'API. Il n'apparaît jamais dans un corps de réponse lisible par le JavaScript de la page.
+- **Android et iOS** : le client se déclare (`X-Client: android` ou `ios`) ; la connexion renvoie alors le jeton dans le corps, et le client l'envoie dans `Authorization: Bearer <jeton>`, rangé dans le stockage sécurisé du téléphone. Si `Authorization` est présent, le cookie est ignoré.
+- **Protection contre les requêtes forgées** : `SameSite` ne suffit pas, car les autres sous-domaines de `candelaresi.fr` (dont `baby.candelaresi.fr`) sont sur le même site. Donc toute requête autre que `GET`, y compris la connexion et l'inscription, exige l'en-tête `X-Requested-With: serelina`, que seul le web autorisé par CORS peut envoyer. CORS n'autorise qu'une origine exacte, `https://serelina.candelaresi.fr`. Aucun `GET` ne modifie quoi que ce soit.
+- **Pas d'expiration courte** (on ne veut pas être déconnecté à 3 h du matin) : une session dure tant qu'elle sert, et expire après 90 jours sans usage. C'est vrai aussi pour le compte de Thomas, admin et parent à la fois : les actions d'administration sont protégées par le mot de passe redemandé à chaque action.
+- **Bloquer un compte ou changer son mot de passe ferme ses sessions** immédiatement (sauf celle qui change le mot de passe).
+- **Les liens envoyés par e-mail et les invitations** portent le jeton dans le fragment de l'adresse (`https://serelina.candelaresi.fr/lien#token=…`), qui n'est ni envoyé au serveur web ni écrit dans les journaux de Cloudflare. Les liens d'app (Android App Links, iOS Universal Links) le lisent. Le web envoie `Referrer-Policy: no-referrer`.
+
+### Rôles et accès
+
+| Qui | Peut |
+|---|---|
+| **Parent** | tout dans son foyer |
+| **Aidant** | lire Aujourd'hui des **enfants**, noter pour les enfants, arrêter ou corriger un minuteur d'un enfant, supprimer ses propres saisies, lire et modifier le congélateur (congeler, décongeler). Rien d'autre : ni Journal, ni Tendances, ni Foyer, ni fiches des parents |
+| **Administrateur** | les routes `/admin`, en plus de son propre foyer. Jamais les données d'un autre foyer |
+
+- Toutes les données d'un foyer sont sous `/households/{householdId}/…`. Le serveur vérifie l'adhésion (`memberships`) et déclare le foyer à la base pour la transaction (B-003). Un foyer dont on n'est pas membre répond `404`, pas `403` : on ne confirme pas qu'il existe.
+- Un aidant qui appelle une route de parent reçoit `403 FORBIDDEN_ROLE`.
+- **Une seule règle pour l'aidant** : sur toutes les routes ouvertes aux aidants, il n'accède qu'aux personnes de type enfant. Une fiche adulte lui répond `404`.
+- **`{householdId}` dans l'adresse sert seulement à choisir le foyer** : le serveur vérifie toujours que le compte en est membre (`memberships`) avant de le déclarer à la base. Ce n'est pas « le foyer envoyé par le client » au sens de B-003.
+
+### Erreurs
+
+```json
+{ "code": "PASSWORD_TOO_SHORT", "message": "Password must be at least 12 characters", "field": "password" }
+```
+
+- `code` : stable, en majuscules, la seule chose que le client interprète. `message` : en anglais, pour un développeur, jamais affiché tel quel. `field` : le champ en cause, s'il y en a un.
+- Liste complète en fin de document.
+
+### Temps réel
+
+Le temps réel est dans le MVP (décision de Thomas, 2026-12-09) : c'est l'un des grands avantages d'une vraie app sur la 0.20. Un minuteur démarré, une couche notée, une poche décongelée par un parent apparaissent tout de suite chez l'autre parent et chez l'aidant.
+
+- **Une connexion WebSocket par app ouverte** : `GET /v1/households/{h}/live` (même authentification que le reste ; le web l'ouvre avec son cookie, les apps avec leur jeton).
+- **Le serveur n'envoie que des avis de changement, jamais de données** : `{"kind": "event", "personId": "…", "id": "…"}`, `{"kind": "freezer"}`, `{"kind": "household"}`, `{"kind": "medication", "personId": "…"}`. Le client recharge l'écran concerné avec les appels habituels. Un seul chemin pour les données, donc rien à recalculer côté client, et un aidant ne reçoit que les avis sur les enfants.
+- **Deux pods** : un changement fait sur un pod doit prévenir les téléphones branchés sur l'autre. PostgreSQL le fait déjà (`LISTEN` / `NOTIFY`) : pas de nouveau service à installer.
+- **Coupure** : le client se reconnecte tout seul et recharge l'écran affiché, au cas où il aurait manqué un avis.
+- **App en arrière-plan** : pas de temps réel ni de notification (la v1.0 n'a pas de notifications). L'app recharge en revenant au premier plan.
+
+## Les appels, par domaine
+
+Abréviations : `{h}` = `householdId`, `{p}` = `personId`. **P** = parents seulement, **P+A** = parents et aidants (pour les enfants), **—** = sans être connecté.
+
+### Compte et connexion
+
+| Appel | Accès | Rôle |
+|---|---|---|
+| `POST /auth/signup` | — | `displayName`, `email`, `password`, `language`, `healthConsent: true`, `termsAccepted: true`, `invitationToken` (facultatif). Envoie le lien de confirmation (24 h). Répond toujours `202`, pour ne pas révéler quelles adresses sont inscrites : si l'adresse a un compte **confirmé**, elle reçoit un e-mail « vous avez déjà un compte » ; si elle a un compte **non confirmé**, la nouvelle inscription remplace le prénom et le mot de passe et annule les anciens liens (personne ne peut bloquer une adresse en l'inscrivant sans la confirmer). Sans invitation, crée aussi le foyer et la fiche adulte du parent. |
+| `POST /auth/verify-email` | — | `token`. Confirme l'adresse, accepte l'invitation éventuelle, **ouvre la session** (le lien ouvre directement l'app, H7.2 bis). |
+| `POST /auth/verify-email/resend` | — | `email`. Répond toujours `202`. Une fois par minute au plus. |
+| `POST /auth/login` | — | `email`, `password`. Répond la session et le compte (`GET /me`). Limitation des tentatives (`login_attempts`). `EMAIL_NOT_VERIFIED` et `ACCOUNT_BLOCKED` ne sortent qu'après un mot de passe correct. |
+| `POST /auth/logout` | connecté | Ferme cette session. |
+| `POST /auth/logout-others` | connecté | Ferme toutes les autres sessions du compte (« Me déconnecter de mes autres appareils »). |
+| `POST /auth/password-reset` | — | `email`. Répond toujours `202` ; envoie le lien (1 h, usage unique) si le compte existe. |
+| `POST /auth/password-reset/inspect` | — | `token`. Répond l'adresse (« Pour thomas@exemple.fr », H7.13), ou `TOKEN_INVALID` (H7.15). Le jeton passe dans le corps, jamais dans l'adresse. |
+| `POST /auth/password-reset/confirm` | — | `token`, `newPassword`. Change le mot de passe, ferme toutes les autres sessions, marque l'adresse comme confirmée (le lien l'a prouvée), **ouvre une session** (H7.14). |
+| `GET /me` | connecté | Le compte : `displayName`, `email`, `language`, `units`, `theme`, `healthConsentAt`, `isAdmin`, et son foyer (`id`, `timezone`, `role`) avec **les personnes que ce compte peut voir** (seulement les enfants pour un aidant). C'est le premier appel de l'app, et celui qui donne la liste de « Changer de personne ». |
+| `PATCH /me` | connecté | `displayName`, `language`, `units` (`volume`, `weight`, `temperature`), `theme`. |
+| `POST /me/password` | connecté | `currentPassword`, `newPassword`. Ferme les autres sessions. |
+| `POST /me/delete` | connecté | `password`. Suppression immédiate et définitive. Si c'était le dernier parent du foyer, tout le foyer part avec (B-003). Le retrait du consentement santé passe par ici, après l'export (B-003). |
+
+« Modifier l'adresse » sur l'écran de confirmation (H7.2 bis) ramène au formulaire : une nouvelle inscription avec la bonne adresse. Le compte non confirmé de l'ancienne adresse est supprimé quand son lien expire (au prochain passage du serveur sur ce compte, sans tâche planifiée).
+
+### Foyer, membres, invitations
+
+| Appel | Accès | Rôle |
+|---|---|---|
+| `GET /households/{h}` | P | Fuseau, plage de nuit, personnes (enfants et fiches adultes, avec leurs fonctions à la carte), membres (`accountId`, `displayName`, `role`, `joinedAt`, nombre de saisies), invitations en attente. |
+| `PATCH /households/{h}` | P | `timezone`, `nightStart`, `nightEnd` (pas de 30 min). |
+| `PATCH /households/{h}/members/{accountId}` | P | `role` (`parent` ou `caregiver`). Refusé s'il ne resterait aucun parent (`LAST_PARENT`). |
+| `DELETE /households/{h}/members/{accountId}` | P | Retire le membre. Ses saisies restent (`entered_by`). Refusé pour le dernier parent. |
+| `POST /households/{h}/invitations` | P | `role`. Répond `id`, `url` (à mettre dans le QR code ou à partager), `expiresAt` (7 jours). |
+| `DELETE /households/{h}/invitations/{id}` | P | Annule une invitation en attente. |
+| `POST /invitations/inspect` | — | `token`. Répond le prénom de qui invite, les prénoms des enfants du foyer (pour « le foyer de Léa ») et le rôle (H7.8). Toute invitation utilisée, annulée ou expirée répond le même `INVITATION_INVALID`. Nombre d'appels limité, comme `password-reset/inspect`. Le prénom de l'enfant est donc visible par qui a le lien : c'est ce que montre l'écran. |
+| `POST /invitations/accept` | connecté | `token`. Ajoute le compte au foyer avec le rôle de l'invitation. Usage unique, garanti par la base (B-003). Un compte n'a qu'un foyer en v1.0 : si son foyer actuel est vide (créé à l'inscription, sans personne, saisie ni autre membre), il est supprimé ; sinon, `ALREADY_IN_HOUSEHOLD`. |
+
+### Personnes et fonctions à la carte
+
+| Appel | Accès | Rôle |
+|---|---|---|
+| `POST /households/{h}/persons` | P | Un enfant : `displayName` (facultatif si à venir), `birthDate` **ou** `dueDate`, `sex`. Les fonctions essentielles sont activées d'office (tétée et biberon, couches, sommeil, médicaments et température). |
+| `PATCH /households/{h}/persons/{p}` | P | `displayName`, `birthDate`, `dueDate`, `sex`, `growthReference` (voir les écarts). |
+| `POST /households/{h}/persons/{p}/birth` | P | Le jour J (H7.10) : `birthDate`, `displayName`, `sex`. Enregistre la naissance, active les essentiels de l'enfant, masque les contractions de la fiche adulte (l'historique reste). |
+| `DELETE /households/{h}/persons/{p}` | P | Supprime un enfant et toutes ses saisies (confirmation côté client, B-003). |
+| `PUT /households/{h}/persons/{p}/features/{feature}` | P | `enabled`. Désactiver cache sans effacer. |
+| `GET /households/{h}/display-preferences` | P+A | Ce que ce compte affiche : personne affichée, cartes d'Aujourd'hui (ordre automatique ou fixe, masquées), graphiques des Tendances, suggestions écartées. |
+| `PUT /households/{h}/display-preferences` | P+A | Les mêmes champs. |
+
+### Aujourd'hui
+
+| Appel | Accès | Rôle |
+|---|---|---|
+| `GET /households/{h}/persons/{p}/today` | P+A | **Tout l'écran en une réponse**, cartes déjà triées. |
+
+Réponse :
+
+- `serverNow`, et `mode` : `day` ou `night` (pendant la plage de nuit, H1.5).
+- `cards` : la liste ordonnée des cartes à afficher. Chaque carte a un `kind` et ses valeurs :
+  - `timers` : les minuteurs en cours (deux au plus), avec la saisie et l'heure de début ;
+  - `fever` : dernière mesure, son heure, dernière dose de médicament (seulement s'il y a une mesure récente, règle en B-112) ;
+  - `birth` : un enfant « à venir » (H7.10) ;
+  - `nightSummary` : sommeil total, réveils, plus long sommeil, compteurs (le matin, après la plage de nuit) ;
+  - `nextSleep` : heure estimée et temps d'éveil, ou `null` tant qu'il n'y a pas assez de sommeils (logique de la 0.20, portée sur le serveur) ;
+  - `last24h` : les segments de la frise par type, les compteurs, les deux dernières saisies ;
+  - `lastTimes` : dernière tétée (et son côté), dernière couche, médicament dû ;
+  - `upcoming` : prochaines doses possibles ;
+  - `freezerExpiring` : poches à moins de 7 jours de leur date ;
+  - `suggestion` : une fonction à proposer, une seule fois (H1.6) ;
+  - `contractionsLastHour`, `medications` : sur la fiche d'un adulte (H8.1, H1.14) ;
+  - `firstDay`, `noChild` : les états vides.
+- `night` : en mode nuit, la dernière tétée, le côté suggéré, la nuit en une ligne.
+- `quickEntry` : pour le +, les saisies activées pour cette personne et leur valeur probable : côté suggéré, volume du dernier biberon, temps d'éveil, dose due, dernière température, quantité de la dernière poche, numéro de la prochaine poche.
+
+L'ordre automatique suit la plage de nuit ; minuteur et fièvre sont toujours en tête. Pour un aidant, la réponse ne contient que les cartes de son mode (H1.11) et la carte Congélateur.
+
+### Saisies et minuteurs
+
+| Appel | Accès | Rôle |
+|---|---|---|
+| `PUT /households/{h}/events/{eventId}` | P+A | **Crée** une saisie avec l'identifiant choisi par le client. Si cet identifiant existe déjà dans le foyer, répond `200` avec l'état actuel de la saisie, sans rien changer (renvoi après une coupure réseau, double appui) ; conflit seulement si la personne ou le type diffère. Corps : `personId`, `type`, `startedAt`, `endedAt` (vide = minuteur en cours), `medicationId`, `details`. |
+| `POST /households/{h}/events/{eventId}/timer` | P+A | Une action sur un minuteur en cours : `{"action": "pause" \| "resume" \| "switchSide" \| "stop", "at": "…"}`. Le serveur en déduit les pauses et le temps de chaque côté : deux téléphones qui agissent sur le même minuteur ne s'écrasent pas. |
+| `PATCH /households/{h}/events/{eventId}` | P+A | Change les heures ou des champs de `details` (les champs envoyés remplacent les anciens, les autres restent) : qualité après une tétée (H2.6), intensité d'une contraction (H8.3), correction des heures sur la frise (H2.11). |
+| `DELETE /households/{h}/events/{eventId}` | P+A | Supprime. Un aidant ne supprime que ses propres saisies. « Annuler » côté client renvoie la même saisie avec `PUT` : un renvoi après suppression recrée donc la saisie, et c'est voulu. |
+
+Règles vérifiées par le serveur (B-107) : type activé pour la personne, deux minuteurs au plus par personne et une seule tétée en cours par personne, fin après le début, pas plus de 5 minutes dans le futur, `details` valides pour le type (liste dans B-003). Une prise de médicament prend la dose et l'unité de la fiche, sauf si la feuille les a changées (H2.14) ; elles sont copiées dans la saisie pour que l'historique ne change pas si la fiche change.
+
+### Journal
+
+| Appel | Accès | Rôle |
+|---|---|---|
+| `GET /households/{h}/persons/{p}/journal/day` | P | `date`, `type` (filtre facultatif). Les frises par type (trois au plus) et la bande des sorties, la liste (avec l'imbrication pendant une sortie, `↳`), qui a saisi, et le résumé du filtre (« 8 h 15 de sommeil, 4 sommeils »). |
+| `GET /households/{h}/persons/{p}/journal/period` | P | `view` (`week` ou `month`), `start`, `types` ou `measure`. Semaine : les sept colonnes, les pastilles regroupées, le résumé. Mois : une valeur par jour, le résumé, l'écart avec le mois précédent, la plus longue nuit. |
+| `GET /households/{h}/persons/{p}/contractions` | P+A | Les séries (nouvelle série après 1 h sans contraction, C4), la série en cours en détail : contractions, écarts début à début, durées, intensités, résumé (H8.4, H8.5, H8.6). |
+
+### Tendances et croissance
+
+| Appel | Accès | Rôle |
+|---|---|---|
+| `GET /households/{h}/persons/{p}/trends` | P | `period` (`7d`, `30d`, `3m`), `chart` (facultatif). Sans `chart` : les graphiques affichés par ce compte, prêts à dessiner (une valeur par jour, la moyenne, les chiffres de la carte), seulement pour les fonctions activées. Avec `chart` : ce graphique en grand et ses trois chiffres (H4.4). `chart` : `sleep`, `feeds`, `diapers`, `night_and_naps`, `bottle_volumes`, `wake_windows`, `breast_sides`, `temperature` (48 h, avec les prises de médicament), `tummy_time`. |
+| `GET /households/{h}/persons/{p}/growth` | P | Les mesures et les courbes OMS de référence (3, 15, 50, 85, 97) pour l'âge et la référence de l'enfant. Les tables OMS sont sur le serveur. |
+| `POST /households/{h}/persons/{p}/growth` | P | `measuredOn`, `weightG`, `lengthMm`, `headCircumferenceMm`, `notes`. |
+| `PATCH`, `DELETE /households/{h}/persons/{p}/growth/{id}` | P | Corriger, supprimer une mesure. |
+
+### Médicaments
+
+| Appel | Accès | Rôle |
+|---|---|---|
+| `GET /households/{h}/persons/{p}/medications` | P+A | Les fiches actives, chacune avec sa règle (`intervalMinutes`, `daily`, `maxDosesPer24h`) et son état : `canGiveNow`, `nextPossibleAt`, `dosesLast24h`, `givenToday` (quotidien), dernière prise. |
+| `GET /medication-presets` | connecté | `country`. Les préréglages (paracétamol, ibuprofène, vitamine D, fer) avec dose, intervalle et maximum. |
+| `POST /households/{h}/persons/{p}/medications` | P | `presetKey` ou `name` (« Autre… »), `doseAmount`, `doseUnit`, `intervalMinutes` ou `daily` (« à la demande » : ni l'un ni l'autre), `maxDosesPer24h` (vide = sans maximum). |
+| `PATCH /households/{h}/medications/{id}` | P | Modifier la fiche (H2.16). |
+| `DELETE /households/{h}/medications/{id}` | P | Retirer (archive ; les prises restent, H2.17). |
+
+Donner une dose = créer une saisie `medication` (`PUT /events/{id}`) ; la réponse contient le nouvel état du médicament. Dans la feuille d'une dose (H2.14), « −10 min » met à jour tout de suite la ligne « prochaine dose possible » : c'est l'heure choisie plus l'intervalle de la fiche, une simple mise en forme ; l'état qui fait foi est celui que renvoie le serveur après l'enregistrement, maximum sur 24 h compris. **Le serveur ne refuse jamais une dose « trop tôt »** : c'est un repère indicatif, pas un avis médical, et la prescription peut différer. Il le signale seulement (`canGiveNow: false`).
+
+### Congélateur (au niveau du foyer)
+
+| Appel | Accès | Rôle |
+|---|---|---|
+| `GET /households/{h}/freezer` | P+A | Résumé (poches, total, prochaine péremption), poches congelées triées par date limite avec les jours restants, historique récent, numéro de la prochaine poche, quantité de la dernière. « Périmée » est calculé à la lecture à partir de la date limite ; l'API n'écrit jamais le statut `expired` (il ne vient que des poches reprises de la 0.20). |
+| `POST /households/{h}/freezer/bags` | P+A | `quantityMl` (1 à 500), `frozenOn`, `reference` et `expiresOn` (facultatifs : le serveur propose le numéro suivant et 4 mois), `notes`. |
+| `PATCH /households/{h}/freezer/bags/{id}` | P+A | Tout se modifie (H5.10). |
+| `POST /households/{h}/freezer/bags/{id}/discard` | P+A | Jeter (H5.10). |
+| `GET /households/{h}/freezer/thaw-plan` | P+A | `targetMl`. Jusqu'à trois options de poches entières, la suggérée en premier (même calcul que la 0.20). |
+| `POST /households/{h}/freezer/thaw` | P+A | `bagIds`. Passe les poches en « utilisées ». |
+| `POST /households/{h}/freezer/unthaw` | P+A | `bagIds`. Annule une décongélation (erreur de clic, H5.12). |
+
+### Données
+
+| Appel | Accès | Rôle |
+|---|---|---|
+| `GET /households/{h}/export` | P | `format` (`csv` ou `json`). Tout le foyer, à tout moment (H6.8, H6.11). |
+
+### Annonce
+
+| Appel | Accès | Rôle |
+|---|---|---|
+| `GET /announcement` | — | L'annonce en cours, s'il y en a une : type, texte dans la langue demandée, fin. |
+
+### Administration
+
+Réservé aux comptes de `admins`. Les actions sur un compte demandent le mot de passe de l'admin et s'inscrivent dans `admin_actions` (B-003).
+
+| Appel | Rôle |
+|---|---|
+| `GET /admin/overview` | Foyers (et nouveaux ce mois), comptes (dont aidants), foyers actifs sur 7 jours, taille de la base. |
+| `GET /admin/households` | Une ligne par foyer : membres, enfants, nombre de saisies, dernière activité. Aucun nom, aucun prénom (W1). |
+| `GET /admin/accounts` | `email` exact (pas de liste de tous les comptes) : identifiant, foyer et rôle, création, dernière connexion, statut. |
+| `POST /admin/accounts/{id}/block`, `…/unblock` | `adminPassword`, `reason` (`abus`, `demande_rgpd` ou `autre` ; aucun pour un déblocage). Bloquer ferme les sessions du compte. |
+| `POST /admin/accounts/{id}/delete` | `adminPassword`, `reason`. La même suppression que `POST /me/delete`. |
+| `GET /admin/actions` | Le journal des actions (H10.19). |
+| `PUT /admin/announcement`, `DELETE /admin/announcement` | Publier ou retirer l'annonce : type (info, maintenance, nouvelle version), texte par langue, début, fin. |
+| `GET /admin/server` | Version de l'API, dernière sauvegarde et son état, taille, espace disque libre (`backup_runs`), comptes non confirmés et liens expirés. |
+
+Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles sont sur le port interne (B-004).
+
+## Écran par écran
+
+| Écran (`design/canvas/HF-*`) | Appels |
+|---|---|
+| H7.1 Bienvenue, H10.16 web non connecté | `GET /announcement` |
+| H7.2 Le compte, H10.21 | `POST /auth/signup` |
+| H7.2 bis Confirmer l'adresse | `POST /auth/verify-email/resend` ; le lien : `POST /auth/verify-email` |
+| H7.3 Et maintenant ? | rien (choix local) |
+| H7.3 bis à quinquies, H1.8 Sans enfant | `GET /me`, `GET /households/{h}` |
+| H7.3 sexies Le + sans enfant | `GET …/persons/{p}/today` (fiche adulte : `quickEntry`) |
+| H7.4, H7.4 bis L'enfant, H5.4 Ajouter un enfant | `POST /households/{h}/persons` |
+| H7.5 Fonctions à la carte, H6.3 | `GET /households/{h}`, `PUT …/features/{feature}` |
+| H7.6 Inviter, H5.2 | `POST /households/{h}/invitations` |
+| H7.7 Premier Aujourd'hui, H1.7 | `GET …/today` |
+| H7.8 Invitation reçue | `POST /invitations/inspect`, puis `POST /auth/signup` (avec `invitationToken`) ou `POST /invitations/accept` |
+| H7.9 Connexion | `POST /auth/login` |
+| H7.10 Le jour J | `POST …/persons/{p}/birth` |
+| H7.11, H7.12 Mot de passe oublié | `POST /auth/password-reset` |
+| H7.13 à H7.15 Nouveau mot de passe, lien expiré | `POST /auth/password-reset/inspect`, `POST /auth/password-reset/confirm` |
+| H1.1 à H1.7, H1.13 Aujourd'hui | `GET …/today` |
+| H1.9, H1.10 Modifier les cartes | `GET`, `PUT …/display-preferences` |
+| H1.11, H5.8 Mode aidant | `GET /me` (les enfants), `GET …/today` (réponse de l'aidant), `GET …/freezer` |
+| H1.12, H5.7 Changer de personne | `GET /me`, `PUT …/display-preferences` |
+| H1.14 Aujourd'hui d'un parent | `GET …/today` sur la fiche adulte |
+| H2.1, H2.2 Le + | `quickEntry` de `GET …/today` |
+| H2.3 à H2.5, H2.10 Minuteurs | `PUT /events/{id}` (début), `POST /events/{id}/timer` (pause, côté, arrêt) ; l'écran verrouillé est local au téléphone |
+| H2.6 Après une tétée | `PATCH /events/{id}` (`quality`, `afterFeed`) |
+| H2.7 à H2.9, H2.18 Couche, biberon, sommeil, température | `PUT /events/{id}` |
+| H2.11, H3.6 Corriger en glissant | `PATCH /events/{id}` |
+| H2.12, H3.7 Ajouter un oubli | `PUT /events/{id}` |
+| H2.13 Médicaments | `GET …/medications` ; « Donner » : `PUT /events/{id}` |
+| H2.14 Une dose | `GET …/medications`, `PUT /events/{id}` |
+| H2.15 à H2.17 Fiche médicament | `GET /medication-presets`, `POST`, `PATCH`, `DELETE …/medications` |
+| H2.19 Les mesures passées | `GET …/trends?chart=temperature` |
+| H2.20, H2.21 Congeler une poche | `POST …/freezer/bags` (prérempli par `quickEntry` ou `GET …/freezer`) |
+| H3.1, H3.2 Journal, jour | `GET …/journal/day` |
+| H3.3 Semaine | `GET …/journal/period?view=week` |
+| H3.4 Mois | `GET …/journal/period?view=month` |
+| H3.5 Une entrée | données de `journal/day` ; `PATCH`, `DELETE /events/{id}` |
+| H4.1 à H4.3, H4.5 Tendances | `GET …/trends`, `PUT …/display-preferences` |
+| H4.4 Un graphique en grand | `GET …/trends?chart=…` |
+| H4.6, H4.7 Croissance | `GET`, `POST …/growth` ; référence : `PATCH …/persons/{p}` |
+| H5.1 Le foyer | `GET /households/{h}`, `DELETE …/invitations/{id}` |
+| H5.3 Profil d'un enfant | `PATCH …/persons/{p}` |
+| H5.5, H5.6 Un membre | `PATCH`, `DELETE …/members/{accountId}` |
+| H5.9 à H5.12 Congélateur | `GET …/freezer`, `GET …/thaw-plan`, `PATCH`, `…/discard`, `…/thaw`, `…/unthaw` |
+| H6.1, H6.2 Réglages | `GET /me`, `POST /auth/logout-others`, `POST /auth/logout` |
+| H6.4 Plage de nuit | `PATCH /households/{h}` |
+| H6.5, H6.6 Unités, apparence, langue | `PATCH /me` |
+| H6.7 Mot de passe | `POST /me/password` |
+| H6.8 Données | `GET /households/{h}/export` |
+| H6.9, H6.10 Aide, à propos | rien (e-mail pré-rempli, textes de l'app) |
+| H6.11 Supprimer le compte | `GET …/export`, `POST /me/delete` |
+| H8.1 à H8.3 Contractions | `GET …/today` (fiche adulte), `PUT /events/{id}`, `POST …/timer` (fin), `PATCH` (intensité), `DELETE` (annuler) |
+| H8.4 à H8.6 Vue et Journal des contractions | `GET …/contractions` |
+| H10.15 Web | les mêmes appels que la tablette |
+| H10.17 à H10.19 Administration | `/admin/*` |
+
+## Codes d'erreur
+
+| Code | HTTP | Quand |
+|---|---|---|
+| `VALIDATION_FAILED` | 400 | un champ manque ou n'a pas le bon format (`field` dit lequel) |
+| `UNAUTHENTICATED` | 401 | pas de session, ou session expirée |
+| `FORBIDDEN_ROLE` | 403 | un aidant appelle une route de parent, ou un non-admin une route `/admin` |
+| `NOT_FOUND` | 404 | n'existe pas, ou foyer dont on n'est pas membre |
+| `INVALID_CREDENTIALS` | 401 | e-mail ou mot de passe faux (sans dire lequel) |
+| `EMAIL_NOT_VERIFIED` | 403 | connexion avant d'avoir confirmé l'adresse |
+| `ACCOUNT_BLOCKED` | 403 | compte bloqué par l'administration |
+| `TOO_MANY_ATTEMPTS` | 429 | limitation des tentatives (connexion, renvoi d'e-mail) |
+| `PASSWORD_TOO_SHORT` | 400 | moins de 12 caractères |
+| `CURRENT_PASSWORD_WRONG` | 400 | changement de mot de passe, suppression du compte |
+| `CONSENT_REQUIRED` | 400 | inscription sans les deux cases cochées |
+| `TOKEN_INVALID` | 410 | lien de confirmation ou de mot de passe expiré ou déjà utilisé |
+| `INVITATION_INVALID` | 410 | invitation expirée, utilisée ou annulée |
+| `ALREADY_MEMBER` | 409 | invitation vers un foyer dont on est déjà membre |
+| `ALREADY_IN_HOUSEHOLD` | 409 | invitation acceptée par un compte dont le foyer n'est pas vide (un foyer par compte en v1.0) |
+| `LAST_PARENT` | 409 | retirer ou passer aidant le dernier parent |
+| `FEATURE_DISABLED` | 409 | saisie d'un type désactivé pour la personne |
+| `TIMER_LIMIT_REACHED` | 409 | troisième minuteur pour la même personne, ou deuxième tétée en cours |
+| `TIMER_NOT_RUNNING` | 409 | action de minuteur sur une saisie terminée |
+| `EVENT_TIMES_INVALID` | 400 | fin avant le début, saisie à plus de 5 minutes dans le futur |
+| `EVENT_ID_CONFLICT` | 409 | `PUT` d'un identifiant existant pour une autre personne ou un autre type |
+| `FREEZER_REFERENCE_TAKEN` | 409 | numéro déjà pris par une poche encore congelée |
+| `FREEZER_BAG_NOT_FROZEN` | 409 | décongeler ou jeter une poche qui n'est plus au congélateur |
+| `ADMIN_PASSWORD_WRONG` | 400 | action d'administration |
+
+## Écarts entre le design et le modèle
+
+En reliant chaque écran à ses appels, quelques écarts sont apparus.
+
+**Dessinés, mais absents du modèle de B-003** (revus avec Thomas le 2026-12-09 ; `base-de-donnees.md` est à jour) :
+
+1. **Le nom du foyer** (« Foyer de Thomas », « Le foyer de Léa », H7.3 quinquies, H5.1) : **pas de nom stocké** (décision de Thomas). Chaque compte a un seul foyer, il n'y a donc rien à distinguer. Le titre « Le foyer de Léa » se compose à l'affichage à partir des prénoms des enfants (« Le foyer de Thomas » tant qu'il n'y a pas d'enfant). B-011 retire la ligne « Nom du foyer » de H7.3 quinquies.
+2. **La référence OMS d'un enfant de sexe « non précisé »** : l'écran existe (H4.7, « Quelle référence ? », demandé une seule fois dans Croissance), mais la fiche de l'enfant (H5.3) n'a pas de ligne pour la changer ensuite. **Retenu** (Thomas, 2026-12-09) : ajouter `persons.growth_reference` (`female`, `male` ou vide), rempli par H4.7 ; B-011 ajoute à la fiche H5.3 une ligne « Courbes OMS : filles · garçons », visible seulement quand le sexe est « non précisé ».
+3. **Le type d'annonce** (info, maintenance, nouvelle version, H10.18) : la 0.20 n'a qu'une annonce, un texte en français et en anglais, sans type. **Retenu** : pas de type en v1.0 ; B-011 retire le sélecteur de l'écran d'annonce.
+4. **Les unités** : le serveur stocke tout en métrique et le client convertit, c'est acquis. Il faut seulement garder le choix d'affichage du compte, pour qu'il suive sur tous ses appareils : `accounts.units` (`metric` ou `imperial`) existe déjà. L'écran H6.5 propose trois choix séparés (volume, poids, température). **Retenu** : un seul choix, métrique ou impérial ; B-011 simplifie l'écran. Rien à ajouter au schéma.
+
+**À revoir dans le design** (pour B-011, aucun appel prévu en v1.0) :
+
+- **L'heure de naissance** (« Date et heure », H7.10) : seule la date compte, pour l'âge comme pour les courbes OMS (confirmé par Thomas). B-011 retire l'heure de l'écran.
+- **La ligne « Photo · aucune » du profil d'un enfant** (`HF-Foyer`, écran H5.3) : à supprimer. **Jamais de photo d'enfant dans Serelina** (règle de Thomas, 2026-12-09).
+- **Rendez-vous, premières fois, diversification** : « Vaccin 4 mois » dans « À venir » (H1.2, H1.9), les cercles du mois (H3.4), la diversification dans les fonctions (H6.3). Ils peuvent rester dessinés, mais ils ne sont pas dans la v1.0 (P-01 à P-03) : l'API v1.0 ne les sert pas, et B-011 les marque « après la v1.0 » sur les écrans.
+- **L'administration suppose SQLite** (l'API, elle, suit le modèle PostgreSQL ; B-011 aligne les écrans sur les appels `/admin` ci-dessus) : « Base 1,8 Go · 128 fichiers SQLite », taille et version par foyer, « Foyer #0042 » et « Compte #0187 » (des numéros courts que le modèle n'a pas), « une base par foyer » dans Données (H6.8), « cron sur la machine » (H10.18).
+
+## Conséquences
+
+- **B-003** : écrit dans `base-de-donnees.md` (section « Ajouts du 2026-12-09 (B-006) ») : `persons.growth_reference`, un foyer par compte, pas de nom de foyer.
+- **B-101 (squelette)** : le module partagé (formats, codes d'erreur), l'authentification par cookie ou jeton, le format d'erreur, la connexion temps réel et `LISTEN` / `NOTIFY`, la génération OpenAPI et sa page.
+- **B-103 à B-114** : chaque carte implémente sa partie de ce contrat ; B-112 écrit les règles des cartes d'Aujourd'hui et des Tendances, et porte la logique de sommeil de la 0.20 sur le serveur.
+- **B-011 (adapter le design)** : la liste « À revoir dans le design » ci-dessus.
+
+## Décisions de Thomas (2026-12-09)
+
+1. **Une seule API, les mêmes contrats pour tous les clients.**
+2. **Temps réel dans le MVP** (WebSocket, avis de changement).
+3. **Jamais de photo d'enfant.**
+4. **OpenAPI généré à partir du code** (B-101), jamais écrit à la main.
+5. **Pas d'heure de naissance, seulement la date.**
+6. **Dates en UTC, et un fuseau par foyer** : le serveur découpe les jours avec le fuseau du foyer, le client affiche dans ce fuseau.
+7. **Prochain sommeil et suggestion : la logique de la 0.20 portée sur le serveur**, telle quelle, même imparfaite (B-112).
+8. **Pas de nom de foyer, pas de type d'annonce, une seule préférence d'unités** (métrique ou impérial) ; **référence OMS** gardée dans la fiche de l'enfant.
+9. **Ce qui n'est pas dans la v1.0 peut rester dessiné** (rendez-vous, premières fois, diversification), sans appel dans l'API v1.0.

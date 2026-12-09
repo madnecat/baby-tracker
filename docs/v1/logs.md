@@ -34,7 +34,7 @@ Logback, avec l'encodeur JSON de `logstash-logback-encoder`. Une ligne par évé
 
 ```json
 {"ts":"2026-12-09T21:40:12.348Z","level":"INFO","event":"http.request",
- "correlationId":"5b1e…","method":"POST","route":"/api/households/{householdId}/events",
+ "correlationId":"5b1e…","method":"POST","route":"/v1/households/{householdId}/events",
  "status":201,"durationMs":18,"accountId":"9c0d…","version":"1.0.0"}
 ```
 
@@ -42,7 +42,7 @@ Logback, avec l'encodeur JSON de `logstash-logback-encoder`. Une ligne par évé
 - **`correlationId`** : un UUID tiré au hasard à chaque requête, qui relie toutes les lignes écrites pendant cette requête. Il ne désigne personne. Ktor le crée avec son plugin CallId et le renvoie au client dans l'en-tête `X-Request-Id`. Un `X-Request-Id` envoyé par le client est ignoré.
 - **`accountId`** : l'UUID du compte connecté, sur chaque ligne (décision de Thomas, 2026-12-09). C'est une donnée pseudonyme : l'admin retrouve le compte à partir de l'e-mail, et le foyer à partir du compte. À mentionner dans la politique de confidentialité.
 - **`householdId`** : seulement sur les événements de sécurité (accès refusé, invitations, membres). Sur chaque requête, il donnerait l'heure de chaque saisie d'un foyer (les tétées de nuit, par exemple), donc une donnée de santé déduite.
-- **`route`** : le modèle de la route (`/api/households/{householdId}/events`), jamais le chemin réel ni la chaîne de requête, qui peut contenir un jeton (lien de confirmation, de mot de passe oublié, d'invitation). Une adresse inconnue (404) donne `"route":"unmatched"`.
+- **`route`** : le modèle de la route (`/v1/households/{householdId}/events`), jamais le chemin réel ni la chaîne de requête, qui peut contenir un jeton (lien de confirmation, de mot de passe oublié, d'invitation). Une adresse inconnue (404) donne `"route":"unmatched"`.
 - **`version`** : la version de l'image.
 
 ### Niveaux

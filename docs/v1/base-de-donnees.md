@@ -149,6 +149,7 @@ erDiagram
     date birth_date "vide si à venir"
     date due_date
     text color
+    text growth_reference "female, male ; vide sauf si sexe non précisé"
     timestamptz created_at
     timestamptz updated_at
   }
@@ -275,7 +276,7 @@ erDiagram
 
 | Table | Colonnes principales | Remarques |
 |---|---|---|
-| `persons` | `id`, `household_id`, `kind` (`child` ou `adult`), `display_name`, `sex` (`female`, `male` ou `unspecified`, pour un enfant), `birth_date` (vide si « À venir »), `due_date`, `color` | Les enfants, et la fiche de chaque parent (pour ses propres saisies : contractions, médicaments, température). Un aidant n'a pas de fiche. |
+| `persons` | `id`, `household_id`, `kind` (`child` ou `adult`), `display_name`, `sex` (`female`, `male` ou `unspecified`, pour un enfant), `birth_date` (vide si « À venir »), `due_date`, `color`, `growth_reference` (courbes OMS filles ou garçons, choisies quand le sexe est « non précisé ») | Les enfants, et la fiche de chaque parent (pour ses propres saisies : contractions, médicaments, température). Un aidant n'a pas de fiche. |
 | `person_features` | `household_id`, `person_id`, `feature`, `enabled`, `changed_at` | Fonctions à la carte, par personne. Une fonction désactivée cache ses saisies sans les effacer. Liste des fonctions plus bas. |
 | `events` | `id`, `household_id`, `person_id`, `type`, `started_at`, `ended_at` (vide pendant un minuteur), `medication_id`, `details` (JSONB), `entered_by`, `created_at`, `updated_at` | Une table pour toutes les saisies, comme dans la 0.20. Le contenu de `details` est vérifié par type dans `backend/domain` (détail plus bas). Une saisie supprimée est effacée ; l'« annuler » de l'app la recrée. |
 | `medications` | `id`, `household_id`, `person_id`, `name`, `preset_key`, `dose_amount`, `dose_unit`, `interval_minutes`, `max_doses_per_24h`, `daily` (pour un médicament quotidien comme la vitamine D), `archived_at` | La fiche d'un médicament (planche 25 bis). La prochaine dose et le maximum sur 24 h sont calculés par le serveur à partir des saisies. Le retrait archive la fiche et garde l'historique. |
@@ -315,7 +316,7 @@ Le nom d'un médicament « Autre… » et la note facultative d'une poche sont l
 
 Trois barrières :
 
-1. **Le code** : chaque requête d'un foyer passe par un dépôt de `backend/persistence` qui exige le foyer en paramètre. Le foyer vient de la session et de `memberships`, jamais de ce que le client envoie.
+1. **Le code** : chaque requête d'un foyer passe par un dépôt de `backend/persistence` qui exige le foyer en paramètre. Le foyer vient de la session et de `memberships`, jamais de ce que le client envoie : l'identifiant de foyer présent dans l'adresse d'un appel (B-006) ne sert qu'à le choisir, et il est toujours vérifié dans `memberships`.
 2. **La base** : PostgreSQL applique une règle par ligne (*row-level security*) sur toutes les tables d'un foyer. Une transaction ne voit que les lignes du foyer qu'elle a déclaré. Une requête oubliée ne renvoie donc rien d'un autre foyer, au lieu de tout renvoyer.
 3. **Les tests** : pour chaque route, un test vérifie qu'un membre du foyer 1 ne peut ni lire ni modifier le foyer 2.
 
@@ -331,7 +332,7 @@ Revue faite le 2026-12-08, avant le merge. Ce qui suit fait partie du modèle : 
    - un compte applicatif, sans droit de modifier la structure, soumis aux règles par ligne (`FORCE ROW LEVEL SECURITY` sur toutes les tables d'un foyer, pour que même le propriétaire y soit soumis) ;
    - un compte de sauvegarde (ajouté le 2026-12-09, B-004), utilisé seulement par la sauvegarde de la nuit et celle d'avant migration. `pg_dump` doit lire tous les foyers, ce que `FORCE ROW LEVEL SECURITY` empêche : ce compte a donc `BYPASSRLS`, mais il est en lecture seule, sauf le droit d'ajouter des lignes à `backup_runs`.
 3. **L'administration est hors de `accounts`**, dans `admins`, que l'API ne sait pas écrire. Une route qui recopierait un champ de trop ne peut donc pas faire d'un compte un administrateur.
-4. **Les chiffres de l'administration** : l'admin, c'est Thomas, et il s'engage à ne pas regarder les données des familles. L'écran d'administration n'affiche que des comptages. Le compte administrateur est protégé comme tout le reste : mot de passe fort et unique, sessions courtes.
+4. **Les chiffres de l'administration** : l'admin, c'est Thomas, et il s'engage à ne pas regarder les données des familles. L'écran d'administration n'affiche que des comptages. Le compte administrateur est protégé comme tout le reste : mot de passe fort et unique, et le mot de passe redemandé à chaque action d'administration (B-006 : pas de sessions courtes, car ce compte est aussi celui d'un parent).
 5. **Aucune donnée dans les logs de PostgreSQL** : ni valeur dans les messages d'erreur (un doublon d'e-mail n'écrit pas l'e-mail), ni paramètre de requête, ni requête lente avec ses valeurs. Seuls les connexions, les erreurs sans détail et les durées sont journalisés.
 6. **Toutes les références d'un foyer passent par la paire (foyer, identifiant)**, y compris `memberships.person_id` et `display_preferences.displayed_person_id`. `display_preferences` exige en plus que le compte soit membre du foyer.
 7. **`login_attempts` ne stocke que des HMAC** (clé secrète du serveur), jamais un hachage simple d'e-mail ou d'adresse IP qui se retrouverait par essais, et est purgée après 24 heures.
@@ -431,3 +432,14 @@ Décidés en écrivant `docs/v1/logs.md`, et écrits ici parce que le schéma n'
 1. **`admin_actions`** : le journal des actions de l'écran d'administration des comptes.
 2. **`backup_runs`** : l'état des sauvegardes affiché par l'écran « Serveur ».
 3. **Un troisième compte PostgreSQL, pour la sauvegarde**, sans lequel `pg_dump` ne peut pas lire la base protégée par `FORCE ROW LEVEL SECURITY`.
+
+## Ajouts du 2026-12-09 (B-006, contrat d'API)
+
+Décidés en écrivant `docs/v1/api.md` :
+
+1. **`persons.growth_reference`** : la référence des courbes OMS d'un enfant de sexe « non précisé », choisie une fois (écran H4.7) et modifiable dans sa fiche.
+2. **Un compte n'appartient qu'à un seul foyer en v1.0** : aucun écran ne permet de passer d'un foyer à l'autre. Un index unique sur `memberships.account_id` le garantit ; il pourra être retiré si plusieurs foyers par compte reviennent un jour.
+3. **Pas de nom de foyer** : le titre « Le foyer de Léa » se compose à l'affichage à partir des prénoms des enfants.
+4. **Le fuseau du foyer** (`households.timezone`) sert au serveur pour découper les jours, et les clients affichent les heures dans ce fuseau.
+5. **Médicament « à la demande »** : `interval_minutes` vide et `daily` faux. `max_doses_per_24h` vide = sans maximum.
+6. **Poches périmées** : l'API ne stocke pas le statut `expired`, elle le calcule à partir de `expires_on`. Le statut `expired` ne vient que des poches reprises de la 0.20.
