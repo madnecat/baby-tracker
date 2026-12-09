@@ -1,0 +1,108 @@
+# Veille technique et mises à jour
+
+- **Statut** : proposé, en relecture
+- **Date** : 2026-12-09
+- **Carte** : B-005
+- **S'appuie sur** : `docs/v1/adr-001-backend.md` (Kotlin, Ktor, JDK LTS, Gradle), `docs/v1/architecture.md` (k3s, images dans GHCR) et `docs/v1/base-de-donnees.md` (PostgreSQL)
+
+## En bref
+
+Version MVP : ce que GitHub fait tout seul, plus 15 minutes par mois.
+
+- **Seulement la v1.0 et la suite** (décision de Thomas, 2026-12-09). La 0.20 (`server/`, `web/`) n'est pas suivie : elle s'arrête quand les familles auront migré.
+- **Dependabot** (intégré à GitHub, rien à installer) ouvre **une PR groupée par semaine** pour les dépendances de `serelina/`.
+- **Les alertes de sécurité** et **la détection de secrets** sont déjà actives sur le dépôt. Rien à faire.
+- **Une checklist de 15 minutes par mois**, et un calendrier des versions à surveiller.
+
+## Mises à jour automatiques : Dependabot
+
+Dependabot plutôt que Renovate : il est intégré à GitHub, sans application à installer ni compte à créer. Renovate regroupe mieux et comprend plus de formats, mais ce n'est pas utile pour un seul projet Gradle.
+
+Le fichier `.github/dependabot.yml` ci-dessous est **prêt à committer avec B-101** (le squelette). Le dossier `serelina/` n'existe pas encore : commité avant, Dependabot signalerait une erreur chaque semaine.
+
+```yaml
+version: 2
+updates:
+  # Dépendances Kotlin/Gradle de la v1.0 (version catalog serelina/gradle/libs.versions.toml)
+  - package-ecosystem: gradle
+    directory: /serelina
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      mineures:
+        update-types: [minor, patch]
+  # Images de base des Dockerfile de la v1.0 (JDK, PostgreSQL)
+  - package-ecosystem: docker
+    directories: [/serelina/backend, /serelina/deploy]
+    schedule: { interval: weekly, day: monday }
+    groups:
+      mineures:
+        update-types: [minor, patch]
+  # Actions GitHub utilisées par la CI
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions:
+        patterns: ["*"]
+```
+
+- **Une PR par semaine** pour toutes les mises à jour mineures et correctives ; **une PR à part pour chaque version majeure**, qu'on lit avant de merger (elles cassent parfois quelque chose).
+- **La CI doit passer** avant tout merge, comme pour les autres PR. Pas de merge automatique.
+- Les chemins exacts (`/serelina/backend`, `/serelina/deploy`) seront ajustés par B-101 s'ils changent.
+- Les actions GitHub servent aussi à la CI de la 0.20. Mettre à jour une action ne touche pas l'app : la PR ne change pas de version.
+- **Les PR de sécurité automatiques** (réglage « Dependabot security updates » du dépôt) **restent désactivées** : elles ouvriraient aussi des PR pour les 13 alertes de la 0.20. Les alertes de la v1.0 seront de toute façon couvertes par la PR de la semaine.
+
+## Alertes de sécurité
+
+Déjà en place, rien à faire :
+
+- **Alertes Dependabot** : GitHub signale les dépendances qui ont une faille connue. Elles arrivent par e-mail et dans l'onglet *Security*.
+- **Détection de secrets**, avec blocage du push : un mot de passe ou un jeton commité par erreur est refusé.
+
+Les 13 alertes actuelles concernent la 0.20 et sont laissées telles quelles (décision du 2026-12-09).
+
+## Versions à suivre
+
+On ne court pas après chaque version : on suit les versions **stables et supportées**, et on surveille surtout les dates de fin de support et les obligations des stores. Les numéros de départ sont fixés par B-101, à la dernière version stable de chaque outil au moment du squelette.
+
+| Outil | Rythme des versions | Ce qu'on suit |
+|---|---|---|
+| **JDK** | une LTS tous les 2 ans, en septembre des années impaires | la LTS courante, la même en local, en CI et dans l'image. Changement de LTS dans l'année qui suit sa sortie |
+| **Kotlin** | une version 2.x.0 environ tous les 6 mois, des correctifs entre les deux | la dernière stable, par Dependabot |
+| **Ktor** | suit Kotlin | la dernière stable, par Dependabot |
+| **Gradle** | une version majeure par an environ | le wrapper, mis à jour à la main pendant la checklist (Dependabot ne met pas à jour le wrapper) |
+| **PostgreSQL** | une version majeure par an (automne), chacune supportée 5 ans | les correctifs par l'image Docker ; une version majeure demande une migration des données, à planifier une fois par an au plus |
+| **k3s** | suit Kubernetes : une version mineure tous les 4 mois environ | une version encore supportée, mise à jour à la main sur le VPS |
+| **Compose Multiplatform** | suit Kotlin | la dernière stable, par Dependabot (avec le lot 3) |
+| **Android SDK** | Google Play exige chaque année, fin août, de cibler un niveau d'API récent | `targetSdk` relevé avant la fin août |
+| **Xcode et SDK iOS** | Apple exige chaque printemps (avril) le dernier Xcode pour publier | mise à jour de Xcode avant avril |
+
+## Checklist mensuelle (15 minutes)
+
+Le premier lundi du mois :
+
+1. **Merger les PR Dependabot** en attente, si la CI est verte. Lire les notes de version des PR majeures avant.
+2. **Regarder l'onglet *Security*** du dépôt : une alerte sur la v1.0 encore ouverte ?
+3. **Vérifier le calendrier** ci-dessus : une fin de support ou une échéance de store dans les 3 mois ? Si oui, créer une carte.
+4. **Mettre à jour le wrapper Gradle** si une nouvelle version est sortie (`./gradlew wrapper --gradle-version <version>`).
+5. **k3s et le VPS** (une fois la v1.0 déployée) : mises à jour de sécurité du système, version de k3s encore supportée.
+
+## Après la v1.0
+
+- **CodeQL**, l'analyse de code de GitHub (question 1 ci-dessous, si elle n'entre pas en v1.0).
+- **Renovate**, si Dependabot devient trop limité (plusieurs projets, regroupements plus fins).
+
+## Questions pour Thomas
+
+1. **CodeQL** (l'analyse de sécurité du code par GitHub, gratuite sur un dépôt public) : on l'active avec B-101, en configuration par défaut (un clic dans les réglages, aucun fichier, mais un peu plus de temps de CI à chaque PR), ou après la v1.0 ? Je propose après la v1.0, pour rester minimal.
+
+## Décisions de Thomas (2026-12-09)
+
+1. **Veille sur la v1.0 et la suite seulement**, pas sur la 0.20.
+
+## Conséquences
+
+- **B-101 (squelette)** : committer `.github/dependabot.yml`, fixer les versions de départ (JDK, Kotlin, Ktor, Gradle, PostgreSQL) dans le version catalog et les Dockerfile.
+- **B-116 (déploiement)** : la version de k3s installée sur le VPS, et sa mise à jour dans la checklist.
+- **Lot 3** : ajouter Compose Multiplatform, Android et Xcode à la checklist quand les clients démarrent.
