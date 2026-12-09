@@ -49,7 +49,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 - **Dépend de** : B-001.
 
 ### B-005 · Veille technique et mises à jour — S
-- **À faire** : `docs/v1/veille.md` + proposition de configuration : mises à jour automatiques des dépendances (Dependabot ou Renovate, regroupées, PR hebdomadaires), alertes de sécurité GitHub, analyse CodeQL, calendrier des versions à suivre (Node LTS ou JDK/.NET selon B-001, SQLite, Kotlin, Compose Multiplatform, Android SDK, Xcode), checklist mensuelle de 15 minutes.
+- **À faire** : `docs/v1/veille.md` + proposition de configuration : mises à jour automatiques des dépendances (Dependabot ou Renovate, regroupées, PR hebdomadaires), alertes de sécurité GitHub, analyse CodeQL, calendrier des versions à suivre (JDK LTS, Kotlin, Ktor, Gradle, PostgreSQL, k3s, Compose Multiplatform, Android SDK, Xcode), v1.0 seulement (pas la 0.20), checklist mensuelle de 15 minutes.
 - **Fini quand** : validé ; les fichiers de configuration sont prêts à committer.
 - **Dépend de** : B-001.
 
@@ -215,3 +215,4 @@ Outillage d'exploitation (ce n'est pas une fonction de l'app, donc pas de passag
 - **P-05 · Historique des logs** : en v1.0, les logs ne vivent que tant que le pod existe (décision du 2026-12-09, B-004). Ajouter un collecteur (Vector) qui copie les logs dans un fichier par jour sur le VPS, avec une purge à 30 jours. Détail dans `docs/v1/logs.md`.
 - **P-06 · Surveillance et alertes** : en v1.0, seule l'alerte d'échec de sauvegarde existe (décision du 2026-12-09, B-004). Ajouter Healthchecks.io (gratuit, ne reçoit aucune donnée) : un signal après chaque sauvegarde réussie (e-mail si rien depuis 48 h) et un CronJob qui vérifie l'app toutes les 5 minutes (e-mail si elle ou le VPS ne répond plus). Garder l'e-mail mensuel « tout va bien » de la 0.20.
 - **P-07 · Métriques et outils de diagnostic** : retirés de la v1.0 pour rester minimal (décision du 2026-12-09, B-004). `/metrics` au format Prometheus (Micrometer : HTTP, JVM, pool de connexions), un test « canari » en CI qui vérifie qu'aucune donnée fictive reconnaissable n'arrive dans les logs (sur un vrai PostgreSQL), `pg_stat_statements` pour les requêtes lentes, réglages fins des sondes (seuils, pause à l'arrêt), en-tête `CF-Ray` dans les logs.
+- **P-08 · CodeQL** : l'analyse de sécurité du code par GitHub, gratuite sur un dépôt public, en configuration par défaut (un clic, aucun fichier). Reportée après la v1.0 pour rester minimal (décision du 2026-12-09, B-005).
