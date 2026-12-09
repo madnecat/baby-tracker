@@ -63,7 +63,7 @@ flowchart TD
   B103 --> B105["B-105 foyers"] --> B106["B-106 enfants"] --> B107["B-107 saisies"]
   B104 --> J2(["J2 API utilisable par un client"])
   B107 --> J2
-  C201 --> C216["C-216 accès à l'API et temps réel"]
+  C201 --> C216["C-216 accès à l'API et temps réel (proposée)"]
   C201 --> C202["C-202 design system"] --> C203["C-203 navigation"]
   C202 --> C213["C-213 langues"]
   J2 --> LOT2["B-108 à B-113"]
@@ -78,8 +78,9 @@ flowchart TD
   B117 --> J4
   J4 --> J5(["J5 Ouverture de la migration"])
   ECR --> C212["C-212 minuteur écran verrouillé"]
-  J2 --> B114["B-114 administration"] --> C217["C-217 administration web"]
-  C201 --> STO["C-214 Stores : assets et publication"]
+  J2 --> B114["B-114 administration"] --> C217["C-217 administration web (proposée)"]
+  B114 --> J4
+  C201 --> STO["C-214 Stores : assets et publication (proposée)"]
   J5 --> F1(["Fin 1 · Publication sur les stores"])
   C212 --> F1
   C217 --> F1
@@ -96,7 +97,7 @@ flowchart TD
 | le lot 0 | B-010 avec B-009 ; l'installation de k3s par Thomas |
 | B-102 à B-107 | C-201, C-216, C-202, C-203, C-213 |
 | B-108 à B-113 | les écrans dont les appels existent déjà (tableau plus bas) |
-| B-117 et le pilote | C-212, B-114 et C-217, la carte des stores |
+| B-117, B-114 et le pilote | C-212, C-217, la carte des stores |
 
 ## L'ordre des cartes
 
@@ -116,8 +117,8 @@ flowchart TD
    | C-208 Tendances | B-112, B-109 |
    | C-210 Réglages | B-113 |
 
-5. **Pilote** : B-117, revue de sécurité, puis le foyer de Thomas.
-6. **Fin** : ouverture de la migration aux autres familles ; à côté, C-212, B-114, C-217 et la carte des stores, puis la publication ; enfin l'arrêt de la 0.20.
+5. **Pilote** : B-117 et B-114 (la suppression d'un compte par l'admin sert au retour arrière et à la reprise d'un import, `migration-0.20.md`), revue de sécurité, puis le foyer de Thomas.
+6. **Fin** : ouverture de la migration aux autres familles ; à côté, C-212, C-217 et la carte des stores, puis la publication ; enfin l'arrêt de la 0.20.
 
 **Plateforme de travail** : Android en cible principale (émulateur sur le PC). Chaque écran est vérifié aussi sur le web. iOS est vérifié par lots sur le Mac : à la fin de C-201, de C-203, et avant le pilote.
 
@@ -128,8 +129,8 @@ flowchart TD
 | **J0 · Cadrage validé** | B-001 à B-011 mergées ; les questions de B-007, B-008 et B-009 ont une réponse ; aucun écran ni aucune carte ne contredit `docs/v1/` | lot 0 |
 | **J1 · Fondations** | **Squelette** : CI verte, `./gradlew check` passe sur le PC de Thomas, Thomas trouve le code compréhensible, et la décision « on continue en Kotlin » est écrite dans la PR de B-101 (sinon on revoit l'ADR, ce qui ne coûte encore presque rien). **En ligne** : `api-serelina.candelaresi.fr` répond ; le Job de migration et la sauvegarde avant migration tournent ; une sauvegarde de la nuit a réussi ; **une restauration a été répétée** sur des données fictives ; la 0.20 a répondu avant et après chaque étape. **Clients** : l'app Android (émulateur), l'app iOS (Mac) et le web (navigateur) affichent chacun la réponse de `GET /v1/version` d'un backend lancé en local | B-101, B-102, B-115, B-116, C-201 |
 | **J2 · API utilisable par un client** | sur l'API déployée, avec la page OpenAPI : s'inscrire, suivre le lien de confirmation, se connecter, créer un enfant, inviter un second parent qui accepte, démarrer et arrêter un minuteur ; les tests d'isolation passent sur toutes les routes ; **vérification à la main du temps réel en ligne** (deux pods, deux clients connectés), selon la procédure écrite par B-116 | B-103 à B-107 |
-| **J3 · App complète sur données de démo** | tous les écrans retenus pour la v1.0 marchent sur Android et le web avec le foyer de démo, et sont passés une fois sur iOS ; deux appareils côte à côte voient les changements de l'autre en direct | B-108 à B-113, C-202 à C-211, C-213, C-216 |
-| **J4 · Pilote : le foyer de Thomas** | revue de sécurité faite ; **déploiement sans coupure vérifié** (pods remplacés pendant un appel en boucle) ; répétition à blanc de B-117 sur tous les foyers ; foyer de Thomas importé ; apps installées par le test interne de Google Play et par TestFlight (testeurs internes, sans revue d'Apple) ; deux semaines d'usage réel, nuits comprises, sans perte de donnée | B-117, comptes des stores |
+| **J3 · App complète sur données de démo** | tous les écrans retenus pour la v1.0 marchent sur Android et le web avec le foyer de démo, et sont passés une fois sur iOS ; deux appareils côte à côte voient les changements de l'autre en direct | B-108 à B-113, C-202 à C-211, C-213, C-216 (proposée) |
+| **J4 · Pilote : le foyer de Thomas** | revue de sécurité faite ; **déploiement sans coupure vérifié** (pods remplacés pendant un appel en boucle) ; répétition à blanc de B-117 sur tous les foyers ; foyer de Thomas importé ; apps installées par le test interne de Google Play et par TestFlight (testeurs internes, sans revue d'Apple) ; deux semaines d'usage réel, nuits comprises, sans perte de donnée | B-117, B-114, comptes des stores |
 | **J5 · Ouverture de la migration** | annonce faite à toutes les familles (bannière et message, avec la date de fin de la 0.20) ; une première famille a basculé selon la procédure de B-007, chacun de ses parents s'est connecté ; puis les autres, une par une | B-117 |
 
 **Ouverture de la migration** : le jour où l'annonce et le message partent vers toutes les familles. C'est **la seule date qui lance le compte à rebours de la fin de la 0.20** (B-007 n° 6, question 2). `migration-0.20.md` doit employer le même terme.
@@ -143,8 +144,8 @@ flowchart TD
 
 | Étape | Fini quand | Cartes |
 |---|---|---|
-| **Fin 1 · Publication sur les stores** | test fermé de Google Play rempli (voir « Risques ») ; app acceptée et publique sur Google Play et l'App Store ; le web accepte les inscriptions sans invitation | C-212, B-114, C-217, C-214 (stores) |
-| **Fin 2 · 0.20 arrêtée** | chaque famille a migré, ou la date de fin est passée ; dernière sauvegarde de la 0.20 ; `baby.candelaresi.fr` redirige vers `serelina.candelaresi.fr` ; la commande d'import est supprimée du code | — |
+| **Fin 1 · Publication sur les stores** | test fermé de Google Play rempli (voir « Risques ») ; app acceptée et publique sur Google Play et l'App Store ; le web accepte les inscriptions sans invitation | C-212, C-217 (proposée), C-214 Stores : assets et publication (proposée) |
+| **Fin 2 · 0.20 arrêtée** | la date de fin est passée (3 mois après l'ouverture de la migration, et au moins 4 semaines après la dernière famille migrée) ; dernière sauvegarde de la 0.20 ; `baby.candelaresi.fr` redirige vers `serelina.candelaresi.fr` ; la commande d'import est supprimée du code | — |
 
 Les deux fins sont indépendantes : la 0.20 peut s'arrêter avant la publication.
 
@@ -186,7 +187,7 @@ Trouvées en reliant les cartes aux documents. Elles ne sont pas encore au backl
 | **Un appel public trivial** pour vérifier les clients dès « Fondations » | `GET /v1/version` dans B-101 (sans connexion, renvoie la version) |
 | **Déploiement de l'app web** : `architecture.md` prévoit son image, B-116 ne parle que du backend | l'image dans C-201, son déploiement dans B-116 |
 | **Appels sans carte** : `journal/day` et `journal/period`, `display-preferences`, `GET /announcement`, `GET /medication-presets` | B-112, B-113, B-114 et B-108 |
-| **Consentement à la première connexion** (B-007 n° 2) | un appel dans `api.md`, s'il n'y est pas déjà |
+| **Consentement à la première connexion** (B-007 n° 2) | `POST /me/consent` dans `api.md` (fait dans cette PR) |
 
 ## Risques et parades
 
@@ -229,5 +230,5 @@ Trouvées en reliant les cartes aux documents. Elles ne sont pas encore au backl
 - **B-011** : ajouter les cartes de la question 1 ; `GET /v1/version` dans B-101 ; l'image et le déploiement du web dans C-201 et B-116 ; attribuer les appels sans carte ; écrire les textes légaux.
 - **B-101** : la décision « on continue en Kotlin », écrite dans sa PR.
 - **B-116** : critères de J1 (restauration répétée, 0.20 vérifiée) ; procédure de vérification du temps réel pour J2 ; vérification du déploiement sans coupure avant J4.
-- **`migration-0.20.md`** : remplacer « sortie de la v1.0 » par « ouverture de la migration », au sens défini ici, dans la question sur la date de fin et partout ailleurs ; le foyer de Thomas reste le pilote (J4).
+- **`migration-0.20.md`** (fait dans cette PR) : « ouverture de la migration », au sens défini ici, dans la question sur la date de fin et partout ailleurs ; le foyer de Thomas reste le pilote (J4).
 - **`tests.md`** : rien à changer ; le test du temps réel à deux instances reste après la v1.0.

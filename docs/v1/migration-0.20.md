@@ -199,7 +199,7 @@ Une poche encore `frozen` dont la date est passée reste `frozen` : la v1.0 calc
 
 - **Un échec ne laisse rien** : la transaction est annulée, on corrige et on relance.
 - **Une relance après un succès s'arrête d'elle-même** : les adresses ont déjà un compte (étape 2).
-- **Pour refaire un import** (une erreur trouvée après coup), Thomas supprime les comptes importés depuis l'administration (`POST /admin/accounts/{id}/delete`) : avec le dernier parent, le foyer entier part (B-003). Puis il relance. Aucune table en plus pour suivre les imports.
+- **Pour refaire un import** (une erreur trouvée après coup), Thomas supprime les comptes importés depuis l'administration (`POST /admin/accounts/{id}/delete`, B-114, mergée avant le pilote) : avec le dernier parent, le foyer entier part (B-003). Puis il relance. Aucune table en plus pour suivre les imports.
 
 ### Logs
 
@@ -218,7 +218,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
   - les cas qui doivent arrêter l'import : un minuteur en cours, un foyer sans `mom_user_id` avec des données « Maman », un parent « Maman » non repris.
 - **Ce que la CI vérifie**, sur un vrai PostgreSQL :
   - chaque ligne des tableaux de correspondance ;
-  - la connexion avec le mot de passe de test, puis la conversion du hachage ;
+  - la connexion avec le mot de passe de test, puis la conversion du hachage : il est converti dès que le mot de passe est juste, même si la réponse est `EMAIL_NOT_VERIFIED` (le plus simple), et ce cas est testé ;
   - **un lien expiré sur un compte importé ne supprime rien** (ni compte, ni foyer) ;
   - la règle par ligne : le foyer importé est invisible depuis un autre foyer ;
   - un échec au milieu ne laisse aucune ligne ;
@@ -252,7 +252,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 | Semaine 1 | **Foyer pilote : celui de Thomas.** Import, verrou, deux semaines d'usage réel. |
 | Semaine 3 | **Annonce** dans la 0.20 (la bannière, réglée dans les options sans changer de code) et un message direct à chaque famille. Chaque famille choisit son soir, envoie ses adresses et son accord ; chaque adresse répond OK. |
 | Jour J d'une famille | Voir ci-dessous. |
-| Toutes les familles migrées, ou date de fin atteinte (question 6) | La 0.20 est arrêtée après une dernière sauvegarde ; `baby.candelaresi.fr` redirige vers `serelina.candelaresi.fr`. |
+| Date de fin passée : 3 mois après l'ouverture de la migration, et au moins 4 semaines après la dernière famille migrée (question 6) | La 0.20 est arrêtée après une dernière sauvegarde ; `baby.candelaresi.fr` redirige vers `serelina.candelaresi.fr`. |
 
 **Le jour J d'une famille** (une heure convenue, le soir, une vingtaine de minutes) :
 
@@ -268,7 +268,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 
 ## Retour arrière
 
-- **Pour une famille, tant que la 0.20 tourne** : Thomas déverrouille le foyer (voir plus haut). La famille revient sur `baby.candelaresi.fr` avec ses identifiants habituels et ses données d'avant la bascule. Thomas supprime ses comptes Serelina depuis l'administration (le foyer part avec le dernier parent). Ce qui a été noté dans Serelina entre-temps ne revient pas dans la 0.20 : la famille peut l'exporter avant (CSV ou JSON, `GET /export`) et le noter à nouveau.
+- **Pour une famille, tant que la 0.20 tourne** : Thomas déverrouille le foyer (voir plus haut). La famille revient sur `baby.candelaresi.fr` avec ses identifiants habituels et ses données d'avant la bascule. Thomas supprime ses comptes Serelina depuis l'administration (B-114 ; le foyer part avec le dernier parent). Ce qui a été noté dans Serelina entre-temps ne revient pas dans la 0.20 : la famille peut l'exporter avant (CSV ou JSON, `GET /export`) et le noter à nouveau.
 - **Pour toutes les familles** (Serelina a un gros problème) : la même chose, famille par famille. C'est l'intérêt de garder la 0.20 jusqu'au bout.
 - **Après l'arrêt de la 0.20** : plus de retour possible vers elle. Serelina se protège seule : sauvegarde de la nuit et sauvegarde avant chaque migration (B-003).
 - **Un import faux, trouvé après coup** : supprimer les comptes importés, corriger, réimporter depuis la copie de l'archive. Les saisies faites entre-temps dans Serelina seraient perdues : la famille les exporte d'abord.
@@ -346,6 +346,6 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 - **B-108** : des fiches sans dose, sans intervalle ni maximum, et des noms sans préréglage ; jamais de préréglage adulte sur une fiche d'enfant.
 - **B-011** : l'écran de consentement à la première connexion (question 2), et rien d'autre : le parcours réutilise la connexion, H7.2 bis et le mot de passe oublié.
 - **B-116** : rien de nouveau pour le réseau (la commande passe par le `port-forward` de Thomas) ; une étiquette par famille dans le dépôt restic de la v1.0 pour l'archive de bascule.
-- **B-114** : rien de nouveau. La suppression d'un compte par l'admin sert au retour arrière et à la reprise d'un import.
+- **B-114** : rien de nouveau dans la carte, mais elle passe **avant le pilote (J4, `plan.md`)** : la suppression d'un compte par l'admin sert au retour arrière et à la reprise d'un import.
 - **P-03** : les premières fois se reprendront depuis l'archive de bascule, tant qu'elle existe (environ 13 mois).
 - **La 0.20** : aucun changement de code. La bannière (`announcement_fr`, `announcement_en`) est réglée dans ses options ; le verrou (question 3) écrit deux lignes dans le fichier de chaque foyer migré.

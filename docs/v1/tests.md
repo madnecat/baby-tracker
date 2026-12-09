@@ -11,7 +11,7 @@ Version MVP : le minimum qui protège les données des familles, rien de plus.
 
 - **Les trois niveaux de l'ADR** : règles métier en tests unitaires (`backend/domain`) ; intégration sur un vrai PostgreSQL (la base, puis l'API avec le moteur de test de Ktor) ; migrations (schéma de la v1.0 et reprise de la 0.20).
 - **Un vrai PostgreSQL dans les tests**, lancé par Testcontainers, à la même version que la prod. L'isolation des foyers repose sur la base (*row-level security*) : elle ne se teste que sur la vraie base, avec le compte applicatif de la prod.
-- **Des données fictives seulement**, créées par des fonctions de construction (*builders*) dans le code des tests. Jamais de donnée réelle, jamais de copie de la prod, même anonymisée, ni dans le dépôt, ni dans la CI.
+- **Des données fictives seulement**, créées par des fonctions de construction (*builders*) dans le code des tests. Jamais de donnée réelle, jamais de copie de la prod, même anonymisée (proposé, question 2), ni dans le dépôt, ni dans la CI.
 - **L'isolation des foyers est testée sur chaque route**, et un test échoue si une nouvelle route n'est pas dans la liste.
 - **Les règles métier sont couvertes cas par cas** : prochaine dose et maximum sur 24 h, planificateur du congélateur, séries de contractions, minuteurs, logique de sommeil portée de la 0.20 (avec ses ~95 tests), découpage des jours et changements d'heure.
 - **GitHub Actions** lance `./gradlew check` à chaque PR qui touche `serelina/`, en moins de 10 minutes. L'image Docker n'est construite et essayée qu'au merge dans `main`. Rien la nuit. Les PR de documentation ne lancent rien de plus qu'aujourd'hui et ne changent aucune version.
@@ -91,19 +91,24 @@ Comme décrit dans `base-de-donnees.md` :
 - **Une migration n'est jamais modifiée après le merge** : un petit script de la CI échoue si une PR modifie ou supprime un fichier `V*.sql` déjà présent sur `main`. Flyway le détecterait aussi, mais seulement au déploiement, donc trop tard.
 - **Compatibilité avec la version précédente de l'app** (règle 3 de `base-de-donnees.md`) : vérifiée à la relecture de chaque PR qui ajoute une migration. Le test automatique vient après la v1.0 : il n'a de sens qu'à partir de la deuxième version publiée.
 
-La sauvegarde avant migration et le retour arrière sont des procédures d'exploitation (B-116). Elles se répètent **une fois à la main avant l'ouverture**, avec des données fictives : sauvegarde, migration, restauration, et l'app repart.
+La sauvegarde avant migration et le retour arrière sont des procédures d'exploitation (B-116). Elles se répètent **une fois à la main avant J1 (B-116)**, avec des données fictives : sauvegarde, migration, restauration, et l'app repart.
 
 ### 3 · Reprise des données de la 0.20
 
-L'outil de migration (B-007, B-117) lit les fichiers SQLite de la 0.20. Ses tests suivent le modèle de `server/src/upgradeFromProduction.test.js` :
+L'outil de migration (B-007, B-117) lit les fichiers SQLite de la 0.20. Ses tests suivent le modèle de `server/src/upgradeFromProduction.test.js`, et reprennent toute la liste « Ce que la CI vérifie » de `migration-0.20.md` (section « Tests ») :
 
 - un fichier SQLite est **créé pendant le test**, à partir du schéma figé de la dernière 0.20 (`schema.sql`, comme `server/src/fixtures/schema-v*.sql`) et de lignes fictives (comme `server/src/fixtures/productionData.js`) ;
 - aucun fichier de base binaire (`.db`, `.sqlite`) n'est commité ;
-- le test importe ce foyer, puis vérifie chaque ligne du tableau « Depuis la 0.20 » de `base-de-donnees.md` : comptes et hachages bcrypt gardés (un test d'API se connecte ensuite avec le mot de passe fictif), parent de `mom_user_id` devenu fiche adulte avec la fonction `contractions`, saisies `who = 'mom'` rattachées à cette fiche, une fiche `medications` par nom distinct, kilogrammes en grammes, statuts du congélateur, premières fois mises de côté ;
+- le test importe ce foyer, puis vérifie chaque ligne du tableau « Depuis la 0.20 » de `base-de-donnees.md` : comptes et hachages bcrypt gardés (un test d'API se connecte ensuite avec le mot de passe fictif ; le hachage est converti dès que le mot de passe est juste, **même si la réponse est `EMAIL_NOT_VERIFIED`**, et ce cas est testé), parent de `mom_user_id` devenu fiche adulte avec les fonctions `contractions` et `medication_temperature`, saisies `who = 'mom'` rattachées à cette fiche, une fiche `medications` par nom distinct, kilogrammes en grammes, statuts du congélateur, premières fois mises de côté ;
+- **un lien expiré sur un compte importé ne supprime rien** (ni compte, ni foyer) ;
 - **une date mal formée** dans une saisie arrête l'import de ce foyer, avec un message qui dit quelle ligne, et rien n'est écrit pour ce foyer ;
-- **l'essai à blanc** (sans écriture) n'écrit rien dans la base v1.0 ;
+- **un minuteur en cours** (saisie sans fin) arrête l'import ;
+- **des données « Maman » avec `mom_user_id` vide, ou avec un parent « Maman » non repris**, arrêtent l'import ;
+- **un échec au milieu de l'import** n'écrit rien (la transaction est annulée) ;
+- **le mode essai** (sans écriture) n'écrit rien dans la base v1.0 ;
 - deux foyers importés restent isolés l'un de l'autre ;
-- un import relancé sur un foyer déjà importé est refusé.
+- un import relancé sur un foyer déjà importé est refusé ;
+- **la sortie de la commande** ne contient aucune des valeurs fictives du test (prénoms, adresses, identifiants, noms de médicament) : seulement des comptages.
 
 **La répétition sur les vraies données** (B-117) se fait sur le VPS, sur une copie qui ne quitte jamais le VPS. Elle ne fait pas partie des tests : elle n'affiche que des comptages, et rien n'en sort.
 
@@ -146,7 +151,7 @@ Les clients n'ont pas de règle métier : ils ont donc peu de tests.
 
 ## Données de test
 
-- **Toujours fictives.** Le dépôt est public : jamais de donnée réelle, jamais de copie de la prod, même anonymisée, ni dans le dépôt, ni dans la CI, ni dans les logs des tests.
+- **Toujours fictives.** Le dépôt est public : jamais de donnée réelle, jamais de copie de la prod, même anonymisée (proposé, question 2), ni dans le dépôt, ni dans la CI, ni dans les logs des tests.
 - **Des builders** dans un ensemble de sources partagé entre modules (`testFixtures` de Gradle) : `unFoyer()`, `unEnfant(naissance = …)`, `uneTétée(début, fin)`, `unMédicament(intervalle = 6.h, max24h = 4)`, `unePoche(quantité = 120)`… Chacun a des valeurs par défaut ; un test ne précise que ce qui compte pour lui.
 - **Prénoms et e-mails visiblement fictifs** : prénoms d'une liste fixe, adresses en `@example.test` (domaine réservé, qui ne reçoit jamais d'e-mail).
 - **Des dates fixes et fictives**, jamais la date de naissance d'un vrai enfant.
@@ -201,7 +206,7 @@ C'est la règle la plus importante : un membre du foyer 1 ne peut jamais lire ni
 | Sessions | seul le hachage du jeton est en base ; fin après 90 jours sans usage (horloge fixe) ; « me déconnecter de mes autres appareils » ; changement de mot de passe et blocage qui ferment les sessions ; blocage revérifié à chaque requête |
 | Cookie et jeton | cookie `__Host-session` avec `HttpOnly`, `Secure`, `SameSite=Lax`, sans `Domain` ; jeton jamais dans un corps de réponse pour le web ; `Authorization: Bearer` pour Android et iOS, prioritaire sur le cookie |
 | Requêtes forgées | toute requête autre que `GET`, `HEAD` et `OPTIONS` sans `X-Requested-With: serelina` est refusée, connexion et inscription comprises, **avec un cookie comme avec un jeton `Bearer`** (`api.md` ne fait pas d'exception : une seule règle, les apps envoient l'en-tête aussi) ; `HEAD` et `OPTIONS` ne modifient jamais rien ; la requête préalable CORS (`OPTIONS`) répond sans session ; CORS n'autorise que l'origine exacte du web |
-| Comptes | inscription et mot de passe oublié répondent toujours `202`, que l'adresse existe ou non ; `EMAIL_NOT_VERIFIED` et `ACCOUNT_BLOCKED` seulement après un mot de passe correct ; nouvelle inscription d'une adresse non confirmée qui annule les anciens liens |
+| Comptes (B-103) | inscription et mot de passe oublié répondent toujours `202`, que l'adresse existe ou non ; `EMAIL_NOT_VERIFIED` et `ACCOUNT_BLOCKED` seulement après un mot de passe correct ; nouvelle inscription d'une adresse non confirmée qui annule les anciens liens ; **un compte non confirmé qui a une adhésion n'est jamais purgé** à l'expiration de son lien ; une inscription sur un compte importé non confirmé garde son foyer (aucun second foyer) ; `403 HEALTH_CONSENT_MISSING` sur les routes `/households/{h}/…` tant que le consentement santé est vide ; `POST /me/consent` qui le remplit (et `CONSENT_REQUIRED` sans les deux cases) |
 | Limitation des tentatives | `TOO_MANY_ATTEMPTS` après trop d'essais, compteur en base (une seule instance de l'app dans les tests) ; purge après 24 heures |
 | Liens à usage unique | confirmation d'e-mail (24 h), mot de passe oublié (1 h), invitation (7 jours, annulable) : un deuxième usage, un lien expiré ou annulé sont refusés ; deux usages simultanés, un seul passe (niveau 2) ; au moins 128 bits aléatoires |
 
@@ -287,11 +292,8 @@ Un nouveau workflow, `serelina-ci.yml`. Tous ses jobs tournent sur `ubuntu-lates
 - **B-102 (migrations)** : l'unicité par paire (`household_id`, `id`) pour les identifiants choisis par le client, le test « tables d'un foyer protégées », les tests de droits des comptes, le script « migrations jamais modifiées », le test d'upgrade (vide jusqu'à la sortie de la v1.0).
 - **B-103 à B-105** : les tests d'authentification, de liens à usage unique, d'isolation, et la fermeture du WebSocket (déconnexion, blocage, retrait, changement de rôle).
 - **B-107 à B-112** : les cas obligatoires de chaque règle ; B-110 porte les tests du congélateur, B-112 ceux du sommeil (export JSON depuis la 0.20) et la liste des dates pièges.
-- **B-116 (déploiement)** : le même script d'amorçage des comptes en prod, la publication des images dans GHCR, la règle de montée de version de la v1.0, la répétition à la main de la sauvegarde, de la migration et de la restauration avant l'ouverture.
-- **B-117 (reprise de la 0.20)** : les tests d'import sur un foyer 0.20 fictif, la date mal formée et l'essai à blanc ; la répétition sur les vraies données reste sur le VPS.
+- **B-116 (déploiement)** : le même script d'amorçage des comptes en prod, la publication des images dans GHCR, la règle de montée de version de la v1.0, la répétition à la main de la sauvegarde, de la migration et de la restauration avant J1 (B-116).
+- **B-117 (reprise de la 0.20)** : les tests d'import sur un foyer 0.20 fictif, la date mal formée et le mode essai ; la répétition sur les vraies données reste sur le VPS.
 - **C-201** : le job clients du workflow (Android et web).
 - **Documents à aligner** (PR à part) :
-  - si la question 2 est acceptée : `adr-001-backend.md`, `architecture.md` et `base-de-donnees.md` (« copies anonymisées de la prod »), et la carte B-003 du backlog ;
-  - `architecture.md`, qui cite « analyse CodeQL du code Kotlin en CI » parmi les garde-fous, alors que CodeQL passe après la v1.0 (P-08) ;
-  - `base-de-donnees.md`, où `events.id` (et les autres identifiants choisis par le client) est une clé seule, alors que les renvois idempotents demandent l'unicité par paire (`household_id`, `id`) ;
-  - `veille.md` : ajouter Testcontainers et Docker Desktop au calendrier des versions à suivre.
+  - si la question 2 est acceptée : `adr-001-backend.md`, `architecture.md` et `base-de-donnees.md` (« copies anonymisées de la prod »), et la carte B-003 du backlog.
