@@ -16,7 +16,7 @@
 - **Des codes d'erreur stables**, comme `server/src/routes/errorCodes.js` dans la 0.20 : les clients traduisent par code.
 - **Du temps réel** : quand un parent note quelque chose, l'écran de l'autre se met à jour tout de suite (WebSocket).
 - **Ce document est le contrat lisible** ; dans le code, le contrat est le module Kotlin partagé avec les clients (formats et codes d'erreur), comme prévu dans `design/decisions.md`.
-- **Des écarts entre le design et le modèle de B-003** sont listés à la fin : quatre petits ajouts au schéma, et des éléments de design à revoir en B-011.
+- **Des écarts entre le design et le modèle de B-003** sont listés à la fin : cinq petits changements au schéma, et des éléments de design à revoir en B-011.
 
 ## Conventions
 
@@ -29,11 +29,12 @@
 
 - JSON, noms de champs en `camelCase`.
 - **Instants** en ISO 8601 UTC (`2026-12-02T13:50:00Z`). **Dates sans heure** en `AAAA-MM-JJ`. **Heures de la journée** en `HH:MM` (plage de nuit).
-- **Le jour d'un foyer** (minuit → minuit du Journal, « aujourd'hui », la plage de nuit) suit le fuseau du foyer (`households.timezone`). Le client n'a jamais à découper les jours lui-même. Règles :
-  - toutes les séries (Journal, Tendances) sont en **jours calendaires locaux** du foyer ; « 7 jours » = les 6 jours précédents et aujourd'hui (partiel) ;
+- **Tout est en UTC** dans l'API et dans la base (décision de Thomas, 2026-12-09). **Le client affiche selon l'endroit où il est** : il convertit les instants dans le fuseau du téléphone.
+- **Les vues découpées en jours** (Aujourd'hui, Journal, Tendances, résumé de la nuit) ont besoin d'un fuseau pour savoir où tombe minuit. Le client envoie donc le fuseau du téléphone avec chaque requête, dans l'en-tête `X-Timezone` (par exemple `Europe/London`), et le serveur découpe les jours dans ce fuseau. Le calcul reste sur le serveur, l'affichage suit le téléphone. Deux parents dans deux pays voient chacun leurs propres journées. Règles :
+  - toutes les séries (Journal, Tendances) sont en **jours calendaires** du fuseau envoyé ; « 7 jours » = les 6 jours précédents et aujourd'hui (partiel) ;
   - un jour de changement d'heure dure 23 h ou 25 h : les totaux du jour sont ceux de ce jour réel ;
   - **une nuit appartient à la date du matin** où elle finit (résumé de la nuit, plus longue nuit du mois) ;
-  - si le fuseau du foyer change, le nouveau s'applique à toutes les données, anciennes comprises.
+  - la plage de nuit (« 19:00 → 07:00 ») est une heure locale, appliquée dans le fuseau envoyé.
 - **L'heure du serveur fait foi** : chaque réponse d'écran contient `serverNow`, et les clients affichent les chronos à partir de lui, pas de l'horloge du téléphone. Une saisie peut être datée jusqu'à 5 minutes dans le futur (horloges décalées), pas plus.
 - **Unités** : le serveur stocke et renvoie en unités métriques (ml, g, mm, dixièmes de °C). La conversion en oz, lb, °F se fait à l'affichage, selon les trois réglages du compte (volume, poids et taille, température, H6.5). C'est une mise en forme, pas une règle métier.
 - **Identifiants** : UUID v4 partout.
@@ -109,8 +110,8 @@ Abréviations : `{h}` = `householdId`, `{p}` = `personId`. **P** = parents seule
 
 | Appel | Accès | Rôle |
 |---|---|---|
-| `GET /households/{h}` | P | Nom, fuseau, plage de nuit, personnes (enfants et fiches adultes, avec leurs fonctions à la carte), membres (`accountId`, `displayName`, `role`, `joinedAt`, nombre de saisies), invitations en attente. |
-| `PATCH /households/{h}` | P | `name`, `timezone`, `nightStart`, `nightEnd` (pas de 30 min). |
+| `GET /households/{h}` | P | Nom, plage de nuit, personnes (enfants et fiches adultes, avec leurs fonctions à la carte), membres (`accountId`, `displayName`, `role`, `joinedAt`, nombre de saisies), invitations en attente. |
+| `PATCH /households/{h}` | P | `name`, `nightStart`, `nightEnd` (pas de 30 min). |
 | `PATCH /households/{h}/members/{accountId}` | P | `role` (`parent` ou `caregiver`). Refusé s'il ne resterait aucun parent (`LAST_PARENT`). |
 | `DELETE /households/{h}/members/{accountId}` | P | Retire le membre. Ses saisies restent (`entered_by`). Refusé pour le dernier parent. |
 | `POST /households/{h}/invitations` | P | `role`. Répond `id`, `url` (à mettre dans le QR code ou à partager), `expiresAt` (7 jours). |
@@ -335,6 +336,7 @@ En reliant chaque écran à ses appels, quelques écarts sont apparus.
 2. **La référence OMS d'un enfant de sexe « non précisé »** (H4.7, « modifiable ensuite dans la fiche de l'enfant ») : `persons.growth_reference` (`female`, `male` ou vide).
 3. **Le type d'annonce** (info, maintenance, nouvelle version, H10.18) : `announcements.kind`.
 4. **Trois unités séparées** (volume, poids et taille, température, H6.5) : `accounts.units` n'a qu'une valeur (`metric` ou `imperial`) ; il en faut trois.
+5. **Le fuseau du foyer n'est plus utile** : `households.timezone` peut être retiré, puisque le fuseau vient du téléphone à chaque requête.
 
 **À revoir dans le design** (pour B-011, aucun appel prévu en v1.0) :
 
@@ -345,13 +347,13 @@ En reliant chaque écran à ses appels, quelques écarts sont apparus.
 
 ## Questions pour Thomas
 
-1. **OpenAPI** : rien (ce document et le module Kotlin partagé), un fichier écrit à la main, ou un fichier **généré à partir du code** du serveur (en B-101) ?
+1. **OpenAPI** (mis de côté par Thomas, à reprendre plus tard) : rien (ce document et le module Kotlin partagé), un fichier écrit à la main, ou un fichier **généré à partir du code** du serveur (en B-101) ?
 2. **« Prochain sommeil » et les suggestions** : B-003 dit que l'algorithme de sommeil est un chantier séparé. En v1.0, on garde la carte avec une règle simple (par exemple le temps d'éveil moyen des 7 derniers jours, toujours marqué « estimation ») et une seule suggestion (« Nuit et siestes »), ou on les retire du MVP ?
-3. **Les quatre ajouts au schéma** (nom du foyer, référence OMS, type d'annonce, trois unités) : on les écrit dans `base-de-donnees.md` dans cette PR, comme pour B-004 ?
+3. **Les changements du schéma** (nom du foyer, référence OMS, type d'annonce, trois unités, fuseau retiré) : on les écrit dans `base-de-donnees.md` dans cette PR, comme pour B-004 ?
 
 ## Conséquences
 
-- **B-003** : les quatre ajouts ci-dessus, selon la question 3.
+- **B-003** : les changements ci-dessus, selon la question 3.
 - **B-101 (squelette)** : le module partagé (formats, codes d'erreur), l'authentification par cookie ou jeton, le format d'erreur, la connexion temps réel et `LISTEN` / `NOTIFY`.
 - **B-103 à B-114** : chaque carte implémente sa partie de ce contrat ; B-112 écrit les règles des cartes d'Aujourd'hui (fièvre, suggestion, prochain sommeil) et des Tendances.
 - **B-011 (adapter le design)** : la liste « À revoir dans le design » ci-dessus.
@@ -361,4 +363,5 @@ En reliant chaque écran à ses appels, quelques écarts sont apparus.
 1. **Une seule API, les mêmes contrats pour tous les clients.**
 2. **Temps réel dans le MVP** (WebSocket, avis de changement).
 3. **Jamais de photo d'enfant.**
-4. **Ce qui n'est pas dans la v1.0 peut rester dessiné** (rendez-vous, premières fois, diversification), sans appel dans l'API v1.0.
+4. **Dates en UTC**, affichées par le client selon le fuseau du téléphone ; le serveur découpe les jours dans le fuseau envoyé par le client.
+5. **Ce qui n'est pas dans la v1.0 peut rester dessiné** (rendez-vous, premières fois, diversification), sans appel dans l'API v1.0.
