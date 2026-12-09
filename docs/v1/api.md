@@ -16,7 +16,7 @@
 - **Des codes d'erreur stables**, comme `server/src/routes/errorCodes.js` dans la 0.20 : les clients traduisent par code.
 - **Du temps réel** : quand un parent note quelque chose, l'écran de l'autre se met à jour tout de suite (WebSocket).
 - **Ce document est le contrat lisible** ; dans le code, le contrat est le module Kotlin partagé avec les clients (formats et codes d'erreur), comme prévu dans `design/decisions.md`. **Une description OpenAPI est générée à partir du code du serveur**, avec une page pour voir et tester l'API : jamais écrite à la main, donc toujours à jour.
-- **Des écarts entre le design et le modèle de B-003** sont listés à la fin : deux petits ajouts au schéma, et des éléments de design à revoir en B-011.
+- **Des écarts entre le design et le modèle de B-003** sont listés à la fin : un petit ajout au schéma, et des éléments de design à revoir en B-011.
 
 ## Conventions
 
@@ -92,7 +92,7 @@ Abréviations : `{h}` = `householdId`, `{p}` = `personId`. **P** = parents seule
 
 | Appel | Accès | Rôle |
 |---|---|---|
-| `POST /auth/signup` | — | `displayName`, `email`, `password`, `language`, `healthConsent: true`, `termsAccepted: true`, `invitationToken` (facultatif). Envoie le lien de confirmation (24 h). Répond toujours `202`, pour ne pas révéler quelles adresses sont inscrites : si l'adresse a un compte **confirmé**, elle reçoit un e-mail « vous avez déjà un compte » ; si elle a un compte **non confirmé**, la nouvelle inscription remplace le prénom et le mot de passe et annule les anciens liens (personne ne peut bloquer une adresse en l'inscrivant sans la confirmer). Sans invitation, crée aussi le foyer (« Foyer de Thomas ») et la fiche adulte du parent. |
+| `POST /auth/signup` | — | `displayName`, `email`, `password`, `language`, `healthConsent: true`, `termsAccepted: true`, `invitationToken` (facultatif). Envoie le lien de confirmation (24 h). Répond toujours `202`, pour ne pas révéler quelles adresses sont inscrites : si l'adresse a un compte **confirmé**, elle reçoit un e-mail « vous avez déjà un compte » ; si elle a un compte **non confirmé**, la nouvelle inscription remplace le prénom et le mot de passe et annule les anciens liens (personne ne peut bloquer une adresse en l'inscrivant sans la confirmer). Sans invitation, crée aussi le foyer et la fiche adulte du parent. |
 | `POST /auth/verify-email` | — | `token`. Confirme l'adresse, accepte l'invitation éventuelle, **ouvre la session** (le lien ouvre directement l'app, H7.2 bis). |
 | `POST /auth/verify-email/resend` | — | `email`. Répond toujours `202`. Une fois par minute au plus. |
 | `POST /auth/login` | — | `email`, `password`. Répond la session et le compte (`GET /me`). Limitation des tentatives (`login_attempts`). `EMAIL_NOT_VERIFIED` et `ACCOUNT_BLOCKED` ne sortent qu'après un mot de passe correct. |
@@ -101,7 +101,7 @@ Abréviations : `{h}` = `householdId`, `{p}` = `personId`. **P** = parents seule
 | `POST /auth/password-reset` | — | `email`. Répond toujours `202` ; envoie le lien (1 h, usage unique) si le compte existe. |
 | `POST /auth/password-reset/inspect` | — | `token`. Répond l'adresse (« Pour thomas@exemple.fr », H7.13), ou `TOKEN_INVALID` (H7.15). Le jeton passe dans le corps, jamais dans l'adresse. |
 | `POST /auth/password-reset/confirm` | — | `token`, `newPassword`. Change le mot de passe, ferme toutes les autres sessions, marque l'adresse comme confirmée (le lien l'a prouvée), **ouvre une session** (H7.14). |
-| `GET /me` | connecté | Le compte : `displayName`, `email`, `language`, `units`, `theme`, `healthConsentAt`, `isAdmin`, et son foyer (`id`, `name`, `timezone`, `role`) avec **les personnes que ce compte peut voir** (seulement les enfants pour un aidant). C'est le premier appel de l'app, et celui qui donne la liste de « Changer de personne ». |
+| `GET /me` | connecté | Le compte : `displayName`, `email`, `language`, `units`, `theme`, `healthConsentAt`, `isAdmin`, et son foyer (`id`, `timezone`, `role`) avec **les personnes que ce compte peut voir** (seulement les enfants pour un aidant). C'est le premier appel de l'app, et celui qui donne la liste de « Changer de personne ». |
 | `PATCH /me` | connecté | `displayName`, `language`, `units` (`volume`, `weight`, `temperature`), `theme`. |
 | `POST /me/password` | connecté | `currentPassword`, `newPassword`. Ferme les autres sessions. |
 | `POST /me/delete` | connecté | `password`. Suppression immédiate et définitive. Si c'était le dernier parent du foyer, tout le foyer part avec (B-003). Le retrait du consentement santé passe par ici, après l'export (B-003). |
@@ -112,20 +112,20 @@ Abréviations : `{h}` = `householdId`, `{p}` = `personId`. **P** = parents seule
 
 | Appel | Accès | Rôle |
 |---|---|---|
-| `GET /households/{h}` | P | Nom, fuseau, plage de nuit, personnes (enfants et fiches adultes, avec leurs fonctions à la carte), membres (`accountId`, `displayName`, `role`, `joinedAt`, nombre de saisies), invitations en attente. |
-| `PATCH /households/{h}` | P | `name`, `timezone`, `nightStart`, `nightEnd` (pas de 30 min). |
+| `GET /households/{h}` | P | Fuseau, plage de nuit, personnes (enfants et fiches adultes, avec leurs fonctions à la carte), membres (`accountId`, `displayName`, `role`, `joinedAt`, nombre de saisies), invitations en attente. |
+| `PATCH /households/{h}` | P | `timezone`, `nightStart`, `nightEnd` (pas de 30 min). |
 | `PATCH /households/{h}/members/{accountId}` | P | `role` (`parent` ou `caregiver`). Refusé s'il ne resterait aucun parent (`LAST_PARENT`). |
 | `DELETE /households/{h}/members/{accountId}` | P | Retire le membre. Ses saisies restent (`entered_by`). Refusé pour le dernier parent. |
 | `POST /households/{h}/invitations` | P | `role`. Répond `id`, `url` (à mettre dans le QR code ou à partager), `expiresAt` (7 jours). |
 | `DELETE /households/{h}/invitations/{id}` | P | Annule une invitation en attente. |
-| `POST /invitations/inspect` | — | `token`. Répond le prénom de qui invite, le nom du foyer et le rôle (H7.8). Toute invitation utilisée, annulée ou expirée répond le même `INVITATION_INVALID`. Nombre d'appels limité, comme `password-reset/inspect`. Le nom du foyer contient souvent le prénom de l'enfant : c'est ce que montre l'écran, à qui a le lien. |
+| `POST /invitations/inspect` | — | `token`. Répond le prénom de qui invite, les prénoms des enfants du foyer (pour « le foyer de Léa ») et le rôle (H7.8). Toute invitation utilisée, annulée ou expirée répond le même `INVITATION_INVALID`. Nombre d'appels limité, comme `password-reset/inspect`. Le prénom de l'enfant est donc visible par qui a le lien : c'est ce que montre l'écran. |
 | `POST /invitations/accept` | connecté | `token`. Ajoute le compte au foyer avec le rôle de l'invitation. Usage unique, garanti par la base (B-003). Un compte n'a qu'un foyer en v1.0 : si son foyer actuel est vide (créé à l'inscription, sans personne, saisie ni autre membre), il est supprimé ; sinon, `ALREADY_IN_HOUSEHOLD`. |
 
 ### Personnes et fonctions à la carte
 
 | Appel | Accès | Rôle |
 |---|---|---|
-| `POST /households/{h}/persons` | P | Un enfant : `displayName` (facultatif si à venir), `birthDate` **ou** `dueDate`, `sex`. Les fonctions essentielles sont activées d'office (tétée et biberon, couches, sommeil, médicaments et température). Le premier enfant renomme le foyer (« Le foyer de Léa ») s'il a encore son nom d'origine. |
+| `POST /households/{h}/persons` | P | Un enfant : `displayName` (facultatif si à venir), `birthDate` **ou** `dueDate`, `sex`. Les fonctions essentielles sont activées d'office (tétée et biberon, couches, sommeil, médicaments et température). |
 | `PATCH /households/{h}/persons/{p}` | P | `displayName`, `birthDate`, `dueDate`, `sex`, `growthReference` (voir les écarts). |
 | `POST /households/{h}/persons/{p}/birth` | P | Le jour J (H7.10) : `birthDate`, `displayName`, `sex`. Enregistre la naissance, active les essentiels de l'enfant, masque les contractions de la fiche adulte (l'historique reste). |
 | `DELETE /households/{h}/persons/{p}` | P | Supprime un enfant et toutes ses saisies (confirmation côté client, B-003). |
@@ -334,10 +334,10 @@ En reliant chaque écran à ses appels, quelques écarts sont apparus.
 
 **Dessinés, mais absents du modèle de B-003** (revus avec Thomas le 2026-12-09) :
 
-1. **Le nom du foyer** (« Foyer de Thomas », « Le foyer de Léa », H7.3 quinquies, H5.1) : **ajouté**, `households.name`.
-2. **La référence OMS d'un enfant de sexe « non précisé »** : l'écran existe (H4.7, « Quelle référence ? », demandé une seule fois dans Croissance), mais la fiche de l'enfant (H5.3) n'a pas de ligne pour la changer ensuite. **Proposé** : ajouter `persons.growth_reference` (`female`, `male` ou vide), rempli par H4.7 ; B-011 ajoute à la fiche H5.3 une ligne « Courbes OMS : filles · garçons », visible seulement quand le sexe est « non précisé ».
-3. **Le type d'annonce** (info, maintenance, nouvelle version, H10.18) : la 0.20 n'a qu'une annonce, un texte en français et en anglais, sans type. **Proposé** : pas de type en v1.0 ; B-011 retire le sélecteur de l'écran d'annonce.
-4. **Les unités** : le serveur stocke tout en métrique et le client convertit, c'est acquis. Il faut seulement garder le choix d'affichage du compte, pour qu'il suive sur tous ses appareils : `accounts.units` (`metric` ou `imperial`) existe déjà. L'écran H6.5 propose trois choix séparés (volume, poids, température). **Proposé** : un seul choix, métrique ou impérial ; B-011 simplifie l'écran. Rien à ajouter au schéma.
+1. **Le nom du foyer** (« Foyer de Thomas », « Le foyer de Léa », H7.3 quinquies, H5.1) : **pas de nom stocké** (décision de Thomas). Chaque compte a un seul foyer, il n'y a donc rien à distinguer. Le titre « Le foyer de Léa » se compose à l'affichage à partir des prénoms des enfants (« Le foyer de Thomas » tant qu'il n'y a pas d'enfant). B-011 retire la ligne « Nom du foyer » de H7.3 quinquies.
+2. **La référence OMS d'un enfant de sexe « non précisé »** : l'écran existe (H4.7, « Quelle référence ? », demandé une seule fois dans Croissance), mais la fiche de l'enfant (H5.3) n'a pas de ligne pour la changer ensuite. **Retenu** (Thomas, 2026-12-09) : ajouter `persons.growth_reference` (`female`, `male` ou vide), rempli par H4.7 ; B-011 ajoute à la fiche H5.3 une ligne « Courbes OMS : filles · garçons », visible seulement quand le sexe est « non précisé ».
+3. **Le type d'annonce** (info, maintenance, nouvelle version, H10.18) : la 0.20 n'a qu'une annonce, un texte en français et en anglais, sans type. **Retenu** : pas de type en v1.0 ; B-011 retire le sélecteur de l'écran d'annonce.
+4. **Les unités** : le serveur stocke tout en métrique et le client convertit, c'est acquis. Il faut seulement garder le choix d'affichage du compte, pour qu'il suive sur tous ses appareils : `accounts.units` (`metric` ou `imperial`) existe déjà. L'écran H6.5 propose trois choix séparés (volume, poids, température). **Retenu** : un seul choix, métrique ou impérial ; B-011 simplifie l'écran. Rien à ajouter au schéma.
 
 **À revoir dans le design** (pour B-011, aucun appel prévu en v1.0) :
 
@@ -348,12 +348,15 @@ En reliant chaque écran à ses appels, quelques écarts sont apparus.
 
 ## Questions pour Thomas
 
-1. **« Prochain sommeil » et les suggestions** : B-003 dit que l'algorithme de sommeil est un chantier séparé. En v1.0, on garde la carte avec une règle simple (par exemple le temps d'éveil moyen des 7 derniers jours, toujours marqué « estimation ») et une seule suggestion (« Nuit et siestes »), ou on les retire du MVP ?
-2. **Les ajouts au schéma** (nom du foyer, et la référence OMS si elle est retenue) : on les écrit dans `base-de-donnees.md` dans cette PR, comme pour B-004 ?
+1. **« Prochain sommeil » et la suggestion « Nuit et siestes »** : la 0.20 a déjà toute cette logique, testée (`web/src/lib/sleep.js`, `sleepGuidance.js`, `sleepProgress.js`… et environ 95 tests). Elle tourne aujourd'hui **dans le navigateur**, pas sur le serveur. **Proposé** : la porter telle quelle en Kotlin dans `backend/domain`, avec ses tests, pour respecter « toute la logique sur le serveur » :
+   - `predictNextSleep` (fenêtres d'éveil selon l'âge, remplacées peu à peu par celles de l'enfant) donne la carte « Prochain sommeil » ;
+   - `detectPhase` donne la suggestion : quand l'enfant atteint la phase 2 (nuits consolidées 5 jours sur 7), Aujourd'hui et Tendances proposent une fois « Nuit et siestes séparées ».
+   Rien à inventer : c'est un portage, à prévoir dans B-112.
+2. **L'ajout au schéma** (la référence OMS, `persons.growth_reference`) : on l'écrit dans `base-de-donnees.md` dans cette PR, comme pour B-004 ?
 
 ## Conséquences
 
-- **B-003** : les ajouts ci-dessus, selon la question 2.
+- **B-003** : la colonne `persons.growth_reference`, selon la question 2.
 - **B-101 (squelette)** : le module partagé (formats, codes d'erreur), l'authentification par cookie ou jeton, le format d'erreur, la connexion temps réel et `LISTEN` / `NOTIFY`, la génération OpenAPI et sa page.
 - **B-103 à B-114** : chaque carte implémente sa partie de ce contrat ; B-112 écrit les règles des cartes d'Aujourd'hui (fièvre, suggestion, prochain sommeil) et des Tendances.
 - **B-011 (adapter le design)** : la liste « À revoir dans le design » ci-dessus.
