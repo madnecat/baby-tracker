@@ -15,8 +15,8 @@
 - **Le client choisit l'identifiant d'une saisie** (UUID) : renvoyer la même saisie deux fois (réseau coupé, double appui) ne crée pas de doublon.
 - **Des codes d'erreur stables**, comme `server/src/routes/errorCodes.js` dans la 0.20 : les clients traduisent par code.
 - **Du temps réel** : quand un parent note quelque chose, l'écran de l'autre se met à jour tout de suite (WebSocket).
-- **Ce document est le contrat lisible** ; dans le code, le contrat est le module Kotlin partagé avec les clients (formats et codes d'erreur), comme prévu dans `design/decisions.md`.
-- **Des écarts entre le design et le modèle de B-003** sont listés à la fin : quatre petits ajouts au schéma, et des éléments de design à revoir en B-011.
+- **Ce document est le contrat lisible** ; dans le code, le contrat est le module Kotlin partagé avec les clients (formats et codes d'erreur), comme prévu dans `design/decisions.md`. **Une description OpenAPI est générée à partir du code du serveur**, avec une page pour voir et tester l'API : jamais écrite à la main, donc toujours à jour.
+- **Des écarts entre le design et le modèle de B-003** sont listés à la fin : deux petits ajouts au schéma, et des éléments de design à revoir en B-011.
 
 ## Conventions
 
@@ -332,30 +332,29 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 
 En reliant chaque écran à ses appels, quelques écarts sont apparus.
 
-**Dessinés, mais absents du modèle de B-003** (petits ajouts au schéma, voir la question 3) :
+**Dessinés, mais absents du modèle de B-003** (revus avec Thomas le 2026-12-09) :
 
-1. **Le nom du foyer** (« Foyer de Thomas », « Le foyer de Léa », H7.3 quinquies, H5.1) : `households.name`.
-2. **La référence OMS d'un enfant de sexe « non précisé »** (H4.7, « modifiable ensuite dans la fiche de l'enfant ») : `persons.growth_reference` (`female`, `male` ou vide).
-3. **Le type d'annonce** (info, maintenance, nouvelle version, H10.18) : `announcements.kind`.
-4. **Trois unités séparées** (volume, poids et taille, température, H6.5) : `accounts.units` n'a qu'une valeur (`metric` ou `imperial`) ; il en faut trois.
+1. **Le nom du foyer** (« Foyer de Thomas », « Le foyer de Léa », H7.3 quinquies, H5.1) : **ajouté**, `households.name`.
+2. **La référence OMS d'un enfant de sexe « non précisé »** : l'écran existe (H4.7, « Quelle référence ? », demandé une seule fois dans Croissance), mais la fiche de l'enfant (H5.3) n'a pas de ligne pour la changer ensuite. **Proposé** : ajouter `persons.growth_reference` (`female`, `male` ou vide), rempli par H4.7 ; B-011 ajoute à la fiche H5.3 une ligne « Courbes OMS : filles · garçons », visible seulement quand le sexe est « non précisé ».
+3. **Le type d'annonce** (info, maintenance, nouvelle version, H10.18) : la 0.20 n'a qu'une annonce, un texte en français et en anglais, sans type. **Proposé** : pas de type en v1.0 ; B-011 retire le sélecteur de l'écran d'annonce.
+4. **Les unités** : le serveur stocke tout en métrique et le client convertit, c'est acquis. Il faut seulement garder le choix d'affichage du compte, pour qu'il suive sur tous ses appareils : `accounts.units` (`metric` ou `imperial`) existe déjà. L'écran H6.5 propose trois choix séparés (volume, poids, température). **Proposé** : un seul choix, métrique ou impérial ; B-011 simplifie l'écran. Rien à ajouter au schéma.
 
 **À revoir dans le design** (pour B-011, aucun appel prévu en v1.0) :
 
-- **L'heure de naissance** (« Date et heure », H7.10) : le modèle ne garde que la date de naissance, ce qui suffit à l'âge et aux courbes OMS. L'écran ne demandera que la date.
+- **L'heure de naissance** (« Date et heure », H7.10) : seule la date compte, pour l'âge comme pour les courbes OMS (confirmé par Thomas). B-011 retire l'heure de l'écran.
 - **La ligne « Photo · aucune » du profil d'un enfant** (`HF-Foyer`, écran H5.3) : à supprimer. **Jamais de photo d'enfant dans Serelina** (règle de Thomas, 2026-12-09).
 - **Rendez-vous, premières fois, diversification** : « Vaccin 4 mois » dans « À venir » (H1.2, H1.9), les cercles du mois (H3.4), la diversification dans les fonctions (H6.3). Ils peuvent rester dessinés, mais ils ne sont pas dans la v1.0 (P-01 à P-03) : l'API v1.0 ne les sert pas, et B-011 les marque « après la v1.0 » sur les écrans.
 - **L'administration suppose SQLite** (l'API, elle, suit le modèle PostgreSQL ; B-011 aligne les écrans sur les appels `/admin` ci-dessus) : « Base 1,8 Go · 128 fichiers SQLite », taille et version par foyer, « Foyer #0042 » et « Compte #0187 » (des numéros courts que le modèle n'a pas), « une base par foyer » dans Données (H6.8), « cron sur la machine » (H10.18).
 
 ## Questions pour Thomas
 
-1. **OpenAPI** (mis de côté par Thomas, à reprendre plus tard) : rien (ce document et le module Kotlin partagé), un fichier écrit à la main, ou un fichier **généré à partir du code** du serveur (en B-101) ?
-2. **« Prochain sommeil » et les suggestions** : B-003 dit que l'algorithme de sommeil est un chantier séparé. En v1.0, on garde la carte avec une règle simple (par exemple le temps d'éveil moyen des 7 derniers jours, toujours marqué « estimation ») et une seule suggestion (« Nuit et siestes »), ou on les retire du MVP ?
-3. **Les changements du schéma** (nom du foyer, référence OMS, type d'annonce, trois unités) : on les écrit dans `base-de-donnees.md` dans cette PR, comme pour B-004 ?
+1. **« Prochain sommeil » et les suggestions** : B-003 dit que l'algorithme de sommeil est un chantier séparé. En v1.0, on garde la carte avec une règle simple (par exemple le temps d'éveil moyen des 7 derniers jours, toujours marqué « estimation ») et une seule suggestion (« Nuit et siestes »), ou on les retire du MVP ?
+2. **Les ajouts au schéma** (nom du foyer, et la référence OMS si elle est retenue) : on les écrit dans `base-de-donnees.md` dans cette PR, comme pour B-004 ?
 
 ## Conséquences
 
-- **B-003** : les changements ci-dessus, selon la question 3.
-- **B-101 (squelette)** : le module partagé (formats, codes d'erreur), l'authentification par cookie ou jeton, le format d'erreur, la connexion temps réel et `LISTEN` / `NOTIFY`.
+- **B-003** : les ajouts ci-dessus, selon la question 2.
+- **B-101 (squelette)** : le module partagé (formats, codes d'erreur), l'authentification par cookie ou jeton, le format d'erreur, la connexion temps réel et `LISTEN` / `NOTIFY`, la génération OpenAPI et sa page.
 - **B-103 à B-114** : chaque carte implémente sa partie de ce contrat ; B-112 écrit les règles des cartes d'Aujourd'hui (fièvre, suggestion, prochain sommeil) et des Tendances.
 - **B-011 (adapter le design)** : la liste « À revoir dans le design » ci-dessus.
 
@@ -364,5 +363,7 @@ En reliant chaque écran à ses appels, quelques écarts sont apparus.
 1. **Une seule API, les mêmes contrats pour tous les clients.**
 2. **Temps réel dans le MVP** (WebSocket, avis de changement).
 3. **Jamais de photo d'enfant.**
-4. **Dates en UTC, et un fuseau par foyer** : le serveur découpe les jours avec le fuseau du foyer, le client affiche dans ce fuseau.
-5. **Ce qui n'est pas dans la v1.0 peut rester dessiné** (rendez-vous, premières fois, diversification), sans appel dans l'API v1.0.
+4. **OpenAPI généré à partir du code** (B-101), jamais écrit à la main.
+5. **Pas d'heure de naissance, seulement la date.**
+6. **Dates en UTC, et un fuseau par foyer** : le serveur découpe les jours avec le fuseau du foyer, le client affiche dans ce fuseau.
+7. **Ce qui n'est pas dans la v1.0 peut rester dessiné** (rendez-vous, premières fois, diversification), sans appel dans l'API v1.0.
