@@ -95,7 +95,7 @@ Ni la basse ni la haute fidélité ne les dessinent, alors que l'API ou les déc
 
 Je les pose une par une dans le fil, avec une recommandation. Les réponses seront reportées ici.
 
-1. **Changer de mot de passe (H6.7)** : trois champs (actuel, nouveau, confirmer), alors que « mot de passe oublié » n'en a qu'un avec « Afficher ». *Recommandé* : deux champs, l'actuel et le nouveau avec « Afficher », comme le mot de passe oublié.
+1. **Changer de mot de passe (H6.7)** : trois champs (actuel, nouveau, confirmer), alors que « mot de passe oublié » n'en a qu'un avec « Afficher ». *Recommandé* : deux champs, l'actuel et le nouveau avec « Afficher », comme le mot de passe oublié. **Décidé par Thomas le 2026-12-14 : deux champs, l'actuel et le nouveau avec « Afficher ».**
 2. **Où activer le congélateur** : la ligne « Tire-lait et congélateur » est dans les fonctions de chaque enfant, alors que le congélateur appartient au foyer. *Recommandé* : retirer la ligne des fonctions de l'enfant et mettre un seul interrupteur « Congélateur » pour tout le foyer, dans Foyer → Congélateur. Il commande la vue Congélateur, la tuile du + et la carte « poches qui périment ». Conséquence : la fonction `pumping_freezer` passe de la personne au foyer dans `base-de-donnees.md`.
 3. **« Soutenir Serelina » (H6.2)** : ligne visible mais inactive, « bientôt ». Apple refuse souvent les fonctions annoncées et pas prêtes. *Recommandé* : retirer la ligne de la v1.0 ; elle reviendra avec le modèle de don.
 
