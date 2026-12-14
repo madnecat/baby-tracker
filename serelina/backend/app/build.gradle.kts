@@ -26,10 +26,15 @@ dependencies {
     implementation(libs.kotlinx.coroutines.slf4j)
     implementation(libs.logback.classic)
     implementation(libs.logstash.logback.encoder)
+    implementation(libs.angus.mail)
 
     testImplementation(testFixtures(project(":backend:persistence")))
     testImplementation(libs.ktor.server.test.host)
     testImplementation(libs.ktor.client.content.negotiation)
+    testImplementation(libs.greenmail) {
+        // GreenMail tire JUnit 4 pour ses propres règles de test : on n'en a pas besoin.
+        exclude(group = "junit", module = "junit")
+    }
 }
 
 // La version de l'app, lue au démarrage (GET /v1/version, champ « version » des logs).

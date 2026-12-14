@@ -67,7 +67,7 @@ Logback, avec l'encodeur JSON de `logstash-logback-encoder`. Une ligne par évé
 | Compte créé, confirmé, supprimé | `account.*` | — |
 | Invitation, membre retiré, rôle changé | `household.*` | UUID du foyer et des comptes concernés, rôle |
 | Action d'administration | `admin.*` | UUID du compte visé, motif |
-| E-mail envoyé ou en échec | `mail.*` | modèle (`verify`, `reset` : les deux seuls e-mails de la v1.0, B-115 ; les invitations passent par un lien ou un QR code) ; jamais l'adresse |
+| E-mail envoyé ou en échec | `mail.sent`, `mail.failed` (ERROR) | modèle (`verify`, `reset` : les deux seuls e-mails de la v1.0, B-115 ; les invitations passent par un lien ou un QR code), langue, durée ; jamais l'adresse, le prénom ni le lien |
 | Démarrage, arrêt | `app.*` | version |
 | Migration (Job Flyway) | `db.migration.*` | versions, durée, résultat |
 | Sauvegarde (CronJob) | `backup.*` | durée, taille, résultat |

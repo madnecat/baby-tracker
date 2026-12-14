@@ -8,5 +8,12 @@
     "jdbcUrl": "jdbc:postgresql://db:5432/serelina",
     "user": "serelina_app",
     "password": "local-app-password"
+  },
+  // Les e-mails partent vers Mailpit, qui les garde : on les lit sur http://localhost:8025.
+  "mail": {
+    "host": "mailpit",
+    "port": 1025,
+    "security": "NONE",
+    "fromAddress": "serelina@example.test"
   }
 }

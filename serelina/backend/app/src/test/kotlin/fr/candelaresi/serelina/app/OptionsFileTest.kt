@@ -2,6 +2,7 @@ package fr.candelaresi.serelina.app
 
 import fr.candelaresi.serelina.app.config.InvalidOptionsException
 import fr.candelaresi.serelina.app.config.OptionsFile
+import fr.candelaresi.serelina.app.config.SmtpSecurity
 import java.nio.file.Files
 import kotlin.io.path.deleteRecursively
 import kotlin.io.path.writeText
@@ -15,7 +16,8 @@ class OptionsFileTest {
         {
           // Un commentaire est permis.
           "webOrigin": "http://localhost:8090",
-          "database": { "jdbcUrl": "jdbc:postgresql://db:5432/serelina", "user": "serelina_app", "password": "mot-de-passe-fictif" }
+          "database": { "jdbcUrl": "jdbc:postgresql://db:5432/serelina", "user": "serelina_app", "password": "mot-de-passe-fictif" },
+          "mail": { "host": "smtp.example.test", "port": 465, "security": "TLS", "username": "serelina@example.test", "password": "smtp-fictif", "fromAddress": "serelina@example.test" }
         }
     """.trimIndent()
 
@@ -39,6 +41,23 @@ class OptionsFileTest {
         assertEquals("INFO", options.logLevel)
         assertEquals("http://localhost:8090", options.webOrigin)
         assertFalse(options.toString().contains("mot-de-passe-fictif"))
+        assertEquals(SmtpSecurity.TLS, options.mail?.security)
+        assertFalse(options.toString().contains("smtp-fictif"))
+        assertFalse(options.toString().contains("serelina@example.test"))
+    }
+
+    @Test
+    fun `un mot de passe SMTP sans chiffrement est refuse`() {
+        withFile(valid.replace("\"security\": \"TLS\"", "\"security\": \"NONE\"")) { file ->
+            val e = assertFailsWith<InvalidOptionsException> { OptionsFile.read(file) }
+            assertFalse(e.message!!.contains("smtp-fictif"), e.message)
+        }
+        withFile(valid.replace("\"security\": \"TLS\"", "\"security\": \"SSL\"")) { file ->
+            assertFailsWith<InvalidOptionsException> { OptionsFile.read(file) }
+        }
+        withFile(valid.replace("\"fromAddress\": \"serelina@example.test\"", "\"fromAddress\": \"Serelina\"")) { file ->
+            assertFailsWith<InvalidOptionsException> { OptionsFile.read(file) }
+        }
     }
 
     @Test
