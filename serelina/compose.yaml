@@ -1,0 +1,49 @@
+# La v1.0 en local, à côté de la 0.20, sans la gêner : `docker compose up` depuis serelina/
+#   API     http://localhost:8090/v1/version   page de l'API : http://localhost:8090/docs
+#   Santé   http://localhost:8091/health/ready
+# Ports différents de la 0.20 (8099). Tout n'écoute que sur 127.0.0.1.
+# Données fictives seulement : la base vit dans un volume Docker jetable (`docker compose down -v`).
+# Mots de passe : fictifs, pour la machine locale uniquement. Jamais ceux de la prod (B-116).
+
+name: serelina
+
+services:
+  db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: serelina
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: local-superuser-password
+      SERELINA_APP_PASSWORD: local-app-password
+    volumes:
+      - db:/var/lib/postgresql
+      # Le même script de comptes que les tests et la prod, puis les mots de passe locaux.
+      - ./backend/persistence/src/main/resources/db/bootstrap/01-roles.sql:/docker-entrypoint-initdb.d/01-roles.sql:ro
+      - ./local/02-local-passwords.sh:/docker-entrypoint-initdb.d/02-local-passwords.sh:ro
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "serelina"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: serelina-backend:local
+    environment:
+      SERELINA_OPTIONS: /run/serelina/options.json
+    volumes:
+      - ./local/options.json:/run/serelina/options.json:ro
+    ports:
+      - "127.0.0.1:8090:8080"
+      - "127.0.0.1:8091:8081"
+    depends_on:
+      db:
+        condition: service_healthy
+    stop_grace_period: 30s
+
+volumes:
+  db:

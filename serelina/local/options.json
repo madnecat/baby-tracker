@@ -1,0 +1,12 @@
+{
+  // Options de docker compose en local (voir serelina/README.md). Valeurs fictives.
+  "httpPort": 8080,
+  "healthPort": 8081,
+  "webOrigin": "http://localhost:8092",
+  "logLevel": "INFO",
+  "database": {
+    "jdbcUrl": "jdbc:postgresql://db:5432/serelina",
+    "user": "serelina_app",
+    "password": "local-app-password"
+  }
+}

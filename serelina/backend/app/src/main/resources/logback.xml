@@ -1,0 +1,28 @@
+<!--
+  Logs JSON, une ligne par événement, sur la sortie standard (docs/v1/logs.md).
+  Jamais de message d'exception (SafeThrowableConverter), jamais de donnée personnelle.
+-->
+<configuration>
+    <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <fieldNames>
+                <timestamp>ts</timestamp>
+                <message>event</message>
+                <version>[ignore]</version>
+                <levelValue>[ignore]</levelValue>
+                <thread>[ignore]</thread>
+                <stackTrace>stackTrace</stackTrace>
+            </fieldNames>
+            <timestampPattern>yyyy-MM-dd'T'HH:mm:ss.SSS'Z'</timestampPattern>
+            <timeZone>UTC</timeZone>
+            <throwableConverter class="fr.candelaresi.serelina.app.logging.SafeThrowableConverter"/>
+        </encoder>
+    </appender>
+
+    <!-- Bibliothèques (Ktor, Netty, Exposed, Hikari, pilote PostgreSQL) : WARN, jamais DEBUG
+         (Exposed écrirait le SQL avec ses valeurs). Le logger « serelina » suit logLevel. -->
+    <root level="WARN">
+        <appender-ref ref="JSON"/>
+    </root>
+    <logger name="serelina" level="INFO"/>
+</configuration>
