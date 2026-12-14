@@ -142,4 +142,36 @@ class IsolationTest {
             assertEquals(1, db.countEvents(f2.id))
         }
     }
+
+    @Test
+    fun `avec seulement le compte ou le lien, on lit mais on ne modifie ni ne supprime rien`() {
+        // Un DELETE ne vérifie que USING : les exceptions de lecture ne doivent pas ouvrir l'écriture.
+        TestData().use { data ->
+            val f = data.unFoyer()
+            db.inHousehold(f.id) {
+                exec(
+                    "INSERT INTO invitations (household_id, token_hash, role, entered_by, expires_at) " +
+                        "VALUES ('${f.id}', 'hachage-c', 'caregiver', '${f.parent}', now() + interval '7 days')",
+                )
+            }
+            val rowCount: org.jetbrains.exposed.v1.jdbc.JdbcTransaction.(String) -> Int = { sql ->
+                connection.prepareStatement(sql, false).executeUpdate()
+            }
+            db.asAccount(f.parent) {
+                assertEquals(0, rowCount("DELETE FROM memberships WHERE account_id = '${f.parent}'"))
+                assertEquals(0, rowCount("UPDATE memberships SET role = 'caregiver' WHERE account_id = '${f.parent}'"))
+            }
+            db.central {
+                declare(Database.INVITATION_TOKEN_SETTING, "hachage-c")
+                assertEquals(1L, exec("SELECT count(*) FROM invitations") { rs -> rs.next(); rs.getLong(1) })
+                assertEquals(0, rowCount("DELETE FROM invitations WHERE token_hash = 'hachage-c'"))
+                assertEquals(0, rowCount("UPDATE invitations SET revoked_at = now() WHERE token_hash = 'hachage-c'"))
+            }
+            // Témoin : rien n'a bougé.
+            db.inHousehold(f.id) {
+                assertEquals(1L, exec("SELECT count(*) FROM memberships WHERE role = 'parent'") { rs -> rs.next(); rs.getLong(1) })
+                assertEquals(1L, exec("SELECT count(*) FROM invitations WHERE revoked_at IS NULL") { rs -> rs.next(); rs.getLong(1) })
+            }
+        }
+    }
 }

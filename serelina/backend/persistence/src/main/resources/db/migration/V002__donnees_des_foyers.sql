@@ -9,6 +9,8 @@
 -- api.md) : un identifiant déjà pris dans un autre foyer ne gêne pas, et ne révèle rien.
 -- La règle par ligne (chaque transaction ne voit que son foyer) est posée par V003.
 
+-- Créer un foyer : l'app tire l'identifiant, déclare ce foyer, puis insère avec cet `id`.
+-- Le DEFAULT ne sert jamais : la règle par ligne (V003) refuse un foyer qui n'est pas celui déclaré.
 CREATE TABLE households (
     id              uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
     -- Fuseau IANA (ex. Europe/London), vérifié par l'app : il coupe les journées.

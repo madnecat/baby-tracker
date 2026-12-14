@@ -9,7 +9,7 @@
   - authentification par cookie (web) ou jeton (apps) → **B-103** (comptes et connexion par e-mail) ;
   - temps réel (WebSocket `/live`, `LISTEN` / `NOTIFY`) et sa vérification d'origine → **B-107** (saisies et minuteurs).
 - **Pas encore fait** : la décision du jalon J1 « on continue en Kotlin » (case de la PR #28, pas cochée), et `./gradlew check` sur le PC de Thomas.
-- **B-102 (schéma de la base) : fait**, en PR (branche `claude/project-thread-d6a95e`). Trois migrations Flyway (`V001` niveau central, `V002` données des foyers, `V003` règle par ligne), commande `app migrate` et service `migrate` de docker compose, `/health/ready` qui vérifie le schéma, builders `TestData` et foyer de démo (`./gradlew :backend:persistence:loadDemoHousehold`), 36 tests de plus. Le détail : section « Fait en B-102 » de `base-de-donnees.md`.
+- **B-102 (schéma de la base) : fait**, en PR (branche `claude/project-thread-d6a95e`). Trois migrations Flyway (`V001` niveau central, `V002` données des foyers, `V003` règle par ligne), commande `app migrate` et service `migrate` de docker compose, `/health/ready` qui vérifie le schéma, builders `TestData` et foyer de démo (`./gradlew :backend:persistence:loadDemoHousehold`), 37 tests de plus. Le détail : section « Fait en B-102 » de `base-de-donnees.md`.
 - **Prochaine carte : B-115 (e-mails transactionnels)** et B-116 (déploiement de la v1 sur le VPS) ; en parallèle C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
 - La 0.20 tourne sur le **VPS** (Docker Compose), pas sur le Pi : le skill `deploy` du dépôt est à mettre à jour.
 

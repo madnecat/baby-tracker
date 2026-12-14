@@ -20,6 +20,9 @@ import kotlin.random.Random
  * Contenu : deux parents et un aidant, un bébé de 7 semaines, 7 jours de tétées, couches,
  * sommeils et biberons, une fiche de vitamine D, 6 poches au congélateur, 3 mesures.
  * Les heures sont relatives à maintenant, pour que l'écran Aujourd'hui ait de quoi afficher.
+ *
+ * On ne peut pas encore se connecter avec ces comptes (mot de passe factice) : B-103 (comptes et
+ * connexion par e-mail) leur donnera un mot de passe de démo connu.
  */
 fun main() {
     val settings = DatabaseSettings(
@@ -40,7 +43,10 @@ fun main() {
             }
         }
         if (already) {
-            println("Le foyer de démo est déjà là ($DEMO_EMAIL). Pour le recréer : docker compose down -v, puis up.")
+            println(
+                "Le foyer de démo est déjà là ($DEMO_EMAIL). S'il est incomplet (chargement interrompu) ou pour le recréer : " +
+                    "docker compose down -v, docker compose up -d, puis relancer cette commande.",
+            )
             return
         }
 

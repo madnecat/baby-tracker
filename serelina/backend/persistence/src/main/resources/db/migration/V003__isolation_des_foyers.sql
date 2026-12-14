@@ -10,6 +10,7 @@
 -- Deux exceptions, pour trouver son foyer avant de le connaître :
 --   - `serelina.account_id` : un compte voit sa propre adhésion (memberships), donc son foyer ;
 --   - `serelina.invitation_token_hash` : qui a le lien d'une invitation voit cette invitation.
+-- Ces deux exceptions ne valent que pour la lecture : écrire, modifier ou supprimer exige le foyer déclaré.
 -- FORCE : même le propriétaire des tables y est soumis. Seul le compte de sauvegarde (BYPASSRLS)
 -- lit tous les foyers, en lecture seule.
 
@@ -77,17 +78,27 @@ CREATE POLICY household_isolation ON display_preferences
     USING (household_id = current_household_id())
     WITH CHECK (household_id = current_household_id());
 
--- Les adhésions : celles du foyer déclaré, plus la sienne (pour trouver son foyer à la connexion).
--- On n'écrit que dans le foyer déclaré.
+-- Les adhésions : on lit celles du foyer déclaré, plus la sienne (pour trouver son foyer à la connexion).
+-- On n'écrit, ne modifie et ne supprime que dans le foyer déclaré. Deux règles, parce qu'un DELETE
+-- ne vérifie que USING (pas WITH CHECK) : une seule règle laisserait supprimer sa propre adhésion
+-- sans avoir déclaré de foyer.
 ALTER TABLE memberships ENABLE ROW LEVEL SECURITY;
 ALTER TABLE memberships FORCE ROW LEVEL SECURITY;
-CREATE POLICY household_isolation ON memberships
-    USING (household_id = current_household_id() OR account_id = current_account_id())
+CREATE POLICY lecture ON memberships FOR SELECT
+    USING (household_id = current_household_id() OR account_id = current_account_id());
+CREATE POLICY ecriture ON memberships FOR ALL
+    USING (household_id = current_household_id())
     WITH CHECK (household_id = current_household_id());
 
--- Les invitations : celles du foyer déclaré, plus celle dont on tient le lien (pour l'accepter).
+-- Les invitations : on lit celles du foyer déclaré, plus celle dont on tient le lien.
+-- Accepter une invitation se fait donc en deux temps, dans la même transaction (B-105) :
+-- lire son household_id avec le lien, déclarer ce foyer, puis
+-- UPDATE … SET used_at = now() WHERE token_hash = … AND used_at IS NULL AND revoked_at IS NULL AND expires_at > now()
+-- (une seule requête : deux clics simultanés ne passent pas tous les deux).
 ALTER TABLE invitations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE invitations FORCE ROW LEVEL SECURITY;
-CREATE POLICY household_isolation ON invitations
-    USING (household_id = current_household_id() OR token_hash = current_invitation_token_hash())
+CREATE POLICY lecture ON invitations FOR SELECT
+    USING (household_id = current_household_id() OR token_hash = current_invitation_token_hash());
+CREATE POLICY ecriture ON invitations FOR ALL
+    USING (household_id = current_household_id())
     WITH CHECK (household_id = current_household_id());
