@@ -1,4 +1,4 @@
-# Handover — où on en est (2026-12-14, après B-102)
+# Handover — où on en est (2026-12-14, après B-115)
 
 ## Où on en est
 
@@ -10,7 +10,11 @@
   - temps réel (WebSocket `/live`, `LISTEN` / `NOTIFY`) et sa vérification d'origine → **B-107** (saisies et minuteurs).
 - **Pas encore fait** : la décision du jalon J1 « on continue en Kotlin » (case de la PR #28, pas cochée), et `./gradlew check` sur le PC de Thomas.
 - **B-102 (schéma de la base) : fait**, PR #33 mergée le 2026-12-14 (après une relecture qui a resserré la règle par ligne : les exceptions du compte et du lien ne valent que pour la lecture). Trois migrations Flyway (`V001` niveau central, `V002` données des foyers, `V003` règle par ligne), commande `app migrate` et service `migrate` de docker compose, `/health/ready` qui vérifie le schéma, builders `TestData` et foyer de démo (`./gradlew :backend:persistence:loadDemoHousehold`), 37 tests de plus. Le détail : section « Fait en B-102 » de `base-de-donnees.md`.
-- **Prochaine carte : B-115 (e-mails transactionnels)** et B-116 (déploiement de la v1 sur le VPS) ; en parallèle C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
+- **B-115 (e-mails transactionnels) : fait**, PR #36 mergée le 2026-12-14. **Trois** e-mails, FR et EN, en texte brut : confirmation d'adresse, mot de passe oublié, et « vous avez déjà un compte » (inscription sur une adresse déjà confirmée, **décision de Thomas du 14 déc.** : l'inscription répond toujours pareil, et seul le titulaire de la boîte apprend que le compte existe). Envoi SMTP en arrière-plan (`TransactionalEmails`), jetons (`EmailToken`), durées (`EmailLinkValidity`), logs `mail.*`, Mailpit en local (http://localhost:8025). Version de l'app 0.3.0. Le détail et ce que B-103, B-104 et B-116 doivent en faire : `emails.md`.
+- **Reporté de B-115** : les routes qui envoient les e-mails → B-103, B-104 ; réglages SMTP de prod et SPF / DKIM / DMARC → B-116. Les planches Onboarding et Recap-Compte disent encore « deux e-mails » (`design/todo.md`, B-011).
+- **Sans carte, à ajouter au board** : les liens des e-mails s'ouvrent dans l'app (App Links Android, Universal Links iOS), ce qui demande sur `serelina.candelaresi.fr` les fichiers `/.well-known/assetlinks.json` et `/.well-known/apple-app-site-association`, et une petite page de secours (app pas installée, ou client mail qui ouvre le lien dans son navigateur). À livrer avec les apps, pas avec le web. Proposition : une carte « Liens d'app et page de secours » dans le lot des apps.
+- **Processus de carte** (Thomas, 2026-12-14) : carte « en cours », relecture du contexte, PR prête (pas brouillon), deux relectures en parallèle (technique et ADR ; design, avec corrections), carte « done » et handover après le merge. Skill du compte : `serelina-carte`.
+- **Prochaine carte : B-103 (comptes et connexion par e-mail)**, dont toutes les dépendances sont faites (B-102, B-115) ; ou B-116 (déploiement de la v1 sur le VPS), dont le texte dans `backlog.md` parle encore de k3s alors que le VPS tourne en Docker Compose (à trancher en la commençant). En parallèle C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
 - La 0.20 tourne sur le **VPS** (Docker Compose), pas sur le Pi : le skill `deploy` du dépôt est à mettre à jour.
 
 ## L'environnement de Thomas
@@ -29,5 +33,5 @@
 ## Critique d'ensemble, à discuter plus tard
 
 - **Coupes possibles pour le MVP** : un seul pod backend ; temps réel par étapes (même contrat) ; admin minimale ; trancher le rôle du web (vrai client ou coupé).
-- **Trous sans carte** : fournisseur d'e-mail et anti-spam (SPF/DKIM/DMARC) ; alerte « la sauvegarde n'a jamais tourné » ; comportement hors réseau ; version minimale des apps ; mécanisme de déploiement depuis un dépôt public.
+- **Trous sans carte** : anti-spam du domaine d'expédition (SPF/DKIM/DMARC, rattaché à B-116 dans `emails.md`) ; liens d'app et page de secours (voir plus haut) ; alerte « la sauvegarde n'a jamais tourné » ; comportement hors réseau ; version minimale des apps ; mécanisme de déploiement depuis un dépôt public.
 - **Plus gros risque** : que le projet ne sorte jamais (3 technos nouvelles, seul, avec un bébé).
