@@ -42,6 +42,17 @@ class EmailTemplatesTest {
     }
 
     @Test
+    fun `le mot de passe oublie annonce la deconnexion des autres appareils, comme l'ecran H7_14`() {
+        val fr = EmailTemplates.reset("a@example.test", "Alice", EmailLanguage.FR, link).text
+        val en = EmailTemplates.reset("a@example.test", "Alice", EmailLanguage.EN, link).text
+        assertContains(fr, "vos autres appareils seront déconnectés")
+        assertContains(en, "your other devices will be signed out")
+        // Vocabulaire des écrans (H7.2 bis) : « création du compte », pas « inscription ».
+        val verifyFr = EmailTemplates.verify("a@example.test", "Alice", EmailLanguage.FR, link).text
+        assertContains(verifyFr, "terminer la création de votre compte")
+    }
+
+    @Test
     fun `le francais et l'anglais sont deux textes differents`() {
         val fr = EmailTemplates.verify("a@example.test", "Alice", EmailLanguage.FR, link)
         val en = EmailTemplates.verify("a@example.test", "Alice", EmailLanguage.EN, link)

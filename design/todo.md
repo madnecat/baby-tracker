@@ -5,13 +5,14 @@
 ## Design à reprendre
 
 - B-011 « Adapter le design » : corriger les maquettes selon `docs/v1/audit-design.md` (écarts, écrans manquants, les trois choix du 14 déc.). Attend le travail sur le front.
+- B-011 : la durée du lien « mot de passe oublié » est arrêtée côté backend (1 heure, usage unique, B-115 `EmailLinkValidity`) : retirer « À confirmer : durée du lien » de la planche Compte-MotDePasse.
 
 ## Petites décisions encore ouvertes
 
 - Modèle de don (mis de côté ; « Soutenir Serelina » retiré de la v1.0 le 14 déc.)
 - Langues prioritaires (la liste des langues dans les maquettes est provisoire)
 - Option « mon propre serveur » ?
-- Durée du lien « mot de passe oublié » (1 heure proposée, usage unique) — à confirmer côté backend
+- Un troisième e-mail « vous avez déjà un compte » (inscription sur une adresse déjà confirmée, prévu par `docs/v1/api.md`) alors que le design dit « deux e-mails seulement » — à trancher avant B-103 (`docs/v1/emails.md`)
 
 ## Plus tard (hors v1.0)
 

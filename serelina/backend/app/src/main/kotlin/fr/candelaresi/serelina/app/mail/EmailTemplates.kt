@@ -20,13 +20,13 @@ object EmailTemplates {
                 text = """
                     |$hello
                     |
-                    |Bienvenue dans Serelina. Pour terminer votre inscription, confirmez votre adresse e-mail en ouvrant ce lien :
+                    |Bienvenue dans Serelina. Pour terminer la création de votre compte, confirmez votre adresse e-mail en ouvrant ce lien :
                     |
                     |$link
                     |
                     |Ce lien est valable $validity et ne sert qu'une fois.
                     |
-                    |Si vous n'avez pas créé de compte Serelina, ignorez cet e-mail : aucun compte ne sera activé.
+                    |Si vous n'avez pas créé de compte Serelina, ignorez cet e-mail : sans confirmation, le compte ne sera pas créé.
                     |
                     |Serelina
                 """.trimMargin(),
@@ -37,13 +37,13 @@ object EmailTemplates {
                 text = """
                     |$hello
                     |
-                    |Welcome to Serelina. To finish signing up, confirm your email address by opening this link:
+                    |Welcome to Serelina. To finish creating your account, confirm your email address by opening this link:
                     |
                     |$link
                     |
                     |This link is valid for $validity and works only once.
                     |
-                    |If you didn't create a Serelina account, ignore this email: no account will be activated.
+                    |If you didn't create a Serelina account, ignore this email: without confirmation, the account won't be created.
                     |
                     |Serelina
                 """.trimMargin(),
@@ -61,11 +61,11 @@ object EmailTemplates {
                 text = """
                     |$hello
                     |
-                    |Vous avez demandé à changer le mot de passe de votre compte Serelina. Pour en choisir un nouveau, ouvrez ce lien :
+                    |Vous avez demandé un nouveau mot de passe pour votre compte Serelina. Pour le choisir, ouvrez ce lien :
                     |
                     |$link
                     |
-                    |Ce lien est valable $validity et ne sert qu'une fois. Une fois le mot de passe changé, vos autres appareils seront déconnectés.
+                    |Ce lien est valable $validity et ne sert qu'une fois. Par sécurité, une fois le nouveau mot de passe choisi, vos autres appareils seront déconnectés.
                     |
                     |Si vous n'avez rien demandé, ignorez cet e-mail : votre mot de passe ne change pas.
                     |
@@ -78,11 +78,11 @@ object EmailTemplates {
                 text = """
                     |$hello
                     |
-                    |You asked to change the password of your Serelina account. To choose a new one, open this link:
+                    |You asked for a new password for your Serelina account. To choose it, open this link:
                     |
                     |$link
                     |
-                    |This link is valid for $validity and works only once. Once your password is changed, your other devices will be signed out.
+                    |This link is valid for $validity and works only once. For your security, once you've chosen it, your other devices will be signed out.
                     |
                     |If you didn't ask for this, ignore this email: your password stays the same.
                     |
