@@ -10,7 +10,7 @@ name: serelina
 
 services:
   db:
-    image: postgres:18.7
+    image: postgres:19.0
     environment:
       POSTGRES_DB: serelina
       POSTGRES_USER: postgres
