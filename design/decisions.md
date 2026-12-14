@@ -1,12 +1,14 @@
 # Décisions — Serelina v1.0
 
-État au 6 décembre 2026. Les options écartées restent visibles sur le canvas (planches marquées « écarté »).
+État au 14 décembre 2026. Les options écartées restent visibles sur le canvas (planches marquées « écarté »).
+
+**Les maquettes ne sont pas encore corrigées** : les écarts entre les planches et ces décisions sont listés dans `docs/v1/audit-design.md` (carte B-010 « Audit des écrans et du design »). Les corriger, c'est la carte B-011 « Adapter le design », qui attend le travail sur le front (décision du 14 déc.). En cas de doute, ces décisions et `docs/v1/` font foi, pas la maquette.
 
 ## Produit et identité
 
 - Refonte complète de Baby Tracker 0.20, qui devient **Serelina v1.0**. Les fonctions de la 0.20 restent (la v1.0 en reprend au moins toutes les fonctions), la forme change.
-- Apps iOS et Android pour le grand public ; site web pour Thomas et ses proches (baby.candelaresi.fr), sans page de présentation.
-- Gratuit et open source, sans modèle économique ; un bouton de don (modèle à définir plus tard).
+- Apps iOS et Android pour le grand public, **en priorité** ; le site web ensuite (14 déc.), sans page de présentation.
+- Gratuit et open source, sans modèle économique. Le don viendra après la v1.0 : **« Soutenir Serelina » est retiré de la v1.0 (14 déc.)**, aucune ligne « bientôt » dans les Réglages.
 - Nom : Serelina (clin d'œil à Serena), inventé, multilingue. Promesse : « Tout noter d'une main, tout comprendre d'un coup d'œil. » Signature : le carnet calme des premiers mois.
 - Public : les deux parents à égalité, ton neutre voire masculin, jamais « rose ».
 - Ton : calme, précis, simple. L'app ne s'adresse pas à l'utilisateur ; vouvoiement si nécessaire. Phrases courtes, chiffres d'abord, prénom de l'enfant. Accords selon le sexe de l'enfant, neutres si non précisé.
@@ -15,10 +17,11 @@
 ## Données, serveur, méthode
 
 - Toutes les données sur le serveur de Thomas, hébergé au Royaume-Uni, sécurisées et sauvegardées. Une base PostgreSQL pour tous les foyers, isolés par une règle de la base (2026-12-08, `docs/v1/base-de-donnees.md`) ; la 0.20 garde sa base SQLite par foyer.
-- **v1.0 = une API seule, sans tâche planifiée.** Pas de notifications, pas de rappels, pas d'e-mails de rappel. Seuls e-mails : confirmation d'adresse et mot de passe oublié. Les sauvegardes nocturnes restent un cron de la machine, hors API.
+- **v1.0 = une API seule, sans tâche planifiée.** Pas de notifications, pas de rappels, pas d'e-mails de rappel. Seuls e-mails : confirmation d'adresse et mot de passe oublié. Les sauvegardes nocturnes restent une tâche de l'infrastructure (CronJob Kubernetes), hors API.
 - Ce qui se calcule « à la volée » à l'ouverture d'un écran reste permis (ex. poches qui périment).
 - La 0.20 reste en ligne jusqu'à ce que la v1.0 ait fait ses preuves. Code dans `madnecat/baby-tracker`.
 - Refonte de l'algorithme de sommeil : chantier séparé, après le redesign.
+- **Comptes repris de la 0.20 (14 déc.)** : créés complets, sans écran de consentement ni de confirmation ; le parent se connecte avec son e-mail et son mot de passe de la 0.20 (`docs/v1/migration-0.20.md`).
 - Méthode : basse fidélité avant toute haute fidélité ; décisions une par une ; on suit les standards de l'industrie plutôt que d'inventer.
 - **La v1.0 ne fait que ce qui est dessiné (8 déc.).** Rendez-vous, diversification et premières fois sont reportés après la v1.0 (`docs/v1/backlog.md`, « Après la v1.0 »).
 
@@ -42,7 +45,7 @@
 - Trois zooms : jour, semaine, mois. Jours de minuit à minuit, trait du « maintenant ».
 - Jour : jusqu'à trois frises compactes, sorties en bande de contexte hachurée, liste filtrable avec l'avatar de qui a saisi.
 - Semaine : sept frises verticales côte à côte.
-- Mois : une petite barre par jour (valeur) et un anneau pour les rendez-vous ou premières fois (remplace la carte de chaleur, impossible sans nouvelles nuances).
+- Mois : une petite barre par jour (valeur), qui remplace la carte de chaleur (impossible sans nouvelles nuances). L'anneau des rendez-vous ou premières fois attend ces fonctions, après la v1.0.
 - Correction en glissant les poignées sur la frise (zoomée pendant le geste) ; oubli ajouté en dessinant le créneau.
 - Supprimer une saisie : couleur normale, sans rouge.
 
@@ -65,6 +68,7 @@
 
 - Repris de la 0.20 sans rien ajouter : poches numérotées (numéro à écrire sur la poche), date limite calculée à 4 mois et modifiable, note facultative, quantité de 1 à 500 ml ; liste triée par date limite, historique (utilisée, périmée, jetée) ; modifier, décongeler, jeter ; « Décongeler du lait » propose jusqu'à 3 options de poches entières en privilégiant celles qui périment ; annulation possible.
 - **Le congélateur appartient au foyer** : vue « Congélateur » dans l'onglet Foyer, à côté de « Personnes ».
+- **Un seul interrupteur « Congélateur » pour tout le foyer (14 déc.)**, dans Foyer → Congélateur. Il commande la vue Congélateur, la tuile du + et la carte « poches qui périment ». La ligne « Tire-lait et congélateur » disparaît des fonctions de l'enfant ; en base, `pumping_freezer` est remplacé par `households.freezer_enabled`.
 - La tuile « Congeler une poche » est dans le +, quelle que soit la personne choisie.
 - Carte de rappel « poches qui périment » dans Aujourd'hui, calculée à l'ouverture (pas d'e-mail).
 - L'aidant y accède par une carte Congélateur dans son Aujourd'hui.
@@ -81,22 +85,24 @@
 
 - Deux rôles : parent (tout) et aidant. Aidant : pas d'onglets, Aujourd'hui et le + (enfants), plus la carte Congélateur.
 - Invitation par QR code ou lien, 7 jours, usage unique, annulable.
-- Fonctions à la carte, activées par enfant (et par parent pour ses propres fonctions).
+- Fonctions à la carte, activées par enfant (et par parent pour ses propres fonctions). Exception : le congélateur, activé pour tout le foyer.
+- Pas de nom de foyer ; jamais de photo d'enfant. La référence OMS reste dans la fiche de l'enfant, visible seulement si le sexe est « non précisé ».
 - Ajouter un enfant : uniquement dans Foyer. Sexe : fille, garçon ou non précisé.
 
 ## Compte, onboarding, réglages
 
 - Bienvenue : créer un compte, se connecter, rejoindre par invitation.
 - Compte : prénom, e-mail, mot de passe (**12 caractères minimum**, règle du backend), consentement santé explicite non pré-coché. Vérification de l'e-mail obligatoire.
-- Onboarding en trois étapes passables : enfant (pastille « À venir », pas de choix né / à venir), fonctions, inviter.
+- Onboarding en trois étapes passables : enfant (pastille « À venir », pas de choix né / à venir), fonctions, inviter. Le même écran sert dans Foyer → Ajouter un enfant. Le jour J : la date de naissance seule, pas d'heure.
 - **Mot de passe oublié (6 déc.)** : adresse → « Vérifiez vos e-mails » (même message que le compte existe ou non) → nouveau mot de passe, **un seul champ avec « afficher »** → connecté, autres appareils déconnectés ; lien valable 1 heure, usage unique.
-- Réglages par l'avatar : enfant affiché, plage de nuit, langue, unités, apparence (clair, sombre, auto par défaut), compte (mot de passe, « Me déconnecter de mes autres appareils », qui existe déjà dans le backend), données (hébergement UK, export CSV / JSON, consentement retirable), aide (e-mail pré-rempli), à propos (pas un dispositif médical, open source, source OMS).
+- **Changer de mot de passe (14 déc.)** : deux champs, le mot de passe actuel et le nouveau avec « Afficher », comme le mot de passe oublié.
+- Réglages par l'avatar : enfant affiché, plage de nuit, langue, unités (une seule préférence : métrique ou impérial), apparence (clair, sombre, auto par défaut), compte (mot de passe, « Me déconnecter de mes autres appareils », qui existe déjà dans le backend), données (hébergement UK, export CSV / JSON, consentement retirable), aide (e-mail pré-rempli), à propos (pas un dispositif médical, open source, source OMS).
 - Suppression du compte dans l'app, immédiate et définitive, export mis en avant, confirmation par mot de passe ; le foyer reste s'il a un autre parent.
 
 ## Contractions
 
 - Fonction de la personne enceinte, avant la naissance ; n'importe quel parent peut noter pour elle.
-- Un très grand bouton (120), intensité facultative à l'arrêt ; carte « Dernière heure » ; graphique de série ; nouvelle série après 1 h sans contraction.
+- Un très grand bouton (pilule de 120), intensité facultative à l'arrêt, fermeture seule après 10 s ; carte « Dernière heure » ; graphique de série ; nouvelle série après 1 h sans contraction.
 - Totalement neutre : aucun repère, aucune consigne, aucun bouton d'appel.
 
 ## Tablettes, pliants, web
@@ -106,7 +112,7 @@
 - Le + ouvre un panneau à droite : par-dessus en moyen, à côté sans assombrir en large ; pas d'épinglage.
 - Pliant à moitié ouvert : seulement pendant un minuteur (chrono en haut, boutons en bas).
 - Web : une adresse par écran, survol, raccourcis ; sans connexion → connexion directe, « Télécharger l'app » et badges officiels des stores.
-- Administration dans l'app web, derrière le compte de Thomas : chiffres seulement, comptes (bloquer, supprimer), annonce, état du serveur.
+- Administration dans l'app web, derrière le compte de Thomas : chiffres seulement, trois pages (Foyers avec la vue d'ensemble en tête, Comptes, Annonce et serveur) ; bloquer un compte par un interrupteur, supprimer ; annonce sans type, un texte par langue, affichée en bannière fermable en haut d'Aujourd'hui. Pas de capitales dans l'app : seul le logotype en a.
 
 ## Design system (résumé, détail dans `design-system.md`)
 
