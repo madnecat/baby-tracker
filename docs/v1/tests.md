@@ -3,7 +3,7 @@
 - **Statut** : proposé, en relecture
 - **Date** : 2026-12-09
 - **Carte** : B-008
-- **S'appuie sur** : `docs/v1/adr-001-backend.md` (Kotlin / Ktor, tests à trois niveaux), `docs/v1/architecture.md` (modules Gradle, dépôt public, CI filtrée par dossier), `docs/v1/base-de-donnees.md` (PostgreSQL, Flyway, isolation des foyers, sécurité du modèle), `docs/v1/api.md` (contrat, rôles, temps réel, règles du temps), `docs/v1/logs.md` (test « canari » reporté en P-07) et `docs/v1/veille.md` (Dependabot, CodeQL reporté en P-08)
+- **S'appuie sur** : `docs/v1/adr-001-backend.md` (Kotlin / Ktor, tests à trois niveaux), `docs/v1/architecture.md` (modules Gradle, dépôt public, CI filtrée par dossier), `docs/v1/base-de-donnees.md` (PostgreSQL, Flyway, isolation des foyers, sécurité du modèle), `docs/v1/api.md` (contrat, rôles, temps réel, règles du temps), `docs/v1/logs.md` (test « canari » reporté en P-07 « métriques ») et `docs/v1/veille.md` (Dependabot, CodeQL reporté en P-08)
 
 ## En bref
 
@@ -16,6 +16,32 @@ Version MVP : le minimum qui protège les données des familles, rien de plus.
 - **Les règles métier sont couvertes cas par cas** : prochaine dose et maximum sur 24 h, planificateur du congélateur, séries de contractions, minuteurs, logique de sommeil portée de la 0.20 (avec ses ~95 tests), découpage des jours et changements d'heure.
 - **GitHub Actions** lance `./gradlew check` à chaque PR qui touche `serelina/`, en moins de 10 minutes. L'image Docker n'est construite et essayée qu'au merge dans `main`. Rien la nuit. Les PR de documentation ne lancent rien de plus qu'aujourd'hui et ne changent aucune version.
 - **La CI de la 0.20 ne change pas.**
+
+## Les cartes citées
+
+Chaque code renvoie à une carte du backlog (`backlog.md`). B = backend et cadrage, C = apps, P = après la v1.0.
+
+| Carte | En clair |
+|---|---|
+| B-003 | base de données et migrations |
+| B-007 | plan de migration de la 0.20 |
+| B-008 | plan de tests |
+| B-101 | squelette du backend |
+| B-102 | schéma de la base |
+| B-103 | comptes et connexion par e-mail |
+| B-105 | foyers, membres, invitations |
+| B-107 | saisies et minuteurs |
+| B-108 | médicaments |
+| B-110 | congélateur |
+| B-111 | contractions |
+| B-112 | Aujourd'hui et Tendances |
+| B-116 | déploiement de la v1 sur le VPS |
+| B-117 | import réel des données de la 0.20 |
+| C-201 | projet Kotlin Multiplatform |
+| C-204 | écrans de bienvenue et de compte |
+| C-211 | écran Contractions |
+| P-07 | métriques |
+| P-08 | CodeQL |
 
 ## Principes
 
@@ -33,7 +59,7 @@ L'ADR prévoit trois niveaux. Ce document les garde, et précise ce que chacun c
 | **1 · Règles métier** | `backend/domain` | Toutes les règles : prochaine dose, congélateur, contractions, minuteurs, sommeil, agrégats, validation des `details` par type, mots de passe | quelques secondes, sans base |
 | **2 · Intégration : base** | `backend/persistence` | Isolation des foyers par la base, `SET LOCAL` par transaction, contraintes, liens à usage unique, droits des comptes PostgreSQL | ~1 minute |
 | **2 · Intégration : API** | `backend/app` | Chaque route : accès selon le rôle, isolation entre foyers, codes d'erreur, saisies idempotentes, authentification, protection contre les requêtes forgées, temps réel | 2 à 4 minutes |
-| **3 · Migrations** | `backend/persistence`, outil de reprise (B-117) | Toutes les migrations sur une base vide, le test d'upgrade depuis les schémas figés, l'import d'un foyer 0.20 fictif | ~1 minute |
+| **3 · Migrations** | `backend/persistence`, outil de reprise (B-117, import réel des données de la 0.20) | Toutes les migrations sur une base vide, le test d'upgrade depuis les schémas figés, l'import d'un foyer 0.20 fictif | ~1 minute |
 
 À côté des trois niveaux, deux vérifications rapides : le **test d'architecture** et le **contrat** (quelques secondes), et quelques **tests côté clients** (voir plus bas).
 
@@ -45,7 +71,7 @@ Du Kotlin pur, des entrées et des sorties. C'est là que se trouve l'essentiel 
 
 ### 2 · Intégration : la base
 
-**Les comptes PostgreSQL viennent d'un seul script.** Un script SQL d'amorçage crée les trois comptes (propriétaire, applicatif, sauvegarde) et leurs droits (`CREATE ROLE`, `GRANT`). Le même script sert en prod (B-116) et dans les tests, où Testcontainers le joue au démarrage du conteneur (`withInitScript`). Il ne contient aucun mot de passe : ils sont fournis à l'exécution, fictifs dans les tests. Ensuite, Flyway joue les migrations avec le compte propriétaire, et tous les tests parlent à la base **avec le compte applicatif**.
+**Les comptes PostgreSQL viennent d'un seul script.** Un script SQL d'amorçage crée les trois comptes (propriétaire, applicatif, sauvegarde) et leurs droits (`CREATE ROLE`, `GRANT`). Le même script sert en prod (B-116, déploiement de la v1 sur le VPS) et dans les tests, où Testcontainers le joue au démarrage du conteneur (`withInitScript`). Il ne contient aucun mot de passe : ils sont fournis à l'exécution, fictifs dans les tests. Ensuite, Flyway joue les migrations avec le compte propriétaire, et tous les tests parlent à la base **avec le compte applicatif**.
 
 C'est essentiel : un superutilisateur ignore les règles par ligne, même avec `FORCE ROW LEVEL SECURITY`. Un test qui tournerait avec le compte par défaut du conteneur passerait sans rien prouver. **Un test vérifie donc que la connexion des tests n'est ni superutilisateur ni `BYPASSRLS`.**
 
@@ -72,7 +98,7 @@ Avec `testApplication` de Ktor : l'app tourne en mémoire, avec ses vrais plugin
 **Saisies idempotentes** (`PUT /events/{id}`, l'identifiant est choisi par le client) :
 
 - deux `PUT` identiques envoyés en même temps créent **une seule** saisie, et les deux répondent avec son état ;
-- un identifiant déjà utilisé **par le foyer 2** donne une création normale dans le foyer 1, **jamais** `409` ni `500` : sinon la réponse révélerait qu'il existe ailleurs. Il faut pour cela que l'unicité soit par paire (`household_id`, `id`), et non sur `id` seul : **à vérifier dans le schéma en B-102**, pour `events` comme pour les autres tables dont le client choisit l'identifiant.
+- un identifiant déjà utilisé **par le foyer 2** donne une création normale dans le foyer 1, **jamais** `409` ni `500` : sinon la réponse révélerait qu'il existe ailleurs. Il faut pour cela que l'unicité soit par paire (`household_id`, `id`), et non sur `id` seul : **à vérifier dans le schéma en B-102 (schéma de la base)**, pour `events` comme pour les autres tables dont le client choisit l'identifiant.
 
 **Temps réel** (WebSocket `/live`) :
 
@@ -95,7 +121,7 @@ La sauvegarde avant migration et le retour arrière sont des procédures d'explo
 
 ### 3 · Reprise des données de la 0.20
 
-L'outil de migration (B-007, B-117) lit les fichiers SQLite de la 0.20. Ses tests suivent le modèle de `server/src/upgradeFromProduction.test.js`, et reprennent toute la liste « Ce que la CI vérifie » de `migration-0.20.md` (section « Tests ») :
+L'outil de migration (B-007 « plan de migration de la 0.20 », B-117) lit les fichiers SQLite de la 0.20. Ses tests suivent le modèle de `server/src/upgradeFromProduction.test.js`, et reprennent toute la liste « Ce que la CI vérifie » de `migration-0.20.md` (section « Tests ») :
 
 - un fichier SQLite est **créé pendant le test**, à partir du schéma figé de la dernière 0.20 (`schema.sql`, comme `server/src/fixtures/schema-v*.sql`) et de lignes fictives (comme `server/src/fixtures/productionData.js`) ;
 - aucun fichier de base binaire (`.db`, `.sqlite`) n'est commité ;
@@ -167,15 +193,15 @@ Pour chaque règle, les cas ci-dessous sont **obligatoires** : la carte qui écr
 
 | Règle | Carte | Cas obligatoires |
 |---|---|---|
-| **Prochaine dose et maximum sur 24 h** | B-108 | intervalle simple ; pile à l'intervalle ; maximum atteint sur 24 h glissantes (la prochaine dose possible est alors l'heure où la plus ancienne prise sort de la fenêtre, si elle est plus tardive que l'intervalle) ; pile 24 h après ; médicament quotidien (« donné aujourd'hui » selon le jour du foyer, y compris un jour de 23 h ou de 25 h) ; « à la demande » (sans intervalle) ; sans maximum ; prise datée après coup ou corrigée ; fiche modifiée sans changer l'historique (dose copiée dans la saisie) ; fiche archivée ; deux personnes, même médicament, compteurs séparés (repris de `web/src/lib/medications.test.js`) ; **une dose « trop tôt » n'est jamais refusée**, seulement signalée (`canGiveNow: false`) |
+| **Prochaine dose et maximum sur 24 h** | B-108 (médicaments) | intervalle simple ; pile à l'intervalle ; maximum atteint sur 24 h glissantes (la prochaine dose possible est alors l'heure où la plus ancienne prise sort de la fenêtre, si elle est plus tardive que l'intervalle) ; pile 24 h après ; médicament quotidien (« donné aujourd'hui » selon le jour du foyer, y compris un jour de 23 h ou de 25 h) ; « à la demande » (sans intervalle) ; sans maximum ; prise datée après coup ou corrigée ; fiche modifiée sans changer l'historique (dose copiée dans la saisie) ; fiche archivée ; deux personnes, même médicament, compteurs séparés (repris de `web/src/lib/medications.test.js`) ; **une dose « trop tôt » n'est jamais refusée**, seulement signalée (`canGiveNow: false`) |
 | **Planificateur du congélateur** | B-110 | les 21 tests de `server/src/freezerPlanner.test.js`, portés tels quels (dont la comparaison avec une recherche exhaustive sur 300 stocks tirés au hasard, avec une graine fixe) ; jusqu'à trois options, la suggérée en premier |
 | **Poches du congélateur** | B-110 | les tests de `server/src/freezer.test.js` qui restent vrais en v1.0, au niveau du foyer (numéro suivant, jamais réutilisé, numéro pris, date limite à 4 mois, 31 octobre → 28 ou 29 février, décongélation tout ou rien, annulation) ; « périmée » calculée à la lecture dans le fuseau du foyer, jamais écrite ; `discarded` distinct de `expired`. Les tests des e-mails d'alerte ne sont pas portés : la v1.0 n'en a pas |
 | **Séries de contractions** | B-111 | nouvelle série après 1 h sans contraction (59 min, 60 min, 61 min) ; écarts début à début ; durées ; contraction en cours (sans fin) ; intensité facultative ; « dernière heure » ; une contraction corrigée ou supprimée qui coupe ou réunit deux séries |
-| **Minuteurs** | B-107 | deux au plus par personne, une seule tétée en cours ; pause, reprise, changement de côté, arrêt, et le temps de chaque côté qui en découle (repris de `web/src/lib/breastfeeding.test.js` et `feedPauses.test.js`) ; deux téléphones qui agissent sur le même minuteur ; action sur un minuteur arrêté ; fin avant le début ; plus de 5 minutes dans le futur |
+| **Minuteurs** | B-107 (saisies et minuteurs) | deux au plus par personne, une seule tétée en cours ; pause, reprise, changement de côté, arrêt, et le temps de chaque côté qui en découle (repris de `web/src/lib/breastfeeding.test.js` et `feedPauses.test.js`) ; deux téléphones qui agissent sur le même minuteur ; action sur un minuteur arrêté ; fin avant le début ; plus de 5 minutes dans le futur |
 | **Saisies** | B-107 | `details` valides et invalides pour chaque type ; type désactivé pour la personne ; même identifiant pour une autre personne ou un autre type du même foyer (conflit). Les renvois et les envois simultanés sont testés au niveau de l'API (voir plus haut) |
-| **Logique de sommeil** | B-112 | voir ci-dessous |
+| **Logique de sommeil** | B-112 (Aujourd'hui et Tendances) | voir ci-dessous |
 | **Agrégats et jours** | B-112 | voir « Le temps » ci-dessous |
-| **Mots de passe** | B-103 | 12 caractères ; Argon2id pour les nouveaux ; hachages bcrypt `$2a$` et `$2b$` de la 0.20 acceptés puis convertis à la connexion suivante |
+| **Mots de passe** | B-103 (comptes et connexion par e-mail) | 12 caractères ; Argon2id pour les nouveaux ; hachages bcrypt `$2a$` et `$2b$` de la 0.20 acceptés puis convertis à la connexion suivante |
 
 ### Logique de sommeil : portage avec ses tests
 
@@ -212,7 +238,7 @@ C'est la règle la plus importante : un membre du foyer 1 ne peut jamais lire ni
 
 ### Logs
 
-Le test « canari » de bout en bout, qui vérifie qu'aucune donnée fictive reconnaissable n'arrive dans les logs, est **reporté après la v1.0** (P-07). En v1.0, seulement deux tests unitaires peu coûteux, avec le squelette (B-101) :
+Le test « canari » de bout en bout, qui vérifie qu'aucune donnée fictive reconnaissable n'arrive dans les logs, est **reporté après la v1.0** (P-07, métriques). En v1.0, seulement deux tests unitaires peu coûteux, avec le squelette (B-101, squelette du backend) :
 
 - le convertisseur de trace n'écrit ni le message d'une exception ni celui de ses causes ;
 - la ligne `http.request` contient le modèle de la route, jamais le chemin réel ni la chaîne de requête.
@@ -230,7 +256,7 @@ Tout est en UTC, chaque foyer a son fuseau, et le serveur découpe les jours (`a
 | 29 mars 2026 à Londres et Paris, 8 mars 2026 à New York, 4 octobre 2026 à Sydney (jours de 23 h) | totaux du jour réel ; plage de nuit en heure locale ; médicament quotidien |
 | 25 octobre 2026 à Londres et Paris, 1er novembre 2026 à New York, 5 avril 2026 à Sydney (jours de 25 h) | idem ; une saisie dans l'heure répétée |
 | Une saisie qui chevauche un changement d'heure (un sommeil de 00:30 à 04:00 locales la nuit du changement) | sa durée réelle (2 h 30 ou 4 h 30), pas la différence des heures affichées |
-| Minuit pile, et une saisie qui chevauche minuit | à quel jour elle compte, selon la règle écrite en B-112 |
+| Minuit pile, et une saisie qui chevauche minuit | à quel jour elle compte, selon la règle écrite en B-112 (Aujourd'hui et Tendances) |
 | Une nuit de 19:00 à 07:00 | **elle appartient à la date du matin** où elle finit |
 | 31 décembre → 1er janvier, 29 février 2028 | changement d'année, année bissextile |
 | « 7 jours » | les 6 jours précédents et aujourd'hui, partiel |
@@ -250,8 +276,8 @@ Un nouveau workflow, `serelina-ci.yml`. Tous ses jobs tournent sur `ubuntu-lates
 | Quand | Ce qui tourne | Durée visée |
 |---|---|---|
 | **Chaque PR vers `main` qui touche `serelina/`** (hors `serelina/clients/`) | `./gradlew check` : les trois niveaux, architecture, contrat, rapport de couverture ; script « migrations jamais modifiées » ; garde-fou des fichiers de base | **moins de 10 minutes** (délai maximal du job : 20 minutes) |
-| **Chaque PR qui touche les clients** (à partir de C-201) : `serelina/clients/`, `serelina/shared/`, `serelina/gradle/libs.versions.toml`, `serelina/build-logic/`, `serelina/settings.gradle.kts`, `serelina/gradle.properties` | compilation Android (debug) et web (Wasm), tests de `clients/ui` | moins de 15 minutes |
-| **Merge dans `main`** | les mêmes vérifications, puis construction de l'image du backend et démarrage avec un PostgreSQL jetable : `/health/ready` répond, le processus ne tourne pas en root (comme `server-image.yml` pour la 0.20). La publication des images dans GHCR relève du déploiement (B-116) | moins de 15 minutes |
+| **Chaque PR qui touche les clients** (à partir de C-201 « projet Kotlin Multiplatform ») : `serelina/clients/`, `serelina/shared/`, `serelina/gradle/libs.versions.toml`, `serelina/build-logic/`, `serelina/settings.gradle.kts`, `serelina/gradle.properties` | compilation Android (debug) et web (Wasm), tests de `clients/ui` | moins de 15 minutes |
+| **Merge dans `main`** | les mêmes vérifications, puis construction de l'image du backend et démarrage avec un PostgreSQL jetable : `/health/ready` répond, le processus ne tourne pas en root (comme `server-image.yml` pour la 0.20). La publication des images dans GHCR relève du déploiement (B-116, déploiement de la v1 sur le VPS) | moins de 15 minutes |
 | **La nuit** | rien en v1.0 : tout tourne déjà à chaque PR | — |
 | **À la main** (`workflow_dispatch`) | tout, pour relancer sans nouveau commit | — |
 
@@ -269,7 +295,7 @@ Un nouveau workflow, `serelina-ci.yml`. Tous ses jobs tournent sur `ubuntu-lates
 
 ## Après la v1.0
 
-- **Test « canari »** des logs sur un vrai PostgreSQL (P-07) et **CodeQL** (P-08), déjà prévus.
+- **Test « canari »** des logs sur un vrai PostgreSQL (P-07, métriques) et **CodeQL** (P-08, CodeQL), déjà prévus.
 - **Temps réel à deux instances** de l'app sur la même base (le cas des deux pods), et la limitation des tentatives partagée entre deux instances.
 - **Compatibilité N−1 automatique** : les tests d'API de la version précédente joués sur le nouveau schéma, pour les mises à jour sans coupure.
 - **Seuil de couverture bloquant** sur `backend/domain`, si le rapport montre des trous.
@@ -283,17 +309,17 @@ Un nouveau workflow, `serelina-ci.yml`. Tous ses jobs tournent sur `ubuntu-lates
 ## Questions pour Thomas
 
 1. **Docker Desktop avec WSL 2 sur ton PC Windows**, pour que Testcontainers lance PostgreSQL pendant les tests ? Sans lui, les tests de base et d'API ne tourneraient qu'en CI, et chaque essai demanderait un push. **Je recommande oui.**
-2. **Plus aucune copie anonymisée de la prod.** `adr-001-backend.md`, `architecture.md`, `base-de-donnees.md` et la carte B-003 parlent de « copies anonymisées de la prod » pour les tests. Je propose de ne pas en faire du tout : les tests utilisent des données fictives, et la seule répétition sur de vraies données est celle de B-117, sur une copie qui ne quitte jamais le VPS et dont rien ne sort que des comptages. Anonymiser des données de santé est facile à rater et donne une fausse impression de sécurité. **Je recommande oui** ; ces documents seront alignés dans une PR à part.
+2. **Plus aucune copie anonymisée de la prod.** `adr-001-backend.md`, `architecture.md`, `base-de-donnees.md` et la carte B-003 (base de données et migrations) parlent de « copies anonymisées de la prod » pour les tests. Je propose de ne pas en faire du tout : les tests utilisent des données fictives, et la seule répétition sur de vraies données est celle de B-117 (import réel des données de la 0.20), sur une copie qui ne quitte jamais le VPS et dont rien ne sort que des comptages. Anonymiser des données de santé est facile à rater et donne une fausse impression de sécurité. **Je recommande oui** ; ces documents seront alignés dans une PR à part.
 
 ## Conséquences
 
-- **Taille** : la carte B-008 était notée S ; le plan qui en sort ressemble plutôt à un M, réparti sur les cartes ci-dessous.
+- **Taille** : la carte B-008 (plan de tests) était notée S ; le plan qui en sort ressemble plutôt à un M, réparti sur les cartes ci-dessous.
 - **B-101 (squelette)** : JUnit 5, Kover (rapport), Testcontainers figé à une version récente, le script d'amorçage des comptes PostgreSQL et le test « ni superutilisateur ni `BYPASSRLS` », le fuseau `Asia/Kolkata` dans `build-logic`, les builders (`testFixtures`), la table des routes et son test, la vérification de l'origine du WebSocket, le test des codes d'erreur, le test d'architecture, les deux tests de logs, le workflow `serelina-ci.yml`.
 - **B-102 (migrations)** : l'unicité par paire (`household_id`, `id`) pour les identifiants choisis par le client, le test « tables d'un foyer protégées », les tests de droits des comptes, le script « migrations jamais modifiées », le test d'upgrade (vide jusqu'à la sortie de la v1.0).
 - **B-103 à B-105** : les tests d'authentification, de liens à usage unique, d'isolation, et la fermeture du WebSocket (déconnexion, blocage, retrait, changement de rôle).
-- **B-107 à B-112** : les cas obligatoires de chaque règle ; B-110 porte les tests du congélateur, B-112 ceux du sommeil (export JSON depuis la 0.20) et la liste des dates pièges.
+- **B-107 à B-112** : les cas obligatoires de chaque règle ; B-110 (congélateur) porte les tests du congélateur, B-112 ceux du sommeil (export JSON depuis la 0.20) et la liste des dates pièges.
 - **B-116 (déploiement)** : le même script d'amorçage des comptes en prod, la publication des images dans GHCR, la règle de montée de version de la v1.0, la répétition à la main de la sauvegarde, de la migration et de la restauration avant J1 (B-116).
 - **B-117 (reprise de la 0.20)** : les tests d'import sur un foyer 0.20 fictif, la date mal formée et le mode essai ; la répétition sur les vraies données reste sur le VPS.
-- **C-201** : le job clients du workflow (Android et web).
+- **C-201 (projet Kotlin Multiplatform)** : le job clients du workflow (Android et web).
 - **Documents à aligner** (PR à part) :
-  - si la question 2 est acceptée : `adr-001-backend.md`, `architecture.md` et `base-de-donnees.md` (« copies anonymisées de la prod »), et la carte B-003 du backlog.
+  - si la question 2 est acceptée : `adr-001-backend.md`, `architecture.md` et `base-de-donnees.md` (« copies anonymisées de la prod »), et la carte B-003 (base de données et migrations) du backlog.

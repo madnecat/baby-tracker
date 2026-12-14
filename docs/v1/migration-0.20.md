@@ -16,6 +16,24 @@
 - **Non repris** : les sessions, les rappels par e-mail, les premières fois (gardées de côté, carte P-03), les notes des températures et des sorties, et deux réglages d'affichage.
 - **Retour arrière** : tant que la 0.20 tourne, une famille peut y revenir ; on retire le verrou et ses données 0.20 sont là.
 
+## Les cartes citées
+
+Chaque code renvoie à une carte du backlog (`backlog.md`). B = backend et cadrage, C = apps, P = après la v1.0.
+
+| Carte | En clair |
+|---|---|
+| B-003 | base de données et migrations |
+| B-007 | plan de migration de la 0.20 |
+| B-011 | adapter le design |
+| B-103 | comptes et connexion par e-mail |
+| B-106 | enfants et fonctions |
+| B-107 | saisies et minuteurs |
+| B-108 | médicaments |
+| B-114 | administration |
+| B-116 | déploiement de la v1 sur le VPS |
+| B-117 | import réel des données de la 0.20 |
+| P-03 | premières fois |
+
 ## Ce que la 0.20 stocke vraiment
 
 Lu dans le code (`server/schema.sql`, version 8 de `migrations.js`) :
@@ -41,7 +59,7 @@ Lu dans le code (`server/schema.sql`, version 8 de `migrations.js`) :
 | un fichier de foyer | une ligne `households` | `timezone` = `Europe/London` par défaut, ou celui que Thomas donne pour cette famille. `night_start` = 19:00, `night_end` = 07:00 : la valeur par défaut, puisque la 0.20 ne stocke pas de nuit. Les parents changent les deux dans les réglages du foyer. |
 | `users.username` | rien | **Disparaît.** La v1.0 se connecte par e-mail. |
 | — | `accounts.email` | L'adresse donnée par la famille et confirmée par une réponse (voir « Comment chaque parent obtient son e-mail »). `email_verified_at` vide. |
-| `users.password_hash` | `accounts.password_hash` | Copié tel quel (`$2a$`/`$2b$`), lu dans la copie faite **avant** le verrou. Converti en Argon2id à la connexion suivante (B-003). Un ancien mot de passe de moins de 12 caractères reste accepté pour se connecter : la règle des 12 caractères ne vaut que pour un nouveau mot de passe. |
+| `users.password_hash` | `accounts.password_hash` | Copié tel quel (`$2a$`/`$2b$`), lu dans la copie faite **avant** le verrou. Converti en Argon2id à la connexion suivante (B-003, base de données et migrations). Un ancien mot de passe de moins de 12 caractères reste accepté pour se connecter : la règle des 12 caractères ne vaut que pour un nouveau mot de passe. |
 | `users.display_name` | `accounts.display_name` | Copié. |
 | `users.language` | `accounts.language` | Copié ; vide → `en`, comme la 0.20 (`getUserLanguage`). |
 | `users.theme` | `accounts.theme` | Copié ; vide = automatique dans les deux. |
@@ -57,7 +75,7 @@ Lu dans le code (`server/schema.sql`, version 8 de `migrations.js`) :
 | 0.20 | v1.0 | Transformation |
 |---|---|---|
 | `child` | `persons` (`kind` = `child`) | `name` → `display_name`, `date_of_birth` → `birth_date`, `sex` copié (`female` ou `male`), `growth_reference` vide, première couleur de la palette. Pas de ligne `child` mais des saisies : l'import s'arrête. |
-| chaque parent repris | `persons` (`kind` = `adult`) | Une fiche par parent repris, avec son prénom et les fonctions d'un parent créé par inscription en v1.0 (même code, B-106). **Pas de fiche adulte sans compte** en v1.0 : un parent non repris n'a pas de fiche. |
+| chaque parent repris | `persons` (`kind` = `adult`) | Une fiche par parent repris, avec son prénom et les fonctions d'un parent créé par inscription en v1.0 (même code, B-106 « enfants et fonctions »). **Pas de fiche adulte sans compte** en v1.0 : un parent non repris n'a pas de fiche. |
 | `settings.mom_user_id` (« Maman ») | la fiche adulte de ce parent | Elle reçoit les saisies de l'onglet « Maman » (voir « Saisies ») et les fonctions `contractions` et `medication_temperature`. **L'import s'arrête** si le foyer a des données « Maman » et que `mom_user_id` est vide, **ou** que ce parent n'est pas repris (pas d'adresse). Thomas demande à la famille quel parent reprend ces données (option de la commande), ou que ce parent donne une adresse. |
 | `settings.hide_contractions` = 1 | `contractions` désactivée sur cette fiche | Les contractions restent, cachées, comme dans la 0.20. C'est aussi ce que fait la v1.0 au jour J. |
 | — | fonctions de l'enfant | Les essentiels de la v1.0 (tétée et biberon, couches, sommeil, médicaments et température), plus chaque fonction qui a au moins une donnée dans la 0.20 : `outings` (une sortie), `growth` (une mesure), `pumping_freezer` (une poche). `tummy_time` et `night_and_naps` restent comme à la création d'un enfant en v1.0. |
@@ -68,7 +86,7 @@ Toutes les saisies vont dans `events`. `created_by` → `entered_by` (le compte 
 
 | Type 0.20 | Personne en v1.0 | `details` 0.20 → v1.0 |
 |---|---|---|
-| `breastfeeding` | enfant | `side` + `firstSide` → `firstSide` et `sides` (temps à gauche et à droite) : `left` ou `right` → tout le temps actif (durée moins les pauses) sur ce côté. **`both` : la 0.20 ne sait pas combien de temps de chaque côté** → `sides` vide, `firstSide` gardé (question 4). `pauses` (`from`, `to`) → `pauses`, même contenu. `tags` → `quality`, avec la table de correspondance que B-107 fixera ; `afterFeed` → `afterFeed`. |
+| `breastfeeding` | enfant | `side` + `firstSide` → `firstSide` et `sides` (temps à gauche et à droite) : `left` ou `right` → tout le temps actif (durée moins les pauses) sur ce côté. **`both` : la 0.20 ne sait pas combien de temps de chaque côté** → `sides` vide, `firstSide` gardé (question 4). `pauses` (`from`, `to`) → `pauses`, même contenu. `tags` → `quality`, avec la table de correspondance que B-107 (saisies et minuteurs) fixera ; `afterFeed` → `afterFeed`. |
 | `bottle` | enfant | `volumeMl`, `contents` (`breast_milk`, `formula`) : copiés. |
 | `diaper` | enfant | `wet`, `dirty`, `consistency` : copiés. |
 | `sleep` | enfant | rien. |
@@ -90,7 +108,7 @@ La 0.20 n'a pas de fiches ; la v1.0 en a. L'import en crée **une par personne e
 | `person_id` | l'enfant ou la fiche de Maman, selon la règle de `who` ci-dessus |
 | `name` | le nom stocké dans la 0.20 (« Paracetamol », ou le texte tapé pour « Autre ») |
 | `preset_key` | **pour un adulte** : `paracetamol` ou `ibuprofen` si la v1.0 a ce préréglage, sinon vide. **Pour un enfant : toujours vide** (« Autre ») : les préréglages de la 0.20 sont des doses d'adulte, et un nom identique ne doit jamais faire hériter un enfant des valeurs d'un préréglage adulte. Diclofenac, Dihydrocodeine et Co-codamol n'ont pas de préréglage v1.0. |
-| `dose_amount`, `dose_unit` | ceux de la prise la plus récente de ce nom ; **vides si la 0.20 n'en a pas** (B-108 accepte une fiche sans dose) |
+| `dose_amount`, `dose_unit` | ceux de la prise la plus récente de ce nom ; **vides si la 0.20 n'en a pas** (B-108 « médicaments » accepte une fiche sans dose) |
 | `interval_minutes` | `intervalHours` × 60 de la prise la plus récente ; vide si absent ou 0 (« à la demande ») |
 | `max_doses_per_24h` | vide (la 0.20 n'a pas de maximum) |
 | `daily` | faux |
@@ -135,7 +153,7 @@ Une poche encore `frozen` dont la date est passée reste `frozen` : la v1.0 calc
 
 | 0.20 | Pourquoi | Où il reste |
 |---|---|---|
-| `milestone_completions` (premières fois) | pas dessinées, pas en v1.0 | dans l'archive de bascule (voir plus bas), pour la carte P-03 |
+| `milestone_completions` (premières fois) | pas dessinées, pas en v1.0 | dans l'archive de bascule (voir plus bas), pour la carte P-03 (premières fois) |
 | `notes` des températures et des sorties | pas de champ en v1.0 (question 5) | dans l'archive de bascule |
 | `notification_prefs`, `medication_reminders`, `freezer_alert_runs` | la v1.0 n'a pas de tâche planifiée | nulle part : ce sont des réglages et des traces d'envoi |
 | `sessions` | jetons de la 0.20 | nulle part |
@@ -155,8 +173,8 @@ Une poche encore `frozen` dont la date est passée reste `frozen` : la v1.0 calc
 
 **Ce qui protège, et ce qui ne protège pas** : le compte appartient à qui contrôle la boîte mail. « Mot de passe oublié » suffit à y entrer, sans le mot de passe de la 0.20. Le lien entre l'adresse et le parent ne repose donc que sur l'étape 2, la réponse de l'adresse elle-même. C'est pourquoi Thomas n'importe jamais sans elle.
 
-**Deux règles à écrire dans l'API (B-103, `api.md`)** :
-- **Un compte qui a une adhésion n'est jamais purgé.** `api.md` supprime un compte non confirmé quand son lien expire ; les comptes importés sont non confirmés et peuvent le rester des semaines. Sans cette règle, la purge supprimerait le compte, et avec le dernier parent tout le foyer (B-003). Seuls les comptes non confirmés **sans adhésion** sont purgés.
+**Deux règles à écrire dans l'API (B-103 « comptes et connexion par e-mail », `api.md`)** :
+- **Un compte qui a une adhésion n'est jamais purgé.** `api.md` supprime un compte non confirmé quand son lien expire ; les comptes importés sont non confirmés et peuvent le rester des semaines. Sans cette règle, la purge supprimerait le compte, et avec le dernier parent tout le foyer (B-003, base de données et migrations). Seuls les comptes non confirmés **sans adhésion** sont purgés.
 - **Une inscription sur un compte importé non confirmé garde son foyer.** `POST /auth/signup` sur une adresse non confirmée remplace le prénom et le mot de passe (`api.md`) ; elle ne doit pas créer de nouveau foyer. Un parent qui s'inscrit au lieu de se connecter retrouve son foyer après avoir confirmé son adresse. Cela peut remplacer le mot de passe de la 0.20 : accepté pour la v1.0, et le message aux familles le dit (« si votre mot de passe ne marche plus : mot de passe oublié »).
 
 **Écarté** : une connexion par identifiant 0.20 dans la v1.0, suivie d'un écran « ajoutez votre e-mail ». Il faudrait deux écrans non dessinés et garder une connexion par identifiant dans l'API tant que des familles n'ont pas migré.
@@ -169,7 +187,7 @@ Une poche encore `frozen` dont la date est passée reste `frozen` : la v1.0 calc
 
 - **Le code** : un petit module Kotlin, `serelina/backend/import-0-20/`, qui dépend de `backend/domain` et `backend/persistence`. Il lit SQLite avec le pilote JDBC `sqlite-jdbc`. Il est livré dans l'image du backend, avec son propre point d'entrée. On le supprime quand toutes les familles ont migré.
 - **Le lancement** : une commande ponctuelle, sur le VPS, par Thomas :
-  1. `kubectl port-forward` vers PostgreSQL, sur `127.0.0.1` du VPS : c'est l'accès que Thomas a déjà pour interroger la base (B-003). Aucune règle réseau en plus, aucun port ouvert.
+  1. `kubectl port-forward` vers PostgreSQL, sur `127.0.0.1` du VPS : c'est l'accès que Thomas a déjà pour interroger la base (B-003, base de données et migrations). Aucune règle réseau en plus, aucun port ouvert.
   2. `docker run --rm -i --network host` de l'image du backend, avec le point d'entrée de l'import, la copie du fichier montée en lecture seule, et les correspondances d'adresses collées sur l'entrée standard (terminées par Ctrl-D). Docker est déjà sur le VPS pour la 0.20 ; ce conteneur jetable ne touche pas à ceux de la 0.20.
 - **Le compte PostgreSQL** : le compte applicatif, soumis aux règles par ligne. La commande déclare le nouveau foyer dans sa transaction, comme le backend (B-003). Pas besoin du compte propriétaire ni de `BYPASSRLS`. Son mot de passe est lu dans le secret Kubernetes existant au moment de la commande, jamais écrit dans un fichier.
 
@@ -225,7 +243,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
   - une relance s'arrête ;
   - le mode essai n'écrit rien ;
   - aucune donnée fictive reconnaissable dans la sortie de la commande.
-- **La répétition à blanc** (B-117) se fait sur le VPS, avec des copies des vrais fichiers, en mode essai. Seuls les comptages sont regardés, et les copies sont effacées ensuite. Rien ne quitte le VPS.
+- **La répétition à blanc** (B-117, import réel des données de la 0.20) se fait sur le VPS, avec des copies des vrais fichiers, en mode essai. Seuls les comptages sont regardés, et les copies sont effacées ensuite. Rien ne quitte le VPS.
 
 ## Le verrou de la 0.20 (proposé, question 3)
 
@@ -248,7 +266,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 
 | Quand | Quoi |
 |---|---|
-| Avant l'ouverture de la migration | B-117 : commande écrite et testée sur données fictives ; répétition à blanc sur tous les foyers, en mode essai, sur le VPS. |
+| Avant l'ouverture de la migration | B-117 (import réel des données de la 0.20) : commande écrite et testée sur données fictives ; répétition à blanc sur tous les foyers, en mode essai, sur le VPS. |
 | Semaine 1 | **Foyer pilote : celui de Thomas.** Import, verrou, deux semaines d'usage réel. |
 | Semaine 3 | **Annonce** dans la 0.20 (la bannière, réglée dans les options sans changer de code) et un message direct à chaque famille. Chaque famille choisit son soir, envoie ses adresses et son accord ; chaque adresse répond OK. |
 | Jour J d'une famille | Voir ci-dessous. |
@@ -270,7 +288,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 
 - **Pour une famille, tant que la 0.20 tourne** : Thomas déverrouille le foyer (voir plus haut). La famille revient sur `baby.candelaresi.fr` avec ses identifiants habituels et ses données d'avant la bascule. Thomas supprime ses comptes Serelina depuis l'administration (B-114 ; le foyer part avec le dernier parent). Ce qui a été noté dans Serelina entre-temps ne revient pas dans la 0.20 : la famille peut l'exporter avant (CSV ou JSON, `GET /export`) et le noter à nouveau.
 - **Pour toutes les familles** (Serelina a un gros problème) : la même chose, famille par famille. C'est l'intérêt de garder la 0.20 jusqu'au bout.
-- **Après l'arrêt de la 0.20** : plus de retour possible vers elle. Serelina se protège seule : sauvegarde de la nuit et sauvegarde avant chaque migration (B-003).
+- **Après l'arrêt de la 0.20** : plus de retour possible vers elle. Serelina se protège seule : sauvegarde de la nuit et sauvegarde avant chaque migration (B-003, base de données et migrations).
 - **Un import faux, trouvé après coup** : supprimer les comptes importés, corriger, réimporter depuis la copie de l'archive. Les saisies faites entre-temps dans Serelina seraient perdues : la famille les exporte d'abord.
 
 ## Communication aux familles
@@ -315,7 +333,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 |---|---|
 | Une adresse fausse ou deux adresses inversées : le compte, fiche « Maman » comprise, irait à quelqu'un d'autre | Chaque adresse répond OK à « cette adresse sera le compte de <prénom> » avant l'import ; correspondances collées, pas tapées. |
 | Une saisie notée dans la 0.20 après la bascule (double dose de médicament) | Verrou juste après l'import (question 3) ; sans verrou, vérification à J + 1. |
-| La purge des comptes non confirmés supprime un foyer importé | Un compte qui a une adhésion n'est jamais purgé (B-103) ; test en CI. |
+| La purge des comptes non confirmés supprime un foyer importé | Un compte qui a une adhésion n'est jamais purgé (B-103, comptes et connexion par e-mail) ; test en CI. |
 | Données « Maman » mal rattachées | Les règles de `who` sont celles du code de la 0.20, testées ; l'import s'arrête si « Maman » n'est pas désigné ou pas repris. |
 | Une saisie 0.20 refusée par les règles de la v1.0 | Mode essai et répétition à blanc ; liste précise des cas ; correction dans la 0.20 par la famille, ou tolérance écrite dans ce document. |
 | Une copie de la prod qui fuit | Copies seulement dans `/root/bascule/` (700), effacées le soir même ; archive chiffrée ; tests sur données fictives ; rien dans le dépôt ni dans les logs. |
@@ -326,7 +344,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 ## Questions pour Thomas
 
 1. **Les adresses** : la famille les envoie avec son accord, chaque adresse répond OK, puis import en comptes non confirmés. **Je recommande** ce parcours, plutôt qu'une connexion par identifiant 0.20 dans Serelina (deux écrans non dessinés).
-2. **Le consentement santé des comptes repris** : **je recommande** de le demander à la première connexion, avec les cases de l'inscription (un petit écran, B-011) ; sans lui, l'API ne sert pas les données du foyer.
+2. **Le consentement santé des comptes repris** : **je recommande** de le demander à la première connexion, avec les cases de l'inscription (un petit écran, B-011 « adapter le design ») ; sans lui, l'API ne sert pas les données du foyer.
 3. **Verrouiller le foyer dans la 0.20 juste après l'import** (exception à « la 0.20 n'est pas touchée » : deux lignes SQL dans le fichier du foyer migré, réversibles). **Je recommande oui** : c'est la seule parade sûre contre une saisie, ou une double dose, notée dans l'ancienne app. Sinon : vérification à J + 1.
 4. **Tétées « les deux côtés »** : **je recommande** de laisser la répartition vide plutôt qu'un 50/50 inventé.
 5. **Notes des températures et des sorties** : **je recommande** de ne pas les reprendre (elles restent dans l'archive) plutôt que d'ajouter un champ « note ».
@@ -334,18 +352,18 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 
 ## Conséquences
 
-- **B-117** : écrit la commande décrite ici (`serelina/backend/import-0-20/`), ses tests sur données fictives, la répétition à blanc et la procédure du jour J (copie, import, verrou, archive) dans `docs/v1/operations.md`, sans détails de notre instance.
-- **B-003** (`base-de-donnees.md`), **corrigé dans la même PR** : la section « Depuis la 0.20 » selon ce document ; `health_consent_at` vide = « pas de consentement en cours, accès bloqué », et non « retiré » ; la liste des textes libres.
-- **`api.md` et B-103** :
+- **B-117 (import réel des données de la 0.20)** : écrit la commande décrite ici (`serelina/backend/import-0-20/`), ses tests sur données fictives, la répétition à blanc et la procédure du jour J (copie, import, verrou, archive) dans `docs/v1/operations.md`, sans détails de notre instance.
+- **B-003 (base de données et migrations)** (`base-de-donnees.md`), **corrigé dans la même PR** : la section « Depuis la 0.20 » selon ce document ; `health_consent_at` vide = « pas de consentement en cours, accès bloqué », et non « retiré » ; la liste des textes libres.
+- **`api.md` et B-103 (comptes et connexion par e-mail)** :
   - un compte non confirmé n'est purgé à l'expiration de son lien **que s'il n'a aucune adhésion** ;
   - une inscription sur un compte importé non confirmé garde son foyer (elle peut remplacer le mot de passe : accepté) ;
   - un ancien mot de passe de moins de 12 caractères reste accepté à la connexion ; hachages `$2a$` et `$2b$` acceptés et convertis ;
   - consentement demandé à la première connexion, accès bloqué sans lui (question 2).
-- **B-106** : une fonction qui crée la fiche adulte d'un parent, réutilisée par l'import ; pas de fiche adulte sans adhésion.
-- **B-107** : la table `tags` → `quality` ; `sides` vide accepté pour une tétée reprise (question 4).
-- **B-108** : des fiches sans dose, sans intervalle ni maximum, et des noms sans préréglage ; jamais de préréglage adulte sur une fiche d'enfant.
-- **B-011** : l'écran de consentement à la première connexion (question 2), et rien d'autre : le parcours réutilise la connexion, H7.2 bis et le mot de passe oublié.
-- **B-116** : rien de nouveau pour le réseau (la commande passe par le `port-forward` de Thomas) ; une étiquette par famille dans le dépôt restic de la v1.0 pour l'archive de bascule.
-- **B-114** : rien de nouveau dans la carte, mais elle passe **avant le pilote (J4, `plan.md`)** : la suppression d'un compte par l'admin sert au retour arrière et à la reprise d'un import.
-- **P-03** : les premières fois se reprendront depuis l'archive de bascule, tant qu'elle existe (environ 13 mois).
+- **B-106 (enfants et fonctions)** : une fonction qui crée la fiche adulte d'un parent, réutilisée par l'import ; pas de fiche adulte sans adhésion.
+- **B-107 (saisies et minuteurs)** : la table `tags` → `quality` ; `sides` vide accepté pour une tétée reprise (question 4).
+- **B-108 (médicaments)** : des fiches sans dose, sans intervalle ni maximum, et des noms sans préréglage ; jamais de préréglage adulte sur une fiche d'enfant.
+- **B-011 (adapter le design)** : l'écran de consentement à la première connexion (question 2), et rien d'autre : le parcours réutilise la connexion, H7.2 bis et le mot de passe oublié.
+- **B-116 (déploiement de la v1 sur le VPS)** : rien de nouveau pour le réseau (la commande passe par le `port-forward` de Thomas) ; une étiquette par famille dans le dépôt restic de la v1.0 pour l'archive de bascule.
+- **B-114 (administration)** : rien de nouveau dans la carte, mais elle passe **avant le pilote (J4, `plan.md`)** : la suppression d'un compte par l'admin sert au retour arrière et à la reprise d'un import.
+- **P-03 (premières fois)** : les premières fois se reprendront depuis l'archive de bascule, tant qu'elle existe (environ 13 mois).
 - **La 0.20** : aucun changement de code. La bannière (`announcement_fr`, `announcement_en`) est réglée dans ses options ; le verrou (question 3) écrit deux lignes dans le fichier de chaque foyer migré.
