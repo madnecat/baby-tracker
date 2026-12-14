@@ -177,11 +177,11 @@ Les clients n'ont pas de règle métier : ils ont donc peu de tests.
 ## Données de test
 
 - **Toujours fictives.** Le dépôt est public : jamais de donnée réelle, jamais de copie de la prod, même anonymisée (décidé le 2026-12-14), ni dans le dépôt, ni dans la CI, ni dans les logs des tests.
-- **Des builders** dans un ensemble de sources partagé entre modules (`testFixtures` de Gradle) : `unFoyer()`, `unEnfant(naissance = …)`, `uneTétée(début, fin)`, `unMédicament(intervalle = 6.h, max24h = 4)`, `unePoche(quantité = 120)`… Chacun a des valeurs par défaut ; un test ne précise que ce qui compte pour lui.
+- **Des builders** dans un ensemble de sources partagé entre modules (`testFixtures` de Gradle) : `unFoyer()`, `unEnfant(naissance = …)`, `uneTetee(debut, fin)`, `unMedicament(intervalleMinutes = 360, max24h = 4)`, `unePoche(numero = 1, quantiteMl = 120)`… (noms sans accents, pour que le code se lise pareil sur tous les postes ; fait en B-102, `TestData.kt`) Chacun a des valeurs par défaut ; un test ne précise que ce qui compte pour lui.
 - **Prénoms et e-mails visiblement fictifs** : prénoms d'une liste fixe, adresses en `@example.test` (domaine réservé, qui ne reçoit jamais d'e-mail).
 - **Des dates fixes et fictives**, jamais la date de naissance d'un vrai enfant.
 - **Le hasard est toujours initialisé par une graine fixe** : un test qui échoue échoue de la même façon deux fois (comme `web/src/lib/sleepFixtures.js`).
-- **Un foyer de démo** construit avec les mêmes builders, chargé par une tâche Gradle dans une base locale : pour essayer l'app à la main et pour la démo de chaque carte (skill `workflow`).
+- **Un foyer de démo** construit avec les mêmes builders, chargé par une tâche Gradle dans une base locale : pour essayer l'app à la main et pour la démo de chaque carte (skill `workflow`). Fait en B-102 : `./gradlew :backend:persistence:loadDemoHousehold` (serelina/README.md).
 - **Garde-fou** : la CI échoue si un fichier de base binaire (`.db`, `.sqlite`, `.dump`) apparaît dans `serelina/`.
 
 ## Ce qui doit être couvert

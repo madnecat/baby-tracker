@@ -458,3 +458,21 @@ Décidés en écrivant `docs/v1/migration-0.20.md` et `docs/v1/tests.md` :
 2. **`accounts.health_consent_at` vide** = pas de consentement en cours, accès aux données du foyer bloqué (et non « retiré »). Les comptes repris de la 0.20 sont créés avec leur consentement. Le retrait reste : export, puis suppression du compte.
 3. **Textes libres** : nom d'un médicament « Autre », note d'une poche, `growth_measurements.notes`, lieu d'une sortie. Tous des données de santé, jamais dans les logs.
 4. **`events.id` choisi par le client** : B-102 rend le `PUT` sûr quand l'identifiant existe dans un autre foyer (clé (`household_id`, `id`) le plus simplement).
+
+## Fait en B-102 (2026-12-14)
+
+Le schéma ci-dessus est écrit dans `serelina/backend/persistence/src/main/resources/db/migration` (`V001` à `V003`). Ce que l'écriture a précisé :
+
+1. **Toutes les tables d'un foyer ont pour clé la paire (`household_id`, `id`)**, pas seulement `events`. Un identifiant choisi par le client (`PUT /events/{id}`) peut donc exister dans deux foyers sans conflit ni fuite, et toutes les références d'un foyer passent par la paire, comme prévu.
+2. **La règle par ligne** (corrigée après la relecture de la PR 33 : les exceptions ne valent que pour la lecture, une table a une règle de lecture et une règle d'écriture) : la transaction déclare son foyer par `set_config('serelina.household_id', …, true)` (l'équivalent de `SET LOCAL`), dans `Database.inHousehold`. Sans foyer déclaré, une table d'un foyer paraît vide. `households` est protégée aussi. Deux exceptions, pour trouver son foyer avant de le connaître : un compte voit sa propre adhésion (`serelina.account_id`, `Database.asAccount`), et qui tient le lien d'une invitation voit cette invitation (`serelina.invitation_token_hash`). Écrire, modifier ou supprimer exige toujours le foyer déclaré. Conséquences pour **B-105** (foyers) : créer un foyer = tirer son identifiant, le déclarer, puis insérer (le `DEFAULT` de `households.id` ne sert jamais) ; accepter une invitation = lire son foyer avec le lien, déclarer ce foyer, puis la consommer en une seule requête conditionnelle.
+3. **Une prise de médicament ne vise qu'un médicament de la même personne** (clé étrangère sur `household_id`, `person_id`, `medication_id`), et une saisie `medication` a toujours son médicament.
+4. **Droits** : l'app lit `admins`, `backup_runs` et l'historique des migrations sans pouvoir les écrire ; elle ajoute des lignes à `admin_actions` sans pouvoir les modifier ni les effacer. Le compte de sauvegarde lit tout et n'ajoute qu'à `backup_runs`. `admin_actions.admin_account_id` se vide si l'admin supprime son compte.
+5. **Tailles maximales** : `details` 4 Ko ; prénoms et noms de médicament 100 caractères ; notes 500 ; préférences d'affichage 8 Ko.
+6. **`/health/ready`** répond `503` tant que la base n'a pas joué toutes les migrations connues de l'app. Une base plus récente que l'app est acceptée (l'ancien pod pendant une mise à jour). Les migrations sont jouées par `app migrate` (Job de k3s en prod, service `migrate` de docker compose en local), jamais par les pods.
+7. **Reste à faire ailleurs** :
+   - la sauvegarde avant migration et le retour arrière sont des procédures d'exploitation : **B-116** (déploiement de la v1 sur le VPS) ;
+   - les **chiffres de l'administration** (comptages sur tous les foyers) ne passent pas la règle par ligne : **B-114** (administration) devra les lire par une fonction dédiée, qui ne renvoie que des comptages ;
+   - les tables Exposed et les dépôts sont écrits par chaque carte avec ses routes (B-103 comptes, B-105 foyers, B-107 saisies…) ;
+   - le test « un lien ne sert qu'une fois » vient avec la requête qui consomme le lien (B-103, B-104, B-105) ;
+   - le premier schéma figé du test d'upgrade : à la sortie de la v1.0, en gardant les propriétaires et les lignes de `flyway_schema_history` (`db/frozen/README.md`) ;
+   - un mot de passe de démo connu pour les comptes du foyer de démo : **B-103** (comptes).

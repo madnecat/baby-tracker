@@ -2,14 +2,18 @@ package fr.candelaresi.serelina.persistence
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource
+import org.jetbrains.exposed.v1.core.TextColumnType
 import org.jetbrains.exposed.v1.jdbc.Database as ExposedDatabase
+import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import java.util.Properties
+import java.util.UUID
 
 /**
  * Le pool de connexions de l'app et l'accès Exposed (mode « requêtes », SQL visible : base-de-donnees.md).
  *
- * Les tables et les migrations arrivent avec B-102 (schéma de la base).
+ * Toute lecture ou écriture des données d'un foyer passe par [inHousehold] : la transaction déclare
+ * son foyer, et la base (règle par ligne, migration V003) ne lui montre que ce foyer.
  */
 class Database(settings: DatabaseSettings) : AutoCloseable {
     private val dataSource = HikariDataSource(
@@ -32,14 +36,58 @@ class Database(settings: DatabaseSettings) : AutoCloseable {
 
     val exposed: ExposedDatabase = ExposedDatabase.connect(dataSource)
 
-    /** Vrai si la base répond. Utilisé par `/health/ready`. */
+    private val schema = SchemaVersion(dataSource)
+
+    /** Vrai si la base répond. */
     fun isReachable(): Boolean = runCatching {
         transaction(exposed) {
             exec("SELECT 1") { rs -> rs.next() } == true
         }
     }.getOrDefault(false)
 
+    /**
+     * Vrai si la base répond et a joué toutes les migrations que cette version de l'app connaît.
+     * Utilisé par `/health/ready` : un pod plus récent que la base ne reçoit pas de trafic
+     * (base-de-donnees.md, « Migrations », règle 4).
+     */
+    fun isReady(): Boolean = isReachable() && schema.isCurrent()
+
+    /**
+     * Une transaction qui ne voit que le foyer [householdId] (base-de-donnees.md, « Sécurité du modèle », point 1).
+     *
+     * Le foyer est déclaré pour cette transaction seulement (`SET LOCAL`), jamais pour la connexion :
+     * une connexion rendue au pool ne garde pas le foyer d'un autre parent.
+     * [householdId] vient toujours de la session et de `memberships`, jamais du client seul.
+     */
+    fun <T> inHousehold(householdId: UUID, block: JdbcTransaction.() -> T): T = transaction(exposed) {
+        declare(HOUSEHOLD_SETTING, householdId.toString())
+        block()
+    }
+
+    /**
+     * Une transaction qui voit l'adhésion du compte [accountId], pour trouver son foyer
+     * (à la connexion, avant que le foyer soit connu). Rien d'autre d'un foyer n'y est visible.
+     */
+    fun <T> asAccount(accountId: UUID, block: JdbcTransaction.() -> T): T = transaction(exposed) {
+        declare(ACCOUNT_SETTING, accountId.toString())
+        block()
+    }
+
+    /** Une transaction sans foyer : seulement les tables du niveau central (comptes, sessions…). */
+    fun <T> central(block: JdbcTransaction.() -> T): T = transaction(exposed) { block() }
+
     override fun close() {
         dataSource.close()
+    }
+
+    companion object {
+        const val HOUSEHOLD_SETTING = "serelina.household_id"
+        const val ACCOUNT_SETTING = "serelina.account_id"
+        const val INVITATION_TOKEN_SETTING = "serelina.invitation_token_hash"
+
+        /** `set_config(…, true)` : l'équivalent de `SET LOCAL`, avec une valeur passée en paramètre. */
+        fun JdbcTransaction.declare(setting: String, value: String) {
+            exec("SELECT set_config(?, ?, true)", listOf(TextColumnType() to setting, TextColumnType() to value)) { it.next() }
+        }
     }
 }

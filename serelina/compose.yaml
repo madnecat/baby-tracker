@@ -1,6 +1,7 @@
 # La v1.0 en local, à côté de la 0.20, sans la gêner : `docker compose up` depuis serelina/
 #   API     http://localhost:8090/v1/version   page de l'API : http://localhost:8090/docs
 #   Santé   http://localhost:8091/health/ready
+# Au démarrage, le service `migrate` joue les migrations, puis l'API démarre.
 # Ports différents de la 0.20 (8099). Tout n'écoute que sur 127.0.0.1.
 # Données fictives seulement : la base vit dans un volume Docker jetable (`docker compose down -v`).
 # Mots de passe : fictifs, pour la machine locale uniquement. Jamais ceux de la prod (B-116).
@@ -15,6 +16,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: local-superuser-password
       SERELINA_APP_PASSWORD: local-app-password
+      SERELINA_OWNER_PASSWORD: local-owner-password
     volumes:
       - db:/var/lib/postgresql
       # Le même script de comptes que les tests et la prod, puis les mots de passe locaux.
@@ -27,6 +29,25 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # Joue les migrations (compte propriétaire), puis s'arrête : comme le Job de migration de k3s (B-116).
+  # L'API n'est lancée qu'après sa réussite.
+  migrate:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: serelina-backend:local
+    command: ["migrate"]
+    environment:
+      SERELINA_OPTIONS: /run/serelina/options.json
+    volumes:
+      - ./local/options-migrate.json:/run/serelina/options.json:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    restart: "no"
 
   api:
     build:
@@ -41,8 +62,8 @@ services:
       - "127.0.0.1:8090:8080"
       - "127.0.0.1:8091:8081"
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     stop_grace_period: 30s
 
 volumes:
