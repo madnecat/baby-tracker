@@ -1,0 +1,55 @@
+---
+name: serelina-backend
+description: Conventions du backend Serelina v1.0 (Kotlin, Ktor, PostgreSQL, dossier serelina/). À lire avant d'écrire ou de relire du code dans serelina/ : où va une règle métier, comment logger, comment renvoyer une erreur, comment tester.
+---
+
+# Conventions du backend Serelina v1.0
+
+Code lisible plutôt que malin : Thomas découvre Kotlin, Gradle et Ktor. Chaque fichier a un commentaire
+d'en-tête en français qui dit à quoi il sert et renvoie au doc de `docs/v1/` qui le décide.
+
+## Où va le code
+
+| Ce que c'est | Où | Jamais dans |
+|---|---|---|
+| Une règle métier (prochaine dose, congélateur, jours, minuteurs…) | `backend/domain`, avec ses tests | `shared`, un client, une route, une requête SQL |
+| Un format de requête ou de réponse, un code d'erreur, un chemin | `shared/api-contract` : classes de données, énumérations, constantes | — (aucune fonction, aucun calcul) |
+| SQL, tables, migrations, dépôts | `backend/persistence` | `domain`, `app` |
+| Route, plugin Ktor, options, e-mails | `backend/app` | — |
+
+`architecture-tests` fait échouer la CI si une dépendance interdite apparaît.
+
+## Le temps
+
+- Le domaine reçoit l'instant présent et le fuseau du foyer en paramètre. L'app reçoit une `java.time.Clock`. Jamais `Instant.now()` sans horloge, jamais `ZoneId.systemDefault()`.
+- Tout est en UTC dans l'API et la base. Les jours se coupent dans le fuseau du foyer.
+- Les tests tournent en `Asia/Kolkata` exprès : un oubli de fuseau fait échouer le test.
+
+## Logs (docs/v1/logs.md)
+
+- Seulement `AppLog.info/warn/error(LogEvent.X, LogField.Y to valeur)`. Jamais `println`, jamais un logger avec un texte libre.
+- Un nouvel événement ou un nouveau champ s'ajoute aux énumérations `LogEvent` / `LogField`, en vérifiant qu'il ne peut contenir ni donnée de santé, ni prénom, ni e-mail, ni IP, ni jeton, ni texte saisi.
+- Une exception se logge avec `AppLog.error(event, e)` : seules les classes et les lignes de code sortent.
+
+## Erreurs (docs/v1/api.md)
+
+- Une erreur prévue : `throw ApiException(ErrorCode.X, "English message for developers", field = "champ")`. Le message ne recopie jamais une valeur reçue.
+- Un nouveau code : l'ajouter à `ErrorCode`, à `ErrorCodeTest` et au tableau de `docs/v1/api.md`. On ne renomme ni ne supprime jamais un code.
+- Un foyer dont on n'est pas membre répond `404`, pas `403`.
+
+## Routes
+
+- Toute nouvelle route s'ajoute à la table de `RouteTableTest`, avec son accès. Sans ça, la CI échoue.
+- Chaque route a un `.describe { }` (résumé, réponses) : c'est ce qui produit la description OpenAPI de `/docs`.
+- Requêtes autres que GET/HEAD/OPTIONS : l'en-tête `X-Requested-With: serelina` est vérifié pour toutes, rien à faire par route.
+
+## Tests (docs/v1/tests.md)
+
+- `./gradlew check`, la même commande en local et en CI. Docker doit tourner (Testcontainers).
+- Données fictives seulement : prénoms d'une liste fixe, e-mails en `@example.test`, dates fixes, hasard à graine fixe. Jamais de copie de la prod.
+- Pas de `sleep` : une attente a toujours une limite (`withTimeout`).
+- La base des tests est un vrai PostgreSQL (`TestPostgres`), avec le compte applicatif `serelina_app`, jamais le superutilisateur (sauf pour les relectures de contrôle).
+
+## Versions
+
+Toutes dans `serelina/gradle/libs.versions.toml`. L'image PostgreSQL y est aussi, et doit être la même que dans `serelina/compose.yaml` (la CI le vérifie). La version de l'app est dans `serelina/gradle.properties` ; elle ne monte que quand le code de `serelina/` change, jamais pour de la doc.

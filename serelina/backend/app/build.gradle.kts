@@ -1,0 +1,42 @@
+// Ktor : routes, configuration, logs, santé, erreurs ; point d'entrée du backend.
+plugins {
+    id("serelina.kotlin-jvm")
+    alias(libs.plugins.kotlin.serialization)
+    application
+}
+
+application {
+    mainClass = "fr.candelaresi.serelina.app.MainKt"
+}
+
+dependencies {
+    implementation(project(":shared:api-contract"))
+    implementation(project(":backend:domain"))
+    implementation(project(":backend:persistence"))
+
+    implementation(libs.ktor.server.core)
+    implementation(libs.ktor.server.netty)
+    implementation(libs.ktor.server.content.negotiation)
+    implementation(libs.ktor.serialization.kotlinx.json)
+    implementation(libs.ktor.server.call.id)
+    implementation(libs.ktor.server.status.pages)
+    implementation(libs.ktor.server.cors)
+    implementation(libs.ktor.server.routing.openapi)
+    implementation(libs.ktor.server.swagger)
+    implementation(libs.kotlinx.coroutines.slf4j)
+    implementation(libs.logback.classic)
+    implementation(libs.logstash.logback.encoder)
+
+    testImplementation(testFixtures(project(":backend:persistence")))
+    testImplementation(libs.ktor.server.test.host)
+    testImplementation(libs.ktor.client.content.negotiation)
+}
+
+// La version de l'app, lue au démarrage (GET /v1/version, champ « version » des logs).
+val writeVersion by tasks.registering(WriteProperties::class) {
+    destinationFile = layout.buildDirectory.file("generated/version/serelina-version.properties")
+    property("version", project.version.toString())
+}
+sourceSets.main {
+    resources.srcDir(writeVersion.map { it.destinationFile.get().asFile.parentFile })
+}

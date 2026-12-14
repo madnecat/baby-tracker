@@ -330,6 +330,12 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 | `FREEZER_REFERENCE_TAKEN` | 409 | numéro déjà pris par une poche encore congelée |
 | `FREEZER_BAG_NOT_FROZEN` | 409 | décongeler ou jeter une poche qui n'est plus au congélateur |
 | `ADMIN_PASSWORD_WRONG` | 400 | action d'administration |
+| `CLIENT_HEADER_MISSING` | 403 | requête autre que `GET`, `HEAD` ou `OPTIONS` sans `X-Requested-With: serelina` (ajouté par B-101, squelette du backend) |
+| `METHOD_NOT_ALLOWED` | 405 | méthode HTTP non prévue sur une adresse qui existe (B-101) |
+| `INTERNAL_ERROR` | 500 | erreur non prévue ; le détail n'est que dans les logs, retrouvé par `X-Request-Id` (B-101) |
+| `SERVICE_UNAVAILABLE` | 503 | serveur pas prêt : base injoignable ou arrêt en cours (B-101) |
+
+Dans le code, la liste est `ErrorCode` (`serelina/shared/api-contract`) ; `ErrorCodeTest` échoue si un code est renommé, supprimé ou change de statut.
 
 ## Écarts entre le design et le modèle
 

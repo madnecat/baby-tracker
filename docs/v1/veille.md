@@ -80,6 +80,21 @@ On ne court pas après chaque version : on suit les versions **stables et suppor
 | **Android SDK** | Google Play exige chaque année, fin août, de cibler un niveau d'API récent | `targetSdk` relevé avant la fin août |
 | **Xcode et SDK iOS** | Apple exige chaque printemps (avril) le dernier Xcode pour publier | mise à jour de Xcode avant avril |
 
+### Versions de départ (B-101, 2026-12-14)
+
+| Outil | Version | Où |
+|---|---|---|
+| JDK | 25 (LTS, Temurin) | `serelina/gradle/libs.versions.toml` (`jdk`), `serelina/backend/Dockerfile`, CI |
+| Kotlin | 2.5.0 | version catalog |
+| Ktor | 3.6.2 | version catalog |
+| Gradle | 9.9.4 | `serelina/gradle/wrapper/gradle-wrapper.properties` |
+| PostgreSQL | 18.7 | version catalog (`postgres-image`) et `serelina/compose.yaml`, identiques (vérifié par la CI) |
+| Testcontainers | 2.0.5 | version catalog |
+
+**PostgreSQL 18 plutôt que 19** : la 19.0 venait de sortir au moment du squelette. On passe en 19 à sa première ou deuxième version corrective, avant B-116 (déploiement de la v1 sur le VPS) pour ne pas avoir à migrer la base de prod juste après.
+
+Dependabot suit aussi `serelina/compose.yaml` (écosystème `docker-compose`). L'image PostgreSQL du version catalog se met à jour à la main dans la même PR : la CI échoue tant que les deux diffèrent.
+
 ## Checklist mensuelle (15 minutes)
 
 Le premier lundi du mois :

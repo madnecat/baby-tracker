@@ -1,0 +1,32 @@
+# Mises à jour automatiques de la v1.0 seulement (docs/v1/veille.md). La 0.20 n'est pas suivie.
+version: 2
+updates:
+  # Dépendances Kotlin/Gradle (version catalog serelina/gradle/libs.versions.toml)
+  - package-ecosystem: gradle
+    directory: /serelina
+    schedule: { interval: weekly, day: monday }
+    open-pull-requests-limit: 5
+    groups:
+      mineures:
+        update-types: [minor, patch]
+  # Image de base du Dockerfile du backend (JDK)
+  - package-ecosystem: docker
+    directories: [/serelina/backend]
+    schedule: { interval: weekly, day: monday }
+    groups:
+      mineures:
+        update-types: [minor, patch]
+  # Image PostgreSQL de docker compose (à reporter à la main dans gradle/libs.versions.toml : la CI le vérifie)
+  - package-ecosystem: docker-compose
+    directory: /serelina
+    schedule: { interval: weekly, day: monday }
+    groups:
+      mineures:
+        update-types: [minor, patch]
+  # Actions GitHub utilisées par la CI
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions:
+        patterns: ["*"]

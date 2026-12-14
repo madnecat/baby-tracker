@@ -1,0 +1,62 @@
+package fr.candelaresi.serelina.app
+
+import fr.candelaresi.serelina.app.config.InvalidOptionsException
+import fr.candelaresi.serelina.app.config.OptionsFile
+import java.nio.file.Files
+import kotlin.io.path.deleteRecursively
+import kotlin.io.path.writeText
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+
+class OptionsFileTest {
+    private val valid = """
+        {
+          // Un commentaire est permis.
+          "webOrigin": "http://localhost:8090",
+          "database": { "jdbcUrl": "jdbc:postgresql://db:5432/serelina", "user": "serelina_app", "password": "mot-de-passe-fictif" }
+        }
+    """.trimIndent()
+
+    @OptIn(kotlin.io.path.ExperimentalPathApi::class)
+    private fun withFile(content: String?, block: (java.nio.file.Path) -> Unit) {
+        val dir = Files.createTempDirectory("options-")
+        try {
+            val file = dir.resolve("options.json")
+            content?.let { file.writeText(it) }
+            block(file)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun `un fichier valide donne les options, avec les valeurs par defaut`() = withFile(valid) { file ->
+        val options = OptionsFile.fromEnvironment(mapOf(OptionsFile.ENV_VAR to file.toString()))
+        assertEquals(8080, options.httpPort)
+        assertEquals(8081, options.healthPort)
+        assertEquals("INFO", options.logLevel)
+        assertEquals("http://localhost:8090", options.webOrigin)
+        assertFalse(options.toString().contains("mot-de-passe-fictif"))
+    }
+
+    @Test
+    fun `sans variable, sans fichier, ou avec un fichier invalide, l'app ne demarre pas et ne cite pas le contenu`() {
+        assertFailsWith<InvalidOptionsException> { OptionsFile.fromEnvironment(emptyMap()) }
+        withFile(null) { file -> assertFailsWith<InvalidOptionsException> { OptionsFile.read(file) } }
+        for (content in listOf("hunter2", "[]", """{"database": {"jdbcUrl": "x", "user": "u", "password": "hunter2"}, "inconnu": 1}""")) {
+            withFile(content) { file ->
+                val e = assertFailsWith<InvalidOptionsException> { OptionsFile.read(file) }
+                assertFalse(e.message!!.contains("hunter2"), e.message)
+            }
+        }
+    }
+
+    @Test
+    fun `une valeur hors limites est refusee`() {
+        withFile(valid.replace("\"webOrigin\": \"http://localhost:8090\"", "\"logLevel\": \"TRACE\"")) { file ->
+            assertFailsWith<InvalidOptionsException> { OptionsFile.read(file) }
+        }
+    }
+}

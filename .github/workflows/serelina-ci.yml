@@ -1,0 +1,88 @@
+# CI de la v1.0 (docs/v1/tests.md). Ne tourne que si serelina/ change ; la CI de la 0.20 ne change pas.
+name: serelina-ci
+on:
+  pull_request:
+    branches: [main]
+    paths: ["serelina/**", ".github/workflows/serelina-ci.yml"]
+  push:
+    branches: [main]
+    paths: ["serelina/**", ".github/workflows/serelina-ci.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: serelina-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: serelina
+
+jobs:
+  check:
+    name: ./gradlew check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Aucune base de données dans le dépôt (données fictives seulement)
+        run: |
+          found=$(git ls-files . | grep -E '\.(db|sqlite|sqlite3|dump)$' || true)
+          if [ -n "$found" ]; then echo "Fichiers de base interdits : $found"; exit 1; fi
+      - name: Même image PostgreSQL pour les tests et docker compose
+        run: |
+          catalog=$(sed -n 's/^postgres-image = "\(.*\)"/\1/p' gradle/libs.versions.toml)
+          compose=$(sed -n 's/^ *image: \(postgres:.*\)/\1/p' compose.yaml)
+          echo "catalogue: $catalog, compose: $compose"
+          test -n "$catalog" && test "$catalog" = "$compose"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Tests, test d'architecture, rapport de couverture
+        run: ./gradlew check koverHtmlReport --no-daemon
+      - name: Rapports en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapports-de-tests
+          path: serelina/**/build/reports/
+          retention-days: 7
+
+  # L'image n'est construite et essayée qu'au merge dans main (tests.md), puis publiée dans GHCR
+  # (architecture.md). k3s la récupère de là (B-116).
+  image:
+    name: Image du backend
+    if: github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construit et lance la v1 avec docker compose, données fictives
+        run: |
+          docker compose up -d --build --wait --wait-timeout 180 || { docker compose logs; exit 1; }
+          curl -fsS http://127.0.0.1:8090/v1/version | tee /dev/stderr | grep -q '"version"'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8091/health/ready)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/health/ready)" = 404
+          test "$(docker compose exec -T api id -u)" = 10001
+      - name: S'arrête proprement
+        run: |
+          docker compose stop api
+          docker compose logs api | grep -q '"app.stopped"'
+          docker compose down -v
+      - name: Publie l'image dans GHCR
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          image=ghcr.io/${{ github.repository_owner }}/serelina-backend
+          docker tag serelina-backend:local "$image:${{ github.sha }}"
+          docker tag serelina-backend:local "$image:main"
+          docker push "$image:${{ github.sha }}"
+          docker push "$image:main"

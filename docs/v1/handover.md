@@ -1,12 +1,11 @@
-# Handover — où on en est (2026-12-14)
+# Handover — où on en est (2026-12-14, après B-101)
 
 ## Où on en est
 
-- Lot 0 (cadrage v1.0) : B-001 à B-006 mergées. B-007 (migration), B-008 (tests) et B-009 (plan de dev) sont dans **la PR #26** (branche `b-007-008-009-lot0-fin`).
-- Thomas a répondu le 2026-12-14 à toutes les questions de la PR. Ses réponses sont reportées dans `migration-0.20.md`, `tests.md` et `plan.md` (sections « Décisions de Thomas »), et les autres docs de `docs/v1/` sont alignés.
+- Lot 0 (cadrage v1.0) : B-001 à B-010 faits et mergés (PR #26 et #27). B-011 (adapter le design) attend le travail sur le front (décision de Thomas du 2026-12-14).
+- **B-101 (squelette du backend)** : en PR depuis la branche `claude/project-thread-kf7faa`. Le dossier `serelina/` existe, avec son build Gradle, sa CI (`serelina-ci.yml`) et `docker compose up`. Ce qui est reporté à d'autres cartes est listé dans la PR.
 - La 0.20 tourne sur le **VPS** (Docker Compose), pas sur le Pi : le skill `deploy` du dépôt est à mettre à jour.
-- Reste : la relecture et l'approbation de Thomas, puis le merge.
-- Après le merge, et seulement si Thomas le demande : passer B-007 à B-009 à « fait » sur le board et ajouter les trois docs à son index. Puis **B-010** (audit des écrans) et **B-011** (adapter le design ; dernière carte avant le code, qui ajoute aussi C-214, C-216, C-217 et les textes légaux au backlog).
+- Suite prévue (`plan.md`) : B-102 (schéma de la base), B-115 (e-mails transactionnels), puis B-116 (déploiement de la v1 sur le VPS) ; en parallèle C-201 (projet Kotlin Multiplatform).
 
 ## Les décisions du 2026-12-14, en bref
 

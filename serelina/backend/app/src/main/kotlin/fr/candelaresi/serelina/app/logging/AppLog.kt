@@ -1,0 +1,62 @@
+package fr.candelaresi.serelina.app.logging
+
+import net.logstash.logback.argument.StructuredArguments
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
+
+/**
+ * Les codes `event` des logs (docs/v1/logs.md, « Ce qu'on journalise »). Stables : on filtre dessus.
+ * Les cartes suivantes ajoutent les leurs (`auth.*`, `household.*`, `admin.*`…).
+ */
+enum class LogEvent(val code: String) {
+    HTTP_REQUEST("http.request"),
+    HTTP_ERROR("http.error"),
+    APP_STARTED("app.started"),
+    APP_STOPPING("app.stopping"),
+    APP_STOPPED("app.stopped"),
+    APP_CONFIG_INVALID("app.config.invalid"),
+}
+
+/**
+ * Les seuls champs qu'une ligne de log peut porter, en plus de `correlationId`, `accountId` et
+ * `version` (posés automatiquement). Liste fermée : rien de personnel ne peut y entrer par erreur
+ * (logs.md, « Ce qu'on ne journalise jamais »).
+ */
+enum class LogField(val key: String) {
+    METHOD("method"),
+    ROUTE("route"),
+    STATUS("status"),
+    DURATION_MS("durationMs"),
+    ERROR_CODE("errorCode"),
+    HTTP_PORT("httpPort"),
+    HEALTH_PORT("healthPort"),
+    REASON("reason"),
+    /** Seulement sur les lignes `app.*` : pendant une requête, `version` vient déjà du contexte. */
+    VERSION("version"),
+}
+
+/**
+ * La seule façon d'écrire un log dans l'app : un code `event` et des champs de la liste fermée.
+ * Le message de la ligne est le code de l'événement, jamais un texte libre.
+ */
+object AppLog {
+    private val logger: Logger = LoggerFactory.getLogger("serelina")
+
+    fun info(event: LogEvent, vararg fields: Pair<LogField, Any?>) {
+        if (logger.isInfoEnabled) logger.info(event.code, *arguments(fields))
+    }
+
+    fun warn(event: LogEvent, vararg fields: Pair<LogField, Any?>) {
+        if (logger.isWarnEnabled) logger.warn(event.code, *arguments(fields))
+    }
+
+    /** [error] n'est écrit qu'avec ses classes et ses lignes de code (SafeThrowableConverter), jamais son message. */
+    fun error(event: LogEvent, error: Throwable?, vararg fields: Pair<LogField, Any?>) {
+        if (logger.isErrorEnabled) logger.error(event.code, *arguments(fields), error)
+    }
+
+    private fun arguments(fields: Array<out Pair<LogField, Any?>>): Array<Any> =
+        fields.filter { it.second != null }
+            .map { (field, value) -> StructuredArguments.keyValue(field.key, value) }
+            .toTypedArray()
+}
