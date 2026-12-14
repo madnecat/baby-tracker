@@ -10,12 +10,16 @@ import fr.candelaresi.serelina.app.health.ShutdownState
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.app.logging.LogField
+import fr.candelaresi.serelina.app.mail.SmtpEmailSender
+import fr.candelaresi.serelina.app.mail.TransactionalEmails
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.Migrations
 import io.ktor.server.engine.connector
 import io.ktor.server.engine.embeddedServer
 import io.ktor.server.netty.Netty
+import kotlinx.coroutines.runBlocking
 import org.slf4j.LoggerFactory
+import java.time.Clock
 import kotlin.system.exitProcess
 
 /**
@@ -65,10 +69,16 @@ private fun runMigrations(): Int {
 
 private fun runApi() {
     val options = readOptions()
+    val mailOptions = options.mail ?: run {
+        AppLog.error(LogEvent.APP_CONFIG_INVALID, null, LogField.REASON to "mail is missing: the API needs an SMTP server")
+        exitProcess(2)
+    }
     (LoggerFactory.getLogger("serelina") as Logger).level = Level.toLevel(options.logLevel)
 
     val database = Database(options.database.toSettings())
     val shutdown = ShutdownState()
+    val clock = Clock.systemUTC()
+    val emails = TransactionalEmails(SmtpEmailSender(mailOptions, clock), options.webOrigin)
     val deps = AppDependencies(
         version = AppVersion.value,
         httpPort = options.httpPort,
@@ -76,7 +86,9 @@ private fun runApi() {
         webOrigin = options.webOrigin,
         // Prêt : la base répond et a joué toutes les migrations que cette version connaît.
         readiness = ReadinessCheck { database.isReady() },
+        emails = emails,
         shutdown = shutdown,
+        clock = clock,
     )
 
     val server = embeddedServer(
@@ -97,6 +109,8 @@ private fun runApi() {
             if (shutdown.markStopping()) AppLog.info(LogEvent.APP_STOPPING, LogField.VERSION to AppVersion.value)
         }
         monitor.subscribe(io.ktor.server.application.ApplicationStopped) {
+            // Les e-mails en cours ont 5 s pour partir ; les autres sont loggés et abandonnés.
+            runBlocking { emails.close() }
             database.close()
             AppLog.info(LogEvent.APP_STOPPED, LogField.VERSION to AppVersion.value)
         }

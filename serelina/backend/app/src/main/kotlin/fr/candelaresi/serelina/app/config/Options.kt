@@ -27,6 +27,11 @@ data class Options(
     /** Niveau des logs de l'app (`INFO` en prod). Les bibliothèques restent à `WARN`. */
     val logLevel: String = "INFO",
     val database: DatabaseOptions,
+    /**
+     * Le serveur SMTP des e-mails de confirmation et de mot de passe oublié (B-115). Obligatoire pour
+     * l'API ; la commande `migrate` n'envoie rien et s'en passe.
+     */
+    val mail: MailOptions? = null,
 ) {
     init {
         require(httpPort != healthPort) { "httpPort and healthPort must differ" }
@@ -36,7 +41,7 @@ data class Options(
 
     /** Affichable sans risque : sans mot de passe. */
     override fun toString(): String =
-        "Options(httpPort=$httpPort, healthPort=$healthPort, webOrigin=$webOrigin, logLevel=$logLevel, database=$database)"
+        "Options(httpPort=$httpPort, healthPort=$healthPort, webOrigin=$webOrigin, logLevel=$logLevel, database=$database, mail=$mail)"
 }
 
 @Serializable
@@ -49,6 +54,49 @@ data class DatabaseOptions(
     fun toSettings(): DatabaseSettings = DatabaseSettings(jdbcUrl, user, password, maxPoolSize)
 
     override fun toString(): String = toSettings().toString()
+}
+
+/**
+ * Comment parler au serveur SMTP. Même idée que les options `smtp_*` de la 0.20 (`server/src/mailer.js`),
+ * mais le chiffrement est écrit en clair au lieu d'être deviné d'après le port.
+ */
+@Serializable
+data class MailOptions(
+    val host: String,
+    /** 465 avec `TLS`, 587 avec `STARTTLS`, 1025 pour Mailpit en local. */
+    val port: Int,
+    val security: SmtpSecurity,
+    /** Vides seulement pour un serveur sans connexion, comme Mailpit en local. */
+    val username: String? = null,
+    val password: String? = null,
+    /** L'adresse d'expédition, ex. `serelina@candelaresi.fr`. Le nom affiché est toujours « Serelina ». */
+    val fromAddress: String,
+) {
+    init {
+        require(host.isNotBlank()) { "mail.host must not be empty" }
+        require(port in 1..65535) { "mail.port must be between 1 and 65535" }
+        require(fromAddress.matches(Regex("[^@\\s]+@[^@\\s]+\\.[^@\\s]+"))) { "mail.fromAddress must be an e-mail address" }
+        require((username == null) == (password == null)) { "mail.username and mail.password go together" }
+        // Jamais un mot de passe en clair sur le réseau : sans chiffrement, pas de connexion.
+        require(security != SmtpSecurity.NONE || username == null) { "mail.security NONE is only for a local server without login" }
+    }
+
+    /** Affichable sans risque : sans identifiant ni mot de passe. */
+    override fun toString(): String =
+        "MailOptions(host=$host, port=$port, security=$security, login=${username != null})"
+}
+
+/** Le chiffrement de la connexion SMTP. */
+@Serializable
+enum class SmtpSecurity {
+    /** Chiffré dès la connexion (port 465). */
+    TLS,
+
+    /** Connexion en clair, puis passage au chiffré obligatoire avant tout identifiant (port 587). */
+    STARTTLS,
+
+    /** Aucun chiffrement : seulement Mailpit en local, sans identifiant. */
+    NONE,
 }
 
 /** Fichier d'options absent ou invalide. Le message ne recopie jamais le contenu du fichier (il contient des secrets). */

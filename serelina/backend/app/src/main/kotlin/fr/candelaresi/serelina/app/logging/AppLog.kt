@@ -18,6 +18,10 @@ enum class LogEvent(val code: String) {
     DB_MIGRATION_STARTED("db.migration.started"),
     DB_MIGRATION_SUCCEEDED("db.migration.succeeded"),
     DB_MIGRATION_FAILED("db.migration.failed"),
+    /** Un e-mail accepté par le serveur SMTP (B-115). */
+    MAIL_SENT("mail.sent"),
+    /** Un e-mail que le serveur SMTP n'a pas pris : en ERROR, il faut regarder (logs.md). */
+    MAIL_FAILED("mail.failed"),
 }
 
 /**
@@ -39,6 +43,10 @@ enum class LogField(val key: String) {
     SCHEMA_TO("schemaTo"),
     /** Nombre de migrations jouées. */
     MIGRATIONS_APPLIED("migrationsApplied"),
+    /** Le modèle d'un e-mail (`mail.*`) : `verify` ou `reset`. Jamais l'adresse. */
+    TEMPLATE("template"),
+    /** La langue d'un e-mail (`mail.*`) : `fr` ou `en`. */
+    LANGUAGE("language"),
     /** Seulement sur les lignes `app.*` : pendant une requête, `version` vient déjà du contexte. */
     VERSION("version"),
 }

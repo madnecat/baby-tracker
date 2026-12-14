@@ -8,6 +8,7 @@ import fr.candelaresi.serelina.app.http.installErrorHandling
 import fr.candelaresi.serelina.app.http.installRequestLogging
 import fr.candelaresi.serelina.app.http.installRequestProtection
 import fr.candelaresi.serelina.app.http.versionRoutes
+import fr.candelaresi.serelina.app.mail.TransactionalEmails
 import fr.candelaresi.serelina.contract.ApiHeaders
 import fr.candelaresi.serelina.contract.ApiJson
 import io.ktor.serialization.kotlinx.json.json
@@ -27,6 +28,8 @@ class AppDependencies(
     val healthPort: Int,
     val webOrigin: String,
     val readiness: ReadinessCheck,
+    /** Les e-mails de confirmation et de mot de passe oublié (B-115), utilisés par B-103 et B-104. */
+    val emails: TransactionalEmails,
     val shutdown: ShutdownState = ShutdownState(),
     val clock: Clock = Clock.systemUTC(),
 )

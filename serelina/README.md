@@ -22,6 +22,10 @@ Au démarrage, le service `migrate` joue les migrations de la base (compte propr
 
 Les ports ne gênent pas la 0.20 (8099) et n'écoutent que sur la machine (`127.0.0.1`). La base vit dans un volume jetable : `docker compose down -v` l'efface. **Données fictives seulement**, jamais de copie de la prod.
 
+### Les e-mails
+
+En local, l'API envoie ses e-mails (confirmation d'adresse, mot de passe oublié) à **Mailpit**, un faux serveur qui les garde sans rien envoyer : on les lit sur http://localhost:8025. Le détail : [`docs/v1/emails.md`](../docs/v1/emails.md).
+
 ### Le foyer de démo
 
 Un foyer entièrement fictif (deux parents, un aidant, un bébé de 7 semaines, une semaine de saisies, une vitamine D, des poches au congélateur), pour essayer l'app à la main. Avec la base de docker compose lancée :
@@ -84,3 +88,7 @@ L'app lit ses réglages dans un fichier JSON dont le chemin est dans la variable
 | `logLevel` | `INFO` | niveau des logs de l'app (les bibliothèques restent à `WARN`) |
 | `database.jdbcUrl`, `.user`, `.password` | — | connexion avec le compte applicatif `serelina_app` |
 | `database.maxPoolSize` | 10 | taille du pool de connexions |
+| `mail.host`, `.port` | — | serveur SMTP des e-mails (obligatoire pour l'API, inutile pour `migrate`) |
+| `mail.security` | — | `TLS` (port 465), `STARTTLS` (port 587) ou `NONE` (Mailpit en local, sans identifiant) |
+| `mail.username`, `.password` | vides | identifiants SMTP ; refusés avec `NONE` |
+| `mail.fromAddress` | — | adresse d'expédition ; le nom affiché est « Serelina » |

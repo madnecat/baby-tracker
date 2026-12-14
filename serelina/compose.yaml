@@ -1,6 +1,7 @@
 # La v1.0 en local, à côté de la 0.20, sans la gêner : `docker compose up` depuis serelina/
 #   API     http://localhost:8090/v1/version   page de l'API : http://localhost:8090/docs
 #   Santé   http://localhost:8091/health/ready
+#   E-mails http://localhost:8025  (Mailpit : garde les e-mails envoyés, rien ne sort vers Internet)
 # Au démarrage, le service `migrate` joue les migrations, puis l'API démarre.
 # Ports différents de la 0.20 (8099). Tout n'écoute que sur 127.0.0.1.
 # Données fictives seulement : la base vit dans un volume Docker jetable (`docker compose down -v`).
@@ -64,7 +65,16 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+      mailpit:
+        condition: service_started
     stop_grace_period: 30s
+
+  # Faux serveur SMTP : il reçoit les e-mails de l'API (confirmation, mot de passe oublié) et les
+  # montre dans une page web, sans jamais les envoyer pour de vrai.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:8025:8025"
 
 volumes:
   db:

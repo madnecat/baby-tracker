@@ -2,6 +2,8 @@ package fr.candelaresi.serelina.app
 
 import fr.candelaresi.serelina.app.health.ReadinessCheck
 import fr.candelaresi.serelina.app.health.ShutdownState
+import fr.candelaresi.serelina.app.mail.InMemoryEmailSender
+import fr.candelaresi.serelina.app.mail.TransactionalEmails
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.server.application.Application
@@ -22,12 +24,14 @@ val FIXED_CLOCK: Clock = Clock.fixed(Instant.parse("2026-03-29T01:30:00Z"), Zone
 fun testDeps(
     readiness: ReadinessCheck = ReadinessCheck { true },
     shutdown: ShutdownState = ShutdownState(),
+    mailbox: InMemoryEmailSender = InMemoryEmailSender(),
 ) = AppDependencies(
     version = "9.9.9-test",
     httpPort = API_PORT,
     healthPort = HEALTH_PORT,
     webOrigin = WEB_ORIGIN,
     readiness = readiness,
+    emails = TransactionalEmails(mailbox, WEB_ORIGIN),
     shutdown = shutdown,
     clock = FIXED_CLOCK,
 )

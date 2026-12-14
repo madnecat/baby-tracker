@@ -16,6 +16,8 @@ junit = "6.1.3"
 testcontainers = "2.0.5"
 konsist = "0.18.1"
 kover = "0.9.11"
+angus-mail = "2.0.5"
+greenmail = "2.1.18"
 # Image PostgreSQL : la même dans les tests, docker compose et la prod (B-116).
 postgres-image = "postgres:18.7"
 
@@ -39,6 +41,11 @@ ktor-server-routing-openapi = { module = "io.ktor:ktor-server-routing-openapi", 
 ktor-server-swagger = { module = "io.ktor:ktor-server-swagger", version.ref = "ktor" }
 ktor-server-test-host = { module = "io.ktor:ktor-server-test-host", version.ref = "ktor" }
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
+
+# Jakarta Mail (implémentation Angus) : l'envoi SMTP des e-mails (B-115).
+angus-mail = { module = "org.eclipse.angus:angus-mail", version.ref = "angus-mail" }
+# Serveur SMTP en mémoire, pour les tests : il reçoit les e-mails et le test les relit.
+greenmail = { module = "com.icegreen:greenmail", version.ref = "greenmail" }
 
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 logstash-logback-encoder = { module = "net.logstash.logback:logstash-logback-encoder", version.ref = "logstash-encoder" }
