@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 
-/** Le texte des deux e-mails, dans les deux langues (B-115). */
+/** Le texte des trois e-mails, dans les deux langues (B-115). */
 class EmailTemplatesTest {
     private val link = "https://serelina.example.test/verify-email#token=AAAAAAAAAAAAAAAAAAAAAA"
 
@@ -14,6 +14,7 @@ class EmailTemplatesTest {
         listOf(
             EmailTemplates.verify("alice@example.test", "Alice", lang, link),
             EmailTemplates.reset("alice@example.test", "Alice", lang, link),
+            EmailTemplates.accountExists("alice@example.test", "Alice", lang, link),
         )
     }
 
@@ -50,6 +51,17 @@ class EmailTemplatesTest {
         // Vocabulaire des écrans (H7.2 bis) : « création du compte », pas « inscription ».
         val verifyFr = EmailTemplates.verify("a@example.test", "Alice", EmailLanguage.FR, link).text
         assertContains(verifyFr, "terminer la création de votre compte")
+    }
+
+    @Test
+    fun `l'e-mail deja un compte renvoie vers le mot de passe oublie, sans jeton`() {
+        val forgot = "https://serelina.example.test/forgot-password"
+        val fr = EmailTemplates.accountExists("a@example.test", "Alice", EmailLanguage.FR, forgot)
+        assertEquals(EmailTemplate.ACCOUNT_EXISTS, fr.template)
+        assertContains(fr.text, "Mot de passe oublié ?")
+        assertContains(fr.text, forgot)
+        assertFalse(fr.text.contains("token"), fr.text)
+        assertContains(EmailTemplates.accountExists("a@example.test", "Alice", EmailLanguage.EN, forgot).text, "Forgot your password?")
     }
 
     @Test

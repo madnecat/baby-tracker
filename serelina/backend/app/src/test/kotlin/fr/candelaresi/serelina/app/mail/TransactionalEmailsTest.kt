@@ -40,6 +40,16 @@ class TransactionalEmailsTest {
     }
 
     @Test
+    fun `l'e-mail deja un compte mene a la page du mot de passe oublie`() = runBlocking {
+        val mailbox = InMemoryEmailSender()
+        val emails = TransactionalEmails(mailbox, origin)
+        withTimeout(5_000) { emails.sendAccountExists("alice@example.test", "Alice", EmailLanguage.FR).join() }
+        val email = mailbox.sent.single()
+        assertEquals(EmailTemplate.ACCOUNT_EXISTS, email.template)
+        assertContains(email.text, "$origin/forgot-password")
+    }
+
+    @Test
     fun `un jeton trop court ou avec des caracteres inattendus est refuse`() {
         val emails = TransactionalEmails(InMemoryEmailSender(), origin)
         for (bad in listOf("court", "a".repeat(21), "jeton avec espaces et assez long", "x".repeat(30) + "&next=evil")) {
@@ -97,12 +107,34 @@ class TransactionalEmailsTest {
     }
 
     @Test
-    fun `a l'arret, un envoi bloque est coupe apres le delai de grace`() = runBlocking {
-        val blocked = EmailSender { java.util.concurrent.CountDownLatch(1).await() } // un serveur qui ne répond jamais
-        val emails = TransactionalEmails(blocked, origin)
-        val job = emails.sendAddressVerification("alice@example.test", "Alice", EmailLanguage.FR, token)
-        withTimeout(5_000) { emails.close(grace = kotlin.time.Duration.parse("200ms")) }
-        assertTrue(job.isCancelled)
+    fun `a l'arret, un envoi bloque est logge puis abandonne apres le delai de grace`() = runBlocking {
+        LogCapture().use { logs ->
+            val never = java.util.concurrent.CountDownLatch(1)
+            val blocked = EmailSender { never.await() } // un serveur qui ne répond jamais
+            val emails = TransactionalEmails(blocked, origin)
+            emails.sendAddressVerification("alice@example.test", "Alice", EmailLanguage.FR, token)
+            withTimeout(5_000) { emails.close(grace = kotlin.time.Duration.parse("200ms")) }
+            val line = logs.lines().single { it.contains("\"mail.failed\"") }
+            assertContains(line, "\"reason\":\"shutdown\"")
+            assertContains(line, "\"template\":\"verify\"")
+            assertSafe(line)
+        }
+    }
+
+    @Test
+    fun `au-dela de la file maximale, un nouvel e-mail est refuse et logge`() = runBlocking {
+        LogCapture().use { logs ->
+            val release = java.util.concurrent.CountDownLatch(1)
+            val mailbox = InMemoryEmailSender()
+            val slow = EmailSender { email -> release.await(); mailbox.send(email) }
+            val emails = TransactionalEmails(slow, origin, maxPending = 3)
+            val jobs = (1..4).map { emails.sendPasswordReset("alice@example.test", "Alice", EmailLanguage.EN, token) }
+            assertTrue(jobs.last().isCompleted)
+            assertContains(logs.lines().single { it.contains("\"mail.failed\"") }, "\"reason\":\"queue_full\"")
+            release.countDown()
+            withTimeout(5_000) { emails.close() }
+            assertEquals(3, mailbox.sent.size)
+        }
     }
 
     private fun assertSafe(line: String) {

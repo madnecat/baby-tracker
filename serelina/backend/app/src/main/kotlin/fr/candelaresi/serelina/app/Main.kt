@@ -109,7 +109,7 @@ private fun runApi() {
             if (shutdown.markStopping()) AppLog.info(LogEvent.APP_STOPPING, LogField.VERSION to AppVersion.value)
         }
         monitor.subscribe(io.ktor.server.application.ApplicationStopped) {
-            // Les e-mails en cours partent avant la fermeture (ou sont coupés après 20 s).
+            // Les e-mails en cours ont 5 s pour partir ; les autres sont loggés et abandonnés.
             runBlocking { emails.close() }
             database.close()
             AppLog.info(LogEvent.APP_STOPPED, LogField.VERSION to AppVersion.value)

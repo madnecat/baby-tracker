@@ -1,10 +1,10 @@
 package fr.candelaresi.serelina.app.mail
 
 /**
- * Un e-mail prêt à partir, et les deux seuls modèles de la v1.0 (docs/v1/backlog.md, B-115).
+ * Un e-mail prêt à partir, et les trois seuls modèles de la v1.0 (docs/v1/emails.md, B-115).
  *
  * Pas d'e-mail de rappel, pas d'invitation par e-mail (les invitations passent par un lien ou un
- * QR code, B-105). Un troisième modèle se discute avant d'être ajouté.
+ * QR code, B-105). Un nouveau modèle se discute avec Thomas avant d'être ajouté.
  */
 data class OutgoingEmail(
     val to: String,
@@ -25,6 +25,9 @@ enum class EmailTemplate(val code: String) {
 
     /** « Mot de passe oublié » (B-104). */
     RESET("reset"),
+
+    /** « Vous avez déjà un compte », inscription sur une adresse déjà confirmée (B-103). */
+    ACCOUNT_EXISTS("exists"),
 }
 
 /** Les langues des e-mails : celles de la colonne `accounts.language`. */

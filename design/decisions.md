@@ -17,7 +17,7 @@
 ## Données, serveur, méthode
 
 - Toutes les données sur le serveur de Thomas, hébergé au Royaume-Uni, sécurisées et sauvegardées. Une base PostgreSQL pour tous les foyers, isolés par une règle de la base (2026-12-08, `docs/v1/base-de-donnees.md`) ; la 0.20 garde sa base SQLite par foyer.
-- **v1.0 = une API seule, sans tâche planifiée.** Pas de notifications, pas de rappels, pas d'e-mails de rappel. Seuls e-mails : confirmation d'adresse et mot de passe oublié. Les sauvegardes nocturnes restent une tâche de l'infrastructure (CronJob Kubernetes), hors API.
+- **v1.0 = une API seule, sans tâche planifiée.** Pas de notifications, pas de rappels, pas d'e-mails de rappel. Seuls e-mails : confirmation d'adresse, mot de passe oublié, et « vous avez déjà un compte » quand on s'inscrit avec une adresse déjà confirmée (ajouté par Thomas le 14 déc., B-115 ; `docs/v1/emails.md`). Les sauvegardes nocturnes restent une tâche de l'infrastructure (CronJob Kubernetes), hors API.
 - Ce qui se calcule « à la volée » à l'ouverture d'un écran reste permis (ex. poches qui périment).
 - La 0.20 reste en ligne jusqu'à ce que la v1.0 ait fait ses preuves. Code dans `madnecat/baby-tracker`.
 - Refonte de l'algorithme de sommeil : chantier séparé, après le redesign.

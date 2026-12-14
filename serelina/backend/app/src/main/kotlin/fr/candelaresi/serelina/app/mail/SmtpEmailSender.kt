@@ -15,7 +15,7 @@ import java.util.Properties
  * Envoie un e-mail par SMTP, avec Jakarta Mail. Reprend `server/src/mailer.js` de la 0.20 :
  * - jamais d'identifiant envoyé sans chiffrement (TLS dès la connexion, ou STARTTLS obligatoire) ;
  * - le nom du serveur est vérifié contre son certificat ;
- * - délais courts (15 s) : un serveur SMTP bloqué ne retient pas l'app.
+ * - délais courts (15 s par opération réseau) : un serveur SMTP bloqué ne retient pas l'app.
  */
 class SmtpEmailSender(
     private val options: MailOptions,
@@ -48,6 +48,10 @@ class SmtpEmailSender(
         /** Les réglages de Jakarta Mail (noms `mail.smtp.*` de la documentation d'Angus Mail). */
         fun sessionProperties(options: MailOptions): Properties = Properties().apply {
             this["mail.transport.protocol"] = "smtp"
+            // Le nom annoncé au serveur (EHLO) et la fin du Message-ID : le domaine d'expédition,
+            // pas le nom de la machine (qui fuiterait et fait mauvais effet aux filtres anti-spam).
+            this["mail.from"] = options.fromAddress
+            this["mail.smtp.localhost"] = options.fromAddress.substringAfter('@')
             this["mail.smtp.host"] = options.host
             this["mail.smtp.port"] = options.port.toString()
             this["mail.smtp.auth"] = (options.username != null).toString()

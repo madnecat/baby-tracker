@@ -4,7 +4,7 @@ import fr.candelaresi.serelina.domain.account.EmailLinkValidity
 import kotlin.time.Duration
 
 /**
- * Le texte des deux e-mails, en français et en anglais (docs/v1/backlog.md, B-115).
+ * Le texte des trois e-mails, en français et en anglais (docs/v1/backlog.md, B-115 ; docs/v1/emails.md).
  *
  * Le ton suit l'app : vouvoiement, phrases courtes, rien d'alarmant. Chaque e-mail dit ce qu'il faut
  * faire, combien de temps le lien marche, et quoi faire si on n'a rien demandé.
@@ -85,6 +85,51 @@ object EmailTemplates {
                     |This link is valid for $validity and works only once. For your security, once you've chosen it, your other devices will be signed out.
                     |
                     |If you didn't ask for this, ignore this email: your password stays the same.
+                    |
+                    |Serelina
+                """.trimMargin(),
+            )
+        }
+    }
+
+    /**
+     * Inscription sur une adresse qui a déjà un compte confirmé (docs/v1/api.md, `POST /auth/signup`).
+     * Sans jeton : l'API répond comme pour une nouvelle adresse, et seul le titulaire de la boîte apprend
+     * que le compte existe. Le lien mène à « Mot de passe oublié ? ».
+     */
+    fun accountExists(to: String, displayName: String, language: EmailLanguage, forgotPasswordLink: String): OutgoingEmail {
+        val hello = greeting(displayName, language)
+        return when (language) {
+            EmailLanguage.FR -> OutgoingEmail(
+                to, EmailTemplate.ACCOUNT_EXISTS, language,
+                subject = "Vous avez déjà un compte Serelina",
+                text = """
+                    |$hello
+                    |
+                    |Quelqu'un a voulu créer un compte Serelina avec cette adresse e-mail, mais elle a déjà un compte. Il n'y a rien à créer : connectez-vous avec cette adresse et votre mot de passe.
+                    |
+                    |Mot de passe oublié ? Pour en choisir un nouveau, ouvrez ce lien :
+                    |
+                    |$forgotPasswordLink
+                    |
+                    |Si vous n'avez rien demandé, ignorez cet e-mail : votre compte ne change pas.
+                    |
+                    |Serelina
+                """.trimMargin(),
+            )
+            EmailLanguage.EN -> OutgoingEmail(
+                to, EmailTemplate.ACCOUNT_EXISTS, language,
+                subject = "You already have a Serelina account",
+                text = """
+                    |$hello
+                    |
+                    |Someone tried to create a Serelina account with this email address, but it already has one. There's nothing to create: sign in with this address and your password.
+                    |
+                    |Forgot your password? To choose a new one, open this link:
+                    |
+                    |$forgotPasswordLink
+                    |
+                    |If you didn't ask for this, ignore this email: your account stays the same.
                     |
                     |Serelina
                 """.trimMargin(),

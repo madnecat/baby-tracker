@@ -107,7 +107,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 - **Dépend de** : B-103.
 
 ### B-115 · E-mails transactionnels — S
-- Deux e-mails seulement : confirmation d'adresse et mot de passe oublié, en français et en anglais, envoyés à la demande (reprendre `mailer.js`). Aucun e-mail de rappel.
+- Trois e-mails seulement : confirmation d'adresse, mot de passe oublié, et « vous avez déjà un compte » (ajouté par Thomas le 14 déc.), en français et en anglais, envoyés à la demande (reprendre la partie SMTP de `mailer.js`). Aucun e-mail de rappel. Fait : `docs/v1/emails.md`.
 - **Dépend de** : B-101.
 
 ### B-116 · Déploiement de la v1 à côté de la 0.20 — M

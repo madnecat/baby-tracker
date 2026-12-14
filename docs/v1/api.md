@@ -100,7 +100,7 @@ Abréviations : `{h}` = `householdId`, `{p}` = `personId`. **P** = parents seule
 | `POST /auth/login` | — | `email`, `password`. Répond la session et le compte (`GET /me`). Limitation des tentatives (`login_attempts`). `EMAIL_NOT_VERIFIED` et `ACCOUNT_BLOCKED` ne sortent qu'après un mot de passe correct. |
 | `POST /auth/logout` | connecté | Ferme cette session. |
 | `POST /auth/logout-others` | connecté | Ferme toutes les autres sessions du compte (« Me déconnecter de mes autres appareils »). |
-| `POST /auth/password-reset` | — | `email`. Répond toujours `202` ; envoie le lien (1 h, usage unique) si le compte existe. |
+| `POST /auth/password-reset` | — | `email`. Répond toujours `202` ; envoie le lien (1 h, usage unique) si le compte existe. Une fois par minute au plus par adresse, comme le renvoi du lien de confirmation (pas de bombardement d'une boîte). Même travail que le compte existe ou non (un jeton est tiré et haché dans les deux cas). |
 | `POST /auth/password-reset/inspect` | — | `token`. Répond l'adresse (« Pour parent@example.test », H7.13), ou `TOKEN_INVALID` (H7.15). Le jeton passe dans le corps, jamais dans l'adresse. |
 | `POST /auth/password-reset/confirm` | — | `token`, `newPassword`. Change le mot de passe, ferme toutes les autres sessions, marque l'adresse comme confirmée (le lien l'a prouvée), **ouvre une session** (H7.14). |
 | `GET /me` | connecté | Le compte : `displayName`, `email`, `language`, `units`, `theme`, `healthConsentAt`, `isAdmin`, et son foyer (`id`, `timezone`, `role`) avec **les personnes que ce compte peut voir** (seulement les enfants pour un aidant). C'est le premier appel de l'app, et celui qui donne la liste de « Changer de personne ». |

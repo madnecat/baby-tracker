@@ -34,6 +34,8 @@ dependencies {
     testImplementation(libs.greenmail) {
         // GreenMail tire JUnit 4 pour ses propres règles de test : on n'en a pas besoin.
         exclude(group = "junit", module = "junit")
+        // …et Jakarta Mail en un seul paquet, qui doublonnerait angus-mail : les tests gardent les classes de la prod.
+        exclude(group = "org.eclipse.angus", module = "jakarta.mail")
     }
 }
 

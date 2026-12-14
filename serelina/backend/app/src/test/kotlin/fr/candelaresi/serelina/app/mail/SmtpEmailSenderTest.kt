@@ -8,6 +8,8 @@ import fr.candelaresi.serelina.app.config.MailOptions
 import fr.candelaresi.serelina.app.config.SmtpSecurity
 import jakarta.mail.MessagingException
 import jakarta.mail.internet.InternetAddress
+import javax.net.ssl.SSLException
+import javax.net.ssl.SSLHandshakeException
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -55,18 +57,39 @@ class SmtpEmailSenderTest {
         assertContains(body, "Bonjour Cléo,")
         assertContains(body, link)
         assertTrue(GreenMailUtil.getBody(received).isNotBlank())
+        // Le Message-ID finit par le domaine d'expédition, pas par le nom de la machine.
+        assertTrue(received.messageID.endsWith("@example.test>"), received.messageID)
     }
 
     @Test
     fun `avec TLS ou STARTTLS, l'app ne parle jamais en clair a un serveur non chiffre`() {
         val email = EmailTemplates.verify("cleo@example.test", "Cléo", EmailLanguage.EN, link)
-        for (security in listOf(SmtpSecurity.TLS, SmtpSecurity.STARTTLS)) {
-            assertFailsWith<MessagingException>(security.name) {
-                SmtpEmailSender(options(security), FIXED_CLOCK).send(email)
-            }
-        }
+        // TLS : la poignée de main échoue, le serveur ne parle pas TLS.
+        val tls = assertFailsWith<MessagingException> { SmtpEmailSender(options(SmtpSecurity.TLS), FIXED_CLOCK).send(email) }
+        assertTrue(causes(tls).any { it is SSLException }, causes(tls).toString())
+        // STARTTLS : le passage au chiffré échoue (certificat de test non reconnu), et l'app s'arrête au
+        // lieu de continuer en clair.
+        val starttls = assertFailsWith<MessagingException> { SmtpEmailSender(options(SmtpSecurity.STARTTLS), FIXED_CLOCK).send(email) }
+        assertTrue(causes(starttls).any { it is SSLException }, causes(starttls).toString())
         assertEquals(0, smtp.receivedMessages.size)
     }
+
+    @Test
+    fun `un serveur chiffre dont le certificat n'est pas reconnu est refuse`() {
+        val smtps = GreenMail(ServerSetupTest.SMTPS.dynamicPort())
+        smtps.start()
+        try {
+            val options = MailOptions(host = "127.0.0.1", port = smtps.smtps.port, security = SmtpSecurity.TLS, fromAddress = "serelina@example.test")
+            val email = EmailTemplates.verify("cleo@example.test", "Cléo", EmailLanguage.EN, link)
+            val e = assertFailsWith<MessagingException> { SmtpEmailSender(options, FIXED_CLOCK).send(email) }
+            assertTrue(causes(e).any { it is SSLHandshakeException }, causes(e).toString())
+            assertEquals(0, smtps.receivedMessages.size)
+        } finally {
+            smtps.stop()
+        }
+    }
+
+    private fun causes(e: Throwable): List<Throwable> = generateSequence(e) { it.cause }.toList()
 
     @Test
     fun `les reglages imposent le chiffrement et la verification du certificat`() {
