@@ -1,11 +1,23 @@
-# Handover — où on en est (2026-12-14, après B-101)
+# Handover — où on en est (2026-12-14, fin de journée)
 
 ## Où on en est
 
-- Lot 0 (cadrage v1.0) : B-001 à B-010 faits et mergés (PR #26 et #27). B-011 (adapter le design) attend le travail sur le front (décision de Thomas du 2026-12-14).
-- **B-101 (squelette du backend)** : en PR depuis la branche `claude/project-thread-kf7faa`. Le dossier `serelina/` existe, avec son build Gradle, sa CI (`serelina-ci.yml`) et `docker compose up`. Ce qui est reporté à d'autres cartes est listé dans la PR.
+- **Lot 0 (cadrage v1.0)** : B-001 à B-010 faits et mergés (PR #26 : migration, tests, plan ; PR #27 : audit des écrans). B-011 (adapter le design) attend le travail sur le front (décision de Thomas du 2026-12-14). Les décisions de Thomas sont dans les sections « Décisions de Thomas » de chaque doc de `docs/v1/`, et résumées plus bas.
+- **B-101 (squelette du backend) : fait**, PR #28 mergée le 2026-12-14. Le dossier `serelina/` existe : build Gradle (JDK 25, Kotlin 2.5.0, Ktor 3.6.2, PostgreSQL 18.7), options JSON, logs JSON, `/health/live` et `/health/ready` (port 8081), codes d'erreur stables, `GET /v1/version`, OpenAPI sur `/docs`, 37 tests, CI `serelina-ci.yml`, Dependabot, skill `serelina-backend`. Mode d'emploi : `serelina/README.md`.
+- **Reporté de B-101** (ces points ont besoin des tables) :
+  - migrations Flyway, `/health/ready` qui vérifie la version du schéma, builders de données fictives (`testFixtures`) et foyer de démo → **B-102** ;
+  - authentification par cookie (web) ou jeton (apps) → **B-103** (comptes et connexion par e-mail) ;
+  - temps réel (WebSocket `/live`, `LISTEN` / `NOTIFY`) et sa vérification d'origine → **B-107** (saisies et minuteurs).
+- **Pas encore fait** : la décision du jalon J1 « on continue en Kotlin » (case de la PR #28, pas cochée), et `./gradlew check` sur le PC de Thomas.
+- **Prochaine carte : B-102 (schéma de la base)**, puis B-115 (e-mails transactionnels) et B-116 (déploiement de la v1 sur le VPS) ; en parallèle C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
 - La 0.20 tourne sur le **VPS** (Docker Compose), pas sur le Pi : le skill `deploy` du dépôt est à mettre à jour.
-- Suite prévue (`plan.md`) : B-102 (schéma de la base), B-115 (e-mails transactionnels), puis B-116 (déploiement de la v1 sur le VPS) ; en parallèle C-201 (projet Kotlin Multiplatform).
+
+## L'environnement de Thomas
+
+- **Mac** : le dépôt est dans `~/Documents/workspace/baby-tracker`, ouvert dans VS Code ; Docker Desktop installé. Pour lancer la v1 : `cd serelina && docker compose up --build`, puis http://localhost:8090/docs.
+- **PC Windows** : IntelliJ prévu pour le Kotlin ; Docker Desktop (WSL 2) pour les tests.
+- **Pour Claude** : le shell qui travaille dans le dossier local de Thomas n'atteint pas GitHub (refusé par le proxy). On code dans un clone cloud, on pousse une branche et on ouvre la PR ; Thomas fait `git pull` de son côté.
+- Le build Docker complet ne passe pas dans le conteneur cloud de Claude (réseau) : il est vérifié par la CI au merge.
 
 ## Les décisions du 2026-12-14, en bref
 
