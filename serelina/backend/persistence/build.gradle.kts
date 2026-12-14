@@ -1,7 +1,7 @@
-// Base PostgreSQL : connexions, comptes, puis migrations et dépôts (B-102).
+// Base PostgreSQL : connexions, comptes, migrations (Flyway), foyer déclaré par transaction.
 plugins {
     id("serelina.kotlin-jvm")
-    // Outils de test partagés avec backend/app : PostgreSQL de test, puis les builders (B-102).
+    // Outils de test partagés avec backend/app : PostgreSQL de test, builders de données fictives.
     `java-test-fixtures`
 }
 
@@ -11,8 +11,23 @@ dependencies {
     implementation(libs.hikari)
     implementation(libs.exposed.core)
     implementation(libs.exposed.jdbc)
+    implementation(libs.flyway.core)
+    runtimeOnly(libs.flyway.postgresql)
 
     testFixturesApi(libs.testcontainers.postgresql)
     testFixturesImplementation(libs.postgresql)
     testRuntimeOnly(libs.logback.classic)
+}
+
+// Le foyer de démo, dans la base de docker compose (serelina/README.md) :
+//   docker compose up -d   puis   ./gradlew :backend:persistence:loadDemoHousehold
+// Données fictives, construites avec les mêmes builders que les tests (docs/v1/tests.md).
+tasks.register<JavaExec>("loadDemoHousehold") {
+    group = "serelina"
+    description = "Charge un foyer de démo fictif dans la base locale de docker compose."
+    classpath = sourceSets["testFixtures"].runtimeClasspath
+    mainClass = "fr.candelaresi.serelina.persistence.testing.DemoHouseholdKt"
+    // Sans logs de bibliothèques ; accents lisibles dans tous les terminaux.
+    jvmArgs("-Dslf4j.internal.verbosity=ERROR", "-Dstdout.encoding=UTF-8")
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(libs.versions.jdk.get().toInt()) }
 }

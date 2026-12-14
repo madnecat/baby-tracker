@@ -12,7 +12,7 @@ import io.ktor.server.routing.route
 import io.ktor.utils.io.ExperimentalKtorApi
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** Ce que `/health/ready` vérifie. B-102 y ajoutera « le schéma est à la version attendue ». */
+/** Ce que `/health/ready` vérifie : la base répond et son schéma est à la version attendue (B-102). */
 fun interface ReadinessCheck {
     fun isReady(): Boolean
 }
@@ -29,7 +29,7 @@ class ShutdownState {
  * Les sondes de k3s, sur un port interne que ni l'ingress ni le tunnel ne publient (logs.md, « Santé »).
  *
  * - `/health/live` : le processus répond (sans la base : redémarrer le pod ne la réparerait pas) ;
- * - `/health/ready` : la base répond et le pod ne s'arrête pas. k3s n'envoie du trafic qu'aux pods prêts.
+ * - `/health/ready` : la base répond, son schéma est à jour, et le pod ne s'arrête pas. k3s n'envoie du trafic qu'aux pods prêts.
  */
 @OptIn(ExperimentalKtorApi::class)
 fun Route.healthRoutes(healthPort: Int, readiness: ReadinessCheck, shutdown: ShutdownState) {

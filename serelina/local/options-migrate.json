@@ -1,0 +1,9 @@
+{
+  // Options du service « migrate » de docker compose, en local (voir serelina/README.md). Valeurs fictives.
+  // Même fichier que options.json, avec le compte propriétaire des tables : seul lui joue les migrations.
+  "database": {
+    "jdbcUrl": "jdbc:postgresql://db:5432/serelina",
+    "user": "serelina_owner",
+    "password": "local-owner-password"
+  }
+}

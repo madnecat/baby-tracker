@@ -18,8 +18,19 @@ class HealthTest {
     @Test
     fun `ready repond 200 quand la vraie base repond`() {
         Database(TestPostgres.appSettings).use { db ->
-            serelinaTest(testDeps(readiness = { db.isReachable() })) {
+            serelinaTest(testDeps(readiness = { db.isReady() })) {
                 assertEquals(200, health().get("/health/ready").status.value)
+            }
+        }
+    }
+
+    @Test
+    fun `ready repond 503 quand la base repond mais n'a pas joue les migrations`() {
+        // Un pod plus récent que la base ne reçoit pas de trafic (base-de-donnees.md, « Migrations », règle 4).
+        val empty = TestPostgres.asApp(TestPostgres.freshDatabase("schema_en_retard"))
+        Database(empty).use { db ->
+            serelinaTest(testDeps(readiness = { db.isReady() })) {
+                assertEquals(503, health().get("/health/ready").status.value)
             }
         }
     }

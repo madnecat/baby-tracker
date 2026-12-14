@@ -18,7 +18,35 @@ docker compose up --build
 | Sondes de santé | http://localhost:8091/health/live, http://localhost:8091/health/ready |
 | PostgreSQL (compte `postgres`, mot de passe `local-superuser-password`) | `localhost:5433`, base `serelina` |
 
+Au démarrage, le service `migrate` joue les migrations de la base (compte propriétaire `serelina_owner`), puis l'API démarre : c'est le même ordre qu'en prod, où un Job de k3s joue les migrations avant les pods (B-116).
+
 Les ports ne gênent pas la 0.20 (8099) et n'écoutent que sur la machine (`127.0.0.1`). La base vit dans un volume jetable : `docker compose down -v` l'efface. **Données fictives seulement**, jamais de copie de la prod.
+
+### Le foyer de démo
+
+Un foyer entièrement fictif (deux parents, un aidant, un bébé de 7 semaines, une semaine de saisies, une vitamine D, des poches au congélateur), pour essayer l'app à la main. Avec la base de docker compose lancée :
+
+```sh
+docker compose up -d
+./gradlew :backend:persistence:loadDemoHousehold
+```
+
+Il ne se charge que dans une base locale. Pour repartir de zéro : `docker compose down -v`, puis les deux commandes.
+
+## La base de données
+
+Le schéma est décrit dans [`docs/v1/base-de-donnees.md`](../docs/v1/base-de-donnees.md). Les migrations sont des fichiers SQL numérotés dans [`backend/persistence/src/main/resources/db/migration`](backend/persistence/src/main/resources/db/migration) :
+
+| Fichier | Contenu |
+|---|---|
+| `V001__niveau_central.sql` | comptes, sessions, liens envoyés par e-mail, tentatives de connexion, administration, sauvegardes |
+| `V002__donnees_des_foyers.sql` | foyers, personnes, membres, invitations, fonctions, saisies, médicaments, croissance, congélateur, préférences |
+| `V003__isolation_des_foyers.sql` | la règle par ligne : une transaction ne voit que le foyer qu'elle a déclaré |
+
+- **Un fichier mergé n'est jamais modifié** : pour corriger, on ajoute `V004__….sql`. La CI refuse une PR qui modifie une migration déjà sur `main`.
+- **Lancer les migrations à la main** : `app migrate`, avec un fichier d'options dont le compte est `serelina_owner` (exemple : [`local/options-migrate.json`](local/options-migrate.json)).
+- **Lire ou écrire les données d'un foyer** : toujours dans `database.inHousehold(foyer) { … }`. Sans ça, les tables d'un foyer paraissent vides.
+- **`/health/ready`** répond `503` tant que la base n'a pas joué toutes les migrations que l'app connaît.
 
 ## Tests
 
@@ -37,7 +65,7 @@ La CI (`.github/workflows/serelina-ci.yml`) lance la même commande à chaque PR
 |---|---|---|
 | `shared/api-contract` | Formats des requêtes et des réponses, codes d'erreur, chemins. Aucune règle | kotlinx.serialization |
 | `backend/domain` | Règles métier, Kotlin pur (vide au squelette) | `api-contract` |
-| `backend/persistence` | PostgreSQL : pool de connexions, comptes ; migrations et tables avec B-102 | `domain` |
+| `backend/persistence` | PostgreSQL : pool de connexions, comptes, migrations (Flyway), foyer déclaré par transaction ; builders de données fictives et foyer de démo (`testFixtures`) | `domain` |
 | `backend/app` | Ktor : routes, options, logs, santé, erreurs, OpenAPI ; point d'entrée | tout le backend |
 | `architecture-tests` | Vérifie les règles de dépendance ci-dessus (Konsist) | — |
 | `build-logic` | Réglages Gradle communs (JDK, tests en fuseau `Asia/Kolkata`, couverture) | — |

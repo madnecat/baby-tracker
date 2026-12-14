@@ -15,6 +15,9 @@ enum class LogEvent(val code: String) {
     APP_STOPPING("app.stopping"),
     APP_STOPPED("app.stopped"),
     APP_CONFIG_INVALID("app.config.invalid"),
+    DB_MIGRATION_STARTED("db.migration.started"),
+    DB_MIGRATION_SUCCEEDED("db.migration.succeeded"),
+    DB_MIGRATION_FAILED("db.migration.failed"),
 }
 
 /**
@@ -31,6 +34,11 @@ enum class LogField(val key: String) {
     HTTP_PORT("httpPort"),
     HEALTH_PORT("healthPort"),
     REASON("reason"),
+    /** Version du schéma avant et après une migration (`db.migration.*`), ex. « 3 ». */
+    SCHEMA_FROM("schemaFrom"),
+    SCHEMA_TO("schemaTo"),
+    /** Nombre de migrations jouées. */
+    MIGRATIONS_APPLIED("migrationsApplied"),
     /** Seulement sur les lignes `app.*` : pendant une requête, `version` vient déjà du contexte. */
     VERSION("version"),
 }

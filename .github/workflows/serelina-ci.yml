@@ -27,6 +27,18 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          # L'historique de main, pour comparer les migrations (étape suivante).
+          fetch-depth: 0
+      - name: Une migration déjà sur main n'est jamais modifiée ni supprimée (tests.md)
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --name-status --diff-filter=MDR "origin/${{ github.base_ref }}...HEAD" -- backend/persistence/src/main/resources/db/migration/)
+          if [ -n "$changed" ]; then
+            echo "Migrations déjà mergées modifiées : écrire une nouvelle migration à la place."
+            echo "$changed"
+            exit 1
+          fi
       - name: Aucune base de données dans le dépôt (données fictives seulement)
         run: |
           found=$(git ls-files . | grep -E '\.(db|sqlite|sqlite3|dump)$' || true)
@@ -65,9 +77,10 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v7
-      - name: Construit et lance la v1 avec docker compose, données fictives
+      - name: Construit et lance la v1 avec docker compose (migrations, puis API), données fictives
         run: |
           docker compose up -d --build --wait --wait-timeout 180 || { docker compose logs; exit 1; }
+          docker compose logs migrate | grep -q '"db.migration.succeeded"'
           curl -fsS http://127.0.0.1:8090/v1/version | tee /dev/stderr | grep -q '"version"'
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8091/health/ready)" = 200
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/health/ready)" = 404
