@@ -105,15 +105,11 @@ Abréviations : `{h}` = `householdId`, `{p}` = `personId`. **P** = parents seule
 | `POST /auth/password-reset/confirm` | — | `token`, `newPassword`. Change le mot de passe, ferme toutes les autres sessions, marque l'adresse comme confirmée (le lien l'a prouvée), **ouvre une session** (H7.14). |
 | `GET /me` | connecté | Le compte : `displayName`, `email`, `language`, `units`, `theme`, `healthConsentAt`, `isAdmin`, et son foyer (`id`, `timezone`, `role`) avec **les personnes que ce compte peut voir** (seulement les enfants pour un aidant). C'est le premier appel de l'app, et celui qui donne la liste de « Changer de personne ». |
 | `PATCH /me` | connecté | `displayName`, `language`, `units` (`metric` ou `imperial`), `theme`. |
-| `POST /me/consent` | connecté | `healthConsent: true`, `termsAccepted: true`. Remplit `healthConsentAt` d'un compte repris de la 0.20 (si la question 2 de B-007 est validée, voir plus bas). |
 | `POST /me/password` | connecté | `currentPassword`, `newPassword`. Ferme les autres sessions. |
 | `POST /me/delete` | connecté | `password`. Suppression immédiate et définitive. Si c'était le dernier parent du foyer, tout le foyer part avec (B-003). Le retrait du consentement santé passe par ici, après l'export (B-003). |
 
-« Modifier l'adresse » sur l'écran de confirmation (H7.2 bis) ramène au formulaire : une nouvelle inscription avec la bonne adresse. Le compte non confirmé de l'ancienne adresse est supprimé quand son lien expire (au prochain passage du serveur sur ce compte, sans tâche planifiée). **Un compte qui a une adhésion n'est jamais supprimé ainsi** : les comptes repris de la 0.20 sont non confirmés et ont un foyer (`migration-0.20.md`). Seul un compte non confirmé sans adhésion est purgé.
+« Modifier l'adresse » sur l'écran de confirmation (H7.2 bis) ramène au formulaire : une nouvelle inscription avec la bonne adresse. Le compte non confirmé de l'ancienne adresse est supprimé quand son lien expire (au prochain passage du serveur sur ce compte, sans tâche planifiée). Les comptes repris de la 0.20 ne sont pas concernés : ils sont créés confirmés, avec leur consentement santé (`migration-0.20.md`).
 
-**`POST /auth/signup` sur un compte non confirmé qui a déjà une adhésion** (compte repris de la 0.20) : garde cette adhésion, et ne crée jamais un second foyer.
-
-**Consentement santé à la première connexion** (si Thomas valide la question 2 de B-007) : un compte repris de la 0.20 n'a pas de consentement (`healthConsentAt` vide). `POST /me/consent` (connecté), avec les mêmes cases que l'inscription (`healthConsent: true`, `termsAccepted: true`), le remplit. Tant qu'il est vide, les routes `/households/{h}/…` répondent `403 HEALTH_CONSENT_MISSING`, et l'app montre l'écran de consentement (B-011).
 
 ### Foyer, membres, invitations
 
@@ -255,7 +251,6 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 | H7.1 Bienvenue, H10.16 web non connecté | `GET /announcement` |
 | H7.2 Le compte, H10.21 | `POST /auth/signup` |
 | H7.2 bis Confirmer l'adresse | `POST /auth/verify-email/resend` ; le lien : `POST /auth/verify-email` |
-| Consentement santé à la première connexion (écran à dessiner par B-011, si la question 2 de B-007 est validée) | `POST /me/consent` |
 | H7.3 Et maintenant ? | rien (choix local) |
 | H7.3 bis à quinquies, H1.8 Sans enfant | `GET /me`, `GET /households/{h}` |
 | H7.3 sexies Le + sans enfant | `GET …/persons/{p}/today` (fiche adulte : `quickEntry`) |
@@ -321,8 +316,7 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 | `TOO_MANY_ATTEMPTS` | 429 | limitation des tentatives (connexion, renvoi d'e-mail) |
 | `PASSWORD_TOO_SHORT` | 400 | moins de 12 caractères |
 | `CURRENT_PASSWORD_WRONG` | 400 | changement de mot de passe, suppression du compte |
-| `CONSENT_REQUIRED` | 400 | inscription (ou `POST /me/consent`) sans les deux cases cochées |
-| `HEALTH_CONSENT_MISSING` | 403 | route d'un foyer appelée par un compte sans consentement santé (compte repris de la 0.20, si la question 2 de B-007 est validée) |
+| `CONSENT_REQUIRED` | 400 | inscription sans les deux cases cochées |
 | `TOKEN_INVALID` | 410 | lien de confirmation ou de mot de passe expiré ou déjà utilisé |
 | `INVITATION_INVALID` | 410 | invitation expirée, utilisée ou annulée |
 | `ALREADY_MEMBER` | 409 | invitation vers un foyer dont on est déjà membre |

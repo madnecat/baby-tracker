@@ -39,7 +39,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 
 ### B-003 · Base de données et migrations — M
 - **Contexte** : une base SQLite par foyer ; la v1.0 ajoute des comptes par e-mail, des foyers à plusieurs parents et aidants, des invitations, des fonctions par personne, le congélateur au niveau du foyer.
-- **À faire** : `docs/v1/base-de-donnees.md` : modèle de données v1 (tables, clés, index), ce qui est central (comptes, sessions, invitations ?) et ce qui reste par foyer, outil et format des migrations (versionnées, idempotentes, testées), sauvegarde automatique avant chaque migration, retour arrière, test d'upgrade depuis des copies anonymisées de la prod (s'inspirer de `server/src/upgradeFromProduction.test.js`).
+- **À faire** : `docs/v1/base-de-donnees.md` : modèle de données v1 (tables, clés, index), ce qui est central (comptes, sessions, invitations ?) et ce qui reste par foyer, outil et format des migrations (versionnées, idempotentes, testées), sauvegarde automatique avant chaque migration, retour arrière, test d'upgrade sur des données fictives, jamais de copie de la prod (s'inspirer de `server/src/upgradeFromProduction.test.js`).
 - **Fini quand** : validé ; le modèle couvre tous les écrans de `design/`.
 - **Dépend de** : B-001.
 

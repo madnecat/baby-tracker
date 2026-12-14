@@ -260,7 +260,7 @@ erDiagram
 
 | Table | Colonnes principales | Remarques |
 |---|---|---|
-| `accounts` | `id`, `email` (unique, insensible à la casse), `email_verified_at`, `password_hash`, `display_name`, `language`, `units`, `theme` (`light`, `dark` ou vide pour auto), `health_consent_at`, `blocked_at` | `health_consent_at` vide : pas de consentement en cours, l'accès aux données du foyer est bloqué. Un compte repris de la 0.20 commence vide et consent à sa première connexion. Mot de passe : Argon2id, 12 caractères minimum (vérifié par `backend/domain`) ; les hachages bcrypt de la 0.20 sont acceptés et convertis à la connexion suivante. Suppression du compte : immédiate et définitive (`DELETE`). |
+| `accounts` | `id`, `email` (unique, insensible à la casse), `email_verified_at`, `password_hash`, `display_name`, `language`, `units`, `theme` (`light`, `dark` ou vide pour auto), `health_consent_at`, `blocked_at` | `health_consent_at` vide : pas de consentement en cours, l'accès aux données du foyer est bloqué. Un compte repris de la 0.20 est créé avec son consentement (l'heure de l'import : Thomas a l'accord écrit des familles). Mot de passe : Argon2id, 12 caractères minimum (vérifié par `backend/domain`) ; les hachages bcrypt de la 0.20 sont acceptés et convertis à la connexion suivante. Suppression du compte : immédiate et définitive (`DELETE`). |
 | `sessions` | `token_hash` (clé), `account_id`, `created_at`, `last_used_at`, `expires_at` | Seul le hachage du jeton est stocké, comme dans la 0.20. « Me déconnecter de mes autres appareils » supprime les autres lignes. |
 | `email_tokens` | `token_hash`, `account_id`, `purpose` (`verify_email` ou `reset_password`), `expires_at`, `used_at` | Mot de passe oublié : 1 heure, usage unique. Le changement de mot de passe supprime toutes les sessions. |
 | `login_attempts` | `key` (HMAC de l'adresse IP ou de l'e-mail, avec une clé du serveur), `attempted_at` | Limitation des tentatives de connexion. Dans la 0.20, elle vit en mémoire, ce qui ne marche plus avec deux pods. Purgée après 24 heures (l'adresse IP est une donnée personnelle). |
@@ -350,7 +350,7 @@ Revue faite le 2026-12-08, avant le merge. Ce qui suit fait partie du modèle : 
 Ces règles ne sont pas dans la base, mais elles touchent aux mêmes données :
 - **Mots de passe** : Argon2id pour les nouveaux (bcrypt ignore tout au-delà de 72 octets) ; les hachages bcrypt de la 0.20 sont acceptés et convertis à la connexion suivante.
 - **Sessions** : une durée maximale et une fin après une période sans utilisation. Changer de mot de passe ou bloquer un compte supprime ses sessions, et le blocage est revérifié à chaque requête.
-- **Retrait du consentement santé** : il mène à l'export des données puis à la suppression du compte, deux fonctions déjà prévues, à adapter à la nouvelle base. `health_consent_at` vide ne veut donc pas dire « retiré » : c'est un compte qui n'a pas encore consenti (compte repris de la 0.20), et son accès aux données du foyer est bloqué jusqu'au consentement.
+- **Retrait du consentement santé** : il mène à l'export des données puis à la suppression du compte, deux fonctions déjà prévues, à adapter à la nouvelle base. `health_consent_at` vide ne veut donc pas dire « retiré » : c'est un compte sans consentement, et son accès aux données du foyer est bloqué. En pratique, cela n'arrive pas : l'inscription exige le consentement, et les comptes repris de la 0.20 l'ont dès l'import.
 
 ### Risques acceptés
 
@@ -393,7 +393,7 @@ Ces règles ne sont pas dans la base, mais elles touchent aux mêmes données :
   - des données fictives, mais réalistes, y sont chargées par un script ;
   - toutes les migrations suivantes sont jouées, et on vérifie que rien n'est perdu.
 
-  Les copies anonymisées de la vraie prod (B-008) ne servent qu'en local ou sur le VPS, jamais dans le dépôt (voir `architecture.md`, « Dépôt public »).
+  Aucune copie de la vraie prod, même anonymisée, ne sert aux tests (décision du 2026-12-14, `tests.md`). La seule passe sur de vraies données est la répétition de l'import (B-117), sur le VPS, qui n'affiche que des comptages.
 - **Sauvegarde avant chaque migration** : le déploiement lance d'abord une copie de la base (`pg_dump`, chiffrée par restic), puis le Job de migration, puis les pods. Si la copie échoue, rien ne continue.
 - **Retour arrière** :
   1. D'abord, revenir à l'image précédente de l'app. C'est sans risque, puisque la migration est compatible avec elle (règle 3).
@@ -406,7 +406,7 @@ Le modèle reprend tout ce que la 0.20 stocke. Le détail, ligne par ligne, est 
 | 0.20 | v1.0 |
 |---|---|
 | un fichier par foyer | une ligne `households` et ses données. `timezone` = `Europe/London` par défaut, nuit de 19:00 à 07:00 (la 0.20 ne stocke pas de nuit) |
-| `users` (identifiant, nom, hachage bcrypt) | `accounts`. Le hachage est gardé, donc pas de nouveau mot de passe. **Il manque l'e-mail** : la 0.20 n'en a pas pour chaque parent. `docs/v1/migration-0.20.md` (B-007) : adresse donnée par la famille et confirmée par une réponse, compte créé non confirmé. `notification_prefs.email` existe pour certains parents, mais n'est pas utilisé. |
+| `users` (identifiant, nom, hachage bcrypt) | `accounts`. Le hachage est gardé, donc pas de nouveau mot de passe. **Il manque l'e-mail** : la 0.20 n'en a pas pour chaque parent. `docs/v1/migration-0.20.md` (B-007) : adresse récupérée par Thomas auprès de la famille, compte créé complet (adresse confirmée et consentement santé à l'heure de l'import). `notification_prefs.email` existe pour certains parents, mais n'est pas utilisé. |
 | `users.language`, `users.theme` | `accounts.language` (vide → `en`), `accounts.theme` : copiés |
 | `child` | `persons` (`child`) |
 | chaque parent repris | une fiche `persons` (`adult`) et son adhésion. Pas de fiche adulte sans adhésion |
@@ -453,7 +453,7 @@ Décidés en écrivant `docs/v1/api.md` :
 
 Décidés en écrivant `docs/v1/migration-0.20.md` et `docs/v1/tests.md` :
 
-1. **« Depuis la 0.20 »** suit `migration-0.20.md` : e-mails donnés par la famille, comptes non confirmés, onglet « Maman » commun rattaché au parent de `mom_user_id`, règles de `who`, fiches de médicament, réglages non repris.
-2. **`accounts.health_consent_at` vide** = pas de consentement en cours, accès aux données du foyer bloqué (et non « retiré »). Les comptes repris commencent vides et consentent à la première connexion. Le retrait reste : export, puis suppression du compte.
+1. **« Depuis la 0.20 »** suit `migration-0.20.md` : e-mails donnés par la famille, comptes créés complets (adresse confirmée, consentement enregistré), onglet « Maman » commun rattaché au parent de `mom_user_id`, règles de `who`, fiches de médicament, réglages non repris.
+2. **`accounts.health_consent_at` vide** = pas de consentement en cours, accès aux données du foyer bloqué (et non « retiré »). Les comptes repris de la 0.20 sont créés avec leur consentement. Le retrait reste : export, puis suppression du compte.
 3. **Textes libres** : nom d'un médicament « Autre », note d'une poche, `growth_measurements.notes`, lieu d'une sortie. Tous des données de santé, jamais dans les logs.
 4. **`events.id` choisi par le client** : B-102 rend le `PUT` sûr quand l'identifiant existe dans un autre foyer (clé (`household_id`, `id`) le plus simplement).

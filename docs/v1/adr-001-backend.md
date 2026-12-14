@@ -110,7 +110,7 @@ Par exemple, l'API renvoie `nextDoseAt` (prochaine dose possible) déjà calcul�
 
 - Logs JSON structurés (Logback, encodeur JSON) avec un identifiant par requête (plugin CallId de Ktor). Jamais de donnée de santé, de prénom, d'e-mail en clair ni de jeton (B-004).
 - Métriques au format Prometheus (Micrometer), état de santé, alertes simples. Mis à jour le 2026-12-09 : en v1.0, seulement les sondes de santé et l'alerte d'échec de sauvegarde ; métriques et surveillance passent après la v1.0 (P-06, P-07, `logs.md`).
-- Tests à trois niveaux : règles métier en tests unitaires, intégration sur un vrai PostgreSQL (la base, puis l'API avec le moteur de test de Ktor, requêtes en mémoire), migrations sur des copies anonymisées de la prod (B-008, détail dans `tests.md`).
+- Tests à trois niveaux : règles métier en tests unitaires, intégration sur un vrai PostgreSQL (la base, puis l'API avec le moteur de test de Ktor, requêtes en mémoire), migrations sur des données fictives, jamais sur une copie de la prod même anonymisée (B-008, détail dans `tests.md`).
 
 ## Risques et parades
 

@@ -127,7 +127,7 @@ Le code est open source et doit pouvoir être partagé. On part donc du principe
 - l'adresse IP du VPS, son port et son utilisateur SSH ;
 - les identifiants du compte Cloudflare et des tunnels, les règles et les e-mails de Cloudflare Access ;
 - les cibles des sauvegardes, et les adresses e-mail réelles ;
-- les données de production, même anonymisées (les copies de test de B-008 restent en local ou sur le VPS) ;
+- les données de production, même anonymisées : les tests n'utilisent que des données fictives (B-008) ;
 - les plans réseau internes du VPS et les réglages du pare-feu.
 
 **Comment on s'y tient** :

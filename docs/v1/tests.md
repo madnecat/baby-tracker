@@ -1,6 +1,6 @@
 # Plan de tests et intégration continue
 
-- **Statut** : proposé, en relecture
+- **Statut** : décidé (réponses de Thomas du 2026-12-14)
 - **Date** : 2026-12-09
 - **Carte** : B-008
 - **S'appuie sur** : `docs/v1/adr-001-backend.md` (Kotlin / Ktor, tests à trois niveaux), `docs/v1/architecture.md` (modules Gradle, dépôt public, CI filtrée par dossier), `docs/v1/base-de-donnees.md` (PostgreSQL, Flyway, isolation des foyers, sécurité du modèle), `docs/v1/api.md` (contrat, rôles, temps réel, règles du temps), `docs/v1/logs.md` (test « canari » reporté en P-07 « métriques ») et `docs/v1/veille.md` (Dependabot, CodeQL reporté en P-08)
@@ -11,7 +11,7 @@ Version MVP : le minimum qui protège les données des familles, rien de plus.
 
 - **Les trois niveaux de l'ADR** : règles métier en tests unitaires (`backend/domain`) ; intégration sur un vrai PostgreSQL (la base, puis l'API avec le moteur de test de Ktor) ; migrations (schéma de la v1.0 et reprise de la 0.20).
 - **Un vrai PostgreSQL dans les tests**, lancé par Testcontainers, à la même version que la prod. L'isolation des foyers repose sur la base (*row-level security*) : elle ne se teste que sur la vraie base, avec le compte applicatif de la prod.
-- **Des données fictives seulement**, créées par des fonctions de construction (*builders*) dans le code des tests. Jamais de donnée réelle, jamais de copie de la prod, même anonymisée (proposé, question 2), ni dans le dépôt, ni dans la CI.
+- **Des données fictives seulement**, créées par des fonctions de construction (*builders*) dans le code des tests. Jamais de donnée réelle, jamais de copie de la prod, même anonymisée (décidé le 2026-12-14), ni dans le dépôt, ni dans la CI.
 - **L'isolation des foyers est testée sur chaque route**, et un test échoue si une nouvelle route n'est pas dans la liste.
 - **Les règles métier sont couvertes cas par cas** : prochaine dose et maximum sur 24 h, planificateur du congélateur, séries de contractions, minuteurs, logique de sommeil portée de la 0.20 (avec ses ~95 tests), découpage des jours et changements d'heure.
 - **GitHub Actions** lance `./gradlew check` à chaque PR qui touche `serelina/`, en moins de 10 minutes. L'image Docker n'est construite et essayée qu'au merge dans `main`. Rien la nuit. Les PR de documentation ne lancent rien de plus qu'aujourd'hui et ne changent aucune version.
@@ -125,8 +125,7 @@ L'outil de migration (B-007 « plan de migration de la 0.20 », B-117) lit les f
 
 - un fichier SQLite est **créé pendant le test**, à partir du schéma figé de la dernière 0.20 (`schema.sql`, comme `server/src/fixtures/schema-v*.sql`) et de lignes fictives (comme `server/src/fixtures/productionData.js`) ;
 - aucun fichier de base binaire (`.db`, `.sqlite`) n'est commité ;
-- le test importe ce foyer, puis vérifie chaque ligne du tableau « Depuis la 0.20 » de `base-de-donnees.md` : comptes et hachages bcrypt gardés (un test d'API se connecte ensuite avec le mot de passe fictif ; le hachage est converti dès que le mot de passe est juste, **même si la réponse est `EMAIL_NOT_VERIFIED`**, et ce cas est testé), parent de `mom_user_id` devenu fiche adulte avec les fonctions `contractions` et `medication_temperature`, saisies `who = 'mom'` rattachées à cette fiche, une fiche `medications` par nom distinct, kilogrammes en grammes, statuts du congélateur, premières fois mises de côté ;
-- **un lien expiré sur un compte importé ne supprime rien** (ni compte, ni foyer) ;
+- le test importe ce foyer, puis vérifie chaque ligne du tableau « Depuis la 0.20 » de `base-de-donnees.md` : comptes et hachages bcrypt gardés (un test d'API se connecte ensuite avec le mot de passe fictif et obtient directement une session : le compte importé a son adresse confirmée et son consentement santé ; le hachage est alors converti), parent de `mom_user_id` devenu fiche adulte avec les fonctions `contractions` et `medication_temperature`, saisies `who = 'mom'` rattachées à cette fiche, une fiche `medications` par nom distinct, kilogrammes en grammes, statuts du congélateur, premières fois mises de côté ;
 - **une date mal formée** dans une saisie arrête l'import de ce foyer, avec un message qui dit quelle ligne, et rien n'est écrit pour ce foyer ;
 - **un minuteur en cours** (saisie sans fin) arrête l'import ;
 - **des données « Maman » avec `mom_user_id` vide, ou avec un parent « Maman » non repris**, arrêtent l'import ;
@@ -177,7 +176,7 @@ Les clients n'ont pas de règle métier : ils ont donc peu de tests.
 
 ## Données de test
 
-- **Toujours fictives.** Le dépôt est public : jamais de donnée réelle, jamais de copie de la prod, même anonymisée (proposé, question 2), ni dans le dépôt, ni dans la CI, ni dans les logs des tests.
+- **Toujours fictives.** Le dépôt est public : jamais de donnée réelle, jamais de copie de la prod, même anonymisée (décidé le 2026-12-14), ni dans le dépôt, ni dans la CI, ni dans les logs des tests.
 - **Des builders** dans un ensemble de sources partagé entre modules (`testFixtures` de Gradle) : `unFoyer()`, `unEnfant(naissance = …)`, `uneTétée(début, fin)`, `unMédicament(intervalle = 6.h, max24h = 4)`, `unePoche(quantité = 120)`… Chacun a des valeurs par défaut ; un test ne précise que ce qui compte pour lui.
 - **Prénoms et e-mails visiblement fictifs** : prénoms d'une liste fixe, adresses en `@example.test` (domaine réservé, qui ne reçoit jamais d'e-mail).
 - **Des dates fixes et fictives**, jamais la date de naissance d'un vrai enfant.
@@ -232,7 +231,7 @@ C'est la règle la plus importante : un membre du foyer 1 ne peut jamais lire ni
 | Sessions | seul le hachage du jeton est en base ; fin après 90 jours sans usage (horloge fixe) ; « me déconnecter de mes autres appareils » ; changement de mot de passe et blocage qui ferment les sessions ; blocage revérifié à chaque requête |
 | Cookie et jeton | cookie `__Host-session` avec `HttpOnly`, `Secure`, `SameSite=Lax`, sans `Domain` ; jeton jamais dans un corps de réponse pour le web ; `Authorization: Bearer` pour Android et iOS, prioritaire sur le cookie |
 | Requêtes forgées | toute requête autre que `GET`, `HEAD` et `OPTIONS` sans `X-Requested-With: serelina` est refusée, connexion et inscription comprises, **avec un cookie comme avec un jeton `Bearer`** (`api.md` ne fait pas d'exception : une seule règle, les apps envoient l'en-tête aussi) ; `HEAD` et `OPTIONS` ne modifient jamais rien ; la requête préalable CORS (`OPTIONS`) répond sans session ; CORS n'autorise que l'origine exacte du web |
-| Comptes (B-103) | inscription et mot de passe oublié répondent toujours `202`, que l'adresse existe ou non ; `EMAIL_NOT_VERIFIED` et `ACCOUNT_BLOCKED` seulement après un mot de passe correct ; nouvelle inscription d'une adresse non confirmée qui annule les anciens liens ; **un compte non confirmé qui a une adhésion n'est jamais purgé** à l'expiration de son lien ; une inscription sur un compte importé non confirmé garde son foyer (aucun second foyer) ; `403 HEALTH_CONSENT_MISSING` sur les routes `/households/{h}/…` tant que le consentement santé est vide ; `POST /me/consent` qui le remplit (et `CONSENT_REQUIRED` sans les deux cases) |
+| Comptes (B-103) | inscription et mot de passe oublié répondent toujours `202`, que l'adresse existe ou non ; `EMAIL_NOT_VERIFIED` et `ACCOUNT_BLOCKED` seulement après un mot de passe correct ; nouvelle inscription d'une adresse non confirmée qui annule les anciens liens ; `CONSENT_REQUIRED` sans les deux cases à l'inscription |
 | Limitation des tentatives | `TOO_MANY_ATTEMPTS` après trop d'essais, compteur en base (une seule instance de l'app dans les tests) ; purge après 24 heures |
 | Liens à usage unique | confirmation d'e-mail (24 h), mot de passe oublié (1 h), invitation (7 jours, annulable) : un deuxième usage, un lien expiré ou annulé sont refusés ; deux usages simultanés, un seul passe (niveau 2) ; au moins 128 bits aléatoires |
 
@@ -306,10 +305,10 @@ Un nouveau workflow, `serelina-ci.yml`. Tous ses jobs tournent sur `ubuntu-lates
 - **Linters** (ktlint, detekt).
 - **Une exécution planifiée** de la CI sur `main`, si des problèmes apparaissent entre deux PR.
 
-## Questions pour Thomas
+## Décisions de Thomas (2026-12-14)
 
-1. **Docker Desktop avec WSL 2 sur ton PC Windows**, pour que Testcontainers lance PostgreSQL pendant les tests ? Sans lui, les tests de base et d'API ne tourneraient qu'en CI, et chaque essai demanderait un push. **Je recommande oui.**
-2. **Plus aucune copie anonymisée de la prod.** `adr-001-backend.md`, `architecture.md`, `base-de-donnees.md` et la carte B-003 (base de données et migrations) parlent de « copies anonymisées de la prod » pour les tests. Je propose de ne pas en faire du tout : les tests utilisent des données fictives, et la seule répétition sur de vraies données est celle de B-117 (import réel des données de la 0.20), sur une copie qui ne quitte jamais le VPS et dont rien ne sort que des comptages. Anonymiser des données de santé est facile à rater et donne une fausse impression de sécurité. **Je recommande oui** ; ces documents seront alignés dans une PR à part.
+1. **Docker Desktop avec WSL 2 sur le PC Windows** : oui. Testcontainers lance PostgreSQL pendant les tests en local, pas seulement en CI.
+2. **Plus aucune copie de la prod, même anonymisée** : oui. Les tests génèrent des données fictives. La seule passe sur de vraies données est la répétition de B-117, sur le VPS, qui n'affiche que des comptages. `adr-001-backend.md`, `architecture.md`, `base-de-donnees.md` et la carte B-003 du backlog sont alignés dans cette PR.
 
 ## Conséquences
 
@@ -321,5 +320,4 @@ Un nouveau workflow, `serelina-ci.yml`. Tous ses jobs tournent sur `ubuntu-lates
 - **B-116 (déploiement)** : le même script d'amorçage des comptes en prod, la publication des images dans GHCR, la règle de montée de version de la v1.0, la répétition à la main de la sauvegarde, de la migration et de la restauration avant J1 (B-116).
 - **B-117 (reprise de la 0.20)** : les tests d'import sur un foyer 0.20 fictif, la date mal formée et le mode essai ; la répétition sur les vraies données reste sur le VPS.
 - **C-201 (projet Kotlin Multiplatform)** : le job clients du workflow (Android et web).
-- **Documents à aligner** (PR à part) :
-  - si la question 2 est acceptée : `adr-001-backend.md`, `architecture.md` et `base-de-donnees.md` (« copies anonymisées de la prod »), et la carte B-003 (base de données et migrations) du backlog.
+- **Documents alignés** dans cette PR : `adr-001-backend.md`, `architecture.md`, `base-de-donnees.md` et la carte B-003 du backlog (« données fictives seulement »).

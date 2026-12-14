@@ -75,7 +75,7 @@ On ne court pas après chaque version : on suit les versions **stables et suppor
 | **PostgreSQL** | une version majeure par an (automne), chacune supportée 5 ans | les correctifs par l'image Docker ; une version majeure demande une migration des données, à planifier une fois par an au plus |
 | **k3s** | suit Kubernetes : une version mineure tous les 4 mois environ | une version encore supportée, mise à jour à la main sur le VPS |
 | **Testcontainers** | plusieurs versions par an | une version récente, figée dans le version catalog, par Dependabot. D'anciennes versions ont cessé de marcher avec une nouvelle API de Docker (`tests.md`) |
-| **Docker Desktop (WSL 2)** | une mise à jour par mois environ | sur le PC Windows, pour Testcontainers (si Thomas valide la question 1 de B-008). Après une mise à jour, vérifier que `./gradlew check` passe ; sinon, monter Testcontainers |
+| **Docker Desktop (WSL 2)** | une mise à jour par mois environ | sur le PC Windows, pour Testcontainers (décidé le 2026-12-14, B-008). Après une mise à jour, vérifier que `./gradlew check` passe ; sinon, monter Testcontainers |
 | **Compose Multiplatform** | suit Kotlin | la dernière stable, par Dependabot (avec le lot 3) |
 | **Android SDK** | Google Play exige chaque année, fin août, de cibler un niveau d'API récent | `targetSdk` relevé avant la fin août |
 | **Xcode et SDK iOS** | Apple exige chaque printemps (avril) le dernier Xcode pour publier | mise à jour de Xcode avant avril |
