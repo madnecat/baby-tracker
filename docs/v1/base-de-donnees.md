@@ -94,6 +94,7 @@ erDiagram
     text timezone "ex. Europe/London"
     time night_start
     time night_end
+    boolean freezer_enabled "congélateur du foyer, 2026-12-14"
     timestamptz created_at
     timestamptz updated_at
   }
@@ -284,7 +285,7 @@ erDiagram
 | `freezer_bags` | `id`, `household_id`, `reference`, `quantity_ml` (1 à 500), `frozen_on`, `expires_on`, `status` (`frozen`, `used`, `expired`, `discarded`), `status_at`, `notes`, `entered_by` | Au niveau du foyer, comme décidé. Un numéro est unique parmi les poches encore congelées du foyer. La 0.20 confond « périmée » et « jetée », alors que l'historique du design les distingue : `discarded` est ajouté. |
 | `display_preferences` | `account_id`, `household_id`, `displayed_person_id`, `today_cards` (ordre et cartes masquées, par personne), `trends_cards`, `dismissed_suggestions` | Ce que chaque compte a choisi d'afficher. Ce sont des réglages d'affichage, pas des règles métier. |
 
-**Fonctions** (`person_features.feature`) : `breastfeeding`, `bottle`, `pumping_freezer`, `diapers`, `sleep`, `night_and_naps`, `outings`, `tummy_time`, `medication_temperature`, `growth`, `contractions` (pour la fiche d'un adulte).
+**Fonctions** (`person_features.feature`) : `breastfeeding`, `bottle`, `diapers`, `sleep`, `night_and_naps`, `outings`, `tummy_time`, `medication_temperature`, `growth`, `contractions` (pour la fiche d'un adulte). Le congélateur n'est plus une fonction de la personne : c'est `households.freezer_enabled`, un seul interrupteur pour tout le foyer (décision de Thomas, 2026-12-14, `audit-design.md`).
 
 **Saisies** (`events.type`) et leur `details` :
 
