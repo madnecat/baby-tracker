@@ -1,8 +1,14 @@
 # Ouvert et à faire — Serelina v1.0
 
+État au 14 décembre 2026.
+
+## Design à reprendre
+
+- B-011 « Adapter le design » : corriger les maquettes selon `docs/v1/audit-design.md` (écarts, écrans manquants, les trois choix du 14 déc.). Attend le travail sur le front.
+
 ## Petites décisions encore ouvertes
 
-- Modèle de don (mis de côté)
+- Modèle de don (mis de côté ; « Soutenir Serelina » retiré de la v1.0 le 14 déc.)
 - Langues prioritaires (la liste des langues dans les maquettes est provisoire)
 - Option « mon propre serveur » ?
 - Durée du lien « mot de passe oublié » (1 heure proposée, usage unique) — à confirmer côté backend
