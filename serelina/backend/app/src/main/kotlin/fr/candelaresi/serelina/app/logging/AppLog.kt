@@ -97,7 +97,7 @@ object AppLog {
  * Écrit les lignes de [block] avec le champ `accountId` (logs.md : l'UUID du compte, sur chaque ligne
  * où il est connu). Jamais l'adresse e-mail.
  */
-inline fun <T> withAccount(accountId: java.util.UUID, block: () -> T): T =
+inline fun <T> withAccount(accountId: fr.candelaresi.serelina.domain.AccountId, block: () -> T): T =
     org.slf4j.MDC.putCloseable(ACCOUNT_ID_MDC, accountId.toString()).use { block() }
 
 /** La clé du champ `accountId` dans les logs. */

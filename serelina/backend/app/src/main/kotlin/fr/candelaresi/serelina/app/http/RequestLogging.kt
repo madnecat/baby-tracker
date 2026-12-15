@@ -26,7 +26,7 @@ import org.slf4j.MDC
 private val MatchedRouteKey = AttributeKey<String>("serelina.matchedRoute")
 
 /** Le compte connecté de la requête (B-103), posé par la vérification de la session : champ `accountId` de `http.request`. */
-val RequestAccountKey = AttributeKey<java.util.UUID>("serelina.accountId")
+val RequestAccountKey = AttributeKey<fr.candelaresi.serelina.domain.AccountId>("serelina.accountId")
 
 /**
  * Une ligne `http.request` par requête, et `correlationId` + `version` sur toutes les lignes

@@ -125,7 +125,7 @@ class IsolationTest {
                 declare(Database.INVITATION_TOKEN_SETTING, "hachage-a")
                 exec("SELECT token_hash, household_id FROM invitations") { rs -> buildList { while (rs.next()) add(rs.getString(1) to rs.getObject(2)) } }!!
             }
-            assertEquals(listOf("hachage-a" to f.id), seen)
+            assertEquals(listOf("hachage-a" to f.id.value), seen)
         }
     }
 

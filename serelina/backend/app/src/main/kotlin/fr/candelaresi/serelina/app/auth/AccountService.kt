@@ -70,7 +70,7 @@ class AccountService(
     private val clock: Clock,
 ) {
     /** Une session ouverte : le jeton (à mettre dans le cookie ou à rendre à l'app) et le compte. */
-    class OpenedSession(val token: String, val expiresAt: Instant, val me: MeResponse) {
+    class OpenedSession(val token: String, val expiresAt: Instant, val accountId: AccountId, val me: MeResponse) {
         override fun toString(): String = "OpenedSession(expiresAt=$expiresAt)"
     }
 
@@ -127,7 +127,7 @@ class AccountService(
         }
         when (outcome) {
             is SignupOutcome.Created -> {
-                withAccount(outcome.account.id.value) { AppLog.info(LogEvent.ACCOUNT_CREATED) }
+                withAccount(outcome.account.id) { AppLog.info(LogEvent.ACCOUNT_CREATED) }
                 sendVerification(outcome.account, token)
             }
             is SignupOutcome.Replaced -> sendVerification(outcome.account, token)
@@ -164,7 +164,7 @@ class AccountService(
         val token = EmailToken.generate()
         val now = Instant.now(clock)
         val account = database.central {
-            val account = findAccountByEmail(email)?.takeIf { !it.isVerified } ?: return@central null
+            val account = findAccountByEmail(email)?.takeIf { it.signInRefusal() == SignInRefusal.UNVERIFIED } ?: return@central null
             revokeEmailTokens(account.id, EmailTokenPurpose.VERIFY_EMAIL, now)
             insertVerifyToken(account.id, token, now)
             account
@@ -185,14 +185,14 @@ class AccountService(
             val id = consumeEmailToken(EmailToken.hash(request.token), EmailTokenPurpose.VERIFY_EMAIL, now)
                 ?: return@central null
             val account = findAccount(id) ?: return@central null
-            if (account.isBlocked) throw blocked()
+            if (account.signInRefusal() == SignInRefusal.BLOCKED) throw blocked()
             saveAccount(account.verify(now), now)
             // Le foyer du parent, s'il n'en a pas encore (B-105 ajoutera l'invitation).
             declare(Database.ACCOUNT_SETTING, id.value.toString())
             if (findMembership(id) == null) createHouseholdForParent(id, account.displayName, timezone, now)
             id
         } ?: throw tokenInvalid()
-        withAccount(accountId.value) { AppLog.info(LogEvent.ACCOUNT_VERIFIED) }
+        withAccount(accountId) { AppLog.info(LogEvent.ACCOUNT_VERIFIED) }
         return openSession(accountId)
     }
 
@@ -227,11 +227,11 @@ class AccountService(
 
         when (account.signInRefusal()) {
             SignInRefusal.UNVERIFIED -> {
-                withAccount(account.id.value) { AppLog.info(LogEvent.AUTH_LOGIN_FAILED, LogField.REASON to "unverified") }
+                withAccount(account.id) { AppLog.info(LogEvent.AUTH_LOGIN_FAILED, LogField.REASON to "unverified") }
                 throw ApiException(ErrorCode.EMAIL_NOT_VERIFIED, "E-mail address is not verified yet")
             }
             SignInRefusal.BLOCKED -> {
-                withAccount(account.id.value) { AppLog.info(LogEvent.AUTH_LOGIN_FAILED, LogField.REASON to "blocked") }
+                withAccount(account.id) { AppLog.info(LogEvent.AUTH_LOGIN_FAILED, LogField.REASON to "blocked") }
                 throw blocked()
             }
             null -> Unit
@@ -241,7 +241,7 @@ class AccountService(
             database.central { updatePasswordHash(account.id, newHash, Instant.now(clock)) }
         }
         val session = openSession(account.id)
-        withAccount(account.id.value) { AppLog.info(LogEvent.AUTH_LOGIN_SUCCEEDED) }
+        withAccount(account.id) { AppLog.info(LogEvent.AUTH_LOGIN_SUCCEEDED) }
         return session
     }
 
@@ -254,7 +254,7 @@ class AccountService(
             deleteExpiredSessions(now)
             insertSession(EmailToken.hash(token), accountId, now, expiresAt)
         }
-        return OpenedSession(token, expiresAt, me(accountId))
+        return OpenedSession(token, expiresAt, accountId, me(accountId))
     }
 
     /**
@@ -269,7 +269,7 @@ class AccountService(
         return database.central {
             val session = findSession(hash, now) ?: throw unauthenticated()
             val account = findAccount(session.accountId) ?: throw unauthenticated()
-            if (account.isBlocked) {
+            if (account.signInRefusal() == SignInRefusal.BLOCKED) {
                 deleteAllSessions(account.id)
                 return@central null
             }
@@ -285,13 +285,13 @@ class AccountService(
     /** `POST /auth/logout` : ferme cette session. */
     fun logout(session: CurrentSession) {
         database.central { deleteSession(session.tokenHash) }
-        withAccount(session.accountId.value) { AppLog.info(LogEvent.AUTH_LOGOUT) }
+        withAccount(session.accountId) { AppLog.info(LogEvent.AUTH_LOGOUT) }
     }
 
     /** `POST /auth/logout-others` : « Me déconnecter de mes autres appareils ». */
     fun logoutOthers(session: CurrentSession) {
         val ended = database.central { deleteOtherSessions(session.accountId, session.tokenHash) }
-        withAccount(session.accountId.value) { AppLog.info(LogEvent.AUTH_LOGOUT_OTHERS, LogField.SESSIONS_ENDED to ended) }
+        withAccount(session.accountId) { AppLog.info(LogEvent.AUTH_LOGOUT_OTHERS, LogField.SESSIONS_ENDED to ended) }
     }
 
     /**
@@ -314,7 +314,7 @@ class AccountService(
             updatePasswordHash(account.id, newHash, Instant.now(clock))
             deleteOtherSessions(account.id, session.tokenHash)
         }
-        withAccount(account.id.value) { AppLog.info(LogEvent.AUTH_PASSWORD_CHANGED, LogField.SESSIONS_ENDED to ended) }
+        withAccount(account.id) { AppLog.info(LogEvent.AUTH_PASSWORD_CHANGED, LogField.SESSIONS_ENDED to ended) }
     }
 
     // ---- Le compte --------------------------------------------------------------------------------

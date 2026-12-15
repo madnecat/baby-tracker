@@ -216,7 +216,7 @@ suspend fun ApplicationCall.session(accounts: AccountService): AccountService.Cu
         else -> request.cookies[ApiHeaders.SESSION_COOKIE]
     }
     val (session, refreshedUntil) = withContext(Dispatchers.IO + MDCContext()) { accounts.authenticate(token) }
-    attributes.put(RequestAccountKey, session.accountId.value)
+    attributes.put(RequestAccountKey, session.accountId)
     // Le web : le cookie suit la nouvelle expiration (90 jours après le dernier usage).
     if (refreshedUntil != null && authorization == null) setSessionCookie(token!!)
     return session
@@ -227,7 +227,7 @@ private val ApplicationCall.isApp: Boolean
 
 /** La session ouverte : le jeton dans le corps pour une app, dans le cookie pour le web (jamais les deux). */
 private suspend fun ApplicationCall.respondSession(session: AccountService.OpenedSession) {
-    attributes.put(RequestAccountKey, java.util.UUID.fromString(session.me.id))
+    attributes.put(RequestAccountKey, session.accountId)
     if (isApp) {
         respond(SessionResponse(token = session.token, me = session.me))
     } else {
