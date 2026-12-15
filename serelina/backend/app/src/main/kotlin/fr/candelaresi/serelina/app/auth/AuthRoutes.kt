@@ -30,7 +30,8 @@ import kotlinx.coroutines.slf4j.MDCContext
 import kotlinx.coroutines.withContext
 
 /**
- * Les routes « Compte et connexion » (B-103 ; docs/v1/api.md). Le travail est dans [AccountService] ;
+ * Les routes « Compte et connexion » (B-103 ; docs/v1/api.md). Le travail est dans [SignupService], [SessionService],
+ * [PasswordService] et [MeService] ;
  * ici, seulement HTTP : lire le corps, le cookie ou le jeton, répondre.
  *
  * **Web** : la session n'existe que dans le cookie `__Host-session` (`HttpOnly`, `Secure`, `SameSite=Lax`,
@@ -39,11 +40,17 @@ import kotlinx.coroutines.withContext
  * Si `Authorization` est présent, le cookie est ignoré.
  */
 @OptIn(ExperimentalKtorApi::class)
-fun Route.authRoutes(accounts: AccountService, clientAddress: ClientAddress) {
+fun Route.authRoutes(
+    signup: SignupService,
+    sessions: SessionService,
+    passwords: PasswordService,
+    me: MeService,
+    clientAddress: ClientAddress,
+) {
     post(ApiPaths.AUTH_SIGNUP) {
         val request = call.receive<SignupRequest>()
         val ip = clientAddress.of(call)
-        blocking { accounts.signup(request, ip) }
+        blocking { signup.signup(request, ip) }
         call.respond(HttpStatusCode.Accepted)
     }.describe {
         summary = "Create an account"
@@ -59,7 +66,7 @@ fun Route.authRoutes(accounts: AccountService, clientAddress: ClientAddress) {
 
     post(ApiPaths.AUTH_VERIFY_EMAIL) {
         val request = call.receive<VerifyEmailRequest>()
-        val session = blocking { accounts.verifyEmail(request) }
+        val session = blocking { signup.verifyEmail(request) }
         call.respondSession(session)
     }.describe {
         summary = "Verify the e-mail address"
@@ -79,7 +86,7 @@ fun Route.authRoutes(accounts: AccountService, clientAddress: ClientAddress) {
     post(ApiPaths.AUTH_VERIFY_EMAIL_RESEND) {
         val request = call.receive<ResendVerificationRequest>()
         val ip = clientAddress.of(call)
-        blocking { accounts.resendVerification(request, ip) }
+        blocking { signup.resendVerification(request, ip) }
         call.respond(HttpStatusCode.Accepted)
     }.describe {
         summary = "Send the verification e-mail again"
@@ -95,7 +102,7 @@ fun Route.authRoutes(accounts: AccountService, clientAddress: ClientAddress) {
     post(ApiPaths.AUTH_LOGIN) {
         val request = call.receive<LoginRequest>()
         val ip = clientAddress.of(call)
-        val session = blocking { accounts.login(request, ip) }
+        val session = blocking { sessions.login(request, ip) }
         call.respondSession(session)
     }.describe {
         summary = "Sign in"
@@ -119,8 +126,8 @@ fun Route.authRoutes(accounts: AccountService, clientAddress: ClientAddress) {
     }
 
     post(ApiPaths.AUTH_LOGOUT) {
-        val session = call.session(accounts)
-        blocking { accounts.logout(session) }
+        val session = call.session(sessions)
+        blocking { sessions.logout(session) }
         call.clearSessionCookie()
         call.respond(HttpStatusCode.NoContent)
     }.describe {
@@ -134,8 +141,8 @@ fun Route.authRoutes(accounts: AccountService, clientAddress: ClientAddress) {
     }
 
     post(ApiPaths.AUTH_LOGOUT_OTHERS) {
-        val session = call.session(accounts)
-        blocking { accounts.logoutOthers(session) }
+        val session = call.session(sessions)
+        blocking { sessions.logoutOthers(session) }
         call.respond(HttpStatusCode.NoContent)
     }.describe {
         summary = "Sign out my other devices"
@@ -148,8 +155,8 @@ fun Route.authRoutes(accounts: AccountService, clientAddress: ClientAddress) {
     }
 
     get(ApiPaths.ME) {
-        val session = call.session(accounts)
-        call.respond(blocking { accounts.me(session.accountId) })
+        val session = call.session(sessions)
+        call.respond(blocking { me.of(session.accountId) })
     }.describe {
         summary = "My account"
         description = "Signed in. The account, its household and the persons it may see (children only for a caregiver)."
@@ -164,9 +171,9 @@ fun Route.authRoutes(accounts: AccountService, clientAddress: ClientAddress) {
     }
 
     post(ApiPaths.ME_PASSWORD) {
-        val session = call.session(accounts)
+        val session = call.session(sessions)
         val request = call.receive<ChangePasswordRequest>()
-        blocking { accounts.changePassword(session, request) }
+        blocking { passwords.changePassword(session, request) }
         call.respond(HttpStatusCode.NoContent)
     }.describe {
         summary = "Change my password"
@@ -207,7 +214,7 @@ private suspend fun <T> blocking(block: () -> T): T = withContext(Dispatchers.IO
  * La session de la requête : `Authorization: Bearer` d'abord, sinon le cookie. Sans session valable,
  * `UNAUTHENTICATED`. L'identifiant du compte va ensuite dans le champ `accountId` des logs.
  */
-suspend fun ApplicationCall.session(accounts: AccountService): AccountService.CurrentSession {
+suspend fun ApplicationCall.session(sessions: SessionService): CurrentSession {
     val authorization = request.headers[HttpHeaders.Authorization]
     val token = when {
         authorization != null ->
@@ -215,7 +222,7 @@ suspend fun ApplicationCall.session(accounts: AccountService): AccountService.Cu
                 ?: throw ApiException(ErrorCode.UNAUTHENTICATED, "Not signed in")
         else -> request.cookies[ApiHeaders.SESSION_COOKIE]
     }
-    val (session, refreshedUntil) = withContext(Dispatchers.IO + MDCContext()) { accounts.authenticate(token) }
+    val (session, refreshedUntil) = withContext(Dispatchers.IO + MDCContext()) { sessions.authenticate(token) }
     attributes.put(RequestAccountKey, session.accountId)
     // Le web : le cookie suit la nouvelle expiration (90 jours après le dernier usage).
     if (refreshedUntil != null && authorization == null) setSessionCookie(token!!)
@@ -226,7 +233,7 @@ private val ApplicationCall.isApp: Boolean
     get() = request.headers[ApiHeaders.CLIENT] in setOf(ApiHeaders.CLIENT_ANDROID, ApiHeaders.CLIENT_IOS)
 
 /** La session ouverte : le jeton dans le corps pour une app, dans le cookie pour le web (jamais les deux). */
-private suspend fun ApplicationCall.respondSession(session: AccountService.OpenedSession) {
+private suspend fun ApplicationCall.respondSession(session: OpenedSession) {
     attributes.put(RequestAccountKey, session.accountId)
     if (isApp) {
         respond(SessionResponse(token = session.token, me = session.me))

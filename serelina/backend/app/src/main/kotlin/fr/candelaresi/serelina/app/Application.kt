@@ -1,6 +1,9 @@
 package fr.candelaresi.serelina.app
 
-import fr.candelaresi.serelina.app.auth.AccountService
+import fr.candelaresi.serelina.app.auth.MeService
+import fr.candelaresi.serelina.app.auth.PasswordService
+import fr.candelaresi.serelina.app.auth.SessionService
+import fr.candelaresi.serelina.app.auth.SignupService
 import fr.candelaresi.serelina.app.auth.AttemptKeys
 import fr.candelaresi.serelina.app.auth.AttemptLimiter
 import fr.candelaresi.serelina.app.auth.ClientAddress
@@ -63,19 +66,18 @@ fun Application.serelina(deps: AppDependencies) {
         json(ApiJson)
     }
 
-    val accounts = AccountService(
-        database = deps.database,
-        emails = deps.emails,
-        hasher = deps.passwordHasher,
-        limiter = AttemptLimiter(deps.database, AttemptKeys(deps.attemptsKey), deps.clock),
-        clock = deps.clock,
-    )
+    // Les services de comptes et de connexion, câblés à la main (pas de conteneur d'injection).
+    val limiter = AttemptLimiter(deps.database, AttemptKeys(deps.attemptsKey), deps.clock)
+    val me = MeService(deps.database)
+    val sessions = SessionService(deps.database, deps.passwordHasher, limiter, me, deps.clock)
+    val signup = SignupService(deps.database, deps.emails, deps.passwordHasher, limiter, sessions, deps.clock)
+    val passwords = PasswordService(deps.database, deps.passwordHasher, limiter, deps.clock)
 
     routing {
         healthRoutes(deps.healthPort, deps.readiness, deps.shutdown)
         localPort(deps.httpPort) {
             versionRoutes(deps.version, deps.clock)
-            authRoutes(accounts, ClientAddress(deps.trustedProxies))
+            authRoutes(signup, sessions, passwords, me, ClientAddress(deps.trustedProxies))
             apiDocs(deps.version)
         }
     }
