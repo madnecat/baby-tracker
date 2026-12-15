@@ -216,7 +216,7 @@ suspend fun ApplicationCall.session(accounts: AccountService): AccountService.Cu
         else -> request.cookies[ApiHeaders.SESSION_COOKIE]
     }
     val (session, refreshedUntil) = withContext(Dispatchers.IO + MDCContext()) { accounts.authenticate(token) }
-    attributes.put(RequestAccountKey, session.accountId)
+    attributes.put(RequestAccountKey, session.accountId.value)
     // Le web : le cookie suit la nouvelle expiration (90 jours après le dernier usage).
     if (refreshedUntil != null && authorization == null) setSessionCookie(token!!)
     return session

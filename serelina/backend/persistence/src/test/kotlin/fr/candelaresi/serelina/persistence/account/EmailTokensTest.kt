@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.persistence.account
 
+import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.testing.TestData
 import fr.candelaresi.serelina.persistence.testing.TestPostgres
@@ -31,7 +32,7 @@ class EmailTokensTest {
             val start = CountDownLatch(1)
             val pool = Executors.newFixedThreadPool(tries)
             val results = (1..tries).map {
-                pool.submit<UUID?> {
+                pool.submit<AccountId?> {
                     start.await()
                     db.central { consumeEmailToken(hash, EmailTokenPurpose.VERIFY_EMAIL, now) }
                 }

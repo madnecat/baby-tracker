@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.persistence
 
 import fr.candelaresi.serelina.persistence.Database.Companion.declare
+import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.persistence.testing.TestData
 import fr.candelaresi.serelina.persistence.testing.TestPostgres
 import java.util.UUID
@@ -19,7 +20,7 @@ import kotlin.test.assertTrue
 class IsolationTest {
     private val db = Database(TestPostgres.appSettings.copy(maxPoolSize = 1))
 
-    private fun Database.countEvents(household: UUID?): Long {
+    private fun Database.countEvents(household: HouseholdId?): Long {
         val count: org.jetbrains.exposed.v1.jdbc.JdbcTransaction.() -> Long = {
             // Une requête « oubliée » : aucun filtre sur le foyer.
             exec("SELECT count(*) FROM events") { rs -> rs.next(); rs.getLong(1) }!!
@@ -99,7 +100,7 @@ class IsolationTest {
             data.unMembre(f1, role = "caregiver")
             val f2 = data.unFoyer()
             val seen = db.asAccount(f1.parent) {
-                exec("SELECT household_id FROM memberships") { rs -> buildList { while (rs.next()) add(rs.getObject(1) as UUID) } }!!
+                exec("SELECT household_id FROM memberships") { rs -> buildList { while (rs.next()) add(HouseholdId(rs.getObject(1) as UUID)) } }!!
             }
             assertEquals(listOf(f1.id), seen)
             // Rien d'autre du foyer n'est visible tant que le foyer n'est pas déclaré.

@@ -1,5 +1,8 @@
 package fr.candelaresi.serelina.persistence.account
 
+import fr.candelaresi.serelina.domain.AccountId
+import fr.candelaresi.serelina.domain.HouseholdId
+import fr.candelaresi.serelina.domain.PersonId
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.Database.Companion.declare
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
@@ -10,12 +13,12 @@ import java.util.UUID
 // Ce que la connexion lit et crée côté foyer : l'adhésion du compte, son foyer, les personnes visibles,
 // et le foyer créé à la confirmation de l'adresse (api.md, `POST /auth/verify-email`).
 
-data class MembershipRow(val householdId: UUID, val role: String, val personId: UUID?)
+data class MembershipRow(val householdId: HouseholdId, val role: String, val personId: PersonId?)
 
-data class HouseholdRow(val id: UUID, val timezone: String)
+data class HouseholdRow(val id: HouseholdId, val timezone: String)
 
 data class PersonRow(
-    val id: UUID,
+    val id: PersonId,
     val kind: String,
     val displayName: String,
     val sex: String?,
@@ -29,15 +32,19 @@ data class PersonRow(
  * L'adhésion du compte (un seul foyer par compte en v1.0). À appeler dans `Database.asAccount(id) { … }` :
  * la règle par ligne ne montre que l'adhésion du compte déclaré (migration V003).
  */
-fun JdbcTransaction.findMembership(accountId: UUID): MembershipRow? =
-    queryOne("SELECT household_id, role, person_id FROM memberships WHERE account_id = ?", accountId) {
-        MembershipRow(it.getObject("household_id", UUID::class.java), it.getString("role"), it.getObject("person_id", UUID::class.java))
+fun JdbcTransaction.findMembership(accountId: AccountId): MembershipRow? =
+    queryOne("SELECT household_id, role, person_id FROM memberships WHERE account_id = ?", accountId.value) {
+        MembershipRow(
+            HouseholdId(it.getObject("household_id", UUID::class.java)),
+            it.getString("role"),
+            it.getObject("person_id", UUID::class.java)?.let(::PersonId),
+        )
     }
 
 /** Le foyer déclaré par la transaction (`Database.inHousehold`). */
-fun JdbcTransaction.findHousehold(householdId: UUID): HouseholdRow? =
-    queryOne("SELECT id, timezone FROM households WHERE id = ?", householdId) {
-        HouseholdRow(it.getObject("id", UUID::class.java), it.getString("timezone"))
+fun JdbcTransaction.findHousehold(householdId: HouseholdId): HouseholdRow? =
+    queryOne("SELECT id, timezone FROM households WHERE id = ?", householdId.value) {
+        HouseholdRow(HouseholdId(it.getObject("id", UUID::class.java)), it.getString("timezone"))
     }
 
 /** Les personnes du foyer déclaré, enfants d'abord, puis par date de création. [childrenOnly] : la vue d'un aidant. */
@@ -49,7 +56,7 @@ fun JdbcTransaction.listPersons(childrenOnly: Boolean): List<PersonRow> =
         childrenOnly,
     ) {
         PersonRow(
-            id = it.getObject("id", UUID::class.java),
+            id = PersonId(it.getObject("id", UUID::class.java)),
             kind = it.getString("kind"),
             displayName = it.getString("display_name"),
             sex = it.getString("sex"),
@@ -65,8 +72,9 @@ fun JdbcTransaction.listPersons(childrenOnly: Boolean): List<PersonRow> =
  * Déclare le nouveau foyer pour le reste de la transaction : la règle par ligne n'accepte que des
  * lignes du foyer déclaré (migration V003). L'identifiant est tiré ici, jamais reçu d'un client.
  */
-fun JdbcTransaction.createHouseholdForParent(accountId: UUID, displayName: String, timezone: String, now: Instant): UUID {
-    val householdId = UUID.randomUUID()
+fun JdbcTransaction.createHouseholdForParent(accountId: AccountId, displayName: String, timezone: String, now: Instant): HouseholdId {
+    val household = HouseholdId.random()
+    val householdId = household.value
     val personId = UUID.randomUUID()
     declare(Database.HOUSEHOLD_SETTING, householdId.toString())
     update("INSERT INTO households (id, timezone, created_at, updated_at) VALUES (?, ?, ?, ?)", householdId, timezone, now, now)
@@ -76,7 +84,7 @@ fun JdbcTransaction.createHouseholdForParent(accountId: UUID, displayName: Strin
     )
     update(
         "INSERT INTO memberships (household_id, account_id, role, person_id, joined_at) VALUES (?, ?, 'parent', ?, ?)",
-        householdId, accountId, personId, now,
+        householdId, accountId.value, personId, now,
     )
-    return householdId
+    return household
 }

@@ -31,7 +31,7 @@ class LoginTest {
 
     /** Un compte confirmé avec le mot de passe de test, créé directement en base. */
     private fun confirmedAccount(email: String, hash: String = TEST_HASHER.hash(PASSWORD)): UUID =
-        TestData().use { it.unCompte(email = email, motDePasseHachage = hash) }
+        TestData().use { it.unCompte(email = email, motDePasseHachage = hash) }.value
 
     @Test
     fun `connexion, mauvais mot de passe et adresse inconnue donnent la meme erreur`() =

@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.app.mail
 
 import fr.candelaresi.serelina.app.logging.AppLog
+import fr.candelaresi.serelina.domain.account.EmailAddress
 import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.app.logging.LogField
 import kotlinx.coroutines.CancellationException
@@ -51,16 +52,16 @@ class TransactionalEmails(
     private val pending = ConcurrentHashMap<Job, OutgoingEmail>()
 
     /** Après l'inscription, ou quand le parent redemande le lien de confirmation. */
-    fun sendAddressVerification(to: String, displayName: String, language: EmailLanguage, token: String): Job =
-        dispatch(EmailTemplates.verify(to, displayName, language, link(VERIFY_PATH, token)))
+    fun sendAddressVerification(to: EmailAddress, displayName: String, language: EmailLanguage, token: String): Job =
+        dispatch(EmailTemplates.verify(to.value, displayName, language, link(VERIFY_PATH, token)))
 
     /** Après « Mot de passe oublié », seulement si l'adresse correspond à un compte. */
-    fun sendPasswordReset(to: String, displayName: String, language: EmailLanguage, token: String): Job =
-        dispatch(EmailTemplates.reset(to, displayName, language, link(RESET_PATH, token)))
+    fun sendPasswordReset(to: EmailAddress, displayName: String, language: EmailLanguage, token: String): Job =
+        dispatch(EmailTemplates.reset(to.value, displayName, language, link(RESET_PATH, token)))
 
     /** Inscription sur une adresse qui a déjà un compte confirmé : pas de jeton, un lien vers « Mot de passe oublié ? ». */
-    fun sendAccountExists(to: String, displayName: String, language: EmailLanguage): Job =
-        dispatch(EmailTemplates.accountExists(to, displayName, language, "$webOrigin$FORGOT_PASSWORD_PATH"))
+    fun sendAccountExists(to: EmailAddress, displayName: String, language: EmailLanguage): Job =
+        dispatch(EmailTemplates.accountExists(to.value, displayName, language, "$webOrigin$FORGOT_PASSWORD_PATH"))
 
     private fun link(path: String, token: String): String {
         require(EmailToken.isWellFormed(token)) { "token must be base64url, at least 128 bits" }

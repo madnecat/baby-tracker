@@ -17,14 +17,18 @@ import fr.candelaresi.serelina.contract.MeResponse
 import fr.candelaresi.serelina.contract.ResendVerificationRequest
 import fr.candelaresi.serelina.contract.SignupRequest
 import fr.candelaresi.serelina.contract.VerifyEmailRequest
+import fr.candelaresi.serelina.domain.AccountId
+import fr.candelaresi.serelina.domain.account.Account
 import fr.candelaresi.serelina.domain.account.AccountRules
+import fr.candelaresi.serelina.domain.account.EmailAddress
+import fr.candelaresi.serelina.domain.account.SignInRefusal
+import fr.candelaresi.serelina.domain.account.SignupAgain
 import fr.candelaresi.serelina.domain.account.AttemptLimit
 import fr.candelaresi.serelina.domain.account.EmailLinkValidity
 import fr.candelaresi.serelina.domain.account.PasswordPolicy
 import fr.candelaresi.serelina.domain.account.SessionRules
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.Database.Companion.declare
-import fr.candelaresi.serelina.persistence.account.AccountRow
 import fr.candelaresi.serelina.persistence.account.EmailTokenPurpose
 import fr.candelaresi.serelina.persistence.account.consumeEmailToken
 import fr.candelaresi.serelina.persistence.account.createHouseholdForParent
@@ -38,20 +42,18 @@ import fr.candelaresi.serelina.persistence.account.findAccountByEmail
 import fr.candelaresi.serelina.persistence.account.findHousehold
 import fr.candelaresi.serelina.persistence.account.findMembership
 import fr.candelaresi.serelina.persistence.account.findSession
+import fr.candelaresi.serelina.persistence.account.insertAccount
+import fr.candelaresi.serelina.persistence.account.saveAccount
 import fr.candelaresi.serelina.persistence.account.insertEmailToken
 import fr.candelaresi.serelina.persistence.account.insertSession
-import fr.candelaresi.serelina.persistence.account.insertUnverifiedAccount
 import fr.candelaresi.serelina.persistence.account.isAdmin
 import fr.candelaresi.serelina.persistence.account.listPersons
-import fr.candelaresi.serelina.persistence.account.markEmailVerified
-import fr.candelaresi.serelina.persistence.account.replaceUnverifiedAccount
 import fr.candelaresi.serelina.persistence.account.revokeEmailTokens
 import fr.candelaresi.serelina.persistence.account.touchSession
 import fr.candelaresi.serelina.persistence.account.updatePasswordHash
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
-import java.util.UUID
 import kotlin.time.toJavaDuration
 
 /**
@@ -73,7 +75,7 @@ class AccountService(
     }
 
     /** La session de la requête en cours. */
-    data class CurrentSession(val accountId: UUID, val tokenHash: String) {
+    data class CurrentSession(val accountId: AccountId, val tokenHash: String) {
         override fun toString(): String = "CurrentSession(accountId=$accountId)"
     }
 
@@ -90,9 +92,8 @@ class AccountService(
      */
     fun signup(request: SignupRequest, clientIp: String) {
         val displayName = AccountRules.normalizeDisplayName(request.displayName)
-        val email = AccountRules.normalizeEmail(request.email)
         if (!AccountRules.isValidDisplayName(displayName)) invalid("displayName", "Display name must be 1 to 100 characters")
-        if (!AccountRules.isValidEmail(email)) invalid("email", "E-mail address is not valid")
+        val email = EmailAddress.parse(request.email) ?: invalid("email", "E-mail address is not valid")
         checkNewPassword(request.password, "password")
         if (request.language !in AccountRules.LANGUAGES) invalid("language", "Language must be fr or en")
         if (!request.healthConsent || !request.termsAccepted) {
@@ -100,37 +101,36 @@ class AccountService(
         }
         // Un e-mail de confirmation par minute et par adresse, que le compte existe ou non ; 20 par heure par IP.
         limiter.take(AttemptLimit.EMAILS_PER_IP, clientIp)
-        limiter.take(AttemptLimit.VERIFICATION_EMAIL_PER_ADDRESS, email.lowercase())
+        limiter.take(AttemptLimit.VERIFICATION_EMAIL_PER_ADDRESS, email.key())
 
         val passwordHash = hasher.hash(request.password)
         val token = EmailToken.generate()
         val now = Instant.now(clock)
-        val outcome = database.central {
+        val outcome: SignupOutcome = database.central {
             deleteAbandonedAccounts(now)
             val existing = findAccountByEmail(email)
-            when {
-                existing == null -> {
-                    val id = insertUnverifiedAccount(email, passwordHash, displayName, request.language, now)
-                    insertVerifyToken(id, token, now)
-                    SignupOutcome.Created(id)
-                }
-                !existing.isVerified -> {
-                    replaceUnverifiedAccount(existing.id, passwordHash, displayName, request.language, now)
+            if (existing == null) {
+                val account = Account.signup(email, passwordHash, displayName, request.language, now)
+                insertAccount(account, now)
+                insertVerifyToken(account.id, token, now)
+                return@central SignupOutcome.Created(account)
+            }
+            when (val again = existing.signupAgain(passwordHash, displayName, request.language, now)) {
+                is SignupAgain.Replaced -> {
+                    saveAccount(again.account, now)
                     revokeEmailTokens(existing.id, EmailTokenPurpose.VERIFY_EMAIL, now)
                     insertVerifyToken(existing.id, token, now)
-                    SignupOutcome.Replaced(existing.id)
+                    SignupOutcome.Replaced(again.account)
                 }
-                else -> SignupOutcome.AlreadyVerified(existing)
+                SignupAgain.AlreadyVerified -> SignupOutcome.AlreadyVerified(existing)
             }
         }
-        val language = EmailLanguage.fromCode(request.language)
         when (outcome) {
             is SignupOutcome.Created -> {
-                withAccount(outcome.id) { AppLog.info(LogEvent.ACCOUNT_CREATED) }
-                emails.sendAddressVerification(to = email, displayName = displayName, language = language, token = token)
+                withAccount(outcome.account.id.value) { AppLog.info(LogEvent.ACCOUNT_CREATED) }
+                sendVerification(outcome.account, token)
             }
-            is SignupOutcome.Replaced ->
-                emails.sendAddressVerification(to = email, displayName = displayName, language = language, token = token)
+            is SignupOutcome.Replaced -> sendVerification(outcome.account, token)
             is SignupOutcome.AlreadyVerified ->
                 // L'adresse et le prénom du compte existant, dans sa langue : pas ceux que l'inconnu a tapés.
                 emails.sendAccountExists(
@@ -142,17 +142,25 @@ class AccountService(
     }
 
     private sealed interface SignupOutcome {
-        data class Created(val id: UUID) : SignupOutcome
-        data class Replaced(val id: UUID) : SignupOutcome
-        data class AlreadyVerified(val account: AccountRow) : SignupOutcome
+        data class Created(val account: Account) : SignupOutcome
+        data class Replaced(val account: Account) : SignupOutcome
+        data class AlreadyVerified(val account: Account) : SignupOutcome
+    }
+
+    private fun sendVerification(account: Account, token: String) {
+        emails.sendAddressVerification(
+            to = account.email,
+            displayName = account.displayName,
+            language = EmailLanguage.fromCode(account.language),
+            token = token,
+        )
     }
 
     /** `POST /auth/verify-email/resend`. Toujours `202` ; un nouveau lien seulement pour un compte non confirmé. */
     fun resendVerification(request: ResendVerificationRequest, clientIp: String) {
-        val email = AccountRules.normalizeEmail(request.email)
-        if (!AccountRules.isValidEmail(email)) invalid("email", "E-mail address is not valid")
+        val email = EmailAddress.parse(request.email) ?: invalid("email", "E-mail address is not valid")
         limiter.take(AttemptLimit.EMAILS_PER_IP, clientIp)
-        limiter.take(AttemptLimit.VERIFICATION_EMAIL_PER_ADDRESS, email.lowercase())
+        limiter.take(AttemptLimit.VERIFICATION_EMAIL_PER_ADDRESS, email.key())
         val token = EmailToken.generate()
         val now = Instant.now(clock)
         val account = database.central {
@@ -161,12 +169,7 @@ class AccountService(
             insertVerifyToken(account.id, token, now)
             account
         } ?: return
-        emails.sendAddressVerification(
-            to = account.email,
-            displayName = account.displayName,
-            language = EmailLanguage.fromCode(account.language),
-            token = token,
-        )
+        sendVerification(account, token)
     }
 
     /**
@@ -183,13 +186,13 @@ class AccountService(
                 ?: return@central null
             val account = findAccount(id) ?: return@central null
             if (account.isBlocked) throw blocked()
-            markEmailVerified(id, now)
+            saveAccount(account.verify(now), now)
             // Le foyer du parent, s'il n'en a pas encore (B-105 ajoutera l'invitation).
-            declare(Database.ACCOUNT_SETTING, id.toString())
+            declare(Database.ACCOUNT_SETTING, id.value.toString())
             if (findMembership(id) == null) createHouseholdForParent(id, account.displayName, timezone, now)
             id
         } ?: throw tokenInvalid()
-        withAccount(accountId) { AppLog.info(LogEvent.ACCOUNT_VERIFIED) }
+        withAccount(accountId.value) { AppLog.info(LogEvent.ACCOUNT_VERIFIED) }
         return openSession(accountId)
     }
 
@@ -201,9 +204,10 @@ class AccountService(
      * Un hachage bcrypt de la 0.20 est remplacé par un hachage Argon2id.
      */
     fun login(request: LoginRequest, clientIp: String): OpenedSession {
-        val email = AccountRules.normalizeEmail(request.email)
-        if (email.isEmpty()) invalid("email", "E-mail is required")
+        if (request.email.isBlank()) invalid("email", "E-mail is required")
         if (request.password.isEmpty()) invalid("password", "Password is required")
+        // Une adresse qui n'en est pas une n'a pas de compte : même réponse qu'une adresse inconnue.
+        val email = EmailAddress.parse(request.email)
         val attempt = try {
             limiter.take(AttemptLimit.LOGIN_PER_IP, clientIp)
         } catch (e: ApiException) {
@@ -211,7 +215,7 @@ class AccountService(
             throw e
         }
 
-        val account = database.central { findAccountByEmail(email) }
+        val account = email?.let { database.central { findAccountByEmail(it) } }
         // Un mot de passe énorme n'est pas haché : il ne peut pas être bon (PasswordPolicy.MAX_LENGTH).
         val tooLong = PasswordPolicy.check(request.password) == PasswordPolicy.Problem.TOO_LONG
         val ok = !tooLong && hasher.verify(request.password, account?.passwordHash)
@@ -221,25 +225,28 @@ class AccountService(
         }
         limiter.forgive(attempt)
 
-        if (!account.isVerified) {
-            withAccount(account.id) { AppLog.info(LogEvent.AUTH_LOGIN_FAILED, LogField.REASON to "unverified") }
-            throw ApiException(ErrorCode.EMAIL_NOT_VERIFIED, "E-mail address is not verified yet")
-        }
-        if (account.isBlocked) {
-            withAccount(account.id) { AppLog.info(LogEvent.AUTH_LOGIN_FAILED, LogField.REASON to "blocked") }
-            throw blocked()
+        when (account.signInRefusal()) {
+            SignInRefusal.UNVERIFIED -> {
+                withAccount(account.id.value) { AppLog.info(LogEvent.AUTH_LOGIN_FAILED, LogField.REASON to "unverified") }
+                throw ApiException(ErrorCode.EMAIL_NOT_VERIFIED, "E-mail address is not verified yet")
+            }
+            SignInRefusal.BLOCKED -> {
+                withAccount(account.id.value) { AppLog.info(LogEvent.AUTH_LOGIN_FAILED, LogField.REASON to "blocked") }
+                throw blocked()
+            }
+            null -> Unit
         }
         if (hasher.needsRehash(account.passwordHash)) {
             val newHash = hasher.hash(request.password)
             database.central { updatePasswordHash(account.id, newHash, Instant.now(clock)) }
         }
         val session = openSession(account.id)
-        withAccount(account.id) { AppLog.info(LogEvent.AUTH_LOGIN_SUCCEEDED) }
+        withAccount(account.id.value) { AppLog.info(LogEvent.AUTH_LOGIN_SUCCEEDED) }
         return session
     }
 
     /** Ouvre une session de 90 jours (repoussés à chaque usage) et fait le ménage des sessions expirées. */
-    private fun openSession(accountId: UUID): OpenedSession {
+    private fun openSession(accountId: AccountId): OpenedSession {
         val token = EmailToken.generate()
         val now = Instant.now(clock)
         val expiresAt = now.plus(SessionRules.IDLE_LIFETIME.toJavaDuration())
@@ -278,13 +285,13 @@ class AccountService(
     /** `POST /auth/logout` : ferme cette session. */
     fun logout(session: CurrentSession) {
         database.central { deleteSession(session.tokenHash) }
-        withAccount(session.accountId) { AppLog.info(LogEvent.AUTH_LOGOUT) }
+        withAccount(session.accountId.value) { AppLog.info(LogEvent.AUTH_LOGOUT) }
     }
 
     /** `POST /auth/logout-others` : « Me déconnecter de mes autres appareils ». */
     fun logoutOthers(session: CurrentSession) {
         val ended = database.central { deleteOtherSessions(session.accountId, session.tokenHash) }
-        withAccount(session.accountId) { AppLog.info(LogEvent.AUTH_LOGOUT_OTHERS, LogField.SESSIONS_ENDED to ended) }
+        withAccount(session.accountId.value) { AppLog.info(LogEvent.AUTH_LOGOUT_OTHERS, LogField.SESSIONS_ENDED to ended) }
     }
 
     /**
@@ -295,7 +302,7 @@ class AccountService(
     fun changePassword(session: CurrentSession, request: ChangePasswordRequest) {
         if (request.currentPassword.isEmpty()) invalid("currentPassword", "Current password is required")
         checkNewPassword(request.newPassword, "newPassword")
-        val attempt = limiter.take(AttemptLimit.PASSWORD_CHANGE_PER_ACCOUNT, session.accountId.toString())
+        val attempt = limiter.take(AttemptLimit.PASSWORD_CHANGE_PER_ACCOUNT, session.accountId.value.toString())
         val account = database.central { findAccount(session.accountId) } ?: throw unauthenticated()
         val tooLong = PasswordPolicy.check(request.currentPassword) == PasswordPolicy.Problem.TOO_LONG
         if (tooLong || !hasher.verify(request.currentPassword, account.passwordHash)) {
@@ -307,13 +314,13 @@ class AccountService(
             updatePasswordHash(account.id, newHash, Instant.now(clock))
             deleteOtherSessions(account.id, session.tokenHash)
         }
-        withAccount(account.id) { AppLog.info(LogEvent.AUTH_PASSWORD_CHANGED, LogField.SESSIONS_ENDED to ended) }
+        withAccount(account.id.value) { AppLog.info(LogEvent.AUTH_PASSWORD_CHANGED, LogField.SESSIONS_ENDED to ended) }
     }
 
     // ---- Le compte --------------------------------------------------------------------------------
 
     /** `GET /me` : le compte, son foyer et les personnes qu'il peut voir (les enfants seulement pour un aidant). */
-    fun me(accountId: UUID): MeResponse {
+    fun me(accountId: AccountId): MeResponse {
         val (account, admin) = database.central { (findAccount(accountId) ?: throw unauthenticated()) to isAdmin(accountId) }
         val membership = database.asAccount(accountId) { findMembership(accountId) }
         val household = membership?.let { m ->
@@ -321,12 +328,12 @@ class AccountService(
                 val h = findHousehold(m.householdId) ?: return@inHousehold null
                 val persons = listPersons(childrenOnly = m.role == "caregiver")
                 MeHousehold(
-                    id = h.id.toString(),
+                    id = h.id.value.toString(),
                     timezone = h.timezone,
                     role = m.role,
                     persons = persons.map {
                         MePerson(
-                            id = it.id.toString(),
+                            id = it.id.value.toString(),
                             kind = it.kind,
                             displayName = it.displayName,
                             sex = it.sex,
@@ -338,9 +345,9 @@ class AccountService(
             }
         }
         return MeResponse(
-            id = account.id.toString(),
+            id = account.id.value.toString(),
             displayName = account.displayName,
-            email = account.email,
+            email = account.email.value,
             language = account.language,
             units = account.units,
             theme = account.theme,
@@ -352,7 +359,7 @@ class AccountService(
 
     // ---- Outils -----------------------------------------------------------------------------------
 
-    private fun org.jetbrains.exposed.v1.jdbc.JdbcTransaction.insertVerifyToken(accountId: UUID, token: String, now: Instant) {
+    private fun org.jetbrains.exposed.v1.jdbc.JdbcTransaction.insertVerifyToken(accountId: AccountId, token: String, now: Instant) {
         val expiresAt = now.plus(EmailLinkValidity.ADDRESS_VERIFICATION.toJavaDuration())
         insertEmailToken(EmailToken.hash(token), accountId, EmailTokenPurpose.VERIFY_EMAIL, expiresAt, now)
     }

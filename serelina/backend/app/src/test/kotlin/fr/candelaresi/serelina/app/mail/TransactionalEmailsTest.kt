@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.app.mail
 
 import fr.candelaresi.serelina.app.LogCapture
+import fr.candelaresi.serelina.domain.account.EmailAddress
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import java.io.IOException
@@ -13,6 +14,8 @@ import kotlin.test.assertTrue
 
 /** L'envoi en arrière-plan, le lien et les logs `mail.*` (B-115, docs/v1/logs.md). */
 class TransactionalEmailsTest {
+    private fun email(text: String) = checkNotNull(EmailAddress.parse(text))
+
     private val origin = "https://serelina.example.test"
 
     /** Un jeton fictif de 32 caractères base64url (192 bits). */
@@ -22,7 +25,7 @@ class TransactionalEmailsTest {
     fun `le lien de confirmation porte le jeton apres le diese, et le test peut le relire`() = runBlocking {
         val mailbox = InMemoryEmailSender()
         val emails = TransactionalEmails(mailbox, origin)
-        withTimeout(5_000) { emails.sendAddressVerification("alice@example.test", "Alice", EmailLanguage.FR, token).join() }
+        withTimeout(5_000) { emails.sendAddressVerification(email("alice@example.test"), "Alice", EmailLanguage.FR, token).join() }
 
         val email = mailbox.sent.single()
         assertEquals(EmailTemplate.VERIFY, email.template)
@@ -35,7 +38,7 @@ class TransactionalEmailsTest {
     fun `le lien du mot de passe oublie mene a sa propre page`() = runBlocking {
         val mailbox = InMemoryEmailSender()
         val emails = TransactionalEmails(mailbox, origin)
-        withTimeout(5_000) { emails.sendPasswordReset("bruno@example.test", "Bruno", EmailLanguage.EN, token).join() }
+        withTimeout(5_000) { emails.sendPasswordReset(email("bruno@example.test"), "Bruno", EmailLanguage.EN, token).join() }
         assertContains(mailbox.sent.single().text, "$origin/reset-password#token=$token")
     }
 
@@ -43,7 +46,7 @@ class TransactionalEmailsTest {
     fun `l'e-mail deja un compte mene a la page du mot de passe oublie`() = runBlocking {
         val mailbox = InMemoryEmailSender()
         val emails = TransactionalEmails(mailbox, origin)
-        withTimeout(5_000) { emails.sendAccountExists("alice@example.test", "Alice", EmailLanguage.FR).join() }
+        withTimeout(5_000) { emails.sendAccountExists(email("alice@example.test"), "Alice", EmailLanguage.FR).join() }
         val email = mailbox.sent.single()
         assertEquals(EmailTemplate.ACCOUNT_EXISTS, email.template)
         assertContains(email.text, "$origin/forgot-password")
@@ -53,7 +56,7 @@ class TransactionalEmailsTest {
     fun `un jeton trop court ou avec des caracteres inattendus est refuse`() {
         val emails = TransactionalEmails(InMemoryEmailSender(), origin)
         for (bad in listOf("court", "a".repeat(21), "jeton avec espaces et assez long", "x".repeat(30) + "&next=evil")) {
-            assertFailsWith<IllegalArgumentException> { emails.sendPasswordReset("a@example.test", "Alice", EmailLanguage.FR, bad) }
+            assertFailsWith<IllegalArgumentException> { emails.sendPasswordReset(email("a@example.test"), "Alice", EmailLanguage.FR, bad) }
         }
     }
 
@@ -61,7 +64,7 @@ class TransactionalEmailsTest {
     fun `un envoi reussi est logge sans l'adresse, le prenom ni le jeton`() = runBlocking {
         LogCapture().use { logs ->
             val emails = TransactionalEmails(InMemoryEmailSender(), origin)
-            withTimeout(5_000) { emails.sendAddressVerification("alice@example.test", "Alice", EmailLanguage.FR, token).join() }
+            withTimeout(5_000) { emails.sendAddressVerification(email("alice@example.test"), "Alice", EmailLanguage.FR, token).join() }
             val line = logs.lines().single { it.contains("\"mail.sent\"") }
             assertContains(line, "\"template\":\"verify\"")
             assertContains(line, "\"language\":\"fr\"")
@@ -76,7 +79,7 @@ class TransactionalEmailsTest {
                 failure = IOException("550 mailbox alice@example.test unavailable")
             }
             val emails = TransactionalEmails(mailbox, origin)
-            withTimeout(5_000) { emails.sendPasswordReset("alice@example.test", "Alice", EmailLanguage.EN, token).join() }
+            withTimeout(5_000) { emails.sendPasswordReset(email("alice@example.test"), "Alice", EmailLanguage.EN, token).join() }
             val line = logs.lines().single { it.contains("\"mail.failed\"") }
             assertContains(line, "\"level\":\"ERROR\"")
             assertContains(line, "\"template\":\"reset\"")
@@ -85,7 +88,7 @@ class TransactionalEmailsTest {
 
             // Le serveur revient : l'envoi suivant passe.
             mailbox.failure = null
-            withTimeout(5_000) { emails.sendPasswordReset("alice@example.test", "Alice", EmailLanguage.EN, token).join() }
+            withTimeout(5_000) { emails.sendPasswordReset(email("alice@example.test"), "Alice", EmailLanguage.EN, token).join() }
             assertEquals(1, mailbox.sent.size)
         }
     }
@@ -97,7 +100,7 @@ class TransactionalEmailsTest {
         val slow = EmailSender { email -> release.await(); mailbox.send(email) }
         val emails = TransactionalEmails(slow, origin)
 
-        val job = emails.sendAddressVerification("alice@example.test", "Alice", EmailLanguage.FR, token)
+        val job = emails.sendAddressVerification(email("alice@example.test"), "Alice", EmailLanguage.FR, token)
         // La fonction est revenue alors que le serveur n'a pas encore répondu.
         assertFalse(job.isCompleted)
         release.countDown()
@@ -112,7 +115,7 @@ class TransactionalEmailsTest {
             val never = java.util.concurrent.CountDownLatch(1)
             val blocked = EmailSender { never.await() } // un serveur qui ne répond jamais
             val emails = TransactionalEmails(blocked, origin)
-            emails.sendAddressVerification("alice@example.test", "Alice", EmailLanguage.FR, token)
+            emails.sendAddressVerification(email("alice@example.test"), "Alice", EmailLanguage.FR, token)
             withTimeout(5_000) { emails.close(grace = kotlin.time.Duration.parse("200ms")) }
             val line = logs.lines().single { it.contains("\"mail.failed\"") }
             assertContains(line, "\"reason\":\"shutdown\"")
@@ -128,7 +131,7 @@ class TransactionalEmailsTest {
             val mailbox = InMemoryEmailSender()
             val slow = EmailSender { email -> release.await(); mailbox.send(email) }
             val emails = TransactionalEmails(slow, origin, maxPending = 3)
-            val jobs = (1..4).map { emails.sendPasswordReset("alice@example.test", "Alice", EmailLanguage.EN, token) }
+            val jobs = (1..4).map { emails.sendPasswordReset(email("alice@example.test"), "Alice", EmailLanguage.EN, token) }
             assertTrue(jobs.last().isCompleted)
             assertContains(logs.lines().single { it.contains("\"mail.failed\"") }, "\"reason\":\"queue_full\"")
             release.countDown()
