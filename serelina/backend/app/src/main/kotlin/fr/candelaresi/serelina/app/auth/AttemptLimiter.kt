@@ -32,7 +32,11 @@ class AttemptLimiter(
     class Attempt internal constructor(internal val id: UUID)
 
     /** Note une tentative pour [value] (adresse IP, compte, e-mail), ou refuse avec `TOO_MANY_ATTEMPTS`. */
-    fun take(limit: AttemptLimit, value: String): Attempt {
+    fun take(limit: AttemptLimit, value: String): Attempt =
+        tryTake(limit, value) ?: throw ApiException(ErrorCode.TOO_MANY_ATTEMPTS, "Too many attempts, try again later")
+
+    /** Comme [take], mais `null` au lieu de refuser : pour une route qui répond pareil quand la limite est atteinte. */
+    fun tryTake(limit: AttemptLimit, value: String): Attempt? {
         val now = Instant.now(clock)
         val key = keys.of(limit.name, value)
         val since = now.minus(limit.window.toJavaDuration())
@@ -50,7 +54,7 @@ class AttemptLimiter(
             } else {
                 id
             }
-        } ?: throw ApiException(ErrorCode.TOO_MANY_ATTEMPTS, "Too many attempts, try again later")
+        } ?: return null
         return Attempt(id)
     }
 

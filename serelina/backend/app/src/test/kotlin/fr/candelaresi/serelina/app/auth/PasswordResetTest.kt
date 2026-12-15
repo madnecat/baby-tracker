@@ -70,17 +70,25 @@ class PasswordResetTest {
     }
 
     @Test
-    fun `toujours 202, aucun e-mail pour une adresse inconnue, une demande par minute et par adresse`() {
+    fun `toujours 202, aucun e-mail pour une adresse inconnue, un e-mail par minute et par adresse`() {
         val mailbox = InMemoryEmailSender()
         val clock = TestClock()
         serelinaTest(testDeps(mailbox = mailbox, clock = clock)) {
             val client = authClient()
             val unknown = uniqueEmail("inconnu")
             assertEquals(202, client.askReset(unknown).status.value)
-            assertEquals(ErrorCode.TOO_MANY_ATTEMPTS, client.askReset(unknown).errorCode())
-            clock.advance(Duration.ofSeconds(61))
-            assertEquals(202, client.askReset(unknown).status.value)
             assertTrue(mailbox.sent.none { it.to == unknown })
+
+            val email = uniqueEmail()
+            client.signupAndVerify(mailbox, email)
+            assertEquals(202, client.askReset(email).status.value)
+            mailbox.awaitEmail(email, n = 2)
+            // Une deuxième demande dans la minute : même réponse, pas de deuxième e-mail.
+            assertEquals(202, client.askReset(email).status.value)
+            clock.advance(Duration.ofSeconds(61))
+            assertEquals(202, client.askReset(email).status.value)
+            mailbox.awaitEmail(email, n = 3)
+            assertEquals(3, mailbox.sent.count { it.to == email })
             assertEquals(ErrorCode.VALIDATION_FAILED, client.askReset("pas-une-adresse").errorCode())
         }
     }

@@ -14,6 +14,7 @@ import fr.candelaresi.serelina.contract.PasswordResetConfirmRequest
 import fr.candelaresi.serelina.contract.PasswordResetInspectRequest
 import fr.candelaresi.serelina.contract.PasswordResetInspectResponse
 import fr.candelaresi.serelina.contract.PasswordResetRequest
+import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.account.AttemptLimit
 import fr.candelaresi.serelina.domain.account.EmailAddress
 import fr.candelaresi.serelina.domain.household.HouseholdTimezone
@@ -43,19 +44,21 @@ class PasswordResetService(
     private val clock: Clock,
 ) {
     /**
-     * `POST /auth/password-reset`. Toujours `202`, que l'adresse ait un compte ou non, et le même travail
-     * (un jeton tiré et haché dans les deux cas). Un compte bloqué ne reçoit rien. Le lien vaut 1 heure ;
-     * un nouveau lien annule le précédent.
+     * `POST /auth/password-reset`. Toujours `202`, que l'adresse ait un compte ou non (un jeton est tiré
+     * dans les deux cas ; seule l'écriture du lien en base diffère, un écart de temps négligeable).
+     * Un compte bloqué ne reçoit rien. Le lien vaut 1 heure ; un nouveau lien annule le précédent.
+     * Une deuxième demande dans la minute pour la même adresse répond aussi `202`, sans e-mail (H7.12 :
+     * même message dans tous les cas) ; seule la limite par adresse IP répond `TOO_MANY_ATTEMPTS`.
      */
     fun request(request: PasswordResetRequest, clientIp: String) {
         val email = EmailAddress.parse(request.email) ?: invalid("email", "E-mail address is not valid")
         limiter.take(AttemptLimit.EMAILS_PER_IP, clientIp)
-        limiter.take(AttemptLimit.PASSWORD_RESET_EMAIL_PER_ADDRESS, email.key())
+        limiter.tryTake(AttemptLimit.PASSWORD_RESET_EMAIL_PER_ADDRESS, email.key()) ?: return
         val token = EmailToken.generate()
         val now = Instant.now(clock)
         val account = database.central {
-            val account = findAccountByEmail(email)?.takeIf { !it.isBlocked }
-            issueLink(account?.id ?: return@central null, EmailTokenPurpose.RESET_PASSWORD, token, now)
+            val account = findAccountByEmail(email)?.takeIf { !it.isBlocked } ?: return@central null
+            issueLink(account.id, EmailTokenPurpose.RESET_PASSWORD, token, now)
             account
         } ?: return
         emails.sendPasswordReset(
@@ -82,6 +85,8 @@ class PasswordResetService(
      * `POST /auth/password-reset/confirm`. Utilise le lien, change le mot de passe, confirme l'adresse
      * (le lien l'a prouvée ; le foyer est alors créé avec le fuseau envoyé, comme à la confirmation),
      * ferme **toutes** les sessions du compte, puis en ouvre une nouvelle pour cet appareil.
+     * Cette ouverture est une seconde transaction : si elle échouait, le mot de passe resterait changé et
+     * le parent n'aurait qu'à se connecter.
      */
     fun confirm(request: PasswordResetConfirmRequest, clientIp: String): OpenedSession {
         checkNewPassword(request.newPassword, "newPassword")
@@ -95,12 +100,19 @@ class PasswordResetService(
             val account = findAccount(id) ?: return@central null
             if (account.isBlocked) throw blocked()
             saveAccount(account.resetPassword(newHash, now), now)
-            if (findMembership(id) == null) createHouseholdForParent(id, account.displayName, timezone, now)
-            id to deleteAllSessions(id)
+            // Le lien vient de confirmer l'adresse : le foyer du parent, comme à la confirmation. Pas pour un
+            // compte déjà confirmé sans foyer (un aidant retiré d'un foyer, B-105).
+            val justVerified = !account.isVerified
+            if (justVerified && findMembership(id) == null) createHouseholdForParent(id, account.displayName, timezone, now)
+            ResetDone(id, deleteAllSessions(id), justVerified)
         } ?: throw tokenInvalid()
         limiter.forgive(attempt)
-        val (accountId, ended) = result
-        withAccount(accountId) { AppLog.info(LogEvent.AUTH_PASSWORD_RESET, LogField.SESSIONS_ENDED to ended) }
-        return sessions.open(accountId)
+        withAccount(result.accountId) {
+            if (result.justVerified) AppLog.info(LogEvent.ACCOUNT_VERIFIED)
+            AppLog.info(LogEvent.AUTH_PASSWORD_RESET, LogField.SESSIONS_ENDED to result.sessionsEnded)
+        }
+        return sessions.open(result.accountId)
     }
+
+    private class ResetDone(val accountId: AccountId, val sessionsEnded: Int, val justVerified: Boolean)
 }
