@@ -271,7 +271,7 @@ erDiagram
 | `invitations` | `id`, `household_id`, `token_hash`, `role`, `entered_by`, `expires_at` (7 jours), `used_at`, `used_by`, `revoked_at` | QR code ou lien, usage unique, annulable. |
 | `announcements` | `id`, `text_by_language`, `active_from`, `active_until` | L'annonce de l'administration. |
 | `admin_actions` | `id`, `admin_account_id`, `action` (`block`, `unblock`, `delete`), `target_account_id`, `reason` (`abus`, `demande_rgpd`, `autre`, ou vide), `created_at` | Le « Journal des actions » de l'écran d'administration des comptes (42.5). Aucun e-mail ni texte libre. Pas de purge en v1.0 : quelques lignes par an. Ajoutée le 2026-12-09 (B-004). |
-| `backup_runs` | `id`, `kind` (`nightly` ou `pre_migration`), `started_at`, `finished_at`, `status`, `size_bytes`, `disk_free_percent` | L'état des sauvegardes de l'écran « Serveur » (42.4) : dernière sauvegarde, taille, espace disque libre (les pods de l'API ne voient pas le disque du VPS). Une ligne par sauvegarde, écrite par le compte de sauvegarde. Pas de purge en v1.0. Ajoutée le 2026-12-09 (B-004). |
+| `backup_runs` | `id`, `kind` (`nightly` ou `pre_migration`), `started_at`, `finished_at`, `status`, `size_bytes`, `disk_free_percent` | L'état des sauvegardes de l'écran « Serveur » (42.4) : dernière sauvegarde, taille de toutes les sauvegardes gardées (B-116), espace disque libre (les pods de l'API ne voient pas le disque du VPS). Une ligne par sauvegarde, écrite par le compte de sauvegarde. Pas de purge en v1.0. Ajoutée le 2026-12-09 (B-004). |
 
 ### Données d'un foyer
 

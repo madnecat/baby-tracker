@@ -52,12 +52,21 @@ alert() { # l'e-mail « la sauvegarde a échoué » : sans donnée, seulement l'
     log WARN backup.alert.skipped ',"reason":"smtp_not_configured"'
     return 0
   fi
-  local mail=/tmp/alert.eml
+  local mail=/tmp/alert.eml kind_label step_label
+  case "$kind" in nightly) kind_label="de la nuit" ;; *) kind_label="d'avant migration" ;; esac
+  case "$step" in
+    repository) step_label="le dépôt des sauvegardes est introuvable ou illisible (Google Drive, mot de passe restic)" ;;
+    dump) step_label="la copie de la base n'a pas pu être faite ou envoyée" ;;
+    forget) step_label="la copie est faite, mais les anciennes sauvegardes n'ont pas pu être effacées" ;;
+    *) step_label="étape « $step »" ;;
+  esac
   {
     printf 'From: Serelina <%s>\r\nTo: <%s>\r\n' "$ALERT_FROM" "$ALERT_TO"
     printf 'Subject: Serelina : la sauvegarde a =?UTF-8?Q?=C3=A9chou=C3=A9?=\r\n'
     printf 'Date: %s\r\nAuto-Submitted: auto-generated\r\nContent-Type: text/plain; charset=UTF-8\r\n\r\n' "$(date -R)"
-    printf 'La sauvegarde %s de Serelina a échoué à l'"'"'étape « %s », le %s (UTC).\r\n\r\n' "$kind" "$step" "$started_at"
+    printf 'La sauvegarde %s de Serelina a échoué : %s.\r\n' "$kind_label" "$step_label"
+    printf 'Commencée le %s (heure de Paris). Pas de nouvel essai automatique.\r\n\r\n' \
+      "$(TZ=Europe/Paris date -d "$started_at" '+%d/%m/%Y à %H:%M')"
     printf 'Logs sur le VPS : kubectl -n serelina logs job/%s\r\n' "${JOB_NAME:-<nom du job>}"
   } >"$mail"
   local auth=()
@@ -98,7 +107,7 @@ step=dump
 summary="$(pg_dump --format=custom --no-password \
   | restic backup --stdin --stdin-filename serelina.dump --host serelina --tag "$kind" --json \
   | grep '"message_type":"summary"')"
-size="$(printf '%s' "$summary" | grep -o '"total_bytes_processed":[0-9]*' | cut -d: -f2)"
+dump_bytes="$(printf '%s' "$summary" | grep -o '"total_bytes_processed":[0-9]*' | cut -d: -f2)"
 
 # 3. L'historique gardé, comme la 0.20 : 7 jours, 4 semaines, 12 mois. Les copies d'avant migration : les 10 dernières.
 step=forget
@@ -108,7 +117,10 @@ else
   restic forget --host serelina --tag pre_migration --keep-last 10 --prune --quiet
 fi
 
+# 4. La taille de toutes les sauvegardes gardées, telle qu'elle occupe Google Drive : c'est la « Taille des
+#    sauvegardes » de l'écran « Serveur ». Si restic ne sait pas la donner, la sauvegarde reste réussie, sans taille.
 step=record
 trap - ERR
+size="$(restic stats --mode raw-data --json 2>/dev/null | grep -o '"total_size":[0-9]*' | cut -d: -f2)" || size=""
 record ok
-log INFO backup.succeeded ",\"durationMs\":$(($(now_ms) - t0)),\"sizeBytes\":${size:-0}"
+log INFO backup.succeeded ",\"durationMs\":$(($(now_ms) - t0)),\"dumpBytes\":${dump_bytes:-0},\"repositoryBytes\":${size:-0}"
