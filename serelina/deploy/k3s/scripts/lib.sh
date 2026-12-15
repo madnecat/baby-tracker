@@ -4,6 +4,8 @@
 set -Eeuo pipefail
 
 K3S_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# Les manifestes utilisés : ceux de la copie de travail, sauf après use_manifests_of <commit>.
+MANIFESTS="$K3S_DIR"
 NS=serelina
 KUBECTL="${KUBECTL:-kubectl}"
 IMAGES="${SERELINA_IMAGES:-ghcr.io/madnecat}"
@@ -23,10 +25,38 @@ require_commit() {
   [[ "${1:-}" =~ ^[0-9a-f]{40}$ ]] || die "donner le commit complet de main (40 caractères), ex. : git rev-parse origin/main"
 }
 
+# Prend les manifestes tels qu'ils sont DANS ce commit (git archive), et non ceux de la copie de travail :
+# déployer ou revenir à un commit applique ses images ET ses manifestes, ensemble.
+use_manifests_of() { # <commit>
+  local repo tmp
+  repo="$(git -C "$K3S_DIR" rev-parse --show-toplevel)"
+  git -C "$repo" fetch --quiet origin main || true
+  git -C "$repo" cat-file -e "$1^{commit}" 2>/dev/null || die "commit $1 inconnu du dépôt (git fetch ?)"
+  tmp="$(mktemp -d)"
+  # shellcheck disable=SC2064 # le dossier est connu maintenant
+  trap "rm -rf '$tmp'" EXIT
+  git -C "$repo" archive "$1" serelina/deploy/k3s | tar -x -C "$tmp"
+  MANIFESTS="$tmp/serelina/deploy/k3s"
+}
+
+# Les deux images du commit existent-elles dans GHCR ? (la CI les publie au merge, si serelina/ change)
+require_images() { # <commit>
+  local name token
+  [[ "$IMAGES" == ghcr.io/* ]] || return 0
+  for name in serelina-backend serelina-backup; do
+    token="$(curl -fsS "https://ghcr.io/token?scope=repository:${IMAGES#ghcr.io/}/$name:pull" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')" \
+      || die "GHCR ne répond pas"
+    curl -fsS -o /dev/null -H "Authorization: Bearer $token" \
+      -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' \
+      "https://ghcr.io/v2/${IMAGES#ghcr.io/}/$name/manifests/$1" \
+      || die "l'image $IMAGES/$name:$1 n'existe pas : la CI de ce commit est-elle verte ? (voir operations.md, « Choisir le commit »)"
+  done
+}
+
 # Les manifestes de base/, avec « :main » remplacé par le commit à déployer.
 #   render <commit de l'API> <commit de la sauvegarde>
 render() {
-  "$KUBECTL" kustomize "$K3S_DIR/base" \
+  "$KUBECTL" kustomize "$MANIFESTS/base" \
     | sed -e "s#ghcr.io/madnecat/serelina-backend:main#$IMAGES/serelina-backend:$1#" \
           -e "s#ghcr.io/madnecat/serelina-backup:main#$IMAGES/serelina-backup:$2#"
 }
@@ -45,7 +75,7 @@ run_job() {
   local expr
   for expr in "$@"; do seds+=(-e "$expr"); done
   k delete job "serelina-$name" --ignore-not-found --wait
-  sed "${seds[@]}" "$K3S_DIR/jobs/$name.yaml" | "$KUBECTL" apply -f -
+  sed "${seds[@]}" "$MANIFESTS/jobs/$name.yaml" | "$KUBECTL" apply -f -
 }
 
 # Attend la fin d'un Job ; affiche ses logs ; échoue s'il a échoué.
@@ -56,6 +86,11 @@ wait_job() {
     succeeded="$(k get job "$name" -o jsonpath='{.status.succeeded}' 2>/dev/null || true)"
     failed="$(k get job "$name" -o jsonpath='{.status.failed}' 2>/dev/null || true)"
     if [ "${succeeded:-0}" -ge 1 ]; then k logs "job/$name" --tail="$lines" || true; return 0; fi
+    # Une image introuvable ne se réglera pas en attendant : on s'arrête tout de suite.
+    case "$(k get pods -l "batch.kubernetes.io/job-name=$name" -o jsonpath='{..waiting.reason}' 2>/dev/null || true)" in
+      *ErrImagePull* | *ImagePullBackOff* | *InvalidImageName*)
+        echo "   image introuvable pour $name" >&2; return 1 ;;
+    esac
     if [ "${failed:-0}" -ge 1 ] || [ "$waited" -ge "$timeout" ]; then
       k logs "job/$name" --tail=50 || true
       return 1

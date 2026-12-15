@@ -4,8 +4,9 @@
 #
 # Dans l'ordre, et on s'arrête à la première erreur :
 #   1. la 0.20 répond ; les Secrets existent ;
-#   2. la base et la configuration sont à jour, l'API garde son image actuelle ;
-#   3. sauvegarde d'avant migration (si elle échoue, rien ne continue) ;
+#   2. sauvegarde d'avant migration, avant de toucher à quoi que ce soit dans k3s (si elle échoue, rien
+#      ne continue) ; au premier déploiement, la base est d'abord créée ;
+#   3. la base et la configuration sont à jour, l'API garde son image actuelle ;
 #   4. Job de migration avec la nouvelle image ;
 #   5. l'API passe à la nouvelle image, copie par copie, sans coupure ;
 #   6. la version répond, et la 0.20 répond toujours.
@@ -16,21 +17,34 @@ require_commit "$commit"
 
 step "1. Vérifications"
 check_020 "avant"
-"$KUBECTL" apply -f "$K3S_DIR/base/namespace.yaml" >/dev/null
+require_images "$commit"
+ok "images du commit présentes dans GHCR"
+use_manifests_of "$commit"
+ok "manifestes pris dans le commit $commit"
+"$KUBECTL" apply -f "$MANIFESTS/base/namespace.yaml" >/dev/null
 require_secrets
 ok "Secrets présents"
 
-step "2. Base et configuration (l'API ne change pas encore d'image)"
 api_now="$(current_image deployment/serelina-api)"
 api_tag="${api_now##*:}"
-[ -n "$api_now" ] || api_tag="$commit" # premier déploiement : l'API attend la migration (/health/ready en 503)
-render "$api_tag" "$commit" | "$KUBECTL" apply -f -
-k rollout status statefulset/serelina-db --timeout=300s
+if [ -n "$api_now" ]; then
+  step "2. Sauvegarde d'avant migration (rien n'a encore changé dans k3s)"
+  run_backup pre-migration || die "la sauvegarde d'avant migration a échoué : rien n'a changé"
+  ok "sauvegarde faite"
+  step "3. Base et configuration (l'API garde son image $api_tag)"
+  render "$api_tag" "$commit" | "$KUBECTL" apply -f -
+  k rollout status statefulset/serelina-db --timeout=300s
+else
+  # Premier déploiement : la base est créée, puis une première sauvegarde (vide) crée le dépôt restic.
+  # L'API démarre mais reste « pas prête » (/health/ready en 503) jusqu'à la migration.
+  api_tag="$commit"
+  step "2. Création de la base"
+  render "$commit" "$commit" | "$KUBECTL" apply -f -
+  k rollout status statefulset/serelina-db --timeout=300s
+  step "3. Première sauvegarde (crée le dépôt des sauvegardes)"
+  run_backup pre-migration || die "la première sauvegarde a échoué : vérifier le dépôt restic et le jeton Google Drive"
+fi
 ok "base prête"
-
-step "3. Sauvegarde d'avant migration"
-run_backup pre-migration || die "la sauvegarde d'avant migration a échoué : pas de migration, l'API n'a pas changé"
-ok "sauvegarde faite"
 
 step "4. Migration"
 run_job migrate "$IMAGES/serelina-backend:$commit"

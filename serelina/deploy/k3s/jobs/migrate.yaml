@@ -20,6 +20,7 @@ spec:
         serelina/db-client: "true"
     spec:
       restartPolicy: Never
+      automountServiceAccountToken: false # ces conteneurs ne parlent jamais à k3s lui-même
       securityContext:
         runAsUser: 10001
         runAsGroup: 10001

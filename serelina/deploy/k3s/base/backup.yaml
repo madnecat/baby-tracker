@@ -11,7 +11,7 @@ kind: CronJob
 metadata:
   name: serelina-backup
 spec:
-  schedule: "30 2 * * *" # chaque nuit à 2 h 30
+  schedule: "15 4 * * *" # chaque nuit à 4 h 15 : hors du changement d'heure (2 h - 3 h)
   timeZone: Europe/Paris
   concurrencyPolicy: Forbid # jamais deux sauvegardes en même temps
   successfulJobsHistoryLimit: 3
@@ -27,6 +27,7 @@ spec:
             serelina/db-client: "true"
         spec:
           restartPolicy: Never
+          automountServiceAccountToken: false # ces conteneurs ne parlent jamais à k3s lui-même
           securityContext:
             runAsUser: 999
             runAsGroup: 999
@@ -52,8 +53,10 @@ spec:
                   value: /run/secrets/db/backup-password
                 - name: RESTIC_PASSWORD_FILE
                   value: /run/secrets/backup/restic-password
+                # Pour l'espace libre : /tmp (emptyDir) est sur le disque du VPS, comme la base. Le disque
+                # de la base n'est pas monté : ce conteneur n'a pas à lire les fichiers de PostgreSQL.
                 - name: DISK_PATH
-                  value: /pgdata
+                  value: /tmp
               envFrom:
                 # RESTIC_REPOSITORY, RCLONE_GDRIVE_TOKEN, SMTP_URL, SMTP_USER, SMTP_PASSWORD,
                 # ALERT_FROM, ALERT_TO : créés par scripts/create-secrets.sh, jamais commités.
@@ -77,9 +80,6 @@ spec:
                 - name: restic-password
                   mountPath: /run/secrets/backup
                   readOnly: true
-                - name: pgdata # seulement pour lire l'espace libre du disque (écran « Serveur »)
-                  mountPath: /pgdata
-                  readOnly: true
                 - name: tmp
                   mountPath: /tmp
           volumes:
@@ -95,9 +95,5 @@ spec:
                 items:
                   - key: restic-password
                     path: restic-password
-            - name: pgdata
-              persistentVolumeClaim:
-                claimName: data-serelina-db-0
-                readOnly: true
             - name: tmp
               emptyDir: {}

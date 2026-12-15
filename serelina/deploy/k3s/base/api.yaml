@@ -23,6 +23,7 @@ spec:
         app: serelina-api
         serelina/db-client: "true" # autorisée à parler à la base (network-policies.yaml)
     spec:
+      automountServiceAccountToken: false # ces conteneurs ne parlent jamais à k3s lui-même
       securityContext:
         runAsUser: 10001 # l'utilisateur sans droits de l'image (backend/Dockerfile)
         runAsGroup: 10001

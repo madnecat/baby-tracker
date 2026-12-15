@@ -11,8 +11,10 @@ step "La 0.20"
 check_020 "avant"
 
 step "Réseaux Docker"
+docker=(docker)
+docker info >/dev/null 2>&1 || docker=(sudo docker)
 # shellcheck disable=SC2046 # plusieurs identifiants, un par argument
-subnets="$(docker network inspect $(docker network ls -q) --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}' | tr ' ' '\n' | sed '/^$/d')"
+subnets="$("${docker[@]}" network inspect $("${docker[@]}" network ls -q) --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}' | tr ' ' '\n' | sed '/^$/d')"
 echo "$subnets" | sed 's/^/   /'
 if echo "$subnets" | grep -Eq '^10\.(42|43)\.'; then die "un réseau Docker utilise 10.42 ou 10.43 : k3s doit être installé avec --cluster-cidr et --service-cidr ailleurs"; fi
 ok "aucun chevauchement avec 10.42.0.0/16 et 10.43.0.0/16"

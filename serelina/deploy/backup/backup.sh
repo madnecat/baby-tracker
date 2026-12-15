@@ -6,26 +6,35 @@
 # Logs : une ligne JSON par événement (backup.started, backup.succeeded, backup.failed), jamais de donnée.
 #
 # Variables (posées par le CronJob, voir deploy/k3s/base/backup.yaml) :
-#   BACKUP_KIND       nightly | pre_migration (sinon déduit du nom du Job : serelina-backup-pre-migration-…)
+#   BACKUP_KIND       nightly | pre_migration | manual (sinon déduit du nom du Job : serelina-backup-pre-migration-…,
+#                     serelina-backup-manual-… ; les autres sont celles du CronJob, donc de la nuit)
 #   PGHOST, PGDATABASE, PGUSER, PGPASSWORD_FILE
 #   RESTIC_REPOSITORY, RESTIC_PASSWORD_FILE, RCLONE_GDRIVE_TOKEN (si le dépôt est rclone:gdrive:…)
 #   SMTP_URL, SMTP_USER, SMTP_PASSWORD, ALERT_FROM, ALERT_TO (facultatifs : l'e-mail d'échec)
 #   DISK_PATH         un dossier sur le disque de la base, pour l'espace libre (facultatif)
-set -Eeuo pipefail
+# Pas de `set -E` : le piège ERR ne doit pas être hérité par les $(…), sinon fail() tournerait deux fois.
+set -euo pipefail
 
-kind="${BACKUP_KIND:-}"
-if [ -z "$kind" ]; then
+# tag : l'étiquette restic, qui décide de ce qu'on garde. kind : la colonne backup_runs.kind, qui ne
+# connaît que nightly et pre_migration (une sauvegarde lancée à la main compte comme une de la nuit).
+tag="${BACKUP_KIND:-}"
+if [ -z "$tag" ]; then
   case "${JOB_NAME:-}" in
-    serelina-backup-pre-migration-*) kind=pre_migration ;;
-    *) kind=nightly ;;
+    serelina-backup-pre-migration-*) tag=pre_migration ;;
+    serelina-backup-manual-*) tag=manual ;;
+    *) tag=nightly ;;
   esac
 fi
-case "$kind" in nightly | pre_migration) ;; *) echo "BACKUP_KIND must be nightly or pre_migration" >&2; exit 2 ;; esac
+case "$tag" in
+  nightly | manual) kind=nightly ;;
+  pre_migration) kind=pre_migration ;;
+  *) echo "BACKUP_KIND must be nightly, pre_migration or manual" >&2; exit 2 ;;
+esac
 
 # shellcheck source=lib.sh
 . "$(dirname "$0")/lib.sh" # log, use_pg_password_file, réglages restic et rclone
 # shellcheck disable=SC2034 # LOG_FIELDS est lu par log (lib.sh) : chaque ligne porte le type
-LOG_FIELDS=",\"kind\":\"$kind\""
+LOG_FIELDS=",\"kind\":\"$tag\""
 use_pg_password_file
 now_ms() { date +%s%3N; }
 
@@ -53,7 +62,7 @@ alert() { # l'e-mail « la sauvegarde a échoué » : sans donnée, seulement l'
     return 0
   fi
   local mail=/tmp/alert.eml kind_label step_label
-  case "$kind" in nightly) kind_label="de la nuit" ;; *) kind_label="d'avant migration" ;; esac
+  case "$tag" in nightly) kind_label="de la nuit" ;; manual) kind_label="lancée à la main" ;; *) kind_label="d'avant migration" ;; esac
   case "$step" in
     repository) step_label="le dépôt des sauvegardes est introuvable ou illisible (Google Drive, mot de passe restic)" ;;
     dump) step_label="la copie de la base n'a pas pu être faite ou envoyée" ;;
@@ -69,8 +78,13 @@ alert() { # l'e-mail « la sauvegarde a échoué » : sans donnée, seulement l'
       "$(TZ=Europe/Paris date -d "$started_at" '+%d/%m/%Y à %H:%M')"
     printf 'Logs sur le VPS : kubectl -n serelina logs job/%s\r\n' "${JOB_NAME:-<nom du job>}"
   } >"$mail"
-  local auth=()
-  [ -n "${SMTP_USER:-}" ] && auth=(--user "$SMTP_USER:$SMTP_PASSWORD")
+  # L'identifiant SMTP passe par un fichier .netrc, jamais par la ligne de commande (visible dans ps).
+  local auth=() host
+  if [ -n "${SMTP_USER:-}" ]; then
+    host="${SMTP_URL#*://}"; host="${host%%[:/]*}"
+    printf 'machine %s login %s password %s\n' "$host" "$SMTP_USER" "$SMTP_PASSWORD" >/tmp/netrc
+    auth=(--netrc-file /tmp/netrc)
+  fi
   if curl --silent --show-error --ssl-reqd --max-time 60 --url "$SMTP_URL" "${auth[@]}" \
       --mail-from "$ALERT_FROM" --mail-rcpt "$ALERT_TO" --upload-file "$mail" >/dev/null 2>&1; then
     log INFO backup.alert.sent
@@ -102,19 +116,22 @@ elif [ "$code" -ne 0 ]; then
   false
 fi
 
-# 2. La copie : pg_dump (format compressé de PostgreSQL) envoyé directement à restic, sans fichier en clair.
+# 2. La copie : restic lance lui-même pg_dump (format compressé de PostgreSQL) et lit sa sortie, sans
+#    fichier en clair. Si pg_dump échoue, restic n'enregistre rien (pas de copie tronquée).
 step=dump
-summary="$(pg_dump --format=custom --no-password \
-  | restic backup --stdin --stdin-filename serelina.dump --host serelina --tag "$kind" --json \
+summary="$(restic backup --retry-lock 10m --host serelina --tag "$tag" --json \
+  --stdin-filename serelina.dump --stdin-from-command -- pg_dump --format=custom --no-password \
   | grep '"message_type":"summary"')"
 dump_bytes="$(printf '%s' "$summary" | grep -o '"total_bytes_processed":[0-9]*' | cut -d: -f2)"
 
-# 3. L'historique gardé, comme la 0.20 : 7 jours, 4 semaines, 12 mois. Les copies d'avant migration : les 10 dernières.
+# 3. L'historique gardé. Celles de la nuit, comme la 0.20 : 7 jours, 4 semaines, 12 mois. Celles d'avant
+#    migration et celles lancées à la main : les 10 dernières de chaque sorte (une sauvegarde à la main
+#    n'efface donc jamais celle de la nuit, ni la précédente faite à la main).
 step=forget
-if [ "$kind" = nightly ]; then
-  restic forget --host serelina --tag nightly --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune --quiet
+if [ "$tag" = nightly ]; then
+  restic forget --retry-lock 10m --host serelina --tag nightly --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune --quiet
 else
-  restic forget --host serelina --tag pre_migration --keep-last 10 --prune --quiet
+  restic forget --retry-lock 10m --host serelina --tag "$tag" --keep-last 10 --prune --quiet
 fi
 
 # 4. La taille de toutes les sauvegardes gardées, telle qu'elle occupe Google Drive : c'est la « Taille des

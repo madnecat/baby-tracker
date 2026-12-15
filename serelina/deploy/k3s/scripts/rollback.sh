@@ -11,6 +11,8 @@ require_commit "$commit"
 
 step "Vérifications"
 check_020 "avant"
+require_images "$commit"
+use_manifests_of "$commit"
 require_secrets
 echo "   L'API tourne avec : $(current_image deployment/serelina-api)"
 

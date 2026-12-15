@@ -14,7 +14,8 @@ permissions:
 
 concurrency:
   group: serelina-ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Seulement sur les PR : sur main, une publication d'images en cours n'est jamais annulée (B-116).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:

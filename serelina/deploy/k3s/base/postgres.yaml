@@ -18,6 +18,7 @@ spec:
       labels:
         app: serelina-db
     spec:
+      automountServiceAccountToken: false # ces conteneurs ne parlent jamais à k3s lui-même
       securityContext:
         runAsUser: 999 # l'utilisateur « postgres » de l'image
         runAsGroup: 999

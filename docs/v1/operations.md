@@ -14,23 +14,23 @@
 
 ```mermaid
 flowchart LR
-  U["Familles"] --> CF["Cloudflare"]
-  CF -- "tunnel 0.20" --> C1["cloudflared (Docker Compose)"]
-  CF -- "tunnel serelina<br/>api-serelina.candelaresi.fr" --> C2["serelina-tunnel"]
-  subgraph VPS["VPS"]
-    subgraph DC["Docker Compose : 0.20, jamais touchée"]
-      C1 --> A1["app 0.20"]
-    end
-    subgraph K3S["k3s, namespace serelina"]
-      C2 -- ":8080" --> API["serelina-api<br/>2 copies"]
-      API --> DB[("serelina-db<br/>PostgreSQL")]
-      M["Job serelina-migrate"] --> DB
-      B["CronJob serelina-backup<br/>chaque nuit"] --> DB
-    end
+  U[Familles] --> CF[Cloudflare]
+  CF -->|tunnel 0.20| C1[cloudflared 0.20]
+  CF -->|tunnel serelina| C2[serelina-tunnel]
+  subgraph DC [Docker Compose - 0.20 jamais touchée]
+    C1 --> A1[app 0.20]
   end
-  B -- "chiffré par restic" --> GD["Google Drive<br/>dossier serelina-backups"]
-  G["GHCR<br/>images construites par la CI"] -. "téléchargées par k3s" .-> K3S
+  subgraph K3S [k3s - namespace serelina]
+    C2 -->|port 8080| API1[serelina-api, 2 copies]
+    API1 --> DB[(serelina-db PostgreSQL)]
+    MIG[Job serelina-migrate] --> DB
+    BK[CronJob serelina-backup] --> DB
+  end
+  BK -->|chiffré par restic| GD[Google Drive serelina-backups]
+  G[GHCR, images de la CI] -.->|téléchargées par k3s| API1
 ```
+
+Les deux blocs tournent sur le même VPS. Le nom public `api-serelina.candelaresi.fr` arrive par le tunnel `serelina` ; la sauvegarde tourne chaque nuit.
 
 ## k3s, expliqué à partir de .NET et de Docker Compose
 
@@ -84,11 +84,20 @@ Rien de propre à notre instance dans ces fichiers (règle du dépôt public, `a
 
 ## Mise en place, une seule fois
 
-Toutes les commandes se lancent **sur le VPS, en SSH**, depuis le dossier du dépôt qui sert déjà à la 0.20 (celui qui contient `deploy/compose/`). On le met à jour d'abord : `git pull`. Dans la suite, on est dans `serelina/deploy/k3s/` :
+Toutes les commandes se lancent **sur le VPS, en SSH**, depuis **un clone du dépôt réservé à la v1.0**, à côté de celui de la 0.20. Pourquoi un clone à part : la 0.20 construit son image à partir de son propre clone (`deploy/compose/`, `build: ../..`). Si on faisait `git pull` dans ce clone-là pour la v1.0, la prochaine reconstruction de la 0.20 prendrait sans le vouloir le code de `main`. Ce clone de la 0.20, on n'y touche donc plus.
 
 ```sh
-cd <dossier du dépôt>/serelina/deploy/k3s
+git clone https://github.com/madnecat/baby-tracker.git ~/serelina
+cd ~/serelina/serelina/deploy/k3s
 ```
+
+Pour que chaque vérification de la 0.20 passe aussi par Internet (son tunnel compris), ajouter une ligne à `~/.bashrc`, puis rouvrir la session SSH :
+
+```sh
+export CHECK_020_URL=https://baby.candelaresi.fr/   # une page publique de la 0.20
+```
+
+`scripts/check-020.sh` vérifie alors trois choses : le conteneur de l'app 0.20 est « healthy », son connecteur `cloudflared` tourne, et l'adresse publique répond. Il utilise `sudo docker` si l'utilisateur n'est pas dans le groupe `docker`.
 
 ### 1. Vérifier que la machine est prête
 
@@ -110,6 +119,7 @@ scripts/check-020.sh après
 - **`INSTALL_K3S_VERSION`** : une version figée (la dernière stable au 15 décembre 2026), suivie par la checklist de `veille.md`.
 - **`--disable traefik --disable servicelb`** : pas de serveur web d'entrée ni de ports 80 / 443 ouverts sur la machine. Tout arrive par le tunnel Cloudflare, qui parle directement au Service de l'API. (`architecture.md` prévoyait Traefik ; il ne sert à rien tant que le tunnel fait le tri des adresses.)
 - **`--secrets-encryption`** : les Secrets sont chiffrés sur le disque du VPS.
+- Le VPS doit utiliser les cgroups v2 (le cas d'Ubuntu récent : `stat -fc %T /sys/fs/cgroup` affiche `cgroup2fs`) ; k3s 1.37 refuse de démarrer sinon.
 
 Puis donner à son utilisateur le droit de parler à k3s (le fichier ne doit être lisible que par lui) :
 
@@ -168,14 +178,14 @@ Dans les options, `trustedProxies` vaut `["10.42."]` (le réseau des pods de k3s
 
 ### 6. Le premier déploiement
 
-Choisir le commit : le dernier commit de `main` qui touche `serelina/`, dont la CI `serelina-ci` est verte (onglet Actions de GitHub) :
+**Choisir le commit** : le dernier commit de `main` qui touche `serelina/`, dont la CI `serelina-ci` est verte (onglet Actions de GitHub). Seuls ces commits ont leurs images dans GHCR ; `deploy.sh` le vérifie avant de commencer.
 
 ```sh
 git pull && git log -1 --format=%H origin/main -- serelina/
 scripts/deploy.sh <ce commit>
 ```
 
-Ce que fait le script, dans l'ordre (voir « Mettre à jour » plus bas) : la base est créée (comptes et mots de passe à sa première création), une première sauvegarde crée le dépôt restic, le Job de migration crée les tables, puis l'API démarre. À la fin, il affiche la version de l'API, et vérifie la 0.20.
+Le script prend les manifestes **tels qu'ils sont dans ce commit** (pas ceux de la copie de travail) : images et manifestes vont toujours ensemble. Au premier déploiement : la base est créée (comptes et mots de passe), une première sauvegarde crée le dépôt restic, le Job de migration crée les tables, puis l'API devient prête. À la fin, il affiche la version de l'API, et vérifie la 0.20.
 
 Depuis le Mac :
 
@@ -186,6 +196,8 @@ curl https://api-serelina.candelaresi.fr/v1/version
 ### 7. Répéter une restauration (données fictives, avant J1)
 
 C'est la condition du jalon J1 (`plan.md`) : une sauvegarde qu'on n'a jamais restaurée ne compte pas. La base de prod est encore vide de vraies familles (la reprise de la 0.20 est B-117), on répète donc dessus avec un compte fictif :
+
+Les sauvegardes lancées à la main sont étiquetées `manual` et on garde les 10 dernières : elles n'effacent ni celle de la nuit, ni la précédente faite à la main.
 
 1. `scripts/backup-now.sh` : sauvegarde **A**, sans compte.
 2. Créer un compte fictif depuis le Mac :
@@ -222,9 +234,9 @@ scripts/deploy.sh "$(git log -1 --format=%H origin/main -- ../../)"
 
 | Étape | Ce qui se passe | Si ça échoue |
 |---|---|---|
-| 1 | la 0.20 répond ; les Secrets existent | rien n'est fait |
-| 2 | la base et la configuration sont mises à jour ; **l'API garde son image** | rien d'autre n'est fait |
-| 3 | sauvegarde d'avant migration (`serelina-backup-pre-migration-…`) | pas de migration, l'API n'a pas changé |
+| 1 | la 0.20 répond ; les images du commit existent dans GHCR ; les manifestes sont pris dans le commit ; les Secrets existent | rien n'est fait |
+| 2 | sauvegarde d'avant migration (`serelina-backup-pre-migration-…`), **avant de toucher à quoi que ce soit dans k3s** | rien n'a changé |
+| 3 | la base et la configuration sont mises à jour ; **l'API garde son image** | pas de migration, l'API n'a pas changé |
 | 4 | le Job `serelina-migrate` joue les migrations avec le compte propriétaire | l'API tourne toujours avec l'ancienne image : voir « Si une migration échoue » |
 | 5 | l'API passe à la nouvelle image : une nouvelle copie démarre, reçoit du trafic quand `/health/ready` répond, puis une ancienne s'arrête ; et ainsi de suite | les anciennes copies servent toujours ; le script donne la commande de retour arrière |
 | 6 | la version répond ; la 0.20 répond | — |
@@ -239,9 +251,9 @@ scripts/deploy.sh "$(git log -1 --format=%H origin/main -- ../../)"
 scripts/rollback.sh <commit d'avant>
 ```
 
-Il remet l'API et la sauvegarde sur les images de ce commit, **sans toucher à la base**. L'ancienne API accepte le schéma plus récent (règle ci-dessus). Le commit d'avant : celui qu'affichait `scripts/status.sh` avant la mise à jour, ou l'avant-dernière ligne de `git log --format=%H origin/main -- serelina/`.
+Il remet l'API et la sauvegarde sur les images **et les manifestes** de ce commit, **sans toucher à la base**. L'ancienne API accepte le schéma plus récent (règle ci-dessus). Le commit d'avant : celui qu'affichait `scripts/status.sh` avant la mise à jour, ou l'avant-dernière ligne de `git log --format=%H origin/main -- serelina/`.
 
-Si une migration a cassé des données (cas rare, que la règle ci-dessus et les tests doivent éviter) : restaurer la sauvegarde d'avant migration (`scripts/snapshots.sh`, étiquette `pre_migration`), puis `scripts/rollback.sh`.
+Si une migration a cassé des données (cas rare, que la règle ci-dessus et les tests doivent éviter) : **d'abord** `scripts/rollback.sh <commit d'avant>` (l'ancienne image accepte encore le nouveau schéma), **puis** restaurer la sauvegarde d'avant migration (`scripts/snapshots.sh`, étiquette `pre_migration`). Dans l'autre ordre, l'API récente redémarrerait sur un schéma trop ancien et ne serait jamais prête.
 
 ## Si une migration échoue
 
@@ -258,15 +270,15 @@ scripts/snapshots.sh            # la liste : date, type (nightly, pre_migration)
 scripts/restore.sh <identifiant>
 ```
 
-Il demande de taper « restaurer », arrête l'API et la sauvegarde de la nuit, rejoue la sauvegarde (le superutilisateur `postgres` supprime puis recrée les tables du schéma `serelina`, **en une seule transaction** : si une étape échoue, la base reste comme avant), puis redémarre l'API et la sauvegarde. Tout ce qui a été écrit après la sauvegarde est perdu.
+Il demande de taper « restaurer », arrête l'API et la sauvegarde de la nuit, rejoue la sauvegarde (le superutilisateur `postgres` supprime puis recrée les tables du schéma `serelina`, **en une seule transaction** : si une étape échoue, la base reste comme avant), puis redémarre l'API et la sauvegarde ; il les redémarre aussi s'il s'arrête en route (erreur, Ctrl-C). Tout ce qui a été écrit après la sauvegarde est perdu. L'image de l'API doit accepter le schéma de la sauvegarde : pour revenir avant une migration, faire d'abord le retour arrière (section précédente).
 
 **Si le VPS est perdu** : réinstaller k3s (étapes 1 et 2), recréer les Secrets avec `create-secrets.sh` en donnant **le même dépôt restic**, puis remplacer le mot de passe restic tiré au hasard par celui du gestionnaire de mots de passe (« Changer un secret »), déployer, et restaurer la dernière sauvegarde.
 
 ## Les sauvegardes
 
-- **Quand** : chaque nuit à 2 h 30 (heure de Paris, `backup.yaml`), et avant chaque migration.
-- **Comment** : `pg_dump` avec le compte `serelina_backup` (lecture seule, mais il voit tous les foyers : `BYPASSRLS`), envoyé directement à restic sans fichier en clair, chiffré, puis copié par rclone dans Google Drive, dossier `serelina-backups`. Mêmes outils et mêmes versions que la 0.20, dépôt et mot de passe séparés.
-- **Ce qu'on garde** : 7 sauvegardes de nuit quotidiennes, 4 hebdomadaires, 12 mensuelles (comme la 0.20) ; les 10 dernières sauvegardes d'avant migration.
+- **Quand** : chaque nuit à 4 h 15 (heure de Paris, `backup.yaml` : hors de l'heure qui saute ou se répète au changement d'heure), et avant chaque migration.
+- **Comment** : restic lance `pg_dump` avec le compte `serelina_backup` (lecture seule, mais il voit tous les foyers : `BYPASSRLS`) et lit sa sortie, sans fichier en clair ; si `pg_dump` échoue, aucune sauvegarde tronquée n'est enregistrée. La copie est chiffré, puis copié par rclone dans Google Drive, dossier `serelina-backups`. Mêmes outils et mêmes versions que la 0.20, dépôt et mot de passe séparés.
+- **Ce qu'on garde** : 7 sauvegardes de nuit quotidiennes, 4 hebdomadaires, 12 mensuelles (comme la 0.20) ; les 10 dernières sauvegardes d'avant migration ; les 10 dernières lancées à la main.
 - **Ce qui est écrit** : une ligne dans `backup_runs` (type, début, fin, résultat `ok` ou `failed`, taille, espace libre du disque), que l'écran « Serveur » de l'administration (B-114) affichera en « Dernière sauvegarde », « Taille des sauvegardes » et « Espace disque libre ». La taille est celle de **toutes les sauvegardes gardées** dans Google Drive (`restic stats --mode raw-data`), pas celle de la dernière copie ; vide si la sauvegarde a échoué. Logs `backup.started`, `backup.succeeded` (avec la taille de la copie et celle du dépôt), `backup.failed` (avec l'étape), sans aucune donnée.
 - **Si elle échoue** (de nuit ou d'avant migration) : un e-mail « Serelina : la sauvegarde a échoué » part vers l'adresse d'alerte. Il dit laquelle (de la nuit, d'avant migration), ce qui a raté en clair (dépôt introuvable, copie de la base, effacement des anciennes sauvegardes), l'heure de début (heure de Paris) et la commande pour lire le log ; aucune donnée. Pas de nouvel essai automatique.
 - **Lancer une sauvegarde maintenant** : `scripts/backup-now.sh`.
@@ -316,4 +328,6 @@ B-107 complète cette section avec les commandes exactes (adresse et format de `
 - **Déploiement automatique depuis GitHub Actions** : non. Thomas lance `deploy.sh` en SSH. Raisons : aucune clé SSH du VPS dans un dépôt public, et chaque étape reste visible pendant qu'on apprend k3s. Un outil qui suit le dépôt (Flux, Argo CD) pourra venir après la v1.0.
 - **Le site web et les liens d'app** (`serelina.candelaresi.fr`, `.well-known`) : avec C-201 (projet Kotlin Multiplatform) et C-215 (liens d'app et page de secours), sur le même tunnel.
 - **Surveillance externe et historique des logs** : après la v1.0 (P-05, P-06, `logs.md`).
+- **Alerte « la sauvegarde n'a pas tourné du tout »** (CronJob suspendu, pod qui ne démarre pas) : l'e-mail d'échec ne part que si le script tourne. Un signal externe (type Healthchecks.io) vient avec P-06 ; en attendant, `scripts/status.sh` montre la date de la dernière sauvegarde.
+- **Le compte PostgreSQL personnel de Thomas** (`base-de-donnees.md`, « Accès à PostgreSQL ») : pas encore créé. Les scripts lisent la base avec `postgres` par le socket local du conteneur (`kubectl exec`). À créer avec B-114 (administration).
 - **PostgreSQL 19** : `veille.md` prévoit de passer en 19 avant la mise en ligne. La base de prod est vide jusqu'à B-117 (reprise des données de la 0.20) : le changement reste simple jusque-là (une PR qui change l'image partout, puis recréer la base vide).

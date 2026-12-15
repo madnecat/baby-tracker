@@ -14,6 +14,13 @@ echo "   La base de la v1.0 va être remplacée par la sauvegarde « $snapshot �
 read -r -p "   Taper « restaurer » pour continuer : " answer
 [ "$answer" = restaurer ] || die "abandon, rien n'a été changé"
 
+# Quoi qu'il arrive ensuite (erreur, Ctrl-C), l'API et la sauvegarde de la nuit sont relancées en sortant.
+restart_all() {
+  k scale deployment/serelina-api --replicas=2 >/dev/null || true
+  k patch cronjob serelina-backup -p '{"spec":{"suspend":false}}' >/dev/null || true
+}
+trap restart_all EXIT
+
 step "Arrêt de l'API et des sauvegardes"
 k patch cronjob serelina-backup -p '{"spec":{"suspend":true}}'
 k scale deployment/serelina-api --replicas=0
@@ -26,9 +33,9 @@ restored=yes
 wait_job serelina-restore 3600 || restored=no
 
 step "Redémarrage de l'API et des sauvegardes"
-k scale deployment/serelina-api --replicas=2
-k rollout status deployment/serelina-api --timeout=300s
-k patch cronjob serelina-backup -p '{"spec":{"suspend":false}}'
+restart_all
+k rollout status deployment/serelina-api --timeout=300s \
+  || echo "   L'API n'est pas prête : la sauvegarde restaurée est peut-être plus ancienne que son image. Voir « Restaurer une sauvegarde » dans operations.md (retour arrière d'abord)."
 check_020 "après"
 [ "$restored" = yes ] || die "la restauration a échoué : la base est restée comme avant (une seule transaction)"
 step "Restauré : $snapshot"
