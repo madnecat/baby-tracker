@@ -2,6 +2,7 @@ package fr.candelaresi.serelina.app.auth
 
 import fr.candelaresi.serelina.app.http.blocking
 import fr.candelaresi.serelina.app.http.errors
+import fr.candelaresi.serelina.app.http.requiresClientHeader
 import fr.candelaresi.serelina.contract.ApiPaths
 import fr.candelaresi.serelina.contract.ChangePasswordRequest
 import fr.candelaresi.serelina.contract.ErrorCode
@@ -45,10 +46,12 @@ fun Route.meRoutes(sessions: SessionService, passwords: PasswordService, me: MeS
         description = "Signed in. Current password, then the new one. Ends the other sessions; this one stays open. " +
             "5 wrong current passwords per account in 15 minutes, then TOO_MANY_ATTEMPTS."
         tag("account")
+        requiresClientHeader()
         requestBody { schema = jsonSchema<ChangePasswordRequest>() }
         responses {
             HttpStatusCode.NoContent { description = "Password changed" }
             errors(
+                ErrorCode.CLIENT_HEADER_MISSING,
                 ErrorCode.UNAUTHENTICATED,
                 ErrorCode.ACCOUNT_BLOCKED,
                 ErrorCode.VALIDATION_FAILED,
