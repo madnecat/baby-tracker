@@ -350,7 +350,7 @@ Revue faite le 2026-12-08, avant le merge. Ce qui suit fait partie du modèle : 
 
 Ces règles ne sont pas dans la base, mais elles touchent aux mêmes données :
 - **Mots de passe** : Argon2id pour les nouveaux (bcrypt ignore tout au-delà de 72 octets) ; les hachages bcrypt de la 0.20 sont acceptés et convertis à la connexion suivante.
-- **Sessions** : une durée maximale et une fin après une période sans utilisation. Changer de mot de passe ou bloquer un compte supprime ses sessions, et le blocage est revérifié à chaque requête.
+- **Sessions** : une fin après 90 jours sans utilisation, sans durée maximale (`api.md` : « pas d'expiration courte », B-103). Changer de mot de passe ou bloquer un compte supprime ses sessions, et le blocage est revérifié à chaque requête.
 - **Retrait du consentement santé** : il mène à l'export des données puis à la suppression du compte, deux fonctions déjà prévues, à adapter à la nouvelle base. `health_consent_at` vide ne veut donc pas dire « retiré » : c'est un compte sans consentement, et son accès aux données du foyer est bloqué. En pratique, cela n'arrive pas : l'inscription exige le consentement, et les comptes repris de la 0.20 l'ont dès l'import.
 
 ### Risques acceptés

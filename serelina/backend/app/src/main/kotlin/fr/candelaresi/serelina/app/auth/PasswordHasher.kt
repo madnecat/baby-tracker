@@ -6,6 +6,7 @@ import org.bouncycastle.crypto.params.Argon2Parameters
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
+import java.util.concurrent.Semaphore
 
 /**
  * Le hachage des mots de passe (docs/v1/base-de-donnees.md, « Mots de passe » ; tests.md).
@@ -21,8 +22,14 @@ class PasswordHasher(
     private val memoryKib: Int = 19 * 1024,
     private val iterations: Int = 2,
     private val parallelism: Int = 1,
+    /**
+     * Combien de calculs Argon2id en même temps, au plus. Chacun prend 19 Mio : sans limite, une rafale
+     * d'inscriptions ou de connexions ferait manquer de mémoire au serveur. Les autres attendent leur tour.
+     */
+    maxConcurrent: Int = 2,
 ) {
     private val random = SecureRandom()
+    private val slots = Semaphore(maxConcurrent)
 
     /**
      * Un hachage Argon2id d'un mot de passe tiré au hasard : comparé quand l'adresse n'a pas de compte,
@@ -71,6 +78,15 @@ class PasswordHasher(
     }
 
     private fun argon2(password: String, salt: ByteArray, m: Int, t: Int, p: Int, length: Int): ByteArray {
+        slots.acquire()
+        try {
+            return computeArgon2(password, salt, m, t, p, length)
+        } finally {
+            slots.release()
+        }
+    }
+
+    private fun computeArgon2(password: String, salt: ByteArray, m: Int, t: Int, p: Int, length: Int): ByteArray {
         val params = Argon2Parameters.Builder(Argon2Parameters.ARGON2_id)
             .withVersion(Argon2Parameters.ARGON2_VERSION_13)
             .withMemoryAsKB(m)
@@ -90,7 +106,7 @@ class PasswordHasher(
     private companion object {
         const val SALT_BYTES = 16
         const val HASH_BYTES = 32
-        const val MAX_MEMORY_KIB = 256 * 1024
+        const val MAX_MEMORY_KIB = 64 * 1024
         val BCRYPT = Regex("\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}")
     }
 }

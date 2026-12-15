@@ -15,7 +15,7 @@ object SessionRules {
 
     /**
      * La date d'expiration n'est repoussée qu'une fois par heure au plus : pas une écriture en base à
-     * chaque requête. Une session expire donc entre 90 jours et 90 jours et 1 heure après son dernier usage.
+     * chaque requête. Une session expire donc entre 89 jours 23 heures et 90 jours après son dernier usage.
      */
     val REFRESH_EVERY: Duration = 1.hours
 

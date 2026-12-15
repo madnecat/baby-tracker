@@ -42,7 +42,8 @@ import kotlinx.coroutines.withContext
 fun Route.authRoutes(accounts: AccountService, clientAddress: ClientAddress) {
     post(ApiPaths.AUTH_SIGNUP) {
         val request = call.receive<SignupRequest>()
-        blocking { accounts.signup(request) }
+        val ip = clientAddress.of(call)
+        blocking { accounts.signup(request, ip) }
         call.respond(HttpStatusCode.Accepted)
     }.describe {
         summary = "Create an account"
@@ -77,7 +78,8 @@ fun Route.authRoutes(accounts: AccountService, clientAddress: ClientAddress) {
 
     post(ApiPaths.AUTH_VERIFY_EMAIL_RESEND) {
         val request = call.receive<ResendVerificationRequest>()
-        blocking { accounts.resendVerification(request) }
+        val ip = clientAddress.of(call)
+        blocking { accounts.resendVerification(request, ip) }
         call.respond(HttpStatusCode.Accepted)
     }.describe {
         summary = "Send the verification e-mail again"

@@ -88,7 +88,7 @@ class AccountService(
      * Le mot de passe est haché dans tous les cas : le temps de réponse ne dit rien du compte.
      * Le foyer n'est créé qu'à la confirmation ([verifyEmail]).
      */
-    fun signup(request: SignupRequest) {
+    fun signup(request: SignupRequest, clientIp: String) {
         val displayName = AccountRules.normalizeDisplayName(request.displayName)
         val email = AccountRules.normalizeEmail(request.email)
         if (!AccountRules.isValidDisplayName(displayName)) invalid("displayName", "Display name must be 1 to 100 characters")
@@ -98,7 +98,8 @@ class AccountService(
         if (!request.healthConsent || !request.termsAccepted) {
             throw ApiException(ErrorCode.CONSENT_REQUIRED, "Health data consent and terms must both be accepted")
         }
-        // Un e-mail de confirmation par minute et par adresse, que le compte existe ou non.
+        // Un e-mail de confirmation par minute et par adresse, que le compte existe ou non ; 20 par heure par IP.
+        limiter.take(AttemptLimit.EMAILS_PER_IP, clientIp)
         limiter.take(AttemptLimit.VERIFICATION_EMAIL_PER_ADDRESS, email.lowercase())
 
         val passwordHash = hasher.hash(request.password)
@@ -147,9 +148,10 @@ class AccountService(
     }
 
     /** `POST /auth/verify-email/resend`. Toujours `202` ; un nouveau lien seulement pour un compte non confirmé. */
-    fun resendVerification(request: ResendVerificationRequest) {
+    fun resendVerification(request: ResendVerificationRequest, clientIp: String) {
         val email = AccountRules.normalizeEmail(request.email)
         if (!AccountRules.isValidEmail(email)) invalid("email", "E-mail address is not valid")
+        limiter.take(AttemptLimit.EMAILS_PER_IP, clientIp)
         limiter.take(AttemptLimit.VERIFICATION_EMAIL_PER_ADDRESS, email.lowercase())
         val token = EmailToken.generate()
         val now = Instant.now(clock)
@@ -364,9 +366,13 @@ class AccountService(
         }
     }
 
-    /** Un fuseau IANA de région (`Europe/Paris`), pas un décalage fixe (`+02:00`) ni une abréviation. */
+    /**
+     * Un fuseau IANA de région (`Europe/Paris`) : ni un décalage fixe (`+02:00`, `Etc/GMT+2`), ni une
+     * abréviation (`CEST`), ni un ancien nom (`SystemV/…`).
+     */
     private fun parseTimezone(value: String): String {
-        if (value !in ZoneId.getAvailableZoneIds()) invalid("timezone", "Timezone must be an IANA region, like Europe/Paris")
+        val region = '/' in value && !value.startsWith("Etc/") && !value.startsWith("SystemV/")
+        if (!region || value !in ZoneId.getAvailableZoneIds()) invalid("timezone", "Timezone must be an IANA region, like Europe/Paris")
         return value
     }
 

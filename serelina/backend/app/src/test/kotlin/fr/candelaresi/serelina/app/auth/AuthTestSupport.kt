@@ -36,10 +36,10 @@ private val ipCounter = AtomicInteger(1)
 
 /**
  * Le client des tests : JSON, l'en-tête `X-Requested-With`, et une adresse IP fictive propre à ce client
- * (`CF-Connecting-IP`, cru parce que le test vient de la boucle locale) : les compteurs de tentatives
+ * (`CF-Connecting-IP`, cru parce que le test vient de la boucle locale ; un /64 IPv6 de documentation par client) : les compteurs de tentatives
  * d'un test ne gênent pas les autres, qui partagent la même base.
  */
-fun ApplicationTestBuilder.authClient(ip: String = "198.51.100.${ipCounter.getAndIncrement() % 250 + 1}"): HttpClient = createClient {
+fun ApplicationTestBuilder.authClient(ip: String = "2001:db8:${Integer.toHexString(ipCounter.getAndIncrement())}::1"): HttpClient = createClient {
     install(ContentNegotiation) { json(ApiJson) }
     defaultRequest {
         url("http://localhost:$API_PORT")

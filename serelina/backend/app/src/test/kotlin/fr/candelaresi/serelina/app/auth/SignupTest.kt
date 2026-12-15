@@ -182,7 +182,7 @@ class SignupTest {
             val email = uniqueEmail()
             client.signup(signupRequest(email))
             mailbox.awaitEmail(email)
-            for (zone in listOf("", "+02:00", "CEST", "Europe/Nulle-Part")) {
+            for (zone in listOf("", "+02:00", "CEST", "Europe/Nulle-Part", "Etc/GMT+2", "SystemV/EST5", "UTC")) {
                 val response = client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(mailbox.lastTokenFor(email), zone)) }
                 assertEquals(ErrorCode.VALIDATION_FAILED, response.errorCode(), zone)
             }

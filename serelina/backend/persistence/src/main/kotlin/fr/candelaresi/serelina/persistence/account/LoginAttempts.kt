@@ -8,6 +8,14 @@ import java.util.UUID
 // de l'app (dans la 0.20, elle vivait en mémoire). `key` est toujours un HMAC calculé par l'app
 // (clé secrète du serveur), jamais une adresse IP ou un e-mail en clair (base-de-donnees.md, point 7).
 
+/**
+ * Verrouille la clé jusqu'à la fin de la transaction (`pg_advisory_xact_lock`) : les tentatives
+ * simultanées sur la même clé se comptent l'une après l'autre, même entre deux instances de l'app.
+ */
+fun JdbcTransaction.lockAttemptKey(key: String) {
+    queryOne("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", key) { }
+}
+
 /** Note une tentative ; renvoie son identifiant, pour pouvoir la retirer. */
 fun JdbcTransaction.recordAttempt(key: String, now: Instant): UUID {
     val id = UUID.randomUUID()

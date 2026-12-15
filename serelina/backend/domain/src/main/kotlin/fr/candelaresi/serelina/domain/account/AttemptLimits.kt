@@ -27,6 +27,12 @@ enum class AttemptLimit(val max: Int, val window: Duration) {
      * (inscription et « Renvoyer l'e-mail », H7.2 bis). Personne ne peut bombarder une boîte.
      */
     VERIFICATION_EMAIL_PER_ADDRESS(1, 1.minutes),
+
+    /**
+     * Inscriptions et renvois du lien : 20 par adresse IP et par heure, toutes adresses e-mail confondues.
+     * Sans elle, un inconnu ferait envoyer des e-mails à autant d'adresses qu'il veut.
+     */
+    EMAILS_PER_IP(20, 1.hours),
     ;
 
     companion object {
