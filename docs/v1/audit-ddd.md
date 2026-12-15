@@ -1,0 +1,106 @@
+# Audit : aller plus loin vers le DDD dans le backend v1 ?
+
+- **Date** : 2026-12-15
+- **Demandé par** : Thomas
+- **Statut** : proposition, à valider par Thomas
+- **Regarde** : `serelina/backend/` sur `main`, la branche de B-103 (Comptes et connexion par e-mail, PR #38), `adr-001-backend.md`, `architecture.md`, `backlog.md` (B-104 à B-114)
+
+## En bref
+
+**Verdict : un DDD « léger », oui ; un DDD complet, non.** Le backend a déjà les bonnes frontières (un module `domain` sans base ni HTTP, vérifié par la CI). Ce qui manque, ce sont quelques types et deux ou trois objets métier là où il y a de vraies règles. Le reste de l'appli, c'est surtout de la saisie : un DDD complet y ajouterait des couches sans rien protéger.
+
+| | DDD léger (recommandé) | DDD complet |
+|---|---|---|
+| Coût sur le lot 2 | environ **2 jours** en tout | environ **9 à 11 jours** en tout |
+| Reprise de B-103 | 1 à 2 heures | 1 à 1,5 jour |
+| Code à lire pour Thomas | à peine plus | nettement plus (une classe métier + une ligne de base + une conversion pour chaque table) |
+
+## Où on en est
+
+Pour un œil .NET : aujourd'hui, c'est du « transaction script » propre, l'équivalent d'un service applicatif qui appelle des requêtes Dapper.
+
+- `backend/domain` : des **règles sans état** (`PasswordPolicy`, `AccountRules`, `SessionRules`, `AttemptLimits`, `EmailLinkValidity`). Pas d'entité, pas d'agrégat.
+- `backend/app/auth/AccountService.kt` (B-103) : le déroulé de chaque cas (inscription, connexion, changement de mot de passe), avec les transactions.
+- `backend/persistence/account/*.kt` : des fonctions SQL qui rendent des lignes (`AccountRow`).
+- Les identifiants sont des `UUID` nus partout (une cinquantaine dans B-103).
+- `architecture-tests` empêche déjà `domain` de dépendre de la base ou de Ktor. **C'est le point le plus important du DDD, et il est déjà là.**
+
+## Les deux options
+
+### DDD léger
+
+1. **Des types pour les identifiants et l'e-mail** : `AccountId`, `HouseholdId`, `PersonId`… et `EmailAddress`, en `value class` Kotlin (comme un `readonly record struct` en C#, sans coût à l'exécution). Une `EmailAddress` ne peut exister que valide.
+   Pourquoi c'est le point qui compte le plus : la sécurité entre foyers repose sur `database.inHousehold(householdId)` (RLS). Aujourd'hui, rien n'empêche de lui passer un `accountId` par erreur : le compilateur ne voit que deux `UUID`.
+2. **Un objet métier seulement là où il y a des règles qui doivent toujours tenir** (liste plus bas). Il vit dans `domain`, se charge, applique la règle, et se sauvegarde.
+3. **Un paquet par domaine** (`account`, `household`, `care`, `freezer`…) dans chaque module, comme `account` aujourd'hui.
+4. **Les services restent dans `app`**, minces : ils ouvrent la transaction, chargent, appellent le domaine, sauvegardent.
+5. **Rien de plus pour les écrans de simple saisie** (couche, biberon, mesure) : requête SQL → réponse.
+6. **Pas de bus d'événements.** Le temps réel (B-107, Saisies et minuteurs) passe par `NOTIFY` de PostgreSQL, qui n'est envoyé qu'au commit : c'est déjà le comportement qu'on chercherait avec des événements de domaine.
+
+### DDD complet
+
+En plus : une entité riche pour chaque table, des interfaces de dépôt dans `domain` implémentées dans `persistence`, un agrégat par foyer, des événements de domaine publiés par un bus, et souvent une séparation lecture / écriture (CQRS) pour les écrans d'agrégats.
+
+Ce que ça apporterait : un vocabulaire uniforme, des règles impossibles à contourner depuis un service.
+
+Ce que ça coûterait ici :
+- **trois représentations de chaque chose** (classe métier, ligne de base, réponse d'API) et les conversions entre elles, pour des tables qui n'ont souvent aucune règle ;
+- les transactions sont **forcément** dans `app`, à cause de la RLS (le foyer est déclaré par transaction) : des dépôts « purs » dans `domain` ne cachent donc pas grand-chose ;
+- un bus d'événements double `NOTIFY` sans rien gagner sur une seule base ;
+- les écrans « Aujourd'hui » et « Tendances » (B-112) sont déjà des lectures SQL : un modèle de lecture séparé n'apporte rien à cette taille.
+
+## Où il y a de vraies règles (objets métier à créer)
+
+| Carte | Objet métier | Règles qu'il garde |
+|---|---|---|
+| B-103 · Comptes et connexion | `Account` (petit) | confirmé ou non, bloqué, remplacement d'une inscription non confirmée |
+| B-105 · Foyers, membres, rôles, invitations | `Household` | au moins un parent ; invitation 7 jours, usage unique, annulable ; rôle annoncé ; le foyer reste s'il a un autre parent |
+| B-107 · Saisies et minuteurs | `Timer` | démarré, en pause, arrêté ; deux minuteurs en même temps au plus ; correction des heures |
+| B-108 · Médicaments | fonctions pures (`nextDose`, maximum sur 24 h) | pas besoin d'objet : on calcule à partir des prises |
+| B-110 · Congélateur au niveau du foyer | `Freezer` | numéros des poches, date limite à 4 mois, décongeler, annuler |
+| B-111 · Contractions | fonction pure (séries) | nouvelle série après 1 h |
+| B-112 · Agrégats pour Aujourd'hui et Tendances | fonctions pures (sommeil porté de la 0.20) | pas d'objet : ce sont des calculs |
+
+Attention au mot : dans le backlog, les « agrégats » de B-112 sont des **statistiques** (totaux par jour), pas des agrégats au sens DDD.
+
+## Coût par carte
+
+En jours de travail ajoutés à la carte (estimations, pas mesurées).
+
+| Carte | DDD léger | DDD complet |
+|---|---|---|
+| B-103 · Comptes et connexion par e-mail (déjà codée) | 0,2 (types d'identifiants et `EmailAddress`) | 1 à 1,5 (entité, dépôt, reprise du service) |
+| B-104 · Mot de passe oublié | 0 | 0,5 |
+| B-105 · Foyers, membres, rôles, invitations | 0,5 (`Household`) | 1,5 |
+| B-106 · Enfants et fonctions à la carte | 0 | 0,5 |
+| B-107 · Saisies et minuteurs (et temps réel) | 0,5 (`Timer`) | 2 à 2,5 (entités par type de saisie, bus d'événements) |
+| B-108 · Médicaments | 0 | 0,5 |
+| B-109 · Croissance et courbes OMS | 0 | 0,25 |
+| B-110 · Congélateur au niveau du foyer | 0,5 (`Freezer`) | 1 |
+| B-111 · Contractions | 0 | 0,25 |
+| B-112 · Agrégats pour Aujourd'hui et Tendances | 0 | 1 (si modèles de lecture) |
+| B-113 · Réglages, export, suppression du compte | 0 | 0,5 |
+| B-114 · Administration | 0 | 0,5 |
+| **Total** | **≈ 2** | **≈ 9 à 11** |
+
+B-117 (Migration réelle 0.20 → v1.0) écrit directement en base : pas d'effet dans un cas comme dans l'autre.
+
+## Ce que B-103 devrait adopter maintenant
+
+B-103 (Comptes et connexion par e-mail) est codée et en relecture (PR #38). Pour ne rien refaire ensuite, une seule chose compte vraiment :
+
+- **`AccountId` et `HouseholdId`** (et `EmailAddress`) dans `domain`, utilisés par `AccountService`, les lignes de `persistence/account` et `Database.inHousehold` / `asAccount`. Chaque carte suivante en ajoutera d'autres : plus on attend, plus la reprise est longue (aujourd'hui une cinquantaine d'endroits, 1 à 2 heures).
+
+Le reste peut attendre sans surcoût : un petit objet `Account` (les règles « confirmé », « bloqué », « remplacer une inscription non confirmée », aujourd'hui dans `AccountService` et `AccountRow`) se fera naturellement avec B-104 (Mot de passe oublié), qui touche le même code.
+
+## Risques
+
+- **DDD léger** : des règles qui glissent dans les services de `app` par facilité (c'est déjà un peu le cas pour l'inscription). Parade : une ligne dans le skill `serelina-backend` (« un `if` sur l'état métier va dans `domain` »), vérifiée par la relecture technique de chaque carte.
+- **DDD complet** : plus de code à lire pour Thomas, qui découvre Kotlin ; beaucoup de conversions sans règle derrière ; un lot 2 plus long d'environ deux semaines de travail.
+- **Ne rien changer** : les `UUID` nus restent le seul vrai risque, à cause de la RLS.
+
+## Ce que ça changerait dans le dépôt (si Thomas valide)
+
+- `skill serelina-backend` : ajouter la règle des types d'identifiants, celle des objets métier « seulement là où il y a des règles », et « pas de bus d'événements ».
+- `architecture.md` : un paragraphe qui renvoie à ce document.
+- Cartes B-105, B-107, B-110 : nommer l'objet métier attendu dans la carte.
