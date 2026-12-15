@@ -3,7 +3,9 @@ package fr.candelaresi.serelina.app
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -19,6 +21,23 @@ class ApiDocsTest {
         assertTrue("/v1/version" in paths, paths.toString())
         assertFalse(paths.any { it.startsWith("/health") }, paths.toString())
         assertFalse(paths.any { it.startsWith("/docs") }, paths.toString())
+    }
+
+    @Test
+    fun `chaque route qui ecrit declare l'en-tete X-Requested-With et son 403`() = serelinaTest {
+        val doc = Json.parseToJsonElement(api().get("/docs/openapi.json").bodyAsText()).jsonObject
+        val writes = doc["paths"]!!.jsonObject.flatMap { (path, item) ->
+            item.jsonObject.filterKeys { it in setOf("post", "put", "patch", "delete") }.map { (method, op) -> "$method $path" to op.jsonObject }
+        }
+        assertTrue(writes.isNotEmpty())
+        writes.forEach { (name, op) ->
+            val header = op["parameters"]?.jsonArray?.map { it.jsonObject }
+                ?.firstOrNull { it["name"]?.jsonPrimitive?.content == "X-Requested-With" && it["in"]?.jsonPrimitive?.content == "header" }
+            assertTrue(header != null, "$name : en-tete X-Requested-With non declare")
+            assertEquals("serelina", header["schema"]!!.jsonObject["default"]?.jsonPrimitive?.content, name)
+            val forbidden = op["responses"]!!.jsonObject["403"]?.jsonObject?.get("description")?.jsonPrimitive?.content.orEmpty()
+            assertTrue("CLIENT_HEADER_MISSING" in forbidden, "$name : 403 CLIENT_HEADER_MISSING non documente")
+        }
     }
 
     @Test

@@ -1,13 +1,14 @@
 package fr.candelaresi.serelina.persistence
 
 import com.zaxxer.hikari.HikariConfig
+import fr.candelaresi.serelina.domain.AccountId
+import fr.candelaresi.serelina.domain.HouseholdId
 import com.zaxxer.hikari.HikariDataSource
 import org.jetbrains.exposed.v1.core.TextColumnType
 import org.jetbrains.exposed.v1.jdbc.Database as ExposedDatabase
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import java.util.Properties
-import java.util.UUID
 
 /**
  * Le pool de connexions de l'app et l'accès Exposed (mode « requêtes », SQL visible : base-de-donnees.md).
@@ -57,10 +58,11 @@ class Database(settings: DatabaseSettings) : AutoCloseable {
      *
      * Le foyer est déclaré pour cette transaction seulement (`SET LOCAL`), jamais pour la connexion :
      * une connexion rendue au pool ne garde pas le foyer d'un autre parent.
-     * [householdId] vient toujours de la session et de `memberships`, jamais du client seul.
+     * [householdId] vient toujours de la session et de `memberships`, jamais du client seul. Son type
+     * ([HouseholdId], pas un `UUID`) empêche d'y passer par erreur l'identifiant d'un compte.
      */
-    fun <T> inHousehold(householdId: UUID, block: JdbcTransaction.() -> T): T = transaction(exposed) {
-        declare(HOUSEHOLD_SETTING, householdId.toString())
+    fun <T> inHousehold(householdId: HouseholdId, block: JdbcTransaction.() -> T): T = transaction(exposed) {
+        declare(HOUSEHOLD_SETTING, householdId.value.toString())
         block()
     }
 
@@ -68,8 +70,8 @@ class Database(settings: DatabaseSettings) : AutoCloseable {
      * Une transaction qui voit l'adhésion du compte [accountId], pour trouver son foyer
      * (à la connexion, avant que le foyer soit connu). Rien d'autre d'un foyer n'y est visible.
      */
-    fun <T> asAccount(accountId: UUID, block: JdbcTransaction.() -> T): T = transaction(exposed) {
-        declare(ACCOUNT_SETTING, accountId.toString())
+    fun <T> asAccount(accountId: AccountId, block: JdbcTransaction.() -> T): T = transaction(exposed) {
+        declare(ACCOUNT_SETTING, accountId.value.toString())
         block()
     }
 

@@ -41,7 +41,7 @@ class ConstraintsTest {
                 sqlState {
                     data.inHousehold(f1.id) { conn ->
                         conn.prepareStatement("INSERT INTO memberships (household_id, account_id, role, person_id) VALUES (?, ?, 'parent', ?)").use {
-                            it.setObject(1, f1.id); it.setObject(2, compte); it.setObject(3, f2.parentPerson); it.executeUpdate()
+                            it.setObject(1, f1.id.value); it.setObject(2, compte.value); it.setObject(3, f2.parentPerson.value); it.executeUpdate()
                         }
                     }
                 },
@@ -128,7 +128,7 @@ class ConstraintsTest {
                 sqlState {
                     data.inHousehold(f.id) { conn ->
                         conn.prepareStatement("INSERT INTO memberships (household_id, account_id, role, person_id) VALUES (?, ?, 'caregiver', ?)").use {
-                            it.setObject(1, f.id); it.setObject(2, compte); it.setObject(3, f.parentPerson); it.executeUpdate()
+                            it.setObject(1, f.id.value); it.setObject(2, compte.value); it.setObject(3, f.parentPerson.value); it.executeUpdate()
                         }
                     }
                 },
@@ -161,7 +161,7 @@ class ConstraintsTest {
             val aidant = data.unMembre(f, role = "caregiver")
             val enfant = data.unEnfant(f)
             val saisie = data.uneSaisie(f, enfant, "diaper", saisiePar = aidant)
-            data.central { conn -> conn.prepareStatement("DELETE FROM accounts WHERE id = ?").use { it.setObject(1, aidant); it.executeUpdate() } }
+            data.central { conn -> conn.prepareStatement("DELETE FROM accounts WHERE id = ?").use { it.setObject(1, aidant.value); it.executeUpdate() } }
             data.inHousehold(f.id) { conn ->
                 conn.prepareStatement("SELECT entered_by FROM events WHERE id = ?").use {
                     it.setObject(1, saisie)
@@ -184,12 +184,12 @@ class ConstraintsTest {
             data.unePoche(f, numero = 1)
             data.uneMesure(f, e)
             data.inHousehold(f.id) { conn ->
-                conn.prepareStatement("DELETE FROM households WHERE id = ?").use { it.setObject(1, f.id); it.executeUpdate() }
+                conn.prepareStatement("DELETE FROM households WHERE id = ?").use { it.setObject(1, f.id.value); it.executeUpdate() }
             }
             TestPostgres.superuserConnection().use { conn ->
                 for (t in listOf("persons", "person_features", "memberships", "events", "medications", "freezer_bags", "growth_measurements")) {
                     conn.prepareStatement("SELECT count(*) FROM serelina.$t WHERE household_id = ?").use {
-                        it.setObject(1, f.id)
+                        it.setObject(1, f.id.value)
                         it.executeQuery().use { rs -> rs.next(); assertEquals(0, rs.getInt(1), t) }
                     }
                 }

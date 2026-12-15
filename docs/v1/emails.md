@@ -33,7 +33,7 @@ Code : `serelina/backend/app/src/main/kotlin/fr/candelaresi/serelina/app/mail/`.
 
 ## En local et dans les tests
 
-- `docker compose up` lance **Mailpit** : les e-mails sont visibles sur http://localhost:8025 et ne partent jamais vers Internet. Tant que B-103 (comptes et connexion par e-mail) n'est pas faite, aucune route n'envoie d'e-mail : la boîte reste vide.
+- `docker compose up` lance **Mailpit** : les e-mails sont visibles sur http://localhost:8025 et ne partent jamais vers Internet. Depuis B-103 (comptes et connexion par e-mail), l'inscription et « Renvoyer l'e-mail » y envoient leurs e-mails.
 - Tests (`backend/app/src/test/.../mail/`) : un faux expéditeur en mémoire (`InMemoryEmailSender`, avec `lastTokenFor(adresse)` pour suivre un lien), et un vrai serveur SMTP en mémoire (GreenMail) pour vérifier ce que le parent reçoit qu'avec `TLS` ou `STARTTLS` l'app ne parle jamais en clair, et qu'un certificat non reconnu est refusé.
 
 ## Ce que les cartes suivantes doivent faire

@@ -1,5 +1,8 @@
 package fr.candelaresi.serelina.app.mail
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeout
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
@@ -18,6 +21,18 @@ class InMemoryEmailSender : EmailSender {
     override fun send(email: OutgoingEmail) {
         failure?.let { throw it }
         messages += email
+        count.value = messages.size
+    }
+
+    private val count = MutableStateFlow(0)
+
+    /**
+     * Attend que [to] ait reçu [n] e-mails (ils partent en arrière-plan), 5 secondes au plus, et renvoie
+     * le dernier. Pas de `sleep` : l'attente se réveille à chaque e-mail (tests.md, principe 3).
+     */
+    suspend fun awaitEmail(to: String, n: Int = 1): OutgoingEmail = withTimeout(5_000) {
+        count.first { _ -> messages.count { it.to == to } >= n }
+        messages.last { it.to == to }
     }
 
     /** Le jeton du lien du dernier e-mail envoyé à [to] (ce que le parent trouverait en cliquant). */

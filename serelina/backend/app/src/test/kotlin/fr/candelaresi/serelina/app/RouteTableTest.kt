@@ -26,6 +26,15 @@ class RouteTableTest {
         "GET /docs" to Access.DOCS,
         "GET /docs/openapi.json" to Access.DOCS,
         "GET /docs/oauth2-redirect.html" to Access.DOCS,
+        // B-103 (comptes et connexion par e-mail).
+        "POST /v1/auth/signup" to Access.PUBLIC,
+        "POST /v1/auth/verify-email" to Access.PUBLIC,
+        "POST /v1/auth/verify-email/resend" to Access.PUBLIC,
+        "POST /v1/auth/login" to Access.PUBLIC,
+        "POST /v1/auth/logout" to Access.SIGNED_IN,
+        "POST /v1/auth/logout-others" to Access.SIGNED_IN,
+        "GET /v1/me" to Access.SIGNED_IN,
+        "POST /v1/me/password" to Access.SIGNED_IN,
     )
 
     @Test
