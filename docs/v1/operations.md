@@ -111,11 +111,14 @@ Il ne change rien. Il vérifie que la 0.20 est en bonne santé, que les réseaux
 
 ```sh
 scripts/check-020.sh avant
+sudo ufw allow from 10.42.0.0/16 to any comment 'k3s pods'
+sudo ufw allow from 10.43.0.0/16 to any comment 'k3s services'
 curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.37.3+k3s1 sh -s - \
   --disable traefik --disable servicelb --secrets-encryption
 scripts/check-020.sh après
 ```
 
+- **Les deux `ufw allow`** : seulement les adresses internes de k3s (pods, Services), jamais Internet. Les conteneurs de k3s parlent à l'API de k3s, qui tourne sur la machine : sans ces règles, ufw bloque ces échanges et les conteneurs système ne démarrent pas.
 - **`INSTALL_K3S_VERSION`** : une version figée (la dernière stable au 15 décembre 2026), suivie par la checklist de `veille.md`.
 - **`--disable traefik --disable servicelb`** : pas de serveur web d'entrée ni de ports 80 / 443 ouverts sur la machine. Tout arrive par le tunnel Cloudflare, qui parle directement au Service de l'API. (`architecture.md` prévoyait Traefik ; il ne sert à rien tant que le tunnel fait le tri des adresses.)
 - **`--secrets-encryption`** : les Secrets sont chiffrés sur le disque du VPS.
@@ -126,6 +129,7 @@ Puis donner à son utilisateur le droit de parler à k3s (le fichier ne doit êt
 ```sh
 mkdir -p ~/.kube
 sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config && sudo chown "$USER" ~/.kube/config && chmod 600 ~/.kube/config
+echo 'export KUBECONFIG=~/.kube/config' >> ~/.bashrc && source ~/.bashrc   # sinon le kubectl de k3s lit /etc/rancher/k3s/k3s.yaml (root seulement)
 kubectl get nodes        # une ligne, STATUS Ready
 ```
 
