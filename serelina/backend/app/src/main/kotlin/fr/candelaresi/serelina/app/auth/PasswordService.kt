@@ -8,7 +8,6 @@ import fr.candelaresi.serelina.app.logging.withAccount
 import fr.candelaresi.serelina.contract.ChangePasswordRequest
 import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.domain.account.AttemptLimit
-import fr.candelaresi.serelina.domain.account.PasswordPolicy
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.account.deleteOtherSessions
 import fr.candelaresi.serelina.persistence.account.findAccount
@@ -38,8 +37,7 @@ class PasswordService(
         checkNewPassword(request.newPassword, "newPassword")
         val attempt = limiter.take(AttemptLimit.PASSWORD_CHANGE_PER_ACCOUNT, session.accountId.value.toString())
         val account = database.central { findAccount(session.accountId) } ?: throw unauthenticated()
-        val tooLong = PasswordPolicy.check(request.currentPassword) == PasswordPolicy.Problem.TOO_LONG
-        if (tooLong || !hasher.verify(request.currentPassword, account.passwordHash)) {
+        if (!hasher.matches(request.currentPassword, account.passwordHash)) {
             throw ApiException(ErrorCode.CURRENT_PASSWORD_WRONG, "Current password is wrong", field = "currentPassword")
         }
         limiter.forgive(attempt)

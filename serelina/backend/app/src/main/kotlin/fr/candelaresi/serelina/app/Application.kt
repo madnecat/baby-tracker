@@ -9,6 +9,7 @@ import fr.candelaresi.serelina.app.auth.AttemptLimiter
 import fr.candelaresi.serelina.app.auth.ClientAddress
 import fr.candelaresi.serelina.app.auth.PasswordHasher
 import fr.candelaresi.serelina.app.auth.authRoutes
+import fr.candelaresi.serelina.app.auth.meRoutes
 import fr.candelaresi.serelina.app.health.ReadinessCheck
 import fr.candelaresi.serelina.app.health.ShutdownState
 import fr.candelaresi.serelina.app.health.healthRoutes
@@ -69,7 +70,7 @@ fun Application.serelina(deps: AppDependencies) {
     // Les services de comptes et de connexion, câblés à la main (pas de conteneur d'injection).
     val limiter = AttemptLimiter(deps.database, AttemptKeys(deps.attemptsKey), deps.clock)
     val me = MeService(deps.database)
-    val sessions = SessionService(deps.database, deps.passwordHasher, limiter, me, deps.clock)
+    val sessions = SessionService(deps.database, deps.passwordHasher, limiter, deps.clock)
     val signup = SignupService(deps.database, deps.emails, deps.passwordHasher, limiter, sessions, deps.clock)
     val passwords = PasswordService(deps.database, deps.passwordHasher, limiter, deps.clock)
 
@@ -77,7 +78,8 @@ fun Application.serelina(deps: AppDependencies) {
         healthRoutes(deps.healthPort, deps.readiness, deps.shutdown)
         localPort(deps.httpPort) {
             versionRoutes(deps.version, deps.clock)
-            authRoutes(signup, sessions, passwords, me, ClientAddress(deps.trustedProxies))
+            authRoutes(signup, sessions, me, ClientAddress(deps.trustedProxies))
+            meRoutes(sessions, passwords, me)
             apiDocs(deps.version)
         }
     }

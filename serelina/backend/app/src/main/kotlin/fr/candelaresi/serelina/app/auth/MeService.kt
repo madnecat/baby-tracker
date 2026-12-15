@@ -23,7 +23,7 @@ class MeService(private val database: Database) {
                 val persons = listPersons(childrenOnly = m.role == "caregiver")
                 MeHousehold(
                     id = h.id.value.toString(),
-                    timezone = h.timezone,
+                    timezone = h.timezone.value,
                     role = m.role,
                     persons = persons.map {
                         MePerson(

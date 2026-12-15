@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.app.auth
 
+import fr.candelaresi.serelina.domain.account.PasswordPolicy
 import org.bouncycastle.crypto.generators.Argon2BytesGenerator
 import org.bouncycastle.crypto.generators.OpenBSDBCrypt
 import org.bouncycastle.crypto.params.Argon2Parameters
@@ -48,6 +49,13 @@ class PasswordHasher(
         val ok = runCatching { check(password, hash ?: dummyHash) }.getOrDefault(false)
         return hash != null && ok
     }
+
+    /**
+     * Vrai si le mot de passe saisi correspond au hachage du compte (connexion, mot de passe actuel).
+     * Un mot de passe plus long que [PasswordPolicy.MAX_LENGTH] n'est pas haché : il ne peut pas être bon.
+     */
+    fun matches(candidate: String, hash: String?): Boolean =
+        PasswordPolicy.check(candidate) != PasswordPolicy.Problem.TOO_LONG && verify(candidate, hash)
 
     /** Vrai si le hachage doit être refait avec les réglages actuels (bcrypt de la 0.20, ou d'autres réglages). */
     fun needsRehash(hash: String): Boolean = !hash.startsWith(currentPrefix())

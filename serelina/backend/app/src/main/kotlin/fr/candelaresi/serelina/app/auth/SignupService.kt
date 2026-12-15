@@ -19,8 +19,8 @@ import fr.candelaresi.serelina.domain.account.EmailAddress
 import fr.candelaresi.serelina.domain.account.EmailLinkValidity
 import fr.candelaresi.serelina.domain.account.SignInRefusal
 import fr.candelaresi.serelina.domain.account.SignupAgain
+import fr.candelaresi.serelina.domain.household.HouseholdTimezone
 import fr.candelaresi.serelina.persistence.Database
-import fr.candelaresi.serelina.persistence.Database.Companion.declare
 import fr.candelaresi.serelina.persistence.account.EmailTokenPurpose
 import fr.candelaresi.serelina.persistence.account.consumeEmailToken
 import fr.candelaresi.serelina.persistence.account.createHouseholdForParent
@@ -35,7 +35,6 @@ import fr.candelaresi.serelina.persistence.account.saveAccount
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import java.time.Clock
 import java.time.Instant
-import java.time.ZoneId
 import kotlin.time.toJavaDuration
 
 /**
@@ -149,7 +148,8 @@ class SignupService(
      * Un lien inconnu, déjà utilisé ou expiré : `TOKEN_INVALID`.
      */
     fun verifyEmail(request: VerifyEmailRequest): OpenedSession {
-        val timezone = parseTimezone(request.timezone)
+        val timezone = HouseholdTimezone.parse(request.timezone)
+            ?: invalid("timezone", "Timezone must be an IANA region, like Europe/Paris")
         if (!EmailToken.isWellFormed(request.token)) throw tokenInvalid()
         val now = Instant.now(clock)
         val accountId = database.central {
@@ -159,7 +159,6 @@ class SignupService(
             if (account.signInRefusal() == SignInRefusal.BLOCKED) throw blocked()
             saveAccount(account.verify(now), now)
             // Le foyer du parent, s'il n'en a pas encore (B-105 ajoutera l'invitation).
-            declare(Database.ACCOUNT_SETTING, id.value.toString())
             if (findMembership(id) == null) createHouseholdForParent(id, account.displayName, timezone, now)
             id
         } ?: throw tokenInvalid()
@@ -170,15 +169,5 @@ class SignupService(
     private fun JdbcTransaction.insertVerifyToken(accountId: AccountId, token: String, now: Instant) {
         val expiresAt = now.plus(EmailLinkValidity.ADDRESS_VERIFICATION.toJavaDuration())
         insertEmailToken(EmailToken.hash(token), accountId, EmailTokenPurpose.VERIFY_EMAIL, expiresAt, now)
-    }
-
-    /**
-     * Un fuseau IANA de région (`Europe/Paris`) : ni un décalage fixe (`+02:00`, `Etc/GMT+2`), ni une
-     * abréviation (`CEST`), ni un ancien nom (`SystemV/…`).
-     */
-    private fun parseTimezone(value: String): String {
-        val region = '/' in value && !value.startsWith("Etc/") && !value.startsWith("SystemV/")
-        if (!region || value !in ZoneId.getAvailableZoneIds()) invalid("timezone", "Timezone must be an IANA region, like Europe/Paris")
-        return value
     }
 }

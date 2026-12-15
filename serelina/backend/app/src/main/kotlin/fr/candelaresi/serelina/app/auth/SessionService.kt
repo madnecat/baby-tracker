@@ -8,11 +8,9 @@ import fr.candelaresi.serelina.app.logging.withAccount
 import fr.candelaresi.serelina.app.mail.EmailToken
 import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.contract.LoginRequest
-import fr.candelaresi.serelina.contract.MeResponse
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.account.AttemptLimit
 import fr.candelaresi.serelina.domain.account.EmailAddress
-import fr.candelaresi.serelina.domain.account.PasswordPolicy
 import fr.candelaresi.serelina.domain.account.SessionRules
 import fr.candelaresi.serelina.domain.account.SignInRefusal
 import fr.candelaresi.serelina.persistence.Database
@@ -30,8 +28,8 @@ import java.time.Clock
 import java.time.Instant
 import kotlin.time.toJavaDuration
 
-/** Une session ouverte : le jeton (à mettre dans le cookie ou à rendre à l'app) et le compte. */
-class OpenedSession(val token: String, val expiresAt: Instant, val accountId: AccountId, val me: MeResponse) {
+/** Une session ouverte : le jeton (à mettre dans le cookie ou à rendre à l'app) et le compte. La réponse y ajoute `/me`. */
+class OpenedSession(val token: String, val expiresAt: Instant, val accountId: AccountId) {
     override fun toString(): String = "OpenedSession(expiresAt=$expiresAt)"
 }
 
@@ -51,7 +49,6 @@ class SessionService(
     private val database: Database,
     private val hasher: PasswordHasher,
     private val limiter: AttemptLimiter,
-    private val me: MeService,
     private val clock: Clock,
 ) {
     /**
@@ -72,9 +69,7 @@ class SessionService(
         }
 
         val account = email?.let { database.central { findAccountByEmail(it) } }
-        // Un mot de passe énorme n'est pas haché : il ne peut pas être bon (PasswordPolicy.MAX_LENGTH).
-        val tooLong = PasswordPolicy.check(request.password) == PasswordPolicy.Problem.TOO_LONG
-        val ok = !tooLong && hasher.verify(request.password, account?.passwordHash)
+        val ok = hasher.matches(request.password, account?.passwordHash)
         if (account == null || !ok) {
             AppLog.info(LogEvent.AUTH_LOGIN_FAILED, LogField.REASON to if (account == null) "unknown_account" else "bad_password")
             throw ApiException(ErrorCode.INVALID_CREDENTIALS, "E-mail or password is wrong")
@@ -110,7 +105,7 @@ class SessionService(
             deleteExpiredSessions(now)
             insertSession(EmailToken.hash(token), accountId, now, expiresAt)
         }
-        return OpenedSession(token, expiresAt, accountId, me.of(accountId))
+        return OpenedSession(token, expiresAt, accountId)
     }
 
     /**
