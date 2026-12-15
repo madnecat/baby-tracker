@@ -104,3 +104,30 @@ Le reste peut attendre sans surcoût : un petit objet `Account` (les règles « 
 - `skill serelina-backend` : ajouter la règle des types d'identifiants, celle des objets métier « seulement là où il y a des règles », et « pas de bus d'événements ».
 - `architecture.md` : un paragraphe qui renvoie à ce document.
 - Cartes B-105, B-107, B-110 : nommer l'objet métier attendu dans la carte.
+
+## Et si on passe au DDD complet après la v1 ?
+
+Question de Thomas (2026-12-15). Estimations, pas des mesures.
+
+| Quand | Coût |
+|---|---|
+| Pendant le lot 2 | ≈ 9 à 11 jours |
+| Après la v1, avec le DDD léger en place | ≈ 8 à 12 jours |
+| Après la v1, sans rien préparer (`UUID` nus, règles dans les services) | ≈ 15 à 20 jours |
+
+**Après la v1, ce n'est pas beaucoup plus cher, à condition d'avoir fait le DDD léger.** La migration peut alors se faire domaine par domaine (d'abord les foyers, puis les saisies…), sans tout arrêter.
+
+**Ce qui rend la migration bon marché :**
+- **Des tests qui passent par l'API** (moteur de test de Ktor et vrai PostgreSQL, `tests.md`). C'est déjà le cas. Ils ne changent pas quand on réorganise l'intérieur : s'ils restent verts, rien n'est cassé.
+- **Une seule porte d'entrée par cas** : la route appelle un service, jamais le SQL directement. Le service est le seul endroit à réécrire.
+- **Les types d'identifiants** : ils sont déjà ceux d'un modèle DDD complet.
+- **Les règles déjà dans `domain`** : elles se déplacent dans les entités sans être réécrites.
+
+**Ce qui la rend chère :**
+- des règles dispersées dans les routes ou dans le SQL ;
+- des tests qui vérifient l'intérieur (telle fonction SQL appelée) au lieu de ce que l'API répond ;
+- les `UUID` nus à reprendre partout.
+
+**La RLS par foyer ne gêne pas** : la transaction reste ouverte par le service, comme aujourd'hui, et les dépôts du DDD complet s'exécutent dedans.
+
+**À faire dès maintenant pour garder la porte ouverte** : le DDD léger ci-dessus, plus deux règles dans le skill `serelina-backend` : une route n'appelle jamais `persistence` directement, et un test de route vérifie la réponse de l'API, pas l'intérieur.
