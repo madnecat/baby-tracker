@@ -41,7 +41,7 @@ Code : `serelina/backend/app/src/main/kotlin/fr/candelaresi/serelina/app/mail/`.
 - **B-103 (comptes et connexion par e-mail)** : « Renvoyer l'e-mail » est grisé 60 secondes à l'écran (H7.2 bis) et `POST /auth/verify-email/resend` n'accepte qu'un envoi par minute (`api.md`) : la limite est côté serveur, pas dans `TransactionalEmails`.
 - **B-103 (comptes et connexion par e-mail)** et **B-104 (mot de passe oublié)** : `EmailToken.generate()`, ne stocker que `EmailToken.hash(jeton)` dans `email_tokens`, avec `expires_at = maintenant + EmailLinkValidity.X`, puis appeler `deps.emails.sendAddressVerification(...)`, `sendPasswordReset(...)` ou `sendAccountExists(...)`, avec des arguments nommés. Les tests lisent le lien avec `InMemoryEmailSender.lastTokenFor`.
 - **B-104 (mot de passe oublié)** : `POST /auth/password-reset` limité à une demande par minute et par adresse (`api.md`), et même travail que le compte existe ou non (tirer et hacher un jeton dans les deux cas).
-- **B-116 (déploiement de la v1 sur le VPS)** : remplir `mail` dans le Secret des options (le même fournisseur SMTP que la 0.20 convient), et régler SPF, DKIM et DMARC du domaine d'expédition pour que les e-mails n'arrivent pas en spam (« trou sans carte » du handover).
+- **B-116 (déploiement de la v1 sur le VPS)** : remplir `mail` dans le Secret des options (le même fournisseur SMTP que la 0.20 convient), et régler SPF, DKIM et DMARC du domaine d'expédition pour que les e-mails n'arrivent pas en spam. **Fait** : `scripts/create-secrets.sh` et `operations.md` (étapes 5 et 8).
 - **Les pages `/verify-email`, `/reset-password` et `/forgot-password`** : à prévoir côté clients. Voir ci-dessous.
 
 ## Les liens d'app : ce qui manque

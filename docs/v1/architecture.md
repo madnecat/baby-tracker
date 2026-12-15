@@ -86,9 +86,8 @@ flowchart LR
       A1 --- D1[("data/<br/>SQLite par foyer")]
     end
     subgraph K3S["k3s — v1.0"]
-      C2 --> T["Traefik<br/>(ingress de k3s)"]
-      T -- "api-serelina" --> B["conteneur backend<br/>Ktor, :8080"]
-      T -- "serelina" --> W["conteneur web<br/>fichiers statiques"]
+      C2 -- "api-serelina" --> B["conteneur backend<br/>Ktor, :8080"]
+      C2 -- "serelina" --> W["conteneur web<br/>fichiers statiques"]
       B --- D2[("volume persistant<br/>base v1.0")]
     end
   end
@@ -104,7 +103,8 @@ flowchart LR
 - **Docker et k3s sur la même machine** : k3s a son propre moteur de conteneurs (containerd) et ne touche pas à Docker. Avant l'installation, on vérifie sur le VPS que les réseaux internes de k3s ne chevauchent pas celui de Docker Compose, et que le pare-feu laisse passer le trafic interne de k3s.
 - **Mémoire** : la 0.20 est limitée à 1 Go, le backend v1.0 à environ 512 Mo, le reste de k3s à environ 500 Mo. Le VPS a 32 Go.
 - **Tests avant la prod** : d'abord en local (backend et web lancés sur le PC, données fictives). Un environnement de test en ligne n'est ajouté **que s'il reste simple** : les mêmes images et les mêmes manifestes dans un namespace k3s séparé, une adresse de plus sur le tunnel, Cloudflare Access (gratuit) pour que seul Thomas y entre. B-116 le met en place si cela tient en une demi-journée, sinon on s'en tient au local.
-- **Sauvegardes** : un CronJob k3s la nuit, hors de l'API (la v1.0 n'a pas de tâche planifiée dans l'application), avec restic et rclone comme la 0.20. Le détail est en B-116.
+- **Sauvegardes** : un CronJob k3s la nuit, hors de l'API (la v1.0 n'a pas de tâche planifiée dans l'application), avec restic et rclone comme la 0.20. Le détail : `operations.md` (B-116).
+- **Pas de Traefik** (B-116) : k3s est installé sans (`--disable traefik --disable servicelb`), donc sans port 80 / 443 ouvert sur la machine. Le tunnel envoie chaque nom public directement au Service voulu.
 
 ## Déploiement
 
@@ -114,7 +114,7 @@ flowchart LR
    - build Android et web ;
    - image du backend.
 2. Au merge, GitHub Actions publie les images dans GHCR (`ghcr.io/madnecat/serelina-backend`, `ghcr.io/madnecat/serelina-web`), étiquetées avec le commit.
-3. Le déploiement en test, puis en prod, met à jour l'image dans les manifestes `serelina/deploy/k3s/`. k3s remplace les pods : le nouveau ne reçoit du trafic que lorsque `/health/ready` répond, et l'ancien s'arrête proprement. Le mécanisme exact (GitHub Actions qui se connecte au VPS, ou outil qui suit le dépôt) est choisi en B-116.
+3. Le déploiement en test, puis en prod, met à jour l'image dans les manifestes `serelina/deploy/k3s/`. k3s remplace les pods : le nouveau ne reçoit du trafic que lorsque `/health/ready` répond, et l'ancien s'arrête proprement. Choisi en B-116 : Thomas lance `serelina/deploy/k3s/scripts/deploy.sh <commit>` en SSH (sauvegarde, Job de migration, puis les pods). Aucune clé du VPS dans GitHub ; un outil qui suit le dépôt pourra venir après la v1.0 (`operations.md`).
 4. La 0.20 garde ses workflows actuels (`server-image.yml`, `version-bump.yml`), qui ne regardent que ses propres dossiers.
 
 **Versions** : la v1.0 a sa propre version dans `serelina/gradle.properties`, indépendante de celle de l'add-on 0.20 (`config.yaml`). Elle ne monte que quand le code de la v1.0 change, jamais pour de la doc.
@@ -135,8 +135,8 @@ Le code est open source et doit pouvoir être partagé. On part donc du principe
 - les plans réseau internes du VPS et les réglages du pare-feu.
 
 **Comment on s'y tient** :
-- **Manifestes k3s génériques** dans `serelina/deploy/k3s/` : n'importe qui peut s'en servir pour sa propre instance. Ce qui est propre à notre instance (noms de domaine, réplicas, tailles) vient des variables de GitHub Actions ou du VPS, au moment du déploiement.
-- **Secrets Kubernetes créés sur le VPS**, jamais commités. GitHub Actions n'a que ce qui lui est strictement nécessaire, dans ses secrets chiffrés.
+- **Manifestes k3s génériques** dans `serelina/deploy/k3s/` : n'importe qui peut s'en servir pour sa propre instance. Ce qui est propre à notre instance reste hors des manifestes : le nom de domaine dans Cloudflare (tunnel), le reste dans les Secrets (B-116).
+- **Secrets Kubernetes créés sur le VPS** (`scripts/create-secrets.sh`), jamais commités. GitHub Actions n'a que ce qui lui est strictement nécessaire, dans ses secrets chiffrés : aujourd'hui, seulement le droit de publier les images.
 - **Garde-fous automatiques, gratuits pour un dépôt public** : détection de secrets de GitHub avec blocage du push, Dependabot pour les dépendances. L'analyse CodeQL du code Kotlin passe après la v1.0 (P-08, voir `veille.md`).
 - **Revue de sécurité avant chaque version** (avec le skill `security-review`), et des tests dédiés : un membre d'un foyer ne peut jamais lire un autre foyer, limitation des tentatives de connexion, sessions.
 - **Réponses d'erreur sobres** : ni pile d'appels, ni version exacte des composants renvoyées aux clients.

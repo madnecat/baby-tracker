@@ -1,0 +1,317 @@
+# Exploitation de la v1.0 sur le VPS (B-116)
+
+- **Carte** : B-116 (déploiement de la v1 à côté de la 0.20)
+- **S'appuie sur** : `architecture.md` (coexistence sur le VPS, dépôt public), `adr-001-backend.md` (k3s), `base-de-donnees.md` (comptes PostgreSQL, sauvegarde avant migration), `logs.md` (logs de PostgreSQL, alerte de sauvegarde), `emails.md` (SMTP de prod)
+- **Les fichiers** : `serelina/deploy/k3s/` (manifestes et scripts), `serelina/deploy/backup/` (image de la sauvegarde)
+
+## En bref
+
+- La v1.0 tourne dans **k3s** sur le VPS, **à côté de la 0.20** qui reste en Docker Compose. Les deux ne partagent rien : ni conteneur, ni réseau, ni tunnel, ni données, ni sauvegardes.
+- **Rien ne se lance tout seul.** Thomas lance chaque étape en SSH, avec les scripts de `serelina/deploy/k3s/scripts/`. Chaque script vérifie que la 0.20 répond **avant et après** ce qu'il fait, et s'arrête à la première erreur.
+- **Ce qui tourne** : PostgreSQL (une copie, son disque sur le VPS), l'API (deux copies), le connecteur du tunnel Cloudflare `serelina`, et chaque nuit une sauvegarde.
+- **Mise à jour** : `scripts/deploy.sh <commit>` fait une sauvegarde, joue les migrations, puis remplace les copies de l'API une par une, sans coupure.
+- **Secrets** : créés une fois sur le VPS par `scripts/create-secrets.sh`, jamais dans le dépôt.
+
+```mermaid
+flowchart LR
+  U["Familles"] --> CF["Cloudflare"]
+  CF -- "tunnel 0.20" --> C1["cloudflared (Docker Compose)"]
+  CF -- "tunnel serelina<br/>api-serelina.candelaresi.fr" --> C2["serelina-tunnel"]
+  subgraph VPS["VPS"]
+    subgraph DC["Docker Compose : 0.20, jamais touchée"]
+      C1 --> A1["app 0.20"]
+    end
+    subgraph K3S["k3s, namespace serelina"]
+      C2 -- ":8080" --> API["serelina-api<br/>2 copies"]
+      API --> DB[("serelina-db<br/>PostgreSQL")]
+      M["Job serelina-migrate"] --> DB
+      B["CronJob serelina-backup<br/>chaque nuit"] --> DB
+    end
+  end
+  B -- "chiffré par restic" --> GD["Google Drive<br/>dossier serelina-backups"]
+  G["GHCR<br/>images construites par la CI"] -. "téléchargées par k3s" .-> K3S
+```
+
+## k3s, expliqué à partir de .NET et de Docker Compose
+
+k3s est un Kubernetes complet, mais livré en un seul programme, fait pour une seule machine. On lui décrit **ce qu'on veut** (« deux copies de l'API, une base, une sauvegarde chaque nuit ») dans des fichiers YAML, et il fait en sorte que ce soit vrai : il démarre, redémarre et remplace les conteneurs tout seul. C'est la différence avec Docker Compose, qui lance ce qu'on lui dit puis ne surveille presque plus rien.
+
+| Mot de k3s | Ce que c'est | L'équivalent qu'on connaît |
+|---|---|---|
+| **Pod** | un conteneur qui tourne (parfois plusieurs, collés) | un conteneur de `docker compose ps` |
+| **Deployment** | « garde N copies de cette image en vie, et remplace-les une par une quand l'image change » | un service de docker compose avec `replicas`, plus le déploiement sans coupure |
+| **StatefulSet** | comme un Deployment, mais chaque copie garde son nom et son disque | le service `db` de docker compose et son volume |
+| **PersistentVolumeClaim** | « il me faut 10 Go de disque qui survivent aux redémarrages » | un volume Docker nommé |
+| **Service** | un nom stable dans le réseau interne (`serelina-db`, `serelina-api`), qui envoie vers les copies prêtes | le nom d'un service sur le réseau de docker compose |
+| **Job** | un conteneur qu'on lance une fois, jusqu'à ce qu'il finisse | `docker compose run --rm migrate`, ou `dotnet ef database update` lancé par le déploiement |
+| **CronJob** | un Job lancé à heure fixe | une tâche planifiée Windows, une ligne de crontab |
+| **Secret** | des valeurs sensibles (mots de passe, jetons), montées comme fichiers ou variables | `secrets/options.json` de la 0.20, ou les *user secrets* de .NET |
+| **ConfigMap** | des fichiers de configuration non sensibles | un `appsettings.json` monté dans le conteneur |
+| **Namespace** | un dossier de ressources ; tout Serelina est dans `serelina` | un projet docker compose (`name:`) |
+| **NetworkPolicy** | un pare-feu entre conteneurs : qui peut parler à qui | les `networks` de docker compose, en plus strict |
+| **Sondes** (`readinessProbe`, `livenessProbe`) | k3s appelle `/health/ready` et `/health/live` : une copie pas prête ne reçoit pas de trafic, une copie bloquée est redémarrée | le `healthcheck` de docker compose, mais k3s agit dessus |
+| **kubectl** | la ligne de commande pour tout voir et tout changer | `docker compose` / `docker` |
+| **Kustomize** (`kubectl kustomize`) | assemble plusieurs fichiers YAML en un seul ensemble | `docker compose config` |
+
+Trois commandes suffisent pour regarder : `kubectl -n serelina get pods` (ce qui tourne), `kubectl -n serelina logs <pod>` (ses logs), `kubectl -n serelina describe pod <pod>` (pourquoi il ne démarre pas). Et `scripts/status.sh` résume tout.
+
+**Pourquoi des images dans GHCR** : k3s ne construit pas d'images, il les télécharge. La CI construit et teste l'image de l'API et celle de la sauvegarde à chaque merge dans `main` qui touche `serelina/`, et les publie avec le commit comme étiquette : `ghcr.io/madnecat/serelina-backend:<commit>` et `ghcr.io/madnecat/serelina-backup:<commit>`. Ce qui tourne en prod est exactement ce qui a été testé.
+
+## Ce qu'il y a dans le dépôt
+
+```
+serelina/deploy/
+├── backup/                     image de la sauvegarde (PostgreSQL 18 + restic + rclone + curl)
+│   ├── Dockerfile
+│   ├── backup.sh               pg_dump → restic → Google Drive ; ligne dans backup_runs ; e-mail si échec
+│   └── restore.sh              restic → pg_restore, en une seule transaction
+└── k3s/
+    ├── base/                   ce qui tourne en permanence (kubectl kustomize base)
+    │   ├── namespace.yaml      le namespace serelina, conteneurs sans droits obligatoires
+    │   ├── postgres.yaml       la base (StatefulSet), son disque, son nom serelina-db
+    │   ├── postgres/           scripts joués à la création de la base : comptes, puis mots de passe
+    │   ├── api.yaml            l'API (Deployment, 2 copies, sondes, limites) et son nom serelina-api
+    │   ├── tunnel.yaml         le connecteur du tunnel Cloudflare « serelina »
+    │   ├── backup.yaml         la sauvegarde de la nuit (CronJob)
+    │   └── network-policies.yaml  qui peut parler à qui
+    ├── jobs/                   ce qui se lance une fois : migration, restauration
+    └── scripts/                ce que Thomas lance en SSH (voir plus bas)
+```
+
+Rien de propre à notre instance dans ces fichiers (règle du dépôt public, `architecture.md`) : ni secret, ni adresse du VPS. Le nom de domaine est réglé dans Cloudflare, les secrets sont créés sur le VPS.
+
+## Mise en place, une seule fois
+
+Toutes les commandes se lancent **sur le VPS, en SSH**, depuis le dossier du dépôt qui sert déjà à la 0.20 (celui qui contient `deploy/compose/`). On le met à jour d'abord : `git pull`. Dans la suite, on est dans `serelina/deploy/k3s/` :
+
+```sh
+cd <dossier du dépôt>/serelina/deploy/k3s
+```
+
+### 1. Vérifier que la machine est prête
+
+```sh
+scripts/preflight.sh
+```
+
+Il ne change rien. Il vérifie que la 0.20 est en bonne santé, que les réseaux de Docker ne chevauchent pas ceux de k3s (`10.42.0.0/16` pour les pods, `10.43.0.0/16` pour les Services), que les ports de k3s sont libres, et affiche le pare-feu, la mémoire et le disque. Le pare-feu doit n'autoriser que le port 22 en entrée.
+
+### 2. Installer k3s
+
+```sh
+scripts/check-020.sh avant
+curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=v1.37.3+k3s1 sh -s - \
+  --disable traefik --disable servicelb --secrets-encryption
+scripts/check-020.sh après
+```
+
+- **`INSTALL_K3S_VERSION`** : une version figée (la dernière stable au 15 décembre 2026), suivie par la checklist de `veille.md`.
+- **`--disable traefik --disable servicelb`** : pas de serveur web d'entrée ni de ports 80 / 443 ouverts sur la machine. Tout arrive par le tunnel Cloudflare, qui parle directement au Service de l'API. (`architecture.md` prévoyait Traefik ; il ne sert à rien tant que le tunnel fait le tri des adresses.)
+- **`--secrets-encryption`** : les Secrets sont chiffrés sur le disque du VPS.
+
+Puis donner à son utilisateur le droit de parler à k3s (le fichier ne doit être lisible que par lui) :
+
+```sh
+mkdir -p ~/.kube
+sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config && sudo chown "$USER" ~/.kube/config && chmod 600 ~/.kube/config
+kubectl get nodes        # une ligne, STATUS Ready
+```
+
+**Vérifier depuis le Mac** que rien de k3s n'est joignable depuis Internet (les deux commandes doivent échouer) :
+
+```sh
+nc -vz -w 5 <adresse du VPS> 6443
+nc -vz -w 5 <adresse du VPS> 10250
+```
+
+### 3. Le tunnel Cloudflare « serelina »
+
+Dans le tableau de bord Cloudflare (Zero Trust → Networks → Tunnels) :
+
+1. Créer un tunnel **`serelina`** (type Cloudflared). Ne pas toucher au tunnel de la 0.20.
+2. Copier le **jeton** du connecteur (la longue valeur après `--token`). Il sert à l'étape 5.
+3. Ajouter un nom public : **`api-serelina.candelaresi.fr`** → service **`http://serelina-api.serelina:8080`**.
+
+`serelina.candelaresi.fr` (le site web, les fichiers `.well-known` des liens d'app) sera ajouté au même tunnel plus tard, avec C-201 (projet Kotlin Multiplatform) et C-215 (liens d'app et page de secours).
+
+### 4. Les images de GHCR
+
+k3s télécharge les images sans identifiant : elles doivent être **publiques** (le code l'est déjà). Sur GitHub : Profil → Packages → `serelina-backend`, puis `serelina-backup` → Package settings → Change visibility → Public. Vérifier depuis le VPS :
+
+```sh
+docker pull ghcr.io/madnecat/serelina-backend:main && docker pull ghcr.io/madnecat/serelina-backup:main
+```
+
+### 5. Les secrets
+
+```sh
+scripts/create-secrets.sh
+```
+
+Il tire au hasard les mots de passe de la base et la clé des tentatives de connexion, puis demande : le jeton du tunnel, le serveur SMTP (le même fournisseur que la 0.20 convient), l'adresse d'expédition, l'adresse qui reçoit l'alerte « la sauvegarde a échoué », et le jeton Google Drive des sauvegardes (ce que `rclone authorize drive` a affiché ; celui de la 0.20 convient, les sauvegardes vont dans un autre dossier, `serelina-backups`).
+
+À la fin, il affiche **le mot de passe des sauvegardes** : le ranger tout de suite dans le gestionnaire de mots de passe. Sans lui, les sauvegardes sont illisibles.
+
+Il crée cinq Secrets dans k3s, et n'écrit rien sur le disque :
+
+| Secret | Contenu | Utilisé par |
+|---|---|---|
+| `serelina-db` | mots de passe de `postgres`, `serelina_app`, `serelina_owner`, `serelina_backup` | la base (à sa création), la sauvegarde, la restauration |
+| `serelina-options` | `options.json` (API) et `options-migrate.json` (migration) | l'API, le Job de migration |
+| `serelina-tunnel` | le jeton du tunnel | le connecteur du tunnel |
+| `serelina-backup` | le mot de passe restic | la sauvegarde, la restauration |
+| `serelina-backup-env` | dépôt restic, jeton Google Drive, SMTP de l'alerte | la sauvegarde, la restauration |
+
+Dans les options, `trustedProxies` vaut `["10.42."]` (le réseau des pods de k3s) : l'API croit l'en-tête `CF-Connecting-IP` du tunnel, et compte les tentatives de connexion par vraie adresse. Seul le tunnel peut joindre l'API (`network-policies.yaml`), donc personne d'autre ne peut se faire passer pour lui.
+
+### 6. Le premier déploiement
+
+Choisir le commit : le dernier commit de `main` qui touche `serelina/`, dont la CI `serelina-ci` est verte (onglet Actions de GitHub) :
+
+```sh
+git pull && git log -1 --format=%H origin/main -- serelina/
+scripts/deploy.sh <ce commit>
+```
+
+Ce que fait le script, dans l'ordre (voir « Mettre à jour » plus bas) : la base est créée (comptes et mots de passe à sa première création), une première sauvegarde crée le dépôt restic, le Job de migration crée les tables, puis l'API démarre. À la fin, il affiche la version de l'API, et vérifie la 0.20.
+
+Depuis le Mac :
+
+```sh
+curl https://api-serelina.candelaresi.fr/v1/version
+```
+
+### 7. Répéter une restauration (données fictives, avant J1)
+
+C'est la condition du jalon J1 (`plan.md`) : une sauvegarde qu'on n'a jamais restaurée ne compte pas. La base de prod est encore vide de vraies familles (la reprise de la 0.20 est B-117), on répète donc dessus avec un compte fictif :
+
+1. `scripts/backup-now.sh` : sauvegarde **A**, sans compte.
+2. Créer un compte fictif depuis le Mac :
+   ```sh
+   curl -i https://api-serelina.candelaresi.fr/v1/auth/signup -H 'Content-Type: application/json' \
+     -H 'X-Requested-With: serelina' -H 'X-Client: android' \
+     -d '{"displayName":"Essai","email":"essai@example.test","password":"essai-restauration-2026","language":"fr","healthConsent":true,"termsAccepted":true}'
+   ```
+   (réponse `202`).
+3. `scripts/backup-now.sh` : sauvegarde **B**, avec le compte.
+4. `scripts/snapshots.sh` : noter les identifiants de A et B.
+5. `scripts/restore.sh <A>` : le compte a disparu (`scripts/status.sh` ou `kubectl -n serelina exec serelina-db-0 -- psql -U postgres -d serelina -c 'SELECT count(*) FROM serelina.accounts'`).
+6. `scripts/restore.sh <B>` : le compte est revenu, l'API répond.
+7. `scripts/restore.sh <A>` pour repartir d'une base vide.
+
+Cette suite a été jouée dans un conteneur de test (PostgreSQL 18.7, images de la PR) : création de la base, migration, API, sauvegarde, restauration, règles par ligne et droits intacts après la restauration.
+
+### 8. Les e-mails ne doivent pas arriver en spam
+
+Dans la zone DNS de `candelaresi.fr` (chez Cloudflare), pour le domaine d'expédition :
+
+- **SPF** : un enregistrement `TXT` sur le domaine d'expédition qui autorise le fournisseur SMTP (sa documentation donne la valeur, par exemple `v=spf1 include:<fournisseur> ~all`). S'il existe déjà pour la 0.20, ne pas en créer un second : il ne doit y en avoir qu'un.
+- **DKIM** : la clé publique donnée par le fournisseur, en `TXT` (ou `CNAME`) sur `<sélecteur>._domainkey`.
+- **DMARC** : `TXT` sur `_dmarc` : `v=DMARC1; p=none; rua=mailto:<adresse admin>` pour commencer, puis `p=quarantine` quand les rapports sont propres.
+
+Vérifier en s'inscrivant avec une vraie adresse Gmail : l'e-mail de confirmation doit arriver en boîte de réception, et « Afficher l'original » doit dire `SPF: PASS`, `DKIM: PASS`, `DMARC: PASS`.
+
+## Mettre à jour
+
+```sh
+cd <dossier du dépôt> && git pull && cd serelina/deploy/k3s
+scripts/deploy.sh "$(git log -1 --format=%H origin/main -- ../../)"
+```
+
+| Étape | Ce qui se passe | Si ça échoue |
+|---|---|---|
+| 1 | la 0.20 répond ; les Secrets existent | rien n'est fait |
+| 2 | la base et la configuration sont mises à jour ; **l'API garde son image** | rien d'autre n'est fait |
+| 3 | sauvegarde d'avant migration (`serelina-backup-pre-migration-…`) | pas de migration, l'API n'a pas changé |
+| 4 | le Job `serelina-migrate` joue les migrations avec le compte propriétaire | l'API tourne toujours avec l'ancienne image : voir « Si une migration échoue » |
+| 5 | l'API passe à la nouvelle image : une nouvelle copie démarre, reçoit du trafic quand `/health/ready` répond, puis une ancienne s'arrête ; et ainsi de suite | les anciennes copies servent toujours ; le script donne la commande de retour arrière |
+| 6 | la version répond ; la 0.20 répond | — |
+
+**Pourquoi l'ancienne API supporte la nouvelle base** : entre l'étape 4 et la fin de l'étape 5, l'ancienne image tourne sur le nouveau schéma. Chaque migration doit donc rester compatible avec la version d'avant : on ajoute d'abord (colonne, table), on supprime dans une version suivante (`base-de-donnees.md`). C'est la règle qui permet la mise à jour sans coupure, et le retour arrière sans restauration.
+
+**La version de la v1.0** (`serelina/gradle.properties`) monte à chaque PR qui change le code de `serelina/`, comme depuis B-101. Ce qui est déployé se désigne par le commit (étiquette des images), et l'API annonce sa version sur `/v1/version`. Pas de numéro de version à donner au déploiement.
+
+## Retour arrière
+
+```sh
+scripts/rollback.sh <commit d'avant>
+```
+
+Il remet l'API et la sauvegarde sur les images de ce commit, **sans toucher à la base**. L'ancienne API accepte le schéma plus récent (règle ci-dessus). Le commit d'avant : celui qu'affichait `scripts/status.sh` avant la mise à jour, ou l'avant-dernière ligne de `git log --format=%H origin/main -- serelina/`.
+
+Si une migration a cassé des données (cas rare, que la règle ci-dessus et les tests doivent éviter) : restaurer la sauvegarde d'avant migration (`scripts/snapshots.sh`, étiquette `pre_migration`), puis `scripts/rollback.sh`.
+
+## Si une migration échoue
+
+Flyway joue chaque migration dans une transaction : une migration qui échoue est annulée, la base reste comme avant. L'API n'a pas changé d'image. Donc :
+
+1. lire le log : `kubectl -n serelina logs job/serelina-migrate` (événement `db.migration.failed`) ;
+2. corriger par une **nouvelle** migration dans une PR (une migration mergée n'est jamais modifiée) ;
+3. redéployer avec le nouveau commit.
+
+## Restaurer une sauvegarde
+
+```sh
+scripts/snapshots.sh            # la liste : date, type (nightly, pre_migration), identifiant
+scripts/restore.sh <identifiant>
+```
+
+Il demande de taper « restaurer », arrête l'API et la sauvegarde de la nuit, rejoue la sauvegarde (le superutilisateur `postgres` supprime puis recrée les tables du schéma `serelina`, **en une seule transaction** : si une étape échoue, la base reste comme avant), puis redémarre l'API et la sauvegarde. Tout ce qui a été écrit après la sauvegarde est perdu.
+
+**Si le VPS est perdu** : réinstaller k3s (étapes 1 et 2), recréer les Secrets avec `create-secrets.sh` en donnant **le même dépôt restic**, puis remplacer le mot de passe restic tiré au hasard par celui du gestionnaire de mots de passe (« Changer un secret »), déployer, et restaurer la dernière sauvegarde.
+
+## Les sauvegardes
+
+- **Quand** : chaque nuit à 2 h 30 (heure de Paris, `backup.yaml`), et avant chaque migration.
+- **Comment** : `pg_dump` avec le compte `serelina_backup` (lecture seule, mais il voit tous les foyers : `BYPASSRLS`), envoyé directement à restic sans fichier en clair, chiffré, puis copié par rclone dans Google Drive, dossier `serelina-backups`. Mêmes outils et mêmes versions que la 0.20, dépôt et mot de passe séparés.
+- **Ce qu'on garde** : 7 sauvegardes de nuit quotidiennes, 4 hebdomadaires, 12 mensuelles (comme la 0.20) ; les 10 dernières sauvegardes d'avant migration.
+- **Ce qui est écrit** : une ligne dans `backup_runs` (type, début, fin, résultat, taille, espace libre du disque), que l'écran « Serveur » de l'administration (B-114) affichera. Logs `backup.started`, `backup.succeeded`, `backup.failed` (avec l'étape), sans aucune donnée.
+- **Si elle échoue** : un e-mail « Serelina : la sauvegarde a échoué » part vers l'adresse d'alerte, avec l'étape et la commande pour lire le log. Pas de nouvel essai automatique.
+- **Lancer une sauvegarde maintenant** : `scripts/backup-now.sh`.
+
+## Lire les logs
+
+```sh
+kubectl -n serelina logs -l app=serelina-api -f --prefix      # les deux copies de l'API
+kubectl -n serelina logs job/serelina-migrate                  # la dernière migration
+kubectl -n serelina get jobs                                   # les sauvegardes récentes, puis :
+kubectl -n serelina logs job/<nom>
+kubectl -n serelina logs serelina-db-0                         # PostgreSQL (connexions, erreurs sans valeur)
+kubectl -n serelina logs -l app=serelina-api --previous        # avant le dernier redémarrage
+kubectl -n serelina logs -l app=serelina-api | jq 'select(.correlationId=="…")'
+```
+
+PostgreSQL n'écrit aucune valeur dans ses logs (`log_statement=none`, `log_error_verbosity=terse`, etc., dans `postgres.yaml`, d'après `logs.md`).
+
+## Changer un secret
+
+Les Secrets se remplacent avec la même commande que leur création, suivie de `--dry-run=client -o yaml | kubectl apply -f -`, puis on redémarre ce qui les lit. Par exemple, le jeton du tunnel :
+
+```sh
+read -rs TOKEN && kubectl -n serelina create secret generic serelina-tunnel \
+  --from-file=token=<(printf '%s' "$TOKEN") --dry-run=client -o yaml | kubectl apply -f - && unset TOKEN
+kubectl -n serelina rollout restart deployment/serelina-tunnel
+```
+
+- **Options de l'API** (SMTP, `webOrigin`) : relire `options.json` (`kubectl -n serelina get secret serelina-options -o jsonpath='{.data.options\.json}' | base64 -d`), le modifier, le remettre de la même façon, puis `kubectl -n serelina rollout restart deployment/serelina-api` (redémarrage copie par copie, sans coupure).
+- **Mot de passe d'un compte PostgreSQL** : le Secret `serelina-db` ne sert qu'à la création de la base. Changer d'abord dans la base (`kubectl -n serelina exec -it serelina-db-0 -- psql -U postgres -d serelina -c '\password serelina_app'`), puis dans `serelina-db` et dans les options.
+
+## Vérifier le temps réel en ligne (au jalon « API utilisable par un client »)
+
+Le temps réel arrive avec B-107 (saisies et minuteurs) : chaque copie de l'API garde ses propres connexions WebSocket (`/live`), et PostgreSQL relaie les avis de changement entre les deux copies (`LISTEN` / `NOTIFY`, `architecture.md`). Le risque : un parent connecté à la copie A ne voit pas une saisie faite sur la copie B. Les tests automatiques tournent avec une seule copie ; cette vérification se fait donc à la main, une fois, sur le VPS, avec un compte fictif de deux parents du même foyer :
+
+1. `kubectl -n serelina get pods -l app=serelina-api` : noter les deux copies, A et B.
+2. Dans deux terminaux, joindre chaque copie directement, sans passer par le tunnel : `kubectl -n serelina port-forward pod/<A> 18080:8080` et `kubectl -n serelina port-forward pod/<B> 28080:8080`.
+3. Parent 1 se connecte à `localhost:18080` et ouvre `/live` ; parent 2 se connecte à `localhost:28080` et ouvre `/live` (avec `websocat`, ou les apps pointées sur ces adresses).
+4. Parent 2 enregistre une saisie sur la copie B : parent 1 doit recevoir l'avis sur la copie A. Puis l'inverse.
+5. `kubectl -n serelina rollout restart deployment/serelina-api` pendant que les deux sont connectés : les clients se reconnectent tout seuls et rattrapent ce qu'ils ont manqué.
+
+B-107 complète cette section avec les commandes exactes (adresse et format de `/live`).
+
+## Ce qui n'est pas fait ici
+
+- **Environnement de test en ligne** : non (`architecture.md` : seulement s'il reste simple). Les essais se font en local (`docker compose up`) ; un namespace de test pourra s'ajouter avec les mêmes manifestes.
+- **Déploiement automatique depuis GitHub Actions** : non. Thomas lance `deploy.sh` en SSH. Raisons : aucune clé SSH du VPS dans un dépôt public, et chaque étape reste visible pendant qu'on apprend k3s. Un outil qui suit le dépôt (Flux, Argo CD) pourra venir après la v1.0.
+- **Le site web et les liens d'app** (`serelina.candelaresi.fr`, `.well-known`) : avec C-201 (projet Kotlin Multiplatform) et C-215 (liens d'app et page de secours), sur le même tunnel.
+- **Surveillance externe et historique des logs** : après la v1.0 (P-05, P-06, `logs.md`).
+- **PostgreSQL 19** : `veille.md` prévoit de passer en 19 avant la mise en ligne. La base de prod est vide jusqu'à B-117 (reprise des données de la 0.20) : le changement reste simple jusque-là (une PR qui change l'image partout, puis recréer la base vide).

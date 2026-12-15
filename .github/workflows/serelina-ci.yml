@@ -49,6 +49,19 @@ jobs:
           compose=$(sed -n 's/^ *image: \(postgres:.*\)/\1/p' compose.yaml)
           echo "catalogue: $catalog, compose: $compose"
           test -n "$catalog" && test "$catalog" = "$compose"
+      - name: Même image PostgreSQL pour k3s et l'image de sauvegarde (B-116)
+        run: |
+          catalog=$(sed -n 's/^postgres-image = "\(.*\)"/\1/p' gradle/libs.versions.toml)
+          k3s=$(sed -n 's/^ *image: \(postgres:[^ ]*\).*/\1/p' deploy/k3s/base/postgres.yaml)
+          backup=$(sed -n 's/^FROM \(postgres:[^ ]*\).*/\1/p' deploy/backup/Dockerfile)
+          echo "catalogue: $catalog, k3s: $k3s, sauvegarde: $backup"
+          test "$catalog" = "$k3s" && test "$catalog" = "$backup"
+      - name: Le script des comptes de k3s est le même que celui des tests (B-116)
+        run: cmp backend/persistence/src/main/resources/db/bootstrap/01-roles.sql deploy/k3s/base/postgres/01-roles.sql
+      - name: Manifestes k3s et scripts d'exploitation (B-116)
+        run: |
+          kubectl kustomize deploy/k3s/base > /dev/null
+          shellcheck -x -S warning deploy/k3s/scripts/*.sh deploy/backup/*.sh
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -65,7 +78,7 @@ jobs:
           retention-days: 7
 
   # L'image n'est construite et essayée qu'au merge dans main (tests.md), puis publiée dans GHCR
-  # (architecture.md). k3s la récupère de là (B-116).
+  # (architecture.md). k3s la récupère de là (B-116, docs/v1/operations.md).
   image:
     name: Image du backend
     if: github.event_name != 'pull_request'
@@ -97,5 +110,32 @@ jobs:
           image=ghcr.io/${{ github.repository_owner }}/serelina-backend
           docker tag serelina-backend:local "$image:${{ github.sha }}"
           docker tag serelina-backend:local "$image:main"
+          docker push "$image:${{ github.sha }}"
+          docker push "$image:main"
+
+  # L'image de la sauvegarde (pg_dump, restic, rclone : deploy/backup/), lancée par le CronJob de k3s.
+  # Construite à chaque PR (elle est petite), publiée au merge avec la même étiquette que le backend :
+  # scripts/deploy.sh déploie les deux images du même commit.
+  backup-image:
+    name: Image de la sauvegarde
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construit l'image et vérifie ses outils
+        run: |
+          docker build -t serelina-backup:local deploy/backup
+          docker run --rm --entrypoint bash serelina-backup:local -c 'restic version && rclone version | head -1 && pg_dump --version && curl --version | head -1 && test "$(id -u)" = 999'
+      - name: Publie l'image dans GHCR
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          image=ghcr.io/${{ github.repository_owner }}/serelina-backup
+          docker tag serelina-backup:local "$image:${{ github.sha }}"
+          docker tag serelina-backup:local "$image:main"
           docker push "$image:${{ github.sha }}"
           docker push "$image:main"

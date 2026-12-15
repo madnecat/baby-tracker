@@ -103,7 +103,8 @@ Le premier lundi du mois :
 2. **Regarder l'onglet *Security*** du dépôt : une alerte sur la v1.0 encore ouverte ?
 3. **Vérifier le calendrier** ci-dessus : une fin de support ou une échéance de store dans les 3 mois ? Si oui, créer une carte.
 4. **Mettre à jour le wrapper Gradle** si une nouvelle version est sortie (`./gradlew wrapper --gradle-version <version>`). Après une mise à jour de Docker Desktop, vérifier que Testcontainers marche encore.
-5. **k3s et le VPS** (une fois la v1.0 déployée) : mises à jour de sécurité du système, version de k3s encore supportée.
+5. **k3s et le VPS** (une fois la v1.0 déployée) : mises à jour de sécurité du système, version de k3s encore supportée. Installée : **v1.37.3+k3s1** (B-116). Pour monter de version : `curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=<version> sh -s - --disable traefik --disable servicelb --secrets-encryption`, une version mineure à la fois, en vérifiant la 0.20 avant et après (`scripts/check-020.sh`), puis corriger la version dans `operations.md`.
+6. **Images de l'exploitation** : `cloudflare/cloudflared` (même version dans `deploy/compose` et `serelina/deploy/k3s/base/tunnel.yaml`), restic et rclone (mêmes versions et sommes dans le `Dockerfile` de la 0.20 et `serelina/deploy/backup/Dockerfile`).
 
 ## Après la v1.0
 

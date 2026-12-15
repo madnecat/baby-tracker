@@ -14,9 +14,9 @@ import java.util.HexFormat
  * venue d'ailleurs est comptée sous sa propre adresse, et ne peut pas tricher avec un faux en-tête.
  *
  * [trustedProxies] : des débuts d'adresse (`172.18.`, `10.42.`). Vide : la boucle locale et les réseaux
- * privés de Docker (172.16.0.0/12), comme la 0.20. **À régler au déploiement (B-116)** : si `cloudflared`
- * arrive d'un réseau non listé (pods k3s en 10.42.x), toutes les familles compteraient sous une seule
- * adresse, et 10 mots de passe faux bloqueraient tout le monde 15 minutes.
+ * privés de Docker (172.16.0.0/12), comme la 0.20. En prod (k3s), `cloudflared` arrive du réseau des pods :
+ * `scripts/create-secrets.sh` règle `["10.42."]` (B-116, docs/v1/operations.md). Sans ce réglage, toutes
+ * les familles compteraient sous une seule adresse, et 10 mots de passe faux bloqueraient tout le monde.
  */
 class ClientAddress(private val trustedProxies: List<String> = emptyList()) {
     /**

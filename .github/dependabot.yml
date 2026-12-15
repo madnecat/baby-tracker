@@ -9,9 +9,9 @@ updates:
     groups:
       mineures:
         update-types: [minor, patch]
-  # Image de base du Dockerfile du backend (JDK)
+  # Images de base des Dockerfile (JDK du backend ; PostgreSQL de la sauvegarde, à garder égal au catalogue : la CI le vérifie)
   - package-ecosystem: docker
-    directories: [/serelina/backend]
+    directories: [/serelina/backend, /serelina/deploy/backup]
     schedule: { interval: weekly, day: monday }
     groups:
       mineures:

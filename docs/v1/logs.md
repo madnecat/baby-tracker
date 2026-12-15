@@ -142,5 +142,5 @@ Une seule en v1.0 : **un e-mail à l'adresse admin quand la sauvegarde de la nui
 ## Conséquences
 
 - **B-101 (squelette)** : Logback JSON et le convertisseur de trace, `correlationId`, la fonction de log à liste fermée, `/health/live` et `/health/ready`.
-- **B-116 (déploiement)** : les sondes dans les manifestes, les réglages de PostgreSQL, l'e-mail d'échec de la sauvegarde.
+- **B-116 (déploiement)** : les sondes dans les manifestes, les réglages de PostgreSQL, l'e-mail d'échec de la sauvegarde. **Fait** : `operations.md` (sauvegarde : `backup.started`, `backup.succeeded`, `backup.failed` avec l'étape, `backup.restore.*`).
 - **B-011 (adapter le design)** : les écrans 42.4 et 42.5, et les cartes B-101 et B-116 qui parlent encore de Docker Compose.

@@ -1,0 +1,77 @@
+# Le Job de restauration : rejoue une sauvegarde restic dans la base (deploy/backup/restore.sh).
+# Lancé seulement à la main par scripts/restore.sh, l'API arrêtée. SNAPSHOT est remplacé par le script.
+# Il utilise le superutilisateur postgres : c'est la seule chose, avec la création de la base, qui en a besoin.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: serelina-restore
+  namespace: serelina
+  labels:
+    app.kubernetes.io/part-of: serelina
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 3600
+  ttlSecondsAfterFinished: 604800
+  template:
+    metadata:
+      labels:
+        app: serelina-restore
+        serelina/db-client: "true"
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsUser: 999
+        runAsGroup: 999
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: restore
+          image: ghcr.io/madnecat/serelina-backup:main # remplacé par l'image du CronJob
+          command: [/usr/local/bin/restore.sh, SNAPSHOT]
+          env:
+            - name: PGHOST
+              value: serelina-db
+            - name: PGDATABASE
+              value: serelina
+            - name: PGUSER
+              value: postgres
+            - name: PGPASSWORD_FILE
+              value: /run/secrets/db/postgres-password
+            - name: RESTIC_PASSWORD_FILE
+              value: /run/secrets/backup/restic-password
+          envFrom:
+            - secretRef:
+                name: serelina-backup-env
+          resources:
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: db-password
+              mountPath: /run/secrets/db
+              readOnly: true
+            - name: restic-password
+              mountPath: /run/secrets/backup
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: db-password
+          secret:
+            secretName: serelina-db
+            items:
+              - key: postgres-password
+                path: postgres-password
+        - name: restic-password
+          secret:
+            secretName: serelina-backup
+            items:
+              - key: restic-password
+                path: restic-password
+        - name: tmp
+          emptyDir: {}

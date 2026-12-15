@@ -342,7 +342,7 @@ Revue faite le 2026-12-08, avant le merge. Ce qui suit fait partie du modèle : 
 
 ### Accès à PostgreSQL
 
-- Joignable **seulement depuis les pods backend, le Job de migration et le CronJob de sauvegarde** (règle réseau de k3s). Aucun port publié.
+- Joignable **seulement depuis les pods backend, le Job de migration et le CronJob de sauvegarde** (règle réseau de k3s : `serelina/deploy/k3s/base/network-policies.yaml`). Aucun port publié.
 - **Thomas a son propre identifiant** pour interroger la base directement, à travers SSH (`kubectl port-forward` sur le VPS), jamais par un port ouvert sur Internet. Ses connexions sont journalisées, sans le contenu des requêtes.
 - Mots de passe forts, rangés dans des secrets Kubernetes créés sur le VPS, jamais dans le dépôt.
 
@@ -471,7 +471,7 @@ Le schéma ci-dessus est écrit dans `serelina/backend/persistence/src/main/reso
 5. **Tailles maximales** : `details` 4 Ko ; prénoms et noms de médicament 100 caractères ; notes 500 ; préférences d'affichage 8 Ko.
 6. **`/health/ready`** répond `503` tant que la base n'a pas joué toutes les migrations connues de l'app. Une base plus récente que l'app est acceptée (l'ancien pod pendant une mise à jour). Les migrations sont jouées par `app migrate` (Job de k3s en prod, service `migrate` de docker compose en local), jamais par les pods.
 7. **Reste à faire ailleurs** :
-   - la sauvegarde avant migration et le retour arrière sont des procédures d'exploitation : **B-116** (déploiement de la v1 sur le VPS) ;
+   - la sauvegarde avant migration et le retour arrière sont des procédures d'exploitation : **faites en B-116** (déploiement de la v1 sur le VPS, `operations.md`), ainsi que les réglages de logs de PostgreSQL (point 5 de « Sécurité du modèle ») ;
    - les **chiffres de l'administration** (comptages sur tous les foyers) ne passent pas la règle par ligne : **B-114** (administration) devra les lire par une fonction dédiée, qui ne renvoie que des comptages ;
    - les tables Exposed et les dépôts sont écrits par chaque carte avec ses routes (B-103 comptes, B-105 foyers, B-107 saisies…) ;
    - le test « un lien ne sert qu'une fois » vient avec la requête qui consomme le lien (B-103, B-104, B-105) ;

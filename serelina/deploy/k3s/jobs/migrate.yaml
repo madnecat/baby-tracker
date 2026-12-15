@@ -1,0 +1,61 @@
+# Le Job de migration : joue les migrations Flyway avec le compte propriétaire (serelina_owner), puis
+# s'arrête. Lancé par scripts/deploy.sh après la sauvegarde d'avant migration, avant de remplacer l'API.
+# Analogie .NET : `dotnet ef database update` lancé une fois par le déploiement, pas par l'application.
+# Pas dans base/ : un Job ne tourne qu'une fois, deploy.sh le supprime et le recrée avec la nouvelle image.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: serelina-migrate
+  namespace: serelina
+  labels:
+    app.kubernetes.io/part-of: serelina
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 600
+  ttlSecondsAfterFinished: 604800 # les logs restent une semaine
+  template:
+    metadata:
+      labels:
+        app: serelina-migrate
+        serelina/db-client: "true"
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsUser: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: ghcr.io/madnecat/serelina-backend:main # remplacé par le commit déployé
+          args: [migrate]
+          env:
+            - name: SERELINA_OPTIONS
+              value: /run/serelina/options.json
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: options
+              mountPath: /run/serelina
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: options
+          secret:
+            secretName: serelina-options
+            items:
+              - key: options-migrate.json
+                path: options.json
+        - name: tmp
+          emptyDir: {}

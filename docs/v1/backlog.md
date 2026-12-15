@@ -111,7 +111,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 - **Dépend de** : B-101.
 
 ### B-116 · Déploiement de la v1 à côté de la 0.20 — M
-- Docker Compose, sous-domaine, secrets, sauvegardes nocturnes (cron de la machine, hors API, comme la 0.20), procédure de mise à jour. Documenter dans `docs/v1/operations.md`. (Texte réécrit par B-011 : k3s, CronJob.)
+- k3s (comme l'ADR, confirmé par Thomas le 15 déc.), à côté de la 0.20 en Docker Compose : manifestes dans `serelina/deploy/k3s/`, tunnel Cloudflare séparé, `api-serelina.candelaresi.fr`, secrets créés sur le VPS, sauvegarde de la nuit et d'avant migration par CronJob (restic + rclone, hors API), procédure de mise à jour et de retour arrière, répétition d'une restauration. Fait : `docs/v1/operations.md`.
 - Écrire dans `docs/v1/operations.md` la vérification à la main du temps réel en ligne (deux pods, deux clients connectés), jouée au jalon « API utilisable par un client » (`docs/v1/plan.md`).
 - **Dépend de** : B-102, et k3s installé sur le VPS (action de Thomas).
 

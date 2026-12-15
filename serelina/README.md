@@ -69,6 +69,10 @@ Il faut Docker qui tourne (les tests lancent un vrai PostgreSQL avec Testcontain
 
 La CI (`.github/workflows/serelina-ci.yml`) lance la même commande à chaque PR qui touche `serelina/`. Au merge dans `main`, elle construit l'image, la lance avec `docker compose` et la publie dans GHCR (`ghcr.io/madnecat/serelina-backend`).
 
+## Le déploiement (VPS, k3s)
+
+Manifestes dans [`deploy/k3s/`](deploy/k3s/), image de la sauvegarde dans [`deploy/backup/`](deploy/backup/). Le pas à pas (installer k3s, créer les secrets, déployer, mettre à jour, restaurer) : [`docs/v1/operations.md`](../docs/v1/operations.md).
+
 ## Les modules
 
 | Module | Contenu | Peut dépendre de |

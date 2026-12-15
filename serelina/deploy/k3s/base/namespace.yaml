@@ -1,0 +1,10 @@
+# Un « namespace » est un dossier de ressources dans k3s : tout ce qui concerne Serelina vit dans
+# « serelina », séparé du reste (k3s lui-même vit dans « kube-system »).
+# Les étiquettes « pod-security » refusent tout conteneur qui tournerait en root ou avec des droits en plus.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: serelina
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted
