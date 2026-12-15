@@ -20,11 +20,12 @@
   - Local : un volume Docker créé avant B-102 n'a pas le compte `serelina_owner`. Repartir de zéro avec `docker compose down -v`.
 - **Reporté de B-103** :
   - `invitationToken` à l'inscription → **B-105** ;
-  - un lien de réinitialisation confirme aussi l'adresse : B-104 crée alors le foyer, comme la confirmation → **B-104** ;
   - option `trustedProxies` (IP réelle derrière le proxy) et `attemptsKey` de prod → **B-116** ;
-  - revue de structure (PR #38) : un seul `EmailLinkPurpose` (fusion de `EmailTokenPurpose` et `EmailLinkValidity`), une classe `EmailLinks` (créer et consommer un lien), `EmailToken` renommé et sorti de `mail`, `Account.changePassword` → **B-104** ; objet `Household`, `enum Role`, `Households.kt` et `Jdbc.kt` hors de `persistence/account` → **B-105**.
+  - revue de structure (PR #38) : objet `Household`, `enum Role`, `Households.kt` et `Jdbc.kt` hors de `persistence/account` → **B-105**.
 - **Processus de carte** (Thomas, 2026-12-14) : carte « en cours », relecture du contexte, PR prête (pas brouillon), trois relectures en parallèle (technique et ADR ; design, avec corrections ; structure du code, ajoutée le 15 déc.), carte « done » et handover après le merge. Skill du compte : `serelina-carte`.
-- **Prochaine carte : B-104 (mot de passe oublié)**, dont la seule dépendance (B-103) est faite, et qui reprend les reports ci-dessus. Ensuite B-116 (déploiement de la v1 sur le VPS), dont le texte dans `backlog.md` parle encore de k3s alors que le VPS tourne en Docker Compose (à trancher en la commençant). En parallèle C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
+- **B-104 (mot de passe oublié) : fait**, PR #41 mergée le 2026-12-15. `POST /auth/password-reset` (toujours `202` ; un e-mail par minute et par adresse, une demande de plus répond aussi `202` sans e-mail), `…/inspect` (l'adresse, sans utiliser le lien), `…/confirm` (`token`, `newPassword`, `timezone` : ferme toutes les sessions, confirme l'adresse et crée alors le foyer, ouvre une session). Liens faux : 20 par IP en 15 min. `EmailLinks` (créer, vérifier, utiliser un lien) sert aussi à l'inscription ; `Account.changePassword` / `resetPassword`. Log `auth.password.reset`. Version 0.5.0. Processus allégé ce jour-là (quota de Thomas) : une seule relecture regroupée.
+- **Reporté de B-104** : fusion `EmailTokenPurpose` + `EmailLinkValidity` en `EmailLinkPurpose`, `EmailToken` → `SecretToken` hors de `mail`, fonction commune « confirmer + créer le foyer » (inscription et reset), règle « bloqué » portée par `Account` → **P-09 (DDD complet)** ; tests du compte bloqué sur le reset → **B-114**.
+- **Prochaine carte : B-116 (déploiement de la v1 sur le VPS), dont le texte dans `backlog.md` parle encore de k3s alors que le VPS tourne en Docker Compose (à trancher en la commençant). En parallèle C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
 - La 0.20 tourne sur le **VPS** (Docker Compose), pas sur le Pi : le skill `deploy` du dépôt est à mettre à jour.
 
 ## L'environnement de Thomas
