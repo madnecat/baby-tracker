@@ -117,7 +117,7 @@ Comme décrit dans `base-de-donnees.md` :
 - **Une migration n'est jamais modifiée après le merge** : un petit script de la CI échoue si une PR modifie ou supprime un fichier `V*.sql` déjà présent sur `main`. Flyway le détecterait aussi, mais seulement au déploiement, donc trop tard.
 - **Compatibilité avec la version précédente de l'app** (règle 3 de `base-de-donnees.md`) : vérifiée à la relecture de chaque PR qui ajoute une migration. Le test automatique vient après la v1.0 : il n'a de sens qu'à partir de la deuxième version publiée.
 
-La sauvegarde avant migration et le retour arrière sont des procédures d'exploitation (B-116). Elles se répètent **une fois à la main avant J1 (B-116)**, avec des données fictives : sauvegarde, migration, restauration, et l'app repart.
+La sauvegarde avant migration et le retour arrière sont des procédures d'exploitation (B-116). Elles se répètent **une fois à la main avant J1 (B-116)**, avec des données fictives : sauvegarde, migration, restauration, et l'app repart. Le pas à pas : `operations.md`, étape 7.
 
 ### 3 · Reprise des données de la 0.20
 
@@ -276,7 +276,7 @@ Un nouveau workflow, `serelina-ci.yml`. Tous ses jobs tournent sur `ubuntu-lates
 |---|---|---|
 | **Chaque PR vers `main` qui touche `serelina/`** (hors `serelina/clients/`) | `./gradlew check` : les trois niveaux, architecture, contrat, rapport de couverture ; script « migrations jamais modifiées » ; garde-fou des fichiers de base | **moins de 10 minutes** (délai maximal du job : 20 minutes) |
 | **Chaque PR qui touche les clients** (à partir de C-201 « projet Kotlin Multiplatform ») : `serelina/clients/`, `serelina/shared/`, `serelina/gradle/libs.versions.toml`, `serelina/build-logic/`, `serelina/settings.gradle.kts`, `serelina/gradle.properties` | compilation Android (debug) et web (Wasm), tests de `clients/ui` | moins de 15 minutes |
-| **Merge dans `main`** | les mêmes vérifications, puis construction de l'image du backend et démarrage avec un PostgreSQL jetable : `/health/ready` répond, le processus ne tourne pas en root (comme `server-image.yml` pour la 0.20). La publication des images dans GHCR relève du déploiement (B-116, déploiement de la v1 sur le VPS) | moins de 15 minutes |
+| **Merge dans `main`** | les mêmes vérifications, puis construction de l'image du backend et démarrage avec un PostgreSQL jetable : `/health/ready` répond, le processus ne tourne pas en root (comme `server-image.yml` pour la 0.20). Publication dans GHCR, avec l'image de la sauvegarde (construite aussi à chaque PR) : B-116 (déploiement de la v1 sur le VPS) | moins de 15 minutes |
 | **La nuit** | rien en v1.0 : tout tourne déjà à chaque PR | — |
 | **À la main** (`workflow_dispatch`) | tout, pour relancer sans nouveau commit | — |
 
@@ -284,7 +284,7 @@ Un nouveau workflow, `serelina-ci.yml`. Tous ses jobs tournent sur `ubuntu-lates
 - **Les PR Dependabot** passent par la même CI (`veille.md`).
 - **Le cache Gradle** (action officielle `gradle/actions/setup-gradle`) garde les dépendances entre deux exécutions.
 - **Les PR de documentation** (`docs/`, `design/`, `*.md`) ne lancent pas cette CI et ne changent aucune version.
-- **La version de la v1.0** (`serelina/gradle.properties`) : rien ne la vérifie ni ne la fait monter avant le premier déploiement. C'est le plus simple : tant que rien n'est déployé, elle ne sert à rien. B-116 décide comment elle monte quand le déploiement existe.
+- **La version de la v1.0** (`serelina/gradle.properties`) : elle monte à la main dans chaque PR qui change le code de `serelina/` (pratique depuis B-101, confirmée en B-116). Le déploiement désigne une version par son commit (étiquette des images), et l'API l'annonce sur `/v1/version` (`operations.md`).
 - **Si un jour les vérifications deviennent obligatoires pour merger** : un workflow filtré par dossier reste « en attente » sur une PR qui ne touche pas `serelina/`. Il faudra alors un job toujours lancé, qui regarde lui-même les fichiers changés. Rien à faire tant qu'aucune vérification n'est obligatoire.
 
 ## Ce qui ne change pas pour la 0.20

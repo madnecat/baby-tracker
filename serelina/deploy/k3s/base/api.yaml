@@ -1,0 +1,107 @@
+# L'API de la v1.0 (Ktor), en deux copies.
+#
+# Analogie .NET : un Deployment, c'est « fais tourner N copies de cette image, et remplace-les une par
+# une quand l'image change ». Pendant une mise à jour, une nouvelle copie démarre ; elle ne reçoit du
+# trafic que lorsque /health/ready répond 200 (readinessProbe), puis une ancienne s'arrête. Pas de coupure.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: serelina-api
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1        # une copie de plus pendant la mise à jour
+      maxUnavailable: 0  # jamais moins de deux copies prêtes
+  selector:
+    matchLabels:
+      app: serelina-api
+  template:
+    metadata:
+      labels:
+        app: serelina-api
+        serelina/db-client: "true" # autorisée à parler à la base (network-policies.yaml)
+    spec:
+      automountServiceAccountToken: false # ces conteneurs ne parlent jamais à k3s lui-même
+      securityContext:
+        runAsUser: 10001 # l'utilisateur sans droits de l'image (backend/Dockerfile)
+        runAsGroup: 10001
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      # Budget d'arrêt : 5 s pour que le trafic se détourne, 20 s pour Ktor, 5 s pour les e-mails en
+      # cours (docs/v1/emails.md, « À l'arrêt »), et de la marge.
+      terminationGracePeriodSeconds: 35
+      containers:
+        - name: api
+          # « main » est remplacé par le commit déployé (scripts/deploy.sh).
+          image: ghcr.io/madnecat/serelina-backend:main
+          env:
+            - name: SERELINA_OPTIONS
+              value: /run/serelina/options.json
+          ports:
+            - name: http
+              containerPort: 8080
+            - name: health
+              containerPort: 8081
+          # Démarrage : jusqu'à 60 s pour que la JVM réponde, avant les deux autres sondes.
+          startupProbe:
+            httpGet: { path: /health/live, port: health }
+            periodSeconds: 2
+            failureThreshold: 30
+          # « Prête » : la base répond et son schéma est à jour. Sinon, plus de trafic vers cette copie.
+          readinessProbe:
+            httpGet: { path: /health/ready, port: health }
+            periodSeconds: 5
+            failureThreshold: 2
+          # « Vivante » : sinon k3s la redémarre. Ne dépend pas de la base (une base lente ne fait pas
+          # redémarrer l'API en boucle).
+          livenessProbe:
+            httpGet: { path: /health/live, port: health }
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              sleep: { seconds: 5 } # le temps que k3s retire la copie du Service avant l'arrêt
+          resources:
+            requests:
+              cpu: 100m
+              memory: 384Mi
+            limits:
+              memory: 640Mi # la JVM prend 75 % de la limite (backend/Dockerfile, MaxRAMPercentage)
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: options
+              mountPath: /run/serelina
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: options
+          secret:
+            secretName: serelina-options # créé par scripts/create-secrets.sh, jamais commité
+            items:
+              - key: options.json
+                path: options.json
+        - name: tmp
+          emptyDir: {}
+---
+# Le nom « serelina-api » dans le réseau interne : le tunnel Cloudflare envoie
+# api-serelina.candelaresi.fr vers http://serelina-api.serelina:8080. Seul le port de l'API est là :
+# les sondes (8081) ne sont jamais derrière le Service.
+apiVersion: v1
+kind: Service
+metadata:
+  name: serelina-api
+spec:
+  selector:
+    app: serelina-api
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

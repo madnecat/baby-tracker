@@ -36,6 +36,7 @@ Il faut donc un niveau central (comptes, sessions, invitations) au-dessus des do
 ## Exigences de Thomas (relecture du 2026-12-07)
 
 1. **Docker et Kubernetes** : le backend tourne en conteneur dans k3s, avec un déploiement sans coupure (blue-green ou rolling) piloté par GitHub Actions. Un démarrage de quelques secondes est acceptable.
+   *Note du 2026-12-15 (B-116)* : k3s confirmé par Thomas ; mise à jour copie par copie (rolling), mais lancée par Thomas en SSH (`scripts/deploy.sh`) et non par GitHub Actions, pour ne mettre aucune clé du VPS dans un dépôt public. GitHub Actions construit et publie les images. Voir `operations.md`.
 2. **Pas de logique backend dans les clients**, rien « à l'arrache ». Les règles métier ne vivent qu'à un seul endroit, le serveur.
 3. **Une migration sans accroc** depuis la 0.20. Les deux versions peuvent tourner côte à côte sur deux noms de domaine.
 4. **Un backend carré** : disponible en permanence, avec des logs exploitables. Des familles s'en serviront pour suivre la santé de leur bébé. (Le web en bêta est accepté côté client, pas côté serveur.)

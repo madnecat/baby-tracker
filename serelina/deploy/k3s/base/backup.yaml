@@ -1,0 +1,99 @@
+# La sauvegarde de la nuit : pg_dump → restic (chiffré) → rclone (Google Drive), hors de l'API.
+#
+# Analogie : un CronJob, c'est une tâche planifiée Windows (ou une ligne de crontab) qui lance un
+# conteneur, attend qu'il finisse, et garde ses logs. Le script est dans l'image serelina-backup
+# (deploy/backup/backup.sh). En cas d'échec, il écrit une ligne dans backup_runs et envoie un e-mail.
+#
+# La sauvegarde d'avant migration utilise ce même CronJob : scripts/deploy.sh en tire un Job nommé
+# serelina-backup-pre-migration-… (le script reconnaît son type à ce nom).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: serelina-backup
+spec:
+  schedule: "15 4 * * *" # chaque nuit à 4 h 15 : hors du changement d'heure (2 h - 3 h)
+  timeZone: Europe/Paris
+  concurrencyPolicy: Forbid # jamais deux sauvegardes en même temps
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0 # pas de nouvel essai automatique : l'e-mail d'échec part, Thomas regarde
+      activeDeadlineSeconds: 3600
+      template:
+        metadata:
+          labels:
+            app: serelina-backup
+            serelina/db-client: "true"
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false # ces conteneurs ne parlent jamais à k3s lui-même
+          securityContext:
+            runAsUser: 999
+            runAsGroup: 999
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              # « main » est remplacé par le commit déployé (scripts/deploy.sh).
+              image: ghcr.io/madnecat/serelina-backup:main
+              env:
+                - name: JOB_NAME
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.labels['batch.kubernetes.io/job-name']
+                - name: PGHOST
+                  value: serelina-db
+                - name: PGDATABASE
+                  value: serelina
+                - name: PGUSER
+                  value: serelina_backup # lecture seule, sauf backup_runs (docs/v1/base-de-donnees.md)
+                - name: PGPASSWORD_FILE
+                  value: /run/secrets/db/backup-password
+                - name: RESTIC_PASSWORD_FILE
+                  value: /run/secrets/backup/restic-password
+                # Pour l'espace libre : /tmp (emptyDir) est sur le disque du VPS, comme la base. Le disque
+                # de la base n'est pas monté : ce conteneur n'a pas à lire les fichiers de PostgreSQL.
+                - name: DISK_PATH
+                  value: /tmp
+              envFrom:
+                # RESTIC_REPOSITORY, RCLONE_GDRIVE_TOKEN, SMTP_URL, SMTP_USER, SMTP_PASSWORD,
+                # ALERT_FROM, ALERT_TO : créés par scripts/create-secrets.sh, jamais commités.
+                - secretRef:
+                    name: serelina-backup-env
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  memory: 512Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: [ALL]
+              volumeMounts:
+                - name: db-password
+                  mountPath: /run/secrets/db
+                  readOnly: true
+                - name: restic-password
+                  mountPath: /run/secrets/backup
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: db-password
+              secret:
+                secretName: serelina-db
+                items:
+                  - key: backup-password
+                    path: backup-password
+            - name: restic-password
+              secret:
+                secretName: serelina-backup
+                items:
+                  - key: restic-password
+                    path: restic-password
+            - name: tmp
+              emptyDir: {}

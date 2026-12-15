@@ -1,0 +1,27 @@
+# Serelina v1.0 dans k3s (B-116). Le mode d'emploi pas à pas : docs/v1/operations.md.
+#
+# Kustomize (intégré à kubectl) assemble ces fichiers en un seul ensemble de ressources Kubernetes.
+# On ne lance jamais `kubectl apply -k` à la main : deploy/k3s/scripts/deploy.sh remplace d'abord
+# l'étiquette « main » des images par le commit à déployer, pour savoir exactement ce qui tourne.
+#
+# Rien de propre à notre instance ici (ni domaine, ni secret) : les secrets sont créés sur le VPS par
+# scripts/create-secrets.sh, le nom de domaine est réglé dans Cloudflare (tunnel).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: serelina
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: serelina
+resources:
+  - namespace.yaml
+  - postgres.yaml
+  - api.yaml
+  - tunnel.yaml
+  - backup.yaml
+  - network-policies.yaml
+configMapGenerator:
+  # Les scripts joués une seule fois à la création de la base (comptes, puis mots de passe).
+  - name: serelina-db-init
+    files:
+      - postgres/01-roles.sql
+      - postgres/02-passwords.sh
