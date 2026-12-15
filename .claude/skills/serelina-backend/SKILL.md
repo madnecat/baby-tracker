@@ -19,6 +19,18 @@ d'en-tête en français qui dit à quoi il sert et renvoie au doc de `docs/v1/` 
 
 `architecture-tests` fait échouer la CI si une dépendance interdite apparaît.
 
+## DDD léger (docs/v1/audit-ddd.md, décision du 2026-12-15)
+
+- **Identifiants typés** : `AccountId`, `HouseholdId`, `PersonId`… (`@JvmInline value class` dans `domain`), jamais un `UUID` nu hors de `persistence`. `EmailAddress` ne se construit que valide.
+- **Un objet métier seulement là où des règles doivent toujours tenir** : `Account`, `Household` (B-105), `Timer` (B-107), `Freezer` (B-110). Il vit dans `domain`, sans base ni HTTP.
+- **Un calcul** (prochaine dose, séries de contractions, sommeil) : une fonction pure dans `domain`, pas un objet.
+- **Une saisie simple** (couche, biberon, mesure) : pas d'objet métier, la requête SQL suffit.
+- **Un `if` sur l'état métier** (confirmé, bloqué, rôle, minuteur en pause…) va dans `domain`, pas dans un service de `app`.
+- **Les services de `app` restent minces** : ouvrir la transaction (`database.inHousehold` …), charger, appeler `domain`, sauvegarder.
+- **Une route n'appelle jamais `persistence` directement** : toujours un service.
+- **Un test de route vérifie ce que l'API répond**, pas l'intérieur. C'est ce qui rendra le DDD complet (P-09, après la v1.0) peu cher.
+- **Pas de bus d'événements** : le temps réel passe par `NOTIFY`, envoyé au commit.
+
 ## Le temps
 
 - Le domaine reçoit l'instant présent et le fuseau du foyer en paramètre. L'app reçoit une `java.time.Clock`. Jamais `Instant.now()` sans horloge, jamais `ZoneId.systemDefault()`.
