@@ -57,12 +57,16 @@ data class ChangePasswordRequest(
  *
  * @property token le jeton de session, seulement pour une app (en-tête `X-Client`). Le web ne le
  *   reçoit jamais : sa session est dans le cookie `__Host-session`.
- * @property me le compte, comme `GET /v1/me`.
+ * @property me le compte, comme `GET /v1/me`. Absent quand [signInRequired].
+ * @property signInRequired seulement pour le lien de confirmation : l'adresse est confirmée, mais
+ *   l'adresse avait été réinscrite avant d'être confirmée, donc le parent se connecte avec son mot de
+ *   passe (décision de sécurité de B-103 : personne d'autre ne peut se glisser dans le compte).
  */
 @Serializable
 data class SessionResponse(
     val token: String? = null,
-    val me: MeResponse,
+    val me: MeResponse? = null,
+    val signInRequired: Boolean = false,
 )
 
 /** `GET /v1/me` : le premier appel de l'app. */

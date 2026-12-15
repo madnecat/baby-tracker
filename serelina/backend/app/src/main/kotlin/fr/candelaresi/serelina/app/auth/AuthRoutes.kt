@@ -59,12 +59,15 @@ fun Route.authRoutes(accounts: AccountService, clientAddress: ClientAddress) {
 
     post(ApiPaths.AUTH_VERIFY_EMAIL) {
         val request = call.receive<VerifyEmailRequest>()
-        val session = blocking { accounts.verifyEmail(request) }
-        call.respondSession(session)
+        when (val session = blocking { accounts.verifyEmail(request) }) {
+            null -> call.respond(SessionResponse(signInRequired = true))
+            else -> call.respondSession(session)
+        }
     }.describe {
         summary = "Verify the e-mail address"
         description = "Public. With the token of the e-mail link: verifies the address, creates the household " +
-            "with the given timezone, and opens a session (like login)."
+            "with the given timezone, and opens a session (like login). If the address was signed up again " +
+            "before it was verified, no session: signInRequired is true and the parent signs in with the password."
         tag("auth")
         requestBody { schema = jsonSchema<VerifyEmailRequest>() }
         responses {

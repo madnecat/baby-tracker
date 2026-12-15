@@ -21,6 +21,8 @@ data class Account(
     val theme: String?,
     val healthConsentAt: Instant?,
     val blockedAt: Instant?,
+    /** Une nouvelle inscription a remplacé le mot de passe avant la confirmation (voir [linkOpensSession]). */
+    val signupReplaced: Boolean = false,
 ) {
     val isVerified: Boolean get() = emailVerifiedAt != null
     val isBlocked: Boolean get() = blockedAt != null
@@ -42,8 +44,17 @@ data class Account(
         if (isVerified) {
             SignupAgain.AlreadyVerified
         } else {
-            SignupAgain.Replaced(copy(passwordHash = passwordHash, displayName = displayName, language = language, healthConsentAt = now))
+            SignupAgain.Replaced(
+                copy(passwordHash = passwordHash, displayName = displayName, language = language, healthConsentAt = now, signupReplaced = true),
+            )
         }
+
+    /**
+     * Vrai si le lien de confirmation peut ouvrir la session directement. Faux quand l'adresse a été
+     * réinscrite avant d'être confirmée : la personne qui a fait l'une des deux inscriptions connaît le
+     * mot de passe, et ce n'est peut-être pas celle qui clique. Elle se connecte alors avec son mot de passe.
+     */
+    fun linkOpensSession(): Boolean = !signupReplaced
 
     /** L'adresse est confirmée (le lien de l'e-mail l'a prouvée). Un compte bloqué ne l'est pas. */
     fun verify(now: Instant): Account {
