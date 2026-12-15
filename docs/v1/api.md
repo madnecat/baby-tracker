@@ -316,7 +316,7 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 | `INVALID_CREDENTIALS` | 401 | e-mail ou mot de passe faux (sans dire lequel) |
 | `EMAIL_NOT_VERIFIED` | 403 | connexion avant d'avoir confirmé l'adresse |
 | `ACCOUNT_BLOCKED` | 403 | compte bloqué par l'administration |
-| `TOO_MANY_ATTEMPTS` | 429 | limitation des tentatives (connexion, renvoi d'e-mail) |
+| `TOO_MANY_ATTEMPTS` | 429 | limitation des tentatives : connexion, e-mail de confirmation (inscription ou renvoi, un par minute et par adresse), mot de passe actuel faux au changement de mot de passe |
 | `PASSWORD_TOO_SHORT` | 400 | moins de 12 caractères |
 | `CURRENT_PASSWORD_WRONG` | 400 | changement de mot de passe, suppression du compte |
 | `CONSENT_REQUIRED` | 400 | inscription sans les deux cases cochées |
