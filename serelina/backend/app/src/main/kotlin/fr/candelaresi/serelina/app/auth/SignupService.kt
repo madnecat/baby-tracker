@@ -1,5 +1,7 @@
 package fr.candelaresi.serelina.app.auth
 
+import fr.candelaresi.serelina.app.auth.EmailLinks.consumeLink
+import fr.candelaresi.serelina.app.auth.EmailLinks.issueLink
 import fr.candelaresi.serelina.app.http.ApiException
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
@@ -11,31 +13,24 @@ import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.contract.ResendVerificationRequest
 import fr.candelaresi.serelina.contract.SignupRequest
 import fr.candelaresi.serelina.contract.VerifyEmailRequest
-import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.account.Account
 import fr.candelaresi.serelina.domain.account.AccountRules
 import fr.candelaresi.serelina.domain.account.AttemptLimit
 import fr.candelaresi.serelina.domain.account.EmailAddress
-import fr.candelaresi.serelina.domain.account.EmailLinkValidity
 import fr.candelaresi.serelina.domain.account.SignInRefusal
 import fr.candelaresi.serelina.domain.account.SignupAgain
 import fr.candelaresi.serelina.domain.household.HouseholdTimezone
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.account.EmailTokenPurpose
-import fr.candelaresi.serelina.persistence.account.consumeEmailToken
 import fr.candelaresi.serelina.persistence.account.createHouseholdForParent
 import fr.candelaresi.serelina.persistence.account.deleteAbandonedAccounts
 import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.account.findAccountByEmail
 import fr.candelaresi.serelina.persistence.account.findMembership
 import fr.candelaresi.serelina.persistence.account.insertAccount
-import fr.candelaresi.serelina.persistence.account.insertEmailToken
-import fr.candelaresi.serelina.persistence.account.revokeEmailTokens
 import fr.candelaresi.serelina.persistence.account.saveAccount
-import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import java.time.Clock
 import java.time.Instant
-import kotlin.time.toJavaDuration
 
 /**
  * Inscription et confirmation de l'adresse (B-103 ; docs/v1/api.md, « Compte et connexion »).
@@ -82,14 +77,13 @@ class SignupService(
             if (existing == null) {
                 val account = Account.signup(email, passwordHash, displayName, request.language, now)
                 insertAccount(account, now)
-                insertVerifyToken(account.id, token, now)
+                issueLink(account.id, EmailTokenPurpose.VERIFY_EMAIL, token, now)
                 return@central SignupOutcome.Created(account)
             }
             when (val again = existing.signupAgain(passwordHash, displayName, request.language, now)) {
                 is SignupAgain.Replaced -> {
                     saveAccount(again.account, now)
-                    revokeEmailTokens(existing.id, EmailTokenPurpose.VERIFY_EMAIL, now)
-                    insertVerifyToken(existing.id, token, now)
+                    issueLink(existing.id, EmailTokenPurpose.VERIFY_EMAIL, token, now)
                     SignupOutcome.Replaced(again.account)
                 }
                 SignupAgain.AlreadyVerified -> SignupOutcome.AlreadyVerified(existing)
@@ -135,8 +129,7 @@ class SignupService(
         val now = Instant.now(clock)
         val account = database.central {
             val account = findAccountByEmail(email)?.takeIf { it.signInRefusal() == SignInRefusal.UNVERIFIED } ?: return@central null
-            revokeEmailTokens(account.id, EmailTokenPurpose.VERIFY_EMAIL, now)
-            insertVerifyToken(account.id, token, now)
+            issueLink(account.id, EmailTokenPurpose.VERIFY_EMAIL, token, now)
             account
         } ?: return
         sendVerification(account, token)
@@ -150,11 +143,9 @@ class SignupService(
     fun verifyEmail(request: VerifyEmailRequest): OpenedSession {
         val timezone = HouseholdTimezone.parse(request.timezone)
             ?: invalid("timezone", "Timezone must be an IANA region, like Europe/Paris")
-        if (!EmailToken.isWellFormed(request.token)) throw tokenInvalid()
         val now = Instant.now(clock)
         val accountId = database.central {
-            val id = consumeEmailToken(EmailToken.hash(request.token), EmailTokenPurpose.VERIFY_EMAIL, now)
-                ?: return@central null
+            val id = consumeLink(request.token, EmailTokenPurpose.VERIFY_EMAIL, now) ?: return@central null
             val account = findAccount(id) ?: return@central null
             if (account.signInRefusal() == SignInRefusal.BLOCKED) throw blocked()
             saveAccount(account.verify(now), now)
@@ -164,10 +155,5 @@ class SignupService(
         } ?: throw tokenInvalid()
         withAccount(accountId) { AppLog.info(LogEvent.ACCOUNT_VERIFIED) }
         return sessions.open(accountId)
-    }
-
-    private fun JdbcTransaction.insertVerifyToken(accountId: AccountId, token: String, now: Instant) {
-        val expiresAt = now.plus(EmailLinkValidity.ADDRESS_VERIFICATION.toJavaDuration())
-        insertEmailToken(EmailToken.hash(token), accountId, EmailTokenPurpose.VERIFY_EMAIL, expiresAt, now)
     }
 }

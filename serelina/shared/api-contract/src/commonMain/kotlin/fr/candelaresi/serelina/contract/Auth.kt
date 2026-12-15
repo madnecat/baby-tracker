@@ -52,8 +52,40 @@ data class ChangePasswordRequest(
     val newPassword: String = "",
 )
 
+/** `POST /v1/auth/password-reset` (« Mot de passe oublié ? »). Répond toujours `202`, sans corps. */
+@Serializable
+data class PasswordResetRequest(
+    val email: String = "",
+)
+
+/** `POST /v1/auth/password-reset/inspect` : l'écran « Nouveau mot de passe » vérifie le lien avant de s'afficher. */
+@Serializable
+data class PasswordResetInspectRequest(
+    /** Le jeton lu après `#token=` dans le lien. */
+    val token: String = "",
+)
+
+/** La réponse de `inspect` : l'adresse du compte, pour « Pour parent@example.test » (H7.13). */
+@Serializable
+data class PasswordResetInspectResponse(
+    val email: String,
+)
+
+/** `POST /v1/auth/password-reset/confirm`. Répond une [SessionResponse]. */
+@Serializable
+data class PasswordResetConfirmRequest(
+    val token: String = "",
+    /** 12 caractères au moins ; un seul champ côté app. */
+    val newPassword: String = "",
+    /**
+     * Le fuseau du téléphone ou du navigateur (IANA). Ne sert que si le compte n'était pas encore confirmé :
+     * le lien confirme l'adresse, et le foyer est alors créé avec ce fuseau, comme à la confirmation.
+     */
+    val timezone: String = "",
+)
+
 /**
- * La réponse d'une connexion réussie (connexion, lien de confirmation).
+ * La réponse d'une connexion réussie (connexion, lien de confirmation, nouveau mot de passe).
  *
  * @property token le jeton de session, seulement pour une app (en-tête `X-Client`). Le web ne le
  *   reçoit jamais : sa session est dans le cookie `__Host-session`.

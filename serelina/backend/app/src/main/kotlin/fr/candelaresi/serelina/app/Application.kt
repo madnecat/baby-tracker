@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.app
 
 import fr.candelaresi.serelina.app.auth.MeService
+import fr.candelaresi.serelina.app.auth.PasswordResetService
 import fr.candelaresi.serelina.app.auth.PasswordService
 import fr.candelaresi.serelina.app.auth.SessionService
 import fr.candelaresi.serelina.app.auth.SignupService
@@ -10,6 +11,7 @@ import fr.candelaresi.serelina.app.auth.ClientAddress
 import fr.candelaresi.serelina.app.auth.PasswordHasher
 import fr.candelaresi.serelina.app.auth.authRoutes
 import fr.candelaresi.serelina.app.auth.meRoutes
+import fr.candelaresi.serelina.app.auth.passwordResetRoutes
 import fr.candelaresi.serelina.app.health.ReadinessCheck
 import fr.candelaresi.serelina.app.health.ShutdownState
 import fr.candelaresi.serelina.app.health.healthRoutes
@@ -73,12 +75,15 @@ fun Application.serelina(deps: AppDependencies) {
     val sessions = SessionService(deps.database, deps.passwordHasher, limiter, deps.clock)
     val signup = SignupService(deps.database, deps.emails, deps.passwordHasher, limiter, sessions, deps.clock)
     val passwords = PasswordService(deps.database, deps.passwordHasher, limiter, deps.clock)
+    val passwordReset = PasswordResetService(deps.database, deps.emails, deps.passwordHasher, limiter, sessions, deps.clock)
+    val clientAddress = ClientAddress(deps.trustedProxies)
 
     routing {
         healthRoutes(deps.healthPort, deps.readiness, deps.shutdown)
         localPort(deps.httpPort) {
             versionRoutes(deps.version, deps.clock)
-            authRoutes(signup, sessions, me, ClientAddress(deps.trustedProxies))
+            authRoutes(signup, sessions, me, clientAddress)
+            passwordResetRoutes(passwordReset, me, clientAddress)
             meRoutes(sessions, passwords, me)
             apiDocs(deps.version)
         }

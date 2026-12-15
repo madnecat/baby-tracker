@@ -12,6 +12,10 @@ object ApiPaths {
     const val AUTH_LOGIN = "$PREFIX/auth/login"
     const val AUTH_LOGOUT = "$PREFIX/auth/logout"
     const val AUTH_LOGOUT_OTHERS = "$PREFIX/auth/logout-others"
+    // Mot de passe oublié (B-104).
+    const val AUTH_PASSWORD_RESET = "$PREFIX/auth/password-reset"
+    const val AUTH_PASSWORD_RESET_INSPECT = "$PREFIX/auth/password-reset/inspect"
+    const val AUTH_PASSWORD_RESET_CONFIRM = "$PREFIX/auth/password-reset/confirm"
     const val ME = "$PREFIX/me"
     const val ME_PASSWORD = "$PREFIX/me/password"
 }

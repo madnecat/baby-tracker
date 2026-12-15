@@ -32,6 +32,8 @@ enum class LogEvent(val code: String) {
     /** « Me déconnecter de mes autres appareils », avec le nombre de sessions fermées. */
     AUTH_LOGOUT_OTHERS("auth.logout.others"),
     AUTH_PASSWORD_CHANGED("auth.password.changed"),
+    /** Nouveau mot de passe par le lien « Mot de passe oublié » (B-104), avec le nombre de sessions fermées. */
+    AUTH_PASSWORD_RESET("auth.password.reset"),
     /** Inscription d'une nouvelle adresse (compte pas encore confirmé). */
     ACCOUNT_CREATED("account.created"),
     /** Adresse confirmée par le lien de l'e-mail. */
