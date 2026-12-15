@@ -27,6 +27,7 @@ dependencies {
     implementation(libs.logback.classic)
     implementation(libs.logstash.logback.encoder)
     implementation(libs.angus.mail)
+    implementation(libs.bouncycastle)
 
     testImplementation(testFixtures(project(":backend:persistence")))
     testImplementation(libs.ktor.server.test.host)

@@ -73,6 +73,10 @@ private fun runApi() {
         AppLog.error(LogEvent.APP_CONFIG_INVALID, null, LogField.REASON to "mail is missing: the API needs an SMTP server")
         exitProcess(2)
     }
+    val attemptsKey = options.attemptsKeyBytes().takeIf { it.size >= 32 } ?: run {
+        AppLog.error(LogEvent.APP_CONFIG_INVALID, null, LogField.REASON to "attemptsKey is missing: the API needs it to count login attempts")
+        exitProcess(2)
+    }
     (LoggerFactory.getLogger("serelina") as Logger).level = Level.toLevel(options.logLevel)
 
     val database = Database(options.database.toSettings())
@@ -87,6 +91,9 @@ private fun runApi() {
         // Prêt : la base répond et a joué toutes les migrations que cette version connaît.
         readiness = ReadinessCheck { database.isReady() },
         emails = emails,
+        database = database,
+        attemptsKey = attemptsKey,
+        trustedProxies = options.trustedProxies,
         shutdown = shutdown,
         clock = clock,
     )

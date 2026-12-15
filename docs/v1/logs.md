@@ -62,9 +62,9 @@ Logback, avec l'encodeur JSON de `logstash-logback-encoder`. Une ligne par évé
 |---|---|---|
 | Chaque requête API | `http.request` | méthode, route, statut, durée |
 | Erreur non prévue | `http.error` | classes des exceptions et lignes de code, code SQLSTATE ; jamais les messages |
-| Connexion réussie, échouée, bloquée ; déconnexion ; mot de passe changé | `auth.*` | raison (`bad_password`, `unknown_account`, `blocked`, `unverified`) |
+| Connexion réussie, échouée, bloquée ; déconnexion ; mot de passe changé | `auth.login.succeeded`, `auth.login.failed`, `auth.logout`, `auth.logout.others`, `auth.password.changed` (B-103) | raison (`bad_password`, `unknown_account`, `blocked`, `unverified`, `too_many_attempts`) ; nombre de sessions fermées (`sessionsEnded`) |
 | Accès refusé à un foyer | `authz.denied` | route, UUID du foyer demandé |
-| Compte créé, confirmé, supprimé | `account.*` | — |
+| Compte créé, confirmé, supprimé | `account.created`, `account.verified` (B-103), `account.*` | — |
 | Invitation, membre retiré, rôle changé | `household.*` | UUID du foyer et des comptes concernés, rôle |
 | Action d'administration | `admin.*` | UUID du compte visé, motif |
 | E-mail envoyé ou en échec | `mail.sent`, `mail.failed` (ERROR) | modèle (`verify`, `reset`, `exists` : les trois seuls e-mails de la v1.0, B-115 ; les invitations passent par un lien ou un QR code), raison (`queue_full`, `shutdown`), langue, durée ; jamais l'adresse, le prénom ni le lien |

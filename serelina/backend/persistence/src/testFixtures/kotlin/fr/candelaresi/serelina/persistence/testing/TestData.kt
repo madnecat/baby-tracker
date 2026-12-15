@@ -37,6 +37,8 @@ class TestData(settings: DatabaseSettings = TestPostgres.appSettings, seed: Int 
         prenom: String = PRENOMS.random(random),
         email: String = "${prenom.lowercase()}.${UUID.randomUUID().toString().take(8)}@example.test",
         langue: String = "fr",
+        /** Un vrai hachage pour se connecter dans un test (B-103) ; par défaut, aucun mot de passe ne marche. */
+        motDePasseHachage: String = "\$argon2id\$fictif",
     ): UUID = central {
         val id = UUID.randomUUID()
         conn.prepareStatement(
@@ -46,8 +48,7 @@ class TestData(settings: DatabaseSettings = TestPostgres.appSettings, seed: Int 
             it.setObject(1, id)
             it.setString(2, email)
             it.setTimestamp(3, Timestamp.from(DATE_FIXE))
-            // Un hachage visiblement factice : aucun mot de passe ne lui correspond.
-            it.setString(4, "\$argon2id\$fictif")
+            it.setString(4, motDePasseHachage)
             it.setString(5, prenom)
             it.setString(6, langue)
             it.setTimestamp(7, Timestamp.from(DATE_FIXE))

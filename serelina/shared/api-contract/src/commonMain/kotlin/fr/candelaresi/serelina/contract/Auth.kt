@@ -1,0 +1,109 @@
+package fr.candelaresi.serelina.contract
+
+import kotlinx.serialization.Serializable
+
+// Les corps des appels « Compte et connexion » (B-103, docs/v1/api.md).
+// Les champs des requêtes ont une valeur par défaut : un champ absent est refusé par le serveur avec
+// `VALIDATION_FAILED` et le nom du champ, au lieu d'une erreur de lecture sans nom.
+
+/** `POST /v1/auth/signup`. Répond toujours `202`, sans corps. */
+@Serializable
+data class SignupRequest(
+    val displayName: String = "",
+    val email: String = "",
+    /** 12 caractères au moins. */
+    val password: String = "",
+    /** `fr` ou `en` : la langue des e-mails et de l'app. */
+    val language: String = "",
+    /** Les deux cases de l'écran (H7.2), jamais pré-cochées : sans elles, `CONSENT_REQUIRED`. */
+    val healthConsent: Boolean = false,
+    val termsAccepted: Boolean = false,
+)
+
+/** `POST /v1/auth/verify-email`, quand le parent ouvre le lien de l'e-mail. Répond une [SessionResponse]. */
+@Serializable
+data class VerifyEmailRequest(
+    /** Le jeton lu après `#token=` dans le lien. */
+    val token: String = "",
+    /**
+     * Le fuseau du téléphone ou du navigateur (IANA, ex. `Europe/Paris`) : il devient celui du foyer,
+     * créé à ce moment-là. Il se change ensuite dans les réglages du foyer.
+     */
+    val timezone: String = "",
+)
+
+/** `POST /v1/auth/verify-email/resend`. Répond toujours `202`, sans corps. */
+@Serializable
+data class ResendVerificationRequest(
+    val email: String = "",
+)
+
+/** `POST /v1/auth/login`. Répond une [SessionResponse]. */
+@Serializable
+data class LoginRequest(
+    val email: String = "",
+    val password: String = "",
+)
+
+/** `POST /v1/me/password` : le mot de passe actuel, puis le nouveau. Répond `204`. */
+@Serializable
+data class ChangePasswordRequest(
+    val currentPassword: String = "",
+    val newPassword: String = "",
+)
+
+/**
+ * La réponse d'une connexion réussie (connexion, lien de confirmation).
+ *
+ * @property token le jeton de session, seulement pour une app (en-tête `X-Client`). Le web ne le
+ *   reçoit jamais : sa session est dans le cookie `__Host-session`.
+ * @property me le compte, comme `GET /v1/me`.
+ */
+@Serializable
+data class SessionResponse(
+    val token: String? = null,
+    val me: MeResponse,
+)
+
+/** `GET /v1/me` : le premier appel de l'app. */
+@Serializable
+data class MeResponse(
+    val id: String,
+    val displayName: String,
+    val email: String,
+    /** `fr` ou `en`. */
+    val language: String,
+    /** `metric` ou `imperial`. */
+    val units: String,
+    /** `light`, `dark`, ou absent : suivre le réglage du téléphone. */
+    val theme: String? = null,
+    /** Instant ISO 8601 UTC du consentement santé. */
+    val healthConsentAt: String? = null,
+    val isAdmin: Boolean,
+    /** Le foyer du compte ; absent seulement pour un compte qui n'en a plus (cas rare, B-105). */
+    val household: MeHousehold? = null,
+)
+
+@Serializable
+data class MeHousehold(
+    val id: String,
+    /** Le fuseau du foyer (IANA) : le client affiche toutes les heures dans ce fuseau. */
+    val timezone: String,
+    /** `parent` ou `caregiver`. */
+    val role: String,
+    /** Les personnes que ce compte peut voir : toutes pour un parent, les enfants seulement pour un aidant. */
+    val persons: List<MePerson>,
+)
+
+@Serializable
+data class MePerson(
+    val id: String,
+    /** `child` ou `adult` (la fiche d'un parent). */
+    val kind: String,
+    val displayName: String,
+    /** `female`, `male` ou `unspecified` ; absent pour une fiche adulte. */
+    val sex: String? = null,
+    /** `AAAA-MM-JJ` ; absent pour un enfant « à venir ». */
+    val birthDate: String? = null,
+    val dueDate: String? = null,
+)

@@ -15,5 +15,7 @@
     "port": 1025,
     "security": "NONE",
     "fromAddress": "serelina@example.test"
-  }
+  },
+  // Clé des compteurs de tentatives de connexion (B-103). Fictive : en prod, `openssl rand -base64 32`.
+  "attemptsKey": "bG9jYWwtYXR0ZW1wdHMta2V5LWZpY3RpdmUtMzItb2N0ZXRz"
 }

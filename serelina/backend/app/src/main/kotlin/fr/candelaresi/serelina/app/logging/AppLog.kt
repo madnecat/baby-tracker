@@ -22,6 +22,20 @@ enum class LogEvent(val code: String) {
     MAIL_SENT("mail.sent"),
     /** Un e-mail que le serveur SMTP n'a pas pris : en ERROR, il faut regarder (logs.md). */
     MAIL_FAILED("mail.failed"),
+
+    // B-103 (comptes et connexion par e-mail). Toujours avec `accountId` quand le compte est connu.
+    /** Connexion réussie. */
+    AUTH_LOGIN_SUCCEEDED("auth.login.succeeded"),
+    /** Connexion refusée, avec sa raison : `bad_password`, `unknown_account`, `unverified`, `blocked`, `too_many_attempts`. */
+    AUTH_LOGIN_FAILED("auth.login.failed"),
+    AUTH_LOGOUT("auth.logout"),
+    /** « Me déconnecter de mes autres appareils », avec le nombre de sessions fermées. */
+    AUTH_LOGOUT_OTHERS("auth.logout.others"),
+    AUTH_PASSWORD_CHANGED("auth.password.changed"),
+    /** Inscription d'une nouvelle adresse (compte pas encore confirmé). */
+    ACCOUNT_CREATED("account.created"),
+    /** Adresse confirmée par le lien de l'e-mail. */
+    ACCOUNT_VERIFIED("account.verified"),
 }
 
 /**
@@ -47,6 +61,8 @@ enum class LogField(val key: String) {
     TEMPLATE("template"),
     /** La langue d'un e-mail (`mail.*`) : `fr` ou `en`. */
     LANGUAGE("language"),
+    /** Nombre de sessions fermées (`auth.logout.others`, `auth.password.changed`). */
+    SESSIONS_ENDED("sessionsEnded"),
     /** Seulement sur les lignes `app.*` : pendant une requête, `version` vient déjà du contexte. */
     VERSION("version"),
 }
@@ -76,3 +92,13 @@ object AppLog {
             .map { (field, value) -> StructuredArguments.keyValue(field.key, value) }
             .toTypedArray()
 }
+
+/**
+ * Écrit les lignes de [block] avec le champ `accountId` (logs.md : l'UUID du compte, sur chaque ligne
+ * où il est connu). Jamais l'adresse e-mail.
+ */
+inline fun <T> withAccount(accountId: java.util.UUID, block: () -> T): T =
+    org.slf4j.MDC.putCloseable(ACCOUNT_ID_MDC, accountId.toString()).use { block() }
+
+/** La clé du champ `accountId` dans les logs. */
+const val ACCOUNT_ID_MDC = "accountId"

@@ -78,4 +78,19 @@ class OptionsFileTest {
             assertFailsWith<InvalidOptionsException> { OptionsFile.read(file) }
         }
     }
+
+    @Test
+    fun `la cle des tentatives doit faire 32 octets, et n'est jamais affichee`() {
+        val short = java.util.Base64.getEncoder().encodeToString(ByteArray(16) { 7 })
+        withFile(valid.replace("\"webOrigin\": \"http://localhost:8090\"", "\"webOrigin\": \"http://localhost:8090\", \"attemptsKey\": \"$short\"")) { file ->
+            val e = assertFailsWith<InvalidOptionsException> { OptionsFile.read(file) }
+            assertFalse(e.message!!.contains(short), e.message)
+        }
+        val key = java.util.Base64.getEncoder().encodeToString(ByteArray(32) { 9 })
+        withFile(valid.replace("\"webOrigin\": \"http://localhost:8090\"", "\"webOrigin\": \"http://localhost:8090\", \"attemptsKey\": \"$key\"")) { file ->
+            val options = OptionsFile.read(file)
+            assertEquals(32, options.attemptsKeyBytes().size)
+            assertFalse(options.toString().contains(key))
+        }
+    }
 }

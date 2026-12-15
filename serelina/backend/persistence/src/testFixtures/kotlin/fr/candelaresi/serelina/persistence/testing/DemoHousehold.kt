@@ -21,8 +21,8 @@ import kotlin.random.Random
  * sommeils et biberons, une fiche de vitamine D, 6 poches au congélateur, 3 mesures.
  * Les heures sont relatives à maintenant, pour que l'écran Aujourd'hui ait de quoi afficher.
  *
- * On ne peut pas encore se connecter avec ces comptes (mot de passe factice) : B-103 (comptes et
- * connexion par e-mail) leur donnera un mot de passe de démo connu.
+ * Les trois comptes se connectent avec le mot de passe de démo [DEMO_PASSWORD] (B-103, comptes et
+ * connexion par e-mail) : camille.demo@, dany.demo@ (parents) et gaby.demo@example.test (aidant).
  */
 fun main() {
     val settings = DatabaseSettings(
@@ -52,9 +52,9 @@ fun main() {
 
         val zone = ZoneId.of("Europe/Paris")
         val today = LocalDate.now(zone)
-        val foyer = data.unFoyer(fuseau = zone.id, congelateur = true, parent = data.unCompte(prenom = "Camille", email = DEMO_EMAIL))
-        data.unMembre(foyer, role = "parent", compte = data.unCompte(prenom = "Dany", email = "dany.demo@example.test"))
-        data.unMembre(foyer, role = "caregiver", compte = data.unCompte(prenom = "Gaby", email = "gaby.demo@example.test"))
+        val foyer = data.unFoyer(fuseau = zone.id, congelateur = true, parent = data.unCompte(prenom = "Camille", email = DEMO_EMAIL, motDePasseHachage = DEMO_PASSWORD_HASH))
+        data.unMembre(foyer, role = "parent", compte = data.unCompte(prenom = "Dany", email = "dany.demo@example.test", motDePasseHachage = DEMO_PASSWORD_HASH))
+        data.unMembre(foyer, role = "caregiver", compte = data.unCompte(prenom = "Gaby", email = "gaby.demo@example.test", motDePasseHachage = DEMO_PASSWORD_HASH))
         val bebe = data.unEnfant(foyer, prenom = "Ilona", naissance = today.minusWeeks(7))
 
         val random = Random(2026)
@@ -80,7 +80,17 @@ fun main() {
         data.uneMesure(foyer, bebe, le = today.minusWeeks(1), poidsG = 4900, tailleMm = 560)
 
         println("Foyer de démo chargé : ${foyer.id} (parents Camille et Dany, aidant Gaby, bébé Ilona).")
+        println("Connexion : $DEMO_EMAIL, dany.demo@example.test ou gaby.demo@example.test, mot de passe « $DEMO_PASSWORD ».")
     }
 }
 
 private const val DEMO_EMAIL = "camille.demo@example.test"
+
+/** Le mot de passe des comptes de démo : fictif, connu, seulement pour la base locale. */
+const val DEMO_PASSWORD = "serelina-demo-2026"
+
+/**
+ * Son hachage Argon2id, aux réglages de la prod (m = 19 Mio, t = 2, p = 1). Calculé une fois par une
+ * autre bibliothèque (argon2-cffi) : le test `LoginTest` vérifie que l'app le reconnaît.
+ */
+const val DEMO_PASSWORD_HASH = "\$argon2id\$v=19\$m=19456,t=2,p=1\$WCXLt8+Uli72RkRaqi5lOA\$XX0+O/IVIKSjeuzhLzLxstaG+aqLkdyqF2acehee7Y0"

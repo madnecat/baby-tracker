@@ -3,6 +3,7 @@ package fr.candelaresi.serelina.app.http
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.app.logging.LogField
+import fr.candelaresi.serelina.app.logging.withAccount
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCallPipeline
 import io.ktor.server.application.ApplicationCall
@@ -23,6 +24,9 @@ import kotlinx.coroutines.withContext
 import org.slf4j.MDC
 
 private val MatchedRouteKey = AttributeKey<String>("serelina.matchedRoute")
+
+/** Le compte connecté de la requête (B-103), posé par la vérification de la session : champ `accountId` de `http.request`. */
+val RequestAccountKey = AttributeKey<java.util.UUID>("serelina.accountId")
 
 /**
  * Une ligne `http.request` par requête, et `correlationId` + `version` sur toutes les lignes
@@ -49,6 +53,11 @@ fun Application.installRequestLogging(version: String) {
 }
 
 private fun logRequest(call: ApplicationCall, started: Long) {
+    val accountId = call.attributes.getOrNull(RequestAccountKey)
+    if (accountId != null) withAccount(accountId) { writeRequestLine(call, started) } else writeRequestLine(call, started)
+}
+
+private fun writeRequestLine(call: ApplicationCall, started: Long) {
     AppLog.info(
         LogEvent.HTTP_REQUEST,
         LogField.METHOD to call.request.httpMethod.value,

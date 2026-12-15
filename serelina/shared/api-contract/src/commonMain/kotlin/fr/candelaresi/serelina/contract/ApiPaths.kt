@@ -4,6 +4,16 @@ package fr.candelaresi.serelina.contract
 object ApiPaths {
     const val PREFIX = "/v1"
     const val VERSION = "$PREFIX/version"
+
+    // Compte et connexion (B-103, api.md « Compte et connexion »).
+    const val AUTH_SIGNUP = "$PREFIX/auth/signup"
+    const val AUTH_VERIFY_EMAIL = "$PREFIX/auth/verify-email"
+    const val AUTH_VERIFY_EMAIL_RESEND = "$PREFIX/auth/verify-email/resend"
+    const val AUTH_LOGIN = "$PREFIX/auth/login"
+    const val AUTH_LOGOUT = "$PREFIX/auth/logout"
+    const val AUTH_LOGOUT_OTHERS = "$PREFIX/auth/logout-others"
+    const val ME = "$PREFIX/me"
+    const val ME_PASSWORD = "$PREFIX/me/password"
 }
 
 /** En-têtes HTTP propres à Serelina. */
@@ -14,4 +24,16 @@ object ApiHeaders {
 
     /** Identifiant de la requête, renvoyé par le serveur ; à citer quand on signale un problème. */
     const val REQUEST_ID = "X-Request-Id"
+
+    /**
+     * Les apps se déclarent (`android` ou `ios`) : la connexion leur renvoie alors le jeton de session
+     * dans le corps, qu'elles renvoient dans `Authorization: Bearer <jeton>`. Le web ne l'envoie pas :
+     * sa session ne vit que dans un cookie que son JavaScript ne peut pas lire (api.md, « Authentification »).
+     */
+    const val CLIENT = "X-Client"
+    const val CLIENT_ANDROID = "android"
+    const val CLIENT_IOS = "ios"
+
+    /** Le cookie de session du web : `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, sans `Domain`. */
+    const val SESSION_COOKIE = "__Host-session"
 }

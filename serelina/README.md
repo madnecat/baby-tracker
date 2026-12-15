@@ -35,6 +35,8 @@ docker compose up -d
 ./gradlew :backend:persistence:loadDemoHousehold
 ```
 
+On s'y connecte (`POST /v1/auth/login`, ou depuis la page http://localhost:8090/docs) avec `camille.demo@example.test`, `dany.demo@example.test` (parents) ou `gaby.demo@example.test` (aidant), mot de passe **`serelina-demo-2026`** (fictif, seulement pour la base locale).
+
 Il ne se charge que dans une base locale. Pour repartir de zéro : `docker compose down -v`, puis les deux commandes.
 
 ## La base de données
@@ -92,3 +94,5 @@ L'app lit ses réglages dans un fichier JSON dont le chemin est dans la variable
 | `mail.security` | — | `TLS` (port 465), `STARTTLS` (port 587) ou `NONE` (Mailpit en local, sans identifiant) |
 | `mail.username`, `.password` | vides | identifiants SMTP ; refusés avec `NONE` |
 | `mail.fromAddress` | — | adresse d'expédition ; le nom affiché est « Serelina » |
+| `attemptsKey` | — | clé secrète des compteurs de tentatives de connexion, en base64, 32 octets au moins (`openssl rand -base64 32`) ; obligatoire pour l'API, la même pour toutes les instances |
+| `trustedProxies` | vide | débuts d'adresse des relais dont on croit `CF-Connecting-IP` ; vide : boucle locale et réseaux de Docker (172.16.0.0/12) |

@@ -9,8 +9,9 @@ dependencies {
     api(project(":backend:domain"))
     implementation(libs.postgresql)
     implementation(libs.hikari)
-    implementation(libs.exposed.core)
-    implementation(libs.exposed.jdbc)
+    // `api` : les transactions de Database (`central`, `inHousehold`…) passent une JdbcTransaction à l'app.
+    api(libs.exposed.core)
+    api(libs.exposed.jdbc)
     implementation(libs.flyway.core)
     runtimeOnly(libs.flyway.postgresql)
 

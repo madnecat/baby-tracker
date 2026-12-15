@@ -32,16 +32,33 @@ data class Options(
      * l'API ; la commande `migrate` n'envoie rien et s'en passe.
      */
     val mail: MailOptions? = null,
+    /**
+     * La clé secrète des compteurs de tentatives (B-103) : base64, 32 octets au moins. Les compteurs ne
+     * gardent qu'un HMAC de l'adresse IP ou de l'e-mail avec cette clé (base-de-donnees.md, point 7).
+     * Obligatoire pour l'API ; la commande `migrate` s'en passe. Générer avec `openssl rand -base64 32`.
+     */
+    val attemptsKey: String? = null,
+    /**
+     * Les relais dont on croit l'en-tête `CF-Connecting-IP` (début d'adresse, ex. `172.18.`). Vide :
+     * la boucle locale et les réseaux privés de Docker (172.16.0.0/12), comme la 0.20.
+     */
+    val trustedProxies: List<String> = emptyList(),
 ) {
     init {
         require(httpPort != healthPort) { "httpPort and healthPort must differ" }
         require(logLevel in setOf("ERROR", "WARN", "INFO", "DEBUG")) { "logLevel must be ERROR, WARN, INFO or DEBUG" }
         require(webOrigin.matches(Regex("https?://[a-z0-9.-]+(:[0-9]+)?"))) { "webOrigin must be an origin, like https://serelina.example" }
+        require(attemptsKey == null || attemptsKeyBytes().size >= 32) { "attemptsKey must be base64, at least 32 bytes" }
+        require(trustedProxies.all { it.matches(Regex("[0-9a-fA-F:.]{2,45}")) }) { "trustedProxies must be address prefixes, like 172.18." }
     }
+
+    /** La clé des compteurs de tentatives, décodée. Vide si elle manque ou n'est pas du base64. */
+    fun attemptsKeyBytes(): ByteArray =
+        attemptsKey?.let { runCatching { java.util.Base64.getDecoder().decode(it) }.getOrNull() } ?: ByteArray(0)
 
     /** Affichable sans risque : sans mot de passe. */
     override fun toString(): String =
-        "Options(httpPort=$httpPort, healthPort=$healthPort, webOrigin=$webOrigin, logLevel=$logLevel, database=$database, mail=$mail)"
+        "Options(httpPort=$httpPort, healthPort=$healthPort, webOrigin=$webOrigin, logLevel=$logLevel, database=$database, mail=$mail, attemptsKey=${if (attemptsKey == null) "absent" else "set"}, trustedProxies=$trustedProxies)"
 }
 
 @Serializable
