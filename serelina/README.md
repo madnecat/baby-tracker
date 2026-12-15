@@ -26,6 +26,10 @@ Les ports ne gênent pas la 0.20 (8099) et n'écoutent que sur la machine (`127.
 
 En local, l'API envoie ses e-mails (confirmation d'adresse, mot de passe oublié) à **Mailpit**, un faux serveur qui les garde sans rien envoyer : on les lit sur http://localhost:8025. Le détail : [`docs/v1/emails.md`](../docs/v1/emails.md).
 
+### Les scénarios Postman
+
+Des scénarios de bout en bout (inscription, connexion, mots de passe, cas d'erreur), qui lisent les e-mails dans Mailpit : à importer dans Postman ou à lancer avec `newman`. Mode d'emploi : [`docs/v1/postman/README.md`](../docs/v1/postman/README.md).
+
 ### Le foyer de démo
 
 Un foyer entièrement fictif (deux parents, un aidant, un bébé de 7 semaines, une semaine de saisies, une vitamine D, des poches au congélateur), pour essayer l'app à la main. Avec la base de docker compose lancée :
