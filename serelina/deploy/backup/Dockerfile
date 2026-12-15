@@ -23,7 +23,7 @@ RUN set -eu; \
     echo "$rclone_sha  rclone.zip" | sha256sum -c -; \
     unzip -q rclone.zip; install -m 0755 "rclone-v${RCLONE_VERSION}-linux-${arch}/rclone" /usr/local/bin/rclone
 
-FROM postgres:18.7
+FROM postgres:19.0
 # curl : l'e-mail « la sauvegarde a échoué » (SMTP), comme backups.js dans la 0.20.
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY --from=tools /usr/local/bin/restic /usr/local/bin/rclone /usr/local/bin/
