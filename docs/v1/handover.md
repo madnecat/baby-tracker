@@ -1,4 +1,4 @@
-# Handover — où on en est (2026-12-14, après B-115)
+# Handover — où on en est (2026-12-15, après B-103)
 
 ## Où on en est
 
@@ -6,15 +6,25 @@
 - **B-101 (squelette du backend) : fait**, PR #28 mergée le 2026-12-14. Le dossier `serelina/` existe : build Gradle (JDK 25, Kotlin 2.5.0, Ktor 3.6.2, PostgreSQL 18.7), options JSON, logs JSON, `/health/live` et `/health/ready` (port 8081), codes d'erreur stables, `GET /v1/version`, OpenAPI sur `/docs`, 37 tests, CI `serelina-ci.yml`, Dependabot, skill `serelina-backend`. Mode d'emploi : `serelina/README.md`.
 - **Reporté de B-101** (ces points ont besoin des tables) :
   - migrations Flyway, `/health/ready` qui vérifie la version du schéma, builders de données fictives (`testFixtures`) et foyer de démo → **faits en B-102** ;
-  - authentification par cookie (web) ou jeton (apps) → **B-103** (comptes et connexion par e-mail) ;
+  - authentification par cookie (web) ou jeton (apps) → **faite en B-103** ;
   - temps réel (WebSocket `/live`, `LISTEN` / `NOTIFY`) et sa vérification d'origine → **B-107** (saisies et minuteurs).
 - **Pas encore fait** : la décision du jalon J1 « on continue en Kotlin » (case de la PR #28, pas cochée), et `./gradlew check` sur le PC de Thomas.
 - **B-102 (schéma de la base) : fait**, PR #33 mergée le 2026-12-14 (après une relecture qui a resserré la règle par ligne : les exceptions du compte et du lien ne valent que pour la lecture). Trois migrations Flyway (`V001` niveau central, `V002` données des foyers, `V003` règle par ligne), commande `app migrate` et service `migrate` de docker compose, `/health/ready` qui vérifie le schéma, builders `TestData` et foyer de démo (`./gradlew :backend:persistence:loadDemoHousehold`), 37 tests de plus. Le détail : section « Fait en B-102 » de `base-de-donnees.md`.
 - **B-115 (e-mails transactionnels) : fait**, PR #36 mergée le 2026-12-14. **Trois** e-mails, FR et EN, en texte brut : confirmation d'adresse, mot de passe oublié, et « vous avez déjà un compte » (inscription sur une adresse déjà confirmée, **décision de Thomas du 14 déc.** : l'inscription répond toujours pareil, et seul le titulaire de la boîte apprend que le compte existe). Envoi SMTP en arrière-plan (`TransactionalEmails`), jetons (`EmailToken`), durées (`EmailLinkValidity`), logs `mail.*`, Mailpit en local (http://localhost:8025). Version de l'app 0.3.0. Le détail et ce que B-103, B-104 et B-116 doivent en faire : `emails.md`.
 - **Reporté de B-115** : les routes qui envoient les e-mails → B-103, B-104 ; réglages SMTP de prod et SPF / DKIM / DMARC → B-116. Les planches Onboarding et Recap-Compte disent encore « deux e-mails » (`design/todo.md`, B-011).
-- **Sans carte, à ajouter au board** : les liens des e-mails s'ouvrent dans l'app (App Links Android, Universal Links iOS), ce qui demande sur `serelina.candelaresi.fr` les fichiers `/.well-known/assetlinks.json` et `/.well-known/apple-app-site-association`, et une petite page de secours (app pas installée, ou client mail qui ouvre le lien dans son navigateur). À livrer avec les apps, pas avec le web. Proposition : une carte « Liens d'app et page de secours » dans le lot des apps.
-- **Processus de carte** (Thomas, 2026-12-14) : carte « en cours », relecture du contexte, PR prête (pas brouillon), deux relectures en parallèle (technique et ADR ; design, avec corrections), carte « done » et handover après le merge. Skill du compte : `serelina-carte`.
-- **Prochaine carte : B-103 (comptes et connexion par e-mail)**, dont toutes les dépendances sont faites (B-102, B-115) ; ou B-116 (déploiement de la v1 sur le VPS), dont le texte dans `backlog.md` parle encore de k3s alors que le VPS tourne en Docker Compose (à trancher en la commençant). En parallèle C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
+- **Liens d'app et page de secours** : carte C-215 créée le 2026-12-15 (lot 3), livrée avec les apps.
+- **B-103 (comptes et connexion par e-mail) : fait**, PR #38 mergée le 2026-12-15. Inscription (toujours `202`), lien de confirmation qui crée le foyer (fuseau envoyé par l'app) et ouvre la session, connexion, session en cookie `__Host-session` (web) ou jeton `Bearer` (apps, en-tête `X-Client`), déconnexion, « me déconnecter de mes autres appareils », `GET /me`, `POST /me/password` (actuel + nouveau). Argon2id, et les hachages bcrypt de la 0.20 refaits à la connexion. Limites de tentatives en base. Version de l'app 0.4.0 ; compte démo : mot de passe `serelina-demo-2026`. Le détail : `api.md` (« Fait en B-103 »).
+  - **DDD léger** (décision de Thomas du 15 déc., audit `audit-ddd.md`) : identifiants typés (`AccountId`, `HouseholdId`, `PersonId`), `EmailAddress`, `HouseholdTimezone`, objet métier `Account`. Côté `app/auth`, un service par sujet (`SignupService`, `SessionService`, `PasswordService`, `MeService`) ; routes `/auth/*` et `/me` séparées ; outils HTTP communs dans `app/http/Routing.kt` (`blocking`, `errors()`, `requiresClientHeader()`).
+  - **Décision de Thomas du 15 déc.** : le lien de confirmation ouvre toujours la session, même après une réinscription (risque accepté, `base-de-donnees.md`).
+  - Une route qui écrit déclare `requiresClientHeader()` : `/docs` envoie alors `X-Requested-With: serelina` tout seul (un test le vérifie).
+  - Local : un volume Docker créé avant B-102 n'a pas le compte `serelina_owner`. Repartir de zéro avec `docker compose down -v`.
+- **Reporté de B-103** :
+  - `invitationToken` à l'inscription → **B-105** ;
+  - un lien de réinitialisation confirme aussi l'adresse : B-104 crée alors le foyer, comme la confirmation → **B-104** ;
+  - option `trustedProxies` (IP réelle derrière le proxy) et `attemptsKey` de prod → **B-116** ;
+  - revue de structure (PR #38) : un seul `EmailLinkPurpose` (fusion de `EmailTokenPurpose` et `EmailLinkValidity`), une classe `EmailLinks` (créer et consommer un lien), `EmailToken` renommé et sorti de `mail`, `Account.changePassword` → **B-104** ; objet `Household`, `enum Role`, `Households.kt` et `Jdbc.kt` hors de `persistence/account` → **B-105**.
+- **Processus de carte** (Thomas, 2026-12-14) : carte « en cours », relecture du contexte, PR prête (pas brouillon), trois relectures en parallèle (technique et ADR ; design, avec corrections ; structure du code, ajoutée le 15 déc.), carte « done » et handover après le merge. Skill du compte : `serelina-carte`.
+- **Prochaine carte : B-104 (mot de passe oublié)**, dont la seule dépendance (B-103) est faite, et qui reprend les reports ci-dessus. Ensuite B-116 (déploiement de la v1 sur le VPS), dont le texte dans `backlog.md` parle encore de k3s alors que le VPS tourne en Docker Compose (à trancher en la commençant). En parallèle C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
 - La 0.20 tourne sur le **VPS** (Docker Compose), pas sur le Pi : le skill `deploy` du dépôt est à mettre à jour.
 
 ## L'environnement de Thomas
