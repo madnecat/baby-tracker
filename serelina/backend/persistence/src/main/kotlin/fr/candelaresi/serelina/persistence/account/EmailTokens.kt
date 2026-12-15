@@ -41,3 +41,10 @@ fun JdbcTransaction.consumeEmailToken(tokenHash: String, purpose: EmailTokenPurp
            RETURNING account_id""",
         now, tokenHash, purpose.code, now,
     ) { AccountId(it.getObject("account_id", UUID::class.java)) }
+
+/** Le compte que vise un lien encore valable, **sans l'utiliser** (l'écran le vérifie avant de s'afficher). */
+fun JdbcTransaction.findValidEmailToken(tokenHash: String, purpose: EmailTokenPurpose, now: Instant): AccountId? =
+    queryOne(
+        "SELECT account_id FROM email_tokens WHERE token_hash = ? AND purpose = ? AND used_at IS NULL AND expires_at > ?",
+        tokenHash, purpose.code, now,
+    ) { AccountId(it.getObject("account_id", UUID::class.java)) }

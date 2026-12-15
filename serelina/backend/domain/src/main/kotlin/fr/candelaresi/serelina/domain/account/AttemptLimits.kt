@@ -28,8 +28,18 @@ enum class AttemptLimit(val max: Int, val window: Duration) {
      */
     VERIFICATION_EMAIL_PER_ADDRESS(1, 1.minutes),
 
+    /** « Mot de passe oublié » : un e-mail par minute et par adresse, que le compte existe ou non (B-104). */
+    PASSWORD_RESET_EMAIL_PER_ADDRESS(1, 1.minutes),
+
     /**
-     * Inscriptions et renvois du lien : 20 par adresse IP et par heure, toutes adresses e-mail confondues.
+     * Liens de mot de passe oublié inconnus, expirés ou déjà utilisés (`inspect` et `confirm`) : 20 par
+     * adresse IP en 15 minutes. Les jetons font 256 bits, on ne les devine pas ; la limite coupe seulement
+     * un robot qui essaierait quand même. Seuls les échecs comptent.
+     */
+    RESET_LINK_PER_IP(20, 15.minutes),
+
+    /**
+     * Inscriptions, renvois du lien et « Mot de passe oublié » : 20 par adresse IP et par heure, toutes adresses e-mail confondues.
      * Sans elle, un inconnu ferait envoyer des e-mails à autant d'adresses qu'il veut.
      */
     EMAILS_PER_IP(20, 1.hours),
