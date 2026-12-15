@@ -209,7 +209,7 @@ Dans la zone DNS de `candelaresi.fr` (chez Cloudflare), pour le domaine d'expéd
 - **DKIM** : la clé publique donnée par le fournisseur, en `TXT` (ou `CNAME`) sur `<sélecteur>._domainkey`.
 - **DMARC** : `TXT` sur `_dmarc` : `v=DMARC1; p=none; rua=mailto:<adresse admin>` pour commencer, puis `p=quarantine` quand les rapports sont propres.
 
-Vérifier en s'inscrivant avec une vraie adresse Gmail : l'e-mail de confirmation doit arriver en boîte de réception, et « Afficher l'original » doit dire `SPF: PASS`, `DKIM: PASS`, `DMARC: PASS`.
+Vérifier en s'inscrivant avec une vraie adresse Gmail : l'e-mail de confirmation doit arriver en boîte de réception, et « Afficher l'original » doit dire `SPF: PASS`, `DKIM: PASS`, `DMARC: PASS`. Le lien de l'e-mail mène à `serelina.candelaresi.fr/verify-email` (`webOrigin`, `emails.md`) : cette adresse ne répond pas encore (voir l'étape 3, C-201 et C-215), c'est normal ; on vérifie ici seulement que l'e-mail arrive.
 
 ## Mettre à jour
 
@@ -265,8 +265,8 @@ Il demande de taper « restaurer », arrête l'API et la sauvegarde de la nuit, 
 - **Quand** : chaque nuit à 2 h 30 (heure de Paris, `backup.yaml`), et avant chaque migration.
 - **Comment** : `pg_dump` avec le compte `serelina_backup` (lecture seule, mais il voit tous les foyers : `BYPASSRLS`), envoyé directement à restic sans fichier en clair, chiffré, puis copié par rclone dans Google Drive, dossier `serelina-backups`. Mêmes outils et mêmes versions que la 0.20, dépôt et mot de passe séparés.
 - **Ce qu'on garde** : 7 sauvegardes de nuit quotidiennes, 4 hebdomadaires, 12 mensuelles (comme la 0.20) ; les 10 dernières sauvegardes d'avant migration.
-- **Ce qui est écrit** : une ligne dans `backup_runs` (type, début, fin, résultat, taille, espace libre du disque), que l'écran « Serveur » de l'administration (B-114) affichera. Logs `backup.started`, `backup.succeeded`, `backup.failed` (avec l'étape), sans aucune donnée.
-- **Si elle échoue** : un e-mail « Serelina : la sauvegarde a échoué » part vers l'adresse d'alerte, avec l'étape et la commande pour lire le log. Pas de nouvel essai automatique.
+- **Ce qui est écrit** : une ligne dans `backup_runs` (type, début, fin, résultat `ok` ou `failed`, taille, espace libre du disque), que l'écran « Serveur » de l'administration (B-114) affichera en « Dernière sauvegarde », « Taille des sauvegardes » et « Espace disque libre ». La taille est celle de **toutes les sauvegardes gardées** dans Google Drive (`restic stats --mode raw-data`), pas celle de la dernière copie ; vide si la sauvegarde a échoué. Logs `backup.started`, `backup.succeeded` (avec la taille de la copie et celle du dépôt), `backup.failed` (avec l'étape), sans aucune donnée.
+- **Si elle échoue** (de nuit ou d'avant migration) : un e-mail « Serelina : la sauvegarde a échoué » part vers l'adresse d'alerte. Il dit laquelle (de la nuit, d'avant migration), ce qui a raté en clair (dépôt introuvable, copie de la base, effacement des anciennes sauvegardes), l'heure de début (heure de Paris) et la commande pour lire le log ; aucune donnée. Pas de nouvel essai automatique.
 - **Lancer une sauvegarde maintenant** : `scripts/backup-now.sh`.
 
 ## Lire les logs

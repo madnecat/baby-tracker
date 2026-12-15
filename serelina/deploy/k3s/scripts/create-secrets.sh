@@ -42,7 +42,7 @@ step "Le tunnel Cloudflare « serelina » (Zero Trust → Networks → Tunnels �
 ask_secret tunnel_token "Jeton du tunnel"
 [ -n "$tunnel_token" ] || die "jeton vide"
 
-step "L'adresse du site (les liens des e-mails y mènent)"
+step "L'adresse du site (les liens des e-mails y mènent ; elle ne répond qu'avec C-201 et C-215)"
 ask web_origin "webOrigin" "https://serelina.candelaresi.fr"
 
 step "L'envoi des e-mails (le même fournisseur SMTP que la 0.20 convient)"
