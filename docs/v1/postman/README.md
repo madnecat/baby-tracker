@@ -1,0 +1,49 @@
+# Scénarios Postman de bout en bout (local)
+
+Des scénarios enchaînés qui testent l'API v1 comme le ferait l'app, contre le serveur lancé par `docker compose up` dans `serelina/`. Ils lisent les e-mails dans Mailpit, comme un parent qui clique le lien.
+
+- `serelina-e2e.postman_collection.json` : la collection (format Postman v2.1).
+- `serelina-local.postman_environment.json` : l'environnement « Serelina — local » (`baseUrl` = http://localhost:8090, `mailpitUrl` = http://localhost:8025, `timezone` = Europe/Paris).
+
+## Lancer
+
+1. Démarrer le serveur local : `cd serelina && docker compose up --build`.
+2. Dans Postman : **Import**, puis glisser les deux fichiers de ce dossier.
+3. En haut à droite, choisir l'environnement **Serelina — local**.
+4. Clic droit sur la collection **Serelina v1 — scénarios de bout en bout** → **Run collection** (le Collection Runner), puis **Run**. On peut aussi lancer un seul dossier, ou une requête à la main dans l'ordre.
+
+Chaque dossier est un scénario **indépendant** : sa première requête (« Préparer ») tire une adresse e-mail neuve (`…@example.test`). On peut donc relancer autant de fois qu'on veut, sans vider la base.
+
+En option, sans ouvrir Postman (avec Node.js) :
+
+```sh
+cd docs/v1/postman
+npx newman run serelina-e2e.postman_collection.json -e serelina-local.postman_environment.json
+# un seul scénario :
+npx newman run serelina-e2e.postman_collection.json -e serelina-local.postman_environment.json --folder "4. Mot de passe oublié"
+```
+
+## Les scénarios
+
+| Dossier | Ce qu'il vérifie |
+|---|---|
+| 1. Inscription → confirmation → /me → déconnexion | inscription (`202`), lien lu dans Mailpit, confirmation avec le fuseau (foyer créé, rôle parent), `/me`, déconnexion, session fermée, lien à usage unique, reconnexion |
+| 2. Connexion → me déconnecter de mes autres appareils | compte en anglais, trois sessions, « me déconnecter de mes autres appareils » ferme les deux autres |
+| 3. Changement de mot de passe | mot de passe actuel faux, nouveau trop court, changement : la session qui change reste, l'autre est fermée, ancien mot de passe refusé |
+| 4. Mot de passe oublié | demande (deux fois : un seul e-mail), vérification du lien, lien inconnu, nouveau mot de passe : toutes les anciennes sessions fermées, lien à usage unique |
+| 5. Cas d'erreur | `X-Requested-With` manquant, langue `de`, e-mail invalide, mot de passe trop court, consentement non coché, renvoi du lien dans la minute, connexion avant confirmation, mauvais mot de passe, `/me` sans session, lien inventé, **limite de tentatives** (10 mauvais mots de passe, puis `TOO_MANY_ATTEMPTS`) |
+| 6. « Vous avez déjà un compte » | réinscription sur une adresse confirmée : refusée dans la minute (un e-mail par minute et par adresse), puis `202` et l'e-mail « vous avez déjà un compte », sans lien ; le mot de passe de l'inconnu ne marche pas |
+
+Le scénario 6 attend que la limite d'un e-mail par minute soit passée (une requête « Attendre la fin de la minute » se rejoue toute seule) : c'est le plus lent, il est en dernier.
+
+## Comment c'est fait (l'équivalent .NET : des tests d'intégration HTTP, mais dans Postman)
+
+- **Variables enchaînées** : les scripts de l'onglet *Tests* de chaque requête vérifient le code HTTP et le `code` d'erreur, puis rangent ce qui sert à la suite (jetons de session `tokenA`, `tokenB`, `tokenC`, jeton du lien) dans les variables de la collection.
+- **Mode app** : chaque requête envoie `X-Client: android`, donc la connexion renvoie le jeton dans le corps, et les requêtes connectées l'envoient en `Authorization: Bearer` (onglet *Authorization*). Le mode web (cookie `__Host-session`, marqué `Secure`) ne marche pas sur `http://localhost` dans Postman : il est couvert par les tests Kotlin.
+- **Toutes les écritures** envoient `X-Requested-With: serelina`, sauf la requête qui vérifie justement le refus.
+- **Adresse IP fictive** : chaque requête envoie `CF-Connecting-IP` avec une adresse inventée par scénario. Le serveur croit cet en-tête quand la requête vient du réseau Docker (comme derrière Cloudflare en prod) : les limites par adresse IP (20 e-mails par heure, 10 mauvais mots de passe) ne s'accumulent donc pas d'une exécution à l'autre. Le test de la limite utilise sa propre adresse, pour ne bloquer que lui.
+- **Mailpit** : `GET /api/v1/search?query=to:"<adresse>"` trouve l'e-mail par son titre (rejoué tant qu'il n'est pas arrivé, car les e-mails partent en arrière-plan), puis `GET /api/v1/message/<id>` lit le texte et garde le jeton qui suit `#token=`.
+
+## Convention : chaque carte d'API met à jour ces scénarios
+
+Toute carte qui ajoute ou change une route (B-105 invitations, B-107 saisies et minuteurs, etc.) ajoute ou adapte ici son scénario de bout en bout, dans la même PR, et vérifie que toute la collection passe contre `docker compose up` (`npx newman run …`). Un nouveau scénario = un nouveau dossier qui commence par « Préparer », pour rester indépendant des autres.
