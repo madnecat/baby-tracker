@@ -12,11 +12,8 @@ import java.util.UUID
 // Il charge et enregistre l'objet métier `Account` (backend/domain) ; les règles sont dans l'objet.
 // À appeler dans `Database.central { … }`.
 
-// `signup_replaced` : pas encore confirmé, et modifié depuis sa création (seule une nouvelle inscription
-// modifie un compte non confirmé).
 private const val ACCOUNT_COLUMNS =
-    "id, email, email_verified_at, password_hash, display_name, language, units, theme, health_consent_at, blocked_at, " +
-        "(email_verified_at IS NULL AND updated_at > created_at) AS signup_replaced"
+    "id, email, email_verified_at, password_hash, display_name, language, units, theme, health_consent_at, blocked_at"
 
 private fun ResultSet.toAccount() = Account(
     id = AccountId(getObject("id", UUID::class.java)),
@@ -29,7 +26,6 @@ private fun ResultSet.toAccount() = Account(
     theme = getString("theme"),
     healthConsentAt = instant("health_consent_at"),
     blockedAt = instant("blocked_at"),
-    signupReplaced = getBoolean("signup_replaced"),
 )
 
 /** Le compte de cette adresse, sans tenir compte des majuscules (index `accounts_email_key`). */

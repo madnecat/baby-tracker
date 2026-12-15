@@ -37,9 +37,6 @@ class AccountTest {
         val replaced = assertIs<SignupAgain.Replaced>(fresh.signupAgain("autre", "Basile", "en", later)).account
         assertEquals(listOf("autre", "Basile", "en"), listOf(replaced.passwordHash, replaced.displayName, replaced.language))
         assertEquals(fresh.id, replaced.id)
-        // Après une réinscription, le lien confirme l'adresse mais n'ouvre pas la session.
-        assertEquals(true, fresh.linkOpensSession())
-        assertEquals(false, replaced.linkOpensSession())
         assertSame(SignupAgain.AlreadyVerified, fresh.verify(now).signupAgain("autre", "Basile", "en", later))
     }
 

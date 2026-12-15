@@ -175,14 +175,13 @@ class AccountService(
     /**
      * `POST /auth/verify-email` : le lien de l'e-mail. Confirme l'adresse, crée le foyer du parent
      * (avec le fuseau envoyé par l'app) et ouvre une session : le lien ouvre directement l'app (H7.2 bis).
-     * Un lien inconnu, déjà utilisé ou expiré : `TOKEN_INVALID`. `null` : adresse confirmée, mais sans
-     * session, parce qu'elle avait été réinscrite avant d'être confirmée (`Account.linkOpensSession`).
+     * Un lien inconnu, déjà utilisé ou expiré : `TOKEN_INVALID`.
      */
-    fun verifyEmail(request: VerifyEmailRequest): OpenedSession? {
+    fun verifyEmail(request: VerifyEmailRequest): OpenedSession {
         val timezone = parseTimezone(request.timezone)
         if (!EmailToken.isWellFormed(request.token)) throw tokenInvalid()
         val now = Instant.now(clock)
-        val verified = database.central {
+        val accountId = database.central {
             val id = consumeEmailToken(EmailToken.hash(request.token), EmailTokenPurpose.VERIFY_EMAIL, now)
                 ?: return@central null
             val account = findAccount(id) ?: return@central null
@@ -191,10 +190,10 @@ class AccountService(
             // Le foyer du parent, s'il n'en a pas encore (B-105 ajoutera l'invitation).
             declare(Database.ACCOUNT_SETTING, id.value.toString())
             if (findMembership(id) == null) createHouseholdForParent(id, account.displayName, timezone, now)
-            account
+            id
         } ?: throw tokenInvalid()
-        withAccount(verified.id) { AppLog.info(LogEvent.ACCOUNT_VERIFIED) }
-        return if (verified.linkOpensSession()) openSession(verified.id) else null
+        withAccount(accountId) { AppLog.info(LogEvent.ACCOUNT_VERIFIED) }
+        return openSession(accountId)
     }
 
     // ---- Connexion --------------------------------------------------------------------------------

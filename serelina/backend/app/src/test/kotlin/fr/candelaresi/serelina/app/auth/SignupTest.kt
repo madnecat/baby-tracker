@@ -137,18 +137,7 @@ class SignupTest {
             val old = client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(oldToken, "Europe/Paris")) }
             assertEquals(ErrorCode.TOKEN_INVALID, old.errorCode())
             assertEquals(410, old.status.value)
-            // L'adresse est confirmée, mais le lien n'ouvre pas de session : l'une des deux inscriptions
-            // vient peut-être de quelqu'un d'autre, qui connaît le mot de passe. Le parent se connecte.
-            val verified = client.post(ApiPaths.AUTH_VERIFY_EMAIL) {
-                header(ApiHeaders.CLIENT, ApiHeaders.CLIENT_ANDROID)
-                setBody(VerifyEmailRequest(newToken, "Europe/Paris"))
-            }
-            assertEquals(200, verified.status.value)
-            val body = verified.body<SessionResponse>()
-            assertTrue(body.signInRequired)
-            assertNull(body.token)
-            assertNull(body.me)
-            assertNull(verified.headers[HttpHeaders.SetCookie])
+            assertEquals(200, client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(newToken, "Europe/Paris")) }.status.value)
             assertEquals(200, client.post(ApiPaths.AUTH_LOGIN) { setBody(LoginRequest(email, "nouveau-mot-de-passe")) }.status.value)
         }
     }
@@ -249,10 +238,7 @@ class SignupTest {
             assertEquals(202, client.post(ApiPaths.AUTH_VERIFY_EMAIL_RESEND) { setBody(ResendVerificationRequest(unknown)) }.status.value)
 
             assertEquals(ErrorCode.TOKEN_INVALID, client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(first, "Europe/Paris")) }.errorCode())
-            // Un simple renvoi (sans nouvelle inscription) : le lien ouvre bien la session.
-            val verified = client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(second, "Europe/Paris")) }
-            assertEquals(false, verified.body<SessionResponse>().signInRequired)
-            verified.sessionCookie()
+            assertEquals(200, client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(second, "Europe/Paris")) }.status.value)
             assertTrue(mailbox.sent.none { it.to == unknown })
         }
     }
