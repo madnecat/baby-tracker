@@ -22,20 +22,12 @@ if [ -z "$kind" ]; then
 fi
 case "$kind" in nightly | pre_migration) ;; *) echo "BACKUP_KIND must be nightly or pre_migration" >&2; exit 2 ;; esac
 
+# shellcheck source=lib.sh
+. "$(dirname "$0")/lib.sh" # log, use_pg_password_file, réglages restic et rclone
+# shellcheck disable=SC2034 # LOG_FIELDS est lu par log (lib.sh) : chaque ligne porte le type
+LOG_FIELDS=",\"kind\":\"$kind\""
+use_pg_password_file
 now_ms() { date +%s%3N; }
-log() { # niveau, événement, champs JSON en plus (déjà formatés, valeurs sûres)
-  printf '{"ts":"%s","level":"%s","event":"%s","kind":"%s"%s}\n' "$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)" "$1" "$2" "$kind" "${3:-}"
-}
-
-export PGPASSWORD; PGPASSWORD="$(cat "$PGPASSWORD_FILE")"
-export RESTIC_CACHE_DIR=/tmp/restic-cache
-# Le dépôt rclone « gdrive » est décrit par des variables, comme dans la 0.20 (server/src/backups.js) :
-# rclone ne voit que les fichiers qu'il a créés lui-même (drive.file).
-export RCLONE_CONFIG=/tmp/rclone.conf
-if [[ "$RESTIC_REPOSITORY" == rclone:gdrive:* ]]; then
-  export RCLONE_CONFIG_GDRIVE_TYPE=drive RCLONE_CONFIG_GDRIVE_SCOPE=drive.file
-  export RCLONE_CONFIG_GDRIVE_TOKEN="${RCLONE_GDRIVE_TOKEN:?RCLONE_GDRIVE_TOKEN is missing}"
-fi
 
 started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 t0="$(now_ms)"

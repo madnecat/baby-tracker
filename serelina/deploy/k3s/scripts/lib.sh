@@ -36,13 +36,26 @@ current_image() { # <deployment|cronjob>/<nom>
   k get "$1" -o jsonpath='{..containers[0].image}' 2>/dev/null || true
 }
 
+# Lance un Job de jobs/ (serelina-<nom>, décrit dans jobs/<nom>.yaml) : supprime l'ancien s'il existe,
+# puis l'applique avec son image « …:main » remplacée par <image>. N'attend pas : voir wait_job.
+#   run_job <nom> <image> [autres expressions sed]
+run_job() {
+  local name="$1" image="$2"; shift 2
+  local seds=(-e "s#ghcr.io/madnecat/serelina-[a-z]*:main#$image#")
+  local expr
+  for expr in "$@"; do seds+=(-e "$expr"); done
+  k delete job "serelina-$name" --ignore-not-found --wait
+  sed "${seds[@]}" "$K3S_DIR/jobs/$name.yaml" | "$KUBECTL" apply -f -
+}
+
 # Attend la fin d'un Job ; affiche ses logs ; échoue s'il a échoué.
-wait_job() { # <nom> <secondes>
-  local name="$1" timeout="$2" waited=0 succeeded failed
+#   wait_job <nom> <secondes> [lignes de logs affichées si réussi, -1 = toutes ; 20 par défaut]
+wait_job() {
+  local name="$1" timeout="$2" lines="${3:-20}" waited=0 succeeded failed
   while :; do
     succeeded="$(k get job "$name" -o jsonpath='{.status.succeeded}' 2>/dev/null || true)"
     failed="$(k get job "$name" -o jsonpath='{.status.failed}' 2>/dev/null || true)"
-    if [ "${succeeded:-0}" -ge 1 ]; then k logs "job/$name" --tail=20 || true; return 0; fi
+    if [ "${succeeded:-0}" -ge 1 ]; then k logs "job/$name" --tail="$lines" || true; return 0; fi
     if [ "${failed:-0}" -ge 1 ] || [ "$waited" -ge "$timeout" ]; then
       k logs "job/$name" --tail=50 || true
       return 1
@@ -56,4 +69,21 @@ require_secrets() {
   for s in serelina-db serelina-options serelina-tunnel serelina-backup serelina-backup-env; do
     k get secret "$s" >/dev/null 2>&1 || die "le Secret $s manque : lancer d'abord scripts/create-secrets.sh"
   done
+}
+
+# Une sauvegarde tout de suite, tirée du CronJob serelina-backup (la même que celle de la nuit), et
+# attend son résultat. Le type (nightly, pre_migration) est déduit du nom du Job par backup.sh.
+#   run_backup <manual|pre-migration>
+run_backup() {
+  local job
+  job="serelina-backup-$1-$(date +%Y%m%d-%H%M%S)"
+  k create job "$job" --from=cronjob/serelina-backup
+  wait_job "$job" 1800
+}
+
+# Ce que répond GET /v1/version, demandé depuis l'intérieur d'une copie de l'API (pas de curl dans
+# l'image : bash ouvre lui-même la connexion).
+api_version() {
+  k exec deploy/serelina-api -c api -- bash -c \
+    'exec 3<>/dev/tcp/127.0.0.1/8080 && printf "GET /v1/version HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3 && tail -1 <&3'
 }

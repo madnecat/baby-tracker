@@ -21,9 +21,7 @@ k wait --for=delete pod -l app=serelina-api --timeout=120s || true
 
 step "Restauration"
 backup_image="$(current_image cronjob/serelina-backup)"
-k delete job serelina-restore --ignore-not-found --wait
-sed -e "s#ghcr.io/madnecat/serelina-backup:main#$backup_image#" -e "s#\bSNAPSHOT\b#$snapshot#" "$K3S_DIR/jobs/restore.yaml" \
-  | "$KUBECTL" apply -f -
+run_job restore "$backup_image" "s#\bSNAPSHOT\b#$snapshot#"
 restored=yes
 wait_job serelina-restore 3600 || restored=no
 

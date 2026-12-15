@@ -63,8 +63,10 @@ Trois commandes suffisent pour regarder : `kubectl -n serelina get pods` (ce qui
 serelina/deploy/
 ├── backup/                     image de la sauvegarde (PostgreSQL 18 + restic + rclone + curl)
 │   ├── Dockerfile
+│   ├── lib.sh                  commun aux trois scripts : logs JSON, réglages restic et rclone
 │   ├── backup.sh               pg_dump → restic → Google Drive ; ligne dans backup_runs ; e-mail si échec
-│   └── restore.sh              restic → pg_restore, en une seule transaction
+│   ├── restore.sh              restic → pg_restore, en une seule transaction
+│   └── snapshots.sh            la liste des sauvegardes (restic snapshots)
 └── k3s/
     ├── base/                   ce qui tourne en permanence (kubectl kustomize base)
     │   ├── namespace.yaml      le namespace serelina, conteneurs sans droits obligatoires
@@ -74,7 +76,7 @@ serelina/deploy/
     │   ├── tunnel.yaml         le connecteur du tunnel Cloudflare « serelina »
     │   ├── backup.yaml         la sauvegarde de la nuit (CronJob)
     │   └── network-policies.yaml  qui peut parler à qui
-    ├── jobs/                   ce qui se lance une fois : migration, restauration
+    ├── jobs/                   ce qui se lance une fois : migration, restauration, liste des sauvegardes
     └── scripts/                ce que Thomas lance en SSH (voir plus bas)
 ```
 

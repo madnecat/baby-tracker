@@ -29,14 +29,11 @@ k rollout status statefulset/serelina-db --timeout=300s
 ok "base prête"
 
 step "3. Sauvegarde d'avant migration"
-backup="serelina-backup-pre-migration-$(date +%Y%m%d-%H%M%S)"
-k create job "$backup" --from=cronjob/serelina-backup
-wait_job "$backup" 1800 || die "la sauvegarde d'avant migration a échoué : pas de migration, l'API n'a pas changé"
+run_backup pre-migration || die "la sauvegarde d'avant migration a échoué : pas de migration, l'API n'a pas changé"
 ok "sauvegarde faite"
 
 step "4. Migration"
-k delete job serelina-migrate --ignore-not-found --wait
-sed "s#ghcr.io/madnecat/serelina-backend:main#$IMAGES/serelina-backend:$commit#" "$K3S_DIR/jobs/migrate.yaml" | "$KUBECTL" apply -f -
+run_job migrate "$IMAGES/serelina-backend:$commit"
 wait_job serelina-migrate 600 || die "la migration a échoué : l'API tourne toujours avec son ancienne image ($api_tag). Voir « Si une migration échoue » dans operations.md"
 ok "migrations jouées"
 
@@ -47,8 +44,7 @@ k rollout status deployment/serelina-api --timeout=300s \
 k rollout status deployment/serelina-tunnel --timeout=120s
 
 step "6. Vérifications"
-k exec deploy/serelina-api -c api -- bash -c \
-  'exec 3<>/dev/tcp/127.0.0.1/8080 && printf "GET /v1/version HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3 && tail -1 <&3'
+api_version
 echo
 check_020 "après"
 step "Déployé : $commit"

@@ -1,0 +1,59 @@
+# Le Job qui liste les sauvegardes restic (deploy/backup/snapshots.sh), sans rien changer.
+# Lancé par scripts/snapshots.sh, qui affiche ses logs puis le supprime.
+# Mêmes réglages que la sauvegarde de la nuit (base/backup.yaml), mais sans accès à la base.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: serelina-snapshots
+  namespace: serelina
+  labels:
+    app.kubernetes.io/part-of: serelina
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 300
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app: serelina-snapshots
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsUser: 999
+        runAsGroup: 999
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: snapshots
+          image: ghcr.io/madnecat/serelina-backup:main # remplacé par l'image du CronJob
+          command: [/usr/local/bin/snapshots.sh]
+          env:
+            - name: RESTIC_PASSWORD_FILE
+              value: /run/secrets/backup/restic-password
+          envFrom:
+            - secretRef:
+                name: serelina-backup-env
+          resources:
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: restic-password
+              mountPath: /run/secrets/backup
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: restic-password
+          secret:
+            secretName: serelina-backup
+            items:
+              - key: restic-password
+                path: restic-password
+        - name: tmp
+          emptyDir: {}

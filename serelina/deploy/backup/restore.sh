@@ -7,15 +7,10 @@
 set -Eeuo pipefail
 
 snapshot="${1:?usage: restore.sh <snapshot|latest>}"
-log() { printf '{"ts":"%s","level":"%s","event":"%s"%s}\n' "$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)" "$1" "$2" "${3:-}"; }
+# shellcheck source=lib.sh
+. "$(dirname "$0")/lib.sh" # log, use_pg_password_file, réglages restic et rclone
 trap 'log ERROR backup.restore.failed' ERR
-
-export PGPASSWORD; PGPASSWORD="$(cat "$PGPASSWORD_FILE")"
-export RESTIC_CACHE_DIR=/tmp/restic-cache RCLONE_CONFIG=/tmp/rclone.conf
-if [[ "$RESTIC_REPOSITORY" == rclone:gdrive:* ]]; then
-  export RCLONE_CONFIG_GDRIVE_TYPE=drive RCLONE_CONFIG_GDRIVE_SCOPE=drive.file
-  export RCLONE_CONFIG_GDRIVE_TOKEN="${RCLONE_GDRIVE_TOKEN:?RCLONE_GDRIVE_TOKEN is missing}"
-fi
+use_pg_password_file
 
 log INFO backup.restore.started
 restic dump --host serelina "$snapshot" serelina.dump \
