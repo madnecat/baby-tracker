@@ -61,6 +61,10 @@ baby-tracker/
 
 Comme `backend/*` est en JVM uniquement, il ne peut pas compiler pour Android, iOS ni le web : un client qui voudrait l'importer ne compilerait pas. `architecture-tests` vérifie en plus le reste du tableau, notamment que `api-contract` ne contient que des classes de données, des énumérations et des constantes. Un skill `serelina-backend` (écrit avec le squelette, B-101) rappelle ces règles à Claude.
 
+### Organisation du code métier
+
+DDD léger pendant la v1.0, DDD complet après (décision du 2026-12-15) : voir `audit-ddd.md` et le skill `serelina-backend`.
+
 ## Outils de build
 
 - **Gradle (Kotlin DSL)** avec le wrapper versionné, un *version catalog* (`libs.versions.toml`) et un dossier `build-logic` pour ne pas répéter la configuration dans chaque module.

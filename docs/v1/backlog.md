@@ -121,6 +121,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 
 ### B-105 · Foyers, membres, rôles, invitations — L
 - Un foyer créé avec le compte ; rôles parent et aidant ; invitation par lien ou QR code, 7 jours, usage unique, annulable, rôle annoncé avant la création du compte ; retirer un membre ; le foyer reste s'il a un autre parent quand un compte est supprimé.
+- DDD léger (`audit-ddd.md`) : objet métier `Household` dans `domain` (au moins un parent, invitations).
 - **Dépend de** : B-103.
 
 ### B-106 · Enfants et fonctions à la carte — M
@@ -129,6 +130,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 
 ### B-107 · Saisies et minuteurs — L
 - Tous les types de la 0.20 (tétée avec côtés et pauses, biberon, couche, sommeil, sortie, température…), minuteurs démarrés et arrêtés côté serveur, deux minuteurs en même temps, pause, correction des heures, saisie après coup, suppression, « qui a saisi ». Reprendre et nettoyer `eventsService.js`.
+- DDD léger (`audit-ddd.md`) : objet métier `Timer` dans `domain` ; saisies simples sans objet ; temps réel par `NOTIFY`, pas de bus d'événements.
 - **Dépend de** : B-106.
 
 ### B-108 · Médicaments — M
@@ -141,6 +143,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 
 ### B-110 · Congélateur au niveau du foyer — M
 - Reprendre la logique de la 0.20 (`freezerService.js`, `freezerPlanner.js`, `freezerDates.js` et leurs tests) au niveau du foyer : poches numérotées, date limite à 4 mois, historique, modifier, jeter, décongeler avec suggestions, annulation. Supprimer les e-mails d'alerte ; exposer de quoi afficher « poches qui périment » à la volée.
+- DDD léger (`audit-ddd.md`) : objet métier `Freezer` dans `domain` (numéros, date limite, décongeler, annuler).
 - **Dépend de** : B-105.
 
 ### B-111 · Contractions — S
@@ -220,3 +223,4 @@ Outillage d'exploitation (ce n'est pas une fonction de l'app, donc pas de passag
 - **P-06 · Surveillance et alertes** : en v1.0, seule l'alerte d'échec de sauvegarde existe (décision du 2026-12-09, B-004). Ajouter Healthchecks.io (gratuit, ne reçoit aucune donnée) : un signal après chaque sauvegarde réussie (e-mail si rien depuis 48 h) et un CronJob qui vérifie l'app toutes les 5 minutes (e-mail si elle ou le VPS ne répond plus). Garder l'e-mail mensuel « tout va bien » de la 0.20.
 - **P-07 · Métriques et outils de diagnostic** : retirés de la v1.0 pour rester minimal (décision du 2026-12-09, B-004). `/metrics` au format Prometheus (Micrometer : HTTP, JVM, pool de connexions), un test « canari » en CI qui vérifie qu'aucune donnée fictive reconnaissable n'arrive dans les logs (sur un vrai PostgreSQL), `pg_stat_statements` pour les requêtes lentes, réglages fins des sondes (seuils, pause à l'arrêt), en-tête `CF-Ray` dans les logs.
 - **P-08 · CodeQL** : l'analyse de sécurité du code par GitHub, gratuite sur un dépôt public, en configuration par défaut (un clic, aucun fichier). Reportée après la v1.0 pour rester minimal (décision du 2026-12-09, B-005).
+- **P-09 · DDD complet du backend** : DDD léger pendant la v1.0, DDD complet après (décision du 2026-12-15). Domaine par domaine : entités, dépôts par agrégat, interfaces de dépôt dans `domain`. Environ 8 à 12 jours si le DDD léger est tenu. Détail dans `docs/v1/audit-ddd.md`.

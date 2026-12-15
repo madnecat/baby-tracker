@@ -2,7 +2,7 @@
 
 - **Date** : 2026-12-15
 - **Demandé par** : Thomas
-- **Statut** : proposition, à valider par Thomas
+- **Statut** : accepté par Thomas le 2026-12-15 : DDD léger pendant la v1.0, DDD complet après (carte P-09 · DDD complet du backend)
 - **Regarde** : `serelina/backend/` sur `main`, la branche de B-103 (Comptes et connexion par e-mail, PR #38), `adr-001-backend.md`, `architecture.md`, `backlog.md` (B-104 à B-114)
 
 ## En bref
@@ -99,11 +99,13 @@ Le reste peut attendre sans surcoût : un petit objet `Account` (les règles « 
 - **DDD complet** : plus de code à lire pour Thomas, qui découvre Kotlin ; beaucoup de conversions sans règle derrière ; un lot 2 plus long d'environ deux semaines de travail.
 - **Ne rien changer** : les `UUID` nus restent le seul vrai risque, à cause de la RLS.
 
-## Ce que ça changerait dans le dépôt (si Thomas valide)
+## Ce que ça change dans le dépôt (fait le 2026-12-15)
 
-- `skill serelina-backend` : ajouter la règle des types d'identifiants, celle des objets métier « seulement là où il y a des règles », et « pas de bus d'événements ».
+- Skill `serelina-backend` : section « DDD léger ».
 - `architecture.md` : un paragraphe qui renvoie à ce document.
-- Cartes B-105, B-107, B-110 : nommer l'objet métier attendu dans la carte.
+- Cartes B-105, B-107, B-110 (board et `backlog.md`) : l'objet métier attendu est nommé.
+- Carte P-09 · DDD complet du backend, après la v1.0.
+- Les types d'identifiants arrivent avec B-103 (Comptes et connexion par e-mail, PR #38).
 
 ## Et si on passe au DDD complet après la v1 ?
 
