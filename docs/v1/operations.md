@@ -144,9 +144,9 @@ nc -vz -w 5 <adresse du VPS> 10250
 
 Dans le tableau de bord Cloudflare (Zero Trust → Networks → Tunnels) :
 
-1. Créer un tunnel **`serelina`** (type Cloudflared). Ne pas toucher au tunnel de la 0.20.
+1. Créer un tunnel **`serelina`** (type Cloudflared). Ne pas toucher au tunnel de la 0.20. Pour « OS et architecture », prendre Debian, 64 bits : on n'installe rien avec ces commandes, seul le jeton sert.
 2. Copier le **jeton** du connecteur (la longue valeur après `--token`). Il sert à l'étape 5.
-3. Ajouter un nom public : **`api-serelina.candelaresi.fr`** → service **`http://serelina-api.serelina:8080`**.
+3. Le bouton « Next » reste bloqué tant qu'aucun connecteur n'est branché (le nôtre ne démarre qu'à l'étape 6) : quitter l'assistant, ouvrir le tunnel, onglet **Published application routes** → ajouter **`api-serelina.candelaresi.fr`** → service **`http://serelina-api.serelina:8080`** (le formulaire exige le préfixe `http://`). Le tunnel reste « Inactive » jusqu'au premier déploiement, c'est normal.
 
 `serelina.candelaresi.fr` (le site web, les fichiers `.well-known` des liens d'app) sera ajouté au même tunnel plus tard, avec C-201 (projet Kotlin Multiplatform) et C-215 (liens d'app et page de secours).
 
@@ -182,10 +182,10 @@ Dans les options, `trustedProxies` vaut `["10.42."]` (le réseau des pods de k3s
 
 ### 6. Le premier déploiement
 
-**Choisir le commit** : le dernier commit de `main` qui touche `serelina/`, dont la CI `serelina-ci` est verte (onglet Actions de GitHub). Seuls ces commits ont leurs images dans GHCR ; `deploy.sh` le vérifie avant de commencer.
+**Choisir le commit** : le dernier commit de `main` qui touche `serelina/`, dont la CI `serelina-ci` est verte (onglet Actions de GitHub). Seuls ces commits ont leurs images dans GHCR ; `deploy.sh` le vérifie avant de commencer. `--first-parent` donne le commit de merge de la PR : c'est lui que la CI construit et étiquette, pas le dernier commit de la branche.
 
 ```sh
-git pull && git log -1 --format=%H origin/main -- serelina/
+git pull && git log -1 --first-parent --format=%H origin/main -- serelina/
 scripts/deploy.sh <ce commit>
 ```
 
@@ -233,7 +233,7 @@ Vérifier en s'inscrivant avec une vraie adresse Gmail : l'e-mail de confirmatio
 
 ```sh
 cd <dossier du dépôt> && git pull && cd serelina/deploy/k3s
-scripts/deploy.sh "$(git log -1 --format=%H origin/main -- ../../)"
+scripts/deploy.sh "$(git log -1 --first-parent --format=%H origin/main -- ../../)"
 ```
 
 | Étape | Ce qui se passe | Si ça échoue |
@@ -255,7 +255,7 @@ scripts/deploy.sh "$(git log -1 --format=%H origin/main -- ../../)"
 scripts/rollback.sh <commit d'avant>
 ```
 
-Il remet l'API et la sauvegarde sur les images **et les manifestes** de ce commit, **sans toucher à la base**. L'ancienne API accepte le schéma plus récent (règle ci-dessus). Le commit d'avant : celui qu'affichait `scripts/status.sh` avant la mise à jour, ou l'avant-dernière ligne de `git log --format=%H origin/main -- serelina/`.
+Il remet l'API et la sauvegarde sur les images **et les manifestes** de ce commit, **sans toucher à la base**. L'ancienne API accepte le schéma plus récent (règle ci-dessus). Le commit d'avant : celui qu'affichait `scripts/status.sh` avant la mise à jour, ou l'avant-dernière ligne de `git log --first-parent --format=%H origin/main -- serelina/`.
 
 Si une migration a cassé des données (cas rare, que la règle ci-dessus et les tests doivent éviter) : **d'abord** `scripts/rollback.sh <commit d'avant>` (l'ancienne image accepte encore le nouveau schéma), **puis** restaurer la sauvegarde d'avant migration (`scripts/snapshots.sh`, étiquette `pre_migration`). Dans l'autre ordre, l'API récente redémarrerait sur un schéma trop ancien et ne serait jamais prête.
 
