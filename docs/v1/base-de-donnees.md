@@ -62,6 +62,7 @@ erDiagram
     text theme "light, dark, vide = auto"
     timestamptz health_consent_at "vide = pas de consentement en cours, accès bloqué"
     timestamptz blocked_at
+    text pending_invitation_hash "B-105 : invitation qui attend la confirmation de l'adresse"
     timestamptz created_at
     timestamptz updated_at
   }
@@ -261,7 +262,7 @@ erDiagram
 
 | Table | Colonnes principales | Remarques |
 |---|---|---|
-| `accounts` | `id`, `email` (unique, insensible à la casse), `email_verified_at`, `password_hash`, `display_name`, `language`, `units`, `theme` (`light`, `dark` ou vide pour auto), `health_consent_at`, `blocked_at` | `health_consent_at` vide : pas de consentement en cours, l'accès aux données du foyer est bloqué. Un compte repris de la 0.20 est créé avec son consentement (l'heure de l'import : Thomas a l'accord écrit des familles). Mot de passe : Argon2id, 12 caractères minimum (vérifié par `backend/domain`) ; les hachages bcrypt de la 0.20 sont acceptés et convertis à la connexion suivante. Suppression du compte : immédiate et définitive (`DELETE`). |
+| `accounts` | `id`, `email` (unique, insensible à la casse), `email_verified_at`, `password_hash`, `display_name`, `language`, `units`, `theme` (`light`, `dark` ou vide pour auto), `health_consent_at`, `blocked_at` | `health_consent_at` vide : pas de consentement en cours, l'accès aux données du foyer est bloqué. Un compte repris de la 0.20 est créé avec son consentement (l'heure de l'import : Thomas a l'accord écrit des familles). Mot de passe : Argon2id, 12 caractères minimum (vérifié par `backend/domain`) ; les hachages bcrypt de la 0.20 sont acceptés et convertis à la connexion suivante. Suppression du compte : immédiate et définitive (`DELETE`). `pending_invitation_hash` (V004, B-105) : le hachage du lien d'invitation envoyé à l'inscription, utilisé puis effacé à la confirmation de l'adresse. |
 | `sessions` | `token_hash` (clé), `account_id`, `created_at`, `last_used_at`, `expires_at` | Seul le hachage du jeton est stocké, comme dans la 0.20. « Me déconnecter de mes autres appareils » supprime les autres lignes. |
 | `email_tokens` | `token_hash`, `account_id`, `purpose` (`verify_email` ou `reset_password`), `expires_at`, `used_at` | Mot de passe oublié : 1 heure, usage unique. Le changement de mot de passe supprime toutes les sessions. |
 | `login_attempts` | `key` (HMAC de l'adresse IP ou de l'e-mail, avec une clé du serveur), `attempted_at` | Limitation des tentatives de connexion. Dans la 0.20, elle vit en mémoire, ce qui ne marche plus avec deux pods. Purgée après 24 heures (l'adresse IP est une donnée personnelle). |
@@ -383,7 +384,7 @@ Ces règles ne sont pas dans la base, mais elles touchent aux mêmes données :
   - **Exposed** (JetBrains) : des requêtes écrites en Kotlin, l'option la plus courante avec Ktor ;
   - **SQLDelight** : on écrit le SQL, et il génère le code Kotlin typé.
 
-  Je recommande **Exposed**, en mode « requêtes » et pas en mode « objets », pour garder le SQL visible. Le choix se confirme au squelette (B-101).
+  Choix confirmé : **Exposed**, en mode « requêtes » (le DSL, l'équivalent de LINQ to SQL en .NET) et pas en mode « objets » (DAO, l'équivalent d'Entity Framework). **Décision de Thomas du 2026-12-20 (B-105)** : les dépôts s'écrivent dans ce DSL, sur les tables décrites dans `persistence/schema/` ; plus de SQL écrit en texte, sauf ce que le DSL ne sait pas dire (`set_config` pour la règle par ligne, `pg_advisory_xact_lock`), toujours avec des paramètres et un commentaire qui dit pourquoi. Les tables restent créées par les migrations Flyway, jamais par Exposed.
 - **Règles** :
   1. Un fichier de migration n'est jamais modifié après le merge. Pour corriger, on écrit une nouvelle migration.
   2. Chaque migration tourne dans une transaction : elle passe en entier ou pas du tout.
@@ -477,3 +478,21 @@ Le schéma ci-dessus est écrit dans `serelina/backend/persistence/src/main/reso
    - le test « un lien ne sert qu'une fois » vient avec la requête qui consomme le lien (B-103, B-104, B-105) ;
    - le premier schéma figé du test d'upgrade : à la sortie de la v1.0, en gardant les propriétaires et les lignes de `flyway_schema_history` (`db/frozen/README.md`) ;
    - un mot de passe de démo connu pour les comptes du foyer de démo : **B-103** (comptes).
+
+## Fait en B-105 (2026-12-20)
+
+Foyers, membres, rôles, invitations. Ce que l'écriture a précisé :
+
+1. **Migration `V004`** : `accounts.pending_invitation_hash`, le hachage du lien d'invitation reçu par `POST /auth/signup` (`invitationToken`). La confirmation de l'adresse le lit, l'efface, et fait rejoindre le foyer si l'invitation est encore en attente ; sinon le compte reçoit son propre foyer. Compatible avec la 0.5.1 (une colonne vide de plus).
+2. **Dépôts** : `persistence/household/` (`Households.kt`, `Memberships.kt`, `Persons.kt`, `Invitations.kt`), écrits en DSL Exposed sur les tables de `persistence/schema/` (ceux de B-103 aussi ; `Jdbc.kt` et son SQL en texte disparaissent). L'objet métier `Household` (`domain/household`) garde la règle « au moins un parent » ; `Invitation` sait si elle est en attente et qui peut l'accepter ; `HouseholdUsage` dit si un foyer est vide.
+3. **Au moins un parent, même en concurrence** : changer un rôle ou retirer un membre verrouille la ligne du foyer (`SELECT … FOR UPDATE`) avant de relire les membres. Deux parents qui se retirent l'un l'autre en même temps ne laissent pas un foyer sans parent.
+4. **Accepter une invitation**, en une transaction : lire l'invitation par son lien (exception de lecture `serelina.invitation_token_hash`), vérifier le foyer actuel (déclaré à son tour) sans rien écrire, déclarer le foyer de l'invitation, la consommer en une seule requête conditionnelle (usage unique, testé avec huit acceptations simultanées), puis seulement supprimer l'ancien foyer vide et insérer l'adhésion.
+5. **Fiche adulte** : un parent a toujours la sienne ; un parent qui devient aidant perd seulement le lien vers elle (la fiche et ses saisies restent) ; un aidant qui devient parent, ou un parent qui rejoint un foyer, en reçoit une nouvelle. Un membre retiré laisse sa fiche dans le foyer et retrouve un foyer vide à lui (décision de Thomas du 2026-12-20).
+6. **Après la relecture technique de la PR 51** :
+   - un parent retiré ou passé aidant voit ses invitations en attente annulées (sinon il pourrait revenir comme parent par un lien créé avant) ;
+   - accepter une invitation verrouille aussi le foyer actuel, dans l'ordre des identifiants, avant de vérifier qu'il est vide ; un foyer qui attend une invitation envoyée n'est pas vide ;
+   - les routes de parent revérifient l'adhésion dans la transaction qui lit ou écrit (`HouseholdAccess.inParentHousehold`).
+7. **Exceptions assumées à « le foyer vient de la session »** (point 1 de « Sécurité du modèle ») : `inspect` et `accept` déclarent le foyer **lu dans l'invitation** trouvée par le hachage du lien ; c'est le lien (256 bits) qui donne le droit de voir les prénoms des enfants (api.md) ou d'entrer. Accepter une invitation, et retirer un membre (qui reçoit un foyer vide), déclarent plusieurs foyers l'un après l'autre dans la même transaction ; chaque écriture vise le foyer déclaré à ce moment-là.
+8. **Compatibilité de V004 avec la 0.5.1** (pendant une mise à jour, les deux versions tournent) : un lien de confirmation traité par un pod 0.5.1 laisse le hachage d'invitation sur le compte (sans effet : il n'est relu qu'à une confirmation) ; et la 0.5.1 refuse `invitationToken` (`400`). Aucun client ne l'envoie avant la v1.0 : sans conséquence.
+9. **Reporté** : un aidant qui redevient parent, ou un membre qui revient, reçoit une nouvelle fiche adulte (l'ancienne reste, sans `accountId`) → à revoir avec B-106 (enfants et fonctions) si besoin ; le choix « invitation, sinon son propre foyer » à la confirmation est dans `app` (`Joining`) → `domain` avec **P-09** (DDD complet) ; la relecture par le superutilisateur avec témoin (tests.md, isolation) est vérifiée ici par l'API seulement → harnais d'isolation commun avec **B-107**.
+

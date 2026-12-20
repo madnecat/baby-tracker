@@ -12,6 +12,14 @@ import fr.candelaresi.serelina.app.auth.PasswordHasher
 import fr.candelaresi.serelina.app.auth.authRoutes
 import fr.candelaresi.serelina.app.auth.meRoutes
 import fr.candelaresi.serelina.app.auth.passwordResetRoutes
+import fr.candelaresi.serelina.app.household.HouseholdAccess
+import fr.candelaresi.serelina.app.household.HouseholdService
+import fr.candelaresi.serelina.app.household.InvitationLinks
+import fr.candelaresi.serelina.app.household.InvitationService
+import fr.candelaresi.serelina.app.household.JoinService
+import fr.candelaresi.serelina.app.household.MemberService
+import fr.candelaresi.serelina.app.household.householdRoutes
+import fr.candelaresi.serelina.app.household.invitationRoutes
 import fr.candelaresi.serelina.app.health.ReadinessCheck
 import fr.candelaresi.serelina.app.health.ShutdownState
 import fr.candelaresi.serelina.app.health.healthRoutes
@@ -77,6 +85,12 @@ fun Application.serelina(deps: AppDependencies) {
     val passwords = PasswordService(deps.database, deps.passwordHasher, limiter, deps.clock)
     val passwordReset = PasswordResetService(deps.database, deps.emails, deps.passwordHasher, limiter, sessions, deps.clock)
     val clientAddress = ClientAddress(deps.trustedProxies)
+    // Le foyer, ses membres et ses invitations (B-105).
+    val access = HouseholdAccess(deps.database)
+    val households = HouseholdService(deps.database, access, deps.clock)
+    val members = MemberService(deps.database, access, deps.clock)
+    val invitations = InvitationService(deps.database, access, InvitationLinks(deps.webOrigin), deps.clock)
+    val joins = JoinService(deps.database, limiter, deps.clock)
 
     routing {
         healthRoutes(deps.healthPort, deps.readiness, deps.shutdown)
@@ -85,6 +99,8 @@ fun Application.serelina(deps: AppDependencies) {
             authRoutes(signup, sessions, me, clientAddress)
             passwordResetRoutes(passwordReset, me, clientAddress)
             meRoutes(sessions, passwords, me)
+            householdRoutes(sessions, households, members)
+            invitationRoutes(sessions, invitations, joins, me, clientAddress)
             apiDocs(deps.version)
         }
     }

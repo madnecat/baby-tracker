@@ -35,3 +35,12 @@ value class PersonId(val value: UUID) {
         fun random() = PersonId(UUID.randomUUID())
     }
 }
+
+@JvmInline
+value class InvitationId(val value: UUID) {
+    override fun toString(): String = value.toString()
+
+    companion object {
+        fun random() = InvitationId(UUID.randomUUID())
+    }
+}

@@ -32,9 +32,11 @@ npx newman run serelina-e2e.postman_collection.json -e serelina-local.postman_en
 | 3. Changement de mot de passe | mot de passe actuel faux, nouveau trop court, changement : la session qui change reste, l'autre est fermée, ancien mot de passe refusé |
 | 4. Mot de passe oublié | demande (deux fois : un seul e-mail), vérification du lien, lien inconnu, nouveau mot de passe : toutes les anciennes sessions fermées, lien à usage unique |
 | 5. Cas d'erreur | `X-Requested-With` manquant, langue `de`, e-mail invalide, mot de passe trop court, consentement non coché, renvoi du lien dans la minute, connexion avant confirmation, mauvais mot de passe, `/me` sans session, lien inventé, **limite de tentatives** (10 mauvais mots de passe, puis `TOO_MANY_ATTEMPTS`) |
+| 7. Foyer : inviter un aidant, rôles, retirer un membre (B-105) | deux comptes ; écran Foyer (`GET /households/{h}`) ; invitation d'un aidant (lien `…/invitation#token=…`), visible en attente ; « Invitation reçue » sans compte (`inspect`) ; acceptation (son foyer vide disparaît : `404`) ; un aidant n'a pas l'écran Foyer (`403`) ; lien à usage unique (`410`) ; dernier parent (`LAST_PARENT`) ; aidant passé parent ; retrait : le membre retiré retrouve un foyer vide à lui |
+| 8. Invitation à la création du compte, annulation (B-105) | annuler une invitation (puis `410` à la lecture, `404` à la 2e annulation), lien inventé ; inscription avec `invitationToken` : la confirmation de l'adresse fait rejoindre le foyer comme aidant |
 | 6. « Vous avez déjà un compte » | réinscription sur une adresse confirmée : refusée dans la minute (un e-mail par minute et par adresse), puis `202` et l'e-mail « vous avez déjà un compte », sans lien ; le mot de passe de l'inconnu ne marche pas |
 
-Le scénario 6 attend que la limite d'un e-mail par minute soit passée (une requête « Attendre la fin de la minute » se rejoue toute seule) : c'est le plus lent, il est en dernier.
+Le scénario 6 attend que la limite d'un e-mail par minute soit passée (une requête « Attendre la fin de la minute » se rejoue toute seule) : c'est le plus lent. Les scénarios 7 et 8 (B-105) sont après lui dans la collection ; chacun utilise deux comptes (`tokenA` pour le parent, `tokenB` pour la personne invitée).
 
 ## Comment c'est fait (l'équivalent .NET : des tests d'intégration HTTP, mais dans Postman)
 

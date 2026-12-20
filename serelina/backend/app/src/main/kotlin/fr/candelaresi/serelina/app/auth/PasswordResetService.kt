@@ -3,6 +3,9 @@ package fr.candelaresi.serelina.app.auth
 import fr.candelaresi.serelina.app.auth.EmailLinks.consumeLink
 import fr.candelaresi.serelina.app.auth.EmailLinks.issueLink
 import fr.candelaresi.serelina.app.auth.EmailLinks.peekLink
+import fr.candelaresi.serelina.app.household.Joining
+import fr.candelaresi.serelina.app.household.Joining.settleVerifiedAccount
+import fr.candelaresi.serelina.app.household.logJoined
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.app.logging.LogField
@@ -20,11 +23,9 @@ import fr.candelaresi.serelina.domain.account.EmailAddress
 import fr.candelaresi.serelina.domain.household.HouseholdTimezone
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.account.EmailTokenPurpose
-import fr.candelaresi.serelina.persistence.account.createHouseholdForParent
 import fr.candelaresi.serelina.persistence.account.deleteAllSessions
 import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.account.findAccountByEmail
-import fr.candelaresi.serelina.persistence.account.findMembership
 import fr.candelaresi.serelina.persistence.account.saveAccount
 import java.time.Clock
 import java.time.Instant
@@ -100,19 +101,20 @@ class PasswordResetService(
             val account = findAccount(id) ?: return@central null
             if (account.isBlocked) throw blocked()
             saveAccount(account.resetPassword(newHash, now), now)
-            // Le lien vient de confirmer l'adresse : le foyer du parent, comme à la confirmation. Pas pour un
-            // compte déjà confirmé sans foyer (un aidant retiré d'un foyer, B-105).
+            // Le lien vient de confirmer l'adresse : comme à la confirmation, le foyer de l'invitation notée à
+            // l'inscription, ou le foyer du parent (B-105).
             val justVerified = !account.isVerified
-            if (justVerified && findMembership(id) == null) createHouseholdForParent(id, account.displayName, timezone, now)
-            ResetDone(id, deleteAllSessions(id), justVerified)
+            val joined = if (justVerified) settleVerifiedAccount(account, timezone, now) else null
+            ResetDone(id, deleteAllSessions(id), justVerified, joined)
         } ?: throw tokenInvalid()
         limiter.forgive(attempt)
         withAccount(result.accountId) {
             if (result.justVerified) AppLog.info(LogEvent.ACCOUNT_VERIFIED)
+            result.joined?.let(::logJoined)
             AppLog.info(LogEvent.AUTH_PASSWORD_RESET, LogField.SESSIONS_ENDED to result.sessionsEnded)
         }
         return sessions.open(result.accountId)
     }
 
-    private class ResetDone(val accountId: AccountId, val sessionsEnded: Int, val justVerified: Boolean)
+    private class ResetDone(val accountId: AccountId, val sessionsEnded: Int, val justVerified: Boolean, val joined: Joining.Outcome.Joined?)
 }

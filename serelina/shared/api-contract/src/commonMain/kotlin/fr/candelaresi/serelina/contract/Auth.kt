@@ -18,6 +18,11 @@ data class SignupRequest(
     /** Les deux cases de l'écran (H7.2), jamais pré-cochées : sans elles, `CONSENT_REQUIRED`. */
     val healthConsent: Boolean = false,
     val termsAccepted: Boolean = false,
+    /**
+     * Le jeton d'une invitation (B-105), quand le compte est créé depuis « Invitation reçue » (H7.8).
+     * La confirmation de l'adresse fait alors rejoindre ce foyer, avec le rôle annoncé, au lieu d'en créer un.
+     */
+    val invitationToken: String? = null,
 )
 
 /** `POST /v1/auth/verify-email`, quand le parent ouvre le lien de l'e-mail. Répond une [SessionResponse]. */
@@ -112,7 +117,7 @@ data class MeResponse(
     /** Instant ISO 8601 UTC du consentement santé. */
     val healthConsentAt: String? = null,
     val isAdmin: Boolean,
-    /** Le foyer du compte ; absent seulement pour un compte qui n'en a plus (cas rare, B-105). */
+    /** Le foyer du compte. Toujours là pour un compte confirmé (un membre retiré retrouve un foyer vide, B-105). */
     val household: MeHousehold? = null,
 )
 
@@ -138,4 +143,10 @@ data class MePerson(
     /** `AAAA-MM-JJ` ; absent pour un enfant « à venir ». */
     val birthDate: String? = null,
     val dueDate: String? = null,
+    /**
+     * Fiche adulte : le compte du parent à qui elle est (« vous » si c'est `me.id`). Absent pour un enfant, et pour
+     * la fiche d'un ancien parent (retiré, ou devenu aidant), qui reste dans le foyer avec ses saisies :
+     * « Changer de personne » (H5.7) ne montre que les fiches adultes qui ont un `accountId` (B-105).
+     */
+    val accountId: String? = null,
 )

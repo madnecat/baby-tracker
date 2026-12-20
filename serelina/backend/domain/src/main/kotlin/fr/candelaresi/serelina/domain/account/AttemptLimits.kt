@@ -39,6 +39,12 @@ enum class AttemptLimit(val max: Int, val window: Duration) {
     RESET_LINK_PER_IP(20, 15.minutes),
 
     /**
+     * Liens d'invitation inconnus, utilisés, annulés ou expirés (`/invitations/inspect` et `accept`, B-105) :
+     * 20 par adresse IP en 15 minutes, comme les liens de mot de passe oublié. Seuls les échecs comptent.
+     */
+    INVITATION_LINK_PER_IP(20, 15.minutes),
+
+    /**
      * Inscriptions, renvois du lien et « Mot de passe oublié » : 20 par adresse IP et par heure, toutes adresses e-mail confondues.
      * Sans elle, un inconnu ferait envoyer des e-mails à autant d'adresses qu'il veut.
      */

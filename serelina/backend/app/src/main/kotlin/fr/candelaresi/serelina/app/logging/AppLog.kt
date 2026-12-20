@@ -38,6 +38,16 @@ enum class LogEvent(val code: String) {
     ACCOUNT_CREATED("account.created"),
     /** Adresse confirmée par le lien de l'e-mail. */
     ACCOUNT_VERIFIED("account.verified"),
+
+    // B-105 (foyers, membres, rôles, invitations). Avec `householdId` : ce sont des événements de sécurité (logs.md).
+    /** Accès refusé à un foyer (pas membre : 404 ; aidant sur une route de parent : 403), en WARN. */
+    AUTHZ_DENIED("authz.denied"),
+    HOUSEHOLD_INVITATION_CREATED("household.invitation.created"),
+    HOUSEHOLD_INVITATION_REVOKED("household.invitation.revoked"),
+    /** Un compte rejoint un foyer par une invitation (acceptée, ou à la confirmation de l'adresse). */
+    HOUSEHOLD_JOINED("household.joined"),
+    HOUSEHOLD_MEMBER_ROLE_CHANGED("household.member.role_changed"),
+    HOUSEHOLD_MEMBER_REMOVED("household.member.removed"),
 }
 
 /**
@@ -65,6 +75,12 @@ enum class LogField(val key: String) {
     LANGUAGE("language"),
     /** Nombre de sessions fermées (`auth.logout.others`, `auth.password.changed`). */
     SESSIONS_ENDED("sessionsEnded"),
+    /** L'UUID d'un foyer : seulement sur `authz.denied` et `household.*` (logs.md). */
+    HOUSEHOLD_ID("householdId"),
+    /** L'UUID du compte visé par un changement de membre (`household.member.*`). */
+    TARGET_ACCOUNT_ID("targetAccountId"),
+    /** Un rôle : `parent` ou `caregiver`. */
+    ROLE("role"),
     /** Seulement sur les lignes `app.*` : pendant une requête, `version` vient déjà du contexte. */
     VERSION("version"),
 }

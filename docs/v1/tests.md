@@ -222,7 +222,7 @@ C'est la règle la plus importante : un membre du foyer 1 ne peut jamais lire ni
 - **Pour l'aidant** : `403 FORBIDDEN_ROLE` sur les routes de parent, `404` sur une fiche adulte, et seulement ses propres saisies en suppression.
 - **Administration** : `403` pour un compte qui n'est pas admin ; mot de passe redemandé à chaque action ; un admin n'accède jamais aux données d'un autre foyer par les routes des foyers ; les réponses de `/admin/households` et `/admin/overview` ne contiennent aucun des prénoms fictifs du test.
 - **Export** : tout le foyer 1, rien du foyer 2.
-- **Suppressions en cascade** : dernier parent supprimé, le foyer part en entier ; un membre retiré, ses saisies restent avec `entered_by` vide.
+- **Suppressions en cascade** : dernier parent supprimé, le foyer part en entier ; un membre retiré, ses saisies restent avec `entered_by` inchangé (« qui a saisi » reste lisible) ; un compte supprimé, ses saisies restent avec `entered_by` vide (« ancien membre »).
 
 ### Authentification, sessions et liens
 

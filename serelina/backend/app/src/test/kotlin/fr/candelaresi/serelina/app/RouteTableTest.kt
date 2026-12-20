@@ -38,6 +38,14 @@ class RouteTableTest {
         "POST /v1/auth/logout-others" to Access.SIGNED_IN,
         "GET /v1/me" to Access.SIGNED_IN,
         "POST /v1/me/password" to Access.SIGNED_IN,
+        // B-105 (foyers, membres, rôles, invitations).
+        "GET /v1/households/{householdId}" to Access.PARENT,
+        "PATCH /v1/households/{householdId}/members/{accountId}" to Access.PARENT,
+        "DELETE /v1/households/{householdId}/members/{accountId}" to Access.PARENT,
+        "POST /v1/households/{householdId}/invitations" to Access.PARENT,
+        "DELETE /v1/households/{householdId}/invitations/{invitationId}" to Access.PARENT,
+        "POST /v1/invitations/inspect" to Access.PUBLIC,
+        "POST /v1/invitations/accept" to Access.SIGNED_IN,
     )
 
     @Test

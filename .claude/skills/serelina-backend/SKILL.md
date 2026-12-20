@@ -31,6 +31,13 @@ d'en-tête en français qui dit à quoi il sert et renvoie au doc de `docs/v1/` 
 - **Un test de route vérifie ce que l'API répond**, pas l'intérieur. C'est ce qui rendra le DDD complet (P-09, après la v1.0) peu cher.
 - **Pas de bus d'événements** : le temps réel passe par `NOTIFY`, envoyé au commit.
 
+## Requêtes (décision du 2026-12-20, B-105)
+
+- Les dépôts s'écrivent en **DSL Exposed** (l'équivalent de LINQ to SQL) sur les tables de `backend/persistence/.../schema/` : `AccountsTable.selectAll().where { … }`, `insert { }`, `update({ … }) { }`, `updateReturning`, `deleteWhere`. Pas de mode DAO (objets).
+- Une colonne d'identifiant se déclare avec son type (`accountId("account_id")`, `householdId(…)`) ; un instant avec `instant(…)` (UTC, jamais le fuseau de la machine).
+- Une nouvelle table ou colonne : la migration Flyway d'abord, puis sa description dans `schema/` (jamais créée par Exposed).
+- SQL écrit en texte seulement pour ce que le DSL ne sait pas dire (`set_config`, verrous conseillés), toujours avec des paramètres et un commentaire qui dit pourquoi.
+
 ## Le temps
 
 - Le domaine reçoit l'instant présent et le fuseau du foyer en paramètre. L'app reçoit une `java.time.Clock`. Jamais `Instant.now()` sans horloge, jamais `ZoneId.systemDefault()`.
