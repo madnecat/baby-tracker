@@ -48,6 +48,10 @@ enum class LogEvent(val code: String) {
     HOUSEHOLD_JOINED("household.joined"),
     HOUSEHOLD_MEMBER_ROLE_CHANGED("household.member.role_changed"),
     HOUSEHOLD_MEMBER_REMOVED("household.member.removed"),
+
+    // B-106 (enfants et fonctions). Avec `householdId` : effacer un enfant efface toutes ses saisies, c'est un
+    // geste à retrouver dans les logs. Jamais le prénom, ni les dates.
+    HOUSEHOLD_CHILD_DELETED("household.child.deleted"),
 }
 
 /**

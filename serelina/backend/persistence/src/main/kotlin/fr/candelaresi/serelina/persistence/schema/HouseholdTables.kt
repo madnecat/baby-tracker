@@ -22,13 +22,25 @@ object PersonsTable : Table("persons") {
     val householdId = householdId("household_id")
     val id = personId("id")
     val kind = text("kind")
-    val displayName = text("display_name")
+    /** Vide seulement pour un enfant « à venir » sans prénom (migration V005, B-106). */
+    val displayName = text("display_name").nullable()
     val sex = text("sex").nullable()
     val birthDate = date("birth_date").nullable()
     val dueDate = date("due_date").nullable()
+    val growthReference = text("growth_reference").nullable()
     val createdAt = instant("created_at")
     val updatedAt = instant("updated_at")
     override val primaryKey = PrimaryKey(householdId, id)
+}
+
+/** Les fonctions à la carte, par personne (B-106). Pas de ligne : la fonction n'a jamais été activée. */
+object PersonFeaturesTable : Table("person_features") {
+    val householdId = householdId("household_id")
+    val personId = personId("person_id")
+    val feature = text("feature")
+    val enabled = bool("enabled")
+    val changedAt = instant("changed_at")
+    override val primaryKey = PrimaryKey(householdId, personId, feature)
 }
 
 object MembershipsTable : Table("memberships") {

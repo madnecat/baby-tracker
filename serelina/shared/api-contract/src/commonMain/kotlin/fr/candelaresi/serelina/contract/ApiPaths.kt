@@ -27,6 +27,12 @@ object ApiPaths {
     const val HOUSEHOLD_INVITATION = "$HOUSEHOLD_INVITATIONS/{invitationId}"
     const val INVITATIONS_INSPECT = "$PREFIX/invitations/inspect"
     const val INVITATIONS_ACCEPT = "$PREFIX/invitations/accept"
+
+    // Enfants et fonctions à la carte (B-106, api.md « Personnes et fonctions à la carte »).
+    const val HOUSEHOLD_PERSONS = "$HOUSEHOLD/persons"
+    const val HOUSEHOLD_PERSON = "$HOUSEHOLD_PERSONS/{personId}"
+    const val HOUSEHOLD_PERSON_BIRTH = "$HOUSEHOLD_PERSON/birth"
+    const val HOUSEHOLD_PERSON_FEATURE = "$HOUSEHOLD_PERSON/features/{feature}"
 }
 
 /** En-têtes HTTP propres à Serelina. */

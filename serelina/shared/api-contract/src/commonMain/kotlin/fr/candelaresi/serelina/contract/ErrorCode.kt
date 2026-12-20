@@ -41,4 +41,8 @@ enum class ErrorCode(val httpStatus: Int) {
     INTERNAL_ERROR(500),
     /** Le serveur n'est pas prêt (base injoignable, arrêt en cours). */
     SERVICE_UNAVAILABLE(503),
+
+    // Ajouté par B-106 (enfants et fonctions).
+    /** Le jour J d'un enfant déjà né. */
+    ALREADY_BORN(409),
 }

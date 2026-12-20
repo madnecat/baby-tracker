@@ -22,6 +22,9 @@ internal fun invitationIdOf(raw: String?): InvitationId = raw?.let(::parseUuid)?
 /** Le rôle du corps de la requête ; `400 VALIDATION_FAILED` s'il n'est ni `parent` ni `caregiver`. */
 internal fun requestedRole(raw: String): Role = Role.parse(raw) ?: invalid("role", "Role must be parent or caregiver")
 
-/** Un UUID écrit sous sa forme canonique (minuscules ou majuscules), ou `null`. */
-private fun parseUuid(raw: String): UUID? =
+/**
+ * Un UUID écrit sous sa forme canonique (minuscules ou majuscules), ou `null`. Partagé avec les routes
+ * des personnes (`app/person`, B-106) : un identifiant mal formé répond partout de la même façon.
+ */
+internal fun parseUuid(raw: String): UUID? =
     runCatching { UUID.fromString(raw) }.getOrNull()?.takeIf { it.toString() == raw.lowercase() }

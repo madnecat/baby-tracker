@@ -46,6 +46,12 @@ class RouteTableTest {
         "DELETE /v1/households/{householdId}/invitations/{invitationId}" to Access.PARENT,
         "POST /v1/invitations/inspect" to Access.PUBLIC,
         "POST /v1/invitations/accept" to Access.SIGNED_IN,
+        // B-106 (enfants et fonctions à la carte).
+        "POST /v1/households/{householdId}/persons" to Access.PARENT,
+        "PATCH /v1/households/{householdId}/persons/{personId}" to Access.PARENT,
+        "DELETE /v1/households/{householdId}/persons/{personId}" to Access.PARENT,
+        "POST /v1/households/{householdId}/persons/{personId}/birth" to Access.PARENT,
+        "PUT /v1/households/{householdId}/persons/{personId}/features/{feature}" to Access.PARENT,
     )
 
     @Test

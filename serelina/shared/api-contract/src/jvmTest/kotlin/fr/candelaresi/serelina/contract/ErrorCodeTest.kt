@@ -38,6 +38,7 @@ class ErrorCodeTest {
         "METHOD_NOT_ALLOWED" to 405,
         "INTERNAL_ERROR" to 500,
         "SERVICE_UNAVAILABLE" to 503,
+        "ALREADY_BORN" to 409,
     )
 
     @Test

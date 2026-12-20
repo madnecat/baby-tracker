@@ -267,6 +267,14 @@ scripts/rollback.sh <commit d'avant>
 
 Il remet l'API et la sauvegarde sur les images **et les manifestes** de ce commit, **sans toucher à la base**. L'ancienne API accepte le schéma plus récent (règle ci-dessus). Le commit d'avant : celui qu'affichait `scripts/status.sh` avant la mise à jour, ou l'avant-dernière ligne de `git log --first-parent --format=%H origin/main -- serelina/`.
 
+**Exception connue (B-106, migration `V005`)** : la 0.6.0 et les versions d'avant lisent le prénom d'une personne comme obligatoire. Avant de revenir à une version d'avant la 0.7.0, vérifier qu'aucun enfant à venir n'est enregistré sans prénom (la réponse doit être `0`) :
+
+```sh
+kubectl -n serelina exec serelina-db-0 -- psql -U postgres -d serelina -tAc 'SELECT count(*) FROM serelina.persons WHERE display_name IS NULL'
+```
+
+Sinon, ce foyer verrait `GET /me` en erreur avec l'ancienne version : donner d'abord un prénom à l'enfant dans l'app (ou rester en 0.7.0). Le même cas existe pendant la mise à jour vers la 0.7.0, tant que les anciennes copies tournent : il ne peut pas se produire, puisque seule la 0.7.0 crée un enfant sans prénom.
+
 Si une migration a cassé des données (cas rare, que la règle ci-dessus et les tests doivent éviter) : **d'abord** `scripts/rollback.sh <commit d'avant>` (l'ancienne image accepte encore le nouveau schéma), **puis** restaurer la sauvegarde d'avant migration (`scripts/snapshots.sh`, étiquette `pre_migration`). Dans l'autre ordre, l'API récente redémarrerait sur un schéma trop ancien et ne serait jamais prête.
 
 ## Si une migration échoue
