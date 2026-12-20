@@ -18,9 +18,12 @@ import fr.candelaresi.serelina.persistence.household.loadHousehold
 import fr.candelaresi.serelina.persistence.household.lockHousehold
 import fr.candelaresi.serelina.persistence.household.revokeInvitationsBy
 import fr.candelaresi.serelina.persistence.household.updateMemberRole
-import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
+import fr.candelaresi.serelina.persistence.live.LiveKind
+import fr.candelaresi.serelina.persistence.live.LiveSignal
+import fr.candelaresi.serelina.persistence.live.publishLive
 import java.time.Clock
 import java.time.Instant
+import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 
 /**
  * Changer le rôle d'un membre, le retirer du foyer (B-105 ; écrans H5.5, H5.6). La règle « au moins un
@@ -47,6 +50,9 @@ class MemberService(
                     updateMemberRole(id, target, role, displayNameOf(target), now)
                     // Un parent passé aidant ne peut plus inviter : ses liens en attente ne marchent plus.
                     if (!role.managesHousehold) revokeInvitationsBy(id, target, now)
+                    // Ses connexions du temps réel se ferment : l'app se reconnecte avec ses nouveaux droits.
+                    publishLive(LiveSignal.Access(target))
+                    publishLive(LiveSignal.Notice(id, LiveKind.HOUSEHOLD, parentsOnly = true))
                     true
                 }
             }
@@ -72,6 +78,8 @@ class MemberService(
                 is MemberChange.Done -> {
                     val timezone = checkNotNull(findHousehold(id)).timezone
                     deleteMembership(id, target)
+                    publishLive(LiveSignal.Access(target))
+                    publishLive(LiveSignal.Notice(id, LiveKind.HOUSEHOLD, parentsOnly = true))
                     // Ses liens en attente ne marchent plus : il ne pourrait pas revenir par l'un d'eux.
                     revokeInvitationsBy(id, target, now)
                     // Déclare le nouveau foyer pour la fin de la transaction : rien ne s'écrit plus dans l'ancien.

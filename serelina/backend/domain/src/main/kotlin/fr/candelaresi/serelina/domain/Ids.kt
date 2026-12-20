@@ -44,3 +44,23 @@ value class InvitationId(val value: UUID) {
         fun random() = InvitationId(UUID.randomUUID())
     }
 }
+
+/** Une saisie (B-107). Choisi par le client (`PUT …/events/{eventId}`) : unique dans le foyer seulement. */
+@JvmInline
+value class EventId(val value: UUID) {
+    override fun toString(): String = value.toString()
+
+    companion object {
+        fun random() = EventId(UUID.randomUUID())
+    }
+}
+
+/** Une fiche de médicament (B-108). B-107 s'en sert pour la dose d'une prise. */
+@JvmInline
+value class MedicationId(val value: UUID) {
+    override fun toString(): String = value.toString()
+
+    companion object {
+        fun random() = MedicationId(UUID.randomUUID())
+    }
+}

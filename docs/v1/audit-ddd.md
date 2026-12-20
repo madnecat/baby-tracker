@@ -56,7 +56,7 @@ Ce que ça coûterait ici :
 | B-103 · Comptes et connexion | `Account` (petit) | confirmé ou non, bloqué, remplacement d'une inscription non confirmée |
 | B-105 · Foyers, membres, rôles, invitations | `Household` | au moins un parent ; invitation 7 jours, usage unique, annulable ; rôle annoncé ; le foyer reste s'il a un autre parent |
 | B-106 · Enfants et fonctions à la carte | `Child` (petit) et `enum Feature` | né ou à venir, prénom obligatoire une fois né, dates plausibles, jour J ; quelles fonctions pour un enfant ou un parent (ajouté à l'écriture de B-106) |
-| B-107 · Saisies et minuteurs | `Timer` | démarré, en pause, arrêté ; deux minuteurs en même temps au plus ; correction des heures |
+| B-107 · Saisies et minuteurs | `Timer` | démarré, en pause, arrêté ; deux minuteurs en même temps au plus ; correction des heures. **Fait** : `domain/event` (`Timer`, `Event`, une classe de `details` par type) |
 | B-108 · Médicaments | fonctions pures (`nextDose`, maximum sur 24 h) | pas besoin d'objet : on calcule à partir des prises |
 | B-110 · Congélateur au niveau du foyer | `Freezer` | numéros des poches, date limite à 4 mois, décongeler, annuler |
 | B-111 · Contractions | fonction pure (séries) | nouvelle série après 1 h |

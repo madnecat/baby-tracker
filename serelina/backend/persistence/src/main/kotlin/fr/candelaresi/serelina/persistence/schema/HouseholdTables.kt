@@ -66,17 +66,37 @@ object InvitationsTable : Table("invitations") {
     override val primaryKey = PrimaryKey(householdId, id)
 }
 
-// Les tables qu'un foyer remplit, décrites ici seulement pour les compter (« le foyer est-il vide ? »,
-// « combien de saisies ? »). Leurs autres colonnes viennent avec leurs cartes.
-
+/**
+ * Les saisies (B-107). `details` est un objet JSON (`jsonb`), écrit seulement par les classes de `details` du
+ * domaine. `ended_at` est vide pendant un minuteur.
+ */
 object EventsTable : Table("events") {
     val householdId = householdId("household_id")
+    val id = eventId("id")
+    val personId = personId("person_id")
+    val type = text("type")
+    val startedAt = instant("started_at")
+    val endedAt = instant("ended_at").nullable()
+    val medicationId = medicationId("medication_id").nullable()
+    val details = jsonb("details")
     val enteredBy = accountId("entered_by").nullable()
+    val createdAt = instant("created_at")
+    val updatedAt = instant("updated_at")
+    override val primaryKey = PrimaryKey(householdId, id)
 }
 
+/** Les fiches de médicaments : B-107 n'en lit que la dose (copiée dans une prise) ; le reste vient avec B-108. */
 object MedicationsTable : Table("medications") {
     val householdId = householdId("household_id")
+    val id = medicationId("id")
+    val personId = personId("person_id")
+    val doseAmount = decimal("dose_amount", 10, 3).nullable()
+    val doseUnit = text("dose_unit").nullable()
+    override val primaryKey = PrimaryKey(householdId, id)
 }
+
+// Les tables qu'un foyer remplit, décrites ici seulement pour les compter (« le foyer est-il vide ? »).
+// Leurs autres colonnes viennent avec leurs cartes.
 
 object GrowthMeasurementsTable : Table("growth_measurements") {
     val householdId = householdId("household_id")

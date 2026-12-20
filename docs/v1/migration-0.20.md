@@ -87,7 +87,7 @@ Toutes les saisies vont dans `events`. `created_by` → `entered_by` (le compte 
 
 | Type 0.20 | Personne en v1.0 | `details` 0.20 → v1.0 |
 |---|---|---|
-| `breastfeeding` | enfant | `side` + `firstSide` → `firstSide` et `sides` (temps à gauche et à droite) : `left` ou `right` → tout le temps actif (durée moins les pauses) sur ce côté. **`both` : la 0.20 ne sait pas combien de temps de chaque côté** → `sides` vide, `firstSide` gardé (pas de 50/50 inventé). `pauses` (`from`, `to`) → `pauses`, même contenu. `tags` → `quality`, avec la table de correspondance que B-107 (saisies et minuteurs) fixera ; `afterFeed` → `afterFeed`. |
+| `breastfeeding` | enfant | `side` + `firstSide` → `firstSide` et `sides` (temps à gauche et à droite) : `left` ou `right` → tout le temps actif (durée moins les pauses) sur ce côté. **`both` : la 0.20 ne sait pas combien de temps de chaque côté** → `sides` vide, `firstSide` gardé (pas de 50/50 inventé). `pauses` (`from`, `to`) → `pauses`, même contenu. `tags` → `quality` (une seule valeur en v1.0, maquette H2.6) : un seul tag est repris tel quel ; plusieurs tags gardent le plus parlant, dans cet ordre : `hard_latch`, `dozed`, `searching`, `efficient` (B-107) ; `afterFeed` → `afterFeed`. |
 | `bottle` | enfant | `volumeMl`, `contents` (`breast_milk`, `formula`) : copiés. |
 | `diaper` | enfant | `wet`, `dirty`, `consistency` : copiés. |
 | `sleep` | enfant | rien. |
@@ -339,7 +339,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 - **`api.md` et B-103 (comptes et connexion par e-mail)** :
   - un ancien mot de passe de moins de 12 caractères reste accepté à la connexion ; hachages `$2a$` et `$2b$` acceptés et convertis.
 - **B-106 (enfants et fonctions)** : une fonction qui crée la fiche adulte d'un parent, réutilisée par l'import ; pas de fiche adulte sans adhésion.
-- **B-107 (saisies et minuteurs)** : la table `tags` → `quality` ; `sides` vide accepté pour une tétée reprise.
+- **B-107 (saisies et minuteurs)** : FAIT. `tags` → `quality` (ordre ci-dessus) ; `sides` vide accepté pour une tétée reprise ; mêmes valeurs que la 0.20 pour la qualité, « après », la consistance, l'intensité et le contenu d'un biberon.
 - **B-108 (médicaments)** : des fiches sans dose, sans intervalle ni maximum, et des noms sans préréglage ; jamais de préréglage adulte sur une fiche d'enfant.
 - **B-011 (adapter le design)** : rien : le parcours réutilise la connexion et le mot de passe oublié.
 - **B-116 (déploiement de la v1 sur le VPS)** : rien de nouveau pour le réseau (la commande passe par le `port-forward` de Thomas) ; une étiquette par famille dans le dépôt restic de la v1.0 pour l'archive de bascule.

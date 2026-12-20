@@ -20,6 +20,12 @@ import fr.candelaresi.serelina.app.household.JoinService
 import fr.candelaresi.serelina.app.household.MemberService
 import fr.candelaresi.serelina.app.household.householdRoutes
 import fr.candelaresi.serelina.app.household.invitationRoutes
+import fr.candelaresi.serelina.app.event.EventService
+import fr.candelaresi.serelina.app.event.TimerService
+import fr.candelaresi.serelina.app.event.eventRoutes
+import fr.candelaresi.serelina.app.live.LiveHub
+import fr.candelaresi.serelina.app.live.LiveService
+import fr.candelaresi.serelina.app.live.liveRoutes
 import fr.candelaresi.serelina.app.person.ChildService
 import fr.candelaresi.serelina.app.person.FeatureService
 import fr.candelaresi.serelina.app.person.personRoutes
@@ -35,15 +41,22 @@ import fr.candelaresi.serelina.app.mail.TransactionalEmails
 import fr.candelaresi.serelina.contract.ApiHeaders
 import fr.candelaresi.serelina.contract.ApiJson
 import fr.candelaresi.serelina.persistence.Database
+import fr.candelaresi.serelina.persistence.live.LiveListener
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
+import io.ktor.server.application.ApplicationStopping
 import io.ktor.server.application.install
 import io.ktor.server.plugins.callid.CallId
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.server.routing.localPort
 import io.ktor.server.routing.routing
+import io.ktor.server.websocket.WebSockets
+import io.ktor.server.websocket.pingPeriod
+import io.ktor.server.websocket.timeout
 import java.time.Clock
 import java.util.UUID
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /** Ce dont l'app a besoin, fourni de l'extérieur : en prod par main(), dans les tests par le test. */
 class AppDependencies(
@@ -64,6 +77,8 @@ class AppDependencies(
     val passwordHasher: PasswordHasher = PasswordHasher(),
     val shutdown: ShutdownState = ShutdownState(),
     val clock: Clock = Clock.systemUTC(),
+    /** Le temps réel revérifie les droits d'une connexion ouverte au moins à ce rythme (B-107). */
+    val liveRecheck: Duration = 60.seconds,
 )
 
 /** Le module Ktor de Serelina : plugins puis routes. */
@@ -78,6 +93,13 @@ fun Application.serelina(deps: AppDependencies) {
     installRequestProtection(deps.webOrigin)
     install(ContentNegotiation) {
         json(ApiJson)
+    }
+    // Le temps réel (B-107). Un ping toutes les 30 s garde la connexion ouverte à travers le tunnel Cloudflare ;
+    // l'app n'envoie rien d'utile, d'où des messages minuscules.
+    install(WebSockets) {
+        pingPeriod = 30.seconds
+        timeout = 60.seconds
+        maxFrameSize = 1_024
     }
 
     // Les services de comptes et de connexion, câblés à la main (pas de conteneur d'injection).
@@ -97,6 +119,13 @@ fun Application.serelina(deps: AppDependencies) {
     // Les enfants et les fonctions à la carte (B-106).
     val children = ChildService(access, deps.clock)
     val features = FeatureService(access, deps.clock)
+    // Les saisies, les minuteurs et le temps réel (B-107).
+    val events = EventService(access, deps.clock)
+    val timers = TimerService(access, deps.clock)
+    val live = LiveService(sessions, access, deps.webOrigin)
+    val hub = LiveHub(LiveListener(deps.database))
+    hub.start()
+    monitor.subscribe(ApplicationStopping) { hub.stop() }
 
     routing {
         healthRoutes(deps.healthPort, deps.readiness, deps.shutdown)
@@ -108,6 +137,8 @@ fun Application.serelina(deps: AppDependencies) {
             householdRoutes(sessions, households, members)
             invitationRoutes(sessions, invitations, joins, me, clientAddress)
             personRoutes(sessions, children, features)
+            eventRoutes(sessions, events, timers)
+            liveRoutes(live, hub, deps.liveRecheck)
             apiDocs(deps.version)
         }
     }

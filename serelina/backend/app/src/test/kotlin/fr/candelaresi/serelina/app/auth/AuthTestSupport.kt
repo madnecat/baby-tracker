@@ -39,10 +39,13 @@ private val ipCounter = AtomicInteger(1)
  * (`CF-Connecting-IP`, cru parce que le test vient de la boucle locale ; un /64 IPv6 de documentation par client) : les compteurs de tentatives
  * d'un test ne gênent pas les autres, qui partagent la même base.
  */
-fun ApplicationTestBuilder.authClient(ip: String = "2001:db8:${Integer.toHexString(ipCounter.getAndIncrement())}::1"): HttpClient = createClient {
+fun ApplicationTestBuilder.authClient(
+    ip: String = "2001:db8:${Integer.toHexString(ipCounter.getAndIncrement())}::1",
+    port: Int = API_PORT,
+): HttpClient = createClient {
     install(ContentNegotiation) { json(ApiJson) }
     defaultRequest {
-        url("http://localhost:$API_PORT")
+        url("http://localhost:$port")
         header(ApiHeaders.REQUESTED_WITH, ApiHeaders.REQUESTED_WITH_VALUE)
         header("CF-Connecting-IP", ip)
         contentType(ContentType.Application.Json)

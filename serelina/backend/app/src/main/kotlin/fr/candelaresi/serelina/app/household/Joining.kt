@@ -20,8 +20,11 @@ import fr.candelaresi.serelina.persistence.household.findMembership
 import fr.candelaresi.serelina.persistence.household.householdUsage
 import fr.candelaresi.serelina.persistence.household.insertMembership
 import fr.candelaresi.serelina.persistence.household.lockHousehold
-import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
+import fr.candelaresi.serelina.persistence.live.LiveKind
+import fr.candelaresi.serelina.persistence.live.LiveSignal
+import fr.candelaresi.serelina.persistence.live.publishLive
 import java.time.Instant
+import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 
 /**
  * Rejoindre un foyer par une invitation, et trouver son foyer quand l'adresse vient d'être confirmée
@@ -75,6 +78,8 @@ internal object Joining {
             declare(Database.HOUSEHOLD_SETTING, target.value.toString())
         }
         insertMembership(target, accountId, role, displayName, now)
+        // L'écran Foyer des parents montre le nouveau membre (temps réel, B-107).
+        publishLive(LiveSignal.Notice(target, LiveKind.HOUSEHOLD, parentsOnly = true))
         return Outcome.Joined(target, role)
     }
 

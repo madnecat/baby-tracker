@@ -39,9 +39,10 @@ fun testDeps(
     mailbox: InMemoryEmailSender = InMemoryEmailSender(),
     clock: Clock = FIXED_CLOCK,
     trustedProxies: List<String> = emptyList(),
+    httpPort: Int = API_PORT,
 ) = AppDependencies(
     version = "9.9.9-test",
-    httpPort = API_PORT,
+    httpPort = httpPort,
     healthPort = HEALTH_PORT,
     webOrigin = WEB_ORIGIN,
     readiness = readiness,
@@ -61,7 +62,7 @@ fun serelinaTest(
     block: suspend ApplicationTestBuilder.() -> Unit,
 ) = testApplication {
     engine {
-        connector { host = "localhost"; port = API_PORT }
+        connector { host = "localhost"; port = deps.httpPort }
         connector { host = "localhost"; port = HEALTH_PORT }
     }
     application {

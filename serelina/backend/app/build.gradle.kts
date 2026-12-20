@@ -23,6 +23,7 @@ dependencies {
     implementation(libs.ktor.server.cors)
     implementation(libs.ktor.server.routing.openapi)
     implementation(libs.ktor.server.swagger)
+    implementation(libs.ktor.server.websockets)
     implementation(libs.kotlinx.coroutines.slf4j)
     implementation(libs.logback.classic)
     implementation(libs.logstash.logback.encoder)

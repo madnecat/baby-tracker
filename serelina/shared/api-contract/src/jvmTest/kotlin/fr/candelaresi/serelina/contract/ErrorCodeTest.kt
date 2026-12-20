@@ -39,6 +39,7 @@ class ErrorCodeTest {
         "INTERNAL_ERROR" to 500,
         "SERVICE_UNAVAILABLE" to 503,
         "ALREADY_BORN" to 409,
+        "ORIGIN_NOT_ALLOWED" to 403,
     )
 
     @Test
