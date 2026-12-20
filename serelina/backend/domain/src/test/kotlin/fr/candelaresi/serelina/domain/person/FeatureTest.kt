@@ -19,6 +19,12 @@ class FeatureTest {
     }
 
     @Test
+    fun `un parent nait avec medicaments et temperature, pas les contractions`() {
+        assertEquals(listOf(Feature.MEDICATION_TEMPERATURE), Feature.ADULT_DEFAULTS)
+        Feature.ADULT_DEFAULTS.forEach { assertEquals(true, it.appliesTo(PersonKind.ADULT)) }
+    }
+
+    @Test
     fun `les codes sont ceux de la base`() {
         assertEquals(Feature.NIGHT_AND_NAPS, Feature.parse("night_and_naps"))
         assertNull(Feature.parse("pumping_freezer"))

@@ -7825,7 +7825,7 @@
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                   "const persons = pm.response.json().persons;",
                   "pm.test('les enfants d\\'abord', () => pm.expect(persons.map(p => p.kind)).to.eql(['child', 'child', 'adult']));",
-                  "pm.test('aucune fonction sur ma fiche', () => pm.expect(persons[2].features).to.eql([]));",
+                  "pm.test('ma fiche : médicaments et température d\\'office', () => pm.expect(persons[2].features).to.eql(['medication_temperature']));",
                   "pm.collectionVariables.set('adultId', persons[2].id);"
                 ]
               }
@@ -7878,7 +7878,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test('contractions activées', () => pm.expect(pm.response.json().features).to.eql(['contractions']));"
+                  "pm.test('contractions activées', () => pm.expect(pm.response.json().features).to.eql(['medication_temperature', 'contractions']));"
                 ]
               }
             }
@@ -8334,7 +8334,7 @@
                 "exec": [
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                   "const adult = pm.response.json().persons.find(p => p.id === pm.collectionVariables.get('adultId'));",
-                  "pm.test('plus de contractions sur ma fiche', () => pm.expect(adult.features).to.eql([]));"
+                  "pm.test('plus de contractions sur ma fiche', () => pm.expect(adult.features).to.eql(['medication_temperature']));"
                 ]
               }
             }

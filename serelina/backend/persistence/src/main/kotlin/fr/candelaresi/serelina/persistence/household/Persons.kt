@@ -84,7 +84,11 @@ private fun JdbcTransaction.personsQuery(householdId: HouseholdId, filter: () ->
         }
 }
 
-/** La fiche adulte d'un parent dans le foyer déclaré (ses propres contractions, médicaments, températures). */
+/**
+ * La fiche adulte d'un parent dans le foyer déclaré (ses propres contractions, médicaments, températures),
+ * avec ses fonctions d'office ([Feature.ADULT_DEFAULTS], B-106). Sert à l'inscription, à un parent qui rejoint
+ * un foyer ou qui le redevient, et à l'import de la 0.20.
+ */
 fun JdbcTransaction.insertAdultPerson(householdId: HouseholdId, displayName: String, now: Instant): PersonId {
     val person = PersonId.random()
     PersonsTable.insert {
@@ -95,5 +99,6 @@ fun JdbcTransaction.insertAdultPerson(householdId: HouseholdId, displayName: Str
         it[createdAt] = now
         it[updatedAt] = now
     }
+    enableUnsetFeatures(householdId, person, Feature.ADULT_DEFAULTS, now)
     return person
 }

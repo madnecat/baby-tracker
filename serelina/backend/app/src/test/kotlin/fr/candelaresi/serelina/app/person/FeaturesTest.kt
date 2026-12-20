@@ -44,7 +44,9 @@ class FeaturesTest {
             val parent = client.someone(mailbox, "Alix")
             val adult = client.householdOf(parent).persons.single { it.kind == "adult" }
             assertEquals(ErrorCode.VALIDATION_FAILED, client.setFeature(parent, adult.id, "sleep", true).errorCode())
-            assertEquals(listOf("contractions"), client.setFeature(parent, adult.id, "contractions", true).body<MePerson>().features)
+            // Une fiche de parent naît avec « Médicaments et température » (décision de Thomas du 2026-12-20).
+            assertEquals(listOf("medication_temperature"), adult.features)
+            assertEquals(listOf("medication_temperature", "contractions"), client.setFeature(parent, adult.id, "contractions", true).body<MePerson>().features)
 
             // Deux enfants attendus : la première naissance garde les contractions, la seconde les masque.
             val first = client.newChild(parent, CreateChildRequest(dueDate = "2026-04-10"))
@@ -53,12 +55,12 @@ class FeaturesTest {
             client.setFeature(parent, first.id, "breastfeeding", false)
             val born = client.birth(parent, first.id, BirthRequest(birthDate = "2026-03-20", displayName = "Lou")).body<MePerson>()
             assertEquals(listOf("bottle", "diapers", "sleep", "medication_temperature"), born.features)
-            assertEquals(listOf("contractions"), featuresOf(client.householdOf(parent).persons, adult.id))
+            assertEquals(listOf("medication_temperature", "contractions"), featuresOf(client.householdOf(parent).persons, adult.id))
 
             client.birth(parent, second.id, BirthRequest(birthDate = "2026-03-29", displayName = "Noé"))
-            assertEquals(emptyList(), featuresOf(client.householdOf(parent).persons, adult.id))
+            assertEquals(listOf("medication_temperature"), featuresOf(client.householdOf(parent).persons, adult.id))
             // Elle se réactive à la main (une nouvelle grossesse).
-            assertEquals(listOf("contractions"), client.setFeature(parent, adult.id, "contractions", true).body<MePerson>().features)
+            assertEquals(listOf("medication_temperature", "contractions"), client.setFeature(parent, adult.id, "contractions", true).body<MePerson>().features)
         }
     }
 

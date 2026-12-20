@@ -37,6 +37,13 @@ enum class Feature(val code: String, val forChild: Boolean, val forAdult: Boolea
          */
         val ESSENTIALS: List<Feature> = listOf(BREASTFEEDING, BOTTLE, DIAPERS, SLEEP, MEDICATION_TEMPERATURE)
 
+        /**
+         * Activées d'office sur la fiche adulte d'un parent (décision de Thomas du 2026-12-20) : « Médicaments et
+         * température ». Pas « Grossesse et contractions » : elle ne concerne que la personne enceinte, avant la
+         * naissance ; elle se propose quand un enfant à venir est ajouté, et s'active dans Réglages.
+         */
+        val ADULT_DEFAULTS: List<Feature> = listOf(MEDICATION_TEMPERATURE)
+
         /** La fonction de ce texte, ou `null` s'il n'en est pas une. */
         fun parse(code: String): Feature? = entries.firstOrNull { it.code == code }
 
