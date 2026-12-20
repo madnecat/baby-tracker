@@ -7,14 +7,28 @@
 #   - si CHECK_020_URL est posée (ex. dans ~/.bashrc : l'adresse publique d'une page de la 0.20),
 #     la 0.20 répond depuis Internet, à travers son tunnel.
 set -euo pipefail
+if [ "$(uname -s)" != Linux ] || ! command -v k3s >/dev/null 2>&1; then
+  echo "   ce script se lance sur le VPS, en SSH, dans ~/serelina/serelina/deploy/k3s : pas sur cet ordinateur" >&2
+  exit 1
+fi
+bad() { echo "   0.20 ${1:-} : PAS EN BONNE SANTÉ ($2)" >&2; exit 1; }
+
 docker=(docker)
-docker info >/dev/null 2>&1 || docker=(sudo docker) # comme deploy/compose/apply.sh, si l'utilisateur n'est pas dans le groupe docker
+if ! docker info >/dev/null 2>&1; then
+  # Comme deploy/compose/apply.sh : l'utilisateur n'est pas dans le groupe docker, on passe par sudo.
+  # Vérifié ici, à part : un sudo qui échoue (mot de passe pas saisi, refusé) ne doit pas se lire
+  # « conteneur introuvable », alors que la 0.20 tourne.
+  if ! sudo docker info >/dev/null; then
+    echo "   0.20 ${1:-} : impossible de vérifier : « sudo docker » a échoué (mot de passe ?). Lancer « sudo -v », puis relancer." >&2
+    exit 1
+  fi
+  docker=(sudo docker)
+fi
 
 state() { # <service>
   "${docker[@]}" ps --filter label=com.docker.compose.project=baby-tracker \
     --filter "label=com.docker.compose.service=$1" --format '{{.Status}}'
 }
-bad() { echo "   0.20 ${1:-} : PAS EN BONNE SANTÉ ($2)" >&2; exit 1; }
 
 app="$(state app)"
 case "$app" in *"(healthy)"*) ;; *) bad "${1:-}" "app : « ${app:-introuvable} »" ;; esac
