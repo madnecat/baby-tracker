@@ -88,7 +88,7 @@ Toutes les saisies vont dans `events`. `created_by` → `entered_by` (le compte 
 | Type 0.20 | Personne en v1.0 | `details` 0.20 → v1.0 |
 |---|---|---|
 | `breastfeeding` | enfant | `side` + `firstSide` → `firstSide` et `sides` (temps à gauche et à droite) : `left` ou `right` → tout le temps actif (durée moins les pauses) sur ce côté. **`both` : la 0.20 ne sait pas combien de temps de chaque côté** → `sides` vide, `firstSide` gardé (pas de 50/50 inventé). `pauses` (`from`, `to`) → `pauses`, même contenu. `tags` → `quality` (une seule valeur en v1.0, maquette H2.6) : un seul tag est repris tel quel ; plusieurs tags gardent le plus parlant, dans cet ordre : `hard_latch`, `dozed`, `searching`, `efficient` (B-107) ; `afterFeed` → `afterFeed`. |
-| `bottle` | enfant | `volumeMl`, `contents` (`breast_milk`, `formula`) : copiés. |
+| `bottle` | enfant | `volumeMl`, `contents` (`breast_milk`, `formula`, `mixed`) : copiés. Bornes de la v1.0 (B-107) : volume entier de 1 à 1 000 ml (un volume décimal est arrondi), lieu d'une sortie de 100 caractères au plus (coupé), température de 30,0 à 45,0 °C (hors bornes : ligne signalée à la famille). |
 | `diaper` | enfant | `wet`, `dirty`, `consistency` : copiés. |
 | `sleep` | enfant | rien. |
 | `outing` | enfant | `location` (texte libre) → `location`. `notes` : non repris. |

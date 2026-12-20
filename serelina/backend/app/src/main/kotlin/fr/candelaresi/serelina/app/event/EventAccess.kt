@@ -46,8 +46,8 @@ internal fun JdbcTransaction.lockEntry(member: MembershipRow, eventId: EventId):
 }
 
 /** Un aidant change une saisie d'un enfant seulement s'il l'a faite ou si c'est un minuteur (`Event.caregiverMayChange`). */
-internal fun LockedEntry.checkMayChange(member: MembershipRow, accountId: AccountId) {
-    if (member.role.seesChildrenOnly && !row.event.caregiverMayChange(accountId)) throw forbiddenRole()
+internal fun LockedEntry.checkMayChange(member: MembershipRow, accountId: AccountId, now: Instant) {
+    if (member.role.seesChildrenOnly && !row.event.caregiverMayChange(accountId, now)) throw forbiddenRole()
 }
 
 /**
@@ -63,7 +63,7 @@ internal fun JdbcTransaction.changeEntry(
     change: (Event) -> EventOutcome<Event>,
 ): EventResponse {
     val entry = lockEntry(member, eventId)
-    entry.checkMayChange(member, accountId)
+    entry.checkMayChange(member, accountId, now)
     val before = entry.row.event
     val after = change(before).orThrow()
     if (after == before) return entry.row.toResponse()

@@ -119,14 +119,24 @@ class EventTest {
     }
 
     @Test
-    fun `un aidant change ses saisies et les minuteurs, ne supprime que les siennes`() {
+    fun `un aidant change ses saisies et les minuteurs en cours ou tout juste arretes, ne supprime que les siennes`() {
         val other = AccountId.random()
         val bottle = create(draft(EventType.BOTTLE, details = """{"volumeMl":120}""")).ok()
         val sleep = create(draft(EventType.SLEEP)).ok()
-        assertTrue(bottle.caregiverMayChange(ACCOUNT))
-        assertFalse(bottle.caregiverMayChange(other))
-        assertTrue(sleep.caregiverMayChange(other))
+        assertTrue(bottle.caregiverMayChange(ACCOUNT, NOW))
+        assertFalse(bottle.caregiverMayChange(other, NOW))
+        assertTrue(sleep.caregiverMayChange(other, NOW))
+        assertTrue(create(draft(EventType.SLEEP, end = "13:50:00")).ok().caregiverMayChange(other, NOW))
+        assertFalse(create(draft(EventType.SLEEP, end = "13:40:00")).ok().caregiverMayChange(other, NOW))
         assertFalse(sleep.caregiverMayDelete(other))
         assertTrue(sleep.caregiverMayDelete(ACCOUNT))
+    }
+
+    @Test
+    fun `PATCH - les cotes d'une tetee terminee ne depassent pas sa duree`() {
+        val feed = create(draft(EventType.BREASTFEEDING, start = "13:00:00", end = "13:30:00", details = """{"firstSide":"left"}""")).ok()
+        val refused = feed.correct(EventChanges(null, null, json("""{"sides":{"left":1500,"right":600}}""")), NOW).refusal()
+        assertEquals("details.sides", refused.field)
+        feed.correct(EventChanges(null, null, json("""{"sides":{"left":1200,"right":600}}""")), NOW).ok()
     }
 }

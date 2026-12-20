@@ -50,10 +50,12 @@ data class Event(
     fun isSameEntryAs(draft: EventDraft): Boolean = personId == draft.personId && type == draft.type
 
     /**
-     * Un aidant change une saisie d'un enfant (api.md, « Rôles ») s'il l'a faite, ou si c'est un minuteur :
-     * il peut en arrêter ou en corriger un, et dire la qualité d'une tétée qu'il vient d'arrêter (H2.6).
+     * Un aidant change une saisie d'un enfant (api.md, « Rôles ») s'il l'a faite, ou si c'est un minuteur en
+     * cours (l'arrêter, le corriger), ou arrêté depuis moins de [CAREGIVER_AFTER_STOP] : le temps de dire la
+     * qualité d'une tétée qu'il vient d'arrêter (H2.6). Pas une tétée finie depuis longtemps par un parent.
      */
-    fun caregiverMayChange(account: AccountId): Boolean = enteredBy == account || type.isTimer
+    fun caregiverMayChange(account: AccountId, now: Instant): Boolean =
+        enteredBy == account || (type.isTimer && (isRunning || checkNotNull(endedAt) >= now.minus(CAREGIVER_AFTER_STOP)))
 
     /** Un aidant ne supprime que ses propres saisies. */
     fun caregiverMayDelete(account: AccountId): Boolean = enteredBy == account
@@ -69,7 +71,18 @@ data class Event(
             event = event.copy(details = event.details.patched(type, patch, isRunning))
         }
         if (changes.startedAt != null || changes.endedAt != null) event = event.retimed(changes.startedAt, changes.endedAt, now)
-        event
+        event.also { it.checkSidesFit() }
+    }
+
+    /** Les côtés d'une tétée terminée ne dépassent pas sa durée, pauses ôtées (api.md « Saisies »). */
+    private fun checkSidesFit() {
+        val feed = details as? BreastfeedingDetails ?: return
+        val end = endedAt ?: return
+        val sides = feed.sides ?: return
+        val paused = feed.pauses.sumOf { Duration.between(it.from, it.to ?: end).seconds }
+        if (sides.totalSeconds > Duration.between(startedAt, end).seconds - paused) {
+            invalid("details.sides", "Sides add up to more than the feed")
+        }
     }
 
     private fun retimed(newStart: Instant?, newEnd: Instant?, now: Instant): Event {
@@ -95,6 +108,9 @@ data class Event(
     companion object {
         /** Une horloge de téléphone un peu en avance passe ; une saisie « demain » non. */
         val MAX_AHEAD: Duration = Duration.ofMinutes(5)
+
+        /** Après l'arrêt d'un minuteur, l'aidant peut encore le compléter (qualité, « Après ») pendant ce temps. */
+        val CAREGIVER_AFTER_STOP: Duration = Duration.ofMinutes(15)
 
         /**
          * `PUT` : la saisie, vérifiée. [medicationDose] est la dose de la fiche visée (prise de médicament) :

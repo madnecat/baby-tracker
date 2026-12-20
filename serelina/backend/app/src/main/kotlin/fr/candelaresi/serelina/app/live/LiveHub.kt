@@ -21,10 +21,15 @@ import kotlin.concurrent.thread
 class LiveHub(private val listener: LiveListener) {
     private val connections = ConcurrentHashMap<HouseholdId, MutableSet<LiveConnection>>()
     private val running = AtomicBoolean(false)
+    private val listening = AtomicBoolean(false)
     private var worker: Thread? = null
 
+    /** L'écoute de PostgreSQL est en place : sinon, une app branchée manquerait des avis sans le savoir. */
+    val isListening: Boolean get() = listening.get()
+
     fun register(connection: LiveConnection) {
-        connections.computeIfAbsent(connection.householdId) { ConcurrentHashMap.newKeySet() }.add(connection)
+        // L'ajout dans l'opération atomique : un ensemble vidé et retiré en même temps ne la perd pas.
+        connections.compute(connection.householdId) { _, set -> (set ?: ConcurrentHashMap.newKeySet()).apply { add(connection) } }
     }
 
     fun unregister(connection: LiveConnection) {
@@ -67,11 +72,14 @@ class LiveHub(private val listener: LiveListener) {
         while (running.get()) {
             try {
                 listener.listen({ running.get() }, onListening = {
+                    listening.set(true)
                     if (!first) disconnectAll()
                     first = false
                     delay = RETRY_FIRST_MILLIS
                 }, onSignal = ::dispatch)
             } catch (e: Exception) {
+                listening.set(false)
+                disconnectAll()
                 if (!running.get()) break
                 AppLog.error(LogEvent.LIVE_LISTENER_FAILED, e)
                 Thread.sleep(delay)

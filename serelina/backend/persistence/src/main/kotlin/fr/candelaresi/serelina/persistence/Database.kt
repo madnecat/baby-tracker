@@ -94,6 +94,8 @@ class Database(private val settings: DatabaseSettings) : AutoCloseable {
                 setProperty("ApplicationName", applicationName)
                 setProperty("tcpKeepAlive", "true")
                 setProperty("connectTimeout", "5")
+                // Une base partie sans couper la connexion : la sonde échoue vite au lieu d'attendre TCP.
+                setProperty("socketTimeout", "15")
             },
         )
 

@@ -137,6 +137,8 @@ class EventsTest {
             assertEquals(ErrorCode.NOT_FOUND, client.patchEvent(nanny, adultTemp.id, PatchEventRequest(details = details("""{"tenthsC":380}"""))).errorCode())
             assertEquals(ErrorCode.FORBIDDEN_ROLE, client.patchEvent(nanny, theirs.id, PatchEventRequest(details = details("""{"volumeMl":90}"""))).errorCode())
             assertEquals(ErrorCode.FORBIDDEN_ROLE, client.deleteEvent(nanny, theirs.id).errorCode())
+            // Un renvoi du même identifiant ne lui montre pas la saisie d'un parent.
+            assertEquals(ErrorCode.EVENT_ID_CONFLICT, client.putEvent(nanny, putRequest(lea.id, "bottle", details = """{"volumeMl":120}"""), theirs.id).errorCode())
             assertEquals(200, client.patchEvent(nanny, mine.id, PatchEventRequest(details = details("""{"dirty":true}"""))).status.value)
             assertEquals(204, client.deleteEvent(nanny, mine.id).status.value)
             // Un minuteur d'un enfant, même démarré par un parent, l'aidant peut l'arrêter.

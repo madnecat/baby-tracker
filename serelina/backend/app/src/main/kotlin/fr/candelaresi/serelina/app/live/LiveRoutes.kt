@@ -2,6 +2,8 @@ package fr.candelaresi.serelina.app.live
 
 import fr.candelaresi.serelina.app.http.ApiException
 import fr.candelaresi.serelina.app.http.blocking
+import fr.candelaresi.serelina.app.logging.AppLog
+import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.contract.ApiJson
 import fr.candelaresi.serelina.contract.ApiPaths
 import fr.candelaresi.serelina.contract.ErrorCode
@@ -17,6 +19,7 @@ import io.ktor.util.AttributeKey
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.Frame
 import io.ktor.websocket.close
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.consumeEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -36,7 +39,16 @@ private val AdmittedKey = AttributeKey<LiveConnection>("LiveConnection")
 fun Route.liveRoutes(live: LiveService, hub: LiveHub, recheckEvery: Duration) {
     route(ApiPaths.HOUSEHOLD_LIVE, HttpMethod.Get) {
         // Avant l'ouverture : les refus sont des réponses HTTP ordinaires (401, 403, 404), pas une connexion fermée.
-        install(createRouteScopedPlugin("LiveAdmission") { onCall { call -> call.attributes.put(AdmittedKey, live.admit(call)) } })
+        install(
+            createRouteScopedPlugin("LiveAdmission") {
+                onCall { call ->
+                    val connection = live.admit(call)
+                    // Pod qui démarre ou a perdu la base : l'app réessaie, plutôt que d'attendre des avis qui ne viendront pas.
+                    if (!hub.isListening) throw ApiException(ErrorCode.SERVICE_UNAVAILABLE, "Live updates are starting, try again")
+                    call.attributes.put(AdmittedKey, connection)
+                }
+            },
+        )
         webSocket {
             val connection = call.attributes[AdmittedKey]
             hub.register(connection)
@@ -70,7 +82,17 @@ private suspend fun DefaultWebSocketServerSession.serve(connection: LiveConnecti
         if (message is LiveMessage.Notice) send(noticeFrame(message.notice))
         // Revérifié sur demande (droits changés), et au moins toutes les [recheckEvery] (session expirée, compte bloqué).
         if (message == null || message == LiveMessage.Recheck || lastCheck.elapsedNow() >= recheckEvery) {
-            if (!blocking { live.stillAllowed(connection) }) {
+            val allowed = try {
+                blocking { live.stillAllowed(connection) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Base injoignable : on ne sait pas, l'app se reconnecte plus tard.
+                AppLog.error(LogEvent.LIVE_RECHECK_FAILED, e)
+                close(CloseReason(CloseReason.Codes.TRY_AGAIN_LATER, "reload"))
+                break
+            }
+            if (!allowed) {
                 close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "access changed"))
                 break
             }

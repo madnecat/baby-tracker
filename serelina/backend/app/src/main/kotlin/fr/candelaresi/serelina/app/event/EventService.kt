@@ -13,6 +13,7 @@ import fr.candelaresi.serelina.domain.event.EventChanges
 import fr.candelaresi.serelina.domain.event.EventDraft
 import fr.candelaresi.serelina.domain.event.Timer
 import fr.candelaresi.serelina.persistence.household.EventRow
+import fr.candelaresi.serelina.persistence.household.MembershipRow
 import fr.candelaresi.serelina.persistence.household.deleteEvent
 import fr.candelaresi.serelina.persistence.household.enabledFeaturesOf
 import fr.candelaresi.serelina.persistence.household.insertEvent
@@ -53,7 +54,7 @@ class EventService(
         return access.inMemberHousehold(accountId, rawHouseholdId) { member ->
             val household = member.householdId
             val kind = lockPersonFor(member, draft.personId)
-            lockEvent(household, draft.id)?.let { return@inMemberHousehold replayed(it, draft) }
+            lockEvent(household, draft.id)?.let { return@inMemberHousehold replayed(it, draft, member, accountId) }
             if (draft.type.feature !in enabledFeaturesOf(household, draft.personId)) throw featureDisabled()
             val dose = draft.medicationId?.let {
                 medicationDose(household, draft.personId, it) ?: invalid("medicationId", "No such medication for this person")
@@ -61,14 +62,16 @@ class EventService(
             val event = Event.create(draft, accountId, now, dose).orThrow()
             if (event.isRunning) Timer.checkCanStart(event.type, runningTimers(household, event.personId)).orThrow()
             // Un renvoi simultané du même identifiant (pour une autre personne) a pu l'écrire juste avant.
-            if (!insertEvent(household, event, now)) return@inMemberHousehold replayed(checkNotNull(lockEvent(household, draft.id)), draft)
+            if (!insertEvent(household, event, now)) return@inMemberHousehold replayed(checkNotNull(lockEvent(household, draft.id)), draft, member, accountId)
             eventChanged(household, event.personId, event.id, kind)
             SavedEvent(EventRow(event, now, now).toResponse(), created = true)
         }
     }
 
-    private fun replayed(existing: EventRow, draft: EventDraft): SavedEvent {
+    /** Un aidant ne relit par un renvoi que ses propres saisies : sinon, le même refus qu'un autre identifiant. */
+    private fun replayed(existing: EventRow, draft: EventDraft, member: MembershipRow, accountId: AccountId): SavedEvent {
         if (!existing.event.isSameEntryAs(draft)) throw eventIdConflict()
+        if (member.role.seesChildrenOnly && existing.event.enteredBy != accountId) throw eventIdConflict()
         return SavedEvent(existing.toResponse(), created = false)
     }
 
