@@ -133,6 +133,16 @@ echo 'export KUBECONFIG=~/.kube/config' >> ~/.bashrc && source ~/.bashrc   # sin
 kubectl get nodes        # une ligne, STATUS Ready
 ```
 
+**Ubuntu 26.04 : corriger le profil AppArmor des conteneurs.** Sur Ubuntu, AppArmor empêche deux processus d'un même conteneur de s'envoyer des signaux. Le profil chargé par le containerd de k3s ne reconnaît pas l'étiquette que leur donne Ubuntu (`cri-containerd.apparmor.d//&unconfined`). PostgreSQL ne démarre alors jamais : la création de la base reste bloquée, puis `pg_ctl: could not send stop signal … Permission denied`. Le symptôme se voit avec `sudo dmesg | grep 'apparmor="DENIED".*signal'`. C'est un bogue connu ([containerd#14485](https://github.com/containerd/containerd/issues/14485), [k3s#15079](https://github.com/k3s-io/k3s/issues/15079)). On installe le profil corrigé du dépôt. Il remplace celui de containerd dans le noyau, y compris pour les conteneurs qui tournent déjà, sans redémarrer k3s :
+
+```sh
+sudo apparmor_parser -Q -K ../host/apparmor-cri-containerd && echo "syntaxe ok"
+sudo cp ../host/apparmor-cri-containerd /etc/apparmor.d/cri-containerd-serelina
+sudo apparmor_parser -r /etc/apparmor.d/cri-containerd-serelina
+```
+
+Le fichier est dans `/etc/apparmor.d/`, donc Ubuntu le charge à chaque démarrage, avant k3s ; containerd voit alors un profil déjà chargé à ce nom et le garde. À retirer quand une version de k3s embarquera un containerd corrigé (checklist de `veille.md`).
+
 **Vérifier depuis le Mac** que rien de k3s n'est joignable depuis Internet (les deux commandes doivent échouer) :
 
 ```sh

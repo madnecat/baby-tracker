@@ -1,0 +1,58 @@
+# Profil AppArmor des conteneurs de k3s, corrigé pour Ubuntu 26.04 (docs/v1/operations.md, étape 1).
+#
+# Pourquoi : sur Ubuntu (kernel.apparmor_restrict_unprivileged_unconfined = 1), les processus des
+# conteneurs reçoivent l'étiquette empilée « cri-containerd.apparmor.d//&unconfined ». Le profil que
+# le containerd de k3s charge par défaut n'autorise les signaux qu'entre processus étiquetés
+# « cri-containerd.apparmor.d » : tout signal entre deux processus d'un même conteneur est refusé.
+# PostgreSQL 18 ne démarre pas (io workers jamais réveillés, pg_ctl ne peut pas s'arrêter).
+# Bogue connu : containerd/containerd#14485 (corrigé dans containerd, pas encore livré avec k3s),
+# k3s-io/k3s#15079. À retirer quand k3s embarquera un containerd corrigé.
+#
+# C'est le modèle de containerd 2.3 (contrib/apparmor/template.go), plus les deux lignes « //&unconfined ».
+# Installé dans /etc/apparmor.d/ et chargé AVANT k3s au démarrage du VPS : containerd garde alors ce
+# profil au lieu de charger le sien.
+abi <abi/3.0>,
+#include <tunables/global>
+
+profile cri-containerd.apparmor.d flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  network,
+  capability,
+  file,
+  umount,
+  # Host (privileged) processes may send signals to container processes.
+  signal (receive) peer=unconfined,
+  # runc may send signals to container processes.
+  signal (receive) peer=runc,
+  # crun may send signals to container processes.
+  signal (receive) peer=crun,
+  # Container processes may send signals amongst themselves.
+  signal (send,receive) peer=cri-containerd.apparmor.d,
+  # La correction : la même chose avec l'étiquette empilée d'Ubuntu.
+  signal (send,receive) peer=cri-containerd.apparmor.d//&unconfined,
+
+  deny @{PROC}/* w,   # deny write for all files directly in /proc (not in a subdir)
+  # deny write to files not in /proc/<number>/** or /proc/sys/**
+  deny @{PROC}/{[^1-9/],[^1-9/][^0-9/],[^1-9s/][^0-9y/][^0-9s/],[^1-9/][^0-9/][^0-9/][^0-9/]*}/** w,
+  deny @{PROC}/sys/[^k]** w,  # deny /proc/sys except /proc/sys/k* (effectively /proc/sys/kernel)
+  deny @{PROC}/sys/kernel/{?,??,[^s][^h][^m]**} w,  # deny everything except shm* in /proc/sys/kernel/
+  deny @{PROC}/sysrq-trigger rwklx,
+  deny @{PROC}/kcore rwklx,
+
+  deny mount,
+
+  deny /sys/[^f]*/** wklx,
+  deny /sys/f[^s]*/** wklx,
+  deny /sys/fs/[^c]*/** wklx,
+  deny /sys/fs/c[^g]*/** wklx,
+  deny /sys/fs/cg[^r]*/** wklx,
+  deny /sys/firmware/** rwklx,
+  deny /sys/devices/virtual/powercap/** rwklx,
+  deny /sys/kernel/security/** rwklx,
+
+  # allow processes within the container to trace each other,
+  # provided all other LSM and yama setting allow it.
+  ptrace (trace,tracedby,read,readby) peer=cri-containerd.apparmor.d,
+  ptrace (trace,tracedby,read,readby) peer=cri-containerd.apparmor.d//&unconfined,
+}

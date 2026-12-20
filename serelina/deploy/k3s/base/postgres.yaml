@@ -53,16 +53,26 @@ spec:
           ports:
             - name: postgres
               containerPort: 5432
-          # « Prêt » : la base accepte les connexions. Une base qui ne répond plus est redémarrée.
+          # « Démarrée » : la création de la base (premier démarrage) ou une récupération après un arrêt
+          # brutal peut prendre du temps ; tant que cette sonde n'a pas réussi, la sonde de vie ne tue
+          # pas le conteneur (jusqu'à 60 × 5 s). « Prête » : la base accepte les connexions. Une base
+          # qui ne répond plus est redémarrée.
+          startupProbe:
+            exec:
+              command: [pg_isready, -U, postgres, -d, serelina]
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 60
           readinessProbe:
             exec:
               command: [pg_isready, -U, postgres, -d, serelina]
             periodSeconds: 5
+            timeoutSeconds: 5
           livenessProbe:
             exec:
               command: [pg_isready, -U, postgres, -d, serelina]
-            initialDelaySeconds: 30
             periodSeconds: 20
+            timeoutSeconds: 5
             failureThreshold: 6
           resources:
             requests:
