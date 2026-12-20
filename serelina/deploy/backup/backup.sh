@@ -108,7 +108,8 @@ log INFO backup.started
 #    (dossier supprimé, mauvais mot de passe) : on ne recrée jamais un dépôt vide par-dessus.
 step=repository
 code=0
-restic cat config >/dev/null 2>&1 || code=$?
+# Son message d'erreur reste dans les logs du Job (la première fois : « repository does not exist »).
+restic cat config >/dev/null || code=$?
 if [ "$code" -eq 10 ]; then
   restic init >/dev/null
   log INFO backup.repository.created

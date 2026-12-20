@@ -30,7 +30,7 @@ services:
     restart: unless-stopped
 
   cloudflared: # in the Cloudflare dashboard, the public hostname points at http://app:8099
-    image: cloudflare/cloudflared:2026.11.1
+    image: cloudflare/cloudflared:2026.12.2
     command: tunnel --no-autoupdate run
     env_file: # TUNNEL_TOKEN=...
       - path: ./secrets/tunnel.env
