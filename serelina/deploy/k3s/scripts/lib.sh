@@ -17,7 +17,7 @@ die() { printf '\n\033[31mARRÊT : %s\033[0m\n' "$*" >&2; exit 1; }
 
 # La 0.20 doit répondre avant et après chaque étape (architecture.md, « Coexistence sur le VPS »).
 check_020() {
-  "$K3S_DIR/scripts/check-020.sh" "$1" || die "la 0.20 ne répond pas ($1) : on s'arrête, rien d'autre n'est fait"
+  "$K3S_DIR/scripts/check-020.sh" "$1" || die "vérification de la 0.20 ($1) pas concluante : on s'arrête, rien d'autre n'est fait"
 }
 
 # Un commit complet (40 caractères) : l'étiquette des images publiées par la CI au merge.
