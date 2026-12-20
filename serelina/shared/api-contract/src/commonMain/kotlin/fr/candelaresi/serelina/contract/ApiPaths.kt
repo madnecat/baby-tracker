@@ -18,6 +18,15 @@ object ApiPaths {
     const val AUTH_PASSWORD_RESET_CONFIRM = "$PREFIX/auth/password-reset/confirm"
     const val ME = "$PREFIX/me"
     const val ME_PASSWORD = "$PREFIX/me/password"
+
+    // Foyer, membres, invitations (B-105, api.md « Foyer, membres, invitations »).
+    // Les paramètres entre accolades sont ceux de Ktor : `{householdId}`, `{accountId}`, `{invitationId}`.
+    const val HOUSEHOLD = "$PREFIX/households/{householdId}"
+    const val HOUSEHOLD_MEMBER = "$HOUSEHOLD/members/{accountId}"
+    const val HOUSEHOLD_INVITATIONS = "$HOUSEHOLD/invitations"
+    const val HOUSEHOLD_INVITATION = "$HOUSEHOLD_INVITATIONS/{invitationId}"
+    const val INVITATIONS_INSPECT = "$PREFIX/invitations/inspect"
+    const val INVITATIONS_ACCEPT = "$PREFIX/invitations/accept"
 }
 
 /** En-têtes HTTP propres à Serelina. */

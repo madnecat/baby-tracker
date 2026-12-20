@@ -1,4 +1,4 @@
-package fr.candelaresi.serelina.persistence.account
+package fr.candelaresi.serelina.persistence
 
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import java.sql.Connection

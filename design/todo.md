@@ -5,6 +5,8 @@
 ## Design à reprendre
 
 - B-011 « Adapter le design » : corriger les maquettes selon `docs/v1/audit-design.md` (écarts, écrans manquants, les trois choix du 14 déc.). Attend le travail sur le front.
+- B-011 (vu par B-105, 20 déc.) : H5.1 montre « Papi · Invitation en attente » alors qu'une invitation n'a pas de nom (H5.2 ne demande que le rôle, l'API ne stocke que le rôle et la date limite) : écrire le rôle à la place (« Aidant · invitation en attente · expire dans 5 j »).
+- B-011 (vu par B-105) : la personne retirée d'un foyer retrouve un foyer vide à elle (décision de Thomas du 20 déc.) ; H5.6 « Pour revenir, il faudra une nouvelle invitation » reste juste.
 - B-011 : la durée du lien « mot de passe oublié » est arrêtée côté backend (1 heure, usage unique, B-115 `EmailLinkValidity`) : retirer « À confirmer : durée du lien » de la planche Compte-MotDePasse.
 - B-011 : un troisième e-mail « vous avez déjà un compte » (décision du 14 déc., B-115) : les planches Onboarding et Recap-Compte disent encore « deux e-mails », et la page « ★ Décisions » de l'artifact des designs est à mettre à jour.
 - B-011 : H6.7 « Mot de passe » montre encore trois champs (actuel, nouveau, « Confirmer ») sans « Afficher » : passer à deux champs, l'actuel et le nouveau avec « Afficher » (décision du 14 déc., déjà suivie par `POST /me/password` de B-103). Dans la légende, la règle s'appelle `PASSWORD_TOO_SHORT` (code d'erreur), pas `PASSWORD_MIN_LENGTH`.

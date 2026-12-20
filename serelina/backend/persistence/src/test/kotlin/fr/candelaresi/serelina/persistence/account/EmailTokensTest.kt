@@ -1,6 +1,5 @@
 package fr.candelaresi.serelina.persistence.account
 
-import fr.candelaresi.serelina.domain.household.HouseholdTimezone
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.testing.TestData
@@ -65,24 +64,6 @@ class EmailTokensTest {
                 // Le lien de mot de passe oublié n'a pas été annulé par la confirmation d'adresse.
                 assertNotNull(consumeEmailToken(reset, EmailTokenPurpose.RESET_PASSWORD, now))
             }
-        }
-    }
-
-    @Test
-    fun `le foyer d'un nouveau parent, foyer, fiche adulte et adhesion, sous la regle par ligne`() {
-        val account = TestData().use { it.unCompte(prenom = "Noa") }
-        Database(TestPostgres.appSettings).use { db ->
-            val household = db.central { createHouseholdForParent(account, "Noa", HouseholdTimezone.trusted("Europe/Paris"), now) }
-            val membership = assertNotNull(db.asAccount(account) { findMembership(account) })
-            assertEquals(household, membership.householdId)
-            assertEquals("parent", membership.role)
-            db.inHousehold(household) {
-                assertEquals("Europe/Paris", findHousehold(household)?.timezone?.value)
-                assertEquals(listOf("adult" to "Noa"), listPersons(childrenOnly = false).map { it.kind to it.displayName })
-                assertEquals(emptyList(), listPersons(childrenOnly = true))
-            }
-            // Sans foyer déclaré, rien n'est visible.
-            db.central { assertNull(findHousehold(household)) }
         }
     }
 }

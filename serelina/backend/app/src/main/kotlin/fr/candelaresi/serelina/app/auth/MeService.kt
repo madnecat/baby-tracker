@@ -6,10 +6,12 @@ import fr.candelaresi.serelina.contract.MeResponse
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.account.findAccount
-import fr.candelaresi.serelina.persistence.account.findHousehold
-import fr.candelaresi.serelina.persistence.account.findMembership
+import fr.candelaresi.serelina.domain.household.Role
 import fr.candelaresi.serelina.persistence.account.isAdmin
-import fr.candelaresi.serelina.persistence.account.listPersons
+import fr.candelaresi.serelina.persistence.household.PersonRow
+import fr.candelaresi.serelina.persistence.household.findHousehold
+import fr.candelaresi.serelina.persistence.household.findMembership
+import fr.candelaresi.serelina.persistence.household.listPersons
 
 /** Le compte connecté tel que l'app le voit : `GET /me`, et la réponse d'une connexion (B-103). */
 class MeService(private val database: Database) {
@@ -20,21 +22,12 @@ class MeService(private val database: Database) {
         val household = membership?.let { m ->
             database.inHousehold(m.householdId) {
                 val h = findHousehold(m.householdId) ?: return@inHousehold null
-                val persons = listPersons(childrenOnly = m.role == "caregiver")
+                val persons = listPersons(childrenOnly = m.role == Role.CAREGIVER)
                 MeHousehold(
                     id = h.id.value.toString(),
                     timezone = h.timezone.value,
-                    role = m.role,
-                    persons = persons.map {
-                        MePerson(
-                            id = it.id.value.toString(),
-                            kind = it.kind,
-                            displayName = it.displayName,
-                            sex = it.sex,
-                            birthDate = it.birthDate?.toString(),
-                            dueDate = it.dueDate?.toString(),
-                        )
-                    },
+                    role = m.role.code,
+                    persons = persons.map { it.toMePerson() },
                 )
             }
         }
@@ -51,3 +44,13 @@ class MeService(private val database: Database) {
         )
     }
 }
+
+/** Une personne telle que l'API la montre (`GET /me`, `GET /households/{h}`). */
+internal fun PersonRow.toMePerson() = MePerson(
+    id = id.value.toString(),
+    kind = kind,
+    displayName = displayName,
+    sex = sex,
+    birthDate = birthDate?.toString(),
+    dueDate = dueDate?.toString(),
+)

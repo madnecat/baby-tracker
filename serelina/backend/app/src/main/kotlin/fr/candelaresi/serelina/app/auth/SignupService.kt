@@ -2,6 +2,9 @@ package fr.candelaresi.serelina.app.auth
 
 import fr.candelaresi.serelina.app.auth.EmailLinks.consumeLink
 import fr.candelaresi.serelina.app.auth.EmailLinks.issueLink
+import fr.candelaresi.serelina.app.household.InvitationLinks
+import fr.candelaresi.serelina.app.household.Joining.settleVerifiedAccount
+import fr.candelaresi.serelina.app.household.logJoined
 import fr.candelaresi.serelina.app.http.ApiException
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
@@ -22,13 +25,12 @@ import fr.candelaresi.serelina.domain.account.SignupAgain
 import fr.candelaresi.serelina.domain.household.HouseholdTimezone
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.account.EmailTokenPurpose
-import fr.candelaresi.serelina.persistence.account.createHouseholdForParent
 import fr.candelaresi.serelina.persistence.account.deleteAbandonedAccounts
 import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.account.findAccountByEmail
-import fr.candelaresi.serelina.persistence.account.findMembership
 import fr.candelaresi.serelina.persistence.account.insertAccount
 import fr.candelaresi.serelina.persistence.account.saveAccount
+import fr.candelaresi.serelina.persistence.account.setPendingInvitation
 import java.time.Clock
 import java.time.Instant
 
@@ -53,7 +55,8 @@ class SignupService(
      *   et annule les anciens liens (personne ne bloque une adresse en l'inscrivant sans la confirmer) ;
      * - un compte **confirmé** : rien ne change, et l'adresse reçoit « vous avez déjà un compte ».
      * Le mot de passe est haché dans tous les cas : le temps de réponse ne dit rien du compte.
-     * Le foyer n'est créé qu'à la confirmation ([verifyEmail]).
+     * Le foyer n'est créé qu'à la confirmation ([verifyEmail]) ; avec `invitationToken` (B-105), c'est
+     * là aussi que le compte rejoint le foyer qui l'invite.
      */
     fun signup(request: SignupRequest, clientIp: String) {
         val displayName = AccountRules.normalizeDisplayName(request.displayName)
@@ -63,6 +66,10 @@ class SignupService(
         if (request.language !in AccountRules.LANGUAGES) invalid("language", "Language must be fr or en")
         if (!request.healthConsent || !request.termsAccepted) {
             throw ApiException(ErrorCode.CONSENT_REQUIRED, "Health data consent and terms must both be accepted")
+        }
+        // L'invitation éventuelle (B-105) : seulement son hachage, utilisé à la confirmation de l'adresse.
+        val invitationHash = request.invitationToken?.let {
+            InvitationLinks.hashOf(it) ?: invalid("invitationToken", "Invitation token is not valid")
         }
         // Un e-mail de confirmation par minute et par adresse, que le compte existe ou non ; 20 par heure par IP.
         limiter.take(AttemptLimit.EMAILS_PER_IP, clientIp)
@@ -77,12 +84,14 @@ class SignupService(
             if (existing == null) {
                 val account = Account.signup(email, passwordHash, displayName, request.language, now)
                 insertAccount(account, now)
+                setPendingInvitation(account.id, invitationHash)
                 issueLink(account.id, EmailTokenPurpose.VERIFY_EMAIL, token, now)
                 return@central SignupOutcome.Created(account)
             }
             when (val again = existing.signupAgain(passwordHash, displayName, request.language, now)) {
                 is SignupAgain.Replaced -> {
                     saveAccount(again.account, now)
+                    setPendingInvitation(existing.id, invitationHash)
                     issueLink(existing.id, EmailTokenPurpose.VERIFY_EMAIL, token, now)
                     SignupOutcome.Replaced(again.account)
                 }
@@ -136,24 +145,26 @@ class SignupService(
     }
 
     /**
-     * `POST /auth/verify-email` : le lien de l'e-mail. Confirme l'adresse, crée le foyer du parent
-     * (avec le fuseau envoyé par l'app) et ouvre une session : le lien ouvre directement l'app (H7.2 bis).
+     * `POST /auth/verify-email` : le lien de l'e-mail. Confirme l'adresse, fait rejoindre le foyer de
+     * l'invitation notée à l'inscription si elle est encore valable (B-105), sinon crée le foyer du parent
+     * (avec le fuseau envoyé par l'app), et ouvre une session : le lien ouvre directement l'app (H7.2 bis).
      * Un lien inconnu, déjà utilisé ou expiré : `TOKEN_INVALID`.
      */
     fun verifyEmail(request: VerifyEmailRequest): OpenedSession {
         val timezone = HouseholdTimezone.parse(request.timezone)
             ?: invalid("timezone", "Timezone must be an IANA region, like Europe/Paris")
         val now = Instant.now(clock)
-        val accountId = database.central {
+        val (accountId, joined) = database.central {
             val id = consumeLink(request.token, EmailTokenPurpose.VERIFY_EMAIL, now) ?: return@central null
             val account = findAccount(id) ?: return@central null
             if (account.signInRefusal() == SignInRefusal.BLOCKED) throw blocked()
             saveAccount(account.verify(now), now)
-            // Le foyer du parent, s'il n'en a pas encore (B-105 ajoutera l'invitation).
-            if (findMembership(id) == null) createHouseholdForParent(id, account.displayName, timezone, now)
-            id
+            id to settleVerifiedAccount(account, timezone, now)
         } ?: throw tokenInvalid()
-        withAccount(accountId) { AppLog.info(LogEvent.ACCOUNT_VERIFIED) }
+        withAccount(accountId) {
+            AppLog.info(LogEvent.ACCOUNT_VERIFIED)
+            joined?.let(::logJoined)
+        }
         return sessions.open(accountId)
     }
 }
