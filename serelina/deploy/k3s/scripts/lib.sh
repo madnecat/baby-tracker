@@ -15,6 +15,11 @@ step() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok() { printf '   ok : %s\n' "$*"; }
 die() { printf '\n\033[31mARRÊT : %s\033[0m\n' "$*" >&2; exit 1; }
 
+# Ces scripts ne tournent que sur le VPS (k3s et la 0.20 y sont), jamais sur le Mac ou le PC : lancés
+# ailleurs, ils ne trouveraient pas la 0.20 et feraient croire qu'elle est tombée (le 20 déc.).
+[ "$(uname -s)" = Linux ] && command -v k3s >/dev/null 2>&1 \
+  || die "ce script se lance sur le VPS, en SSH, dans ~/serelina/serelina/deploy/k3s : pas sur cet ordinateur"
+
 # La 0.20 doit répondre avant et après chaque étape (architecture.md, « Coexistence sur le VPS »).
 check_020() {
   "$K3S_DIR/scripts/check-020.sh" "$1" || die "vérification de la 0.20 ($1) pas concluante : on s'arrête, rien d'autre n'est fait"

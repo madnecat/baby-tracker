@@ -7,6 +7,10 @@
 #   - si CHECK_020_URL est posée (ex. dans ~/.bashrc : l'adresse publique d'une page de la 0.20),
 #     la 0.20 répond depuis Internet, à travers son tunnel.
 set -euo pipefail
+if [ "$(uname -s)" != Linux ] || ! command -v k3s >/dev/null 2>&1; then
+  echo "   ce script se lance sur le VPS, en SSH, dans ~/serelina/serelina/deploy/k3s : pas sur cet ordinateur" >&2
+  exit 1
+fi
 bad() { echo "   0.20 ${1:-} : PAS EN BONNE SANTÉ ($2)" >&2; exit 1; }
 
 docker=(docker)
