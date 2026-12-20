@@ -41,7 +41,7 @@ class HouseholdsTest {
                 assertEquals("Europe/Paris", findHousehold(household)?.timezone?.value)
                 assertEquals(listOf("adult" to "Noa"), listPersons(childrenOnly = false).map { it.kind to it.displayName })
                 assertEquals(emptyList(), listPersons(childrenOnly = true))
-                assertTrue(householdUsage(household, account, now).isEmpty)
+                assertTrue(householdUsage(household, account).isEmpty)
             }
             // Sans foyer déclaré, rien n'est visible.
             db.central { assertNull(findHousehold(household)) }
@@ -56,7 +56,7 @@ class HouseholdsTest {
             val avecSaisie = data.unFoyer().also { data.uneTetee(it, it.parentPerson) }
             Database(TestPostgres.appSettings).use { db ->
                 for ((foyer, attendu) in listOf(avecEnfant to "enfant", avecMembre to "membre", avecSaisie to "saisie")) {
-                    val usage = db.inHousehold(foyer.id) { householdUsage(foyer.id, foyer.parent, now) }
+                    val usage = db.inHousehold(foyer.id) { householdUsage(foyer.id, foyer.parent) }
                     assertFalse(usage.isEmpty, attendu)
                 }
             }

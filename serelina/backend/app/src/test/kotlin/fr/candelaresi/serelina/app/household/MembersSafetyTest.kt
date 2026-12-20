@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.app.household
 
+import io.ktor.http.HttpStatusCode
 import fr.candelaresi.serelina.app.auth.authClient
 import fr.candelaresi.serelina.app.auth.errorCode
 import fr.candelaresi.serelina.app.auth.withBearer
@@ -102,14 +103,15 @@ class MembersSafetyTest {
     }
 
     @Test
-    fun `un foyer qui attend une invitation envoyee n'est pas vide`() {
+    fun `un foyer qui n'a qu'une invitation envoyee est vide, et son invitation disparait avec lui`() {
         val mailbox = InMemoryEmailSender()
         serelinaTest(testDeps(mailbox = mailbox)) {
             val client = authClient()
             val alix = client.someone(mailbox, "Alix")
             val camille = client.someone(mailbox, "Camille")
-            client.newInvitation(alix, "parent")
-            assertEquals(ErrorCode.ALREADY_IN_HOUSEHOLD, client.accept(alix, client.newInvitation(camille, "parent").token).errorCode())
+            val envoyee = client.newInvitation(alix, "parent")
+            assertEquals(HttpStatusCode.OK, client.accept(alix, client.newInvitation(camille, "parent").token).status)
+            assertEquals(ErrorCode.INVITATION_INVALID, client.inspect(envoyee.token).errorCode())
         }
     }
 }

@@ -13,8 +13,9 @@ data class HouseholdUsage(
     val otherPersons: Int,
     /** Saisies, médicaments, mesures de croissance et poches du congélateur, toutes personnes confondues. */
     val records: Int,
-    /** Des invitations envoyées et encore en attente : le foyer attend quelqu'un, il n'est pas abandonné. */
-    val pendingInvitations: Int = 0,
+    // Les invitations en attente ne comptent pas (décision de Thomas du 2026-12-20) : l'écran « Inviter »
+    // en crée une dès qu'il s'ouvre, et deux parents inscrits chacun de leur côté ne pourraient plus se
+    // rejoindre. Elles disparaissent avec le foyer supprimé (`ON DELETE CASCADE`), leur lien ne marche plus.
 ) {
-    val isEmpty: Boolean get() = otherMembers == 0 && otherPersons == 0 && records == 0 && pendingInvitations == 0
+    val isEmpty: Boolean get() = otherMembers == 0 && otherPersons == 0 && records == 0
 }

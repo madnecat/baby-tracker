@@ -11,15 +11,12 @@ import fr.candelaresi.serelina.persistence.schema.EventsTable
 import fr.candelaresi.serelina.persistence.schema.FreezerBagsTable
 import fr.candelaresi.serelina.persistence.schema.GrowthMeasurementsTable
 import fr.candelaresi.serelina.persistence.schema.HouseholdsTable
-import fr.candelaresi.serelina.persistence.schema.InvitationsTable
 import fr.candelaresi.serelina.persistence.schema.MedicationsTable
 import fr.candelaresi.serelina.persistence.schema.MembershipsTable
 import fr.candelaresi.serelina.persistence.schema.PersonsTable
 import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
-import org.jetbrains.exposed.v1.core.greater
-import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.neq
 import org.jetbrains.exposed.v1.core.vendors.ForUpdateOption
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
@@ -98,9 +95,9 @@ fun JdbcTransaction.createHouseholdForParent(accountId: AccountId, displayName: 
 
 /**
  * Ce que contient le foyer déclaré, pour savoir s'il est vide (`HouseholdUsage`) : tout sauf l'adhésion
- * et la fiche adulte de [accountId], invitations encore en attente comprises.
+ * et la fiche adulte de [accountId]. Les invitations en attente ne comptent pas (`HouseholdUsage`).
  */
-fun JdbcTransaction.householdUsage(householdId: HouseholdId, accountId: AccountId, now: Instant): HouseholdUsage {
+fun JdbcTransaction.householdUsage(householdId: HouseholdId, accountId: AccountId): HouseholdUsage {
     val ownPerson = MembershipsTable.select(MembershipsTable.personId)
         .where { (MembershipsTable.householdId eq householdId) and (MembershipsTable.accountId eq accountId) }
         .singleOrNull()?.get(MembershipsTable.personId)
@@ -114,15 +111,10 @@ fun JdbcTransaction.householdUsage(householdId: HouseholdId, accountId: AccountI
         MedicationsTable.selectAll().where { MedicationsTable.householdId eq householdId }.count() +
         GrowthMeasurementsTable.selectAll().where { GrowthMeasurementsTable.householdId eq householdId }.count() +
         FreezerBagsTable.selectAll().where { FreezerBagsTable.householdId eq householdId }.count()
-    val pendingInvitations = InvitationsTable.selectAll().where {
-        (InvitationsTable.householdId eq householdId) and InvitationsTable.usedAt.isNull() and
-            InvitationsTable.revokedAt.isNull() and (InvitationsTable.expiresAt greater now)
-    }.count()
     return HouseholdUsage(
         otherMembers = otherMembers.toInt(),
         otherPersons = otherPersons.toInt(),
         records = records.toInt(),
-        pendingInvitations = pendingInvitations.toInt(),
     )
 }
 

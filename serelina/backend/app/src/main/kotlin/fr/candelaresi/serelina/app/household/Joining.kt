@@ -63,7 +63,7 @@ internal object Joining {
         if (current != null && current !in locked) return Outcome.Refused(JoinRefusal.CURRENT_HOUSEHOLD_NOT_EMPTY)
         val usage = current?.takeIf { it != target }?.let {
             declare(Database.HOUSEHOLD_SETTING, it.value.toString())
-            householdUsage(it, accountId, now)
+            householdUsage(it, accountId)
         }
         invitation.joinRefusal(current, usage)?.let { return Outcome.Refused(it) }
 
