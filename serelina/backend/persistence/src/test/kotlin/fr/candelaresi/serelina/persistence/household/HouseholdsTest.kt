@@ -39,8 +39,8 @@ class HouseholdsTest {
             assertNotNull(membership.personId)
             db.inHousehold(household) {
                 assertEquals("Europe/Paris", findHousehold(household)?.timezone?.value)
-                assertEquals(listOf("adult" to "Noa"), listPersons(childrenOnly = false).map { it.kind to it.displayName })
-                assertEquals(emptyList(), listPersons(childrenOnly = true))
+                assertEquals(listOf("adult" to "Noa"), listPersons(household, childrenOnly = false).map { it.kind to it.displayName })
+                assertEquals(emptyList(), listPersons(household, childrenOnly = true))
                 assertTrue(householdUsage(household, account).isEmpty)
             }
             // Sans foyer déclaré, rien n'est visible.
@@ -75,12 +75,12 @@ class HouseholdsTest {
                     updateMemberRole(foyer.id, aidant, Role.PARENT, "Camille", now)
                     assertEquals(2, loadHousehold(foyer.id).members.count { it.role == Role.PARENT })
                     // Devenu parent : une fiche adulte à son prénom.
-                    assertTrue("Camille" in listPersons(childrenOnly = false).map { it.displayName })
+                    assertTrue("Camille" in listPersons(foyer.id, childrenOnly = false).map { it.displayName })
                     updateMemberRole(foyer.id, foyer.parent, Role.CAREGIVER, "inutilisé", now)
                     deleteMembership(foyer.id, foyer.parent)
                     assertEquals(listOf(aidant), loadHousehold(foyer.id).members.map { it.accountId })
                     // La fiche de l'ancien parent reste, avec ses saisies.
-                    assertTrue(listPersons(childrenOnly = false).any { it.id == foyer.parentPerson })
+                    assertTrue(listPersons(foyer.id, childrenOnly = false).any { it.id == foyer.parentPerson })
                 }
             }
         }

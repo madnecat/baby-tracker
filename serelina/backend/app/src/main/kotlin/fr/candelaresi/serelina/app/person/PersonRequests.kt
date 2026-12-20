@@ -52,6 +52,7 @@ private fun ChildProblem.toApiException(): ApiException = when (this) {
 private fun ChildProblem.message(): String = when (this) {
     ChildProblem.NAME_REQUIRED -> "A born child needs a name"
     ChildProblem.NAME_TOO_LONG -> "Name is too long"
+    ChildProblem.NAME_INVALID -> "Name contains a control character"
     ChildProblem.DATE_REQUIRED -> "Give a birth date or a due date"
     ChildProblem.TWO_DATES -> "Give a birth date or a due date, not both"
     ChildProblem.BIRTH_IN_FUTURE -> "Birth date cannot be in the future"

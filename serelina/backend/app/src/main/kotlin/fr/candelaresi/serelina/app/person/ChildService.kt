@@ -16,7 +16,6 @@ import fr.candelaresi.serelina.domain.person.Child
 import fr.candelaresi.serelina.domain.person.ChildChanges
 import fr.candelaresi.serelina.domain.person.Feature
 import fr.candelaresi.serelina.domain.person.contractionsEndAfterBirth
-import fr.candelaresi.serelina.persistence.household.countExpectedChildren
 import fr.candelaresi.serelina.persistence.household.deleteChild
 import fr.candelaresi.serelina.persistence.household.disableForAdults
 import fr.candelaresi.serelina.persistence.household.enableUnsetFeatures
@@ -24,6 +23,7 @@ import fr.candelaresi.serelina.persistence.household.findHousehold
 import fr.candelaresi.serelina.persistence.household.findPerson
 import fr.candelaresi.serelina.persistence.household.insertChild
 import fr.candelaresi.serelina.persistence.household.lockChild
+import fr.candelaresi.serelina.persistence.household.lockExpectedChildren
 import fr.candelaresi.serelina.persistence.household.updateChild
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import java.time.Clock
@@ -51,7 +51,7 @@ class ChildService(
             val child = Child.create(PersonId.random(), request.displayName, sex, birthDate, dueDate, reference, today(id, now)).orThrow()
             insertChild(id, child, now)
             enableUnsetFeatures(id, child.id, Feature.ESSENTIALS, now)
-            view(child.id)
+            view(id, child.id)
         }
     }
 
@@ -66,9 +66,9 @@ class ChildService(
         )
         val now = Instant.now(clock)
         return access.inParentHousehold(accountId, rawHouseholdId) { id ->
-            val child = lockChild(personIdOf(rawPersonId)) ?: throw notFound()
-            updateChild(child.edit(changes, today(id, now)).orThrow(), now)
-            view(child.id)
+            val child = lockChild(id, personIdOf(rawPersonId)) ?: throw notFound()
+            updateChild(id, child.edit(changes, today(id, now)).orThrow(), now)
+            view(id, child.id)
         }
     }
 
@@ -82,19 +82,19 @@ class ChildService(
         val sex = request.sex?.let(::sexOf)
         val now = Instant.now(clock)
         return access.inParentHousehold(accountId, rawHouseholdId) { id ->
-            val child = lockChild(personIdOf(rawPersonId)) ?: throw notFound()
-            updateChild(child.born(birthDate, request.displayName, sex, today(id, now)).orThrow(), now)
+            val child = lockChild(id, personIdOf(rawPersonId)) ?: throw notFound()
+            updateChild(id, child.born(birthDate, request.displayName, sex, today(id, now)).orThrow(), now)
             enableUnsetFeatures(id, child.id, Feature.ESSENTIALS, now)
-            if (contractionsEndAfterBirth(countExpectedChildren().toInt())) disableForAdults(Feature.CONTRACTIONS, now)
-            view(child.id)
+            if (contractionsEndAfterBirth(lockExpectedChildren(id))) disableForAdults(id, Feature.CONTRACTIONS, now)
+            view(id, child.id)
         }
     }
 
     /** `DELETE /households/{h}/persons/{p}` : l'enfant et toutes ses saisies (confirmé dans l'app avant). */
     fun delete(accountId: AccountId, rawHouseholdId: String?, rawPersonId: String?) {
         val household = access.inParentHousehold(accountId, rawHouseholdId) { id ->
-            val child = lockChild(personIdOf(rawPersonId)) ?: throw notFound()
-            deleteChild(child.id)
+            val child = lockChild(id, personIdOf(rawPersonId)) ?: throw notFound()
+            deleteChild(id, child.id)
             id
         }
         AppLog.info(LogEvent.HOUSEHOLD_CHILD_DELETED, LogField.HOUSEHOLD_ID to household.value)
@@ -104,5 +104,5 @@ class ChildService(
     private fun JdbcTransaction.today(id: HouseholdId, now: Instant): LocalDate =
         LocalDate.ofInstant(now, ZoneId.of(checkNotNull(findHousehold(id)).timezone.value))
 
-    private fun JdbcTransaction.view(personId: PersonId): MePerson = checkNotNull(findPerson(personId)).toMePerson()
+    private fun JdbcTransaction.view(id: HouseholdId, personId: PersonId): MePerson = checkNotNull(findPerson(id, personId)).toMePerson()
 }

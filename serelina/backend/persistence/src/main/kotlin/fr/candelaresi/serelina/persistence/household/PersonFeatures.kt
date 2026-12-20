@@ -18,18 +18,19 @@ import org.jetbrains.exposed.v1.jdbc.upsert
 import java.time.Instant
 
 // Le dépôt des fonctions à la carte (B-106 ; base-de-donnees.md, table `person_features`), dans le foyer
-// déclaré. Une ligne par personne et par fonction déjà choisie ; pas de ligne : jamais activée. Désactiver
+// déclaré (et toujours filtré sur lui, en plus de la règle par ligne). Une ligne par personne et par fonction déjà choisie ; pas de ligne : jamais activée. Désactiver
 // garde la ligne (`enabled = false`) : les saisies sont cachées, jamais effacées.
 
 /** Les fonctions activées de chaque personne du foyer déclaré, dans l'ordre de [Feature]. */
-fun JdbcTransaction.enabledFeaturesByPerson(): Map<PersonId, List<Feature>> = enabledFeaturesWhere(null)
+fun JdbcTransaction.enabledFeaturesByPerson(householdId: HouseholdId): Map<PersonId, List<Feature>> = enabledFeaturesWhere(householdId, null)
 
 /** Les fonctions activées de [personId], dans l'ordre de [Feature]. */
-fun JdbcTransaction.enabledFeaturesOf(personId: PersonId): List<Feature> = enabledFeaturesWhere(personId)[personId].orEmpty()
+fun JdbcTransaction.enabledFeaturesOf(householdId: HouseholdId, personId: PersonId): List<Feature> =
+    enabledFeaturesWhere(householdId, personId)[personId].orEmpty()
 
-private fun JdbcTransaction.enabledFeaturesWhere(personId: PersonId?): Map<PersonId, List<Feature>> =
+private fun JdbcTransaction.enabledFeaturesWhere(householdId: HouseholdId, personId: PersonId?): Map<PersonId, List<Feature>> =
     PersonFeaturesTable.select(PersonFeaturesTable.personId, PersonFeaturesTable.feature)
-        .where { (PersonFeaturesTable.enabled eq true) and (if (personId == null) Op.TRUE else PersonFeaturesTable.personId eq personId) }
+        .where { (PersonFeaturesTable.householdId eq householdId) and (PersonFeaturesTable.enabled eq true) and (if (personId == null) Op.TRUE else PersonFeaturesTable.personId eq personId) }
         .groupBy({ it[PersonFeaturesTable.personId] }, { Feature.trusted(it[PersonFeaturesTable.feature]) })
         .mapValues { (_, features) -> features.sortedBy { it.ordinal } }
 
@@ -59,10 +60,11 @@ fun JdbcTransaction.enableUnsetFeatures(householdId: HouseholdId, personId: Pers
 }
 
 /** Désactive [feature] sur toutes les fiches adultes du foyer déclaré qui l'avaient activée (après le jour J). */
-fun JdbcTransaction.disableForAdults(feature: Feature, now: Instant) {
-    val adults = PersonsTable.select(PersonsTable.id).where { PersonsTable.kind eq PersonKind.ADULT.code }
+fun JdbcTransaction.disableForAdults(householdId: HouseholdId, feature: Feature, now: Instant) {
+    val adults = PersonsTable.select(PersonsTable.id)
+        .where { (PersonsTable.householdId eq householdId) and (PersonsTable.kind eq PersonKind.ADULT.code) }
     PersonFeaturesTable.update({
-        (PersonFeaturesTable.feature eq feature.code) and (PersonFeaturesTable.enabled eq true) and
+        (PersonFeaturesTable.householdId eq householdId) and (PersonFeaturesTable.feature eq feature.code) and (PersonFeaturesTable.enabled eq true) and
             (PersonFeaturesTable.personId inSubQuery adults)
     }) {
         it[enabled] = false

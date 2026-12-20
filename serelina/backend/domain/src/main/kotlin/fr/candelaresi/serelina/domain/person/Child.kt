@@ -10,10 +10,14 @@ import java.time.LocalDate
  * Il garde les règles qui doivent toujours tenir :
  * - un enfant est **né** (date de naissance) ou **à venir** (date prévue seulement) ;
  * - un enfant né a toujours un prénom ; « à venir », le prénom est facultatif (H7.4 « facultatif si à venir ») ;
- * - la naissance n'est jamais dans le futur ; la date prévue reste plausible ([DUE_DATE_PAST_DAYS], [DUE_DATE_AHEAD_DAYS]) ;
- * - la référence OMS ne sert que quand le sexe est « non précisé » (H4.7) : elle s'efface sinon.
+ *   un prénom n'a jamais de caractère de contrôle (comme celui d'un compte, `AccountRules`) ;
+ * - la naissance n'est jamais dans le futur ; une date prévue choisie (création, modification) est plausible
+ *   ([DUE_DATE_PAST_DAYS], [DUE_DATE_AHEAD_DAYS]) : une date déjà enregistrée n'est pas rejugée, sinon un bébé
+ *   en retard ne pourrait plus être renommé ;
+ * - la référence OMS ne sert que quand le sexe est « non précisé » (H4.7). Elle est gardée si le sexe change :
+ *   « demandée une seule fois », même si l'on revient à « non précisé ».
  *
- * Après le jour J, la date prévue reste (elle servira à l'âge corrigé d'un prématuré, B-109).
+ * Après le jour J, la date prévue est gardée (sans usage en v1.0).
  * « Aujourd'hui » est le jour du fuseau du foyer, passé par le service. Ni base ni HTTP ici.
  */
 data class Child(
@@ -36,16 +40,16 @@ data class Child(
     fun edit(changes: ChildChanges, today: LocalDate): ChildResult {
         if (changes.birthDate != null && isExpected) return ChildResult.Invalid(ChildProblem.USE_BIRTH)
         if (changes.dueDate != null && !isExpected) return ChildResult.Invalid(ChildProblem.DUE_DATE_AFTER_BIRTH)
-        val sex = changes.sex ?: sex
         return validated(
             copy(
                 displayName = if (changes.displayName != null) cleanName(changes.displayName) else displayName,
-                sex = sex,
+                sex = changes.sex ?: sex,
                 birthDate = changes.birthDate ?: birthDate,
                 dueDate = changes.dueDate ?: dueDate,
                 growthReference = changes.growthReference ?: growthReference,
             ),
             today,
+            dueDateChosen = changes.dueDate != null,
         )
     }
 
@@ -59,6 +63,7 @@ data class Child(
                 birthDate = birthDate,
             ),
             today,
+            dueDateChosen = false,
         )
     }
 
@@ -84,21 +89,22 @@ data class Child(
         ): ChildResult = when {
             birthDate == null && dueDate == null -> ChildResult.Invalid(ChildProblem.DATE_REQUIRED)
             birthDate != null && dueDate != null -> ChildResult.Invalid(ChildProblem.TWO_DATES)
-            else -> validated(Child(id, cleanName(displayName), sex, birthDate, dueDate, growthReference), today)
+            else -> validated(Child(id, cleanName(displayName), sex, birthDate, dueDate, growthReference), today, dueDateChosen = true)
         }
 
-        private fun validated(child: Child, today: LocalDate): ChildResult {
+        /** [dueDateChosen] : la date prévue vient d'être choisie, et doit donc être plausible aujourd'hui. */
+        private fun validated(child: Child, today: LocalDate, dueDateChosen: Boolean): ChildResult {
             val name = child.displayName
+            val dueDate = child.dueDate
             val problem = when {
                 name != null && name.codePointCount(0, name.length) > NAME_MAX_LENGTH -> ChildProblem.NAME_TOO_LONG
+                name != null && name.any { it.isISOControl() } -> ChildProblem.NAME_INVALID
                 name == null && !child.isExpected -> ChildProblem.NAME_REQUIRED
                 child.birthDate != null && child.birthDate.isAfter(today) -> ChildProblem.BIRTH_IN_FUTURE
-                child.isExpected && !dueDateIsPlausible(checkNotNull(child.dueDate), today) -> ChildProblem.DUE_DATE_OUT_OF_RANGE
+                dueDateChosen && dueDate != null && !dueDateIsPlausible(dueDate, today) -> ChildProblem.DUE_DATE_OUT_OF_RANGE
                 else -> null
             }
-            if (problem != null) return ChildResult.Invalid(problem)
-            val reference = if (child.sex == Sex.UNSPECIFIED) child.growthReference else null
-            return ChildResult.Valid(child.copy(growthReference = reference))
+            return if (problem == null) ChildResult.Valid(child) else ChildResult.Invalid(problem)
         }
 
         private fun dueDateIsPlausible(dueDate: LocalDate, today: LocalDate): Boolean =
@@ -131,6 +137,9 @@ sealed interface ChildResult {
 enum class ChildProblem(val field: String) {
     NAME_REQUIRED("displayName"),
     NAME_TOO_LONG("displayName"),
+
+    /** Un caractère de contrôle (retour à la ligne, caractère nul…) : refusé, comme pour un compte. */
+    NAME_INVALID("displayName"),
     DATE_REQUIRED("birthDate"),
     TWO_DATES("dueDate"),
     BIRTH_IN_FUTURE("birthDate"),

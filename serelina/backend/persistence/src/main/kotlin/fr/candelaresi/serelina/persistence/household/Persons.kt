@@ -44,17 +44,18 @@ data class PersonRow(
  * Une fiche adulte porte le compte du parent qui l'a (adhésion) ; celle d'un membre retiré ou devenu aidant
  * reste dans le foyer avec ses saisies, sans compte (B-105). Chacune vient avec ses fonctions activées.
  */
-fun JdbcTransaction.listPersons(childrenOnly: Boolean): List<PersonRow> {
-    val features = enabledFeaturesByPerson()
-    return personsQuery { if (childrenOnly) PersonsTable.kind eq PersonKind.CHILD.code else Op.TRUE }
+fun JdbcTransaction.listPersons(householdId: HouseholdId, childrenOnly: Boolean): List<PersonRow> {
+    val features = enabledFeaturesByPerson(householdId)
+    return personsQuery(householdId) { if (childrenOnly) PersonsTable.kind eq PersonKind.CHILD.code else Op.TRUE }
         .map { it.copy(features = features[it.id].orEmpty()) }
 }
 
 /** Une personne du foyer déclaré, avec ses fonctions ; `null` si elle n'existe pas. */
-fun JdbcTransaction.findPerson(personId: PersonId): PersonRow? =
-    personsQuery { PersonsTable.id eq personId }.singleOrNull()?.let { it.copy(features = enabledFeaturesOf(personId)) }
+fun JdbcTransaction.findPerson(householdId: HouseholdId, personId: PersonId): PersonRow? =
+    personsQuery(householdId) { PersonsTable.id eq personId }.singleOrNull()?.let { it.copy(features = enabledFeaturesOf(householdId, personId)) }
 
-private fun JdbcTransaction.personsQuery(filter: () -> Op<Boolean>): List<PersonRow> {
+/** Les personnes du foyer (filtré en plus de la règle par ligne), avec le compte d'une fiche adulte. */
+private fun JdbcTransaction.personsQuery(householdId: HouseholdId, filter: () -> Op<Boolean>): List<PersonRow> {
     val withOwner = PersonsTable.join(MembershipsTable, JoinType.LEFT, additionalConstraint = {
         (MembershipsTable.householdId eq PersonsTable.householdId) and (MembershipsTable.personId eq PersonsTable.id)
     })
@@ -63,7 +64,7 @@ private fun JdbcTransaction.personsQuery(filter: () -> Op<Boolean>): List<Person
             PersonsTable.id, PersonsTable.kind, PersonsTable.displayName, PersonsTable.sex,
             PersonsTable.birthDate, PersonsTable.dueDate, PersonsTable.growthReference, MembershipsTable.accountId,
         )
-        .where { filter() }
+        .where { (PersonsTable.householdId eq householdId) and filter() }
         // 'child' > 'adult' : l'ordre décroissant met les enfants d'abord.
         .orderBy(PersonsTable.kind to SortOrder.DESC, PersonsTable.createdAt to SortOrder.ASC, PersonsTable.id to SortOrder.ASC)
         .map {

@@ -14,22 +14,24 @@ import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.update
 import java.time.Instant
 
 // Le dépôt des enfants (B-106 ; api.md « Personnes et fonctions à la carte ») : lire, créer, modifier,
 // supprimer un enfant du foyer déclaré. Les règles (né ou à venir, prénom, dates) sont dans l'objet métier
-// [Child] ; ici, seulement la lecture et l'écriture de la table `persons`.
+// [Child] ; ici, seulement la lecture et l'écriture de la table `persons`. Chaque requête filtre le foyer
+// en plus de la règle par ligne (base-de-donnees.md, « Sécurité du modèle », point 1).
 
 /**
  * L'enfant [personId] du foyer déclaré, verrouillé jusqu'à la fin de la transaction (`FOR UPDATE`) :
  * deux modifications du même enfant passent l'une après l'autre. `null` s'il n'existe pas, ou si c'est
  * une fiche adulte (les routes des enfants ne la touchent pas).
  */
-fun JdbcTransaction.lockChild(personId: PersonId): Child? =
+fun JdbcTransaction.lockChild(householdId: HouseholdId, personId: PersonId): Child? =
     PersonsTable.selectAll()
-        .where { (PersonsTable.id eq personId) and (PersonsTable.kind eq PersonKind.CHILD.code) }
+        .where { isChild(householdId) and (PersonsTable.id eq personId) }
         .forUpdate()
         .singleOrNull()
         ?.let {
@@ -54,8 +56,8 @@ fun JdbcTransaction.insertChild(householdId: HouseholdId, child: Child, now: Ins
     }
 }
 
-fun JdbcTransaction.updateChild(child: Child, now: Instant) {
-    PersonsTable.update({ PersonsTable.id eq child.id }) { writeChild(it, child, now) }
+fun JdbcTransaction.updateChild(householdId: HouseholdId, child: Child, now: Instant) {
+    PersonsTable.update({ isChild(householdId) and (PersonsTable.id eq child.id) }) { writeChild(it, child, now) }
 }
 
 private fun writeChild(row: UpdateBuilder<*>, child: Child, now: Instant) {
@@ -71,12 +73,21 @@ private fun writeChild(row: UpdateBuilder<*>, child: Child, now: Instant) {
  * Supprime l'enfant et, par les clés étrangères `ON DELETE CASCADE` (V002), ses saisies, médicaments,
  * mesures et fonctions. La personne affichée qui le désignait redevient vide (`ON DELETE SET NULL`).
  */
-fun JdbcTransaction.deleteChild(personId: PersonId) {
-    PersonsTable.deleteWhere { (id eq personId) and (kind eq PersonKind.CHILD.code) }
+fun JdbcTransaction.deleteChild(householdId: HouseholdId, personId: PersonId) {
+    PersonsTable.deleteWhere { isChild(householdId) and (id eq personId) }
 }
 
-/** Le nombre d'enfants encore « à venir » dans le foyer déclaré. */
-fun JdbcTransaction.countExpectedChildren(): Long =
-    PersonsTable.selectAll()
-        .where { (PersonsTable.kind eq PersonKind.CHILD.code) and PersonsTable.birthDate.isNull() }
-        .count()
+/**
+ * Le nombre d'enfants encore « à venir » dans le foyer, ces lignes verrouillées jusqu'à la fin de la
+ * transaction : deux jours J en même temps (jumeaux) passent l'un après l'autre, et le second voit que
+ * plus aucun enfant n'est attendu.
+ */
+fun JdbcTransaction.lockExpectedChildren(householdId: HouseholdId): Int =
+    PersonsTable.select(PersonsTable.id)
+        .where { isChild(householdId) and PersonsTable.birthDate.isNull() }
+        .forUpdate()
+        // Pas de `count()` : PostgreSQL refuse `FOR UPDATE` avec un COUNT(*).
+        .toList()
+        .size
+
+private fun isChild(householdId: HouseholdId) = (PersonsTable.householdId eq householdId) and (PersonsTable.kind eq PersonKind.CHILD.code)

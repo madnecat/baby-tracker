@@ -41,7 +41,7 @@ class JoinService(
             InvitationInspectResponse(
                 inviterName = found.inviterName,
                 // Un enfant à venir sans prénom n'a pas de nom à montrer (B-106).
-                childrenNames = listPersons(childrenOnly = true).mapNotNull { it.displayName },
+                childrenNames = listPersons(invitation.householdId, childrenOnly = true).mapNotNull { it.displayName },
                 role = invitation.role.code,
                 expiresAt = invitation.expiresAt.toString(),
             )

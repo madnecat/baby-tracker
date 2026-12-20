@@ -20,7 +20,7 @@ class MeService(private val database: Database) {
         val household = membership?.let { m ->
             database.inHousehold(m.householdId) {
                 val h = findHousehold(m.householdId) ?: return@inHousehold null
-                val persons = listPersons(childrenOnly = m.role.seesChildrenOnly)
+                val persons = listPersons(m.householdId, childrenOnly = m.role.seesChildrenOnly)
                 MeHousehold(
                     id = h.id.value.toString(),
                     timezone = h.timezone.value,

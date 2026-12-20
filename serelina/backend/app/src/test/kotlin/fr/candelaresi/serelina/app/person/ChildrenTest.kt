@@ -115,7 +115,9 @@ class ChildrenTest {
             val edited = client.editChild(parent, child.id, UpdateChildRequest(growthReference = "male")).body<MePerson>()
             assertEquals("Camille" to "male", edited.displayName to edited.growthReference)
             val renamed = client.editChild(parent, child.id, UpdateChildRequest(displayName = "Cami", sex = "female")).body<MePerson>()
-            assertEquals(Triple("Cami", "female", null), Triple(renamed.displayName, renamed.sex, renamed.growthReference))
+            // La référence OMS est gardée (« demandée une seule fois », même si l'on revient à « non précisé »).
+            assertEquals(Triple("Cami", "female", "male"), Triple(renamed.displayName, renamed.sex, renamed.growthReference))
+            assertEquals(ErrorCode.VALIDATION_FAILED, client.editChild(parent, child.id, UpdateChildRequest(displayName = "Ca\u0000mi")).errorCode())
             assertEquals(ErrorCode.VALIDATION_FAILED, client.editChild(parent, child.id, UpdateChildRequest(displayName = " ")).errorCode())
             assertEquals(ErrorCode.VALIDATION_FAILED, client.editChild(parent, child.id, UpdateChildRequest(dueDate = "2026-04-01")).errorCode())
             // La fiche adulte n'est pas un enfant : ces routes ne la voient pas.
@@ -153,11 +155,16 @@ class ChildrenTest {
             assertEquals(ErrorCode.FORBIDDEN_ROLE, client.editChild(nounou, child.id, UpdateChildRequest(displayName = "X")).errorCode())
             assertEquals(ErrorCode.FORBIDDEN_ROLE, client.deleteChild(nounou, child.id).errorCode())
             assertEquals(ErrorCode.FORBIDDEN_ROLE, client.setFeature(nounou, child.id, "sleep", false).errorCode())
+            assertEquals(ErrorCode.FORBIDDEN_ROLE, client.birth(nounou, child.id, BirthRequest(birthDate = "2026-03-28", displayName = "X")).errorCode())
 
             // Un autre foyer : 404, que ce soit par son foyer ou par celui de l'enfant.
             assertEquals(ErrorCode.NOT_FOUND, client.deleteChild(stranger, child.id, parent.householdId).errorCode())
             assertEquals(ErrorCode.NOT_FOUND, client.deleteChild(stranger, child.id).errorCode())
             assertEquals(ErrorCode.NOT_FOUND, client.setFeature(stranger, child.id, "sleep", false).errorCode())
+            assertEquals(ErrorCode.NOT_FOUND, client.editChild(stranger, child.id, UpdateChildRequest(displayName = "X"), parent.householdId).errorCode())
+            assertEquals(ErrorCode.NOT_FOUND, client.editChild(stranger, child.id, UpdateChildRequest(displayName = "X")).errorCode())
+            assertEquals(ErrorCode.NOT_FOUND, client.birth(stranger, child.id, BirthRequest(birthDate = "2026-03-28", displayName = "X"), parent.householdId).errorCode())
+            assertEquals(ErrorCode.NOT_FOUND, client.birth(stranger, child.id, BirthRequest(birthDate = "2026-03-28", displayName = "X")).errorCode())
             assertEquals(ErrorCode.NOT_FOUND, client.deleteChild(parent, "pas-un-uuid").errorCode())
             assertEquals(listOf(child.id), client.householdOf(parent).persons.filter { it.kind == "child" }.map { it.id })
         }

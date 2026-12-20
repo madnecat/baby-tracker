@@ -53,7 +53,7 @@ fun Route.personRoutes(sessions: SessionService, children: ChildService, feature
     }.describe {
         summary = "Edit a child"
         description = "Parents only. Only the fields sent change. An empty displayName clears the name of an expected child. " +
-            "A birth goes through /birth. Setting sex to female or male clears growthReference."
+            "A birth goes through /birth. growthReference is kept when sex changes (asked only once)."
         tag("persons")
         requiresClientHeader()
         requestBody { schema = jsonSchema<UpdateChildRequest>() }

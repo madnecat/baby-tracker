@@ -17,14 +17,14 @@ data class CreateChildRequest(
     val dueDate: String? = null,
     /** Par défaut `unspecified`. */
     val sex: String = "unspecified",
-    /** Seulement pour un sexe `unspecified` : `female` ou `male` (H4.7). */
+    /** Les courbes OMS, `female` ou `male`, pour un sexe `unspecified` (H4.7). */
     val growthReference: String? = null,
 )
 
 /**
  * `PATCH /v1/households/{householdId}/persons/{personId}` : le profil d'un enfant (H5.3). Un champ absent
  * ne change pas. `displayName: ""` efface le prénom d'un enfant à venir. La naissance d'un enfant à venir
- * passe par `…/birth`. Passer le sexe à `female` ou `male` efface `growthReference`.
+ * passe par `…/birth`. `growthReference` est gardée si le sexe change (demandée une seule fois, H4.7).
  */
 @Serializable
 data class UpdateChildRequest(

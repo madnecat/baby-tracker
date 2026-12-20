@@ -74,11 +74,25 @@ class ChildTest {
     }
 
     @Test
-    fun `la reference OMS ne sert que pour un sexe non precise`() {
+    fun `la reference OMS est gardee meme si le sexe change (demandee une seule fois)`() {
         val neutral = born(sex = Sex.UNSPECIFIED).child().edit(ChildChanges(growthReference = GrowthReference.MALE), today).child()
         assertEquals(GrowthReference.MALE, neutral.growthReference)
-        assertNull(neutral.edit(ChildChanges(sex = Sex.FEMALE), today).child().growthReference)
-        assertNull(born(sex = Sex.FEMALE).child().edit(ChildChanges(growthReference = GrowthReference.MALE), today).child().growthReference)
+        val girl = neutral.edit(ChildChanges(sex = Sex.FEMALE), today).child()
+        assertEquals(GrowthReference.MALE, girl.edit(ChildChanges(sex = Sex.UNSPECIFIED), today).child().growthReference)
+    }
+
+    @Test
+    fun `un prenom avec un caractere de controle est refuse`() {
+        assertEquals(ChildProblem.NAME_INVALID, born(name = "L\u0000a").problem())
+        assertEquals(ChildProblem.NAME_INVALID, expected(name = "Léa\nNoé").problem())
+    }
+
+    @Test
+    fun `une date prevue depassee n'empeche pas de renommer un enfant en retard`() {
+        val late = expected(due = "2026-11-10").child()
+        val muchLater = today.plusDays(30)
+        assertEquals("Lou", late.edit(ChildChanges(displayName = "Lou"), muchLater).child().displayName)
+        assertEquals(ChildProblem.DUE_DATE_OUT_OF_RANGE, late.edit(ChildChanges(dueDate = LocalDate.parse("2026-11-10")), muchLater).problem())
     }
 
     @Test

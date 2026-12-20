@@ -28,7 +28,7 @@ class HouseholdService(
                 timezone = household.timezone.value,
                 nightStart = household.nightStart.toString(),
                 nightEnd = household.nightEnd.toString(),
-                persons = listPersons(childrenOnly = false).map { it.toMePerson() },
+                persons = listPersons(id, childrenOnly = false).map { it.toMePerson() },
                 members = listMembers(id).map {
                     HouseholdMember(
                         accountId = it.accountId.value.toString(),

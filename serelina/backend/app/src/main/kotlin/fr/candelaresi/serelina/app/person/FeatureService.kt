@@ -26,12 +26,12 @@ class FeatureService(
         return access.inParentHousehold(accountId, rawHouseholdId) { id ->
             val personId = personIdOf(rawPersonId)
             val feature = featureOf(rawFeature)
-            val person = findPerson(personId) ?: throw notFound()
+            val person = findPerson(id, personId) ?: throw notFound()
             if (!feature.appliesTo(PersonKind.trusted(person.kind))) {
                 invalid("feature", "This feature does not apply to this person")
             }
             setFeature(id, personId, feature, request.enabled, now)
-            checkNotNull(findPerson(personId)).toMePerson()
+            checkNotNull(findPerson(id, personId)).toMePerson()
         }
     }
 }
