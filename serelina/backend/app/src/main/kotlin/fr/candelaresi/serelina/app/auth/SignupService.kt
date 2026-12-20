@@ -91,7 +91,9 @@ class SignupService(
             when (val again = existing.signupAgain(passwordHash, displayName, request.language, now)) {
                 is SignupAgain.Replaced -> {
                     saveAccount(again.account, now)
-                    setPendingInvitation(existing.id, invitationHash)
+                    // L'invitation notée à la première inscription reste (décision de Thomas du 2026-12-20) :
+                    // sinon, qui connaît l'adresse pourrait faire entrer la vraie personne dans son propre
+                    // foyer par sa confirmation. Une autre invitation s'accepte une fois connecté.
                     issueLink(existing.id, EmailTokenPurpose.VERIFY_EMAIL, token, now)
                     SignupOutcome.Replaced(again.account)
                 }

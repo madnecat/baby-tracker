@@ -4,15 +4,26 @@ import fr.candelaresi.serelina.app.TestClock
 import fr.candelaresi.serelina.app.WEB_ORIGIN
 import fr.candelaresi.serelina.app.auth.authClient
 import fr.candelaresi.serelina.app.auth.errorCode
+import fr.candelaresi.serelina.app.auth.signup
+import fr.candelaresi.serelina.app.auth.signupRequest
+import fr.candelaresi.serelina.app.auth.uniqueEmail
 import fr.candelaresi.serelina.app.auth.withBearer
 import fr.candelaresi.serelina.app.mail.InMemoryEmailSender
 import fr.candelaresi.serelina.app.serelinaTest
 import fr.candelaresi.serelina.app.testDeps
+import fr.candelaresi.serelina.contract.ApiHeaders
+import fr.candelaresi.serelina.contract.ApiPaths
 import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.contract.InvitationInspectResponse
 import fr.candelaresi.serelina.contract.MeResponse
+import fr.candelaresi.serelina.contract.SessionResponse
+import fr.candelaresi.serelina.contract.VerifyEmailRequest
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
+import io.ktor.client.request.header
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.HttpStatusCode
 import java.time.Duration
 import java.time.Instant
 import kotlin.test.Test
@@ -131,6 +142,31 @@ class InvitationsTest {
             val noa = client.someone(mailbox, "Noa", invitationToken = cancelled.token)
             assertNotEquals(parent.householdId, noa.householdId)
             assertEquals("parent", client.me(noa).household?.role)
+        }
+    }
+
+    @Test
+    fun `une nouvelle inscription ne remplace pas l'invitation notee a la premiere`() {
+        val mailbox = InMemoryEmailSender()
+        val clock = TestClock()
+        serelinaTest(testDeps(mailbox = mailbox, clock = clock)) {
+            val client = authClient()
+            val alix = client.someone(mailbox, "Alix")
+            val inconnu = client.someone(mailbox, "Bastien")
+            val email = uniqueEmail("sacha")
+            client.signup(signupRequest(email, displayName = "Sacha").copy(invitationToken = client.newInvitation(alix, "parent").token))
+            mailbox.awaitEmail(email)
+            clock.advance(Duration.ofMinutes(2)) // un e-mail de confirmation par minute et par adresse
+            val autre = client.newInvitation(inconnu, "parent")
+            assertEquals(202, client.signup(signupRequest(email, displayName = "Sacha").copy(invitationToken = autre.token)).status.value)
+            mailbox.awaitEmail(email, n = 2)
+            val response = client.post(ApiPaths.AUTH_VERIFY_EMAIL) {
+                header(ApiHeaders.CLIENT, ApiHeaders.CLIENT_ANDROID)
+                setBody(VerifyEmailRequest(token = mailbox.lastTokenFor(email), timezone = "Europe/Paris"))
+            }
+            assertEquals(alix.householdId, response.body<SessionResponse>().me.household?.id)
+            // L'autre lien n'a pas servi : il est toujours en attente.
+            assertEquals(HttpStatusCode.OK, client.inspect(autre.token).status)
         }
     }
 
