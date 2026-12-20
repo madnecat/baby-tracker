@@ -63,6 +63,18 @@ fun JdbcTransaction.lockHousehold(householdId: HouseholdId): Boolean =
         .empty()
 
 /**
+ * Verrou partagé sur la ligne du foyer (`FOR SHARE`) : plusieurs lectures et créations d'invitation
+ * passent ensemble, mais attendent un changement de membres en cours ([lockHousehold]), et le
+ * bloquent jusqu'à leur fin. Un parent passé aidant ne peut donc plus créer d'invitation « au même
+ * moment ». Vrai si le foyer existe.
+ */
+fun JdbcTransaction.shareLockHousehold(householdId: HouseholdId): Boolean =
+    !HouseholdsTable.select(HouseholdsTable.id)
+        .where { HouseholdsTable.id eq householdId }
+        .forUpdate(ForUpdateOption.PostgreSQL.ForShare)
+        .empty()
+
+/**
  * Le foyer d'un nouveau parent : le foyer, sa fiche adulte (pour ses propres contractions, médicaments,
  * températures) et son adhésion de parent. Sert à la confirmation de l'adresse (B-103, B-104) et au
  * membre retiré d'un foyer, qui retrouve un foyer vide (décision de Thomas du 2026-12-20, B-105).

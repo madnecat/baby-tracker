@@ -8,6 +8,7 @@ import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.household.MembershipRow
 import fr.candelaresi.serelina.persistence.household.findMembership
+import fr.candelaresi.serelina.persistence.household.shareLockHousehold
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 
 /**
@@ -42,12 +43,18 @@ class HouseholdAccess(private val database: Database) {
 
     /**
      * Une transaction dans le foyer d'un **parent** (routes P qui lisent ou écrivent). L'adhésion est
-     * vérifiée avant de déclarer le foyer ([parent]), puis **revérifiée dans la transaction** : un parent
+     * vérifiée avant de déclarer le foyer ([parent]), puis **revérifiée dans la transaction**, sous un verrou partagé du foyer : un parent
      * retiré ou passé aidant entre-temps ne peut plus rien lire ni écrire.
      */
     fun <T> inParentHousehold(accountId: AccountId, rawHouseholdId: String?, block: JdbcTransaction.(HouseholdId) -> T): T {
         val id = parent(accountId, rawHouseholdId).householdId
         return database.inHousehold(id) {
+            // Verrou partagé d'abord : un changement de rôle ou un retrait en cours finit avant la
+            // revérification, et aucun ne peut commencer avant la fin de ce bloc.
+            if (!shareLockHousehold(id)) {
+                denied(id)
+                throw notFound()
+            }
             val again = findMembership(accountId)
             if (again == null || again.householdId != id) {
                 denied(id)

@@ -92,7 +92,8 @@ fun JdbcTransaction.revokeInvitationsBy(householdId: HouseholdId, enteredBy: Acc
 fun JdbcTransaction.findInvitationByToken(tokenHash: String): InvitationByToken? {
     declare(Database.INVITATION_TOKEN_SETTING, tokenHash)
     return InvitationsTable.join(AccountsTable, JoinType.LEFT, onColumn = InvitationsTable.enteredBy, otherColumn = AccountsTable.id)
-        .selectAll()
+        // Seulement le prénom de l'invitant : ni son e-mail ni son mot de passe haché (route publique).
+        .select(InvitationsTable.columns + AccountsTable.displayName)
         .where { InvitationsTable.tokenHash eq tokenHash }
         .singleOrNull()
         ?.let { InvitationByToken(it.toInvitation(), it.getOrNull(AccountsTable.displayName)) }

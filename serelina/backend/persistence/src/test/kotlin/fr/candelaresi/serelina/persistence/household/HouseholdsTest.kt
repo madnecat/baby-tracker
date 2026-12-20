@@ -156,6 +156,70 @@ class HouseholdsTest {
     }
 
     @Test
+    fun `l'invitation notee a l'inscription ne se lit qu'une fois, meme en parallele`() {
+        val account = TestData().use { it.unCompte() }
+        Database(TestPostgres.appSettings.copy(maxPoolSize = 8)).use { db ->
+            val hash = tokenHash()
+            db.central { setPendingInvitation(account, hash) }
+            val pool = Executors.newFixedThreadPool(8)
+            val start = CountDownLatch(1)
+            val results = (1..8).map { pool.submit<String?> { start.await(); db.central { takePendingInvitation(account) } } }
+            start.countDown()
+            val read = results.map { it.get(30, TimeUnit.SECONDS) }
+            pool.shutdown()
+            assertEquals(listOf(hash), read.filterNotNull())
+        }
+    }
+
+    @Test
+    fun `parents d'abord meme arrives apres un aidant, avec le nombre de saisies de chacun`() {
+        TestData().use { data ->
+            val foyer = data.unFoyer()
+            val enfant = data.unEnfant(foyer)
+            val aidant = data.unMembre(foyer, role = "caregiver")
+            val second = data.unMembre(foyer, role = "parent")
+            data.uneTetee(foyer, enfant)
+            data.uneTetee(foyer, enfant)
+            data.uneSaisie(foyer, enfant, "diaper", details = """{"wet": true, "dirty": false}""", saisiePar = aidant)
+            Database(TestPostgres.appSettings).use { db ->
+                val members = db.inHousehold(foyer.id) { listMembers(foyer.id) }
+                assertEquals(listOf(foyer.parent, second, aidant), members.map { it.accountId })
+                assertEquals(listOf(2, 0, 1), members.map { it.entryCount })
+            }
+        }
+    }
+
+    @Test
+    fun `le verrou partage attend un changement de membres en cours`() {
+        val foyer = TestData().use { it.unFoyer() }
+        Database(TestPostgres.appSettings.copy(maxPoolSize = 4)).use { db ->
+            val pool = Executors.newSingleThreadExecutor()
+            val locked = CountDownLatch(1)
+            val release = CountDownLatch(1)
+            val writer = pool.submit {
+                db.inHousehold(foyer.id) {
+                    lockHousehold(foyer.id)
+                    locked.countDown()
+                    release.await(30, TimeUnit.SECONDS)
+                }
+            }
+            assertTrue(locked.await(30, TimeUnit.SECONDS))
+            // Pendant le changement : le verrou partagé n'est pas accordé (NOWAIT échouerait, un délai court suffit).
+            val blocked = runCatching {
+                db.inHousehold(foyer.id) {
+                    exec("SET LOCAL lock_timeout = '200ms'")
+                    shareLockHousehold(foyer.id)
+                }
+            }
+            assertTrue(blocked.isFailure)
+            release.countDown()
+            writer.get(30, TimeUnit.SECONDS)
+            pool.shutdown()
+            assertTrue(db.inHousehold(foyer.id) { shareLockHousehold(foyer.id) })
+        }
+    }
+
+    @Test
     fun `supprimer un foyer emporte ses adhesions et ses personnes`() {
         val foyer = TestData().use { it.unFoyer() }
         Database(TestPostgres.appSettings).use { db ->

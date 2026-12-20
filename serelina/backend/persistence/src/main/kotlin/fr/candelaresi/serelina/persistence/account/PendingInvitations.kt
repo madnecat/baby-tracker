@@ -19,13 +19,13 @@ fun JdbcTransaction.setPendingInvitation(accountId: AccountId, tokenHash: String
 
 /**
  * Le hachage de l'invitation en attente, effacé du compte au passage (il ne sert qu'une fois).
- * La ligne est verrouillée (`FOR UPDATE`) entre la lecture et l'effacement : deux confirmations
+ * La ligne est verrouillée (`FOR NO KEY UPDATE`, le verrou que prend un `UPDATE`) entre la lecture et l'effacement : deux confirmations
  * simultanées ne lisent pas toutes les deux l'invitation.
  */
 fun JdbcTransaction.takePendingInvitation(accountId: AccountId): String? {
     val hash = AccountsTable.select(AccountsTable.pendingInvitationHash)
         .where { AccountsTable.id eq accountId }
-        .forUpdate(ForUpdateOption.ForUpdate)
+        .forUpdate(ForUpdateOption.PostgreSQL.ForNoKeyUpdate)
         .singleOrNull()?.get(AccountsTable.pendingInvitationHash)
     if (hash != null) setPendingInvitation(accountId, null)
     return hash
