@@ -1,4 +1,4 @@
-# Handover — où on en est (2026-12-20, B-105 faite)
+# Handover — où on en est (2026-12-20, B-106 faite)
 
 ## Où on en est
 
@@ -37,8 +37,13 @@
   - Sécurité : un parent retiré ou passé aidant perd ses invitations en attente ; créer une invitation ou lire le foyer prend un verrou partagé du foyer avant de revérifier le rôle ; accepter verrouille les deux foyers dans un ordre fixe. Deux relectures techniques (revues 6428811073 et 6428877931).
   - À savoir : en cas d'erreur SQL, Exposed rejoue jusqu'à 3 fois tout le bloc d'une transaction. À garder en tête quand un bloc fera autre chose qu'écrire en base (B-107 : `NOTIFY` au commit).
 - **Reporté de B-105** : `PATCH /households/{h}` (fuseau, plage de nuit) → **B-113** ; fonction commune « confirmer + créer le foyer » (`settleVerifiedAccount`) → **P-09** ; écrans du foyer à aligner (notes dans `design/todo.md`) → **B-011**.
-- **Prochaine carte : B-106 (enfants et fonctions)**. En parallèle C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
-- **Mise en ligne de la 0.6.0** : sur le VPS, dans `~/serelina` : `git pull` puis `serelina/deploy/k3s/scripts/deploy.sh 9971ebe233b3d51d6027390db31f4ce6afd9279e` (commit de merge de la PR #51 ; la migration `V004` passe avant les pods).
+- **B-106 (enfants et fonctions à la carte) : fait**, PR #54 mergée le 2026-12-20. Routes `POST /households/{h}/persons` (enfant né ou à venir), `PATCH` et `DELETE …/persons/{p}`, `POST …/birth` (jour J), `PUT …/features/{feature}` ; `GET /me` et `GET /households/{h}` donnent les fonctions activées de chaque personne (`features`). Objet métier `Child` et `enum Feature` (`domain/person`), dépôts en DSL Exposed qui filtrent toujours le foyer. Migration `V005` (prénom facultatif pour un enfant à venir), code `ALREADY_BORN`, log `household.child.deleted`, scénario Postman 9. Version 0.7.0. Le détail : `api.md` (« Personnes et fonctions à la carte ») et `base-de-donnees.md` (« Fait en B-106 »).
+  - **Décisions de Thomas du 20 déc.** : une fiche de parent naît avec « Médicaments et température » activée, pas « Grossesse et contractions » (principe : tout ce qui sert est actif, on retire ce qu'on ne veut pas) ; les essentiels d'un enfant à venir sont activés dès l'ajout ; supprimer le dernier enfant à venir ne masque pas les contractions (le parent les retire) ; l'aidant voit les enfants à venir en v1.0 (les cacher : **P-11**, après la v1).
+  - Jour J : la date prévue est gardée (sans usage en v1.0), les essentiels jamais choisis s'activent, « Grossesse et contractions » se masque sur les fiches adultes s'il ne reste plus d'enfant à venir. La référence OMS est gardée si le sexe change (« demandée une seule fois »).
+  - **Retour arrière vers la 0.6.0** : vérifier d'abord qu'aucun enfant à venir n'est sans prénom (commande dans `operations.md`, « Retour arrière »).
+- **Reporté de B-106** : `invalid()` et `notFound()` vers `app/http`, colonnes typées pour `kind` / `sex` → **P-09** ; avis temps réel `household` après ces changements → **B-107** ; écrans (suppression d'un enfant, enfant à venir sans prénom, H7.5 en deux lignes, bornes des dates, légende du jour J, où activer « Grossesse et contractions ») → **B-011** (`design/todo.md`).
+- **Prochaine carte : B-107 (saisies et minuteurs)**. En parallèle C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
+- **Mise en ligne de la 0.7.0** : sur le VPS, dans `~/serelina` : `git pull` puis `serelina/deploy/k3s/scripts/deploy.sh c5b3da83bb5e9bfbd7d9d339707ea51f629452c7` (commit de merge de la PR #54 ; la migration `V005` passe avant les pods).
 - La 0.20 tourne sur le **VPS** (Docker Compose), pas sur le Pi : le skill `deploy` du dépôt est à mettre à jour (il vise encore le Pi ; la v1 se déploie avec `operations.md`).
 
 ## L'environnement de Thomas
