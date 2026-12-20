@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.persistence.household
 
+import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.domain.PersonId
 import fr.candelaresi.serelina.persistence.queryList
@@ -19,16 +20,23 @@ data class PersonRow(
     val sex: String?,
     val birthDate: LocalDate?,
     val dueDate: LocalDate?,
+    /** Le compte du parent à qui est cette fiche adulte ; vide pour un enfant et pour la fiche d'un ancien parent. */
+    val accountId: AccountId? = null,
 ) {
     override fun toString(): String = "PersonRow(id=$id, kind=$kind)"
 }
 
-/** Les personnes du foyer déclaré, enfants d'abord, puis par date de création. [childrenOnly] : la vue d'un aidant. */
+/**
+ * Les personnes du foyer déclaré, enfants d'abord, puis par date de création. [childrenOnly] : la vue d'un aidant.
+ * Une fiche adulte porte le compte du parent qui l'a (adhésion) ; celle d'un membre retiré ou devenu aidant
+ * reste dans le foyer avec ses saisies, sans compte (B-105).
+ */
 fun JdbcTransaction.listPersons(childrenOnly: Boolean): List<PersonRow> =
     queryList(
-        """SELECT id, kind, display_name, sex, birth_date, due_date FROM persons
-           WHERE (? = false OR kind = 'child')
-           ORDER BY kind DESC, created_at, id""",
+        """SELECT p.id, p.kind, p.display_name, p.sex, p.birth_date, p.due_date, m.account_id FROM persons p
+           LEFT JOIN memberships m ON m.household_id = p.household_id AND m.person_id = p.id
+           WHERE (? = false OR p.kind = 'child')
+           ORDER BY p.kind DESC, p.created_at, p.id""",
         childrenOnly,
     ) {
         PersonRow(
@@ -38,6 +46,7 @@ fun JdbcTransaction.listPersons(childrenOnly: Boolean): List<PersonRow> =
             sex = it.getString("sex"),
             birthDate = it.getObject("birth_date", LocalDate::class.java),
             dueDate = it.getObject("due_date", LocalDate::class.java),
+            accountId = it.getObject("account_id", UUID::class.java)?.let(::AccountId),
         )
     }
 

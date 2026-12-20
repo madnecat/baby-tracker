@@ -26,6 +26,8 @@ class HouseholdRoutesTest {
             assertEquals("America/Montreal", household.timezone)
             assertEquals("19:00" to "07:00", household.nightStart to household.nightEnd)
             assertEquals(listOf("adult" to "Alix"), household.persons.map { it.kind to it.displayName })
+            // Sa fiche adulte porte son compte : « Thomas · vous » dans « Changer de personne » (H5.7).
+            assertEquals(parent.accountId, household.persons.single().accountId)
             val member = household.members.single()
             assertEquals(Triple(parent.accountId, "parent", 0), Triple(member.accountId, member.role, member.entryCount))
         }
@@ -73,6 +75,12 @@ class HouseholdRoutesTest {
             assertEquals(listOf("Sacha" to "parent", "Alix" to "caregiver"), household.members.map { it.displayName to it.role })
             // La fiche d'Alix reste dans le foyer, avec ses saisies ; Sacha a la sienne.
             assertEquals(listOf("Alix", "Sacha"), household.persons.map { it.displayName }.sorted())
+            // Seule la fiche de Sacha porte un compte : celle d'Alix, devenu aidant, ne sort plus dans H5.7.
+            assertEquals(
+                listOf("Alix" to null, "Sacha" to sacha.accountId),
+                household.persons.map { it.displayName to it.accountId }.sortedBy { it.first },
+            )
+            assertEquals(listOf(sacha.accountId), client.me(sacha).household?.persons?.mapNotNull { it.accountId })
             // Devenu aidant, Alix n'a plus accès à l'écran Foyer.
             assertEquals(ErrorCode.FORBIDDEN_ROLE, client.household(alix.copy(householdId = sacha.householdId)).errorCode())
         }
@@ -110,7 +118,13 @@ class HouseholdRoutesTest {
             val alix = client.someone(mailbox, "Alix")
             val camille = client.join(alix, client.someone(mailbox, "Camille"), "parent")
             assertEquals(204, client.removeMember(camille, camille.accountId).status.value)
-            assertEquals(listOf("Alix"), client.householdOf(alix).members.map { it.displayName })
+            val household = client.householdOf(alix)
+            assertEquals(listOf("Alix"), household.members.map { it.displayName })
+            // La fiche de Camille reste (ses saisies), sans compte : ce n'est plus un parent du foyer.
+            assertEquals(
+                listOf("Alix" to alix.accountId, "Camille" to null),
+                household.persons.map { it.displayName to it.accountId }.sortedBy { it.first },
+            )
             assertEquals(404, client.delete(memberPath(alix.householdId, camille.accountId)) { withBearer(alix.token) }.status.value)
         }
     }

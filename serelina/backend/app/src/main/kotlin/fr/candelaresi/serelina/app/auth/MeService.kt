@@ -52,4 +52,5 @@ internal fun PersonRow.toMePerson() = MePerson(
     sex = sex,
     birthDate = birthDate?.toString(),
     dueDate = dueDate?.toString(),
+    accountId = accountId?.value?.toString(),
 )

@@ -143,4 +143,10 @@ data class MePerson(
     /** `AAAA-MM-JJ` ; absent pour un enfant « à venir ». */
     val birthDate: String? = null,
     val dueDate: String? = null,
+    /**
+     * Fiche adulte : le compte du parent à qui elle est (« vous » si c'est `me.id`). Absent pour un enfant, et pour
+     * la fiche d'un ancien parent (retiré, ou devenu aidant), qui reste dans le foyer avec ses saisies :
+     * « Changer de personne » (H5.7) ne montre que les fiches adultes qui ont un `accountId` (B-105).
+     */
+    val accountId: String? = null,
 )
