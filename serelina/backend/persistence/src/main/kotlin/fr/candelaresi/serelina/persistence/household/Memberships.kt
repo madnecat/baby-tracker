@@ -7,13 +7,21 @@ import fr.candelaresi.serelina.domain.household.Household
 import fr.candelaresi.serelina.domain.household.Role
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.Database.Companion.declare
-import fr.candelaresi.serelina.persistence.instant
-import fr.candelaresi.serelina.persistence.queryList
-import fr.candelaresi.serelina.persistence.queryOne
-import fr.candelaresi.serelina.persistence.update
+import fr.candelaresi.serelina.persistence.schema.AccountsTable
+import fr.candelaresi.serelina.persistence.schema.EventsTable
+import fr.candelaresi.serelina.persistence.schema.MembershipsTable
+import org.jetbrains.exposed.v1.core.JoinType
+import org.jetbrains.exposed.v1.core.SortOrder
+import org.jetbrains.exposed.v1.core.and
+import org.jetbrains.exposed.v1.core.count
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.isNotNull
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
+import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.select
+import org.jetbrains.exposed.v1.jdbc.update
 import java.time.Instant
-import java.util.UUID
 
 // Le dépôt des adhésions : la table `memberships` (B-105 ; base-de-donnees.md). Un compte n'a qu'un
 // foyer en v1.0 (index unique sur `account_id`). Écrire exige le foyer déclaré (règle `ecriture`, V003).
@@ -38,45 +46,56 @@ data class MemberRow(
  */
 fun JdbcTransaction.findMembership(accountId: AccountId): MembershipRow? {
     declare(Database.ACCOUNT_SETTING, accountId.value.toString())
-    return queryOne("SELECT household_id, role, person_id FROM memberships WHERE account_id = ?", accountId.value) {
-        MembershipRow(
-            HouseholdId(it.getObject("household_id", UUID::class.java)),
-            Role.trusted(it.getString("role")),
-            it.getObject("person_id", UUID::class.java)?.let(::PersonId),
-        )
-    }
+    return MembershipsTable.select(MembershipsTable.householdId, MembershipsTable.role, MembershipsTable.personId)
+        .where { MembershipsTable.accountId eq accountId }
+        .singleOrNull()
+        ?.let { MembershipRow(it[MembershipsTable.householdId], it[MembershipsTable.role], it[MembershipsTable.personId]) }
 }
 
 /** Le foyer déclaré et ses membres, pour l'objet métier `Household`. */
 fun JdbcTransaction.loadHousehold(householdId: HouseholdId): Household =
     Household(
         id = householdId,
-        members = queryList("SELECT account_id, role FROM memberships WHERE household_id = ?", householdId.value) {
-            Household.Member(AccountId(it.getObject("account_id", UUID::class.java)), Role.trusted(it.getString("role")))
-        },
+        members = MembershipsTable.select(MembershipsTable.accountId, MembershipsTable.role)
+            .where { MembershipsTable.householdId eq householdId }
+            .map { Household.Member(it[MembershipsTable.accountId], it[MembershipsTable.role]) },
     )
+
+/** Le nombre de saisies de chaque compte dans le foyer déclaré (« 126 saisies », H5.5). */
+private fun JdbcTransaction.entriesByAccount(householdId: HouseholdId): Map<AccountId, Int> {
+    val entries = EventsTable.enteredBy.count()
+    return EventsTable.select(EventsTable.enteredBy, entries)
+        .where { (EventsTable.householdId eq householdId) and EventsTable.enteredBy.isNotNull() }
+        .groupBy(EventsTable.enteredBy)
+        .associate { checkNotNull(it[EventsTable.enteredBy]) to it[entries].toInt() }
+}
 
 /**
  * Les membres du foyer déclaré, parents d'abord puis par date d'arrivée, avec leur prénom (table
  * `accounts`, du niveau central) et leur nombre de saisies.
  */
-fun JdbcTransaction.listMembers(householdId: HouseholdId): List<MemberRow> =
-    queryList(
-        """SELECT m.account_id, a.display_name, m.role, m.joined_at,
-                  (SELECT count(*) FROM events e WHERE e.household_id = m.household_id AND e.entered_by = m.account_id) AS entries
-           FROM memberships m JOIN accounts a ON a.id = m.account_id
-           WHERE m.household_id = ?
-           ORDER BY m.role = 'parent' DESC, m.joined_at, m.account_id""",
-        householdId.value,
-    ) {
-        MemberRow(
-            accountId = AccountId(it.getObject("account_id", UUID::class.java)),
-            displayName = it.getString("display_name"),
-            role = Role.trusted(it.getString("role")),
-            joinedAt = checkNotNull(it.instant("joined_at")),
-            entryCount = it.getInt("entries"),
+fun JdbcTransaction.listMembers(householdId: HouseholdId): List<MemberRow> {
+    val entries = entriesByAccount(householdId)
+    return MembershipsTable.join(AccountsTable, JoinType.INNER, onColumn = MembershipsTable.accountId, otherColumn = AccountsTable.id)
+        .select(MembershipsTable.accountId, AccountsTable.displayName, MembershipsTable.role, MembershipsTable.joinedAt)
+        .where { MembershipsTable.householdId eq householdId }
+        // 'parent' > 'caregiver' : l'ordre décroissant des rôles met les parents d'abord.
+        .orderBy(
+            MembershipsTable.role to SortOrder.DESC,
+            MembershipsTable.joinedAt to SortOrder.ASC,
+            MembershipsTable.accountId to SortOrder.ASC,
         )
-    }
+        .map {
+            val account = it[MembershipsTable.accountId]
+            MemberRow(
+                accountId = account,
+                displayName = it[AccountsTable.displayName],
+                role = it[MembershipsTable.role],
+                joinedAt = it[MembershipsTable.joinedAt],
+                entryCount = entries[account] ?: 0,
+            )
+        }
+}
 
 /**
  * Fait entrer [accountId] dans le foyer déclaré avec [role]. Un parent reçoit sa fiche adulte
@@ -84,10 +103,13 @@ fun JdbcTransaction.listMembers(householdId: HouseholdId): List<MemberRow> =
  */
 fun JdbcTransaction.insertMembership(householdId: HouseholdId, accountId: AccountId, role: Role, displayName: String, now: Instant) {
     val person = if (role.hasAdultProfile) insertAdultPerson(householdId, displayName, now) else null
-    update(
-        "INSERT INTO memberships (household_id, account_id, role, person_id, joined_at) VALUES (?, ?, ?, ?, ?)",
-        householdId.value, accountId.value, role.code, person?.value, now,
-    )
+    MembershipsTable.insert {
+        it[MembershipsTable.householdId] = householdId
+        it[MembershipsTable.accountId] = accountId
+        it[MembershipsTable.role] = role
+        it[personId] = person
+        it[joinedAt] = now
+    }
 }
 
 /**
@@ -97,13 +119,13 @@ fun JdbcTransaction.insertMembership(householdId: HouseholdId, accountId: Accoun
  */
 fun JdbcTransaction.updateMemberRole(householdId: HouseholdId, accountId: AccountId, role: Role, displayName: String, now: Instant) {
     val person = if (role.hasAdultProfile) insertAdultPerson(householdId, displayName, now) else null
-    update(
-        "UPDATE memberships SET role = ?, person_id = ? WHERE household_id = ? AND account_id = ?",
-        role.code, person?.value, householdId.value, accountId.value,
-    )
+    MembershipsTable.update({ (MembershipsTable.householdId eq householdId) and (MembershipsTable.accountId eq accountId) }) {
+        it[MembershipsTable.role] = role
+        it[personId] = person
+    }
 }
 
 /** Retire [accountId] du foyer déclaré. Ses saisies et sa fiche adulte restent (« Ses saisies restent », H5.6). */
 fun JdbcTransaction.deleteMembership(householdId: HouseholdId, accountId: AccountId) {
-    update("DELETE FROM memberships WHERE household_id = ? AND account_id = ?", householdId.value, accountId.value)
+    MembershipsTable.deleteWhere { (MembershipsTable.householdId eq householdId) and (MembershipsTable.accountId eq accountId) }
 }

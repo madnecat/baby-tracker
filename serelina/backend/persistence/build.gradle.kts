@@ -12,6 +12,7 @@ dependencies {
     // `api` : les transactions de Database (`central`, `inHousehold`…) passent une JdbcTransaction à l'app.
     api(libs.exposed.core)
     api(libs.exposed.jdbc)
+    api(libs.exposed.java.time)
     implementation(libs.flyway.core)
     runtimeOnly(libs.flyway.postgresql)
 

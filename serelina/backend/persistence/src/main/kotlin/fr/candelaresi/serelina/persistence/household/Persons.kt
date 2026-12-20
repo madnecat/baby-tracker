@@ -3,12 +3,18 @@ package fr.candelaresi.serelina.persistence.household
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.domain.PersonId
-import fr.candelaresi.serelina.persistence.queryList
-import fr.candelaresi.serelina.persistence.update
+import fr.candelaresi.serelina.persistence.schema.MembershipsTable
+import fr.candelaresi.serelina.persistence.schema.PersonsTable
+import org.jetbrains.exposed.v1.core.JoinType
+import org.jetbrains.exposed.v1.core.Op
+import org.jetbrains.exposed.v1.core.SortOrder
+import org.jetbrains.exposed.v1.core.and
+import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
+import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.select
 import java.time.Instant
 import java.time.LocalDate
-import java.util.UUID
 
 // Le dépôt des personnes d'un foyer, pour ce qu'en lisent B-103 et B-105 : la liste, et la fiche adulte
 // d'un parent. Les enfants (créer, modifier, jour J) viennent avec B-106 (enfants et fonctions).
@@ -31,31 +37,41 @@ data class PersonRow(
  * Une fiche adulte porte le compte du parent qui l'a (adhésion) ; celle d'un membre retiré ou devenu aidant
  * reste dans le foyer avec ses saisies, sans compte (B-105).
  */
-fun JdbcTransaction.listPersons(childrenOnly: Boolean): List<PersonRow> =
-    queryList(
-        """SELECT p.id, p.kind, p.display_name, p.sex, p.birth_date, p.due_date, m.account_id FROM persons p
-           LEFT JOIN memberships m ON m.household_id = p.household_id AND m.person_id = p.id
-           WHERE (? = false OR p.kind = 'child')
-           ORDER BY p.kind DESC, p.created_at, p.id""",
-        childrenOnly,
-    ) {
-        PersonRow(
-            id = PersonId(it.getObject("id", UUID::class.java)),
-            kind = it.getString("kind"),
-            displayName = it.getString("display_name"),
-            sex = it.getString("sex"),
-            birthDate = it.getObject("birth_date", LocalDate::class.java),
-            dueDate = it.getObject("due_date", LocalDate::class.java),
-            accountId = it.getObject("account_id", UUID::class.java)?.let(::AccountId),
+fun JdbcTransaction.listPersons(childrenOnly: Boolean): List<PersonRow> {
+    val withOwner = PersonsTable.join(MembershipsTable, JoinType.LEFT, additionalConstraint = {
+        (MembershipsTable.householdId eq PersonsTable.householdId) and (MembershipsTable.personId eq PersonsTable.id)
+    })
+    return withOwner
+        .select(
+            PersonsTable.id, PersonsTable.kind, PersonsTable.displayName, PersonsTable.sex,
+            PersonsTable.birthDate, PersonsTable.dueDate, MembershipsTable.accountId,
         )
-    }
+        .where { if (childrenOnly) PersonsTable.kind eq "child" else Op.TRUE }
+        // 'child' > 'adult' : l'ordre décroissant met les enfants d'abord.
+        .orderBy(PersonsTable.kind to SortOrder.DESC, PersonsTable.createdAt to SortOrder.ASC, PersonsTable.id to SortOrder.ASC)
+        .map {
+            PersonRow(
+                id = it[PersonsTable.id],
+                kind = it[PersonsTable.kind],
+                displayName = it[PersonsTable.displayName],
+                sex = it[PersonsTable.sex],
+                birthDate = it[PersonsTable.birthDate],
+                dueDate = it[PersonsTable.dueDate],
+                accountId = it.getOrNull(MembershipsTable.accountId),
+            )
+        }
+}
 
 /** La fiche adulte d'un parent dans le foyer déclaré (ses propres contractions, médicaments, températures). */
 fun JdbcTransaction.insertAdultPerson(householdId: HouseholdId, displayName: String, now: Instant): PersonId {
     val person = PersonId.random()
-    update(
-        "INSERT INTO persons (household_id, id, kind, display_name, created_at, updated_at) VALUES (?, ?, 'adult', ?, ?, ?)",
-        householdId.value, person.value, displayName, now, now,
-    )
+    PersonsTable.insert {
+        it[PersonsTable.householdId] = householdId
+        it[id] = person
+        it[kind] = "adult"
+        it[PersonsTable.displayName] = displayName
+        it[createdAt] = now
+        it[updatedAt] = now
+    }
     return person
 }

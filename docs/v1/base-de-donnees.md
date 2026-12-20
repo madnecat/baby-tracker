@@ -384,7 +384,7 @@ Ces règles ne sont pas dans la base, mais elles touchent aux mêmes données :
   - **Exposed** (JetBrains) : des requêtes écrites en Kotlin, l'option la plus courante avec Ktor ;
   - **SQLDelight** : on écrit le SQL, et il génère le code Kotlin typé.
 
-  Je recommande **Exposed**, en mode « requêtes » et pas en mode « objets », pour garder le SQL visible. Le choix se confirme au squelette (B-101).
+  Choix confirmé : **Exposed**, en mode « requêtes » (le DSL, l'équivalent de LINQ to SQL en .NET) et pas en mode « objets » (DAO, l'équivalent d'Entity Framework). **Décision de Thomas du 2026-12-20 (B-105)** : les dépôts s'écrivent dans ce DSL, sur les tables décrites dans `persistence/schema/` ; plus de SQL écrit en texte, sauf ce que le DSL ne sait pas dire (`set_config` pour la règle par ligne, `pg_advisory_xact_lock`), toujours avec des paramètres et un commentaire qui dit pourquoi. Les tables restent créées par les migrations Flyway, jamais par Exposed.
 - **Règles** :
   1. Un fichier de migration n'est jamais modifié après le merge. Pour corriger, on écrit une nouvelle migration.
   2. Chaque migration tourne dans une transaction : elle passe en entier ou pas du tout.
@@ -484,7 +484,7 @@ Le schéma ci-dessus est écrit dans `serelina/backend/persistence/src/main/reso
 Foyers, membres, rôles, invitations. Ce que l'écriture a précisé :
 
 1. **Migration `V004`** : `accounts.pending_invitation_hash`, le hachage du lien d'invitation reçu par `POST /auth/signup` (`invitationToken`). La confirmation de l'adresse le lit, l'efface, et fait rejoindre le foyer si l'invitation est encore en attente ; sinon le compte reçoit son propre foyer. Compatible avec la 0.5.1 (une colonne vide de plus).
-2. **Dépôts** : `persistence/household/` (`Households.kt`, `Memberships.kt`, `Persons.kt`, `Invitations.kt`) ; `Jdbc.kt` (outils SQL) remonte dans `persistence/`. L'objet métier `Household` (`domain/household`) garde la règle « au moins un parent » ; `Invitation` sait si elle est en attente et qui peut l'accepter ; `HouseholdUsage` dit si un foyer est vide.
+2. **Dépôts** : `persistence/household/` (`Households.kt`, `Memberships.kt`, `Persons.kt`, `Invitations.kt`), écrits en DSL Exposed sur les tables de `persistence/schema/` (ceux de B-103 aussi ; `Jdbc.kt` et son SQL en texte disparaissent). L'objet métier `Household` (`domain/household`) garde la règle « au moins un parent » ; `Invitation` sait si elle est en attente et qui peut l'accepter ; `HouseholdUsage` dit si un foyer est vide.
 3. **Au moins un parent, même en concurrence** : changer un rôle ou retirer un membre verrouille la ligne du foyer (`SELECT … FOR UPDATE`) avant de relire les membres. Deux parents qui se retirent l'un l'autre en même temps ne laissent pas un foyer sans parent.
 4. **Accepter une invitation**, en une transaction : lire l'invitation par son lien (exception de lecture `serelina.invitation_token_hash`), vérifier le foyer actuel (déclaré à son tour) sans rien écrire, déclarer le foyer de l'invitation, la consommer en une seule requête conditionnelle (usage unique, testé avec huit acceptations simultanées), puis seulement supprimer l'ancien foyer vide et insérer l'adhésion.
 5. **Fiche adulte** : un parent a toujours la sienne ; un parent qui devient aidant perd seulement le lien vers elle (la fiche et ses saisies restent) ; un aidant qui devient parent, ou un parent qui rejoint un foyer, en reçoit une nouvelle. Un membre retiré laisse sa fiche dans le foyer et retrouve un foyer vide à lui (décision de Thomas du 2026-12-20).

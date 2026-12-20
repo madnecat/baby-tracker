@@ -7,12 +7,28 @@ import fr.candelaresi.serelina.domain.household.HouseholdUsage
 import fr.candelaresi.serelina.domain.household.Role
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.Database.Companion.declare
-import fr.candelaresi.serelina.persistence.queryOne
-import fr.candelaresi.serelina.persistence.update
+import fr.candelaresi.serelina.persistence.schema.EventsTable
+import fr.candelaresi.serelina.persistence.schema.FreezerBagsTable
+import fr.candelaresi.serelina.persistence.schema.GrowthMeasurementsTable
+import fr.candelaresi.serelina.persistence.schema.HouseholdsTable
+import fr.candelaresi.serelina.persistence.schema.InvitationsTable
+import fr.candelaresi.serelina.persistence.schema.MedicationsTable
+import fr.candelaresi.serelina.persistence.schema.MembershipsTable
+import fr.candelaresi.serelina.persistence.schema.PersonsTable
+import org.jetbrains.exposed.v1.core.Op
+import org.jetbrains.exposed.v1.core.and
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.greater
+import org.jetbrains.exposed.v1.core.isNull
+import org.jetbrains.exposed.v1.core.neq
+import org.jetbrains.exposed.v1.core.vendors.ForUpdateOption
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
+import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.select
+import org.jetbrains.exposed.v1.jdbc.selectAll
 import java.time.Instant
 import java.time.LocalTime
-import java.util.UUID
 
 // Le dépôt du foyer lui-même : la table `households` (B-102, B-105 ; base-de-donnees.md).
 // Toutes ces fonctions tournent dans une transaction qui a déclaré le foyer (règle par ligne, V003).
@@ -26,12 +42,12 @@ data class HouseholdRow(
 
 /** Le foyer déclaré par la transaction (`Database.inHousehold`). */
 fun JdbcTransaction.findHousehold(householdId: HouseholdId): HouseholdRow? =
-    queryOne("SELECT id, timezone, night_start, night_end FROM households WHERE id = ?", householdId.value) {
+    HouseholdsTable.selectAll().where { HouseholdsTable.id eq householdId }.singleOrNull()?.let {
         HouseholdRow(
-            id = HouseholdId(it.getObject("id", UUID::class.java)),
-            timezone = HouseholdTimezone.trusted(it.getString("timezone")),
-            nightStart = it.getObject("night_start", LocalTime::class.java),
-            nightEnd = it.getObject("night_end", LocalTime::class.java),
+            id = it[HouseholdsTable.id],
+            timezone = HouseholdTimezone.trusted(it[HouseholdsTable.timezone]),
+            nightStart = it[HouseholdsTable.nightStart],
+            nightEnd = it[HouseholdsTable.nightEnd],
         )
     }
 
@@ -41,7 +57,10 @@ fun JdbcTransaction.findHousehold(householdId: HouseholdId): HouseholdRow? =
  * l'état à jour. Vrai si le foyer existe.
  */
 fun JdbcTransaction.lockHousehold(householdId: HouseholdId): Boolean =
-    queryOne("SELECT 1 FROM households WHERE id = ? FOR UPDATE", householdId.value) { true } ?: false
+    !HouseholdsTable.select(HouseholdsTable.id)
+        .where { HouseholdsTable.id eq householdId }
+        .forUpdate(ForUpdateOption.ForUpdate)
+        .empty()
 
 /**
  * Le foyer d'un nouveau parent : le foyer, sa fiche adulte (pour ses propres contractions, médicaments,
@@ -50,11 +69,17 @@ fun JdbcTransaction.lockHousehold(householdId: HouseholdId): Boolean =
  *
  * Déclare le nouveau foyer pour le reste de la transaction : la règle par ligne n'accepte que des
  * lignes du foyer déclaré (migration V003). L'identifiant est tiré ici, jamais reçu d'un client.
+ * Les heures de nuit prennent la valeur par défaut de la base.
  */
 fun JdbcTransaction.createHouseholdForParent(accountId: AccountId, displayName: String, timezone: HouseholdTimezone, now: Instant): HouseholdId {
     val household = HouseholdId.random()
     declare(Database.HOUSEHOLD_SETTING, household.value.toString())
-    update("INSERT INTO households (id, timezone, created_at, updated_at) VALUES (?, ?, ?, ?)", household.value, timezone.value, now, now)
+    HouseholdsTable.insert {
+        it[id] = household
+        it[HouseholdsTable.timezone] = timezone.value
+        it[createdAt] = now
+        it[updatedAt] = now
+    }
     insertMembership(household, accountId, Role.PARENT, displayName, now)
     return household
 }
@@ -63,34 +88,33 @@ fun JdbcTransaction.createHouseholdForParent(accountId: AccountId, displayName: 
  * Ce que contient le foyer déclaré, pour savoir s'il est vide (`HouseholdUsage`) : tout sauf l'adhésion
  * et la fiche adulte de [accountId], invitations encore en attente comprises.
  */
-fun JdbcTransaction.householdUsage(householdId: HouseholdId, accountId: AccountId, now: Instant): HouseholdUsage =
-    checkNotNull(
-        queryOne(
-            """SELECT
-                 (SELECT count(*) FROM memberships WHERE household_id = ? AND account_id <> ?) AS other_members,
-                 (SELECT count(*) FROM persons p WHERE p.household_id = ? AND p.id IS DISTINCT FROM
-                     (SELECT person_id FROM memberships WHERE household_id = ? AND account_id = ?)) AS other_persons,
-                 (SELECT count(*) FROM events WHERE household_id = ?)
-                   + (SELECT count(*) FROM medications WHERE household_id = ?)
-                   + (SELECT count(*) FROM growth_measurements WHERE household_id = ?)
-                   + (SELECT count(*) FROM freezer_bags WHERE household_id = ?) AS records,
-                 (SELECT count(*) FROM invitations WHERE household_id = ? AND used_at IS NULL AND revoked_at IS NULL
-                     AND expires_at > ?) AS pending_invitations""",
-            householdId.value, accountId.value,
-            householdId.value, householdId.value, accountId.value,
-            householdId.value, householdId.value, householdId.value, householdId.value,
-            householdId.value, now,
-        ) {
-            HouseholdUsage(
-                otherMembers = it.getInt("other_members"),
-                otherPersons = it.getInt("other_persons"),
-                records = it.getInt("records"),
-                pendingInvitations = it.getInt("pending_invitations"),
-            )
-        },
+fun JdbcTransaction.householdUsage(householdId: HouseholdId, accountId: AccountId, now: Instant): HouseholdUsage {
+    val ownPerson = MembershipsTable.select(MembershipsTable.personId)
+        .where { (MembershipsTable.householdId eq householdId) and (MembershipsTable.accountId eq accountId) }
+        .singleOrNull()?.get(MembershipsTable.personId)
+    val otherPersons = PersonsTable.selectAll().where {
+        (PersonsTable.householdId eq householdId) and (if (ownPerson == null) Op.TRUE else PersonsTable.id neq ownPerson)
+    }.count()
+    val otherMembers = MembershipsTable.selectAll()
+        .where { (MembershipsTable.householdId eq householdId) and (MembershipsTable.accountId neq accountId) }
+        .count()
+    val records = EventsTable.selectAll().where { EventsTable.householdId eq householdId }.count() +
+        MedicationsTable.selectAll().where { MedicationsTable.householdId eq householdId }.count() +
+        GrowthMeasurementsTable.selectAll().where { GrowthMeasurementsTable.householdId eq householdId }.count() +
+        FreezerBagsTable.selectAll().where { FreezerBagsTable.householdId eq householdId }.count()
+    val pendingInvitations = InvitationsTable.selectAll().where {
+        (InvitationsTable.householdId eq householdId) and InvitationsTable.usedAt.isNull() and
+            InvitationsTable.revokedAt.isNull() and (InvitationsTable.expiresAt greater now)
+    }.count()
+    return HouseholdUsage(
+        otherMembers = otherMembers.toInt(),
+        otherPersons = otherPersons.toInt(),
+        records = records.toInt(),
+        pendingInvitations = pendingInvitations.toInt(),
     )
+}
 
 /** Supprime le foyer déclaré et tout ce qu'il contient (clés étrangères `ON DELETE CASCADE`). */
 fun JdbcTransaction.deleteHousehold(householdId: HouseholdId) {
-    update("DELETE FROM households WHERE id = ?", householdId.value)
+    HouseholdsTable.deleteWhere { id eq householdId }
 }

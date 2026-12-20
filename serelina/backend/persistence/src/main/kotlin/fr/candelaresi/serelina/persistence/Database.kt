@@ -11,7 +11,7 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import java.util.Properties
 
 /**
- * Le pool de connexions de l'app et l'accès Exposed (mode « requêtes », SQL visible : base-de-donnees.md).
+ * Le pool de connexions de l'app et l'accès Exposed (mode « requêtes », le DSL : base-de-donnees.md).
  *
  * Toute lecture ou écriture des données d'un foyer passe par [inHousehold] : la transaction déclare
  * son foyer, et la base (règle par ligne, migration V003) ne lui montre que ce foyer.
