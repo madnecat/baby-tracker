@@ -5,11 +5,9 @@ import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.app.logging.LogField
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.HouseholdId
-import fr.candelaresi.serelina.domain.household.Role
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.household.MembershipRow
 import fr.candelaresi.serelina.persistence.household.findMembership
-import java.util.UUID
 
 /**
  * Qui a le droit d'entrer dans `/households/{householdId}/…` (docs/v1/api.md, « Rôles et accès ») :
@@ -22,7 +20,7 @@ import java.util.UUID
 class HouseholdAccess(private val database: Database) {
     /** L'adhésion du compte à ce foyer, quel que soit son rôle (routes P+A). */
     fun member(accountId: AccountId, rawHouseholdId: String?): MembershipRow {
-        val requested = rawHouseholdId?.let(::parseUuid)?.let(::HouseholdId)
+        val requested = householdIdOf(rawHouseholdId)
         val membership = database.asAccount(accountId) { findMembership(accountId) }
         if (requested == null || membership == null || membership.householdId != requested) {
             denied(requested)
@@ -34,7 +32,7 @@ class HouseholdAccess(private val database: Database) {
     /** L'adhésion d'un **parent** de ce foyer (routes P). */
     fun parent(accountId: AccountId, rawHouseholdId: String?): MembershipRow {
         val membership = member(accountId, rawHouseholdId)
-        if (membership.role != Role.PARENT) {
+        if (!membership.role.managesHousehold) {
             denied(membership.householdId)
             throw forbiddenRole()
         }
@@ -45,7 +43,3 @@ class HouseholdAccess(private val database: Database) {
         AppLog.warn(LogEvent.AUTHZ_DENIED, LogField.HOUSEHOLD_ID to householdId?.value)
     }
 }
-
-/** Un UUID lu dans l'adresse, ou `null` s'il est mal formé (la route répond alors `404`). */
-internal fun parseUuid(raw: String): UUID? =
-    runCatching { UUID.fromString(raw) }.getOrNull()?.takeIf { it.toString() == raw.lowercase() }

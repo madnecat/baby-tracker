@@ -10,6 +10,15 @@ enum class Role(val code: String) {
     CAREGIVER("caregiver"),
     ;
 
+    /** Gère le foyer : membres, invitations, réglages (routes P). */
+    val managesHousehold: Boolean get() = this == PARENT
+
+    /** A sa fiche adulte dans le foyer (ses propres contractions, médicaments, températures). */
+    val hasAdultProfile: Boolean get() = this == PARENT
+
+    /** Ne voit que les enfants du foyer, pas les fiches adultes. */
+    val seesChildrenOnly: Boolean get() = this == CAREGIVER
+
     companion object {
         /** Le rôle de ce texte, ou `null` s'il n'en est pas un. */
         fun parse(code: String): Role? = entries.firstOrNull { it.code == code }

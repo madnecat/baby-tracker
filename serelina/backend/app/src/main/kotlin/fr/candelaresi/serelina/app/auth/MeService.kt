@@ -6,7 +6,6 @@ import fr.candelaresi.serelina.contract.MeResponse
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.account.findAccount
-import fr.candelaresi.serelina.domain.household.Role
 import fr.candelaresi.serelina.persistence.account.isAdmin
 import fr.candelaresi.serelina.persistence.household.PersonRow
 import fr.candelaresi.serelina.persistence.household.findHousehold
@@ -22,7 +21,7 @@ class MeService(private val database: Database) {
         val household = membership?.let { m ->
             database.inHousehold(m.householdId) {
                 val h = findHousehold(m.householdId) ?: return@inHousehold null
-                val persons = listPersons(childrenOnly = m.role == Role.CAREGIVER)
+                val persons = listPersons(childrenOnly = m.role.seesChildrenOnly)
                 MeHousehold(
                     id = h.id.value.toString(),
                     timezone = h.timezone.value,

@@ -3,9 +3,6 @@ package fr.candelaresi.serelina.app.household
 import fr.candelaresi.serelina.app.auth.AttemptLimiter
 import fr.candelaresi.serelina.app.auth.unauthenticated
 import fr.candelaresi.serelina.app.household.Joining.joinByInvitation
-import fr.candelaresi.serelina.app.logging.AppLog
-import fr.candelaresi.serelina.app.logging.LogEvent
-import fr.candelaresi.serelina.app.logging.LogField
 import fr.candelaresi.serelina.contract.InvitationInspectResponse
 import fr.candelaresi.serelina.contract.InvitationTokenRequest
 import fr.candelaresi.serelina.domain.AccountId
@@ -76,9 +73,4 @@ class JoinService(
             }
         }
     }
-}
-
-/** `household.joined`, avec le foyer et le rôle. */
-internal fun logJoined(joined: Joining.Outcome.Joined) {
-    AppLog.info(LogEvent.HOUSEHOLD_JOINED, LogField.HOUSEHOLD_ID to joined.householdId.value, LogField.ROLE to joined.role.code)
 }

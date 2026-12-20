@@ -1,15 +1,12 @@
 package fr.candelaresi.serelina.app.household
 
-import fr.candelaresi.serelina.app.auth.invalid
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.app.logging.LogField
 import fr.candelaresi.serelina.contract.CreateInvitationRequest
 import fr.candelaresi.serelina.contract.CreateInvitationResponse
 import fr.candelaresi.serelina.domain.AccountId
-import fr.candelaresi.serelina.domain.InvitationId
 import fr.candelaresi.serelina.domain.household.Invitation
-import fr.candelaresi.serelina.domain.household.Role
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.household.insertInvitation
 import fr.candelaresi.serelina.persistence.household.revokeInvitation
@@ -25,7 +22,7 @@ class InvitationService(
 ) {
     /** `POST /households/{h}/invitations` : le lien (pour le QR code ou à partager), valable 7 jours. */
     fun create(accountId: AccountId, rawHouseholdId: String?, request: CreateInvitationRequest): CreateInvitationResponse {
-        val role = Role.parse(request.role) ?: invalid("role", "Role must be parent or caregiver")
+        val role = requestedRole(request.role)
         val id = access.parent(accountId, rawHouseholdId).householdId
         val token = InvitationLinks.generate()
         val invitation = Invitation.create(id, role, Instant.now(clock))
@@ -41,7 +38,7 @@ class InvitationService(
 
     /** `DELETE /households/{h}/invitations/{id}` : seulement une invitation encore en attente, sinon `404`. */
     fun revoke(accountId: AccountId, rawHouseholdId: String?, rawInvitationId: String?) {
-        val invitation = rawInvitationId?.let(::parseUuid)?.let(::InvitationId) ?: throw notFound()
+        val invitation = invitationIdOf(rawInvitationId)
         val id = access.parent(accountId, rawHouseholdId).householdId
         val now = Instant.now(clock)
         if (!database.inHousehold(id) { revokeInvitation(id, invitation, now) }) throw notFound()

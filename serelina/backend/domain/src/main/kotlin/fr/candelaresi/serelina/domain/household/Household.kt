@@ -37,7 +37,7 @@ data class Household(val id: HouseholdId, val members: List<Member>) {
      * Seul un parent gère les membres et les invitations. Revérifié sous le verrou du foyer : un parent
      * passé aidant entre-temps ne peut plus rien changer.
      */
-    fun canManage(accountId: AccountId): Boolean = roleOf(accountId) == Role.PARENT
+    fun canManage(accountId: AccountId): Boolean = roleOf(accountId)?.managesHousehold == true
 }
 
 /** Le résultat d'un changement de membre. */

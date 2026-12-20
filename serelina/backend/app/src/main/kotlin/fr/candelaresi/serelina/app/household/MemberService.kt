@@ -1,6 +1,5 @@
 package fr.candelaresi.serelina.app.household
 
-import fr.candelaresi.serelina.app.auth.invalid
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.app.logging.LogField
@@ -33,8 +32,8 @@ class MemberService(
 ) {
     /** `PATCH /households/{h}/members/{accountId}`. `LAST_PARENT` s'il ne resterait aucun parent. */
     fun changeRole(accountId: AccountId, rawHouseholdId: String?, rawTarget: String?, request: ChangeRoleRequest) {
-        val role = Role.parse(request.role) ?: invalid("role", "Role must be parent or caregiver")
-        val target = targetOf(rawTarget)
+        val role = requestedRole(request.role)
+        val target = memberIdOf(rawTarget)
         val id = access.parent(accountId, rawHouseholdId).householdId
         val now = Instant.now(clock)
         val changed = database.inHousehold(id) {
@@ -57,7 +56,7 @@ class MemberService(
      * Thomas du 2026-12-20) : l'app a toujours un foyer à afficher, et une nouvelle invitation marche pareil.
      */
     fun remove(accountId: AccountId, rawHouseholdId: String?, rawTarget: String?) {
-        val target = targetOf(rawTarget)
+        val target = memberIdOf(rawTarget)
         val id = access.parent(accountId, rawHouseholdId).householdId
         val now = Instant.now(clock)
         database.inHousehold(id) {
@@ -87,8 +86,6 @@ class MemberService(
     }
 
     private fun JdbcTransaction.displayNameOf(account: AccountId): String = checkNotNull(findAccount(account)).displayName
-
-    private fun targetOf(raw: String?): AccountId = raw?.let(::parseUuid)?.let(::AccountId) ?: throw notFound()
 
     private fun log(event: LogEvent, household: HouseholdId, target: AccountId, role: Role?) {
         AppLog.info(event, LogField.HOUSEHOLD_ID to household.value, LogField.TARGET_ACCOUNT_ID to target.value, LogField.ROLE to role?.code)

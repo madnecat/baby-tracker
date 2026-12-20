@@ -1,5 +1,8 @@
 package fr.candelaresi.serelina.app.household
 
+import fr.candelaresi.serelina.app.logging.AppLog
+import fr.candelaresi.serelina.app.logging.LogEvent
+import fr.candelaresi.serelina.app.logging.LogField
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.domain.account.Account
@@ -75,4 +78,9 @@ internal object Joining {
         if (joined == null) createHouseholdForParent(account.id, account.displayName, timezone, now)
         return joined
     }
+}
+
+/** `household.joined`, avec le foyer et le rôle (après le commit : accepter, confirmer l'adresse). */
+internal fun logJoined(joined: Joining.Outcome.Joined) {
+    AppLog.info(LogEvent.HOUSEHOLD_JOINED, LogField.HOUSEHOLD_ID to joined.householdId.value, LogField.ROLE to joined.role.code)
 }
