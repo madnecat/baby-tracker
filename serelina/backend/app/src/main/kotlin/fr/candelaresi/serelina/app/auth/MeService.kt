@@ -1,12 +1,12 @@
 package fr.candelaresi.serelina.app.auth
 
+import fr.candelaresi.serelina.app.person.toMePerson
 import fr.candelaresi.serelina.contract.MeHousehold
 import fr.candelaresi.serelina.contract.MeResponse
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.account.isAdmin
-import fr.candelaresi.serelina.app.person.toMePerson
 import fr.candelaresi.serelina.persistence.household.findHousehold
 import fr.candelaresi.serelina.persistence.household.findMembership
 import fr.candelaresi.serelina.persistence.household.listPersons

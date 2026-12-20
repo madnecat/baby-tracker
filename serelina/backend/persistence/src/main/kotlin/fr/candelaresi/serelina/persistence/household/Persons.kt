@@ -4,7 +4,9 @@ import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.domain.PersonId
 import fr.candelaresi.serelina.domain.person.Feature
+import fr.candelaresi.serelina.domain.person.GrowthReference
 import fr.candelaresi.serelina.domain.person.PersonKind
+import fr.candelaresi.serelina.domain.person.Sex
 import fr.candelaresi.serelina.persistence.schema.MembershipsTable
 import fr.candelaresi.serelina.persistence.schema.PersonsTable
 import org.jetbrains.exposed.v1.core.JoinType
@@ -19,20 +21,21 @@ import java.time.Instant
 import java.time.LocalDate
 
 // Le dépôt des personnes d'un foyer telles que l'API les liste (B-103, B-105, B-106) : enfants et fiches
-// adultes, avec leurs fonctions activées. Créer, modifier un enfant, le jour J : `Children.kt`.
+// adultes, avec leurs fonctions activées. Les valeurs fermées (sorte, sexe, courbes OMS) sortent typées :
+// la base les a déjà vérifiées (contraintes CHECK). Créer, modifier un enfant, le jour J : `Children.kt`.
 
 data class PersonRow(
     val id: PersonId,
-    val kind: String,
+    val kind: PersonKind,
     /** Vide seulement pour un enfant « à venir » sans prénom (B-106). */
     val displayName: String?,
-    val sex: String?,
+    val sex: Sex?,
     val birthDate: LocalDate?,
     val dueDate: LocalDate?,
     /** Le compte du parent à qui est cette fiche adulte ; vide pour un enfant et pour la fiche d'un ancien parent. */
     val accountId: AccountId? = null,
     /** Courbes OMS choisies pour un enfant de sexe « non précisé » (H4.7). */
-    val growthReference: String? = null,
+    val growthReference: GrowthReference? = null,
     /** Les fonctions à la carte activées, dans l'ordre de [Feature] (B-106). */
     val features: List<Feature> = emptyList(),
 ) {
@@ -70,13 +73,13 @@ private fun JdbcTransaction.personsQuery(householdId: HouseholdId, filter: () ->
         .map {
             PersonRow(
                 id = it[PersonsTable.id],
-                kind = it[PersonsTable.kind],
+                kind = PersonKind.trusted(it[PersonsTable.kind]),
                 displayName = it[PersonsTable.displayName],
-                sex = it[PersonsTable.sex],
+                sex = it[PersonsTable.sex]?.let(Sex::trusted),
                 birthDate = it[PersonsTable.birthDate],
                 dueDate = it[PersonsTable.dueDate],
                 accountId = it.getOrNull(MembershipsTable.accountId),
-                growthReference = it[PersonsTable.growthReference],
+                growthReference = it[PersonsTable.growthReference]?.let(GrowthReference::trusted),
             )
         }
 }

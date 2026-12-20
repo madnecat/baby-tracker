@@ -18,8 +18,9 @@ import org.jetbrains.exposed.v1.jdbc.upsert
 import java.time.Instant
 
 // Le dépôt des fonctions à la carte (B-106 ; base-de-donnees.md, table `person_features`), dans le foyer
-// déclaré (et toujours filtré sur lui, en plus de la règle par ligne). Une ligne par personne et par fonction déjà choisie ; pas de ligne : jamais activée. Désactiver
-// garde la ligne (`enabled = false`) : les saisies sont cachées, jamais effacées.
+// déclaré (et toujours filtré sur lui, en plus de la règle par ligne). Une ligne par personne et par
+// fonction déjà choisie ; pas de ligne : jamais activée. Désactiver garde la ligne (`enabled = false`) :
+// les saisies sont cachées, jamais effacées.
 
 /** Les fonctions activées de chaque personne du foyer déclaré, dans l'ordre de [Feature]. */
 fun JdbcTransaction.enabledFeaturesByPerson(householdId: HouseholdId): Map<PersonId, List<Feature>> = enabledFeaturesWhere(householdId, null)
@@ -30,7 +31,10 @@ fun JdbcTransaction.enabledFeaturesOf(householdId: HouseholdId, personId: Person
 
 private fun JdbcTransaction.enabledFeaturesWhere(householdId: HouseholdId, personId: PersonId?): Map<PersonId, List<Feature>> =
     PersonFeaturesTable.select(PersonFeaturesTable.personId, PersonFeaturesTable.feature)
-        .where { (PersonFeaturesTable.householdId eq householdId) and (PersonFeaturesTable.enabled eq true) and (if (personId == null) Op.TRUE else PersonFeaturesTable.personId eq personId) }
+        .where {
+            val onePerson = if (personId == null) Op.TRUE else PersonFeaturesTable.personId eq personId
+            (PersonFeaturesTable.householdId eq householdId) and (PersonFeaturesTable.enabled eq true) and onePerson
+        }
         .groupBy({ it[PersonFeaturesTable.personId] }, { Feature.trusted(it[PersonFeaturesTable.feature]) })
         .mapValues { (_, features) -> features.sortedBy { it.ordinal } }
 

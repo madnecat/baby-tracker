@@ -13,12 +13,12 @@ import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.SetFeatureRequest
 import fr.candelaresi.serelina.contract.UpdateChildRequest
 import io.ktor.http.HttpStatusCode
+import io.ktor.openapi.Operation
 import io.ktor.openapi.jsonSchema
 import io.ktor.server.request.receive
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
-import io.ktor.openapi.Operation
 import io.ktor.server.routing.openapi.describe
 import io.ktor.server.routing.patch
 import io.ktor.server.routing.post

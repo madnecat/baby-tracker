@@ -39,7 +39,7 @@ class HouseholdsTest {
             assertNotNull(membership.personId)
             db.inHousehold(household) {
                 assertEquals("Europe/Paris", findHousehold(household)?.timezone?.value)
-                assertEquals(listOf("adult" to "Noa"), listPersons(household, childrenOnly = false).map { it.kind to it.displayName })
+                assertEquals(listOf("adult" to "Noa"), listPersons(household, childrenOnly = false).map { it.kind.code to it.displayName })
                 assertEquals(emptyList(), listPersons(household, childrenOnly = true))
                 assertTrue(householdUsage(household, account).isEmpty)
             }

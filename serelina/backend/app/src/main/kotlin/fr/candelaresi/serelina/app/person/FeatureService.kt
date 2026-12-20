@@ -6,7 +6,6 @@ import fr.candelaresi.serelina.app.household.notFound
 import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.SetFeatureRequest
 import fr.candelaresi.serelina.domain.AccountId
-import fr.candelaresi.serelina.domain.person.PersonKind
 import fr.candelaresi.serelina.persistence.household.findPerson
 import fr.candelaresi.serelina.persistence.household.setFeature
 import java.time.Clock
@@ -27,11 +26,11 @@ class FeatureService(
             val personId = personIdOf(rawPersonId)
             val feature = featureOf(rawFeature)
             val person = findPerson(id, personId) ?: throw notFound()
-            if (!feature.appliesTo(PersonKind.trusted(person.kind))) {
+            if (!feature.appliesTo(person.kind)) {
                 invalid("feature", "This feature does not apply to this person")
             }
             setFeature(id, personId, feature, request.enabled, now)
-            checkNotNull(findPerson(id, personId)).toMePerson()
+            personView(id, personId)
         }
     }
 }

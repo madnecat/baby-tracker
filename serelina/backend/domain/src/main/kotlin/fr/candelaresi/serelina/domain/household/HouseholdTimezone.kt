@@ -1,5 +1,7 @@
 package fr.candelaresi.serelina.domain.household
 
+import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 
 /**
@@ -10,6 +12,12 @@ import java.time.ZoneId
 @JvmInline
 value class HouseholdTimezone private constructor(val value: String) {
     override fun toString(): String = value
+
+    /**
+     * Le jour en cours dans ce fuseau : les jours se coupent dans le fuseau du foyer (une naissance
+     * « aujourd'hui » à Montréal n'est pas « demain » à Paris). [now] vient de l'horloge de l'app.
+     */
+    fun today(now: Instant): LocalDate = LocalDate.ofInstant(now, ZoneId.of(value))
 
     companion object {
         /** Le fuseau, ou `null` si ce texte n'est pas une région IANA. */

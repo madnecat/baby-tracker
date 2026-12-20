@@ -20,7 +20,6 @@ import fr.candelaresi.serelina.persistence.household.deleteChild
 import fr.candelaresi.serelina.persistence.household.disableForAdults
 import fr.candelaresi.serelina.persistence.household.enableUnsetFeatures
 import fr.candelaresi.serelina.persistence.household.findHousehold
-import fr.candelaresi.serelina.persistence.household.findPerson
 import fr.candelaresi.serelina.persistence.household.insertChild
 import fr.candelaresi.serelina.persistence.household.lockChild
 import fr.candelaresi.serelina.persistence.household.lockExpectedChildren
@@ -29,7 +28,6 @@ import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 
 /**
  * Les enfants d'un foyer (B-106 ; api.md « Personnes et fonctions à la carte ») : ajouter (H7.4, H7.4 bis,
@@ -51,7 +49,7 @@ class ChildService(
             val child = Child.create(PersonId.random(), request.displayName, sex, birthDate, dueDate, reference, today(id, now)).orThrow()
             insertChild(id, child, now)
             enableUnsetFeatures(id, child.id, Feature.ESSENTIALS, now)
-            view(id, child.id)
+            personView(id, child.id)
         }
     }
 
@@ -68,7 +66,7 @@ class ChildService(
         return access.inParentHousehold(accountId, rawHouseholdId) { id ->
             val child = lockChild(id, personIdOf(rawPersonId)) ?: throw notFound()
             updateChild(id, child.edit(changes, today(id, now)).orThrow(), now)
-            view(id, child.id)
+            personView(id, child.id)
         }
     }
 
@@ -86,7 +84,7 @@ class ChildService(
             updateChild(id, child.born(birthDate, request.displayName, sex, today(id, now)).orThrow(), now)
             enableUnsetFeatures(id, child.id, Feature.ESSENTIALS, now)
             if (contractionsEndAfterBirth(lockExpectedChildren(id))) disableForAdults(id, Feature.CONTRACTIONS, now)
-            view(id, child.id)
+            personView(id, child.id)
         }
     }
 
@@ -100,9 +98,6 @@ class ChildService(
         AppLog.info(LogEvent.HOUSEHOLD_CHILD_DELETED, LogField.HOUSEHOLD_ID to household.value)
     }
 
-    /** Le jour en cours dans le fuseau du foyer : une naissance « aujourd'hui » à Montréal n'est pas « demain » à Paris. */
-    private fun JdbcTransaction.today(id: HouseholdId, now: Instant): LocalDate =
-        LocalDate.ofInstant(now, ZoneId.of(checkNotNull(findHousehold(id)).timezone.value))
-
-    private fun JdbcTransaction.view(id: HouseholdId, personId: PersonId): MePerson = checkNotNull(findPerson(id, personId)).toMePerson()
+    /** Le jour en cours dans le fuseau du foyer (la règle : `HouseholdTimezone.today`, dans le domaine). */
+    private fun JdbcTransaction.today(id: HouseholdId, now: Instant): LocalDate = checkNotNull(findHousehold(id)).timezone.today(now)
 }
