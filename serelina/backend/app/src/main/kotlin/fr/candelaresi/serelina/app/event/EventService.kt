@@ -3,6 +3,7 @@ package fr.candelaresi.serelina.app.event
 import fr.candelaresi.serelina.app.auth.invalid
 import fr.candelaresi.serelina.app.household.HouseholdAccess
 import fr.candelaresi.serelina.app.household.forbiddenRole
+import fr.candelaresi.serelina.app.live.eventChanged
 import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.contract.PatchEventRequest
 import fr.candelaresi.serelina.contract.PutEventRequest
@@ -18,7 +19,6 @@ import fr.candelaresi.serelina.persistence.household.insertEvent
 import fr.candelaresi.serelina.persistence.household.lockEvent
 import fr.candelaresi.serelina.persistence.household.medicationDose
 import fr.candelaresi.serelina.persistence.household.runningTimers
-import fr.candelaresi.serelina.persistence.household.updateEvent
 import java.time.Clock
 import java.time.Instant
 
@@ -82,14 +82,7 @@ class EventService(
         )
         val now = Instant.now(clock)
         return access.inMemberHousehold(accountId, rawHouseholdId) { member ->
-            val entry = lockEntry(member, eventId)
-            entry.checkMayChange(member, accountId)
-            val before = entry.row.event
-            val after = before.correct(changes, now).orThrow()
-            if (after == before) return@inMemberHousehold entry.row.toResponse()
-            updateEvent(member.householdId, after, now)
-            eventChanged(member.householdId, after.personId, after.id, entry.personKind)
-            entry.row.copy(event = after, updatedAt = now).toResponse()
+            changeEntry(member, accountId, eventId, now) { it.correct(changes, now) }
         }
     }
 

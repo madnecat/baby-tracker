@@ -1,11 +1,11 @@
 package fr.candelaresi.serelina.app
 
+import fr.candelaresi.serelina.app.http.routeTemplate
 import io.ktor.server.application.Application
 import io.ktor.server.routing.HttpMethodRouteSelector
 import io.ktor.server.routing.RoutingNode
 import io.ktor.server.routing.routingRoot
 import io.ktor.server.testing.testApplication
-import fr.candelaresi.serelina.app.http.routeTemplate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

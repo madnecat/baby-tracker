@@ -1,9 +1,9 @@
 package fr.candelaresi.serelina.persistence
 
 import com.zaxxer.hikari.HikariConfig
+import com.zaxxer.hikari.HikariDataSource
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.HouseholdId
-import com.zaxxer.hikari.HikariDataSource
 import org.jetbrains.exposed.v1.core.TextColumnType
 import org.jetbrains.exposed.v1.jdbc.Database as ExposedDatabase
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction

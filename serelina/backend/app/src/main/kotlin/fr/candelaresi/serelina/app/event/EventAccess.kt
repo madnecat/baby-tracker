@@ -2,23 +2,26 @@ package fr.candelaresi.serelina.app.event
 
 import fr.candelaresi.serelina.app.household.forbiddenRole
 import fr.candelaresi.serelina.app.household.notFound
+import fr.candelaresi.serelina.app.live.eventChanged
+import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.EventId
-import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.domain.PersonId
+import fr.candelaresi.serelina.domain.event.Event
+import fr.candelaresi.serelina.domain.event.EventOutcome
 import fr.candelaresi.serelina.domain.person.PersonKind
 import fr.candelaresi.serelina.persistence.household.EventRow
 import fr.candelaresi.serelina.persistence.household.MembershipRow
 import fr.candelaresi.serelina.persistence.household.findEventPerson
 import fr.candelaresi.serelina.persistence.household.lockEvent
 import fr.candelaresi.serelina.persistence.household.lockPersonForEvents
-import fr.candelaresi.serelina.persistence.live.LiveKind
-import fr.candelaresi.serelina.persistence.live.LiveSignal
-import fr.candelaresi.serelina.persistence.live.publishLive
+import fr.candelaresi.serelina.persistence.household.updateEvent
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
+import java.time.Instant
 
 // Les règles d'accès communes aux routes des saisies (B-107 ; api.md « Rôles et accès ») et l'ordre des
 // verrous : toujours la personne d'abord, puis la saisie, pour que deux requêtes ne s'attendent jamais en croix.
+// Aussi la modification d'une saisie existante, commune au `PATCH` et aux actions de minuteur ([changeEntry]).
 
 /**
  * La personne [personId], verrouillée pour ses saisies, et sa sorte. `404` si elle n'existe pas, ou si un
@@ -47,6 +50,24 @@ internal fun LockedEntry.checkMayChange(member: MembershipRow, accountId: Accoun
     if (member.role.seesChildrenOnly && !row.event.caregiverMayChange(accountId)) throw forbiddenRole()
 }
 
-/** Avis du temps réel : cette saisie a changé. Une fiche adulte ne regarde que les parents. */
-internal fun JdbcTransaction.eventChanged(householdId: HouseholdId, personId: PersonId, eventId: EventId, kind: PersonKind) =
-    publishLive(LiveSignal.Notice(householdId, LiveKind.EVENT, personId, eventId, parentsOnly = kind == PersonKind.ADULT))
+/**
+ * Change la saisie existante [eventId] (`PATCH`, action de minuteur) : verrou, droits de l'aidant, règle de
+ * l'objet métier ([change]), puis enregistrement et avis du temps réel. Si la règle ne change rien (une pause
+ * déjà faite par l'autre téléphone, un `PATCH` identique) : ni écriture ni avis. Répond la saisie telle qu'elle est.
+ */
+internal fun JdbcTransaction.changeEntry(
+    member: MembershipRow,
+    accountId: AccountId,
+    eventId: EventId,
+    now: Instant,
+    change: (Event) -> EventOutcome<Event>,
+): EventResponse {
+    val entry = lockEntry(member, eventId)
+    entry.checkMayChange(member, accountId)
+    val before = entry.row.event
+    val after = change(before).orThrow()
+    if (after == before) return entry.row.toResponse()
+    updateEvent(member.householdId, after, now)
+    eventChanged(member.householdId, after.personId, after.id, entry.personKind)
+    return entry.row.copy(event = after, updatedAt = now).toResponse()
+}

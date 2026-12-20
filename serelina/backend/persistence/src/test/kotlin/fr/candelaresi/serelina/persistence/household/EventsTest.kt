@@ -6,11 +6,11 @@ import fr.candelaresi.serelina.domain.MedicationId
 import fr.candelaresi.serelina.domain.PersonId
 import fr.candelaresi.serelina.domain.event.BreastfeedingDetails
 import fr.candelaresi.serelina.domain.event.Event
+import fr.candelaresi.serelina.domain.event.EventType
 import fr.candelaresi.serelina.domain.event.MedicationDetails
 import fr.candelaresi.serelina.domain.event.Pause
 import fr.candelaresi.serelina.domain.event.Side
 import fr.candelaresi.serelina.domain.event.SideTimes
-import fr.candelaresi.serelina.domain.event.EventType
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.testing.TestData
 import fr.candelaresi.serelina.persistence.testing.TestPostgres

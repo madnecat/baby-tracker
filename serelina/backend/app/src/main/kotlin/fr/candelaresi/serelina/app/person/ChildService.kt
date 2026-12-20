@@ -2,6 +2,7 @@ package fr.candelaresi.serelina.app.person
 
 import fr.candelaresi.serelina.app.household.HouseholdAccess
 import fr.candelaresi.serelina.app.household.notFound
+import fr.candelaresi.serelina.app.live.householdChanged
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.app.logging.LogField
@@ -24,9 +25,6 @@ import fr.candelaresi.serelina.persistence.household.insertChild
 import fr.candelaresi.serelina.persistence.household.lockChild
 import fr.candelaresi.serelina.persistence.household.lockExpectedChildren
 import fr.candelaresi.serelina.persistence.household.updateChild
-import fr.candelaresi.serelina.persistence.live.LiveKind
-import fr.candelaresi.serelina.persistence.live.LiveSignal
-import fr.candelaresi.serelina.persistence.live.publishLive
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import java.time.Clock
 import java.time.Instant
@@ -104,9 +102,6 @@ class ChildService(
         }
         AppLog.info(LogEvent.HOUSEHOLD_CHILD_DELETED, LogField.HOUSEHOLD_ID to household.value)
     }
-
-    /** Avis du temps réel (B-107) : les apps du foyer, aidants compris, rechargent `GET /me` (ses enfants). */
-    private fun JdbcTransaction.householdChanged(id: HouseholdId) = publishLive(LiveSignal.Notice(id, LiveKind.HOUSEHOLD))
 
     /** Le jour en cours dans le fuseau du foyer (la règle : `HouseholdTimezone.today`, dans le domaine). */
     private fun JdbcTransaction.today(id: HouseholdId, now: Instant): LocalDate = checkNotNull(findHousehold(id)).timezone.today(now)

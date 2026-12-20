@@ -43,7 +43,7 @@ fun Route.liveRoutes(live: LiveService, hub: LiveHub, recheckEvery: Duration) {
             try {
                 // Branchée : les avis arrivent à partir d'ici. L'app (re)charge son écran à ce message, pas à
                 // l'ouverture, pour ne rien manquer entre les deux.
-                send(Frame.Text(ApiJson.encodeToString(LiveNotice.serializer(), LiveNotice(LiveKind.READY))))
+                send(noticeFrame(LiveNotice(LiveKind.READY)))
                 serve(connection, live, recheckEvery)
             } finally {
                 hub.unregister(connection)
@@ -67,7 +67,7 @@ private suspend fun DefaultWebSocketServerSession.serve(connection: LiveConnecti
             break
         }
         val message = next?.getOrThrow()
-        if (message is LiveMessage.Notice) send(Frame.Text(ApiJson.encodeToString(LiveNotice.serializer(), message.notice)))
+        if (message is LiveMessage.Notice) send(noticeFrame(message.notice))
         // Revérifié sur demande (droits changés), et au moins toutes les [recheckEvery] (session expirée, compte bloqué).
         if (message == null || message == LiveMessage.Recheck || lastCheck.elapsedNow() >= recheckEvery) {
             if (!blocking { live.stillAllowed(connection) }) {
@@ -79,3 +79,6 @@ private suspend fun DefaultWebSocketServerSession.serve(connection: LiveConnecti
     }
     reader.cancel()
 }
+
+/** Un avis, tel que l'app le reçoit : un message texte en JSON. */
+private fun noticeFrame(notice: LiveNotice): Frame = Frame.Text(ApiJson.encodeToString(LiveNotice.serializer(), notice))

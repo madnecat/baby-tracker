@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.app.household
 
+import fr.candelaresi.serelina.app.live.householdChanged
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.app.logging.LogField
@@ -20,11 +21,8 @@ import fr.candelaresi.serelina.persistence.household.findMembership
 import fr.candelaresi.serelina.persistence.household.householdUsage
 import fr.candelaresi.serelina.persistence.household.insertMembership
 import fr.candelaresi.serelina.persistence.household.lockHousehold
-import fr.candelaresi.serelina.persistence.live.LiveKind
-import fr.candelaresi.serelina.persistence.live.LiveSignal
-import fr.candelaresi.serelina.persistence.live.publishLive
-import java.time.Instant
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
+import java.time.Instant
 
 /**
  * Rejoindre un foyer par une invitation, et trouver son foyer quand l'adresse vient d'être confirmée
@@ -79,7 +77,7 @@ internal object Joining {
         }
         insertMembership(target, accountId, role, displayName, now)
         // L'écran Foyer des parents montre le nouveau membre (temps réel, B-107).
-        publishLive(LiveSignal.Notice(target, LiveKind.HOUSEHOLD, parentsOnly = true))
+        householdChanged(target, parentsOnly = true)
         return Outcome.Joined(target, role)
     }
 

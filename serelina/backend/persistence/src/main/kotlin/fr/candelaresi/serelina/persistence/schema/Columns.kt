@@ -3,8 +3,8 @@ package fr.candelaresi.serelina.persistence.schema
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.EventId
 import fr.candelaresi.serelina.domain.HouseholdId
-import fr.candelaresi.serelina.domain.MedicationId
 import fr.candelaresi.serelina.domain.InvitationId
+import fr.candelaresi.serelina.domain.MedicationId
 import fr.candelaresi.serelina.domain.PersonId
 import fr.candelaresi.serelina.domain.household.Role
 import kotlinx.serialization.json.Json

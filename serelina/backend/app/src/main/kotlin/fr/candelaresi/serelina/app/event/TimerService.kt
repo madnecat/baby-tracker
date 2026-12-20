@@ -5,7 +5,6 @@ import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.contract.TimerActionRequest
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.event.Timer
-import fr.candelaresi.serelina.persistence.household.updateEvent
 import java.time.Clock
 import java.time.Instant
 
@@ -19,21 +18,15 @@ class TimerService(
     private val access: HouseholdAccess,
     private val clock: Clock,
 ) {
+    /** Applique [request] au minuteur [rawEventId] et répond la saisie telle qu'elle est ensuite. */
     fun act(accountId: AccountId, rawHouseholdId: String?, rawEventId: String?, request: TimerActionRequest): EventResponse {
         val eventId = eventIdOf(rawEventId)
         val action = timerActionOf(request.action)
         val now = Instant.now(clock)
         val at = instantOf("at", request.at) ?: now
         return access.inMemberHousehold(accountId, rawHouseholdId) { member ->
-            val entry = lockEntry(member, eventId)
-            entry.checkMayChange(member, accountId)
-            val before = entry.row.event
-            val after = Timer.act(before, action, at, now).orThrow()
             // Une pause déjà faite par l'autre téléphone ne change rien : pas d'écriture, pas d'avis.
-            if (after == before) return@inMemberHousehold entry.row.toResponse()
-            updateEvent(member.householdId, after, now)
-            eventChanged(member.householdId, after.personId, after.id, entry.personKind)
-            entry.row.copy(event = after, updatedAt = now).toResponse()
+            changeEntry(member, accountId, eventId, now) { Timer.act(it, action, at, now) }
         }
     }
 }

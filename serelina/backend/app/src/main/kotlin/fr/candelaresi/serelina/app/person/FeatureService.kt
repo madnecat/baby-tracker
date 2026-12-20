@@ -3,15 +3,13 @@ package fr.candelaresi.serelina.app.person
 import fr.candelaresi.serelina.app.auth.invalid
 import fr.candelaresi.serelina.app.household.HouseholdAccess
 import fr.candelaresi.serelina.app.household.notFound
+import fr.candelaresi.serelina.app.live.householdChanged
 import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.SetFeatureRequest
 import fr.candelaresi.serelina.domain.AccountId
+import fr.candelaresi.serelina.domain.person.PersonKind
 import fr.candelaresi.serelina.persistence.household.findPerson
 import fr.candelaresi.serelina.persistence.household.setFeature
-import fr.candelaresi.serelina.domain.person.PersonKind
-import fr.candelaresi.serelina.persistence.live.LiveKind
-import fr.candelaresi.serelina.persistence.live.LiveSignal
-import fr.candelaresi.serelina.persistence.live.publishLive
 import java.time.Clock
 import java.time.Instant
 
@@ -35,7 +33,7 @@ class FeatureService(
             }
             setFeature(id, personId, feature, request.enabled, now)
             // Les fonctions d'un parent ne regardent pas l'aidant (il ne voit que les enfants).
-            publishLive(LiveSignal.Notice(id, LiveKind.HOUSEHOLD, parentsOnly = person.kind == PersonKind.ADULT))
+            householdChanged(id, parentsOnly = person.kind == PersonKind.ADULT)
             personView(id, personId)
         }
     }
