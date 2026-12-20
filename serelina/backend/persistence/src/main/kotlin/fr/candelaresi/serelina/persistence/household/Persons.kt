@@ -3,6 +3,8 @@ package fr.candelaresi.serelina.persistence.household
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.domain.PersonId
+import fr.candelaresi.serelina.domain.person.Feature
+import fr.candelaresi.serelina.domain.person.PersonKind
 import fr.candelaresi.serelina.persistence.schema.MembershipsTable
 import fr.candelaresi.serelina.persistence.schema.PersonsTable
 import org.jetbrains.exposed.v1.core.JoinType
@@ -16,18 +18,23 @@ import org.jetbrains.exposed.v1.jdbc.select
 import java.time.Instant
 import java.time.LocalDate
 
-// Le dépôt des personnes d'un foyer, pour ce qu'en lisent B-103 et B-105 : la liste, et la fiche adulte
-// d'un parent. Les enfants (créer, modifier, jour J) viennent avec B-106 (enfants et fonctions).
+// Le dépôt des personnes d'un foyer telles que l'API les liste (B-103, B-105, B-106) : enfants et fiches
+// adultes, avec leurs fonctions activées. Créer, modifier un enfant, le jour J : `Children.kt`.
 
 data class PersonRow(
     val id: PersonId,
     val kind: String,
-    val displayName: String,
+    /** Vide seulement pour un enfant « à venir » sans prénom (B-106). */
+    val displayName: String?,
     val sex: String?,
     val birthDate: LocalDate?,
     val dueDate: LocalDate?,
     /** Le compte du parent à qui est cette fiche adulte ; vide pour un enfant et pour la fiche d'un ancien parent. */
     val accountId: AccountId? = null,
+    /** Courbes OMS choisies pour un enfant de sexe « non précisé » (H4.7). */
+    val growthReference: String? = null,
+    /** Les fonctions à la carte activées, dans l'ordre de [Feature] (B-106). */
+    val features: List<Feature> = emptyList(),
 ) {
     override fun toString(): String = "PersonRow(id=$id, kind=$kind)"
 }
@@ -35,18 +42,28 @@ data class PersonRow(
 /**
  * Les personnes du foyer déclaré, enfants d'abord, puis par date de création. [childrenOnly] : la vue d'un aidant.
  * Une fiche adulte porte le compte du parent qui l'a (adhésion) ; celle d'un membre retiré ou devenu aidant
- * reste dans le foyer avec ses saisies, sans compte (B-105).
+ * reste dans le foyer avec ses saisies, sans compte (B-105). Chacune vient avec ses fonctions activées.
  */
 fun JdbcTransaction.listPersons(childrenOnly: Boolean): List<PersonRow> {
+    val features = enabledFeaturesByPerson()
+    return personsQuery { if (childrenOnly) PersonsTable.kind eq PersonKind.CHILD.code else Op.TRUE }
+        .map { it.copy(features = features[it.id].orEmpty()) }
+}
+
+/** Une personne du foyer déclaré, avec ses fonctions ; `null` si elle n'existe pas. */
+fun JdbcTransaction.findPerson(personId: PersonId): PersonRow? =
+    personsQuery { PersonsTable.id eq personId }.singleOrNull()?.let { it.copy(features = enabledFeaturesOf(personId)) }
+
+private fun JdbcTransaction.personsQuery(filter: () -> Op<Boolean>): List<PersonRow> {
     val withOwner = PersonsTable.join(MembershipsTable, JoinType.LEFT, additionalConstraint = {
         (MembershipsTable.householdId eq PersonsTable.householdId) and (MembershipsTable.personId eq PersonsTable.id)
     })
     return withOwner
         .select(
             PersonsTable.id, PersonsTable.kind, PersonsTable.displayName, PersonsTable.sex,
-            PersonsTable.birthDate, PersonsTable.dueDate, MembershipsTable.accountId,
+            PersonsTable.birthDate, PersonsTable.dueDate, PersonsTable.growthReference, MembershipsTable.accountId,
         )
-        .where { if (childrenOnly) PersonsTable.kind eq "child" else Op.TRUE }
+        .where { filter() }
         // 'child' > 'adult' : l'ordre décroissant met les enfants d'abord.
         .orderBy(PersonsTable.kind to SortOrder.DESC, PersonsTable.createdAt to SortOrder.ASC, PersonsTable.id to SortOrder.ASC)
         .map {
@@ -58,6 +75,7 @@ fun JdbcTransaction.listPersons(childrenOnly: Boolean): List<PersonRow> {
                 birthDate = it[PersonsTable.birthDate],
                 dueDate = it[PersonsTable.dueDate],
                 accountId = it.getOrNull(MembershipsTable.accountId),
+                growthReference = it[PersonsTable.growthReference],
             )
         }
 }
@@ -68,7 +86,7 @@ fun JdbcTransaction.insertAdultPerson(householdId: HouseholdId, displayName: Str
     PersonsTable.insert {
         it[PersonsTable.householdId] = householdId
         it[id] = person
-        it[kind] = "adult"
+        it[kind] = PersonKind.ADULT.code
         it[PersonsTable.displayName] = displayName
         it[createdAt] = now
         it[updatedAt] = now

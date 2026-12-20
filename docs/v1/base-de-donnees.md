@@ -496,3 +496,12 @@ Foyers, membres, rôles, invitations. Ce que l'écriture a précisé :
 8. **Compatibilité de V004 avec la 0.5.1** (pendant une mise à jour, les deux versions tournent) : un lien de confirmation traité par un pod 0.5.1 laisse le hachage d'invitation sur le compte (sans effet : il n'est relu qu'à une confirmation) ; et la 0.5.1 refuse `invitationToken` (`400`). Aucun client ne l'envoie avant la v1.0 : sans conséquence.
 9. **Reporté** : un aidant qui redevient parent, ou un membre qui revient, reçoit une nouvelle fiche adulte (l'ancienne reste, sans `accountId`) → à revoir avec B-106 (enfants et fonctions) si besoin ; le choix « invitation, sinon son propre foyer » à la confirmation est dans `app` (`Joining`) → `domain` avec **P-09** (DDD complet) ; la relecture par le superutilisateur avec témoin (tests.md, isolation) est vérifiée ici par l'API seulement → harnais d'isolation commun avec **B-107**.
 
+## Fait en B-106 (2026-12-20)
+
+Enfants et fonctions à la carte. Ce que l'écriture a précisé :
+
+1. **Migration `V005`** : `persons.display_name` devient facultatif, seulement pour un enfant sans date de naissance (H7.4 bis : « Prénom (facultatif si à venir) ») ; un enfant a toujours une date, de naissance ou prévue (deux contraintes CHECK). Compatible avec la 0.6.0 tant qu'aucun enfant à venir sans prénom n'existe : à savoir avant un retour arrière.
+2. **Objet métier `Child`** (`domain/person`) : né ou à venir, prénom obligatoire une fois né, dates plausibles dans le fuseau du foyer, jour J, référence OMS effacée quand le sexe n'est plus « non précisé ». `Feature` dit quelles fonctions vont à un enfant ou à une fiche adulte, et lesquelles sont les essentiels.
+3. **Après le jour J**, la date prévue reste (âge corrigé d'un prématuré, B-109) ; les essentiels s'activent sauf ceux déjà choisis (`INSERT … ON CONFLICT DO NOTHING`) ; `contractions` passe à `enabled = false` sur les fiches adultes s'il ne reste aucun enfant à venir (une autre grossesse la garde).
+4. **Dépôts** : `Persons.kt` (liste, avec les fonctions activées), `Children.kt` (lire en verrouillant, créer, modifier, supprimer), `PersonFeatures.kt`, en DSL Exposed. Supprimer un enfant efface ses saisies, médicaments, mesures et fonctions par les clés étrangères `ON DELETE CASCADE`.
+

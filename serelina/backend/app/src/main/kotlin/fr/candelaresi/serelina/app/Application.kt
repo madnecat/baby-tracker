@@ -20,6 +20,9 @@ import fr.candelaresi.serelina.app.household.JoinService
 import fr.candelaresi.serelina.app.household.MemberService
 import fr.candelaresi.serelina.app.household.householdRoutes
 import fr.candelaresi.serelina.app.household.invitationRoutes
+import fr.candelaresi.serelina.app.person.ChildService
+import fr.candelaresi.serelina.app.person.FeatureService
+import fr.candelaresi.serelina.app.person.personRoutes
 import fr.candelaresi.serelina.app.health.ReadinessCheck
 import fr.candelaresi.serelina.app.health.ShutdownState
 import fr.candelaresi.serelina.app.health.healthRoutes
@@ -91,6 +94,9 @@ fun Application.serelina(deps: AppDependencies) {
     val members = MemberService(deps.database, access, deps.clock)
     val invitations = InvitationService(deps.database, access, InvitationLinks(deps.webOrigin), deps.clock)
     val joins = JoinService(deps.database, limiter, deps.clock)
+    // Les enfants et les fonctions à la carte (B-106).
+    val children = ChildService(access, deps.clock)
+    val features = FeatureService(access, deps.clock)
 
     routing {
         healthRoutes(deps.healthPort, deps.readiness, deps.shutdown)
@@ -101,6 +107,7 @@ fun Application.serelina(deps: AppDependencies) {
             meRoutes(sessions, passwords, me)
             householdRoutes(sessions, households, members)
             invitationRoutes(sessions, invitations, joins, me, clientAddress)
+            personRoutes(sessions, children, features)
             apiDocs(deps.version)
         }
     }

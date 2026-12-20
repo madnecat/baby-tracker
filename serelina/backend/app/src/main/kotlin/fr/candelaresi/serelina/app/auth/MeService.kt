@@ -1,13 +1,12 @@
 package fr.candelaresi.serelina.app.auth
 
 import fr.candelaresi.serelina.contract.MeHousehold
-import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.MeResponse
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.account.isAdmin
-import fr.candelaresi.serelina.persistence.household.PersonRow
+import fr.candelaresi.serelina.app.person.toMePerson
 import fr.candelaresi.serelina.persistence.household.findHousehold
 import fr.candelaresi.serelina.persistence.household.findMembership
 import fr.candelaresi.serelina.persistence.household.listPersons
@@ -43,14 +42,3 @@ class MeService(private val database: Database) {
         )
     }
 }
-
-/** Une personne telle que l'API la montre (`GET /me`, `GET /households/{h}`). */
-internal fun PersonRow.toMePerson() = MePerson(
-    id = id.value.toString(),
-    kind = kind,
-    displayName = displayName,
-    sex = sex,
-    birthDate = birthDate?.toString(),
-    dueDate = dueDate?.toString(),
-    accountId = accountId?.value?.toString(),
-)

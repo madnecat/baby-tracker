@@ -96,12 +96,14 @@ class TestData(settings: DatabaseSettings = TestPostgres.appSettings, seed: Int 
         foyer: Foyer,
         prenom: String = PRENOMS.random(random),
         naissance: LocalDate? = LocalDate.parse("2026-01-10"),
+        /** La date prévue d'un enfant « À venir » (B-106 : un enfant a toujours une date). */
+        prevue: LocalDate? = if (naissance == null) LocalDate.parse("2026-03-01") else null,
         sexe: String = "female",
         fonctions: List<String> = FONCTIONS_ENFANT,
     ): PersonId {
         val id = PersonId.random()
         inHousehold(foyer.id) {
-            insertPerson(foyer.id, id, "child", prenom, sexe = sexe, naissance = naissance)
+            insertPerson(foyer.id, id, "child", prenom, sexe = sexe, naissance = naissance, prevue = prevue)
             conn.prepareStatement("INSERT INTO person_features (household_id, person_id, feature, enabled) VALUES (?, ?, ?, true)").use {
                 for (f in fonctions) {
                     it.setObject(1, foyer.id.value); it.setObject(2, id.value); it.setString(3, f); it.addBatch()
@@ -231,10 +233,10 @@ class TestData(settings: DatabaseSettings = TestPostgres.appSettings, seed: Int 
         throw e
     }
 
-    private fun insertPerson(household: HouseholdId, id: PersonId, kind: String, nom: String, sexe: String? = null, naissance: LocalDate? = null) {
-        conn.prepareStatement("INSERT INTO persons (household_id, id, kind, display_name, sex, birth_date) VALUES (?, ?, ?, ?, ?, ?)").use {
+    private fun insertPerson(household: HouseholdId, id: PersonId, kind: String, nom: String, sexe: String? = null, naissance: LocalDate? = null, prevue: LocalDate? = null) {
+        conn.prepareStatement("INSERT INTO persons (household_id, id, kind, display_name, sex, birth_date, due_date) VALUES (?, ?, ?, ?, ?, ?, ?)").use {
             it.setObject(1, household.value); it.setObject(2, id.value); it.setString(3, kind); it.setString(4, nom)
-            it.setString(5, sexe); it.setObject(6, naissance)
+            it.setString(5, sexe); it.setObject(6, naissance); it.setObject(7, prevue)
             it.executeUpdate()
         }
     }

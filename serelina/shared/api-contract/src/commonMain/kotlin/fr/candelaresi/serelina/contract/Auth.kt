@@ -137,7 +137,8 @@ data class MePerson(
     val id: String,
     /** `child` ou `adult` (la fiche d'un parent). */
     val kind: String,
-    val displayName: String,
+    /** Absent seulement pour un enfant « à venir » sans prénom (B-106) : l'app affiche alors « Bébé ». */
+    val displayName: String? = null,
     /** `female`, `male` ou `unspecified` ; absent pour une fiche adulte. */
     val sex: String? = null,
     /** `AAAA-MM-JJ` ; absent pour un enfant « à venir ». */
@@ -149,4 +150,11 @@ data class MePerson(
      * « Changer de personne » (H5.7) ne montre que les fiches adultes qui ont un `accountId` (B-105).
      */
     val accountId: String? = null,
+    /** Enfant de sexe « non précisé » : les courbes OMS choisies, `female` ou `male` (H4.7) ; absent sinon. */
+    val growthReference: String? = null,
+    /**
+     * Les fonctions à la carte activées pour cette personne (B-106), par exemple `breastfeeding`, `sleep`,
+     * `contractions` : les tuiles du +, les cartes d'Aujourd'hui, les graphiques. Le congélateur n'en fait pas partie.
+     */
+    val features: List<String> = emptyList(),
 )

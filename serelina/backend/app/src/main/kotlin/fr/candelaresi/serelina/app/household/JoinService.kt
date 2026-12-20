@@ -40,7 +40,8 @@ class JoinService(
             declare(Database.HOUSEHOLD_SETTING, invitation.householdId.value.toString())
             InvitationInspectResponse(
                 inviterName = found.inviterName,
-                childrenNames = listPersons(childrenOnly = true).map { it.displayName },
+                // Un enfant à venir sans prénom n'a pas de nom à montrer (B-106).
+                childrenNames = listPersons(childrenOnly = true).mapNotNull { it.displayName },
                 role = invitation.role.code,
                 expiresAt = invitation.expiresAt.toString(),
             )

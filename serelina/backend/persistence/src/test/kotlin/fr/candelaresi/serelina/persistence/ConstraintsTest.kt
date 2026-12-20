@@ -196,4 +196,29 @@ class ConstraintsTest {
             }
         }
     }
+
+    @Test
+    fun `seul un enfant a venir peut ne pas avoir de prenom, et un enfant a toujours une date`() {
+        TestData().use { data ->
+            val f = data.unFoyer()
+            fun child(name: String?, birth: String?, due: String?) = data.inHousehold(f.id) { conn ->
+                conn.prepareStatement(
+                    "INSERT INTO persons (household_id, kind, display_name, sex, birth_date, due_date) VALUES (?, 'child', ?, 'unspecified', ?::date, ?::date)",
+                ).use {
+                    it.setObject(1, f.id.value); it.setString(2, name); it.setString(3, birth); it.setString(4, due); it.executeUpdate()
+                }
+            }
+            child(null, null, "2026-06-01")
+            assertEquals("23514", sqlState { child(null, "2026-01-12", null) })
+            assertEquals("23514", sqlState { child("Léa", null, null) })
+            assertEquals(
+                "23514",
+                sqlState {
+                    data.inHousehold(f.id) { conn ->
+                        conn.prepareStatement("UPDATE persons SET display_name = NULL WHERE id = ?").use { it.setObject(1, f.parentPerson.value); it.executeUpdate() }
+                    }
+                },
+            )
+        }
+    }
 }

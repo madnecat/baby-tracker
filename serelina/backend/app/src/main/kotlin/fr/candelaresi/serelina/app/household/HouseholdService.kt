@@ -1,6 +1,6 @@
 package fr.candelaresi.serelina.app.household
 
-import fr.candelaresi.serelina.app.auth.toMePerson
+import fr.candelaresi.serelina.app.person.toMePerson
 import fr.candelaresi.serelina.contract.HouseholdMember
 import fr.candelaresi.serelina.contract.HouseholdResponse
 import fr.candelaresi.serelina.contract.PendingInvitation

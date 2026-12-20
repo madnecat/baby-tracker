@@ -118,7 +118,7 @@ Abréviations : `{h}` = `householdId`, `{p}` = `personId`. **P** = parents seule
 
 | Appel | Accès | Rôle |
 |---|---|---|
-| `GET /households/{h}` | P | Fuseau, plage de nuit (`nightStart`, `nightEnd`, `HH:MM`), personnes (enfants et fiches adultes, comme dans `GET /me`, avec l'`accountId` d'une fiche de parent ; leurs fonctions à la carte viennent avec B-106), membres (`accountId`, `displayName`, `role`, `joinedAt` pour « membre depuis le 14 oct. », `entryCount` : nombre de saisies de la table `events`, « 126 saisies », H5.5), invitations en attente (`id`, `role`, `createdAt`, `expiresAt`). Fait en B-105. |
+| `GET /households/{h}` | P | Fuseau, plage de nuit (`nightStart`, `nightEnd`, `HH:MM`), personnes (enfants et fiches adultes, comme dans `GET /me`, avec l'`accountId` d'une fiche de parent ; chacune avec ses fonctions à la carte activées, `features`, B-106), membres (`accountId`, `displayName`, `role`, `joinedAt` pour « membre depuis le 14 oct. », `entryCount` : nombre de saisies de la table `events`, « 126 saisies », H5.5), invitations en attente (`id`, `role`, `createdAt`, `expiresAt`). Fait en B-105. |
 | `PATCH /households/{h}` | P | `timezone`, `nightStart`, `nightEnd` (pas de 30 min). **B-113** (réglages). |
 | `PATCH /households/{h}/members/{accountId}` | P | `role` (`parent` ou `caregiver`). Refusé s'il ne resterait aucun parent (`LAST_PARENT`). Répond `204`. Un parent qui devient aidant garde sa fiche adulte et ses saisies dans le foyer (seul le lien vers la fiche disparaît : un aidant n'en a pas) ; un aidant qui devient parent reçoit une fiche adulte. Fait en B-105. |
 | `DELETE /households/{h}/members/{accountId}` | P | Retire le membre (un parent peut se retirer lui-même). Ses saisies et sa fiche adulte restent (`entered_by`). Refusé pour le dernier parent (`LAST_PARENT`). **La personne retirée retrouve un foyer vide à elle**, au fuseau du foyer qu'elle quitte (décision de Thomas du 2026-12-20) : l'app a toujours un foyer à afficher. Répond `204`. Fait en B-105. |
@@ -133,13 +133,15 @@ Abréviations : `{h}` = `householdId`, `{p}` = `personId`. **P** = parents seule
 
 | Appel | Accès | Rôle |
 |---|---|---|
-| `POST /households/{h}/persons` | P | Un enfant : `displayName` (facultatif si à venir), `birthDate` **ou** `dueDate`, `sex`. Les fonctions essentielles sont activées d'office (tétée et biberon, couches, sommeil, médicaments et température). |
-| `PATCH /households/{h}/persons/{p}` | P | `displayName`, `birthDate`, `dueDate`, `sex`, `growthReference` (voir les écarts). |
-| `POST /households/{h}/persons/{p}/birth` | P | Le jour J (H7.10) : `birthDate`, `displayName`, `sex`. Enregistre la naissance, active les essentiels de l'enfant, masque les contractions de la fiche adulte (l'historique reste). |
-| `DELETE /households/{h}/persons/{p}` | P | Supprime un enfant et toutes ses saisies (confirmation côté client, B-003). |
-| `PUT /households/{h}/persons/{p}/features/{feature}` | P | `enabled`. Désactiver cache sans effacer. |
+| `POST /households/{h}/persons` | P | Un enfant : `displayName` (facultatif si à venir), `birthDate` **ou** `dueDate` (jamais les deux), `sex` (`unspecified` par défaut), `growthReference` (facultatif). Les fonctions essentielles sont activées d'office (tétée et biberon, couches, sommeil, médicaments et température). Répond `201` et l'enfant. Fait en B-106. |
+| `PATCH /households/{h}/persons/{p}` | P | `displayName`, `birthDate` (enfant né), `dueDate` (enfant à venir), `sex`, `growthReference` (voir les écarts). Un champ absent ne change pas ; `displayName: ""` efface le prénom d'un enfant à venir ; passer le sexe à `female` ou `male` efface `growthReference`. Une fiche adulte répond `404`. Fait en B-106. |
+| `POST /households/{h}/persons/{p}/birth` | P | Le jour J (H7.10) : `birthDate` (la date seule), `displayName` (obligatoire s'il n'y en a pas encore), `sex` (facultatif). Enregistre la naissance (la date prévue reste, pour l'âge corrigé, B-109), active les essentiels de l'enfant **sauf ceux déjà choisis avant** (un « pas de tétée » décidé pendant la grossesse est gardé), et masque « Grossesse et contractions » des fiches adultes s'il ne reste plus d'enfant à venir (l'historique reste). Déjà né : `ALREADY_BORN`. Fait en B-106. |
+| `DELETE /households/{h}/persons/{p}` | P | Supprime un enfant et toutes ses saisies (confirmation côté client, B-003). Une fiche adulte ne se supprime pas ici (`404`). Fait en B-106. |
+| `PUT /households/{h}/persons/{p}/features/{feature}` | P | `enabled`. Désactiver cache sans effacer. Un enfant : toutes les fonctions sauf `contractions` ; une fiche adulte : `medication_temperature` et `contractions` (sinon `400`, champ `feature`). Fonction inconnue : `404`. Répond la personne. Fait en B-106. |
 | `GET /households/{h}/display-preferences` | P+A | Ce que ce compte affiche : personne affichée, cartes d'Aujourd'hui (ordre automatique ou fixe, masquées), graphiques des Tendances, suggestions écartées. |
 | `PUT /households/{h}/display-preferences` | P+A | Les mêmes champs. |
+
+**Enfants et fonctions** (B-106) : chaque personne de `GET /me`, `GET /households/{h}` et des réponses ci-dessus a la même forme : `id`, `kind`, `displayName` (absent pour un enfant à venir sans prénom : l'app affiche « Bébé »), `sex`, `birthDate`, `dueDate`, `accountId` (fiche adulte), `growthReference`, et `features`, les fonctions activées (un aidant voit celles des enfants, pour le +). Les dates d'un enfant se jugent dans le fuseau du foyer : une naissance jamais dans le futur ; une date prévue entre 6 semaines avant et 10 mois après aujourd'hui. Le prénom d'un enfant à venir sans prénom n'apparaît pas dans `childrenNames` de l'invitation.
 
 ### Aujourd'hui
 
@@ -339,6 +341,7 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 | `METHOD_NOT_ALLOWED` | 405 | méthode HTTP non prévue sur une adresse qui existe (B-101) |
 | `INTERNAL_ERROR` | 500 | erreur non prévue ; le détail n'est que dans les logs, retrouvé par `X-Request-Id` (B-101) |
 | `SERVICE_UNAVAILABLE` | 503 | serveur pas prêt : base injoignable ou arrêt en cours (B-101) |
+| `ALREADY_BORN` | 409 | jour J d'un enfant déjà né (B-106) |
 
 Dans le code, la liste est `ErrorCode` (`serelina/shared/api-contract`) ; `ErrorCodeTest` échoue si un code est renommé, supprimé ou change de statut.
 

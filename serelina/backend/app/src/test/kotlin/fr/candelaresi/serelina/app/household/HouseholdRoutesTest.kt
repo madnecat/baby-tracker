@@ -74,7 +74,7 @@ class HouseholdRoutesTest {
             val household = client.householdOf(sacha)
             assertEquals(listOf("Sacha" to "parent", "Alix" to "caregiver"), household.members.map { it.displayName to it.role })
             // La fiche d'Alix reste dans le foyer, avec ses saisies ; Sacha a la sienne.
-            assertEquals(listOf("Alix", "Sacha"), household.persons.map { it.displayName }.sorted())
+            assertEquals(listOf("Alix", "Sacha"), household.persons.mapNotNull { it.displayName }.sorted())
             // Seule la fiche de Sacha porte un compte : celle d'Alix, devenu aidant, ne sort plus dans H5.7.
             assertEquals(
                 listOf("Alix" to null, "Sacha" to sacha.accountId),
