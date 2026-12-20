@@ -79,7 +79,7 @@ run_job() {
 }
 
 # Attend la fin d'un Job ; affiche ses logs ; échoue s'il a échoué.
-#   wait_job <nom> <secondes> [lignes de logs affichées si réussi, -1 = toutes ; 20 par défaut]
+#   wait_job <nom> <secondes> [lignes de logs affichées si réussi, -1 = toutes, 0 = aucune ; 20 par défaut]
 wait_job() {
   local name="$1" timeout="$2" lines="${3:-20}" waited=0 succeeded failed
   while :; do
@@ -113,7 +113,10 @@ run_backup() {
   local job
   job="serelina-backup-$1-$(date +%Y%m%d-%H%M%S)"
   k create job "$job" --from=cronjob/serelina-backup
-  wait_job "$job" 1800
+  # Les logs en direct (comme tail -f) : la sauvegarde parle à Google Drive et peut être longue.
+  k wait pod -l "batch.kubernetes.io/job-name=$job" --for=condition=Ready --timeout=300s >/dev/null 2>&1 || true
+  k logs -f "job/$job" 2>/dev/null || true
+  wait_job "$job" 1800 0
 }
 
 # Ce que répond GET /v1/version, demandé depuis l'intérieur d'une copie de l'API (pas de curl dans
