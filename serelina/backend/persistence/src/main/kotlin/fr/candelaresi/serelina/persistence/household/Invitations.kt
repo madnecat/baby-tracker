@@ -65,6 +65,17 @@ fun JdbcTransaction.revokeInvitation(householdId: HouseholdId, id: InvitationId,
     ) == 1
 
 /**
+ * Annule les invitations en attente créées par [enteredBy] dans le foyer déclaré : un parent retiré ou
+ * passé aidant ne peut plus faire entrer personne (ni revenir lui-même) par un lien créé avant.
+ */
+fun JdbcTransaction.revokeInvitationsBy(householdId: HouseholdId, enteredBy: AccountId, now: Instant): Int =
+    update(
+        """UPDATE invitations SET revoked_at = ?
+           WHERE household_id = ? AND entered_by = ? AND used_at IS NULL AND revoked_at IS NULL AND expires_at > ?""",
+        now, householdId.value, enteredBy.value, now,
+    )
+
+/**
  * L'invitation de ce lien, quel que soit son état, avant de connaître son foyer. Déclare le hachage du
  * lien pour le reste de la transaction : la règle par ligne ne montre que cette invitation (V003).
  */

@@ -323,7 +323,7 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 | `CURRENT_PASSWORD_WRONG` | 400 | changement de mot de passe, suppression du compte |
 | `CONSENT_REQUIRED` | 400 | inscription sans les deux cases cochées |
 | `TOKEN_INVALID` | 410 | lien de confirmation ou de mot de passe expiré ou déjà utilisé |
-| `INVITATION_INVALID` | 410 | invitation expirée, utilisée ou annulée |
+| `INVITATION_INVALID` | 410 | invitation inconnue, expirée, utilisée ou annulée (même réponse dans tous les cas) |
 | `ALREADY_MEMBER` | 409 | invitation vers un foyer dont on est déjà membre |
 | `ALREADY_IN_HOUSEHOLD` | 409 | invitation acceptée par un compte dont le foyer n'est pas vide (un foyer par compte en v1.0) |
 | `LAST_PARENT` | 409 | retirer ou passer aidant le dernier parent |

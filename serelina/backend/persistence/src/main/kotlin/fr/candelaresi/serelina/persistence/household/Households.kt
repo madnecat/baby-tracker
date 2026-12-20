@@ -61,9 +61,9 @@ fun JdbcTransaction.createHouseholdForParent(accountId: AccountId, displayName: 
 
 /**
  * Ce que contient le foyer déclaré, pour savoir s'il est vide (`HouseholdUsage`) : tout sauf l'adhésion
- * et la fiche adulte de [accountId].
+ * et la fiche adulte de [accountId], invitations encore en attente comprises.
  */
-fun JdbcTransaction.householdUsage(householdId: HouseholdId, accountId: AccountId): HouseholdUsage =
+fun JdbcTransaction.householdUsage(householdId: HouseholdId, accountId: AccountId, now: Instant): HouseholdUsage =
     checkNotNull(
         queryOne(
             """SELECT
@@ -73,15 +73,19 @@ fun JdbcTransaction.householdUsage(householdId: HouseholdId, accountId: AccountI
                  (SELECT count(*) FROM events WHERE household_id = ?)
                    + (SELECT count(*) FROM medications WHERE household_id = ?)
                    + (SELECT count(*) FROM growth_measurements WHERE household_id = ?)
-                   + (SELECT count(*) FROM freezer_bags WHERE household_id = ?) AS records""",
+                   + (SELECT count(*) FROM freezer_bags WHERE household_id = ?) AS records,
+                 (SELECT count(*) FROM invitations WHERE household_id = ? AND used_at IS NULL AND revoked_at IS NULL
+                     AND expires_at > ?) AS pending_invitations""",
             householdId.value, accountId.value,
             householdId.value, householdId.value, accountId.value,
             householdId.value, householdId.value, householdId.value, householdId.value,
+            householdId.value, now,
         ) {
             HouseholdUsage(
                 otherMembers = it.getInt("other_members"),
                 otherPersons = it.getInt("other_persons"),
                 records = it.getInt("records"),
+                pendingInvitations = it.getInt("pending_invitations"),
             )
         },
     )

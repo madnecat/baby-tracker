@@ -16,10 +16,8 @@ fun JdbcTransaction.setPendingInvitation(accountId: AccountId, tokenHash: String
 
 /** Le hachage de l'invitation en attente, effacé du compte au passage (il ne sert qu'une fois). */
 fun JdbcTransaction.takePendingInvitation(accountId: AccountId): String? =
+    // `RETURNING old.…` (PostgreSQL 18) : la valeur d'avant l'effacement, en une seule requête.
     queryOne(
-        """UPDATE accounts a SET pending_invitation_hash = NULL
-           FROM (SELECT id, pending_invitation_hash FROM accounts WHERE id = ? FOR UPDATE) old
-           WHERE a.id = old.id
-           RETURNING old.pending_invitation_hash""",
+        "UPDATE accounts SET pending_invitation_hash = NULL WHERE id = ? RETURNING old.pending_invitation_hash",
         accountId.value,
     ) { it.getString(1) }

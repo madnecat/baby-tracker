@@ -23,10 +23,11 @@ class InvitationService(
     /** `POST /households/{h}/invitations` : le lien (pour le QR code ou à partager), valable 7 jours. */
     fun create(accountId: AccountId, rawHouseholdId: String?, request: CreateInvitationRequest): CreateInvitationResponse {
         val role = requestedRole(request.role)
-        val id = access.parent(accountId, rawHouseholdId).householdId
         val token = InvitationLinks.generate()
-        val invitation = Invitation.create(id, role, Instant.now(clock))
-        database.inHousehold(id) { insertInvitation(invitation, checkNotNull(InvitationLinks.hashOf(token)), accountId) }
+        val invitation = access.inParentHousehold(accountId, rawHouseholdId) { id ->
+            Invitation.create(id, role, Instant.now(clock)).also { insertInvitation(it, checkNotNull(InvitationLinks.hashOf(token)), accountId) }
+        }
+        val id = invitation.householdId
         AppLog.info(LogEvent.HOUSEHOLD_INVITATION_CREATED, LogField.HOUSEHOLD_ID to id.value, LogField.ROLE to role.code)
         return CreateInvitationResponse(
             id = invitation.id.value.toString(),
@@ -38,10 +39,12 @@ class InvitationService(
 
     /** `DELETE /households/{h}/invitations/{id}` : seulement une invitation encore en attente, sinon `404`. */
     fun revoke(accountId: AccountId, rawHouseholdId: String?, rawInvitationId: String?) {
-        val invitation = invitationIdOf(rawInvitationId)
-        val id = access.parent(accountId, rawHouseholdId).householdId
         val now = Instant.now(clock)
-        if (!database.inHousehold(id) { revokeInvitation(id, invitation, now) }) throw notFound()
+        val id = access.inParentHousehold(accountId, rawHouseholdId) { id ->
+            // Lu après le contrôle d'accès : un aidant reçoit 403, même avec un identifiant mal formé.
+            if (!revokeInvitation(id, invitationIdOf(rawInvitationId), now)) throw notFound()
+            id
+        }
         AppLog.info(LogEvent.HOUSEHOLD_INVITATION_REVOKED, LogField.HOUSEHOLD_ID to id.value)
     }
 }

@@ -43,19 +43,31 @@ internal object Joining {
     /**
      * [accountId] rejoint le foyer de l'invitation [tokenHash] avec son rôle. Son foyer actuel, s'il est
      * vide, est supprimé ; sinon `CURRENT_HOUSEHOLD_NOT_EMPTY` (un foyer par compte en v1.0).
+     *
+     * Les deux foyers sont verrouillés (`FOR UPDATE`) avant toute vérification, toujours dans le même ordre
+     * (par identifiant) pour que deux acceptations croisées ne s'attendent pas l'une l'autre : personne ne
+     * peut rejoindre l'ancien foyer, ni y noter quelque chose, entre « il est vide » et sa suppression. Deux
+     * acceptations simultanées du même compte passent l'une après l'autre ; la seconde voit le nouveau foyer.
      */
     fun JdbcTransaction.joinByInvitation(accountId: AccountId, displayName: String, tokenHash: String, now: Instant): Outcome {
         val invitation = findInvitationByToken(tokenHash)?.invitation?.takeIf { it.isPending(now) } ?: return Outcome.Invalid
+        val target = invitation.householdId
+        val seen = findMembership(accountId)?.householdId
+        val locked = listOfNotNull(seen, target).distinct().sortedBy { it.value }
+        for (id in locked) {
+            declare(Database.HOUSEHOLD_SETTING, id.value.toString())
+            lockHousehold(id)
+        }
+        // Relu sous les verrous : une autre acceptation du même compte a pu passer juste avant.
         val current = findMembership(accountId)?.householdId
-        val usage = current?.takeIf { it != invitation.householdId }?.let {
+        if (current != null && current !in locked) return Outcome.Refused(JoinRefusal.CURRENT_HOUSEHOLD_NOT_EMPTY)
+        val usage = current?.takeIf { it != target }?.let {
             declare(Database.HOUSEHOLD_SETTING, it.value.toString())
-            householdUsage(it, accountId)
+            householdUsage(it, accountId, now)
         }
         invitation.joinRefusal(current, usage)?.let { return Outcome.Refused(it) }
 
-        val target = invitation.householdId
         declare(Database.HOUSEHOLD_SETTING, target.value.toString())
-        lockHousehold(target)
         val role = consumeInvitation(target, tokenHash, accountId, now) ?: return Outcome.Invalid
         if (current != null) {
             declare(Database.HOUSEHOLD_SETTING, current.value.toString())
@@ -70,6 +82,7 @@ internal object Joining {
      * L'adresse de [account] vient d'être confirmée : il rejoint le foyer de l'invitation notée à
      * l'inscription si elle est encore valable, sinon il reçoit son propre foyer (avec [timezone]).
      * Rien s'il a déjà un foyer. Le foyer rejoint, s'il y en a un, pour le log.
+     * (Le choix « invitation sinon son propre foyer » est une règle métier : à porter dans `domain` par P-09.)
      */
     fun JdbcTransaction.settleVerifiedAccount(account: Account, timezone: HouseholdTimezone, now: Instant): Outcome.Joined? {
         val pending = takePendingInvitation(account.id)

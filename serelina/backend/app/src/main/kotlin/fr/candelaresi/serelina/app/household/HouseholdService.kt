@@ -20,10 +20,8 @@ class HouseholdService(
     private val clock: Clock,
 ) {
     fun view(accountId: AccountId, rawHouseholdId: String?): HouseholdResponse {
-        val membership = access.parent(accountId, rawHouseholdId)
-        val id = membership.householdId
         val now = Instant.now(clock)
-        return database.inHousehold(id) {
+        return access.inParentHousehold(accountId, rawHouseholdId) { id ->
             val household = findHousehold(id) ?: throw notFound()
             HouseholdResponse(
                 id = id.value.toString(),

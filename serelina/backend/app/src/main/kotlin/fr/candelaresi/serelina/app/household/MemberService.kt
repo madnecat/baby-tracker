@@ -16,6 +16,7 @@ import fr.candelaresi.serelina.persistence.household.deleteMembership
 import fr.candelaresi.serelina.persistence.household.findHousehold
 import fr.candelaresi.serelina.persistence.household.loadHousehold
 import fr.candelaresi.serelina.persistence.household.lockHousehold
+import fr.candelaresi.serelina.persistence.household.revokeInvitationsBy
 import fr.candelaresi.serelina.persistence.household.updateMemberRole
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import java.time.Clock
@@ -33,8 +34,9 @@ class MemberService(
     /** `PATCH /households/{h}/members/{accountId}`. `LAST_PARENT` s'il ne resterait aucun parent. */
     fun changeRole(accountId: AccountId, rawHouseholdId: String?, rawTarget: String?, request: ChangeRoleRequest) {
         val role = requestedRole(request.role)
-        val target = memberIdOf(rawTarget)
         val id = access.parent(accountId, rawHouseholdId).householdId
+        // Lu après le contrôle d'accès : un aidant reçoit 403, même avec un identifiant mal formé.
+        val target = memberIdOf(rawTarget)
         val now = Instant.now(clock)
         val changed = database.inHousehold(id) {
             when (load(id, accountId).changeRole(target, role)) {
@@ -43,6 +45,8 @@ class MemberService(
                 MemberChange.Unchanged -> false
                 is MemberChange.Done -> {
                     updateMemberRole(id, target, role, displayNameOf(target), now)
+                    // Un parent passé aidant ne peut plus inviter : ses liens en attente ne marchent plus.
+                    if (!role.managesHousehold) revokeInvitationsBy(id, target, now)
                     true
                 }
             }
@@ -56,8 +60,8 @@ class MemberService(
      * Thomas du 2026-12-20) : l'app a toujours un foyer à afficher, et une nouvelle invitation marche pareil.
      */
     fun remove(accountId: AccountId, rawHouseholdId: String?, rawTarget: String?) {
-        val target = memberIdOf(rawTarget)
         val id = access.parent(accountId, rawHouseholdId).householdId
+        val target = memberIdOf(rawTarget)
         val now = Instant.now(clock)
         database.inHousehold(id) {
             val household = load(id, accountId)
@@ -68,6 +72,8 @@ class MemberService(
                 is MemberChange.Done -> {
                     val timezone = checkNotNull(findHousehold(id)).timezone
                     deleteMembership(id, target)
+                    // Ses liens en attente ne marchent plus : il ne pourrait pas revenir par l'un d'eux.
+                    revokeInvitationsBy(id, target, now)
                     // Déclare le nouveau foyer pour la fin de la transaction : rien ne s'écrit plus dans l'ancien.
                     createHouseholdForParent(target, displayNameOf(target), timezone, now)
                 }
@@ -78,10 +84,16 @@ class MemberService(
 
     /** Le foyer verrouillé et ses membres ; l'auteur doit en être encore parent (revérifié sous le verrou). */
     private fun JdbcTransaction.load(id: HouseholdId, actor: AccountId): Household {
-        if (!lockHousehold(id)) throw notFound()
-        val household = loadHousehold(id)
-        if (!household.isMember(actor)) throw notFound()
-        if (!household.canManage(actor)) throw forbiddenRole()
+        // D'abord le verrou, puis la lecture des membres : elle voit l'état à jour.
+        val household = if (lockHousehold(id)) loadHousehold(id) else null
+        if (household == null || !household.isMember(actor)) {
+            access.denied(id)
+            throw notFound()
+        }
+        if (!household.canManage(actor)) {
+            access.denied(id)
+            throw forbiddenRole()
+        }
         return household
     }
 

@@ -8,6 +8,7 @@ import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.household.MembershipRow
 import fr.candelaresi.serelina.persistence.household.findMembership
+import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 
 /**
  * Qui a le droit d'entrer dans `/households/{householdId}/…` (docs/v1/api.md, « Rôles et accès ») :
@@ -39,7 +40,29 @@ class HouseholdAccess(private val database: Database) {
         return membership
     }
 
-    private fun denied(householdId: HouseholdId?) {
+    /**
+     * Une transaction dans le foyer d'un **parent** (routes P qui lisent ou écrivent). L'adhésion est
+     * vérifiée avant de déclarer le foyer ([parent]), puis **revérifiée dans la transaction** : un parent
+     * retiré ou passé aidant entre-temps ne peut plus rien lire ni écrire.
+     */
+    fun <T> inParentHousehold(accountId: AccountId, rawHouseholdId: String?, block: JdbcTransaction.(HouseholdId) -> T): T {
+        val id = parent(accountId, rawHouseholdId).householdId
+        return database.inHousehold(id) {
+            val again = findMembership(accountId)
+            if (again == null || again.householdId != id) {
+                denied(id)
+                throw notFound()
+            }
+            if (!again.role.managesHousehold) {
+                denied(id)
+                throw forbiddenRole()
+            }
+            block(id)
+        }
+    }
+
+    /** `authz.denied` (WARN), avec le foyer demandé s'il est connu. */
+    fun denied(householdId: HouseholdId?) {
         AppLog.warn(LogEvent.AUTHZ_DENIED, LogField.HOUSEHOLD_ID to householdId?.value)
     }
 }

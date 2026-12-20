@@ -13,6 +13,8 @@ data class HouseholdUsage(
     val otherPersons: Int,
     /** Saisies, médicaments, mesures de croissance et poches du congélateur, toutes personnes confondues. */
     val records: Int,
+    /** Des invitations envoyées et encore en attente : le foyer attend quelqu'un, il n'est pas abandonné. */
+    val pendingInvitations: Int = 0,
 ) {
-    val isEmpty: Boolean get() = otherMembers == 0 && otherPersons == 0 && records == 0
+    val isEmpty: Boolean get() = otherMembers == 0 && otherPersons == 0 && records == 0 && pendingInvitations == 0
 }
