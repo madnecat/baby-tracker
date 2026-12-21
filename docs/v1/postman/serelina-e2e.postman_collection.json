@@ -20220,7 +20220,7 @@
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                   "const t = pm.response.json();",
                   "pm.test('7 jours glissants', () => pm.expect([t.period, t.dates.length]).to.eql(['7d', 7]));",
-                  "pm.test('graphiques par défaut', () => pm.expect(t.charts.map(c => c.chart)).to.eql(['sleep', 'feeds', 'diapers', 'temperature']));",
+                  "pm.test('graphiques par défaut', () => pm.expect(t.charts.map(c => c.chart)).to.eql(['sleep', 'feeds', 'diapers']));",
                   "pm.test('une valeur par jour', () => t.charts.filter(c => c.chart !== 'temperature').forEach(c => c.series.forEach(s => pm.expect(s.values.length).to.eql(7))));"
                 ]
               }
