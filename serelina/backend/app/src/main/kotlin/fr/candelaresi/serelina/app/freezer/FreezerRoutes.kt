@@ -31,7 +31,8 @@ import io.ktor.utils.io.ExperimentalKtorApi
 
 /**
  * Les routes du congélateur du foyer (B-110 ; docs/v1/api.md, « Congélateur »). Minces, comme un contrôleur
- * ASP.NET : lire la requête, appeler le service, répondre. Parents et aidant, sauf l'interrupteur (parents).
+ * ASP.NET : lire la requête, appeler le service, répondre. L'aidant lit, décongèle et annule
+ * sa propre décongélation ; le reste est réservé aux parents (décision de Thomas, 21 déc.).
  */
 @OptIn(ExperimentalKtorApi::class)
 fun Route.freezerRoutes(sessions: SessionService, freezer: FreezerService) {
@@ -72,12 +73,12 @@ fun Route.freezerRoutes(sessions: SessionService, freezer: FreezerService) {
         call.respond(HttpStatusCode.Created, blocking { freezer.create(session.accountId, call.parameters["householdId"], request) })
     }.describe {
         summary = "Freeze a bag"
-        description = "quantityMl (1 to 500). Without frozenOn: today; without expiresOn: 4 months later; without " +
-            "reference: the next number. A typed number is at most 10 above the highest, never the number of a bag still frozen."
+        description = "Parents only. quantityMl (1 to 500). Without frozenOn: today; without expiresOn: 4 months later; without " +
+            "reference: the next number. A typed number is at most 10 above the highest, never a number already used."
         tag("freezer")
         requiresClientHeader()
         requestBody { schema = jsonSchema<CreateFreezerBagRequest>() }
-        freezerResponse(HttpStatusCode.Created, "The new bag", jsonSchema<FreezerBagResponse>(), ErrorCode.FEATURE_DISABLED, ErrorCode.FREEZER_REFERENCE_TAKEN)
+        freezerResponse(HttpStatusCode.Created, "The new bag", jsonSchema<FreezerBagResponse>(), ErrorCode.FORBIDDEN_ROLE, ErrorCode.FEATURE_DISABLED, ErrorCode.FREEZER_REFERENCE_TAKEN)
     }
 
     patch(ApiPaths.HOUSEHOLD_FREEZER_BAG) {
@@ -86,7 +87,7 @@ fun Route.freezerRoutes(sessions: SessionService, freezer: FreezerService) {
         call.respond(blocking { freezer.update(session.accountId, call.parameters["householdId"], call.parameters["bagId"], request) })
     }.describe {
         summary = "Edit a bag still in the freezer"
-        description = "A field left out does not change; notes \"\" clears the note. Moving frozenOn without expiresOn moves the expiry (4 months)."
+        description = "Parents only. A field left out does not change; notes \"\" clears the note. Moving frozenOn without expiresOn moves the expiry (4 months)."
         tag("freezer")
         requiresClientHeader()
         requestBody { schema = jsonSchema<UpdateFreezerBagRequest>() }
@@ -94,6 +95,7 @@ fun Route.freezerRoutes(sessions: SessionService, freezer: FreezerService) {
             HttpStatusCode.OK,
             "The bag",
             jsonSchema<FreezerBagResponse>(),
+            ErrorCode.FORBIDDEN_ROLE,
             ErrorCode.FEATURE_DISABLED,
             ErrorCode.FREEZER_REFERENCE_TAKEN,
             ErrorCode.FREEZER_BAG_NOT_FROZEN,
@@ -105,10 +107,10 @@ fun Route.freezerRoutes(sessions: SessionService, freezer: FreezerService) {
         call.respond(blocking { freezer.discard(session.accountId, call.parameters["householdId"], call.parameters["bagId"]) })
     }.describe {
         summary = "Throw a bag away"
-        description = "The bag goes to the history as thrown away (discarded)."
+        description = "Parents only. The bag goes to the history as thrown away (discarded)."
         tag("freezer")
         requiresClientHeader()
-        freezerResponse(HttpStatusCode.OK, "The bag", jsonSchema<FreezerBagResponse>(), ErrorCode.FEATURE_DISABLED, ErrorCode.FREEZER_BAG_NOT_FROZEN)
+        freezerResponse(HttpStatusCode.OK, "The bag", jsonSchema<FreezerBagResponse>(), ErrorCode.FORBIDDEN_ROLE, ErrorCode.FEATURE_DISABLED, ErrorCode.FREEZER_BAG_NOT_FROZEN)
     }
 
     get(ApiPaths.HOUSEHOLD_FREEZER_THAW_PLAN) {
@@ -136,7 +138,7 @@ fun Route.freezerRoutes(sessions: SessionService, freezer: FreezerService) {
         call.respond(blocking { freezer.thaw(session.accountId, call.parameters["householdId"], request) })
     }.describe {
         summary = "Thaw bags"
-        description = "bagIds (1 to 50). All or nothing: if one bag is no longer in the freezer, nothing changes (FREEZER_BAG_NOT_FROZEN)."
+        description = "Parents and caregiver. bagIds (1 to 50). All or nothing: if one bag is no longer in the freezer, nothing changes (FREEZER_BAG_NOT_FROZEN)."
         tag("freezer")
         requiresClientHeader()
         requestBody { schema = jsonSchema<FreezerBagIdsRequest>() }
@@ -149,7 +151,8 @@ fun Route.freezerRoutes(sessions: SessionService, freezer: FreezerService) {
         call.respond(blocking { freezer.unthaw(session.accountId, call.parameters["householdId"], request) })
     }.describe {
         summary = "Undo a thaw"
-        description = "bagIds, all or nothing, within one hour of the thaw and before the expiry date (FREEZER_UNDO_UNAVAILABLE)."
+        description = "bagIds, all or nothing, within one hour of the thaw and before the expiry date (FREEZER_UNDO_UNAVAILABLE). " +
+            "A parent can undo any thaw; the caregiver only the bags they thawed (FORBIDDEN_ROLE)."
         tag("freezer")
         requiresClientHeader()
         requestBody { schema = jsonSchema<FreezerBagIdsRequest>() }
@@ -157,6 +160,7 @@ fun Route.freezerRoutes(sessions: SessionService, freezer: FreezerService) {
             HttpStatusCode.OK,
             "The bags back in the freezer",
             jsonSchema<FreezerBagsResponse>(),
+            ErrorCode.FORBIDDEN_ROLE,
             ErrorCode.FEATURE_DISABLED,
             ErrorCode.FREEZER_UNDO_UNAVAILABLE,
             ErrorCode.FREEZER_REFERENCE_TAKEN,

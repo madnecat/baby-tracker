@@ -47,8 +47,13 @@ class FreezerThawTest {
             assertEquals("frozen", client.freezerOf(parent).bags.single().status)
             assertEquals(ErrorCode.VALIDATION_FAILED, client.thaw(parent).errorCode())
 
+            // L'aidant n'annule que sa propre décongélation (décision de Thomas du 21 déc.).
+            client.thaw(parent, third.id)
+            assertEquals(ErrorCode.FORBIDDEN_ROLE, client.unthaw(aidant, third.id).errorCode())
+            assertEquals(200, client.unthaw(parent, third.id).status.value)
+
             clock.advance(Duration.ofMinutes(59))
-            val back = client.unthaw(parent, a.id).body<FreezerBagsResponse>().bags.single()
+            val back = client.unthaw(aidant, a.id).body<FreezerBagsResponse>().bags.single()
             assertEquals("frozen", back.status)
             assertNull(back.undoableUntil)
             assertNotNull(back.daysLeft)

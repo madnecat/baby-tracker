@@ -16066,7 +16066,78 @@
           }
         },
         {
-          "name": "L'aidant congèle une poche avec une note",
+          "name": "L'aidant ne congèle pas (il ne gère pas le stock) : FORBIDDEN_ROLE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('code FORBIDDEN_ROLE', () => pm.expect(pm.response.json().code).to.eql('FORBIDDEN_ROLE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/freezer/bags",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "freezer",
+                "bags"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantityMl\": 60,\n  \"notes\": \"tirée le matin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Le parent congèle une poche avec une note",
           "event": [
             {
               "listen": "test",
@@ -16122,7 +16193,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenB}}",
+                  "value": "{{tokenA}}",
                   "type": "string"
                 }
               ]
@@ -16758,7 +16829,7 @@
           }
         },
         {
-          "name": "Annuler : la poche 3 revient au congélateur (H5.12)",
+          "name": "L'aidant annule sa propre décongélation : la poche 3 revient (H5.12)",
           "event": [
             {
               "listen": "test",
@@ -16812,7 +16883,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{tokenA}}",
+                  "value": "{{tokenB}}",
                   "type": "string"
                 }
               ]
@@ -16896,6 +16967,70 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "L'aidant ne jette pas : FORBIDDEN_ROLE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('code FORBIDDEN_ROLE', () => pm.expect(pm.response.json().code).to.eql('FORBIDDEN_ROLE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/freezer/bags/{{bag1Id}}/discard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "freezer",
+                "bags",
+                "{{bag1Id}}",
+                "discard"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
             }
           }
         },

@@ -74,6 +74,7 @@
 - La tuile « Congeler une poche » est dans le +, quelle que soit la personne choisie.
 - Carte de rappel « poches qui périment » dans Aujourd'hui, calculée à l'ouverture (pas d'e-mail).
 - L'aidant y accède par une carte Congélateur dans son Aujourd'hui.
+- **Droits de l'aidant (21 déc.)** : un aidant ne tire pas de lait, il n'a pas de stock à gérer. Il voit le congélateur, décongèle des poches et annule **sa propre** décongélation. Congeler, modifier, jeter, annuler la décongélation d'un autre et l'interrupteur sont réservés aux parents.
 - Jeter une poche : couleur normale avec confirmation.
 - Pas de séances de tire-lait (absentes de la 0.20).
 

@@ -133,6 +133,8 @@ object FreezerBagsTable : Table("freezer_bags") {
     val expiresOn = date("expires_on")
     val status = text("status")
     val statusAt = instant("status_at").nullable()
+    /** Qui l'a décongelée ou jetée (migration V006) : l'aidant n'annule que sa propre décongélation. */
+    val statusBy = accountId("status_by").nullable()
     /** Texte libre, donnée de santé : jamais dans les logs. */
     val notes = text("notes").nullable()
     val enteredBy = accountId("entered_by").nullable()

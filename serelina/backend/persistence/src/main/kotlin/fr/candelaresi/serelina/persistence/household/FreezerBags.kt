@@ -19,8 +19,11 @@ import java.time.Instant
 // filtre aussi le foyer, en plus de la règle par ligne de la base. L'interrupteur `households.freezer_enabled` est
 // dans `Households.kt`, avec le reste de la table `households`.
 
-/** Une poche telle qu'elle est en base : l'objet métier, qui l'a congelée (`null` : compte supprimé) et quand. */
-data class FreezerBagRow(val bag: FreezerBag, val enteredBy: AccountId?, val createdAt: Instant) {
+/**
+ * Une poche telle qu'elle est en base : l'objet métier, qui l'a congelée (`null` : compte supprimé) et quand, et
+ * qui l'a décongelée ou jetée ([statusBy], V006 ; `null` au congélateur).
+ */
+data class FreezerBagRow(val bag: FreezerBag, val enteredBy: AccountId?, val createdAt: Instant, val statusBy: AccountId?) {
     override fun toString(): String = "FreezerBagRow(id=${bag.id})"
 }
 
@@ -63,8 +66,9 @@ fun JdbcTransaction.insertFreezerBag(householdId: HouseholdId, bag: FreezerBag, 
 /**
  * Enregistre les poches changées par l'objet métier (modifier, jeter, décongeler, annuler), dans l'ordre
  * donné : une annulation qui remet une poche au congélateur passe par l'index « un numéro par poche congelée ».
+ * [by] : qui fait le changement, noté pour une poche qui sort du congélateur (vidé quand elle y revient).
  */
-fun JdbcTransaction.saveFreezerBags(householdId: HouseholdId, bags: List<FreezerBag>, now: Instant) {
+fun JdbcTransaction.saveFreezerBags(householdId: HouseholdId, bags: List<FreezerBag>, by: AccountId, now: Instant) {
     for (bag in bags) {
         FreezerBagsTable.update({ (FreezerBagsTable.householdId eq householdId) and (FreezerBagsTable.id eq bag.id) }) {
             it[reference] = bag.reference
@@ -73,6 +77,7 @@ fun JdbcTransaction.saveFreezerBags(householdId: HouseholdId, bags: List<Freezer
             it[expiresOn] = bag.expiresOn
             it[status] = bag.status.code
             it[statusAt] = bag.statusAt
+            it[statusBy] = if (bag.status == BagStatus.FROZEN) null else by
             it[notes] = bag.notes
             it[updatedAt] = now
         }
@@ -92,4 +97,5 @@ private fun ResultRow.toFreezerBagRow() = FreezerBagRow(
     ),
     enteredBy = this[FreezerBagsTable.enteredBy],
     createdAt = this[FreezerBagsTable.createdAt],
+    statusBy = this[FreezerBagsTable.statusBy],
 )

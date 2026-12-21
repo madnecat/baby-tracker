@@ -42,17 +42,16 @@ class FreezerConcurrencyTest {
         serelinaTest(testDeps(mailbox = mailbox)) {
             val client = authClient()
             val parent = client.someone(mailbox, "Alix")
-            val aidant = client.join(parent, client.someone(mailbox, "Sacha"), "caregiver")
             client.setFreezer(parent, true)
             val references = coroutineScope {
-                listOf(parent, aidant, parent, aidant).map { who ->
-                    async { client.freeze(who, CreateFreezerBagRequest(quantityMl = 100)).body<FreezerBagResponse>().reference }
+                (1..4).map {
+                    async { client.freeze(parent, CreateFreezerBagRequest(quantityMl = 100)).body<FreezerBagResponse>().reference }
                 }.awaitAll()
             }
             assertEquals(listOf(1, 2, 3, 4), references.sorted())
 
             val statuses = coroutineScope {
-                val writes = (1..3).map { async { client.freeze(aidant, CreateFreezerBagRequest(quantityMl = 50)).status.value } }
+                val writes = (1..3).map { async { client.freeze(parent, CreateFreezerBagRequest(quantityMl = 50)).status.value } }
                 val switches = listOf(true, true, true).map { on -> async { client.setFreezer(parent, on).status.value } }
                 (writes + switches).awaitAll()
             }

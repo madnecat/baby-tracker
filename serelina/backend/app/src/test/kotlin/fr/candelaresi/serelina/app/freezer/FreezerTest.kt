@@ -55,7 +55,7 @@ class FreezerTest {
     }
 
     @Test
-    fun `congeler, lire, modifier, jeter - parents et aidant`() {
+    fun `congeler, lire, modifier, jeter - le stock est aux parents`() {
         val mailbox = InMemoryEmailSender()
         serelinaTest(testDeps(mailbox = mailbox)) {
             val client = authClient()
@@ -68,8 +68,12 @@ class FreezerTest {
             assertEquals("2026-03-29" to "2026-07-29", first.frozenOn to first.expiresOn)
             assertEquals("frozen" to 122, first.status to first.daysLeft)
             assertEquals(parent.accountId, first.enteredBy)
+            // L'aidant ne tire pas de lait : il ne congèle, ne modifie ni ne jette (décision de Thomas du 21 déc.).
+            assertEquals(ErrorCode.FORBIDDEN_ROLE, client.freeze(aidant, CreateFreezerBagRequest(quantityMl = 90)).errorCode())
+            assertEquals(ErrorCode.FORBIDDEN_ROLE, client.editBag(aidant, first.id, UpdateFreezerBagRequest(quantityMl = 10)).errorCode())
+            assertEquals(ErrorCode.FORBIDDEN_ROLE, client.discard(aidant, first.id).errorCode())
             val second = client.freeze(
-                aidant,
+                parent,
                 CreateFreezerBagRequest(quantityMl = 90, frozenOn = "2026-03-20", expiresOn = "2026-04-02", notes = " gauche "),
             ).body<FreezerBagResponse>()
             assertEquals(2 to "gauche", second.reference to second.notes)
@@ -85,12 +89,12 @@ class FreezerTest {
             assertEquals(ErrorCode.VALIDATION_FAILED, client.freeze(parent, CreateFreezerBagRequest(quantityMl = 501)).errorCode())
             assertEquals(ErrorCode.VALIDATION_FAILED, client.freeze(parent, CreateFreezerBagRequest(quantityMl = 50, frozenOn = "29/03")).errorCode())
 
-            val edited = client.editBag(aidant, first.id, UpdateFreezerBagRequest(quantityMl = 110, frozenOn = "2026-03-01", notes = "droit"))
+            val edited = client.editBag(parent, first.id, UpdateFreezerBagRequest(quantityMl = 110, frozenOn = "2026-03-01", notes = "droit"))
             assertEquals(200, edited.status.value)
             assertEquals(Triple(110, "2026-07-01", "droit"), edited.body<FreezerBagResponse>().let { Triple(it.quantityMl, it.expiresOn, it.notes) })
             assertNull(client.editBag(parent, first.id, UpdateFreezerBagRequest(notes = "")).body<FreezerBagResponse>().notes)
 
-            val gone = client.discard(aidant, second.id).body<FreezerBagResponse>()
+            val gone = client.discard(parent, second.id).body<FreezerBagResponse>()
             assertEquals("discarded", gone.status)
             assertNull(gone.daysLeft)
             assertEquals(ErrorCode.FREEZER_BAG_NOT_FROZEN, client.discard(parent, second.id).errorCode())
