@@ -118,9 +118,12 @@ class TodayTest {
 
             client.setFeature(parent, adult, "contractions", true)
             client.newEvent(parent, putRequest(adult, "contraction", "2026-03-29T01:20:00Z", "2026-03-29T01:21:00Z"))
-            client.newMedication(parent, adult, paracetamol.copy(doseAmount = 1.0, doseUnit = "g"))
+            val pills = client.newMedication(parent, adult, paracetamol.copy(doseAmount = 1.0, doseUnit = "g"))
+            client.newEvent(parent, putRequest(adult, "medication", "2026-03-29T01:00:00Z", medicationId = pills.id))
             val mine = client.todayOf(parent, adult)
+            // « possible à 07:00 » est dans la carte Médicaments (H1.14) : pas d'« À venir » en double.
             assertEquals(listOf("contractionsLastHour", "medications", "last24h"), mine.cards)
+            assertEquals("2026-03-29T07:00:00Z", mine.medications?.single()?.state?.nextPossibleAt)
             assertEquals(1 to 1, mine.contractionsLastHour?.lastHour?.count to mine.contractionsLastHour?.seriesCount)
             assertEquals(listOf("medication", "temperature", "contraction"), mine.quickEntry.types)
         }
@@ -141,7 +144,9 @@ class TodayTest {
 
             assertEquals(404, client.today(nanny, adult).status.value)
             val today = client.todayOf(nanny, lea)
-            assertEquals(listOf("lastTimes", "nextSleep", "freezer"), today.cards)
+            // La frise des 24 h aussi (H5.8 fait foi sur H1.11).
+            assertEquals(listOf("lastTimes", "nextSleep", "last24h", "freezer"), today.cards)
+            assertEquals(1, today.last24h?.diapers)
             assertEquals(1 to 120, today.freezer?.bagCount to today.freezer?.totalMl)
             assertNull(today.quickEntry.freezerNextReference)
             assertEquals(2, client.todayOf(parent, lea).quickEntry.freezerNextReference)

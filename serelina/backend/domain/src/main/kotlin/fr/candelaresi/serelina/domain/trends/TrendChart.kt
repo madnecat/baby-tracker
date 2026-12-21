@@ -5,7 +5,8 @@ import fr.candelaresi.serelina.domain.person.Feature
 /**
  * Les graphiques des Tendances (api.md « Tendances et croissance », H4.1 à H4.5). [code] est la valeur de l'API ;
  * [features] : il n'apparaît que si l'une d'elles est activée pour la personne (H4.5 : « seules les fonctions
- * activées pour l'enfant apparaissent »). La croissance (OMS) a sa propre route (`…/growth`, B-109).
+ * activées pour l'enfant apparaissent »). La croissance (OMS) est une carte de la liste (H4.5) que l'on place et
+ * range comme les autres, mais ses données ont leur propre route (`…/growth`, B-109) : ici, ni série ni chiffre.
  */
 enum class TrendChart(val code: String, val features: Set<Feature>) {
     SLEEP("sleep", setOf(Feature.SLEEP)),
@@ -17,6 +18,7 @@ enum class TrendChart(val code: String, val features: Set<Feature>) {
     BREAST_SIDES("breast_sides", setOf(Feature.BREASTFEEDING)),
     TEMPERATURE("temperature", setOf(Feature.MEDICATION_TEMPERATURE)),
     TUMMY_TIME("tummy_time", setOf(Feature.TUMMY_TIME)),
+    GROWTH("growth", setOf(Feature.GROWTH)),
     ;
 
     fun availableWith(enabled: Collection<Feature>): Boolean = features.any { it in enabled }
@@ -25,13 +27,17 @@ enum class TrendChart(val code: String, val features: Set<Feature>) {
         fun parse(code: String): TrendChart? = entries.firstOrNull { it.code == code }
 
         /**
-         * Les graphiques par défaut (design/decisions.md : sommeil, repas, couches ; H4.1). Une fiche adulte n'a
-         * que la température. « Nuit et siestes » s'ajoute quand la fonction est activée (suggestion H4.3).
+         * Les graphiques par défaut (design/decisions.md : sommeil, repas, couches ; H4.1 « trois graphiques », la
+         * température reste dans les « Disponibles » de H4.5). « Nuit et siestes » s'ajoute quand la fonction est
+         * activée (suggestion H4.3). Une personne sans aucun d'eux (une fiche adulte) voit ce qu'elle a : la température.
          */
-        val DEFAULTS: List<TrendChart> = listOf(SLEEP, NIGHT_AND_NAPS, FEEDS, DIAPERS, TEMPERATURE)
+        val DEFAULTS: List<TrendChart> = listOf(SLEEP, NIGHT_AND_NAPS, FEEDS, DIAPERS)
 
         /** Ceux de [chosen] (ou des défauts), limités aux fonctions activées ; le catalogue (H4.5) : tous ceux-là. */
-        fun displayed(chosen: List<TrendChart>?, enabled: Collection<Feature>): List<TrendChart> =
-            (chosen ?: DEFAULTS).filter { it.availableWith(enabled) }
+        fun displayed(chosen: List<TrendChart>?, enabled: Collection<Feature>): List<TrendChart> {
+            val available = entries.filter { it.availableWith(enabled) }
+            if (chosen != null) return chosen.filter { it in available }
+            return DEFAULTS.filter { it in available }.ifEmpty { available.filter { it != GROWTH } }
+        }
     }
 }

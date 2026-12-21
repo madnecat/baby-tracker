@@ -41,6 +41,8 @@ object TrendCharts {
         TrendChart.BREAST_SIDES -> ActivityCharts.breastSides(input)
         TrendChart.TUMMY_TIME -> ActivityCharts.tummyTime(input)
         TrendChart.TEMPERATURE -> TemperatureChart.of(input)
+        // Les mesures et les courbes OMS viennent de `…/growth` (B-109) : la carte garde seulement sa place.
+        TrendChart.GROWTH -> TrendChartData(TrendChart.GROWTH, series = emptyList(), figures = emptyList())
     }
 }
 

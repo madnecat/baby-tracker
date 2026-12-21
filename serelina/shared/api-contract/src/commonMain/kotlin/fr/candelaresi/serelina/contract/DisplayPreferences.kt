@@ -19,7 +19,7 @@ data class DisplayPreferencesBody(
     /** La personne affichée (avatar, H1.12) ; absente : le premier enfant. */
     val displayedPersonId: String? = null,
     val todayCards: TodayCardsPreferences = TodayCardsPreferences(),
-    /** Les graphiques des Tendances, dans l'ordre (H4.5) ; absent : ceux par défaut. */
+    /** Les graphiques des Tendances, dans l'ordre (H4.5), `growth` compris ; absent : ceux par défaut (sommeil, nuit et siestes, repas, couches). */
     val trendCharts: List<String>? = null,
     /** Les suggestions écartées ou acceptées (`night_and_naps`) : elles ne reviennent pas. */
     val dismissedSuggestions: List<String> = emptyList(),

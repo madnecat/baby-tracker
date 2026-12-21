@@ -23,7 +23,8 @@ data class TrendsResponse(
 /**
  * Un graphique : ses séries (une valeur par jour de `dates`, vide = rien à mesurer ce jour-là, et la moyenne par
  * jour sur les jours finis depuis la première saisie) et ses trois chiffres (H4.4). La température n'a pas de
- * séries : ses mesures et les prises des dernières 48 h sont dans `points` et `doses`.
+ * séries : ses mesures et les prises des dernières 48 h sont dans `points` et `doses`. `growth` (la carte
+ * « Croissance (OMS) », H4.5) n'a ni série ni chiffre : elle garde sa place, ses données viennent de `…/growth`.
  */
 @Serializable
 data class TrendChartResponse(

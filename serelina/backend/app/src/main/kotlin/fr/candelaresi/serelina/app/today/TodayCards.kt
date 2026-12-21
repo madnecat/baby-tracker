@@ -70,9 +70,11 @@ internal class TodayCards(private val d: TodayData) {
             if (!d.isChild && d.medications.isNotEmpty()) put(TodayCard.MEDICATIONS, Unit)
             if (d.parent && d.freezer?.freezer?.expiringSoon()?.isNotEmpty() == true) put(TodayCard.FREEZER_EXPIRING, Unit)
             if (!d.parent && d.freezer != null) put(TodayCard.FREEZER, Unit)
-            if (d.parent && !d.isExpectedChild) put(TodayCard.LAST_24H, Unit)
+            // L'aidant a aussi la frise (H5.8 fait foi sur H1.11, audit-design.md).
+            if (!d.isExpectedChild) put(TodayCard.LAST_24H, Unit)
             if (d.isChild && !d.isExpectedChild && lastTimes() != null) put(TodayCard.LAST_TIMES, Unit)
-            if (d.parent && upcoming().isNotEmpty()) put(TodayCard.UPCOMING, Unit)
+            // Sur une fiche adulte, la carte Médicaments dit déjà « possible à 19:50 » (H1.14) : pas d'« À venir » en double.
+            if (d.parent && d.isChild && upcoming().isNotEmpty()) put(TodayCard.UPCOMING, Unit)
         }.keys
         val order = TodayLayout.order(cards, moment, d.preferences.todayCards)
         fun shown(card: TodayCard) = card in order

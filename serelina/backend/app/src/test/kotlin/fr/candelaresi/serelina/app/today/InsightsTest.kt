@@ -9,6 +9,7 @@ import fr.candelaresi.serelina.app.household.join
 import fr.candelaresi.serelina.app.household.someone
 import fr.candelaresi.serelina.app.mail.InMemoryEmailSender
 import fr.candelaresi.serelina.app.person.newChild
+import fr.candelaresi.serelina.app.person.setFeature
 import fr.candelaresi.serelina.app.serelinaTest
 import fr.candelaresi.serelina.app.testDeps
 import fr.candelaresi.serelina.contract.DisplayPreferencesBody
@@ -46,6 +47,9 @@ class InsightsTest {
             assertEquals(200, response.status.value)
             val trends = response.body<TrendsResponse>()
             assertEquals("7d", trends.period)
+            // Par défaut, trois graphiques (H4.1) ; la température reste dans le catalogue (H4.5).
+            assertEquals(listOf("sleep", "feeds", "diapers"), trends.charts.map { it.chart })
+            assertTrue("temperature" in trends.available)
             assertEquals((23..29).map { "2026-03-$it" }, trends.dates)
 
             val sleep = trends.charts.single { it.chart == "sleep" }
@@ -77,9 +81,21 @@ class InsightsTest {
             assertEquals(403, client.journalDay(nanny, lea).status.value)
             assertEquals(403, client.journalPeriod(nanny, lea, "week").status.value)
 
+            // Une fiche adulte n'a, par défaut, que la température.
+            val adult = client.householdOf(parent).persons.single { it.kind == "adult" }.id
+            assertEquals(listOf("temperature"), client.trends(parent, adult).body<TrendsResponse>().charts.map { it.chart })
+
             val chosen = DisplayPreferencesBody(trendCharts = listOf("diapers", "sleep"))
             assertEquals(200, client.savePreferences(parent, chosen).status.value)
             assertEquals(listOf("diapers", "sleep"), client.trends(parent, lea).body<TrendsResponse>().charts.map { it.chart })
+
+            // La carte « Croissance (OMS) » se place comme les autres (H4.5), sans données ici (`…/growth`).
+            client.setFeature(parent, lea, "growth", true)
+            assertEquals(200, client.savePreferences(parent, DisplayPreferencesBody(trendCharts = listOf("growth", "sleep"))).status.value)
+            val withGrowth = client.trends(parent, lea).body<TrendsResponse>()
+            assertEquals(listOf("growth", "sleep"), withGrowth.charts.map { it.chart })
+            assertTrue(withGrowth.charts.first().series.isEmpty() && "growth" in withGrowth.available)
+
         }
     }
 
