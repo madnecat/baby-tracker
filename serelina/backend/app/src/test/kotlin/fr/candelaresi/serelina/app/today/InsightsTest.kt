@@ -23,6 +23,7 @@ import io.ktor.client.call.body
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 // Tendances, Journal et préférences d'affichage (B-112). Horloge des tests : 29 mars 2026, 01:30Z (03:30 à Paris,
@@ -100,8 +101,8 @@ class InsightsTest {
             client.setFeature(parent, lea, "diapers", false)
 
             val today = client.todayOf(parent, lea)
-            assertEquals(0, today.last24h?.diapers)
-            assertTrue(today.last24h!!.latest.none { it.type == "diaper" })
+            assertTrue("diaper" !in today.quickEntry.types)
+            assertNull(today.lastTimes?.diaper)
             val day = client.journalDay(parent, lea, date = "2026-03-29").body<JournalDayResponse>()
             assertTrue(day.entries.none { it.event.type == "diaper" })
             assertEquals(400, client.journalDay(parent, lea, type = "diapers").status.value)

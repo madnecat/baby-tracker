@@ -20045,6 +20045,12 @@
                 "exec": [
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                   "const t = pm.response.json();",
+                  "// Pendant la plage de nuit du foyer : le bloc de nuit et les minuteurs seuls (décision du 21 déc.).",
+                  "if (t.mode === 'night') {",
+                  "  pm.test('nuit : aucune autre carte', () => pm.expect(t.cards).to.eql([]));",
+                  "  pm.test('nuit : bloc de nuit, côté proposé à droite', () => pm.expect(t.night.suggestedSide).to.eql('right'));",
+                  "  return;",
+                  "}",
                   "pm.test('cartes déjà triées, dernières fois et 24 h présentes', () => pm.expect(t.cards).to.include.members(['lastTimes', 'last24h']));",
                   "pm.test('chaque carte annoncée a son champ', () => t.cards.forEach(c => pm.expect(t[c], c).to.exist));",
                   "pm.test('pas de minuteur, pas de fièvre', () => pm.expect(t.cards).to.not.include.members(['timers', 'fever']));",

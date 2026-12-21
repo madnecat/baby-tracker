@@ -41,9 +41,10 @@ class TodayTest {
     }
 
     @Test
-    fun `la nuit - minuteur et fievre en tete, mode nuit, cote suggere, + pre-rempli`() {
+    fun `la nuit - le bloc de nuit et les minuteurs seuls, cote suggere, + pre-rempli, au reveil, fievre en tete`() {
         val mailbox = InMemoryEmailSender()
-        serelinaTest(testDeps(mailbox = mailbox)) {
+        val clock = TestClock()
+        serelinaTest(testDeps(mailbox = mailbox, clock = clock)) {
             val client = authClient()
             val parent = client.someone(mailbox)
             val lea = client.newChild(parent).id
@@ -52,27 +53,31 @@ class TodayTest {
 
             val today = client.todayOf(parent, lea)
             assertEquals("night" to "night", today.mode to today.moment)
-            assertEquals(listOf("timers", "fever", "lastTimes", "nextSleep", "last24h", "upcoming"), today.cards)
+            // Le bloc de nuit seul, avec les minuteurs en cours : aucune autre carte (décision de Thomas du 21 déc.).
+            assertEquals(listOf("timers"), today.cards)
             assertEquals("sleep", today.timers?.single()?.type)
-
-            val fever = assertNotNull(today.fever)
-            assertEquals(381 to "2026-03-29T00:00:00Z", fever.tenthsC to fever.measuredAt)
-            assertEquals("paracetamol" to "2026-03-28T23:50:00Z", fever.lastDose?.presetKey to fever.lastDose?.givenAt)
-
-            assertEquals("asleep", today.nextSleep?.state)
+            assertNull(today.fever)
+            assertNull(today.last24h)
             val night = assertNotNull(today.night)
             assertEquals("right" to "right", night.lastFeedSide to night.suggestedSide)
             val tonight = assertNotNull(night.tonight)
             assertEquals(listOf(385L, 2L, 210L), listOf(tonight.sleepMinutes, tonight.wakings.toLong(), tonight.longestSleepMinutes))
-
-            val last24h = assertNotNull(today.last24h)
-            assertEquals(listOf(1, 1, 1, 1), listOf(last24h.feeds, last24h.diapers, last24h.medications, last24h.temperatures))
-            assertEquals(385L, last24h.sleepMinutes)
-            assertEquals(listOf("sleep", "diaper"), last24h.latest.map { it.type })
-
-            assertEquals("2026-03-29T05:50:00Z", today.upcoming?.single()?.possibleAt)
             assertEquals("right" to 381, today.quickEntry.suggestedSide to today.quickEntry.lastTemperatureTenthsC)
             assertEquals(listOf("breastfeeding", "bottle", "diaper", "sleep", "medication", "temperature"), today.quickEntry.types)
+
+            // 07:30 à Paris (05:30Z) : la nuit est finie, Léa dort encore ; minuteur et fièvre en tête.
+            clock.now = Instant.parse("2026-03-29T05:30:00Z")
+            val morning = client.todayOf(parent, lea)
+            assertEquals("day" to "morning", morning.mode to morning.moment)
+            assertEquals(listOf("timers", "fever"), morning.cards.take(2))
+            val fever = assertNotNull(morning.fever)
+            assertEquals(381 to "2026-03-29T00:00:00Z", fever.tenthsC to fever.measuredAt)
+            assertEquals("paracetamol" to "2026-03-28T23:50:00Z", fever.lastDose?.presetKey to fever.lastDose?.givenAt)
+            assertEquals("asleep", morning.nextSleep?.state)
+            val last24h = assertNotNull(morning.last24h)
+            assertEquals(listOf(1, 1, 1, 1), listOf(last24h.feeds, last24h.diapers, last24h.medications, last24h.temperatures))
+            assertEquals(listOf("sleep", "diaper"), last24h.latest.map { it.type })
+            assertEquals("2026-03-29T05:50:00Z", morning.upcoming?.single()?.possibleAt)
         }
     }
 
@@ -113,8 +118,9 @@ class TodayTest {
 
             val lea = client.newChild(parent).id
             val first = client.todayOf(parent, lea)
-            assertEquals(listOf("firstDay", "nextSleep", "last24h"), first.cards)
-            assertEquals("unknown", first.nextSleep?.state)
+            // La nuit : le bloc de nuit, et seulement l'état « premier jour » (pas d'écran vide).
+            assertEquals(listOf("firstDay"), first.cards)
+            assertNotNull(first.night)
 
             client.setFeature(parent, adult, "contractions", true)
             client.newEvent(parent, putRequest(adult, "contraction", "2026-03-29T01:20:00Z", "2026-03-29T01:21:00Z"))
@@ -132,7 +138,8 @@ class TodayTest {
     @Test
     fun `aidant - enfants seulement, cartes de son mode, carte congelateur, pas de poche a congeler`() {
         val mailbox = InMemoryEmailSender()
-        serelinaTest(testDeps(mailbox = mailbox)) {
+        val clock = TestClock(Instant.parse("2026-03-29T10:00:00Z")) // midi à Paris : le jour
+        serelinaTest(testDeps(mailbox = mailbox, clock = clock)) {
             val client = authClient()
             val parent = client.someone(mailbox)
             val adult = client.householdOf(parent).persons.single { it.kind == "adult" }.id
@@ -145,7 +152,7 @@ class TodayTest {
             assertEquals(404, client.today(nanny, adult).status.value)
             val today = client.todayOf(nanny, lea)
             // La frise des 24 h aussi (H5.8 fait foi sur H1.11).
-            assertEquals(listOf("lastTimes", "nextSleep", "last24h", "freezer"), today.cards)
+            assertEquals(listOf("nextSleep", "last24h", "lastTimes", "freezer"), today.cards)
             assertEquals(1, today.last24h?.diapers)
             assertEquals(1 to 120, today.freezer?.bagCount to today.freezer?.totalMl)
             assertNull(today.quickEntry.freezerNextReference)

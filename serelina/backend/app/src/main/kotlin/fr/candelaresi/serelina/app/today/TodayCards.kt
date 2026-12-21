@@ -77,7 +77,7 @@ internal class TodayCards(private val d: TodayData) {
             // Sur une fiche adulte, la carte Médicaments dit déjà « possible à 19:50 » (H1.14) : pas d'« À venir » en double.
             if (d.parent && d.isChild && upcoming().isNotEmpty()) put(TodayCard.UPCOMING, Unit)
         }.keys
-        val order = TodayLayout.order(cards, moment, d.preferences.todayCards)
+        val order = TodayLayout.order(cards, moment, d.preferences.todayCards, nightBlock = night != null && bornChild)
         fun shown(card: TodayCard) = card in order
         val snapshot = d.freezer
         return TodayResponse(
