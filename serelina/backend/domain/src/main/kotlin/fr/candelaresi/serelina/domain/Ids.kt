@@ -74,3 +74,13 @@ value class GrowthMeasurementId(val value: UUID) {
         fun random() = GrowthMeasurementId(UUID.randomUUID())
     }
 }
+
+/** Une poche du congélateur (B-110). Tiré par le serveur. */
+@JvmInline
+value class FreezerBagId(val value: UUID) {
+    override fun toString(): String = value.toString()
+
+    companion object {
+        fun random() = FreezerBagId(UUID.randomUUID())
+    }
+}

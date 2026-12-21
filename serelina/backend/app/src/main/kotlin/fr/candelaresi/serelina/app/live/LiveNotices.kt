@@ -36,3 +36,7 @@ internal fun JdbcTransaction.medicationChanged(householdId: HouseholdId, personI
 /** Avis : les mesures de croissance de cet enfant ont changé (B-109). Écran de parent : l'aidant ne le reçoit pas. */
 internal fun JdbcTransaction.growthChanged(householdId: HouseholdId, personId: PersonId) =
     publishLive(LiveSignal.Notice(householdId, LiveKind.GROWTH, personId, parentsOnly = true))
+
+/** Avis : le congélateur du foyer a changé (poches, interrupteur, B-110). Parents et aidant le voient. */
+internal fun JdbcTransaction.freezerChanged(householdId: HouseholdId) =
+    publishLive(LiveSignal.Notice(householdId, LiveKind.FREEZER))

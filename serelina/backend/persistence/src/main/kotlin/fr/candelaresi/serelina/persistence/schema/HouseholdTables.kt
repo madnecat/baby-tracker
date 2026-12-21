@@ -13,6 +13,8 @@ object HouseholdsTable : Table("households") {
     val timezone = text("timezone")
     val nightStart = time("night_start")
     val nightEnd = time("night_end")
+    /** Le congélateur du foyer, un seul interrupteur (décision de Thomas du 2026-12-14, B-110). */
+    val freezerEnabled = bool("freezer_enabled")
     val createdAt = instant("created_at")
     val updatedAt = instant("updated_at")
     override val primaryKey = PrimaryKey(id)
@@ -121,8 +123,22 @@ object GrowthMeasurementsTable : Table("growth_measurements") {
     override val primaryKey = PrimaryKey(householdId, id)
 }
 
-// Les tables qu'un foyer remplit, décrites ici seulement pour les compter (« le foyer est-il vide ? »).
-// Leurs autres colonnes viennent avec leurs cartes.
+/** Les poches du congélateur (B-110). « Périmée » se calcule à la lecture (`expires_on`) ; `expired` vient de la 0.20. */
 object FreezerBagsTable : Table("freezer_bags") {
     val householdId = householdId("household_id")
+    val id = freezerBagId("id")
+    val reference = integer("reference")
+    val quantityMl = integer("quantity_ml")
+    val frozenOn = date("frozen_on")
+    val expiresOn = date("expires_on")
+    val status = text("status")
+    val statusAt = instant("status_at").nullable()
+    /** Qui l'a décongelée ou jetée (migration V006) : l'aidant n'annule que sa propre décongélation. */
+    val statusBy = accountId("status_by").nullable()
+    /** Texte libre, donnée de santé : jamais dans les logs. */
+    val notes = text("notes").nullable()
+    val enteredBy = accountId("entered_by").nullable()
+    val createdAt = instant("created_at")
+    val updatedAt = instant("updated_at")
+    override val primaryKey = PrimaryKey(householdId, id)
 }

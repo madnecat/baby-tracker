@@ -53,4 +53,8 @@ enum class ErrorCode(val httpStatus: Int) {
     // Ajouté par B-108 (médicaments).
     /** Cette personne a déjà une fiche active pour ce nom suggéré ou ce nom : la modifier plutôt (le décompte des prises continue). */
     MEDICATION_ALREADY_EXISTS(409),
+
+    // Ajouté par B-110 (congélateur du foyer).
+    /** Annuler une décongélation : la poche n'a pas été décongelée, c'était il y a plus d'une heure, ou sa date limite est passée. */
+    FREEZER_UNDO_UNAVAILABLE(409),
 }

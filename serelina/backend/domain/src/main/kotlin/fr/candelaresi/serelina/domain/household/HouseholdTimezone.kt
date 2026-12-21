@@ -23,7 +23,10 @@ value class HouseholdTimezone private constructor(val value: String) {
     fun dateOf(at: Instant): LocalDate = LocalDate.ofInstant(at, ZoneId.of(value))
 
     /** Minuit du lendemain de [now], dans ce fuseau (une prise quotidienne redevient possible). */
-    fun startOfNextDay(now: Instant): Instant = today(now).plusDays(1).atStartOfDay(ZoneId.of(value)).toInstant()
+    fun startOfNextDay(now: Instant): Instant = startOfDayAfter(today(now))
+
+    /** Minuit du lendemain du jour [date], dans ce fuseau (une poche périme à la fin de sa date limite, B-110). */
+    fun startOfDayAfter(date: LocalDate): Instant = date.plusDays(1).atStartOfDay(ZoneId.of(value)).toInstant()
 
     companion object {
         /** Le fuseau, ou `null` si ce texte n'est pas une région IANA. */

@@ -130,6 +130,11 @@ data class MeHousehold(
     val role: String,
     /** Les personnes que ce compte peut voir : toutes pour un parent, les enfants seulement pour un aidant. */
     val persons: List<MePerson>,
+    /**
+     * Le congélateur est activé pour tout le foyer (B-110) : il commande la vue Congélateur, la tuile « Congeler
+     * une poche » du + et la carte « poches qui périment » (et la carte Congélateur de l'aidant).
+     */
+    val freezerEnabled: Boolean,
 )
 
 @Serializable

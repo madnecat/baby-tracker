@@ -8,6 +8,7 @@ import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.household.MembershipRow
 import fr.candelaresi.serelina.persistence.household.findMembership
+import fr.candelaresi.serelina.persistence.household.lockHousehold
 import fr.candelaresi.serelina.persistence.household.shareLockHousehold
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 
@@ -53,22 +54,33 @@ class HouseholdAccess(private val database: Database) {
         inCheckedHousehold(accountId, parent(accountId, rawHouseholdId).householdId, parentsOnly = true) { block(it.householdId) }
 
     /**
+     * Comme [inParentHousehold], mais la ligne du foyer est verrouillée **en exclusif** (`FOR UPDATE`) au lieu du
+     * verrou partagé : pour une route qui modifie la ligne `households` elle-même (l'interrupteur du congélateur,
+     * B-110). Deux transactions qui tiennent le verrou partagé et veulent toutes deux modifier la ligne
+     * s'attendraient l'une l'autre (interblocage) ; ici la seconde attend simplement la fin de la première.
+     */
+    fun <T> inParentHouseholdLocked(accountId: AccountId, rawHouseholdId: String?, block: JdbcTransaction.(HouseholdId) -> T): T =
+        inCheckedHousehold(accountId, parent(accountId, rawHouseholdId).householdId, parentsOnly = true, exclusive = true) { block(it.householdId) }
+
+    /**
      * Une transaction dans le foyer d'un **membre**, parent ou aidant (routes P+A, B-107). Mêmes vérifications
      * que [inParentHousehold] ; le bloc reçoit l'adhésion revérifiée, pour appliquer les règles de l'aidant
      * (seulement les enfants, seulement ses propres saisies à supprimer).
      */
     fun <T> inMemberHousehold(accountId: AccountId, rawHouseholdId: String?, block: JdbcTransaction.(MembershipRow) -> T): T =
-        inCheckedHousehold(accountId, member(accountId, rawHouseholdId).householdId, parentsOnly = false, block)
+        inCheckedHousehold(accountId, member(accountId, rawHouseholdId).householdId, parentsOnly = false, block = block)
 
     private fun <T> inCheckedHousehold(
         accountId: AccountId,
         id: HouseholdId,
         parentsOnly: Boolean,
+        exclusive: Boolean = false,
         block: JdbcTransaction.(MembershipRow) -> T,
     ): T = database.inHousehold(id) {
         // Verrou partagé d'abord : un changement de rôle ou un retrait en cours finit avant la
         // revérification, et aucun ne peut commencer avant la fin de ce bloc.
-        if (!shareLockHousehold(id)) {
+        val locked = if (exclusive) lockHousehold(id) else shareLockHousehold(id)
+        if (!locked) {
             denied(id)
             throw notFound()
         }
