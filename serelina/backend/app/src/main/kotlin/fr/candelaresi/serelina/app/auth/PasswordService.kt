@@ -7,11 +7,12 @@ import fr.candelaresi.serelina.app.logging.LogField
 import fr.candelaresi.serelina.app.logging.withAccount
 import fr.candelaresi.serelina.contract.ChangePasswordRequest
 import fr.candelaresi.serelina.contract.ErrorCode
+import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.account.AttemptLimit
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.account.deleteOtherSessions
 import fr.candelaresi.serelina.persistence.account.findAccount
-import fr.candelaresi.serelina.persistence.account.saveAccount
+import fr.candelaresi.serelina.persistence.account.updatePasswordHash
 import fr.candelaresi.serelina.persistence.live.LiveSignal
 import fr.candelaresi.serelina.persistence.live.publishLive
 import java.time.Clock
@@ -36,17 +37,27 @@ class PasswordService(
     fun changePassword(session: CurrentSession, request: ChangePasswordRequest) {
         if (request.currentPassword.isEmpty()) invalid("currentPassword", "Current password is required")
         checkNewPassword(request.newPassword, "newPassword")
-        val attempt = limiter.take(AttemptLimit.PASSWORD_CHANGE_PER_ACCOUNT, session.accountId.value.toString())
-        val account = database.central { findAccount(session.accountId) } ?: throw unauthenticated()
-        if (!hasher.matches(request.currentPassword, account.passwordHash)) {
-            throw ApiException(ErrorCode.CURRENT_PASSWORD_WRONG, "Current password is wrong", field = "currentPassword")
-        }
-        limiter.forgive(attempt)
+        confirmPassword(session.accountId, request.currentPassword, "currentPassword")
         val newHash = hasher.hash(request.newPassword)
         val ended = database.central {
-            saveAccount(account.changePassword(newHash), Instant.now(clock))
-            deleteOtherSessions(account.id, session.tokenHash).also { publishLive(LiveSignal.Access(account.id)) }
+            // Le mot de passe seul : un réglage changé pendant le hachage (`PATCH /me`, B-113) n'est pas écrasé.
+            updatePasswordHash(session.accountId, newHash, Instant.now(clock))
+            deleteOtherSessions(session.accountId, session.tokenHash).also { publishLive(LiveSignal.Access(session.accountId)) }
         }
-        withAccount(account.id) { AppLog.info(LogEvent.AUTH_PASSWORD_CHANGED, LogField.SESSIONS_ENDED to ended) }
+        withAccount(session.accountId) { AppLog.info(LogEvent.AUTH_PASSWORD_CHANGED, LogField.SESSIONS_ENDED to ended) }
+    }
+
+    /**
+     * Le mot de passe redemandé à un compte connecté avant un geste sensible (changer le mot de passe, supprimer
+     * le compte B-113), ou `CURRENT_PASSWORD_WRONG` sur le champ [field]. 5 faux par compte en 15 minutes.
+     */
+    fun confirmPassword(accountId: AccountId, password: String, field: String) {
+        if (password.isEmpty()) invalid(field, "Current password is required")
+        val attempt = limiter.take(AttemptLimit.PASSWORD_CHANGE_PER_ACCOUNT, accountId.value.toString())
+        val account = database.central { findAccount(accountId) } ?: throw unauthenticated()
+        if (!hasher.matches(password, account.passwordHash)) {
+            throw ApiException(ErrorCode.CURRENT_PASSWORD_WRONG, "Current password is wrong", field = field)
+        }
+        limiter.forgive(attempt)
     }
 }

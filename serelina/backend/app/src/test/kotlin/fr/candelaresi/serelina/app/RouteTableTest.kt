@@ -87,6 +87,11 @@ class RouteTableTest {
         "GET /v1/households/{householdId}/persons/{personId}/journal/period" to Access.PARENT,
         "GET /v1/households/{householdId}/display-preferences" to Access.PARENT_OR_CAREGIVER,
         "PUT /v1/households/{householdId}/display-preferences" to Access.PARENT_OR_CAREGIVER,
+        // B-113 : réglages, export, suppression du compte.
+        "PATCH /v1/me" to Access.SIGNED_IN,
+        "POST /v1/me/delete" to Access.SIGNED_IN,
+        "PATCH /v1/households/{householdId}" to Access.PARENT,
+        "GET /v1/households/{householdId}/export" to Access.PARENT,
     )
 
     @Test

@@ -84,6 +84,14 @@
 - B-011 (vu par B-112) : H3.4 Mois : seul le résumé du sommeil est dessiné. Pour « Repas » et « Couches », l'API donne la moyenne par jour et celle du mois d'avant, pas de « plus longue nuit » : dessiner ces deux résumés (« 8 repas par jour · + 1 par rapport à octobre »).
 - B-011 (vu par B-112) : H4.1 montre trois graphiques par défaut ; l'API en ajoute un quatrième, « Nuit et siestes », dès que la fonction est activée (suggestion H4.3, « Activer »). Dessiner la liste par défaut avec « Nuit et siestes » sous « Sommeil par jour ». Une fiche adulte n'a que la température : la dessiner (Tendances d'un parent, aujourd'hui non dessinées).
 - B-011 (vu par B-112) : H1.14 « pris à 13:50 · 1 g » affiche la dose de la fiche, même si la dernière prise a été notée avec une autre dose (décision de Thomas du 21 déc.). Rien à redessiner.
+- B-011 (vu par B-113, 21 déc.) : H6.11 « Supprimer le compte » : dire ce qui part. S'il reste un parent : la fiche du parent et ses données de santé, pas ses saisies pour les enfants. Dernier parent : tout le foyer, et les aidants perdent l'accès (ils retrouvent un foyer vide à eux). Dessiner aussi le mot de passe faux et « trop d'essais ».
+- B-011 (vu par B-113, 21 déc.) : H6.5 montre trois choix d'unités : la décision retenue est une seule préférence, métrique ou impérial.
+- B-011 (vu par B-113, 21 déc.) : H6.6 montre Español, Deutsch et « Selon le téléphone » : l'API ne connaît que `fr` et `en`. Pour suivre le téléphone, l'app envoie la langue trouvée.
+- B-011 (vu par B-113, 21 déc.) : H6.8 « Une base par foyer » est faux depuis B-003 (une base pour tous, isolée par une règle) : reformuler. Le CSV arrive en ZIP (un tableau par sujet) : l'écrire sous le bouton.
+- B-011 (vu par B-113, 21 déc.) : H6.8 : retirer le consentement n'a pas de route propre : l'écran mène à l'export puis à H6.11.
+- B-011 (vu par B-113, 21 déc.) : H6.7 a encore un champ « Confirmer » : décision du 14 déc., deux champs seulement (actuel, nouveau avec « Afficher »).
+- B-011 (vu par B-113, 21 déc.) : changer son prénom et changer le fuseau du foyer sont dans l'API, mais aucun écran ne les montre. Le fuseau s'applique aussi aux anciennes données : le dire.
+- B-011 (vu par B-113, 21 déc.) : H6.4 : début et fin identiques sont refusés par l'API ; les roues avancent de 30 minutes.
 
 ## Petites décisions encore ouvertes
 

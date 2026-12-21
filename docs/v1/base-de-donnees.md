@@ -249,9 +249,9 @@ erDiagram
 ```
 
 **Suppressions en cascade** :
-- supprimer un compte supprime ses sessions, jetons, préférences et adhésions ; ses saisies restent, avec `entered_by` vide (« ancien membre ») ;
+- supprimer un compte supprime ses sessions, jetons, préférences et adhésions ; ses saisies pour les autres personnes du foyer restent, avec `entered_by` vide (« ancien membre ») ; sa fiche adulte part avec ses contractions, ses médicaments et ses températures (décision de Thomas du 2026-12-21, B-113) ;
 - supprimer un foyer supprime toutes ses lignes ;
-- quand le dernier parent supprime son compte, le foyer est supprimé en entier, aidants compris (le foyer ne reste que s'il a un autre parent) ;
+- quand le dernier parent supprime son compte, le foyer est supprimé en entier, aidants compris (le foyer ne reste que s'il a un autre parent) ; chaque aidant garde son compte et retrouve un foyer vide à lui (B-113) ;
 - supprimer une personne supprime ses saisies, fiches, mesures et fonctions, après confirmation dans l'app.
 
 `login_attempts`, `announcements` et `backup_runs` ne sont liées à rien : la première est purgée après 24 heures, la deuxième est gérée par l'administration, la troisième est écrite par la sauvegarde. `admin_actions` ne référence que l'admin qui agit : le compte visé peut avoir été supprimé.
@@ -548,3 +548,10 @@ Saisies, minuteurs et temps réel. Pas de migration : la table `events` de V002 
 1. **Pas de migration** : une contraction est une ligne de `events` (type `contraction`, `details.intensity` facultatif), écrite par les routes des saisies (B-107). Lecture par l'index `events_person_type_time_idx`.
 2. **Séries calculées à la lecture** (`domain/contraction` : `ContractionSeries`, `ContractionWindow`, fonctions pures), jamais enregistrées : une contraction corrigée ou supprimée recoupe les séries d'elle-même. Nouvelle série à 60 min de calme ou plus (de la plus tardive des fins au début suivant).
 3. **Dépôt** `Contractions.kt` en DSL Exposed : toutes les contractions d'une personne, filtrées sur le foyer. Volume attendu : quelques centaines par grossesse ; tout est relu à chaque appel.
+
+## Fait en B-113 (2026-12-21)
+
+1. **Pas de migration** : langue, unités, thème, plage de nuit et fuseau avaient déjà leurs colonnes. « Auto » est un `theme` vide.
+2. **Supprimer un compte** (`app/account/AccountDeletion`, une seule transaction) : le foyer est verrouillé, `Household.closeAccount` (domaine) dit s'il reste, puis la fiche adulte ou le foyer entier part par les clés étrangères `ON DELETE CASCADE`. La suppression par l'administration (B-114) appellera le même code.
+3. **Export** (`HouseholdExportRows.kt`) : lu sous la règle de sécurité par ligne (RLS) du foyer, en une transaction, puis mis en fichier hors de la transaction. Rien n'est écrit sur le disque du serveur.
+4. **Sauvegardes** : une donnée supprimée reste dans les sauvegardes chiffrées jusqu'à leur expiration (`serelina/deploy/backup/backup.sh` : 7 quotidiennes, 4 hebdomadaires, 12 mensuelles). À écrire dans la politique de confidentialité ; après une restauration, les comptes supprimés depuis la sauvegarde sont à supprimer de nouveau.

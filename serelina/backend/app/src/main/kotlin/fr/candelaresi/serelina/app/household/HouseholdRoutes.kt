@@ -9,6 +9,7 @@ import fr.candelaresi.serelina.contract.ApiPaths
 import fr.candelaresi.serelina.contract.ChangeRoleRequest
 import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.contract.HouseholdResponse
+import fr.candelaresi.serelina.contract.UpdateHouseholdRequest
 import io.ktor.http.HttpStatusCode
 import io.ktor.openapi.jsonSchema
 import io.ktor.server.request.receive
@@ -39,6 +40,33 @@ fun Route.householdRoutes(sessions: SessionService, households: HouseholdService
                 schema = jsonSchema<HouseholdResponse>()
             }
             errors(ErrorCode.UNAUTHENTICATED, ErrorCode.ACCOUNT_BLOCKED, ErrorCode.FORBIDDEN_ROLE, ErrorCode.NOT_FOUND)
+        }
+    }
+
+    patch(ApiPaths.HOUSEHOLD) {
+        val session = call.session(sessions)
+        val request = call.receive<UpdateHouseholdRequest>()
+        call.respond(blocking { households.update(session.accountId, call.parameters["householdId"], request) })
+    }.describe {
+        summary = "Change the household settings"
+        description = "Parents only. Timezone (IANA region) and night range (HH:MM, every 30 minutes, start and end differ). " +
+            "Only the fields sent change; they apply to past entries too."
+        tag("household")
+        requiresClientHeader()
+        requestBody { schema = jsonSchema<UpdateHouseholdRequest>() }
+        responses {
+            HttpStatusCode.OK {
+                description = "The household"
+                schema = jsonSchema<HouseholdResponse>()
+            }
+            errors(
+                ErrorCode.CLIENT_HEADER_MISSING,
+                ErrorCode.UNAUTHENTICATED,
+                ErrorCode.ACCOUNT_BLOCKED,
+                ErrorCode.VALIDATION_FAILED,
+                ErrorCode.FORBIDDEN_ROLE,
+                ErrorCode.NOT_FOUND,
+            )
         }
     }
 

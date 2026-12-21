@@ -38,6 +38,8 @@ enum class LogEvent(val code: String) {
     ACCOUNT_CREATED("account.created"),
     /** Adresse confirmée par le lien de l'e-mail. */
     ACCOUNT_VERIFIED("account.verified"),
+    /** Compte supprimé par son titulaire (B-113). */
+    ACCOUNT_DELETED("account.deleted"),
 
     // B-105 (foyers, membres, rôles, invitations). Avec `householdId` : ce sont des événements de sécurité (logs.md).
     /** Accès refusé à un foyer (pas membre : 404 ; aidant sur une route de parent : 403), en WARN. */
@@ -52,6 +54,11 @@ enum class LogEvent(val code: String) {
     // B-106 (enfants et fonctions). Avec `householdId` : effacer un enfant efface toutes ses saisies, c'est un
     // geste à retrouver dans les logs. Jamais le prénom, ni les dates.
     HOUSEHOLD_CHILD_DELETED("household.child.deleted"),
+
+    // B-113 (réglages). Avec `householdId` : un foyer entier effacé (compte du dernier parent supprimé), ou sorti
+    // dans un fichier. Des gestes à retrouver ; jamais le contenu.
+    HOUSEHOLD_DELETED("household.deleted"),
+    HOUSEHOLD_EXPORTED("household.exported"),
 
     // B-107 (temps réel). L'écoute des avis de PostgreSQL est tombée ; elle recommence seule (ERROR, avec la trace).
     LIVE_LISTENER_FAILED("live.listener.failed"),

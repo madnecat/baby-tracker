@@ -15,10 +15,12 @@ import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.select
 import java.time.Instant
 import java.time.LocalDate
+import org.jetbrains.exposed.v1.jdbc.update
 
 // Le dépôt des personnes d'un foyer telles que l'API les liste (B-103, B-105, B-106) : enfants et fiches
 // adultes, avec leurs fonctions activées. Les valeurs fermées (sorte, sexe, courbes OMS) sortent typées :
@@ -102,3 +104,22 @@ fun JdbcTransaction.insertAdultPerson(householdId: HouseholdId, displayName: Str
     enableUnsetFeatures(householdId, person, Feature.ADULT_DEFAULTS, now)
     return person
 }
+
+/** Le prénom d'une fiche adulte suit celui du compte (B-113) : aucune autre route ne le change. */
+fun JdbcTransaction.renameAdultPerson(householdId: HouseholdId, personId: PersonId, displayName: String, now: Instant) {
+    PersonsTable.update({ isAdult(householdId, personId) }) {
+        it[PersonsTable.displayName] = displayName
+        it[updatedAt] = now
+    }
+}
+
+/**
+ * Supprime une fiche adulte et, par les clés étrangères, ses saisies, médicaments et fonctions : les données de
+ * santé d'un parent partent avec son compte (décision de Thomas du 2026-12-21, B-113).
+ */
+fun JdbcTransaction.deleteAdultPerson(householdId: HouseholdId, personId: PersonId) {
+    PersonsTable.deleteWhere { isAdult(householdId, personId) }
+}
+
+private fun isAdult(householdId: HouseholdId, personId: PersonId) =
+    (PersonsTable.householdId eq householdId) and (PersonsTable.id eq personId) and (PersonsTable.kind eq PersonKind.ADULT.code)

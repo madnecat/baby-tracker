@@ -34,6 +34,17 @@ data class Household(val id: HouseholdId, val members: List<Member>) {
     }
 
     /**
+     * `POST /me/delete` (B-113) : ce que devient le foyer quand le compte [target] est supprimé. À la différence
+     * de [remove], le dernier parent peut partir : le foyer est alors supprimé en entier (H6.11). `null` si
+     * [target] n'est pas membre.
+     */
+    fun closeAccount(target: AccountId): AccountClosure? {
+        if (!isMember(target)) return null
+        val others = members.filterNot { it.accountId == target }
+        return if (others.any { it.role == Role.PARENT }) AccountClosure.HouseholdStays else AccountClosure.HouseholdEnds(others.map { it.accountId })
+    }
+
+    /**
      * Seul un parent gère les membres et les invitations. Revérifié sous le verrou du foyer : un parent
      * passé aidant entre-temps ne peut plus rien changer.
      */
@@ -48,4 +59,13 @@ sealed interface MemberChange {
     data object NotMember : MemberChange
     /** Le foyer n'aurait plus de parent (`LAST_PARENT`). */
     data object LastParent : MemberChange
+}
+
+/** Ce que devient le foyer d'un compte supprimé ([Household.closeAccount]). */
+sealed interface AccountClosure {
+    /** Il reste un parent : le foyer et les saisies des enfants restent. */
+    data object HouseholdStays : AccountClosure
+
+    /** Plus de parent : le foyer part en entier. [caregivers] perdent ce foyer et en retrouvent un, vide, à eux. */
+    data class HouseholdEnds(val caregivers: List<AccountId>) : AccountClosure
 }

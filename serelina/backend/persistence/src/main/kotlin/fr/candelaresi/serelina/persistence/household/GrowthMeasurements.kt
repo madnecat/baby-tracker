@@ -81,7 +81,7 @@ private fun writeMeasurement(it: UpdateBuilder<*>, measurement: GrowthMeasuremen
     it[GrowthMeasurementsTable.updatedAt] = now
 }
 
-private fun ResultRow.toGrowthMeasurementRow() = GrowthMeasurementRow(
+internal fun ResultRow.toGrowthMeasurementRow() = GrowthMeasurementRow(
     measurement = GrowthMeasurement(
         id = this[GrowthMeasurementsTable.id],
         personId = this[GrowthMeasurementsTable.personId],

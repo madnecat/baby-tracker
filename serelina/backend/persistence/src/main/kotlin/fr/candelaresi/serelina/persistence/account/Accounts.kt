@@ -3,6 +3,7 @@ package fr.candelaresi.serelina.persistence.account
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.account.Account
 import fr.candelaresi.serelina.domain.account.EmailAddress
+import fr.candelaresi.serelina.domain.account.ProfileChanges
 import fr.candelaresi.serelina.persistence.schema.AccountsTable
 import fr.candelaresi.serelina.persistence.schema.AdminsTable
 import fr.candelaresi.serelina.persistence.schema.EmailTokensTable
@@ -81,6 +82,27 @@ fun JdbcTransaction.saveAccount(account: Account, now: Instant) {
         it[verified] = Coalesce<Instant?, Instant?>(verified, verified.wrap(account.emailVerifiedAt))
         it[updatedAt] = now
     }
+}
+
+/** Les Réglages (B-113) : seules les colonnes des champs envoyés changent, deux réglages en même temps ne s'effacent pas. */
+fun JdbcTransaction.updateProfile(id: AccountId, changes: ProfileChanges, now: Instant) {
+    if (changes.isEmpty) return
+    AccountsTable.update({ AccountsTable.id eq id }) { row ->
+        changes.displayName?.let { row[displayName] = it }
+        changes.language?.let { row[language] = it }
+        changes.units?.let { row[units] = it }
+        changes.theme?.let { row[theme] = it.stored }
+        row[updatedAt] = now
+    }
+}
+
+/**
+ * Supprime le compte, définitivement (B-113). Les clés étrangères emportent ses sessions, liens, préférences et
+ * adhésion ; ses saisies dans un foyer qui reste gardent leur ligne, sans auteur (`entered_by` vide). Le foyer
+ * se règle avant, dans la même transaction.
+ */
+fun JdbcTransaction.deleteAccount(id: AccountId) {
+    AccountsTable.deleteWhere { AccountsTable.id eq id }
 }
 
 fun JdbcTransaction.updatePasswordHash(id: AccountId, passwordHash: String, now: Instant) {

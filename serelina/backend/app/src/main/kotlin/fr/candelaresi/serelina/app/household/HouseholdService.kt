@@ -1,53 +1,53 @@
 package fr.candelaresi.serelina.app.household
 
-import fr.candelaresi.serelina.app.person.toMePerson
-import fr.candelaresi.serelina.contract.HouseholdMember
+import fr.candelaresi.serelina.app.auth.invalid
+import fr.candelaresi.serelina.app.live.householdChanged
 import fr.candelaresi.serelina.contract.HouseholdResponse
-import fr.candelaresi.serelina.contract.PendingInvitation
+import fr.candelaresi.serelina.contract.UpdateHouseholdRequest
 import fr.candelaresi.serelina.domain.AccountId
-import fr.candelaresi.serelina.persistence.Database
+import fr.candelaresi.serelina.domain.day.NightHours
+import fr.candelaresi.serelina.domain.household.HouseholdTimezone
 import fr.candelaresi.serelina.persistence.household.findHousehold
-import fr.candelaresi.serelina.persistence.household.listMembers
-import fr.candelaresi.serelina.persistence.household.listPendingInvitations
-import fr.candelaresi.serelina.persistence.household.listPersons
+import fr.candelaresi.serelina.persistence.household.updateHouseholdSettings
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalTime
 
-/** L'écran Foyer (H5.1) : `GET /households/{householdId}`, pour les parents (B-105). */
+/**
+ * L'écran Foyer (H5.1) : `GET /households/{householdId}` (B-105), et ses réglages, le fuseau et la plage de
+ * nuit (H6.4) : `PATCH /households/{householdId}` (B-113). Pour les parents.
+ */
 class HouseholdService(
-    private val database: Database,
     private val access: HouseholdAccess,
     private val clock: Clock,
 ) {
-    fun view(accountId: AccountId, rawHouseholdId: String?): HouseholdResponse {
+    fun view(accountId: AccountId, rawHouseholdId: String?): HouseholdResponse =
+        access.inParentHousehold(accountId, rawHouseholdId) { id -> householdView(id, Instant.now(clock)) }
+
+    /**
+     * Seuls les champs envoyés changent. Le nouveau fuseau et la nouvelle plage valent pour toutes les données,
+     * anciennes comprises (api.md, « Format ») : rien d'autre à recalculer, tout l'est à la lecture.
+     */
+    fun update(accountId: AccountId, rawHouseholdId: String?, request: UpdateHouseholdRequest): HouseholdResponse {
+        val timezone = request.timezone?.let { HouseholdTimezone.parse(it) ?: invalid("timezone", "Timezone must be an IANA region, like Europe/Paris") }
+        val start = request.nightStart?.let { nightHourOf("nightStart", it) }
+        val end = request.nightEnd?.let { nightHourOf("nightEnd", it) }
         val now = Instant.now(clock)
-        return access.inParentHousehold(accountId, rawHouseholdId) { id ->
-            val household = findHousehold(id) ?: throw notFound()
-            HouseholdResponse(
-                id = id.value.toString(),
-                timezone = household.timezone.value,
-                nightStart = household.nightStart.toString(),
-                nightEnd = household.nightEnd.toString(),
-                freezerEnabled = household.freezerEnabled,
-                persons = listPersons(id, childrenOnly = false).map { it.toMePerson() },
-                members = listMembers(id).map {
-                    HouseholdMember(
-                        accountId = it.accountId.value.toString(),
-                        displayName = it.displayName,
-                        role = it.role.code,
-                        joinedAt = it.joinedAt.toString(),
-                        entryCount = it.entryCount,
-                    )
-                },
-                invitations = listPendingInvitations(id, now).map {
-                    PendingInvitation(
-                        id = it.id.value.toString(),
-                        role = it.role.code,
-                        createdAt = it.createdAt.toString(),
-                        expiresAt = it.expiresAt.toString(),
-                    )
-                },
-            )
+        return access.inParentHouseholdLocked(accountId, rawHouseholdId) { id ->
+            val current = checkNotNull(findHousehold(id))
+            val before = NightHours(current.nightStart, current.nightEnd)
+            val night = before.with(start, end)
+            if (!night.isValid) invalid(if (end != null) "nightEnd" else "nightStart", "The night must not start and end at the same time")
+            val newTimezone = timezone ?: current.timezone
+            if (newTimezone != current.timezone || night != before) {
+                updateHouseholdSettings(id, newTimezone, night, now)
+                // L'aidant aussi : le fuseau et le mode nuit changent son écran Aujourd'hui.
+                householdChanged(id)
+            }
+            householdView(id, now)
         }
     }
+
+    private fun nightHourOf(field: String, raw: String): LocalTime =
+        NightHours.parse(raw) ?: invalid(field, "Time must be HH:MM, on the hour or half hour")
 }
