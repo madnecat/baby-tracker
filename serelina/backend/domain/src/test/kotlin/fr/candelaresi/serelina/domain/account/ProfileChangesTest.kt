@@ -9,10 +9,10 @@ import kotlin.test.assertTrue
 /** Les réglages d'un compte (B-113) : seulement ce qui est envoyé change, et le premier champ faux est nommé. */
 class ProfileChangesTest {
     private fun valid(displayName: String? = null, language: String? = null, units: String? = null, theme: String? = null) =
-        assertIs<ProfileCheck.Valid>(ProfileChanges.check(displayName, language, units, theme)).changes
+        assertIs<ProfileResult.Valid>(ProfileChanges.check(displayName, language, units, theme)).changes
 
     private fun refusedField(displayName: String? = null, language: String? = null, units: String? = null, theme: String? = null) =
-        assertIs<ProfileCheck.Invalid>(ProfileChanges.check(displayName, language, units, theme)).field
+        assertIs<ProfileResult.Invalid>(ProfileChanges.check(displayName, language, units, theme)).field
 
     @Test
     fun `rien d'envoye, rien ne change`() {

@@ -35,6 +35,7 @@ class PasswordService(
      * au plus, par compte (une session volée ne devine pas le mot de passe).
      */
     fun changePassword(session: CurrentSession, request: ChangePasswordRequest) {
+        // Avant le nouveau mot de passe, pour nommer le premier champ faux ([confirmPassword] le revérifie).
         if (request.currentPassword.isEmpty()) invalid("currentPassword", "Current password is required")
         checkNewPassword(request.newPassword, "newPassword")
         confirmPassword(session.accountId, request.currentPassword, "currentPassword")

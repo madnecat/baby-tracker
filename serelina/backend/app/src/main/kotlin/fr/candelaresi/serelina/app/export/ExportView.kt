@@ -5,6 +5,7 @@ import fr.candelaresi.serelina.app.event.toResponse
 import fr.candelaresi.serelina.app.household.notFound
 import fr.candelaresi.serelina.app.household.toResponse
 import fr.candelaresi.serelina.app.person.toMePerson
+import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.contract.ExportedAccount
 import fr.candelaresi.serelina.contract.ExportedFreezerBag
 import fr.candelaresi.serelina.contract.ExportedGrowthMeasurement
@@ -30,9 +31,10 @@ import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import java.time.Instant
 import java.time.LocalDate
 
-// Le foyer entier dans le format de l'export (B-113). Le JSON est ce format tel quel ; le CSV en est tiré (`CsvTables`).
+// Le foyer dans le format de l'export (B-113). Le JSON est ce format tel quel (`JsonExport`) ; le CSV en est tiré (`CsvTables`).
 
-internal fun JdbcTransaction.householdExport(id: HouseholdId, accountId: AccountId, now: Instant): HouseholdExport {
+/** Tout le foyer sauf les saisies ([exportedEvents]) : elles peuvent être très nombreuses et s'écrivent au fil de l'eau. */
+internal fun JdbcTransaction.exportWithoutEvents(id: HouseholdId, accountId: AccountId, now: Instant): HouseholdExport {
     val household = findHousehold(id) ?: throw notFound()
     val today = household.timezone.today(now)
     return HouseholdExport(
@@ -41,13 +43,14 @@ internal fun JdbcTransaction.householdExport(id: HouseholdId, accountId: Account
         household = household.toExport(),
         members = listMembers(id).map { it.toResponse() },
         persons = listPersons(id, childrenOnly = false).map { it.toMePerson() },
-        // Les saisies avant les fiches : une prise notée entre les deux lectures a toujours sa fiche.
-        events = allEvents(id).map { it.toResponse() },
+        events = emptyList(),
         medications = allMedications(id).map { it.toExport() },
         growthMeasurements = allGrowthMeasurements(id).map { it.toExport() },
         freezerBags = freezerBags(id).sortedBy { it.bag.reference }.map { it.toExport(today) },
     )
 }
+
+internal fun JdbcTransaction.exportedEvents(id: HouseholdId): Sequence<EventResponse> = allEvents(id).map { it.toResponse() }
 
 private fun Account.toExport() = ExportedAccount(
     id = id.toString(),

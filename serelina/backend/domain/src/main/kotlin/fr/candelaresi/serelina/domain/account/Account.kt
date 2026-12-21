@@ -51,14 +51,11 @@ data class Account(
         return if (isVerified) this else copy(emailVerifiedAt = now)
     }
 
-    /** Un nouveau mot de passe (déjà haché), choisi par le parent connecté (`POST /me/password`). */
-    fun changePassword(passwordHash: String): Account = copy(passwordHash = passwordHash)
-
     /**
-     * Un nouveau mot de passe choisi depuis le lien « Mot de passe oublié » (B-104). Le lien est arrivé
+     * Un nouveau mot de passe (déjà haché) choisi depuis le lien « Mot de passe oublié » (B-104). Le lien est arrivé
      * dans la boîte : il prouve aussi l'adresse, qui devient confirmée. Un compte bloqué ne l'est pas.
      */
-    fun resetPassword(passwordHash: String, now: Instant): Account = verify(now).changePassword(passwordHash)
+    fun resetPassword(passwordHash: String, now: Instant): Account = verify(now).copy(passwordHash = passwordHash)
 
     override fun toString(): String = "Account(id=$id)"
 

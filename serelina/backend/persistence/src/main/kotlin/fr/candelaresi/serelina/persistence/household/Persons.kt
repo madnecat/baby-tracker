@@ -15,12 +15,11 @@ import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
-import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.select
+import org.jetbrains.exposed.v1.jdbc.update
 import java.time.Instant
 import java.time.LocalDate
-import org.jetbrains.exposed.v1.jdbc.update
 
 // Le dépôt des personnes d'un foyer telles que l'API les liste (B-103, B-105, B-106) : enfants et fiches
 // adultes, avec leurs fonctions activées. Les valeurs fermées (sorte, sexe, courbes OMS) sortent typées :
@@ -89,14 +88,16 @@ private fun JdbcTransaction.personsQuery(householdId: HouseholdId, filter: () ->
 /**
  * La fiche adulte d'un parent dans le foyer déclaré (ses propres contractions, médicaments, températures),
  * avec ses fonctions d'office ([Feature.ADULT_DEFAULTS], B-106). Sert à l'inscription, à un parent qui rejoint
- * un foyer ou qui le redevient, et à l'import de la 0.20.
+ * un foyer ou qui le redevient, et à l'import de la 0.20. Elle reste liée à [accountId] pour toujours : supprimer
+ * ce compte l'efface avec ses données de santé, même dans un foyer quitté (V007, décision du 2026-12-21).
  */
-fun JdbcTransaction.insertAdultPerson(householdId: HouseholdId, displayName: String, now: Instant): PersonId {
+fun JdbcTransaction.insertAdultPerson(householdId: HouseholdId, accountId: AccountId, displayName: String, now: Instant): PersonId {
     val person = PersonId.random()
     PersonsTable.insert {
         it[PersonsTable.householdId] = householdId
         it[id] = person
         it[kind] = PersonKind.ADULT.code
+        it[PersonsTable.accountId] = accountId
         it[PersonsTable.displayName] = displayName
         it[createdAt] = now
         it[updatedAt] = now
@@ -107,19 +108,8 @@ fun JdbcTransaction.insertAdultPerson(householdId: HouseholdId, displayName: Str
 
 /** Le prénom d'une fiche adulte suit celui du compte (B-113) : aucune autre route ne le change. */
 fun JdbcTransaction.renameAdultPerson(householdId: HouseholdId, personId: PersonId, displayName: String, now: Instant) {
-    PersonsTable.update({ isAdult(householdId, personId) }) {
+    PersonsTable.update({ (PersonsTable.householdId eq householdId) and (PersonsTable.id eq personId) }) {
         it[PersonsTable.displayName] = displayName
         it[updatedAt] = now
     }
 }
-
-/**
- * Supprime une fiche adulte et, par les clés étrangères, ses saisies, médicaments et fonctions : les données de
- * santé d'un parent partent avec son compte (décision de Thomas du 2026-12-21, B-113).
- */
-fun JdbcTransaction.deleteAdultPerson(householdId: HouseholdId, personId: PersonId) {
-    PersonsTable.deleteWhere { isAdult(householdId, personId) }
-}
-
-private fun isAdult(householdId: HouseholdId, personId: PersonId) =
-    (PersonsTable.householdId eq householdId) and (PersonsTable.id eq personId) and (PersonsTable.kind eq PersonKind.ADULT.code)

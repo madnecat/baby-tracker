@@ -3,9 +3,8 @@ package fr.candelaresi.serelina.domain.day
 import java.time.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /** La plage de nuit réglée par le foyer (H6.4, B-113). */
 class NightHoursTest {
@@ -20,8 +19,8 @@ class NightHoursTest {
 
     @Test
     fun `une seule heure peut changer, et le debut differe de la fin`() {
-        assertEquals(NightHours(LocalTime.of(20, 0), LocalTime.of(7, 0)), usual.with(LocalTime.of(20, 0), null))
-        assertTrue(usual.with(LocalTime.of(8, 0), LocalTime.of(16, 0)).isValid, "plage de jour")
-        assertFalse(usual.with(LocalTime.of(7, 0), null).isValid)
+        assertEquals(NightHours(LocalTime.of(20, 0), LocalTime.of(7, 0)), usual.changedTo(LocalTime.of(20, 0), null))
+        assertNotNull(usual.changedTo(LocalTime.of(8, 0), LocalTime.of(16, 0)), "plage de jour")
+        assertNull(usual.changedTo(LocalTime.of(7, 0), null))
     }
 }

@@ -41,7 +41,11 @@ data class Household(val id: HouseholdId, val members: List<Member>) {
     fun closeAccount(target: AccountId): AccountClosure? {
         if (!isMember(target)) return null
         val others = members.filterNot { it.accountId == target }
-        return if (others.any { it.role == Role.PARENT }) AccountClosure.HouseholdStays else AccountClosure.HouseholdEnds(others.map { it.accountId })
+        return if (others.any { it.role == Role.PARENT }) {
+            AccountClosure.HouseholdStays
+        } else {
+            AccountClosure.HouseholdEnds(others.map { it.accountId })
+        }
     }
 
     /**

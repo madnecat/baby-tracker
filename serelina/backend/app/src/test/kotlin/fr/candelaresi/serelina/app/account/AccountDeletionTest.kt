@@ -13,22 +13,30 @@ import fr.candelaresi.serelina.app.auth.withCookie
 import fr.candelaresi.serelina.app.event.newEvent
 import fr.candelaresi.serelina.app.event.putRequest
 import fr.candelaresi.serelina.app.export.exportOf
+import fr.candelaresi.serelina.app.freezer.frozen
+import fr.candelaresi.serelina.app.freezer.setFreezer
+import fr.candelaresi.serelina.app.household.accept
+import fr.candelaresi.serelina.app.household.changeRole
 import fr.candelaresi.serelina.app.household.household
 import fr.candelaresi.serelina.app.household.householdOf
 import fr.candelaresi.serelina.app.household.inspect
 import fr.candelaresi.serelina.app.household.join
 import fr.candelaresi.serelina.app.household.me
 import fr.candelaresi.serelina.app.household.newInvitation
+import fr.candelaresi.serelina.app.household.removeMember
 import fr.candelaresi.serelina.app.household.someone
 import fr.candelaresi.serelina.app.household.token
 import fr.candelaresi.serelina.app.mail.InMemoryEmailSender
 import fr.candelaresi.serelina.app.person.newChild
+import fr.candelaresi.serelina.app.person.setFeature
 import fr.candelaresi.serelina.app.serelinaTest
 import fr.candelaresi.serelina.app.testDeps
+import fr.candelaresi.serelina.app.today.newMedication
 import fr.candelaresi.serelina.contract.ApiHeaders
 import fr.candelaresi.serelina.contract.ApiPaths
 import fr.candelaresi.serelina.contract.DeleteAccountRequest
 import fr.candelaresi.serelina.contract.ErrorCode
+import fr.candelaresi.serelina.contract.GrowthMeasurementRequest
 import fr.candelaresi.serelina.contract.MedicationRequest
 import io.ktor.client.request.get
 import io.ktor.client.request.post
@@ -167,6 +175,74 @@ class AccountDeletionTest {
             assertEquals(listOf(204, 204), statuses)
             assertEquals(ErrorCode.NOT_FOUND, client.household(sam).errorCode())
             assertEquals("parent", client.me(sam).household?.role)
+        }
+    }
+
+    @Test
+    fun `parent, aidant, puis de nouveau parent - toutes ses fiches partent`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(testDeps(mailbox = mailbox)) {
+            val client = authClient()
+            val alix = client.someone(mailbox, "Alix")
+            val camille = client.join(alix, client.someone(mailbox, "Camille"), "parent")
+            client.newEvent(alix, putRequest(client.adultOf(alix, "Camille"), "temperature", details = """{"tenthsC":378}"""))
+            assertEquals(204, client.changeRole(alix, camille.accountId, "caregiver").status.value)
+            assertEquals(204, client.changeRole(alix, camille.accountId, "parent").status.value)
+            assertEquals(2, client.householdOf(alix).persons.count { it.displayName == "Camille" })
+
+            assertEquals(204, client.deleteMe(camille).status.value)
+            val left = client.exportOf(alix)
+            assertEquals(listOf("Alix"), left.persons.map { it.displayName })
+            assertTrue(left.events.isEmpty())
+        }
+    }
+
+    @Test
+    fun `retire du foyer puis supprime - sa fiche y part aussi, ses saisies y restent sans auteur`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(testDeps(mailbox = mailbox)) {
+            val client = authClient()
+            val alix = client.someone(mailbox, "Alix")
+            val lea = client.newChild(alix)
+            client.setFeature(alix, lea.id, "growth", true)
+            client.setFreezer(alix, true)
+            val camille = client.join(alix, client.someone(mailbox, "Camille"), "parent")
+            client.newEvent(camille, putRequest(client.adultOf(alix, "Camille"), "temperature", details = """{"tenthsC":378}"""))
+            val sleep = client.newEvent(camille, putRequest(lea.id, "sleep"))
+            val growth = ApiPaths.HOUSEHOLD_PERSON_GROWTH.replace("{householdId}", alix.householdId).replace("{personId}", lea.id)
+            client.post(growth) { withBearer(camille.token); setBody(GrowthMeasurementRequest(measuredOn = "2026-03-01", weightG = 4_850)) }
+            client.frozen(camille, 120)
+            assertEquals(204, client.removeMember(alix, camille.accountId).status.value)
+
+            assertEquals(204, client.deleteMe(camille).status.value)
+            val left = client.exportOf(alix)
+            assertEquals(setOf("Alix", "Léa"), left.persons.map { it.displayName }.toSet())
+            assertEquals(listOf(sleep.id to null), left.events.map { it.id to it.enteredBy })
+            assertEquals(listOf(null), left.growthMeasurements.map { it.enteredBy })
+            assertEquals(listOf(null), left.freezerBags.map { it.enteredBy })
+        }
+    }
+
+    @Test
+    fun `accepter une invitation pendant que le dernier parent supprime son compte - chacun a un foyer`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(testDeps(mailbox = mailbox)) {
+            val client = authClient()
+            val alix = client.someone(mailbox, "Alix")
+            val sam = client.someone(mailbox, "Sam")
+            val invitation = client.newInvitation(alix, "caregiver")
+
+            val statuses = coroutineScope {
+                listOf(
+                    async { client.deleteMe(alix).status.value },
+                    async { client.accept(sam, invitation.token).status.value },
+                ).awaitAll()
+            }
+            assertEquals(204, statuses[0])
+            // Acceptée juste avant, ou refusée : l'invitation est partie avec le foyer.
+            assertTrue(statuses[1] in setOf(200, 410), "statuts : $statuses")
+            assertEquals("parent", client.me(sam).household?.role)
+            assertEquals(ErrorCode.NOT_FOUND, client.household(sam, alix.householdId).errorCode())
         }
     }
 }

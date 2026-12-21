@@ -23,10 +23,11 @@ class AccountDeletionService(
 ) {
     fun deleteOwn(accountId: AccountId, request: DeleteAccountRequest) {
         passwords.confirmPassword(accountId, request.password, "password")
-        val endedHousehold = database.central { deleteAccountAndSettleHousehold(accountId, Instant.now(clock)) }
+        // Déjà supprimé par une autre demande au même moment : rien à noter, la réponse est la même.
+        val deleted = database.central { deleteAccountAndSettleHousehold(accountId, Instant.now(clock)) } ?: return
         withAccount(accountId) {
             AppLog.info(LogEvent.ACCOUNT_DELETED)
-            endedHousehold?.let { AppLog.info(LogEvent.HOUSEHOLD_DELETED, LogField.HOUSEHOLD_ID to it.value) }
+            deleted.endedHousehold?.let { AppLog.info(LogEvent.HOUSEHOLD_DELETED, LogField.HOUSEHOLD_ID to it.value) }
         }
     }
 }

@@ -52,6 +52,9 @@ enum class AttemptLimit(val max: Int, val window: Duration) {
      * Sans elle, un inconnu ferait envoyer des e-mails à autant d'adresses qu'il veut.
      */
     EMAILS_PER_IP(20, 1.hours),
+
+    /** Exports du foyer (B-113) : 10 par compte en 15 minutes, réussis compris. Un export relit toutes les saisies. */
+    EXPORT_PER_ACCOUNT(10, 15.minutes),
     ;
 
     companion object {

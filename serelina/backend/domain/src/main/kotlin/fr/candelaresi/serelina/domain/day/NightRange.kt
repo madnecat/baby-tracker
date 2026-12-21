@@ -12,7 +12,7 @@ data class Night(val from: Instant, val to: Instant, val morning: LocalDate)
 
 /**
  * La plage de nuit du foyer (« 19:00 → 07:00 », heures locales de son fuseau ; `households.night_start` et
- * `night_end`, réglables en B-113). Elle donne le mode nuit d'Aujourd'hui (H1.5), le résumé du matin (H1.1),
+ * `night_end`, réglables par le foyer : [NightHours]). Elle donne le mode nuit d'Aujourd'hui (H1.5), le résumé du matin (H1.1),
  * l'ordre automatique des cartes et le graphique « Nuit et siestes ». Une plage qui ne passe pas minuit
  * (00:00 → 06:00) marche aussi. Une heure qui n'existe pas (passage à l'heure d'été) glisse à la suivante.
  */

@@ -101,7 +101,7 @@
 - **Changer de mot de passe (14 déc.)** : deux champs, le mot de passe actuel et le nouveau avec « Afficher », comme le mot de passe oublié.
 - Réglages par l'avatar : enfant affiché, plage de nuit, langue, unités (une seule préférence : métrique ou impérial), apparence (clair, sombre, auto par défaut), compte (mot de passe, « Me déconnecter de mes autres appareils », qui existe déjà dans le backend), données (hébergement UK, export CSV / JSON, consentement retirable), aide (e-mail pré-rempli), à propos (pas un dispositif médical, open source, source OMS).
 - Suppression du compte dans l'app, immédiate et définitive, export mis en avant, confirmation par mot de passe ; le foyer reste s'il a un autre parent.
-- **Supprimer son compte emporte sa fiche (21 déc.)** : quand un parent supprime son compte et que le foyer reste, sa fiche adulte part avec ses contractions, ses médicaments et ses températures ; ses saisies pour les enfants restent, sans auteur (« ancien membre »).
+- **Supprimer son compte emporte sa fiche (21 déc.)** : quand un parent supprime son compte et que le foyer reste, sa fiche adulte part avec ses contractions, ses médicaments et ses températures, comme ses anciennes fiches (foyer quitté, ou avant d'y devenir aidant). Conséquence dans le code : ses saisies pour les autres personnes (enfants, autre parent) restent, sans auteur (« ancien membre ») ; si c'était le dernier parent, tout le foyer part et chaque aidant retrouve un foyer vide à lui (suite de la décision du 20 déc.).
 
 ## Contractions
 

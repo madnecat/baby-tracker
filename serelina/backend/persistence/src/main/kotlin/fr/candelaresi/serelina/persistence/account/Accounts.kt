@@ -98,12 +98,11 @@ fun JdbcTransaction.updateProfile(id: AccountId, changes: ProfileChanges, now: I
 
 /**
  * Supprime le compte, définitivement (B-113). Les clés étrangères emportent ses sessions, liens, préférences et
- * adhésion ; ses saisies dans un foyer qui reste gardent leur ligne, sans auteur (`entered_by` vide). Le foyer
- * se règle avant, dans la même transaction.
+ * adhésion, et ses fiches adultes avec leurs données de santé dans tous les foyers (V007) ; ses saisies pour les
+ * autres gardent leur ligne, sans auteur (`entered_by` vide). Le foyer se règle avant, dans la même transaction.
+ * Faux si le compte n'existe déjà plus.
  */
-fun JdbcTransaction.deleteAccount(id: AccountId) {
-    AccountsTable.deleteWhere { AccountsTable.id eq id }
-}
+fun JdbcTransaction.deleteAccount(id: AccountId): Boolean = AccountsTable.deleteWhere { AccountsTable.id eq id } > 0
 
 fun JdbcTransaction.updatePasswordHash(id: AccountId, passwordHash: String, now: Instant) {
     AccountsTable.update({ AccountsTable.id eq id }) {

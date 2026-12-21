@@ -1,7 +1,6 @@
 package fr.candelaresi.serelina.app.export
 
 import fr.candelaresi.serelina.app.LogCapture
-import fr.candelaresi.serelina.app.account.newMedication
 import fr.candelaresi.serelina.app.account.updateMe
 import fr.candelaresi.serelina.app.auth.authClient
 import fr.candelaresi.serelina.app.auth.errorCode
@@ -20,19 +19,16 @@ import fr.candelaresi.serelina.app.person.newChild
 import fr.candelaresi.serelina.app.person.setFeature
 import fr.candelaresi.serelina.app.serelinaTest
 import fr.candelaresi.serelina.app.testDeps
+import fr.candelaresi.serelina.app.today.newMedication
 import fr.candelaresi.serelina.contract.ApiPaths
 import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.contract.GrowthMeasurementRequest
-import fr.candelaresi.serelina.contract.HouseholdExport
 import fr.candelaresi.serelina.contract.MedicationRequest
 import fr.candelaresi.serelina.contract.UpdateMeRequest
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
 import io.ktor.client.request.delete
-import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
-import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsBytes
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
@@ -41,16 +37,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-
-suspend fun HttpClient.export(who: Someone, format: String, householdId: String = who.householdId): HttpResponse =
-    get(ApiPaths.HOUSEHOLD_EXPORT.replace("{householdId}", householdId) + "?format=$format") { withBearer(who.token) }
-
-/** L'export JSON de ce foyer. */
-suspend fun HttpClient.exportOf(who: Someone): HouseholdExport {
-    val response = export(who, "json")
-    assertEquals(200, response.status.value, "export")
-    return response.body()
-}
 
 /** `GET /households/{h}/export` (B-113). L'horloge des tests est le 2026-03-29 à 01:30 UTC, soit 03:30 à Paris (heure d'été). */
 class ExportTest {
@@ -124,7 +110,8 @@ class ExportTest {
             val events = rows(files.getValue("events.csv"), ';')
             val sleep = events.single { it["type"] == "sleep" }
             // La nuit du passage à l'heure d'été : 01:30 puis 03:15 à Paris, 45 minutes en vrai.
-            assertEquals(listOf("Léa", "2026-03-29 01:30:00", "2026-03-29 03:15:00", "45", "Alix"), listOf("person", "startedAt", "endedAt", "durationMinutes", "enteredBy").map(sleep::getValue))
+            val shown = listOf("person", "startedAt", "endedAt", "durationMinutes", "enteredBy").map(sleep::getValue)
+            assertEquals(listOf("Léa", "2026-03-29 01:30:00", "2026-03-29 03:15:00", "45", "Alix"), shown)
             assertEquals("37,8", events.single { it["type"] == "temperature" }["temperatureC"])
             assertEquals(listOf("'=Sirop", "2,5"), events.single { it["type"] == "medication" }.let { listOf(it["medication"], it["doseAmount"]) })
 
@@ -145,6 +132,17 @@ class ExportTest {
             assertEquals(ErrorCode.FORBIDDEN_ROLE, client.export(sam, "json").errorCode())
             assertEquals(ErrorCode.NOT_FOUND, client.export(noa, "json", alix.householdId).errorCode())
             for (format in listOf("", "xlsx", "CSV")) assertEquals(ErrorCode.VALIDATION_FAILED, client.export(alix, format).errorCode())
+        }
+    }
+
+    @Test
+    fun `dix exports par quart d'heure, puis il faut attendre`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(testDeps(mailbox = mailbox)) {
+            val client = authClient()
+            val alix = client.someone(mailbox, "Alix")
+            repeat(10) { assertEquals(200, client.export(alix, "json").status.value) }
+            assertEquals(ErrorCode.TOO_MANY_ATTEMPTS, client.export(alix, "json").errorCode())
         }
     }
 

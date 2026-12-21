@@ -29,15 +29,15 @@ class HouseholdService(
      * anciennes comprises (api.md, « Format ») : rien d'autre à recalculer, tout l'est à la lecture.
      */
     fun update(accountId: AccountId, rawHouseholdId: String?, request: UpdateHouseholdRequest): HouseholdResponse {
-        val timezone = request.timezone?.let { HouseholdTimezone.parse(it) ?: invalid("timezone", "Timezone must be an IANA region, like Europe/Paris") }
+        val timezone = request.timezone?.let(::timezoneOf)
         val start = request.nightStart?.let { nightHourOf("nightStart", it) }
         val end = request.nightEnd?.let { nightHourOf("nightEnd", it) }
         val now = Instant.now(clock)
         return access.inParentHouseholdLocked(accountId, rawHouseholdId) { id ->
             val current = checkNotNull(findHousehold(id))
             val before = NightHours(current.nightStart, current.nightEnd)
-            val night = before.with(start, end)
-            if (!night.isValid) invalid(if (end != null) "nightEnd" else "nightStart", "The night must not start and end at the same time")
+            val night = before.changedTo(start, end)
+                ?: invalid(if (end != null) "nightEnd" else "nightStart", "The night must not start and end at the same time")
             val newTimezone = timezone ?: current.timezone
             if (newTimezone != current.timezone || night != before) {
                 updateHouseholdSettings(id, newTimezone, night, now)
@@ -47,6 +47,9 @@ class HouseholdService(
             householdView(id, now)
         }
     }
+
+    private fun timezoneOf(raw: String): HouseholdTimezone =
+        HouseholdTimezone.parse(raw) ?: invalid("timezone", "Timezone must be an IANA region, like Europe/Paris")
 
     private fun nightHourOf(field: String, raw: String): LocalTime =
         NightHours.parse(raw) ?: invalid(field, "Time must be HH:MM, on the hour or half hour")

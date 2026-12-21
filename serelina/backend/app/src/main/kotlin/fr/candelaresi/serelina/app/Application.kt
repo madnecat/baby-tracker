@@ -156,7 +156,7 @@ fun Application.serelina(deps: AppDependencies) {
     // Les réglages, l'export et la suppression du compte (B-113).
     val profiles = ProfileService(deps.database, deps.clock)
     val deletions = AccountDeletionService(deps.database, passwords, deps.clock)
-    val exports = ExportService(access, deps.clock)
+    val exports = ExportService(access, limiter, deps.clock)
     val live = LiveService(sessions, access, deps.webOrigin)
     val hub = LiveHub(LiveListener(deps.database))
     hub.start()

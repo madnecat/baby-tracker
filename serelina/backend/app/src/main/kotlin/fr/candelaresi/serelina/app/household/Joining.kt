@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.app.household
 
+import fr.candelaresi.serelina.app.auth.unauthenticated
 import fr.candelaresi.serelina.app.live.householdChanged
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
@@ -12,6 +13,7 @@ import fr.candelaresi.serelina.domain.household.JoinRefusal
 import fr.candelaresi.serelina.domain.household.Role
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.Database.Companion.declare
+import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.account.takePendingInvitation
 import fr.candelaresi.serelina.persistence.household.consumeInvitation
 import fr.candelaresi.serelina.persistence.household.createHouseholdForParent
@@ -50,7 +52,7 @@ internal object Joining {
      * peut rejoindre l'ancien foyer, ni y noter quelque chose, entre « il est vide » et sa suppression. Deux
      * acceptations simultanées du même compte passent l'une après l'autre ; la seconde voit le nouveau foyer.
      */
-    fun JdbcTransaction.joinByInvitation(accountId: AccountId, displayName: String, tokenHash: String, now: Instant): Outcome {
+    fun JdbcTransaction.joinByInvitation(accountId: AccountId, tokenHash: String, now: Instant): Outcome {
         val invitation = findInvitationByToken(tokenHash)?.invitation?.takeIf { it.isPending(now) } ?: return Outcome.Invalid
         val target = invitation.householdId
         val seen = findMembership(accountId)?.householdId
@@ -75,6 +77,8 @@ internal object Joining {
             deleteHousehold(current)
             declare(Database.HOUSEHOLD_SETTING, target.value.toString())
         }
+        // Le prénom est lu sous les verrous : un `PATCH /me` au même moment (B-113) est déjà pris en compte.
+        val displayName = (findAccount(accountId) ?: throw unauthenticated()).displayName
         insertMembership(target, accountId, role, displayName, now)
         // L'écran Foyer des parents montre le nouveau membre (temps réel, B-107).
         householdChanged(target, parentsOnly = true)
@@ -90,7 +94,7 @@ internal object Joining {
     fun JdbcTransaction.settleVerifiedAccount(account: Account, timezone: HouseholdTimezone, now: Instant): Outcome.Joined? {
         val pending = takePendingInvitation(account.id)
         if (findMembership(account.id) != null) return null
-        val joined = pending?.let { joinByInvitation(account.id, account.displayName, it, now) as? Outcome.Joined }
+        val joined = pending?.let { joinByInvitation(account.id, it, now) as? Outcome.Joined }
         if (joined == null) createHouseholdForParent(account.id, account.displayName, timezone, now)
         return joined
     }

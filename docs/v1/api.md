@@ -118,11 +118,11 @@ Abréviations : `{h}` = `householdId`, `{p}` = `personId`. **P** = parents seule
 
 | Situation | Ce qui part | Ce qui reste |
 |---|---|---|
-| Il reste un parent | le compte, ses sessions, ses préférences, ses invitations en attente (annulées), **sa fiche adulte avec ses contractions, ses médicaments et ses températures** (décision de Thomas du 2026-12-21) | le foyer ; ses saisies pour les autres personnes, sans auteur (« ancien membre ») |
+| Il reste un parent | le compte, ses sessions, ses préférences, ses invitations en attente (annulées), **toutes ses fiches adultes avec leurs contractions, médicaments et températures** (décisions de Thomas du 2026-12-21) | le foyer ; ses saisies pour les autres personnes, sans auteur (« ancien membre ») |
 | C'était le dernier parent | le compte et tout le foyer | rien. Chaque aidant garde son compte et retrouve un foyer vide à lui, au même fuseau, comme un membre retiré |
 | Un aidant | le compte, ses sessions, ses préférences | le foyer, ses saisies sans auteur |
 
-Un parent **devenu aidant** n'a plus de lien vers son ancienne fiche adulte : elle reste dans le foyer s'il supprime son compte ensuite. Les sauvegardes gardent les données supprimées jusqu'à leur propre expiration (`base-de-donnees.md`).
+« Toutes ses fiches » : aussi celle laissée dans un foyer qu'il a quitté, et celle d'avant s'il est devenu aidant (`persons.account_id`, migration V007). Ces foyers ne reçoivent pas d'avis en temps réel : ils voient le changement au prochain chargement. Les sauvegardes gardent les données supprimées jusqu'à leur propre expiration (`base-de-donnees.md`).
 
 
 ### Foyer, membres, invitations
@@ -295,7 +295,8 @@ Donner une dose = créer une saisie `medication` (`PUT /events/{id}`) ; la répo
 **Fait en B-113** (export) :
 - **Contenu** : le compte qui exporte, le foyer, les membres, les personnes, toutes les saisies, les fiches de médicaments, les mesures, les poches. Ce que les écrans cachent y est aussi (fonction coupée, fiche retirée, poche jetée). N'y sont pas : l'adresse e-mail des autres membres, les invitations, les préférences d'affichage.
 - **JSON** (`HouseholdExport`, `formatVersion` 1) : les formats de l'API (UTC, métrique).
-- **CSV** : un ZIP de huit tableaux (`account`, `household`, `members`, `persons`, `events`, `medications`, `growth`, `freezer`), heures au fuseau du foyer (et en UTC pour les saisies). Séparateur `;` et virgule décimale pour un compte en français, `,` et point en anglais. Titres et valeurs sont les codes de l'API (le serveur ne traduit pas). Un texte qui commence comme une formule reçoit une apostrophe, pour qu'un tableur ne l'exécute pas. Le détail des pauses d'une tétée n'est que dans le JSON.
+- **CSV** : un ZIP de huit tableaux (`account`, `household`, `members`, `persons`, `events`, `medications`, `growth`, `freezer`), heures au fuseau du foyer (et en UTC pour les saisies). Séparateur `;` et virgule décimale pour un compte en français, `,` et point en anglais. Titres et valeurs sont les codes de l'API (le serveur ne traduit pas). Un texte qui commence comme une formule reçoit une apostrophe, pour qu'un tableur ne l'exécute pas. Seulement dans le JSON : le détail des pauses d'une tétée, l'état d'un minuteur en cours, les dates de création et de modification d'une saisie. Le nom d'un médicament suggéré est en anglais ; `presetKey` le désigne.
+- **Charge** : 10 exports par compte en 15 minutes (`TOO_MANY_ATTEMPTS`), un à la fois sur le serveur. Les saisies sont lues et compressées au fil de l'eau : mesuré avec 60 000 saisies, 80 exports par rafales de dix : l'API plafonne à 552 Mio (limite du pod : 640).
 
 ### Annonce
 
@@ -366,13 +367,13 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 | H5.3 Profil d'un enfant | `PATCH …/persons/{p}` |
 | H5.5, H5.6 Un membre | `PATCH`, `DELETE …/members/{accountId}` |
 | H5.9 à H5.12 Congélateur | `GET …/freezer`, `GET …/thaw-plan`, `PATCH`, `…/discard`, `…/thaw`, `…/unthaw` ; interrupteur (parents, pas encore dessiné) : `PUT …/freezer/enabled` |
-| H6.1, H6.2 Réglages | `GET /me`, `POST /auth/logout-others`, `POST /auth/logout` |
-| H6.4 Plage de nuit | `PATCH /households/{h}` |
+| H6.1, H6.2 Réglages | `GET /me`, `GET /households/{h}` (plage de nuit, parents), `POST /auth/logout-others`, `POST /auth/logout` |
+| H6.4 Plage de nuit | `GET`, `PATCH /households/{h}` (parents) |
 | H6.5, H6.6 Unités, apparence, langue | `PATCH /me` |
 | H6.7 Mot de passe | `POST /me/password` |
-| H6.8 Données | `GET /households/{h}/export` |
+| H6.8 Données | `GET /me` (`healthConsentAt`), `GET /households/{h}/export` (parents) ; retirer le consentement : H6.11 |
 | H6.9, H6.10 Aide, à propos | rien (e-mail pré-rempli, textes de l'app) |
-| H6.11 Supprimer le compte | `GET …/export`, `POST /me/delete` |
+| H6.11 Supprimer le compte | `GET /households/{h}` (reste-t-il un autre parent ? parents), `GET …/export` (parents), `POST /me/delete` |
 | H8.1 à H8.3 Contractions | `GET …/today` (fiche adulte), `PUT /events/{id}`, `POST …/timer` (fin), `PATCH` (intensité), `DELETE` (annuler) |
 | H8.4 à H8.6 Vue et Journal des contractions | `GET …/contractions` |
 | H10.15 Web | les mêmes appels que la tablette |
@@ -389,7 +390,7 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 | `INVALID_CREDENTIALS` | 401 | e-mail ou mot de passe faux (sans dire lequel) |
 | `EMAIL_NOT_VERIFIED` | 403 | connexion avant d'avoir confirmé l'adresse |
 | `ACCOUNT_BLOCKED` | 403 | compte bloqué par l'administration |
-| `TOO_MANY_ATTEMPTS` | 429 | limitation des tentatives : connexion, e-mail de confirmation (inscription ou renvoi, un par minute et par adresse), mot de passe actuel faux au changement de mot de passe |
+| `TOO_MANY_ATTEMPTS` | 429 | limitation des tentatives : connexion, e-mail de confirmation (inscription ou renvoi, un par minute et par adresse), mot de passe actuel faux au changement de mot de passe ou à la suppression du compte (un seul compteur) ; plus de 10 exports par compte en 15 minutes |
 | `PASSWORD_TOO_SHORT` | 400 | moins de 12 caractères |
 | `CURRENT_PASSWORD_WRONG` | 400 | changement de mot de passe, suppression du compte |
 | `CONSENT_REQUIRED` | 400 | inscription sans les deux cases cochées |

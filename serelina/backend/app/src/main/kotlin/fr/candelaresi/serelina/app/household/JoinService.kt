@@ -55,9 +55,9 @@ class JoinService(
         val attempt = limiter.take(AttemptLimit.INVITATION_LINK_PER_IP, clientIp)
         val now = Instant.now(clock)
         val outcome = database.central {
-            val account = findAccount(accountId) ?: throw unauthenticated()
+            findAccount(accountId) ?: throw unauthenticated()
             val hash = InvitationLinks.hashOf(request.token) ?: return@central Joining.Outcome.Invalid
-            joinByInvitation(accountId, account.displayName, hash, now)
+            joinByInvitation(accountId, hash, now)
         }
         when (outcome) {
             Joining.Outcome.Invalid -> throw invitationInvalid()

@@ -1,6 +1,5 @@
 package fr.candelaresi.serelina.app.household
 
-import fr.candelaresi.serelina.app.account.updateHousehold
 import fr.candelaresi.serelina.app.auth.authClient
 import fr.candelaresi.serelina.app.auth.errorCode
 import fr.candelaresi.serelina.app.mail.InMemoryEmailSender

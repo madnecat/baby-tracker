@@ -8,10 +8,9 @@ import java.time.LocalTime
  * règle : le début et la fin diffèrent (sinon la nuit serait vide). Ce que la plage donne ensuite : [NightRange].
  */
 data class NightHours(val start: LocalTime, val end: LocalTime) {
-    val isValid: Boolean get() = start != end
-
-    /** Les heures après un changement ; `null` : cette heure ne change pas. */
-    fun with(start: LocalTime?, end: LocalTime?) = NightHours(start ?: this.start, end ?: this.end)
+    /** Les heures après un changement (`null` : cette heure ne change pas), ou `null` si la nuit serait vide. */
+    fun changedTo(start: LocalTime?, end: LocalTime?): NightHours? =
+        NightHours(start ?: this.start, end ?: this.end).takeIf { it.start != it.end }
 
     companion object {
         const val STEP_MINUTES = 30

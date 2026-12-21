@@ -13,12 +13,19 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 // les écrans cachent (fonctions coupées, fiches de médicaments retirées). Filtrées sur le foyer en plus de la
 // règle par ligne. Les poches viennent de `freezerBags`, les personnes et membres de `listPersons`, `listMembers`.
 
-/** Toutes les saisies du foyer, de la plus ancienne à la plus récente. */
-fun JdbcTransaction.allEvents(householdId: HouseholdId): List<EventRow> =
+/**
+ * Toutes les saisies du foyer, de la plus ancienne à la plus récente, **au fil de l'eau** : PostgreSQL les donne
+ * par paquets ([FETCH_SIZE]), jamais toutes en mémoire. À parcourir une seule fois, dans la transaction.
+ */
+fun JdbcTransaction.allEvents(householdId: HouseholdId): Sequence<EventRow> =
     EventsTable.selectAll()
         .where { EventsTable.householdId eq householdId }
         .orderBy(EventsTable.startedAt to SortOrder.ASC, EventsTable.id to SortOrder.ASC)
+        .fetchSize(FETCH_SIZE)
+        .asSequence()
         .map { it.toEventRow() }
+
+private const val FETCH_SIZE = 500
 
 /** Toutes les fiches de médicaments du foyer, retirées comprises (leurs prises restent dans l'historique). */
 fun JdbcTransaction.allMedications(householdId: HouseholdId): List<MedicationRow> =
