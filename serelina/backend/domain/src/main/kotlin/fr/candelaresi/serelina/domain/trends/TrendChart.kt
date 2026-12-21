@@ -33,10 +33,14 @@ enum class TrendChart(val code: String, val features: Set<Feature>) {
          */
         val DEFAULTS: List<TrendChart> = listOf(SLEEP, NIGHT_AND_NAPS, FEEDS, DIAPERS)
 
-        /** Ceux de [chosen] (ou des défauts), limités aux fonctions activées ; le catalogue (H4.5) : tous ceux-là. */
+        /**
+         * Ceux de [chosen] (ou des défauts), limités aux fonctions activées ; le catalogue (H4.5) : tous ceux-là. Le
+         * choix vaut pour toutes les personnes du compte : s'il ne donne rien pour celle-ci (sa fiche adulte), ses
+         * graphiques par défaut (décision de Thomas du 21 déc.).
+         */
         fun displayed(chosen: List<TrendChart>?, enabled: Collection<Feature>): List<TrendChart> {
             val available = entries.filter { it.availableWith(enabled) }
-            if (chosen != null) return chosen.filter { it in available }
+            chosen?.filter { it in available }?.takeIf { it.isNotEmpty() }?.let { return it }
             return DEFAULTS.filter { it in available }.ifEmpty { available.filter { it != GROWTH } }
         }
     }
