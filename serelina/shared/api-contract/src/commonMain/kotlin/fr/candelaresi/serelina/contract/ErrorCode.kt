@@ -51,6 +51,6 @@ enum class ErrorCode(val httpStatus: Int) {
     ORIGIN_NOT_ALLOWED(403),
 
     // Ajouté par B-108 (médicaments).
-    /** Cette personne a déjà une fiche active pour ce préréglage ou ce nom : la modifier plutôt (le décompte des prises continue). */
+    /** Cette personne a déjà une fiche active pour ce nom suggéré ou ce nom : la modifier plutôt (le décompte des prises continue). */
     MEDICATION_ALREADY_EXISTS(409),
 }

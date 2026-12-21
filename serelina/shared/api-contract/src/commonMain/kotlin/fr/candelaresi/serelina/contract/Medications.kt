@@ -6,18 +6,14 @@ import kotlinx.serialization.Serializable
 // texte court : l'app envoie `ml`, `mg`, `g`, `drop` ou `tablet` pour les unités qu'elle propose (et les
 // traduit), une fiche reprise de la 0.20 peut en avoir une autre, affichée telle quelle.
 
-/** Un préréglage (`GET /v1/medication-presets`) : l'app pré-remplit la fiche avec, tout reste modifiable. */
+/**
+ * Un nom suggéré (`GET /v1/medication-presets`) : seulement le nom. Dose, écart entre deux prises et maximum
+ * sont toujours saisis par la famille : l'app ne donne aucun conseil de prise.
+ */
 @Serializable
 data class MedicationPresetResponse(
     /** `paracetamol`, `ibuprofen`, `vitamin_d`, `iron` : l'app affiche le nom traduit d'après cette clé. */
     val key: String,
-    /** `child` ou `adult` : un enfant n'a que les préréglages d'enfant (sans dose : elle dépend de son poids). */
-    val personKind: String,
-    val doseAmount: Double? = null,
-    val doseUnit: String? = null,
-    val intervalMinutes: Int? = null,
-    val daily: Boolean,
-    val maxDosesPer24h: Int? = null,
 )
 
 /**
@@ -27,9 +23,9 @@ data class MedicationPresetResponse(
  */
 @Serializable
 data class MedicationRequest(
-    /** Un préréglage de la sorte de la personne ; absent pour « Autre… ». */
+    /** Un nom suggéré (il ne donne que le nom) ; absent pour « Autre… ». */
     val presetKey: String? = null,
-    /** Le nom tapé pour « Autre… » ; ignoré avec un préréglage. */
+    /** Le nom tapé pour « Autre… » ; ignoré avec un nom suggéré. */
     val name: String? = null,
     val doseAmount: Double? = null,
     val doseUnit: String? = null,
@@ -60,7 +56,7 @@ data class MedicationStateResponse(
 data class MedicationResponse(
     val id: String,
     val personId: String,
-    /** Le nom stocké : pour un préréglage, son nom anglais (l'app traduit d'après `presetKey`). */
+    /** Le nom stocké : pour un nom suggéré, son nom anglais (l'app traduit d'après `presetKey`). */
     val name: String,
     val presetKey: String? = null,
     val doseAmount: Double? = null,

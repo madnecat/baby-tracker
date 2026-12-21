@@ -60,7 +60,6 @@ class MedicationsTest {
             val lea = client.newChild(parent)
 
             val presets = client.get(ApiPaths.MEDICATION_PRESETS) { withBearer(parent.token) }.body<List<MedicationPresetResponse>>()
-            assertTrue(presets.filter { it.personKind == "child" }.all { it.doseAmount == null })
             assertEquals(setOf("paracetamol", "ibuprofen", "vitamin_d", "iron"), presets.map { it.key }.toSet())
 
             val created = client.addMedication(parent, lea.id, SYRUP)

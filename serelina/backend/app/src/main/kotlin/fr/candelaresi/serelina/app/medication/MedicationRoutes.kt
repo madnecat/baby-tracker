@@ -32,15 +32,11 @@ import io.ktor.utils.io.ExperimentalKtorApi
 fun Route.medicationRoutes(sessions: SessionService, medications: MedicationService) {
     get(ApiPaths.MEDICATION_PRESETS) {
         call.session(sessions)
-        // `personKind=child` : seulement les préréglages d'un enfant (jamais une dose d'adulte pré-remplie pour lui).
-        val kind = call.request.queryParameters["personKind"]
-        call.respond(MedicationPresets.all.filter { kind == null || it.personKind.code == kind }.map { it.toResponse() })
+        call.respond(MedicationPresets.all.map { it.toResponse() })
     }.describe {
-        summary = "Medication presets"
-        description = "Signed in. Paracetamol, ibuprofen, vitamin D and iron, for a child and for an adult (personKind=child or adult " +
-            "keeps one kind; the app asks for the kind of the person it adds to): the app prefills " +
-            "the form with them. A child preset has no dose (it depends on weight). country is accepted (FR, GB…): " +
-            "the list is the same everywhere in v1.0. Guidance only, not medical advice."
+        summary = "Suggested medication names"
+        description = "Signed in. Paracetamol, ibuprofen, vitamin D and iron: names only, the app translates them from " +
+            "the key. Dose, interval, once a day and maximum are always typed by the family (no dosing advice)."
         tag("medications")
         responses {
             HttpStatusCode.OK {
@@ -75,7 +71,7 @@ fun Route.medicationRoutes(sessions: SessionService, medications: MedicationServ
         call.respond(if (saved.created) HttpStatusCode.Created else HttpStatusCode.OK, saved.medication)
     }.describe {
         summary = "Add a medication"
-        description = "Parents only. presetKey (a preset for this kind of person) or name (\"Other…\"). Rule: intervalMinutes, " +
+        description = "Parents only. presetKey (a suggested name; it sets the name only) or name (\"Other…\"). Rule: intervalMinutes, " +
             "or daily, or neither (as needed); maxDosesPer24h absent means no maximum. One medication per preset (or name): " +
             "an active one answers MEDICATION_ALREADY_EXISTS, a removed one comes back (200) with its doses."
         tag("medications")

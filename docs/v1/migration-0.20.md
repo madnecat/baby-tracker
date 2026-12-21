@@ -108,7 +108,7 @@ La 0.20 n'a pas de fiches ; la v1.0 en a. L'import en crée **une par personne e
 |---|---|
 | `person_id` | l'enfant ou la fiche de Maman, selon la règle de `who` ci-dessus |
 | `name` | le nom stocké dans la 0.20 (« Paracetamol », ou le texte tapé pour « Autre ») |
-| `preset_key` | **pour un adulte** : `paracetamol` ou `ibuprofen` si la v1.0 a ce préréglage, sinon vide. **Pour un enfant : toujours vide** (« Autre ») : les préréglages de la 0.20 sont des doses d'adulte, et un nom identique ne doit jamais faire hériter un enfant des valeurs d'un préréglage adulte. Diclofenac, Dihydrocodeine et Co-codamol n'ont pas de préréglage v1.0. |
+| `preset_key` | `paracetamol` ou `ibuprofen` si le nom est l'un des noms suggérés de la v1.0, sinon vide (« Autre »), pour un enfant comme pour un adulte : un nom suggéré ne porte ni dose ni délai (21 déc.), la fiche garde les valeurs de la dernière prise. Diclofenac, Dihydrocodeine et Co-codamol n'ont pas de nom suggéré. |
 | `dose_amount`, `dose_unit` | ceux de la prise la plus récente de ce nom ; **vides si la 0.20 n'en a pas** (B-108 « médicaments » accepte une fiche sans dose) |
 | `interval_minutes` | `intervalHours` × 60 de la prise la plus récente ; vide si absent ou 0 (« à la demande ») |
 | `max_doses_per_24h` | vide (la 0.20 n'a pas de maximum) |
@@ -222,7 +222,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 
 - **Le schéma 0.20 figé** : `server/schema.sql` à la version 8 est copié dans les ressources de test du module, et n'est plus jamais modifié (comme `fixtures/schema-v*.sql` dans la 0.20).
 - **Des données fictives** sur le modèle de `server/src/fixtures/productionData.js` : Alice et Bob, des adresses en `@example.test`, des hachages bcrypt de mots de passe de test, et tous les cas de ce document :
-  - une prise sans `who` (à Maman), une prise `baby` nommée « Paracetamol » (fiche enfant sans préréglage), une prise sans dose ni unité ;
+  - une prise sans `who` (à Maman), une prise `baby` nommée « Paracetamol » (fiche enfant, nom suggéré `paracetamol`), une prise sans dose ni unité ;
   - une température sans `who` (à l'enfant) ;
   - une tétée `both` avec des pauses ;
   - un médicament « Autre » ;
@@ -340,7 +340,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
   - un ancien mot de passe de moins de 12 caractères reste accepté à la connexion ; hachages `$2a$` et `$2b$` acceptés et convertis.
 - **B-106 (enfants et fonctions)** : une fonction qui crée la fiche adulte d'un parent, réutilisée par l'import ; pas de fiche adulte sans adhésion.
 - **B-107 (saisies et minuteurs)** : FAIT. `tags` → `quality` (ordre ci-dessus) ; `sides` vide accepté pour une tétée reprise ; mêmes valeurs que la 0.20 pour la qualité, « après », la consistance, l'intensité et le contenu d'un biberon.
-- **B-108 (médicaments)** : FAIT. Fiches sans dose, sans intervalle ni maximum, et noms sans préréglage acceptés ; jamais de préréglage adulte sur une fiche d'enfant (l'objet `Medication` le refuse). Bornes de la v1.0 : intervalle de 15 min à 92 jours (un `intervalHours` hors bornes : fiche « à la demande », signalée dans le compte rendu) ; une seule fiche par préréglage ou par nom (l'import en crée déjà une par nom distinct), nom de 100 caractères au plus. Les noms `Paracetamol` et `Ibuprofen` de la 0.20 sont ceux des préréglages v1.0.
+- **B-108 (médicaments)** : FAIT. Fiches sans dose, sans intervalle ni maximum, et noms hors suggestions acceptés ; un nom suggéré ne donne que le nom (21 déc.). Bornes de la v1.0 : intervalle de 15 min à 92 jours (un `intervalHours` hors bornes : fiche « à la demande », signalée dans le compte rendu) ; une seule fiche par nom suggéré ou par nom (l'import en crée déjà une par nom distinct), nom de 100 caractères au plus. Les noms `Paracetamol` et `Ibuprofen` de la 0.20 sont ceux des noms suggérés v1.0.
 - **B-011 (adapter le design)** : rien : le parcours réutilise la connexion et le mot de passe oublié.
 - **B-116 (déploiement de la v1 sur le VPS)** : rien de nouveau pour le réseau (la commande passe par le `port-forward` de Thomas) ; une étiquette par famille dans le dépôt restic de la v1.0 pour l'archive de bascule.
 - **B-114 (administration)** : rien de nouveau dans la carte, mais elle passe **avant le pilote (J4, `plan.md`)** : la suppression d'un compte par l'admin sert au retour arrière et à la reprise d'un import.

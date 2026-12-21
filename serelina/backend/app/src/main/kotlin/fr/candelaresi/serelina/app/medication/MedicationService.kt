@@ -50,7 +50,7 @@ class MedicationService(
 
     /**
      * `POST …/persons/{p}/medications` (H2.15). Refusé si « Médicaments et température » est retirée pour cette
-     * personne. Une seule fiche par préréglage (ou par nom pour « Autre… ») : sinon l'intervalle et le maximum ne
+     * personne. Une seule fiche par nom suggéré (ou par nom pour « Autre… ») : sinon l'intervalle et le maximum ne
      * verraient pas les prises de l'autre. Déjà active : `MEDICATION_ALREADY_EXISTS` ; retirée : elle revient
      * (H2.17 « on peut le rajouter »), avec ses prises et les nouvelles valeurs.
      */
@@ -62,7 +62,7 @@ class MedicationService(
             val kind = lockPersonForEvents(household, personId) ?: throw notFound()
             if (Feature.MEDICATION_TEMPERATURE !in enabledFeaturesOf(household, personId)) throw medicationsDisabled()
             val form = request.toForm()
-            val candidate = Medication.create(MedicationId.random(), personId, kind, request.presetKey, form).orThrow()
+            val candidate = Medication.create(MedicationId.random(), personId, request.presetKey, form).orThrow()
             val existing = lockMedicationNamed(household, personId, candidate.presetKey, candidate.name)
             if (existing != null && !existing.archived) throw medicationAlreadyExists()
             val saved = if (existing != null) {

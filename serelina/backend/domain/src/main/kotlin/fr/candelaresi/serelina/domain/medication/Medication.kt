@@ -2,12 +2,11 @@ package fr.candelaresi.serelina.domain.medication
 
 import fr.candelaresi.serelina.domain.MedicationId
 import fr.candelaresi.serelina.domain.PersonId
-import fr.candelaresi.serelina.domain.person.PersonKind
 import java.math.BigDecimal
 
 /** Ce que l'app envoie pour une fiche (H2.15 « Ajouter », H2.16 « Modifier » : le formulaire complet). */
 data class MedicationForm(
-    /** Le nom d'un médicament « Autre… » ; ignoré avec un préréglage. */
+    /** Le nom d'un médicament « Autre… » ; ignoré avec un nom suggéré. */
     val name: String?,
     val doseAmount: BigDecimal?,
     val doseUnit: String?,
@@ -29,12 +28,12 @@ sealed interface MedicationResult {
 /**
  * La fiche d'un médicament (B-108 ; api.md « Médicaments », écrans H2.13 à H2.17, planche 25 bis) : l'objet
  * métier de la carte (DDD léger). Il garde les règles qui doivent toujours tenir :
- * - un nom (celui du préréglage, ou celui tapé pour « Autre… ») : 1 à [NAME_MAX] caractères, sans caractère de contrôle ;
+ * - un nom (le nom suggéré, ou celui tapé pour « Autre… ») : 1 à [NAME_MAX] caractères, sans caractère de contrôle ;
  * - une dose habituelle facultative (des fiches reprises de la 0.20 n'en ont pas), positive, 3 décimales au plus ;
  * - une règle : un intervalle **ou** une prise par jour ([daily]) **ou** « à la demande » (ni l'un ni l'autre) ;
  *   un maximum sur 24 h facultatif, sans objet pour une prise par jour.
  *
- * Le préréglage ne sert qu'à choisir le nom : l'app pré-remplit le reste, que la famille peut changer.
+ * Le nom suggéré ne sert qu'à choisir le nom : dose, règle et maximum viennent toujours de la famille.
  * Quand redonner : [stateAt] (`MedicationState.kt`). Ni base ni HTTP ici.
  */
 data class Medication(
@@ -50,7 +49,7 @@ data class Medication(
 ) {
     override fun toString(): String = "Medication(id=$id)"
 
-    /** `PUT …/medications/{id}` (H2.16) : le formulaire complet remplace la fiche ; le préréglage ne change pas. */
+    /** `PUT …/medications/{id}` (H2.16) : le formulaire complet remplace la fiche ; le nom suggéré ne change pas. */
     fun edit(form: MedicationForm): MedicationResult = validated(id, personId, presetKey, presetKey?.let { name }, form)
 
     companion object {
@@ -63,11 +62,11 @@ data class Medication(
         private val MAX_DOSE = BigDecimal("9999999.999")
 
         /**
-         * `POST …/persons/{p}/medications` (H2.15). [presetKey] : un préréglage de la sorte de cette personne
-         * (jamais un préréglage d'adulte pour un enfant), ou rien pour « Autre… ».
+         * `POST …/persons/{p}/medications` (H2.15). [presetKey] : un nom suggéré (il ne donne que le nom), ou
+         * rien pour « Autre… ». Le reste de la fiche vient toujours de [form].
          */
-        fun create(id: MedicationId, personId: PersonId, kind: PersonKind, presetKey: String?, form: MedicationForm): MedicationResult {
-            val preset = presetKey?.let { MedicationPresets.find(it, kind) ?: return invalid("presetKey", "No such preset for this person") }
+        fun create(id: MedicationId, personId: PersonId, presetKey: String?, form: MedicationForm): MedicationResult {
+            val preset = presetKey?.let { MedicationPresets.find(it) ?: return invalid("presetKey", "No such preset") }
             return validated(id, personId, preset?.key, preset?.name, form)
         }
 

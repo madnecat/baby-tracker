@@ -51,12 +51,4 @@ private fun Medication.toResponse(state: MedicationState) = MedicationResponse(
     ),
 )
 
-internal fun MedicationPreset.toResponse() = MedicationPresetResponse(
-    key = key,
-    personKind = personKind.code,
-    doseAmount = doseAmount?.toDouble(),
-    doseUnit = doseUnit,
-    intervalMinutes = intervalMinutes,
-    daily = daily,
-    maxDosesPer24h = maxDosesPer24h,
-)
+internal fun MedicationPreset.toResponse() = MedicationPresetResponse(key = key)

@@ -11102,7 +11102,7 @@
     },
     {
       "name": "11. Médicaments (B-108)",
-      "description": "Un parent et un aidant : préréglages, fiches d'enfant (préréglage et « Autre… », une fois par jour), refus, dose donnée et état recalculé à partir de l'heure réelle, dose de l'aidant, modification, fiche du parent (404 pour l'aidant), retrait (les prises restent).",
+      "description": "Un parent et un aidant : noms suggérés, fiches d'enfant (nom suggéré et « Autre… », une fois par jour), refus, dose donnée et état recalculé à partir de l'heure réelle, dose de l'aidant, modification, fiche du parent (404 pour l'aidant), retrait (les prises restent).",
       "item": [
         {
           "name": "Préparer (nouvelle adresse, API joignable)",
@@ -11875,7 +11875,7 @@
           }
         },
         {
-          "name": "Préréglages d'un enfant (H2.15)",
+          "name": "Noms suggérés (H2.15)",
           "event": [
             {
               "listen": "test",
@@ -11884,8 +11884,8 @@
                 "exec": [
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                   "const p = pm.response.json();",
-                  "pm.test('quatre préréglages pour un enfant', () => pm.expect(p.map(x => x.personKind)).to.eql(['child', 'child', 'child', 'child']));",
-                  "pm.test('jamais de dose pour un enfant', () => pm.expect(p.filter(x => x.personKind === 'child').every(x => x.doseAmount === undefined)).to.be.true);"
+                  "pm.test('quatre noms suggérés', () => pm.expect(p.map(x => x.key)).to.eql(['paracetamol', 'ibuprofen', 'vitamin_d', 'iron']));",
+                  "pm.test('le nom seulement : ni dose ni délai', () => pm.expect(p.every(x => Object.keys(x).join() === 'key')).to.be.true);"
                 ]
               }
             }
@@ -11905,13 +11905,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/v1/medication-presets?country=FR&personKind=child",
+              "raw": "{{baseUrl}}/v1/medication-presets",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "v1",
-                "medication-presets?country=FR&personKind=child"
+                "medication-presets"
               ]
             },
             "auth": {
@@ -11928,7 +11928,7 @@
           }
         },
         {
-          "name": "Ajouter le paracétamol de Léa (préréglage)",
+          "name": "Ajouter le paracétamol de Léa (nom suggéré)",
           "event": [
             {
               "listen": "test",
@@ -11938,7 +11938,7 @@
                   "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
                   "const m = pm.response.json();",
                   "pm.collectionVariables.set('medId', m.id);",
-                  "pm.test('nom du préréglage, rien donné encore', () => pm.expect([m.name, m.state.canGiveNow, m.state.nextPossibleAt]).to.eql(['Paracetamol', true, undefined]));"
+                  "pm.test('nom suggéré, rien donné encore', () => pm.expect([m.name, m.state.canGiveNow, m.state.nextPossibleAt]).to.eql(['Paracetamol', true, undefined]));"
                 ]
               }
             }
@@ -11990,7 +11990,7 @@
                 }
               ]
             },
-            "description": "L'app pré-remplit le formulaire avec le préréglage ; la dose d'un enfant vient de l'ordonnance.",
+            "description": "Le nom suggéré ne donne que le nom : dose, écart et maximum sont tapés par le parent.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"presetKey\": \"paracetamol\",\n  \"doseAmount\": 2.5,\n  \"doseUnit\": \"ml\",\n  \"intervalMinutes\": 360,\n  \"maxDosesPer24h\": 4\n}",
@@ -12063,7 +12063,7 @@
                 }
               ]
             },
-            "description": "Une seule fiche par préréglage : sinon l'intervalle et le maximum ne verraient pas les prises de l'autre.",
+            "description": "Une seule fiche par nom : sinon l'intervalle et le maximum ne verraient pas les prises de l'autre.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"presetKey\": \"paracetamol\",\n  \"doseAmount\": 2.5,\n  \"doseUnit\": \"ml\",\n  \"intervalMinutes\": 360\n}",
@@ -12076,7 +12076,7 @@
           }
         },
         {
-          "name": "Préréglage d'adulte… n'existe pas pour un enfant : VALIDATION_FAILED",
+          "name": "Nom suggéré inconnu : VALIDATION_FAILED",
           "event": [
             {
               "listen": "test",
@@ -12583,7 +12583,7 @@
                 "exec": [
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                   "const m = pm.response.json();",
-                  "pm.test('préréglage et nom gardés', () => pm.expect([m.presetKey, m.name, m.intervalMinutes]).to.eql(['paracetamol', 'Paracetamol', 240]));"
+                  "pm.test('nom suggéré gardé', () => pm.expect([m.presetKey, m.name, m.intervalMinutes]).to.eql(['paracetamol', 'Paracetamol', 240]));"
                 ]
               }
             }

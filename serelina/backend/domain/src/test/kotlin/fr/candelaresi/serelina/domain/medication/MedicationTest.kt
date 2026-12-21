@@ -3,7 +3,6 @@ package fr.candelaresi.serelina.domain.medication
 import fr.candelaresi.serelina.domain.MedicationId
 import fr.candelaresi.serelina.domain.PersonId
 import fr.candelaresi.serelina.domain.household.HouseholdTimezone
-import fr.candelaresi.serelina.domain.person.PersonKind
 import java.math.BigDecimal
 import java.time.Instant
 import kotlin.test.Test
@@ -28,20 +27,24 @@ class MedicationTest {
         max: Int? = 4,
     ) = MedicationForm(name, dose?.let(::BigDecimal), unit, interval, daily, max)
 
-    private fun create(form: MedicationForm, preset: String? = null, kind: PersonKind = PersonKind.CHILD) =
-        Medication.create(MedicationId.random(), PersonId.random(), kind, preset, form)
+    private fun create(form: MedicationForm, preset: String? = null) =
+        Medication.create(MedicationId.random(), PersonId.random(), preset, form)
 
     private fun MedicationResult.ok(): Medication = (this as? MedicationResult.Valid)?.medication ?: fail("refusée : $this")
 
     private fun MedicationResult.field(): String = (this as? MedicationResult.Invalid)?.problem?.field ?: fail("acceptée : $this")
 
     @Test
-    fun `un preregalage donne le nom, jamais un preregalage d'adulte pour un enfant`() {
+    fun `un nom suggere ne donne que le nom, le reste vient du formulaire`() {
         val med = create(form(name = "ignoré"), preset = "paracetamol").ok()
         assertEquals("Paracetamol", med.name)
         assertEquals("paracetamol", med.presetKey)
         assertEquals("presetKey", create(form(), preset = "nope").field())
-        assertTrue(MedicationPresets.all.filter { it.personKind == PersonKind.CHILD }.all { it.doseAmount == null })
+        val bare = create(MedicationForm(name = null, doseAmount = null, doseUnit = null, intervalMinutes = null, daily = false, maxDosesPer24h = null), preset = "paracetamol").ok()
+        assertNull(bare.doseAmount)
+        assertNull(bare.intervalMinutes)
+        assertNull(bare.maxDosesPer24h)
+        assertEquals(listOf("paracetamol", "ibuprofen", "vitamin_d", "iron"), MedicationPresets.all.map { it.key })
     }
 
     @Test

@@ -109,7 +109,7 @@ fun JdbcTransaction.doseTimes(
 }
 
 /**
- * La fiche de [personId] pour ce préréglage, ou de ce nom pour « Autre… » (sans tenir compte des majuscules),
+ * La fiche de [personId] pour ce nom suggéré, ou de ce nom pour « Autre… » (sans tenir compte des majuscules),
  * active ou retirée, verrouillée. La plus récente s'il y en a plusieurs (fiches reprises de la 0.20).
  */
 fun JdbcTransaction.lockMedicationNamed(householdId: HouseholdId, personId: PersonId, presetKey: String?, name: String): MedicationRow? =
