@@ -1,5 +1,13 @@
 package fr.candelaresi.serelina.app
 
+import fr.candelaresi.serelina.app.display.DisplayPreferencesService
+import fr.candelaresi.serelina.app.display.displayPreferencesRoutes
+import fr.candelaresi.serelina.app.journal.JournalService
+import fr.candelaresi.serelina.app.journal.journalRoutes
+import fr.candelaresi.serelina.app.today.TodayService
+import fr.candelaresi.serelina.app.today.todayRoutes
+import fr.candelaresi.serelina.app.trends.TrendsService
+import fr.candelaresi.serelina.app.trends.trendsRoutes
 import fr.candelaresi.serelina.app.auth.AttemptKeys
 import fr.candelaresi.serelina.app.auth.AttemptLimiter
 import fr.candelaresi.serelina.app.auth.ClientAddress
@@ -136,6 +144,10 @@ fun Application.serelina(deps: AppDependencies) {
     val freezer = FreezerService(access, deps.clock)
     // Les contractions (B-111).
     val contractions = ContractionService(access, deps.clock)
+    val today = TodayService(access, deps.clock)
+    val trends = TrendsService(access, deps.clock)
+    val journal = JournalService(access, deps.clock)
+    val displayPreferences = DisplayPreferencesService(access, deps.clock)
     val live = LiveService(sessions, access, deps.webOrigin)
     val hub = LiveHub(LiveListener(deps.database))
     hub.start()
@@ -156,6 +168,10 @@ fun Application.serelina(deps: AppDependencies) {
             growthRoutes(sessions, growth)
             freezerRoutes(sessions, freezer)
             contractionRoutes(sessions, contractions)
+            todayRoutes(sessions, today)
+            trendsRoutes(sessions, trends)
+            journalRoutes(sessions, journal)
+            displayPreferencesRoutes(sessions, displayPreferences)
             liveRoutes(live, hub, deps.liveRecheck)
             apiDocs(deps.version)
         }

@@ -80,6 +80,13 @@ class RouteTableTest {
         "GET /v1/households/{householdId}/freezer/thaw-plan" to Access.PARENT_OR_CAREGIVER,
         "POST /v1/households/{householdId}/freezer/thaw" to Access.PARENT_OR_CAREGIVER,
         "POST /v1/households/{householdId}/freezer/unthaw" to Access.PARENT_OR_CAREGIVER,
+        // B-112 : Aujourd'hui, Tendances, Journal, préférences d'affichage.
+        "GET /v1/households/{householdId}/persons/{personId}/today" to Access.PARENT_OR_CAREGIVER,
+        "GET /v1/households/{householdId}/persons/{personId}/trends" to Access.PARENT,
+        "GET /v1/households/{householdId}/persons/{personId}/journal/day" to Access.PARENT,
+        "GET /v1/households/{householdId}/persons/{personId}/journal/period" to Access.PARENT,
+        "GET /v1/households/{householdId}/display-preferences" to Access.PARENT_OR_CAREGIVER,
+        "PUT /v1/households/{householdId}/display-preferences" to Access.PARENT_OR_CAREGIVER,
     )
 
     @Test

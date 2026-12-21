@@ -142,3 +142,18 @@ object FreezerBagsTable : Table("freezer_bags") {
     val updatedAt = instant("updated_at")
     override val primaryKey = PrimaryKey(householdId, id)
 }
+
+/**
+ * Ce que chaque compte affiche dans son foyer (B-112) : personne affichée, cartes d'Aujourd'hui (`{"mode", "order",
+ * "hidden"}`), graphiques des Tendances (`{"charts": [...]}`, objet vide = ceux par défaut), suggestions écartées.
+ */
+object DisplayPreferencesTable : Table("display_preferences") {
+    val householdId = householdId("household_id")
+    val accountId = accountId("account_id")
+    val displayedPersonId = personId("displayed_person_id").nullable()
+    val todayCards = jsonb("today_cards")
+    val trendsCards = jsonb("trends_cards")
+    val dismissedSuggestions = jsonbArray("dismissed_suggestions")
+    val updatedAt = instant("updated_at")
+    override val primaryKey = PrimaryKey(householdId, accountId)
+}

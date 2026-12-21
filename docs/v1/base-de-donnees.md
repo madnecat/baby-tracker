@@ -221,8 +221,8 @@ erDiagram
     uuid account_id PK, FK
     uuid household_id PK, FK
     uuid displayed_person_id FK "avec household_id"
-    jsonb today_cards "ordre et cartes masquées, par personne"
-    jsonb trends_cards
+    jsonb today_cards "mode, ordre et cartes masquées (B-112 : pour toutes les personnes)"
+    jsonb trends_cards "graphiques choisis, B-112"
     jsonb dismissed_suggestions
     timestamptz updated_at
   }

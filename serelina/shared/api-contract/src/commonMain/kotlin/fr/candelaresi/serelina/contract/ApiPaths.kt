@@ -51,6 +51,13 @@ object ApiPaths {
     // Contractions (B-111) : elles s'écrivent par les saisies (type `contraction`).
     const val HOUSEHOLD_PERSON_CONTRACTIONS = "$HOUSEHOLD_PERSON/contractions"
 
+    // Aujourd'hui, Tendances, Journal, préférences d'affichage (B-112).
+    const val HOUSEHOLD_PERSON_TODAY = "$HOUSEHOLD_PERSON/today"
+    const val HOUSEHOLD_PERSON_TRENDS = "$HOUSEHOLD_PERSON/trends"
+    const val HOUSEHOLD_PERSON_JOURNAL_DAY = "$HOUSEHOLD_PERSON/journal/day"
+    const val HOUSEHOLD_PERSON_JOURNAL_PERIOD = "$HOUSEHOLD_PERSON/journal/period"
+    const val HOUSEHOLD_DISPLAY_PREFERENCES = "$HOUSEHOLD/display-preferences"
+
     // Congélateur du foyer (B-110).
     const val HOUSEHOLD_FREEZER = "$HOUSEHOLD/freezer"
     const val HOUSEHOLD_FREEZER_ENABLED = "$HOUSEHOLD_FREEZER/enabled"
