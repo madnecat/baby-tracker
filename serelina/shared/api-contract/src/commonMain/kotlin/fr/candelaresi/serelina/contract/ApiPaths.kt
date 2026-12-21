@@ -38,6 +38,11 @@ object ApiPaths {
     const val HOUSEHOLD_EVENT = "$HOUSEHOLD/events/{eventId}"
     const val HOUSEHOLD_EVENT_TIMER = "$HOUSEHOLD_EVENT/timer"
     const val HOUSEHOLD_LIVE = "$HOUSEHOLD/live"
+
+    // Médicaments (B-108).
+    const val HOUSEHOLD_PERSON_MEDICATIONS = "$HOUSEHOLD_PERSON/medications"
+    const val HOUSEHOLD_MEDICATION = "$HOUSEHOLD/medications/{medicationId}"
+    const val MEDICATION_PRESETS = "$PREFIX/medication-presets"
 }
 
 /** En-têtes HTTP propres à Serelina. */

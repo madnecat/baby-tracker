@@ -19,6 +19,12 @@ value class HouseholdTimezone private constructor(val value: String) {
      */
     fun today(now: Instant): LocalDate = LocalDate.ofInstant(now, ZoneId.of(value))
 
+    /** Le jour de [at] dans ce fuseau. */
+    fun dateOf(at: Instant): LocalDate = LocalDate.ofInstant(at, ZoneId.of(value))
+
+    /** Minuit du lendemain de [now], dans ce fuseau (une prise quotidienne redevient possible). */
+    fun startOfNextDay(now: Instant): Instant = today(now).plusDays(1).atStartOfDay(ZoneId.of(value)).toInstant()
+
     companion object {
         /** Le fuseau, ou `null` si ce texte n'est pas une région IANA. */
         fun parse(raw: String): HouseholdTimezone? {

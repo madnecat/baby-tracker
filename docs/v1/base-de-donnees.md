@@ -517,3 +517,11 @@ Saisies, minuteurs et temps réel. Pas de migration : la table `events` de V002 
 5. **`details` en `jsonb`** : un petit type de colonne pour Exposed (`Columns.kt`), sans le module JSON d'Exposed.
 6. **Temps réel** : `pg_notify('serelina_live', …)` dans la transaction qui écrit (envoyé au commit seulement, rien si elle est annulée ou rejouée), et une connexion par copie de l'API, hors du pool, qui fait `LISTEN` (`persistence/live`). Le contenu de l'avis : des identifiants et une sorte de changement, jamais de données de santé.
 
+## Fait en B-108 (2026-12-21)
+
+1. **Pas de migration** : la table `medications` de V002 suffit.
+2. **Objet métier `Medication`** (`domain/medication`) : nom (préréglage ou « Autre… »), dose habituelle facultative, règle (intervalle **ou** une fois par jour **ou** à la demande, maximum sur 24 h facultatif). `stateAt` calcule l'état à partir des heures réelles des prises (26 h de prises lues, et la plus récente de chaque fiche).
+3. **Préréglages** (`MedicationPresets`) : une liste dans le code, la même pour tous les pays en v1.0 ; jamais de dose pour un enfant. `preset_key` + `name` anglais stocké (`Paracetamol`), l'app traduit.
+4. **Dépôt** `Medications.kt` en DSL Exposed : créer, lire (verrouillée), remplacer, archiver, fiches actives, heures des prises (`doseTimes`).
+5. **Retrait** : `archived_at` ; la fiche n'est plus listée, ses prises restent, et une prise peut encore la viser (notée après coup).
+

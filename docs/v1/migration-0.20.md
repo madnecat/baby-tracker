@@ -340,7 +340,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
   - un ancien mot de passe de moins de 12 caractères reste accepté à la connexion ; hachages `$2a$` et `$2b$` acceptés et convertis.
 - **B-106 (enfants et fonctions)** : une fonction qui crée la fiche adulte d'un parent, réutilisée par l'import ; pas de fiche adulte sans adhésion.
 - **B-107 (saisies et minuteurs)** : FAIT. `tags` → `quality` (ordre ci-dessus) ; `sides` vide accepté pour une tétée reprise ; mêmes valeurs que la 0.20 pour la qualité, « après », la consistance, l'intensité et le contenu d'un biberon.
-- **B-108 (médicaments)** : des fiches sans dose, sans intervalle ni maximum, et des noms sans préréglage ; jamais de préréglage adulte sur une fiche d'enfant.
+- **B-108 (médicaments)** : FAIT. Fiches sans dose, sans intervalle ni maximum, et noms sans préréglage acceptés ; jamais de préréglage adulte sur une fiche d'enfant (l'objet `Medication` le refuse). Bornes de la v1.0 : intervalle de 15 min à 72 h (un `intervalHours` hors bornes : fiche « à la demande », signalée dans le compte rendu), nom de 100 caractères au plus. Les noms `Paracetamol` et `Ibuprofen` de la 0.20 sont ceux des préréglages v1.0.
 - **B-011 (adapter le design)** : rien : le parcours réutilise la connexion et le mot de passe oublié.
 - **B-116 (déploiement de la v1 sur le VPS)** : rien de nouveau pour le réseau (la commande passe par le `port-forward` de Thomas) ; une étiquette par famille dans le dépôt restic de la v1.0 pour l'archive de bascule.
 - **B-114 (administration)** : rien de nouveau dans la carte, mais elle passe **avant le pilote (J4, `plan.md`)** : la suppression d'un compte par l'admin sert au retour arrière et à la reprise d'un import.

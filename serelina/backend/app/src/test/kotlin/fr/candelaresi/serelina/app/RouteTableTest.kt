@@ -58,6 +58,12 @@ class RouteTableTest {
         "DELETE /v1/households/{householdId}/events/{eventId}" to Access.PARENT_OR_CAREGIVER,
         "POST /v1/households/{householdId}/events/{eventId}/timer" to Access.PARENT_OR_CAREGIVER,
         "GET /v1/households/{householdId}/live" to Access.PARENT_OR_CAREGIVER,
+        // B-108 : médicaments.
+        "GET /v1/medication-presets" to Access.SIGNED_IN,
+        "GET /v1/households/{householdId}/persons/{personId}/medications" to Access.PARENT_OR_CAREGIVER,
+        "POST /v1/households/{householdId}/persons/{personId}/medications" to Access.PARENT,
+        "PUT /v1/households/{householdId}/medications/{medicationId}" to Access.PARENT,
+        "DELETE /v1/households/{householdId}/medications/{medicationId}" to Access.PARENT,
     )
 
     @Test

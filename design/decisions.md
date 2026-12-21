@@ -24,6 +24,7 @@
 - **Comptes repris de la 0.20 (14 déc.)** : créés complets, sans écran de consentement ni de confirmation ; le parent se connecte avec son e-mail et son mot de passe de la 0.20 (`docs/v1/migration-0.20.md`).
 - Méthode : basse fidélité avant toute haute fidélité ; décisions une par une ; on suit les standards de l'industrie plutôt que d'inventer.
 - **La v1.0 ne fait que ce qui est dessiné (8 déc.).** Rendez-vous, diversification et premières fois sont reportés après la v1.0 (`docs/v1/backlog.md`, « Après la v1.0 »).
+- **Temps sur le ventre (tummy time) : gardé dans l'API v1.0 (21 déc.)**, « ça ne coûte rien » (Thomas). Dans les apps, selon l'avancement (sa feuille n'est pas dessinée, `audit-design.md`).
 
 ## Navigation
 

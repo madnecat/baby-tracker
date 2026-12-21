@@ -68,6 +68,6 @@ internal fun JdbcTransaction.changeEntry(
     val after = change(before).orThrow()
     if (after == before) return entry.row.toResponse()
     updateEvent(member.householdId, after, now)
-    eventChanged(member.householdId, after.personId, after.id, entry.personKind)
+    eventChanged(member.householdId, after, entry.personKind)
     return entry.row.copy(event = after, updatedAt = now).toResponse()
 }
