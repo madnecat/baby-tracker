@@ -542,3 +542,9 @@ Saisies, minuteurs et temps réel. Pas de migration : la table `events` de V002 
 5. **`status_at`** : l'heure de la décongélation ou du jet ; `null` au congélateur et pour une poche périmée. `entered_by` : le compte qui a congelé la poche.
 6. **Écarts voulus avec la 0.20** : jeter donne `discarded` (la 0.20 écrivait `expired`) ; un jour de congélation dans le futur est refusé ; l'annulation n'a qu'un code de refus (`FREEZER_UNDO_UNAVAILABLE`) et s'arrête à la fin du jour de la date limite ; une poche inconnue répond `404` ; à coût égal, les suggestions se départagent par numéro. Le planificateur ne regarde pas les totaux au-delà de la cible + 560 ml (jamais gagnants) : sa mémoire reste petite quel que soit le stock.
 7. **Dates** : une date reçue doit avoir la forme `AAAA-MM-JJ` (quatre chiffres pour l'année) : `+6000000-01-01` répond `400`, plus `500` (vaut pour toutes les routes qui lisent une date).
+
+## Fait en B-111 (2026-12-21)
+
+1. **Pas de migration** : une contraction est une ligne de `events` (type `contraction`, `details.intensity` facultatif), écrite par les routes des saisies (B-107). Lecture par l'index `events_person_type_time_idx`.
+2. **Séries calculées à la lecture** (`domain/contraction` : `ContractionSeries`, `ContractionWindow`, fonctions pures), jamais enregistrées : une contraction corrigée ou supprimée recoupe les séries d'elle-même. Nouvelle série à 60 min de calme ou plus (de la plus tardive des fins au début suivant).
+3. **Dépôt** `Contractions.kt` en DSL Exposed : toutes les contractions d'une personne, filtrées sur le foyer. Volume attendu : quelques centaines par grossesse ; tout est relu à chaque appel.

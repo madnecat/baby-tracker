@@ -48,6 +48,9 @@ object ApiPaths {
     const val HOUSEHOLD_PERSON_GROWTH = "$HOUSEHOLD_PERSON/growth"
     const val HOUSEHOLD_PERSON_GROWTH_MEASUREMENT = "$HOUSEHOLD_PERSON_GROWTH/{measurementId}"
 
+    // Contractions (B-111) : elles s'écrivent par les saisies (type `contraction`).
+    const val HOUSEHOLD_PERSON_CONTRACTIONS = "$HOUSEHOLD_PERSON/contractions"
+
     // Congélateur du foyer (B-110).
     const val HOUSEHOLD_FREEZER = "$HOUSEHOLD/freezer"
     const val HOUSEHOLD_FREEZER_ENABLED = "$HOUSEHOLD_FREEZER/enabled"

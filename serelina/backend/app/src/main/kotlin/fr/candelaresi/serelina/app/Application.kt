@@ -12,6 +12,8 @@ import fr.candelaresi.serelina.app.auth.SignupService
 import fr.candelaresi.serelina.app.auth.authRoutes
 import fr.candelaresi.serelina.app.auth.meRoutes
 import fr.candelaresi.serelina.app.auth.passwordResetRoutes
+import fr.candelaresi.serelina.app.contraction.ContractionService
+import fr.candelaresi.serelina.app.contraction.contractionRoutes
 import fr.candelaresi.serelina.app.event.EventService
 import fr.candelaresi.serelina.app.event.TimerService
 import fr.candelaresi.serelina.app.event.eventRoutes
@@ -132,6 +134,8 @@ fun Application.serelina(deps: AppDependencies) {
     // La croissance (B-109).
     val growth = GrowthService(access, deps.clock)
     val freezer = FreezerService(access, deps.clock)
+    // Les contractions (B-111).
+    val contractions = ContractionService(access, deps.clock)
     val live = LiveService(sessions, access, deps.webOrigin)
     val hub = LiveHub(LiveListener(deps.database))
     hub.start()
@@ -151,6 +155,7 @@ fun Application.serelina(deps: AppDependencies) {
             medicationRoutes(sessions, medications)
             growthRoutes(sessions, growth)
             freezerRoutes(sessions, freezer)
+            contractionRoutes(sessions, contractions)
             liveRoutes(live, hub, deps.liveRecheck)
             apiDocs(deps.version)
         }
