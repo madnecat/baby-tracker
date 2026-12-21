@@ -1,0 +1,84 @@
+package fr.candelaresi.serelina.app.journal
+
+import fr.candelaresi.serelina.app.auth.invalid
+import fr.candelaresi.serelina.app.household.HouseholdAccess
+import fr.candelaresi.serelina.app.person.dateOf
+import fr.candelaresi.serelina.app.person.personIdOf
+import fr.candelaresi.serelina.app.trends.PersonHistory.Companion.loadHistory
+import fr.candelaresi.serelina.contract.JournalDayResponse
+import fr.candelaresi.serelina.contract.JournalPeriodResponse
+import fr.candelaresi.serelina.domain.AccountId
+import fr.candelaresi.serelina.domain.journal.JournalDay
+import fr.candelaresi.serelina.domain.journal.JournalGroup
+import fr.candelaresi.serelina.domain.journal.JournalPeriod
+import fr.candelaresi.serelina.domain.sleep.sleepIntervals
+import java.time.Clock
+import java.time.Instant
+import java.time.YearMonth
+
+/**
+ * Le Journal (B-112 ; api.md « Journal », H3.1 à H3.4) : parents seulement (`403` pour l'aidant), toute personne du
+ * foyer. Jours **calendaires** du fuseau du foyer (le Journal suit le calendrier, les Tendances sont glissantes).
+ * Les contractions ont leur propre vue (`…/contractions`, B-111). Lecture seule, recalculée à chaque appel.
+ */
+class JournalService(private val access: HouseholdAccess, private val clock: Clock) {
+    /** `GET …/journal/day?date=&type=` : sans `date`, aujourd'hui ; `type` : un groupe (filtre de la liste). */
+    fun day(accountId: AccountId, rawHouseholdId: String?, rawPersonId: String?, rawDate: String?, rawType: String?): JournalDayResponse {
+        val personId = personIdOf(rawPersonId)
+        val now = Instant.now(clock)
+        return access.inParentHousehold(accountId, rawHouseholdId) { household ->
+            val date = dateOf("date", rawDate)
+            val filter = rawType?.let { JournalGroup.parse(it) ?: invalid("type", "unknown type") }
+            val history = loadHistory(household, personId, now) { calendar, today -> calendar.day(date ?: today).from }
+            val day = history.days.day(date ?: history.today)
+            val rows = history.rows
+            val view = JournalDay.of(day, rows.map { it.event }, sleepIntervals(rows.map { it.event }, now), history.person.features, filter, now)
+            journalDayView(view, rows, now)
+        }
+    }
+
+    /**
+     * `GET …/journal/period?view=week|month&start=&types=&measure=`. Semaine : celle (lundi → dimanche) qui contient
+     * `start` (aujourd'hui par défaut), `types` séparés par des virgules (sommeil et repas par défaut). Mois : celui qui
+     * contient `start`, `measure` `sleep` (par défaut), `feeds` ou `diapers`.
+     */
+    fun period(
+        accountId: AccountId,
+        rawHouseholdId: String?,
+        rawPersonId: String?,
+        rawView: String?,
+        rawStart: String?,
+        rawTypes: String?,
+        rawMeasure: String?,
+    ): JournalPeriodResponse {
+        val personId = personIdOf(rawPersonId)
+        val now = Instant.now(clock)
+        return access.inParentHousehold(accountId, rawHouseholdId) { household ->
+            val start = dateOf("start", rawStart)
+            when (rawView) {
+                "week" -> {
+                    val groups = rawTypes?.split(',')?.filter { it.isNotBlank() }
+                        ?.map { JournalGroup.parse(it.trim()) ?: invalid("types", "unknown type") }?.toSet()
+                        ?: JournalGroup.WEEK_DEFAULTS.toSet()
+                    val history = loadHistory(household, personId, now) { calendar, today -> calendar.day(JournalPeriod.weekStart(start ?: today)).from }
+                    val monday = JournalPeriod.weekStart(start ?: history.today)
+                    val days = history.days.range(monday, monday.plusDays(6))
+                    journalWeekView(JournalPeriod.week(history.input(days), groups), now)
+                }
+                "month" -> {
+                    val measure = rawMeasure?.let { JournalGroup.parse(it)?.takeIf { g -> g in JournalPeriod.MONTH_MEASURES } ?: invalid("measure", "measure must be sleep, feeds or diapers") }
+                        ?: JournalGroup.SLEEP
+                    val history = loadHistory(household, personId, now) { calendar, today ->
+                        calendar.day(YearMonth.from(start ?: today).minusMonths(1).atDay(1)).from
+                    }
+                    val month = YearMonth.from(start ?: history.today)
+                    val previous = month.minusMonths(1)
+                    val days = history.days.range(month.atDay(1), month.atEndOfMonth())
+                    val previousDays = history.days.range(previous.atDay(1), previous.atEndOfMonth())
+                    journalMonthView(JournalPeriod.month(history.input(days), month, measure, history.input(previousDays)), now)
+                }
+                else -> invalid("view", "view must be week or month")
+            }
+        }
+    }
+}

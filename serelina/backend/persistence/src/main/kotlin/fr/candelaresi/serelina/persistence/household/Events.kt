@@ -114,7 +114,7 @@ private fun writeEvent(it: UpdateBuilder<*>, event: Event, now: Instant) {
     it[EventsTable.updatedAt] = now
 }
 
-private fun ResultRow.toEventRow(): EventRow {
+internal fun ResultRow.toEventRow(): EventRow {
     val type = EventType.trusted(this[EventsTable.type])
     return EventRow(
         event = Event(

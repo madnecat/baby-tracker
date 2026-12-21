@@ -33,7 +33,7 @@ internal fun contractionsView(
         selected = selected?.let { ContractionSeriesDetailResponse(it.toResponse(now), it.entries.map { entry -> entry.toResponse() }) },
     )
 
-private fun SeriesEntry.toResponse() = ContractionResponse(
+internal fun SeriesEntry.toResponse() = ContractionResponse(
     id = contraction.id.toString(),
     startedAt = contraction.startedAt.toString(),
     endedAt = contraction.endedAt?.toString(),
@@ -54,7 +54,7 @@ private fun ContractionSeries.toResponse(now: Instant) = ContractionSeriesRespon
 
 private fun Spread.toResponse() = ContractionSpreadResponse(first.seconds, last.seconds, min.seconds, max.seconds, mean.seconds)
 
-private fun ContractionWindow.toResponse() = ContractionWindowResponse(
+internal fun ContractionWindow.toResponse() = ContractionWindowResponse(
     minutes = length.toMinutes().toInt(),
     count = count,
     meanGapSeconds = meanGap?.seconds,

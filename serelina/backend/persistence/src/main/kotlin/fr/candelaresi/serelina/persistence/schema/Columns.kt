@@ -10,7 +10,9 @@ import fr.candelaresi.serelina.domain.MedicationId
 import fr.candelaresi.serelina.domain.PersonId
 import fr.candelaresi.serelina.domain.household.Role
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import org.jetbrains.exposed.v1.core.Column
 import org.jetbrains.exposed.v1.core.ColumnType
@@ -78,3 +80,24 @@ fun Table.role(name: String): Column<Role> = text(name).transform({ Role.trusted
  */
 fun Table.instant(name: String): Column<Instant> =
     timestampWithTimeZone(name).transform({ it.toInstant() }, { it.atOffset(ZoneOffset.UTC) })
+
+/** Une colonne `jsonb` qui tient un tableau (`display_preferences.dismissed_suggestions`, B-112). */
+fun Table.jsonbArray(name: String): Column<JsonArray> = registerColumn(name, JsonbArrayColumnType())
+
+class JsonbArrayColumnType : ColumnType<JsonArray>() {
+    override fun sqlType(): String = "JSONB"
+
+    override fun valueFromDB(value: Any): JsonArray = Json.parseToJsonElement(
+        when (value) {
+            is PGobject -> checkNotNull(value.value)
+            else -> value.toString()
+        },
+    ).jsonArray
+
+    override fun notNullValueToDB(value: JsonArray): Any = PGobject().apply {
+        type = "jsonb"
+        this.value = value.toString()
+    }
+
+    override fun nonNullValueToString(value: JsonArray): String = "'${value.toString().replace("'", "''")}'"
+}
