@@ -14,6 +14,8 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.greater
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.isNull
+import org.jetbrains.exposed.v1.core.lessEq
+import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.core.max
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
@@ -81,22 +83,57 @@ fun JdbcTransaction.activeMedications(householdId: HouseholdId, personId: Person
         .map { it.toMedicationRow().medication }
 
 /**
- * Les heures de prise de chaque fiche de [medicationIds] : toutes celles d'après [since], et la plus récente
- * de chacune même plus ancienne (« dernière prise »), pour calculer leur état (`stateAt`).
+ * Les heures de prise de chaque fiche de [medicationIds] (toutes de la personne [personId]) : toutes celles
+ * d'après [since], et la plus récente de chacune si elle est plus ancienne (« dernière prise »), pour calculer
+ * leur état (`stateAt`). Deux prises à la même heure restent deux prises.
  */
-fun JdbcTransaction.doseTimes(householdId: HouseholdId, medicationIds: List<MedicationId>, since: Instant): Map<MedicationId, List<Instant>> {
+fun JdbcTransaction.doseTimes(
+    householdId: HouseholdId,
+    personId: PersonId,
+    medicationIds: List<MedicationId>,
+    since: Instant,
+): Map<MedicationId, List<Instant>> {
     if (medicationIds.isEmpty()) return emptyMap()
-    val ofThese = (EventsTable.householdId eq householdId) and (EventsTable.type eq EventType.MEDICATION.code) and
-        (EventsTable.medicationId inList medicationIds)
+    val ofThese = (EventsTable.householdId eq householdId) and (EventsTable.personId eq personId) and
+        (EventsTable.type eq EventType.MEDICATION.code) and (EventsTable.medicationId inList medicationIds)
     val recent = EventsTable.select(EventsTable.medicationId, EventsTable.startedAt)
         .where { ofThese and (EventsTable.startedAt greater since) }
         .map { checkNotNull(it[EventsTable.medicationId]) to it[EventsTable.startedAt] }
     val latest = EventsTable.startedAt.max()
-    val last = EventsTable.select(EventsTable.medicationId, latest)
-        .where { ofThese }
+    val older = EventsTable.select(EventsTable.medicationId, latest)
+        .where { ofThese and (EventsTable.startedAt lessEq since) }
         .groupBy(EventsTable.medicationId)
         .mapNotNull { row -> row[latest]?.let { checkNotNull(row[EventsTable.medicationId]) to it } }
-    return (recent + last).groupBy({ it.first }, { it.second }).mapValues { (_, times) -> times.distinct() }
+        .filter { (id, _) -> recent.none { it.first == id } }
+    return (recent + older).groupBy({ it.first }, { it.second })
+}
+
+/**
+ * La fiche de [personId] pour ce préréglage, ou de ce nom pour « Autre… » (sans tenir compte des majuscules),
+ * active ou retirée, verrouillée. La plus récente s'il y en a plusieurs (fiches reprises de la 0.20).
+ */
+fun JdbcTransaction.lockMedicationNamed(householdId: HouseholdId, personId: PersonId, presetKey: String?, name: String): MedicationRow? =
+    MedicationsTable.selectAll()
+        .where {
+            val same = if (presetKey != null) {
+                MedicationsTable.presetKey eq presetKey
+            } else {
+                MedicationsTable.presetKey.isNull() and (MedicationsTable.name.lowerCase() eq name.lowercase())
+            }
+            (MedicationsTable.householdId eq householdId) and (MedicationsTable.personId eq personId) and same
+        }
+        .orderBy(MedicationsTable.archivedAt to SortOrder.ASC_NULLS_FIRST, MedicationsTable.createdAt to SortOrder.DESC)
+        .limit(1)
+        .forUpdate()
+        .singleOrNull()
+        ?.toMedicationRow()
+
+/** Remet une fiche retirée dans la liste (rajoutée, H2.17 « on peut le rajouter »), avec ses nouvelles valeurs. */
+fun JdbcTransaction.restoreMedication(householdId: HouseholdId, medication: Medication, now: Instant) {
+    MedicationsTable.update({ (MedicationsTable.householdId eq householdId) and (MedicationsTable.id eq medication.id) }) {
+        it[archivedAt] = null
+        writeMedication(it, medication, now)
+    }
 }
 
 private fun writeMedication(it: UpdateBuilder<*>, medication: Medication, now: Instant) {

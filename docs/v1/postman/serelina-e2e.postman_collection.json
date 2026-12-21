@@ -11875,7 +11875,7 @@
           }
         },
         {
-          "name": "Préréglages (H2.15)",
+          "name": "Préréglages d'un enfant (H2.15)",
           "event": [
             {
               "listen": "test",
@@ -11884,7 +11884,7 @@
                 "exec": [
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                   "const p = pm.response.json();",
-                  "pm.test('quatre préréglages, pour un enfant et un adulte', () => pm.expect(p.length).to.eql(8));",
+                  "pm.test('quatre préréglages pour un enfant', () => pm.expect(p.map(x => x.personKind)).to.eql(['child', 'child', 'child', 'child']));",
                   "pm.test('jamais de dose pour un enfant', () => pm.expect(p.filter(x => x.personKind === 'child').every(x => x.doseAmount === undefined)).to.be.true);"
                 ]
               }
@@ -11905,13 +11905,13 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/v1/medication-presets?country=FR",
+              "raw": "{{baseUrl}}/v1/medication-presets?country=FR&personKind=child",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "v1",
-                "medication-presets?country=FR"
+                "medication-presets?country=FR&personKind=child"
               ]
             },
             "auth": {
@@ -11994,6 +11994,79 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"presetKey\": \"paracetamol\",\n  \"doseAmount\": 2.5,\n  \"doseUnit\": \"ml\",\n  \"intervalMinutes\": 360,\n  \"maxDosesPer24h\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ajouter le paracétamol une 2e fois : MEDICATION_ALREADY_EXISTS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('MEDICATION_ALREADY_EXISTS', () => pm.expect(pm.response.json().code).to.eql('MEDICATION_ALREADY_EXISTS'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/medications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "medications"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Une seule fiche par préréglage : sinon l'intervalle et le maximum ne verraient pas les prises de l'autre.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"presetKey\": \"paracetamol\",\n  \"doseAmount\": 2.5,\n  \"doseUnit\": \"ml\",\n  \"intervalMinutes\": 360\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -12871,6 +12944,81 @@
               ]
             },
             "description": ""
+          }
+        },
+        {
+          "name": "Rajouter le paracétamol : il revient avec ses prises (H2.17)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const m = pm.response.json();",
+                  "pm.test('même fiche', () => pm.expect(m.id).to.eql(pm.collectionVariables.get('medId')));",
+                  "pm.test('ses deux prises comptent encore', () => pm.expect([m.state.dosesLast24h, m.state.recentDoseTimes.length]).to.eql([2, 2]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/medications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "medications"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"presetKey\": \"paracetamol\",\n  \"doseAmount\": 2.5,\n  \"doseUnit\": \"ml\",\n  \"intervalMinutes\": 360,\n  \"maxDosesPer24h\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           }
         },
         {

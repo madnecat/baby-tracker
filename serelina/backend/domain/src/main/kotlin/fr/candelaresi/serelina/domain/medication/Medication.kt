@@ -57,7 +57,8 @@ data class Medication(
         const val NAME_MAX = 100
         const val UNIT_MAX = 20
         const val INTERVAL_MIN_MINUTES = 15
-        const val INTERVAL_MAX_MINUTES = 72 * 60
+        /** Jusqu'à un trimestre : une ampoule de vitamine D tous les 3 mois reste une règle, pas « à la demande ». */
+        const val INTERVAL_MAX_MINUTES = 92 * 24 * 60
         const val MAX_DOSES_PER_24H = 24
         private val MAX_DOSE = BigDecimal("9999999.999")
 
@@ -86,7 +87,7 @@ data class Medication(
             val interval = form.intervalMinutes
             if (interval != null) {
                 if (form.daily) return invalid("intervalMinutes", "Give an interval or once a day, not both")
-                if (interval !in INTERVAL_MIN_MINUTES..INTERVAL_MAX_MINUTES) return invalid("intervalMinutes", "Interval must be between 15 minutes and 72 hours")
+                if (interval !in INTERVAL_MIN_MINUTES..INTERVAL_MAX_MINUTES) return invalid("intervalMinutes", "Interval must be between 15 minutes and 92 days")
             }
             val max = form.maxDosesPer24h
             if (max != null) {

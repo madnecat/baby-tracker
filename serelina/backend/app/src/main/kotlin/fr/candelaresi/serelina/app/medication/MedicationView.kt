@@ -21,7 +21,9 @@ import java.time.Instant
 /** Les fiches [medications] du foyer, chacune avec son état (une seule lecture des prises pour toutes). */
 internal fun JdbcTransaction.medicationViews(householdId: HouseholdId, medications: List<Medication>, now: Instant): List<MedicationResponse> {
     val timezone = checkNotNull(findHousehold(householdId)).timezone
-    val doses = doseTimes(householdId, medications.map { it.id }, now.minus(MedicationDoses.LOOKBACK))
+    val personId = medications.firstOrNull()?.personId ?: return emptyList()
+    check(medications.all { it.personId == personId }) { "medications of one person" }
+    val doses = doseTimes(householdId, personId, medications.map { it.id }, now.minus(MedicationDoses.LOOKBACK))
     return medications.map { it.toResponse(it.stateAt(doses[it.id].orEmpty(), now, timezone)) }
 }
 
@@ -45,6 +47,7 @@ private fun Medication.toResponse(state: MedicationState) = MedicationResponse(
         dosesLast24h = state.dosesLast24h,
         givenToday = state.givenToday,
         lastGivenAt = state.lastGivenAt?.toString(),
+        recentDoseTimes = state.recentDoses.map { it.toString() },
     ),
 )
 

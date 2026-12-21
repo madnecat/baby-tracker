@@ -48,6 +48,11 @@ data class MedicationStateResponse(
     /** Seulement pour une prise par jour. */
     val givenToday: Boolean? = null,
     val lastGivenAt: String? = null,
+    /**
+     * Les heures des prises des dernières 24 h, de la plus récente à la plus ancienne : l'app recalcule tout de
+     * suite l'aperçu « prochaine dose » d'une feuille (H2.14 « −10 min », H2.16), maximum sur 24 h compris.
+     */
+    val recentDoseTimes: List<String> = emptyList(),
 )
 
 /** Une fiche active et son état. */

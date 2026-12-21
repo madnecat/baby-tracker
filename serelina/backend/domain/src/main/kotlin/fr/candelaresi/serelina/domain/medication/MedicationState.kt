@@ -20,17 +20,20 @@ data class MedicationState(
     /** Seulement pour une prise par jour : déjà donné aujourd'hui (jour du fuseau du foyer). */
     val givenToday: Boolean?,
     val lastGivenAt: Instant?,
+    /** Les prises des dernières 24 h, de la plus récente à la plus ancienne (aperçu de l'app, H2.14). */
+    val recentDoses: List<Instant>,
 )
 
 private val DAY: Duration = Duration.ofHours(24)
 
 /**
  * L'état à [now]. [doses] : les heures de prise de cette fiche, au moins celles des [MedicationDoses.LOOKBACK]
- * dernières heures et la plus récente, dans n'importe quel ordre.
+ * dernières heures et la plus récente, dans n'importe quel ordre ; deux prises à la même heure comptent deux fois.
  *
  * La prochaine dose est la plus tardive de ces limites :
  * - intervalle : dernière prise + intervalle ;
- * - maximum sur 24 h atteint : la prise qui sortira la première de la fenêtre, + 24 h ;
+ * - maximum sur 24 h atteint : la N-ième prise la plus récente (N = le maximum), + 24 h : c'est quand il ne
+ *   restera que N − 1 prises dans la fenêtre ;
  * - une prise par jour déjà donnée aujourd'hui : minuit du lendemain (fuseau du foyer).
  */
 fun Medication.stateAt(doses: List<Instant>, now: Instant, timezone: HouseholdTimezone): MedicationState {
@@ -48,6 +51,7 @@ fun Medication.stateAt(doses: List<Instant>, now: Instant, timezone: HouseholdTi
         dosesLast24h = window.size,
         givenToday = givenToday,
         lastGivenAt = last,
+        recentDoses = window,
     )
 }
 

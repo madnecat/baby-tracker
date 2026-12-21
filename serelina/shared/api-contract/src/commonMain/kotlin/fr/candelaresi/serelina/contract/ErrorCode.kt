@@ -49,4 +49,8 @@ enum class ErrorCode(val httpStatus: Int) {
     // Ajouté par B-107 (saisies et minuteurs, temps réel).
     /** Le temps réel ouvert avec le cookie depuis une autre origine que le site de Serelina, ou sans en-tête `Origin`. */
     ORIGIN_NOT_ALLOWED(403),
+
+    // Ajouté par B-108 (médicaments).
+    /** Cette personne a déjà une fiche active pour ce préréglage ou ce nom : la modifier plutôt (le décompte des prises continue). */
+    MEDICATION_ALREADY_EXISTS(409),
 }

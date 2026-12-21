@@ -32,10 +32,13 @@ import io.ktor.utils.io.ExperimentalKtorApi
 fun Route.medicationRoutes(sessions: SessionService, medications: MedicationService) {
     get(ApiPaths.MEDICATION_PRESETS) {
         call.session(sessions)
-        call.respond(MedicationPresets.all.map { it.toResponse() })
+        // `personKind=child` : seulement les préréglages d'un enfant (jamais une dose d'adulte pré-remplie pour lui).
+        val kind = call.request.queryParameters["personKind"]
+        call.respond(MedicationPresets.all.filter { kind == null || it.personKind.code == kind }.map { it.toResponse() })
     }.describe {
         summary = "Medication presets"
-        description = "Signed in. Paracetamol, ibuprofen, vitamin D and iron, for a child and for an adult: the app prefills " +
+        description = "Signed in. Paracetamol, ibuprofen, vitamin D and iron, for a child and for an adult (personKind=child or adult " +
+            "keeps one kind; the app asks for the kind of the person it adds to): the app prefills " +
             "the form with them. A child preset has no dose (it depends on weight). country is accepted (FR, GB…): " +
             "the list is the same everywhere in v1.0. Guidance only, not medical advice."
         tag("medications")
@@ -68,16 +71,17 @@ fun Route.medicationRoutes(sessions: SessionService, medications: MedicationServ
     post(ApiPaths.HOUSEHOLD_PERSON_MEDICATIONS) {
         val session = call.session(sessions)
         val request = call.receive<MedicationRequest>()
-        val created = blocking { medications.create(session.accountId, call.parameters["householdId"], call.parameters["personId"], request) }
-        call.respond(HttpStatusCode.Created, created)
+        val saved = blocking { medications.create(session.accountId, call.parameters["householdId"], call.parameters["personId"], request) }
+        call.respond(if (saved.created) HttpStatusCode.Created else HttpStatusCode.OK, saved.medication)
     }.describe {
         summary = "Add a medication"
         description = "Parents only. presetKey (a preset for this kind of person) or name (\"Other…\"). Rule: intervalMinutes, " +
-            "or daily, or neither (as needed); maxDosesPer24h absent means no maximum."
+            "or daily, or neither (as needed); maxDosesPer24h absent means no maximum. One medication per preset (or name): " +
+            "an active one answers MEDICATION_ALREADY_EXISTS, a removed one comes back (200) with its doses."
         tag("medications")
         requiresClientHeader()
         requestBody { schema = jsonSchema<MedicationRequest>() }
-        medicationResponse(HttpStatusCode.Created, "The new medication", ErrorCode.FEATURE_DISABLED)
+        medicationResponse(HttpStatusCode.Created, "The new medication", ErrorCode.FEATURE_DISABLED, ErrorCode.MEDICATION_ALREADY_EXISTS)
     }
 
     put(ApiPaths.HOUSEHOLD_MEDICATION) {
@@ -91,7 +95,7 @@ fun Route.medicationRoutes(sessions: SessionService, medications: MedicationServ
         tag("medications")
         requiresClientHeader()
         requestBody { schema = jsonSchema<MedicationRequest>() }
-        medicationResponse(HttpStatusCode.OK, "The medication")
+        medicationResponse(HttpStatusCode.OK, "The medication", ErrorCode.MEDICATION_ALREADY_EXISTS)
     }
 
     delete(ApiPaths.HOUSEHOLD_MEDICATION) {

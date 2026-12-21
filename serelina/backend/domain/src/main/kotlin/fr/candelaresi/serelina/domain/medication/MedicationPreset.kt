@@ -23,9 +23,11 @@ data class MedicationPreset(
 )
 
 /**
- * Les préréglages (api.md « Médicaments »). Une seule liste en v1.0 : les règles de la France et du
- * Royaume-Uni (NHS, ANSM) donnent les mêmes intervalles et maximums pour ces quatre médicaments. Le pays
- * est déjà demandé par l'API, pour une liste qui en dépendrait plus tard.
+ * Les préréglages (api.md « Médicaments »). Une seule liste en v1.0, aux valeurs **prudentes** quand la France
+ * et le Royaume-Uni diffèrent : paracétamol adulte 1 g toutes les 6 h, 3 prises au plus par 24 h (ANSM : 3 g
+ * par jour sans avis médical ; le NHS en permet 4) ; ibuprofène adulte 400 mg toutes les 8 h, 3 au plus.
+ * Ce ne sont que des valeurs de départ : la famille suit sa prescription. Le pays est déjà demandé par l'API,
+ * pour une liste qui en dépendrait plus tard.
  */
 object MedicationPresets {
     private const val HOUR = 60
@@ -35,7 +37,7 @@ object MedicationPresets {
         MedicationPreset("ibuprofen", "Ibuprofen", PersonKind.CHILD, null, "ml", 8 * HOUR, daily = false, maxDosesPer24h = 3),
         MedicationPreset("vitamin_d", "Vitamin D", PersonKind.CHILD, null, "drop", null, daily = true, maxDosesPer24h = null),
         MedicationPreset("iron", "Iron", PersonKind.CHILD, null, "ml", null, daily = true, maxDosesPer24h = null),
-        MedicationPreset("paracetamol", "Paracetamol", PersonKind.ADULT, BigDecimal.ONE, "g", 6 * HOUR, daily = false, maxDosesPer24h = 4),
+        MedicationPreset("paracetamol", "Paracetamol", PersonKind.ADULT, BigDecimal.ONE, "g", 6 * HOUR, daily = false, maxDosesPer24h = 3),
         MedicationPreset("ibuprofen", "Ibuprofen", PersonKind.ADULT, BigDecimal(400), "mg", 8 * HOUR, daily = false, maxDosesPer24h = 3),
         MedicationPreset("vitamin_d", "Vitamin D", PersonKind.ADULT, null, null, null, daily = true, maxDosesPer24h = null),
         MedicationPreset("iron", "Iron", PersonKind.ADULT, null, null, null, daily = true, maxDosesPer24h = null),

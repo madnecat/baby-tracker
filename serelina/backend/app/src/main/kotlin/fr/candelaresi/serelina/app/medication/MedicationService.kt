@@ -16,6 +16,9 @@ import fr.candelaresi.serelina.persistence.household.activeMedications
 import fr.candelaresi.serelina.persistence.household.archiveMedication
 import fr.candelaresi.serelina.persistence.household.enabledFeaturesOf
 import fr.candelaresi.serelina.persistence.household.findPerson
+import fr.candelaresi.serelina.persistence.household.lockMedicationNamed
+import fr.candelaresi.serelina.persistence.household.lockPersonForEvents
+import fr.candelaresi.serelina.persistence.household.restoreMedication
 import fr.candelaresi.serelina.persistence.household.insertMedication
 import fr.candelaresi.serelina.persistence.household.lockMedication
 import fr.candelaresi.serelina.persistence.household.updateMedication
@@ -45,17 +48,30 @@ class MedicationService(
         }
     }
 
-    /** `POST …/persons/{p}/medications` (H2.15). Refusé si « Médicaments et température » est retirée pour cette personne. */
-    fun create(accountId: AccountId, rawHouseholdId: String?, rawPersonId: String?, request: MedicationRequest): MedicationResponse {
+    /**
+     * `POST …/persons/{p}/medications` (H2.15). Refusé si « Médicaments et température » est retirée pour cette
+     * personne. Une seule fiche par préréglage (ou par nom pour « Autre… ») : sinon l'intervalle et le maximum ne
+     * verraient pas les prises de l'autre. Déjà active : `MEDICATION_ALREADY_EXISTS` ; retirée : elle revient
+     * (H2.17 « on peut le rajouter »), avec ses prises et les nouvelles valeurs.
+     */
+    fun create(accountId: AccountId, rawHouseholdId: String?, rawPersonId: String?, request: MedicationRequest): SavedMedication {
         val personId = personIdOf(rawPersonId)
         val now = Instant.now(clock)
         return access.inParentHousehold(accountId, rawHouseholdId) { household ->
-            val person = findPerson(household, personId) ?: throw notFound()
+            // La personne verrouillée : deux « Ajouter » en même temps passent l'un après l'autre.
+            val kind = lockPersonForEvents(household, personId) ?: throw notFound()
             if (Feature.MEDICATION_TEMPERATURE !in enabledFeaturesOf(household, personId)) throw medicationsDisabled()
-            val medication = Medication.create(MedicationId.random(), personId, person.kind, request.presetKey, request.toForm()).orThrow()
-            insertMedication(household, medication, now)
-            medicationChanged(household, personId, person.kind)
-            medicationViews(household, listOf(medication), now).single()
+            val form = request.toForm()
+            val candidate = Medication.create(MedicationId.random(), personId, kind, request.presetKey, form).orThrow()
+            val existing = lockMedicationNamed(household, personId, candidate.presetKey, candidate.name)
+            if (existing != null && !existing.archived) throw medicationAlreadyExists()
+            val saved = if (existing != null) {
+                existing.medication.edit(form).orThrow().also { restoreMedication(household, it, now) }
+            } else {
+                candidate.also { insertMedication(household, it, now) }
+            }
+            medicationChanged(household, personId, kind)
+            SavedMedication(medicationViews(household, listOf(saved), now).single(), created = existing == null)
         }
     }
 
@@ -66,6 +82,10 @@ class MedicationService(
         return access.inParentHousehold(accountId, rawHouseholdId) { household ->
             val current = activeMedication(household, medicationId)
             val edited = current.edit(request.toForm()).orThrow()
+            if (edited.name != current.name) {
+                val other = lockMedicationNamed(household, current.personId, edited.presetKey, edited.name)
+                if (other != null && other.medication.id != current.id && !other.archived) throw medicationAlreadyExists()
+            }
             if (edited != current) {
                 updateMedication(household, edited, now)
                 notifyChanged(household, edited)
@@ -94,3 +114,6 @@ class MedicationService(
         medicationChanged(household, medication.personId, kind)
     }
 }
+
+/** Une fiche ajoutée (`201`) ou une fiche retirée qui revient (`200`). */
+class SavedMedication(val medication: MedicationResponse, val created: Boolean)

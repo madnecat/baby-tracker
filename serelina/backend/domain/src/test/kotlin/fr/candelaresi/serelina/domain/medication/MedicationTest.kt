@@ -120,4 +120,43 @@ class MedicationTest {
         assertNull(state.nextPossibleAt)
         assertNull(state.givenToday)
     }
+
+    @Test
+    fun `deux prises a la meme heure comptent deux fois`() {
+        val med = create(form(interval = 60, max = 2)).ok()
+        val state = med.stateAt(listOf(at("13:00:00"), at("13:00:00")), now, paris)
+        assertEquals(2, state.dosesLast24h)
+        assertFalse(state.canGiveNow)
+        assertEquals(listOf(at("13:00:00"), at("13:00:00")), state.recentDoses)
+    }
+
+    @Test
+    fun `changement d'heure - une fois par jour et intervalle`() {
+        val daily = create(form(interval = null, daily = true, max = null)).ok()
+        // 29 mars 2026, Paris passe à l'heure d'été : la journée dure 23 h, minuit du lendemain est à 22:00 UTC.
+        val summer = daily.stateAt(listOf(Instant.parse("2026-03-29T07:00:00Z")), Instant.parse("2026-03-29T12:00:00Z"), paris)
+        assertEquals(Instant.parse("2026-03-29T22:00:00Z"), summer.nextPossibleAt)
+        // 25 octobre 2026, retour à l'heure d'hiver : la journée dure 25 h, minuit du lendemain est à 23:00 UTC.
+        val winter = daily.stateAt(listOf(Instant.parse("2026-10-24T22:30:00Z")), Instant.parse("2026-10-25T12:00:00Z"), paris)
+        assertEquals(true, winter.givenToday)
+        assertEquals(Instant.parse("2026-10-25T23:00:00Z"), winter.nextPossibleAt)
+        // Un intervalle se compte en vraies heures, à travers le changement d'heure.
+        val syrup = create(form(interval = 360)).ok()
+        val across = syrup.stateAt(listOf(Instant.parse("2026-03-29T00:30:00Z")), Instant.parse("2026-03-29T03:00:00Z"), paris)
+        assertEquals(Instant.parse("2026-03-29T06:30:00Z"), across.nextPossibleAt)
+    }
+
+    @Test
+    fun `une prise notee un peu dans le futur compte`() {
+        val med = create(form(interval = 60, max = null)).ok()
+        val state = med.stateAt(listOf(at("14:03:00")), now, paris)
+        assertEquals(1, state.dosesLast24h)
+        assertEquals(at("15:03:00"), state.nextPossibleAt)
+    }
+
+    @Test
+    fun `un intervalle peut aller jusqu'a un trimestre`() {
+        assertEquals(92 * 24 * 60, create(form(interval = 92 * 24 * 60, max = null)).ok().intervalMinutes)
+        assertEquals("intervalMinutes", create(form(interval = 92 * 24 * 60 + 1, max = null)).field())
+    }
 }

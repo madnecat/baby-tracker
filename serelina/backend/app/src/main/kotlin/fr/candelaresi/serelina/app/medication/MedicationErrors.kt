@@ -15,4 +15,7 @@ internal fun MedicationResult.orThrow(): Medication = when (this) {
 }
 
 /** « Médicaments et température » est retirée pour cette personne (`FEATURE_DISABLED`). */
+internal fun medicationAlreadyExists() =
+    ApiException(ErrorCode.MEDICATION_ALREADY_EXISTS, "This person already has this medication: edit it instead")
+
 internal fun medicationsDisabled() = ApiException(ErrorCode.FEATURE_DISABLED, "Medications are turned off for this person")
