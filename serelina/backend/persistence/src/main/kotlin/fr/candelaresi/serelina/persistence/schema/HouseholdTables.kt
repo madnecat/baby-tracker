@@ -104,13 +104,25 @@ object MedicationsTable : Table("medications") {
     override val primaryKey = PrimaryKey(householdId, id)
 }
 
-// Les tables qu'un foyer remplit, décrites ici seulement pour les compter (« le foyer est-il vide ? »).
-// Leurs autres colonnes viennent avec leurs cartes.
-
+/** Les mesures de croissance (B-109) : grammes et millimètres. */
 object GrowthMeasurementsTable : Table("growth_measurements") {
     val householdId = householdId("household_id")
+    val id = growthMeasurementId("id")
+    val personId = personId("person_id")
+    val measuredOn = date("measured_on")
+    val weightG = integer("weight_g").nullable()
+    val lengthMm = integer("length_mm").nullable()
+    val headCircumferenceMm = integer("head_circumference_mm").nullable()
+    /** Texte libre, donnée de santé : jamais dans les logs. */
+    val notes = text("notes").nullable()
+    val enteredBy = accountId("entered_by").nullable()
+    val createdAt = instant("created_at")
+    val updatedAt = instant("updated_at")
+    override val primaryKey = PrimaryKey(householdId, id)
 }
 
+// Les tables qu'un foyer remplit, décrites ici seulement pour les compter (« le foyer est-il vide ? »).
+// Leurs autres colonnes viennent avec leurs cartes.
 object FreezerBagsTable : Table("freezer_bags") {
     val householdId = householdId("household_id")
 }

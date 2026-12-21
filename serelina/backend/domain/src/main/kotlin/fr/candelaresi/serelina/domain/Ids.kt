@@ -64,3 +64,13 @@ value class MedicationId(val value: UUID) {
         fun random() = MedicationId(UUID.randomUUID())
     }
 }
+
+/** Une mesure de croissance (B-109). */
+@JvmInline
+value class GrowthMeasurementId(val value: UUID) {
+    override fun toString(): String = value.toString()
+
+    companion object {
+        fun random() = GrowthMeasurementId(UUID.randomUUID())
+    }
+}

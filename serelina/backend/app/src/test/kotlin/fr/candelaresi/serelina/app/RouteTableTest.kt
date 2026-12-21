@@ -64,6 +64,11 @@ class RouteTableTest {
         "POST /v1/households/{householdId}/persons/{personId}/medications" to Access.PARENT,
         "PUT /v1/households/{householdId}/medications/{medicationId}" to Access.PARENT,
         "DELETE /v1/households/{householdId}/medications/{medicationId}" to Access.PARENT,
+        // B-109 : croissance.
+        "GET /v1/households/{householdId}/persons/{personId}/growth" to Access.PARENT,
+        "POST /v1/households/{householdId}/persons/{personId}/growth" to Access.PARENT,
+        "PUT /v1/households/{householdId}/persons/{personId}/growth/{measurementId}" to Access.PARENT,
+        "DELETE /v1/households/{householdId}/persons/{personId}/growth/{measurementId}" to Access.PARENT,
     )
 
     @Test
