@@ -19048,6 +19048,2154 @@
         }
       ],
       "description": "Un parent et un aidant. Contractions notées par les saisies (type contraction), lues en séries."
+    },
+    {
+      "name": "15. Aujourd'hui, Tendances, Journal, préférences (B-112)",
+      "description": "Un parent et un aidant, Léa. Trois saisies, puis l'écran Aujourd'hui, les Tendances, le Journal et les préférences d'affichage de chaque compte.",
+      "item": [
+        {
+          "name": "Préparer (nouvelle adresse, API joignable)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Deux comptes neufs à chaque exécution : adresses uniques, adresse IP fictive unique.",
+                  "const stamp = Date.now() + '-' + Math.floor(Math.random() * 1e6);",
+                  "const r = () => Math.floor(Math.random() * 254) + 1;",
+                  "pm.collectionVariables.set('email', 'apercu-parent-' + stamp + '@example.test');",
+                  "pm.collectionVariables.set('emailB', 'apercu-invite-' + stamp + '@example.test');",
+                  "pm.collectionVariables.set('password', 'Biberon-' + stamp);",
+                  "pm.collectionVariables.set('language', 'fr');",
+                  "pm.collectionVariables.set('clientIp', '10.' + r() + '.' + r() + '.' + r());",
+                  "['tokenA', 'tokenB', 'verifyToken', 'mailId', 'retry', 'householdId', 'householdB', 'inviteToken', 'invitationId', 'accountA', 'accountB', 'childId', 'adultId'].forEach(v => pm.collectionVariables.unset(v));",
+                  "const uuid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, ch => { const n = Math.random() * 16 | 0; return (ch === 'x' ? n : (n & 0x3 | 0x8)).toString(16); });",
+                  "['sleepId', 'feedId', 'diaperId'].forEach(v => pm.collectionVariables.set(v, uuid()));",
+                  "// Les heures, relatives à maintenant (minutes avant).",
+                  "const ago = m => new Date(Date.now() - m * 60000).toISOString().replace(/\\.\\d{3}Z$/, 'Z');",
+                  "[['t300', 300], ['t120', 120], ['t110', 110], ['t100', 100], ['t30', 30]].forEach(([k, m]) => pm.collectionVariables.set(k, ago(m)));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('API joignable (HTTP 200)', () => pm.response.to.have.status(200));",
+                  "console.log('Compte de ce scénario :', pm.collectionVariables.get('email'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/version",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "version"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Tire deux adresses e-mail uniques (le parent et la personne invitée) et une adresse IP fictive, et vérifie que l'API répond."
+          }
+        },
+        {
+          "name": "Inscription (parent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 202', () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "signup"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Répond toujours 202.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mailpit : trouver l'e-mail de confirmation (parent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cherche dans Mailpit l'e-mail envoyé à l'adresse du scénario. Les e-mails partent en arrière-plan :",
+                  "// s'il n'est pas encore arrivé, on rejoue cette requête (jusqu'à 20 fois, une demi-seconde d'écart).",
+                  "const subjects = [\"Confirmez votre adresse e-mail\", \"Confirm your email address\"];",
+                  "const found = (pm.response.json().messages || []).filter(m => subjects.includes(m.Subject));",
+                  "const retry = Number(pm.collectionVariables.get('retry') || 0);",
+                  "if (found.length === 0 && retry < 20) {",
+                  "    pm.collectionVariables.set('retry', retry + 1);",
+                  "    pm.execution.setNextRequest(pm.info.requestId);",
+                  "    setTimeout(() => {}, 500);",
+                  "} else {",
+                  "    pm.collectionVariables.unset('retry');",
+                  "    pm.test('e-mail reçu dans Mailpit (' + subjects.join(' / ') + ')', () => pm.expect(found.length).to.be.above(0));",
+                  "    if (found.length) pm.collectionVariables.set('mailId', found[0].ID);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mailpitUrl}}/api/v1/search?query=to:\"{{email}}\"",
+              "host": [
+                "{{mailpitUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "to:\"{{email}}\""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "API de Mailpit : les e-mails reçus pour l'adresse du scénario, le plus récent en premier."
+          }
+        },
+        {
+          "name": "Mailpit : lire le lien de confirmation (parent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "// Le lien ressemble à http://localhost:8092/…#token=XXXX : le jeton est après #token=.",
+                  "const text = pm.response.json().Text || '';",
+                  "const match = text.match(/#token=([A-Za-z0-9_-]+)/);",
+                  "pm.test('le lien contient un jeton après #token=', () => pm.expect(match).to.not.be.null);",
+                  "if (match) pm.collectionVariables.set('verifyToken', match[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mailpitUrl}}/api/v1/message/{{mailId}}",
+              "host": [
+                "{{mailpitUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "message",
+                "{{mailId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Lit l'e-mail dans Mailpit et garde le jeton du lien."
+          }
+        },
+        {
+          "name": "Confirmer l'adresse (parent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('tokenA', body.token);",
+                  "pm.collectionVariables.set('householdId', body.me.household.id);",
+                  "pm.collectionVariables.set('accountA', body.me.id);",
+                  "pm.test('rôle parent', () => pm.expect(body.me.household.role).to.eql('parent'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/auth/verify-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "verify-email"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Ouvre une session. Crée le foyer du parent.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{verifyToken}}\",\n  \"timezone\": \"{{timezone}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Inscription (personne invitée)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 202', () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "signup"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Répond toujours 202.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mailpit : trouver l'e-mail de confirmation (personne invitée)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cherche dans Mailpit l'e-mail envoyé à l'adresse du scénario. Les e-mails partent en arrière-plan :",
+                  "// s'il n'est pas encore arrivé, on rejoue cette requête (jusqu'à 20 fois, une demi-seconde d'écart).",
+                  "const subjects = [\"Confirmez votre adresse e-mail\", \"Confirm your email address\"];",
+                  "const found = (pm.response.json().messages || []).filter(m => subjects.includes(m.Subject));",
+                  "const retry = Number(pm.collectionVariables.get('retry') || 0);",
+                  "if (found.length === 0 && retry < 20) {",
+                  "    pm.collectionVariables.set('retry', retry + 1);",
+                  "    pm.execution.setNextRequest(pm.info.requestId);",
+                  "    setTimeout(() => {}, 500);",
+                  "} else {",
+                  "    pm.collectionVariables.unset('retry');",
+                  "    pm.test('e-mail reçu dans Mailpit (' + subjects.join(' / ') + ')', () => pm.expect(found.length).to.be.above(0));",
+                  "    if (found.length) pm.collectionVariables.set('mailId', found[0].ID);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mailpitUrl}}/api/v1/search?query=to:\"{{emailB}}\"",
+              "host": [
+                "{{mailpitUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "to:\"{{emailB}}\""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "API de Mailpit : les e-mails reçus pour l'adresse du scénario, le plus récent en premier."
+          }
+        },
+        {
+          "name": "Mailpit : lire le lien de confirmation (personne invitée)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "// Le lien ressemble à http://localhost:8092/…#token=XXXX : le jeton est après #token=.",
+                  "const text = pm.response.json().Text || '';",
+                  "const match = text.match(/#token=([A-Za-z0-9_-]+)/);",
+                  "pm.test('le lien contient un jeton après #token=', () => pm.expect(match).to.not.be.null);",
+                  "if (match) pm.collectionVariables.set('verifyToken', match[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mailpitUrl}}/api/v1/message/{{mailId}}",
+              "host": [
+                "{{mailpitUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "message",
+                "{{mailId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Lit l'e-mail dans Mailpit et garde le jeton du lien."
+          }
+        },
+        {
+          "name": "Confirmer l'adresse (personne invitée)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('tokenB', body.token);",
+                  "pm.collectionVariables.set('householdB', body.me.household.id);",
+                  "pm.collectionVariables.set('accountB', body.me.id);",
+                  "pm.test('rôle parent', () => pm.expect(body.me.household.role).to.eql('parent'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/auth/verify-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "verify-email"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Ouvre une session. Crée le foyer du parent.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{verifyToken}}\",\n  \"timezone\": \"{{timezone}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Inviter un aidant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('rôle caregiver', () => pm.expect(body.role).to.eql('caregiver'));",
+                  "pm.test('lien avec le jeton après #token=', () => pm.expect(body.url).to.match(/\\/invitation#token=[A-Za-z0-9_-]+$/));",
+                  "pm.collectionVariables.set('inviteToken', body.url.split('#token=')[1]);",
+                  "pm.collectionVariables.set('invitationId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/invitations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "invitations"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Parents seulement. Le lien (pour le QR code ou à partager) vaut 7 jours, une seule fois ; il n'apparaît que dans cette réponse.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"caregiver\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "La personne invitée accepte",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const me = pm.response.json();",
+                  "pm.test('dans le foyer qui invite', () => pm.expect(me.household.id).to.eql(pm.collectionVariables.get('householdId')));",
+                  "pm.test('rôle aidant', () => pm.expect(me.household.role).to.eql('caregiver'));",
+                  "pm.test('un aidant ne voit que les enfants', () => pm.expect(me.household.persons).to.eql([]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/invitations/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "invitations",
+                "accept"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Son foyer vide (créé à l'inscription) est supprimé. Répond comme /me.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{inviteToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ajouter un enfant né (Léa)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.test('un enfant né', () => pm.expect([p.kind, p.displayName, p.sex, p.birthDate]).to.eql(['child', 'Léa', 'female', '2026-01-12']));",
+                  "pm.test('les essentiels activés d\\'office', () => pm.expect(p.features).to.eql(['breastfeeding', 'bottle', 'diapers', 'sleep', 'medication_temperature']));",
+                  "pm.collectionVariables.set('childId', p.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Parents seulement (H7.4, Foyer → Ajouter un enfant). Date de naissance OU date prévue.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Léa\",\n  \"birthDate\": \"2026-01-12\",\n  \"sex\": \"female\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ma fiche (GET /me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const adult = pm.response.json().household.persons.find(p => p.kind === 'adult');",
+                  "pm.collectionVariables.set('adultId', adult.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Un sommeil fini (il y a 5 h → il y a 2 h)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/events/{{sleepId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "events",
+                "{{sleepId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"personId\": \"{{childId}}\",\n  \"type\": \"sleep\",\n  \"startedAt\": \"{{t300}}\",\n  \"endedAt\": \"{{t120}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Une tétée des deux côtés, gauche d'abord",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/events/{{feedId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "events",
+                "{{feedId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"personId\": \"{{childId}}\",\n  \"type\": \"breastfeeding\",\n  \"startedAt\": \"{{t110}}\",\n  \"endedAt\": \"{{t100}}\",\n  \"details\": {\n    \"firstSide\": \"left\",\n    \"sides\": {\n      \"left\": 300,\n      \"right\": 300\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Une couche",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/events/{{diaperId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "events",
+                "{{diaperId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"personId\": \"{{childId}}\",\n  \"type\": \"diaper\",\n  \"startedAt\": \"{{t30}}\",\n  \"details\": {\n    \"wet\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Aujourd'hui (parent, H1.1 à H1.5)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const t = pm.response.json();",
+                  "pm.test('cartes déjà triées, dernières fois et 24 h présentes', () => pm.expect(t.cards).to.include.members(['lastTimes', 'last24h']));",
+                  "pm.test('chaque carte annoncée a son champ', () => t.cards.forEach(c => pm.expect(t[c], c).to.exist));",
+                  "pm.test('pas de minuteur, pas de fièvre', () => pm.expect(t.cards).to.not.include.members(['timers', 'fever']));",
+                  "pm.test('24 h : une tétée, une couche, 3 h de sommeil', () => pm.expect([t.last24h.feeds, t.last24h.diapers, t.last24h.sleepMinutes]).to.eql([1, 1, 180]));",
+                  "pm.test('dernier côté donné : droite', () => pm.expect(t.lastTimes.breastfeedingSide).to.eql('right'));",
+                  "pm.test('le + propose la droite (règle de la 0.20)', () => pm.expect(t.quickEntry.suggestedSide).to.eql('right'));",
+                  "pm.test('le + : les essentiels', () => pm.expect(t.quickEntry.types).to.eql(['breastfeeding', 'bottle', 'diaper', 'sleep', 'medication', 'temperature']));",
+                  "pm.test('prochain sommeil : une estimation', () => pm.expect(t.nextSleep.state).to.be.oneOf(['awake', 'asleep', 'overdue', 'unknown']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/today",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "today"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Tout l'écran en une réponse. `cards` donne l'ordre ; chaque carte présente a son champ du même nom."
+          }
+        },
+        {
+          "name": "Aujourd'hui de l'aidant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const t = pm.response.json();",
+                  "pm.test('ni suggestion ni résumé de nuit', () => pm.expect(t.cards).to.not.include.members(['suggestion', 'nightSummary']));",
+                  "pm.test('pas de numéro de poche', () => pm.expect(t.quickEntry.freezerNextReference).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/today",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "today"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "L'aidant n'ouvre pas la fiche d'un parent : 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{adultId}}/today",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{adultId}}",
+                "today"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Tendances, 7 jours (H4.1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const t = pm.response.json();",
+                  "pm.test('7 jours glissants', () => pm.expect([t.period, t.dates.length]).to.eql(['7d', 7]));",
+                  "pm.test('graphiques par défaut', () => pm.expect(t.charts.map(c => c.chart)).to.eql(['sleep', 'feeds', 'diapers', 'temperature']));",
+                  "pm.test('une valeur par jour', () => t.charts.filter(c => c.chart !== 'temperature').forEach(c => c.series.forEach(s => pm.expect(s.values.length).to.eql(7))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/trends",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "trends"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Un graphique en grand, 30 jours (H4.4)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const t = pm.response.json();",
+                  "pm.test('les couches seules, 30 jours', () => pm.expect([t.charts.map(c => c.chart), t.dates.length]).to.eql([['diapers'], 30]));",
+                  "pm.test('trois chiffres', () => pm.expect(t.charts[0].figures.length).to.eql(3));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/trends?period=30d&chart=diapers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "trends"
+              ],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "30d"
+                },
+                {
+                  "key": "chart",
+                  "value": "diapers"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Période inconnue : 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('champ period', () => pm.expect(pm.response.json().field).to.eql('period'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/trends?period=1y",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "trends"
+              ],
+              "query": [
+                {
+                  "key": "period",
+                  "value": "1y"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Graphique d'une fonction coupée : 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/trends?chart=tummy_time",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "trends"
+              ],
+              "query": [
+                {
+                  "key": "chart",
+                  "value": "tummy_time"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "L'aidant n'a pas de Tendances : 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/trends",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "trends"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Journal, aujourd'hui (H3.1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('les couloirs des fonctions activées', () => pm.expect(j.lanes.map(l => l.group)).to.eql(['sleep', 'feeds', 'diapers']));",
+                  "pm.test('un jour du calendrier du foyer', () => pm.expect(j.date).to.match(/^\\d{4}-\\d{2}-\\d{2}$/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/journal/day",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "journal",
+                "day"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Journal, filtré sur les couches",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('seulement des couches', () => pm.response.json().entries.forEach(e => pm.expect(e.event.type).to.eql('diaper')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/journal/day?type=diapers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "journal",
+                "day"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "diapers"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Journal, la semaine (H3.3)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test('7 colonnes, du lundi au dimanche', () => pm.expect([j.columns.length, new Date(j.dates[0] + 'T12:00:00Z').getUTCDay()]).to.eql([7, 1]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/journal/period?view=week",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "journal",
+                "period"
+              ],
+              "query": [
+                {
+                  "key": "view",
+                  "value": "week"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Journal, le mois (H3.4)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('mesure : sommeil', () => pm.expect(pm.response.json().measure).to.eql('sleep'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/journal/period?view=month&measure=sleep",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "journal",
+                "period"
+              ],
+              "query": [
+                {
+                  "key": "view",
+                  "value": "month"
+                },
+                {
+                  "key": "measure",
+                  "value": "sleep"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Journal, vue inconnue : 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/journal/period?view=year",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "journal",
+                "period"
+              ],
+              "query": [
+                {
+                  "key": "view",
+                  "value": "year"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Mes préférences d'affichage (par défaut)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('ordre automatique, rien de masqué', () => pm.expect([p.todayCards.mode, p.todayCards.hidden]).to.eql(['auto', []]));",
+                  "pm.test('graphiques par défaut (absents)', () => pm.expect(p.trendCharts).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/display-preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "display-preferences"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Modifier les cartes (H1.10) et choisir les graphiques (H4.5)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('ordre fixe gardé', () => pm.expect([p.todayCards.mode, p.todayCards.order, p.todayCards.hidden]).to.eql(['fixed', ['lastTimes', 'last24h'], ['upcoming']]));",
+                  "pm.test('personne affichée', () => pm.expect(p.displayedPersonId).to.eql(pm.collectionVariables.get('childId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/display-preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "display-preferences"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayedPersonId\": \"{{childId}}\",\n  \"todayCards\": {\n    \"mode\": \"fixed\",\n    \"order\": [\n      \"lastTimes\",\n      \"last24h\"\n    ],\n    \"hidden\": [\n      \"upcoming\"\n    ]\n  },\n  \"trendCharts\": [\n    \"diapers\",\n    \"sleep\"\n  ],\n  \"dismissedSuggestions\": [\n    \"night_and_naps\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Les Tendances suivent mes graphiques",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('couches puis sommeil', () => pm.expect(pm.response.json().charts.map(c => c.chart)).to.eql(['diapers', 'sleep']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/trends",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "trends"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Masquer la fièvre : 400 (elle ne se masque pas)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/display-preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "display-preferences"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"todayCards\": {\n    \"mode\": \"auto\",\n    \"order\": [],\n    \"hidden\": [\n      \"fever\"\n    ]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Les préférences de l'aidant sont à lui",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('par défaut', () => pm.expect(pm.response.json().todayCards.mode).to.eql('auto'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/display-preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "display-preferences"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "L'aidant n'affiche pas la fiche d'un parent : 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/display-preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "display-preferences"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayedPersonId\": \"{{adultId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   ],
   "variable": [

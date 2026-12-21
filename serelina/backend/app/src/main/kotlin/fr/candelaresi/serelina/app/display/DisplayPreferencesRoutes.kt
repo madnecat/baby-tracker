@@ -54,7 +54,7 @@ fun Route.displayPreferencesRoutes(sessions: SessionService, preferences: Displa
                 description = "The saved preferences"
                 schema = jsonSchema<DisplayPreferencesBody>()
             }
-            errors(ErrorCode.UNAUTHENTICATED, ErrorCode.ACCOUNT_BLOCKED, ErrorCode.VALIDATION_FAILED, ErrorCode.NOT_FOUND)
+            errors(ErrorCode.CLIENT_HEADER_MISSING, ErrorCode.UNAUTHENTICATED, ErrorCode.ACCOUNT_BLOCKED, ErrorCode.VALIDATION_FAILED, ErrorCode.NOT_FOUND)
         }
     }
 }
