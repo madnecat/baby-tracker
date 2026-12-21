@@ -26,7 +26,7 @@ class TimerService(
         val at = instantOf("at", request.at) ?: now
         return access.inMemberHousehold(accountId, rawHouseholdId) { member ->
             // Une pause déjà faite par l'autre téléphone ne change rien : pas d'écriture, pas d'avis.
-            changeEntry(member, accountId, eventId, now) { Timer.act(it, action, at, now) }
+            changeEntry(member, accountId, eventId, now) { Timer.act(it, action, at, now) }.toResponse()
         }
     }
 }

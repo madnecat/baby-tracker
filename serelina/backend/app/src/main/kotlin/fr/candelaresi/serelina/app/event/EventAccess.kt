@@ -3,7 +3,6 @@ package fr.candelaresi.serelina.app.event
 import fr.candelaresi.serelina.app.household.forbiddenRole
 import fr.candelaresi.serelina.app.household.notFound
 import fr.candelaresi.serelina.app.live.eventChanged
-import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.EventId
 import fr.candelaresi.serelina.domain.PersonId
@@ -53,7 +52,7 @@ internal fun LockedEntry.checkMayChange(member: MembershipRow, accountId: Accoun
 /**
  * Change la saisie existante [eventId] (`PATCH`, action de minuteur) : verrou, droits de l'aidant, règle de
  * l'objet métier ([change]), puis enregistrement et avis du temps réel. Si la règle ne change rien (une pause
- * déjà faite par l'autre téléphone, un `PATCH` identique) : ni écriture ni avis. Répond la saisie telle qu'elle est.
+ * déjà faite par l'autre téléphone, un `PATCH` identique) : ni écriture ni avis. Rend la saisie telle qu'elle est.
  */
 internal fun JdbcTransaction.changeEntry(
     member: MembershipRow,
@@ -61,13 +60,13 @@ internal fun JdbcTransaction.changeEntry(
     eventId: EventId,
     now: Instant,
     change: (Event) -> EventOutcome<Event>,
-): EventResponse {
+): EventRow {
     val entry = lockEntry(member, eventId)
     entry.checkMayChange(member, accountId, now)
     val before = entry.row.event
     val after = change(before).orThrow()
-    if (after == before) return entry.row.toResponse()
+    if (after == before) return entry.row
     updateEvent(member.householdId, after, now)
     eventChanged(member.householdId, after, entry.personKind)
-    return entry.row.copy(event = after, updatedAt = now).toResponse()
+    return entry.row.copy(event = after, updatedAt = now)
 }

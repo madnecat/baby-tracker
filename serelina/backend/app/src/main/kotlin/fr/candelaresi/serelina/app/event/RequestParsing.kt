@@ -20,7 +20,7 @@ internal fun eventIdOf(raw: String?): EventId = raw?.let(::parseUuid)?.let(::Eve
 
 internal fun bodyPersonIdOf(raw: String): PersonId = parseUuid(raw)?.let(::PersonId) ?: invalid("personId", "Must be a person id")
 
-internal fun medicationIdOf(raw: String?): MedicationId? =
+internal fun bodyMedicationIdOf(raw: String?): MedicationId? =
     raw?.let { parseUuid(it)?.let(::MedicationId) ?: invalid("medicationId", "Must be a medication id") }
 
 internal fun eventTypeOf(raw: String): EventType =

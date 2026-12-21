@@ -20,13 +20,9 @@ import fr.candelaresi.serelina.persistence.household.insertEvent
 import fr.candelaresi.serelina.persistence.household.lockEvent
 import fr.candelaresi.serelina.persistence.household.medicationDose
 import fr.candelaresi.serelina.persistence.household.runningTimers
-import fr.candelaresi.serelina.app.medication.medicationView
-import fr.candelaresi.serelina.domain.HouseholdId
-import fr.candelaresi.serelina.domain.MedicationId
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import java.time.Clock
 import java.time.Instant
-import java.util.UUID
 
 /** Une saisie enregistrée, et si elle vient d'être créée (`201`) ou existait déjà (renvoi : `200`). */
 class SavedEvent(val event: EventResponse, val created: Boolean)
@@ -52,7 +48,7 @@ class EventService(
             type = eventTypeOf(request.type),
             startedAt = instantOf("startedAt", request.startedAt) ?: invalid("startedAt", "Start is required"),
             endedAt = instantOf("endedAt", request.endedAt),
-            medicationId = medicationIdOf(request.medicationId),
+            medicationId = bodyMedicationIdOf(request.medicationId),
             details = request.details,
         )
         val now = Instant.now(clock)
@@ -69,7 +65,7 @@ class EventService(
             // Un renvoi simultané du même identifiant (pour une autre personne) a pu l'écrire juste avant.
             if (!insertEvent(household, event, now)) return@inMemberHousehold replayed(checkNotNull(lockEvent(household, draft.id)), draft, member, accountId, now)
             eventChanged(household, event, kind)
-            SavedEvent(withMedicationState(EventRow(event, now, now).toResponse(), household, now), created = true)
+            SavedEvent(responseOf(EventRow(event, now, now), household, now), created = true)
         }
     }
 
@@ -77,13 +73,7 @@ class EventService(
     private fun JdbcTransaction.replayed(existing: EventRow, draft: EventDraft, member: MembershipRow, accountId: AccountId, now: Instant): SavedEvent {
         if (!existing.event.isSameEntryAs(draft)) throw eventIdConflict()
         if (member.role.seesChildrenOnly && existing.event.enteredBy != accountId) throw eventIdConflict()
-        return SavedEvent(withMedicationState(existing.toResponse(), member.householdId, now), created = false)
-    }
-
-    /** Une prise de médicament répond aussi l'état de sa fiche après elle (api.md « Médicaments »). */
-    private fun JdbcTransaction.withMedicationState(response: EventResponse, household: HouseholdId, now: Instant): EventResponse {
-        val medicationId = response.medicationId ?: return response
-        return response.copy(medication = medicationView(household, MedicationId(UUID.fromString(medicationId)), now))
+        return SavedEvent(responseOf(existing, member.householdId, now), created = false)
     }
 
     /** `PATCH /households/{h}/events/{eventId}` : heures (H2.11), qualité (H2.6), intensité (H8.3)… */
@@ -96,7 +86,7 @@ class EventService(
         )
         val now = Instant.now(clock)
         return access.inMemberHousehold(accountId, rawHouseholdId) { member ->
-            withMedicationState(changeEntry(member, accountId, eventId, now) { it.correct(changes, now) }, member.householdId, now)
+            responseOf(changeEntry(member, accountId, eventId, now) { it.correct(changes, now) }, member.householdId, now)
         }
     }
 
