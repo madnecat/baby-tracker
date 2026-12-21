@@ -69,6 +69,15 @@ class RouteTableTest {
         "POST /v1/households/{householdId}/persons/{personId}/growth" to Access.PARENT,
         "PUT /v1/households/{householdId}/persons/{personId}/growth/{measurementId}" to Access.PARENT,
         "DELETE /v1/households/{householdId}/persons/{personId}/growth/{measurementId}" to Access.PARENT,
+        // B-110 : congélateur du foyer.
+        "GET /v1/households/{householdId}/freezer" to Access.PARENT_OR_CAREGIVER,
+        "PUT /v1/households/{householdId}/freezer/enabled" to Access.PARENT,
+        "POST /v1/households/{householdId}/freezer/bags" to Access.PARENT_OR_CAREGIVER,
+        "PATCH /v1/households/{householdId}/freezer/bags/{bagId}" to Access.PARENT_OR_CAREGIVER,
+        "POST /v1/households/{householdId}/freezer/bags/{bagId}/discard" to Access.PARENT_OR_CAREGIVER,
+        "GET /v1/households/{householdId}/freezer/thaw-plan" to Access.PARENT_OR_CAREGIVER,
+        "POST /v1/households/{householdId}/freezer/thaw" to Access.PARENT_OR_CAREGIVER,
+        "POST /v1/households/{householdId}/freezer/unthaw" to Access.PARENT_OR_CAREGIVER,
     )
 
     @Test

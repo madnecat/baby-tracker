@@ -47,6 +47,16 @@ object ApiPaths {
     // Croissance (B-109).
     const val HOUSEHOLD_PERSON_GROWTH = "$HOUSEHOLD_PERSON/growth"
     const val HOUSEHOLD_PERSON_GROWTH_MEASUREMENT = "$HOUSEHOLD_PERSON_GROWTH/{measurementId}"
+
+    // Congélateur du foyer (B-110).
+    const val HOUSEHOLD_FREEZER = "$HOUSEHOLD/freezer"
+    const val HOUSEHOLD_FREEZER_ENABLED = "$HOUSEHOLD_FREEZER/enabled"
+    const val HOUSEHOLD_FREEZER_BAGS = "$HOUSEHOLD_FREEZER/bags"
+    const val HOUSEHOLD_FREEZER_BAG = "$HOUSEHOLD_FREEZER_BAGS/{bagId}"
+    const val HOUSEHOLD_FREEZER_BAG_DISCARD = "$HOUSEHOLD_FREEZER_BAG/discard"
+    const val HOUSEHOLD_FREEZER_THAW_PLAN = "$HOUSEHOLD_FREEZER/thaw-plan"
+    const val HOUSEHOLD_FREEZER_THAW = "$HOUSEHOLD_FREEZER/thaw"
+    const val HOUSEHOLD_FREEZER_UNTHAW = "$HOUSEHOLD_FREEZER/unthaw"
 }
 
 /** En-têtes HTTP propres à Serelina. */

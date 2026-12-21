@@ -532,3 +532,12 @@ Saisies, minuteurs et temps réel. Pas de migration : la table `events` de V002 
 3. **Courbes OMS** (`WhoCurves`) : les tables LMS de la 0.20 (`web/src/data/who/`, poids et tour de tête jusqu'à 60 mois, taille couchée jusqu'à 24 mois) copiées en CSV dans `domain/src/main/resources/who/`, même calcul que `web/src/lib/whoPercentiles.js`. Seulement les courbes : aucun centile d'une mesure n'est calculé.
 4. **Dépôt** `GrowthMeasurements.kt` en DSL Exposed : créer, lister (par jour de mesure), lire verrouillée, remplacer, supprimer ; chaque requête filtre le foyer **et** l'enfant. `entered_by` : le compte qui a saisi.
 5. **Référence** : le sexe de l'enfant, ou `persons.growth_reference` s'il est « non précisé » (choisie par `PATCH …/persons/{p}`, B-106).
+
+## Fait en B-110 (2026-12-21)
+
+1. **Pas de migration** : `freezer_bags` et `households.freezer_enabled` de V002 suffisent. L'index « un numéro par poche congelée » (`status = 'frozen'`) couvre aussi une poche périmée qui n'a jamais été jetée : son numéro reste pris tant qu'elle est en base avec `frozen`, comme dans la 0.20.
+2. **Objet métier `Freezer`** (`domain/freezer`) : toutes les poches du foyer, le fuseau et l'heure ; il décide du numéro suivant, des dates, de ce qui est encore au congélateur, de l'historique et de l'annulation, et rend les poches changées. `ThawPlanner` : le planificateur de la 0.20, fonction pure. « Périmée » se calcule à la lecture, rien ne s'écrit quand la date passe.
+3. **Dépôt** `FreezerBags.kt` en DSL Exposed : lire toutes les poches du foyer, créer, enregistrer les poches changées, l'interrupteur. Chaque requête filtre le foyer.
+4. **Verrou du congélateur** : `pg_advisory_xact_lock` sur `freezer:<foyer>` (comme `lockAttemptKey`), pris après le verrou partagé du foyer : deux écritures simultanées (deux parents, ou un parent et l'aidant) passent l'une après l'autre sur l'état à jour (numéro suivant, poche déjà décongelée). L'interrupteur modifie la ligne `households` : il prend le verrou **exclusif** du foyer (`HouseholdAccess.inParentHouseholdLocked`) au lieu du partagé, sinon deux changements simultanés s'attendraient l'un l'autre.
+5. **`status_at`** : l'heure de la décongélation ou du jet ; `null` au congélateur et pour une poche périmée. `entered_by` : le compte qui a congelé la poche.
+

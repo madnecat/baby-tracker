@@ -14,6 +14,8 @@ data class HouseholdResponse(
     /** La plage de nuit, heures locales du foyer, `HH:MM` (« 19:00 → 07:00 »). */
     val nightStart: String,
     val nightEnd: String,
+    /** Le congélateur du foyer est activé (B-110 ; interrupteur `PUT …/freezer/enabled`). */
+    val freezerEnabled: Boolean,
     /** Toutes les personnes : enfants d'abord, puis les fiches adultes. Les fonctions à la carte viennent avec B-106. */
     val persons: List<MePerson>,
     /** Les membres, parents d'abord. */

@@ -35,6 +35,8 @@ data class HouseholdRow(
     val timezone: HouseholdTimezone,
     val nightStart: LocalTime,
     val nightEnd: LocalTime,
+    /** Le congélateur est activé pour tout le foyer (B-110). */
+    val freezerEnabled: Boolean,
 )
 
 /** Le foyer déclaré par la transaction (`Database.inHousehold`). */
@@ -45,6 +47,7 @@ fun JdbcTransaction.findHousehold(householdId: HouseholdId): HouseholdRow? =
             timezone = HouseholdTimezone.trusted(it[HouseholdsTable.timezone]),
             nightStart = it[HouseholdsTable.nightStart],
             nightEnd = it[HouseholdsTable.nightEnd],
+            freezerEnabled = it[HouseholdsTable.freezerEnabled],
         )
     }
 

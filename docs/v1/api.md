@@ -231,13 +231,16 @@ Donner une dose = créer une saisie `medication` (`PUT /events/{id}`) ; la répo
 
 | Appel | Accès | Rôle |
 |---|---|---|
-| `GET /households/{h}/freezer` | P+A | Résumé (poches, total, prochaine péremption), poches congelées triées par date limite avec les jours restants, historique récent, numéro de la prochaine poche, quantité de la dernière. « Périmée » est calculé à la lecture à partir de la date limite ; l'API n'écrit jamais le statut `expired` (il ne vient que des poches reprises de la 0.20). |
-| `POST /households/{h}/freezer/bags` | P+A | `quantityMl` (1 à 500), `frozenOn`, `reference` et `expiresOn` (facultatifs : le serveur propose le numéro suivant et 4 mois), `notes`. |
-| `PATCH /households/{h}/freezer/bags/{id}` | P+A | Tout se modifie (H5.10). |
-| `POST /households/{h}/freezer/bags/{id}/discard` | P+A | Jeter (H5.10). |
-| `GET /households/{h}/freezer/thaw-plan` | P+A | `targetMl`. Jusqu'à trois options de poches entières, la suggérée en premier (même calcul que la 0.20). |
-| `POST /households/{h}/freezer/thaw` | P+A | `bagIds`. Passe les poches en « utilisées ». |
-| `POST /households/{h}/freezer/unthaw` | P+A | `bagIds`. Annule une décongélation (erreur de clic, H5.12). |
+| `GET /households/{h}/freezer` | P+A | Résumé (poches, total, prochaine péremption, poches qui périment dans 7 jours), poches congelées triées par date limite avec les jours restants, historique récent, numéro de la prochaine poche, quantité de la dernière. « Périmée » est calculé à la lecture à partir de la date limite ; l'API n'écrit jamais le statut `expired` (il ne vient que des poches reprises de la 0.20). Fait en B-110. |
+| `PUT /households/{h}/freezer/enabled` | P | `enabled`. L'interrupteur « Congélateur » du foyer (décision de Thomas du 2026-12-14), dans Foyer → Congélateur. Répond la vue du congélateur. Fait en B-110. |
+| `POST /households/{h}/freezer/bags` | P+A | `quantityMl` (1 à 500), `frozenOn`, `reference` et `expiresOn` (facultatifs : le serveur propose aujourd'hui, le numéro suivant et 4 mois), `notes`. Répond `201` et la poche. Fait en B-110. |
+| `PATCH /households/{h}/freezer/bags/{id}` | P+A | Tout se modifie (H5.10) ; un champ absent ne change pas, `notes: ""` efface la note. Fait en B-110. |
+| `POST /households/{h}/freezer/bags/{id}/discard` | P+A | Jeter (H5.10). Fait en B-110. |
+| `GET /households/{h}/freezer/thaw-plan` | P+A | `?targetMl=` (1 à 2000). Jusqu'à trois options de poches entières, la suggérée en premier (même calcul que la 0.20). Fait en B-110. |
+| `POST /households/{h}/freezer/thaw` | P+A | `bagIds`. Passe les poches en « utilisées », tout ou rien. Fait en B-110. |
+| `POST /households/{h}/freezer/unthaw` | P+A | `bagIds`. Annule une décongélation (erreur de clic, H5.12), tout ou rien, dans l'heure. Fait en B-110. |
+
+**Fait en B-110** : le congélateur est au niveau du foyer, parents et aidant ; seul l'interrupteur est réservé aux parents. **Coupé par défaut** (`households.freezer_enabled`, V002) : la vue se lit encore (`enabled: false`), toute écriture répond `FEATURE_DISABLED`, et couper l'interrupteur garde les poches. `GET /me` (`household.freezerEnabled`) et `GET /households/{h}` (`freezerEnabled`) le portent : il commande la vue Congélateur, la tuile du + et la carte « poches qui périment ». Règles reprises de la 0.20 (`freezerService.js`) : le numéro suivant est le plus grand jamais donné plus un (un numéro ne revient pas de lui-même) ; un numéro tapé est au plus 10 au-dessus du plus grand et n'est pas celui d'une poche encore congelée (`FREEZER_REFERENCE_TAKEN`) ; jour de congélation au plus aujourd'hui (fuseau du foyer) ; date limite proposée à 4 mois (31 oct. → 28 févr.), jamais avant la congélation, jamais déjà passée quand on la choisit ; changer le jour de congélation sans date limite la recalcule ; note de 200 caractères au plus (donnée de santé, jamais dans les logs). Modifier, jeter, décongeler : seulement une poche encore au congélateur et pas périmée (`FREEZER_BAG_NOT_FROZEN`), sinon c'est de l'historique. Décongeler est tout ou rien : une suggestion devenue fausse (l'autre parent vient de décongeler une poche) n'est jamais appliquée à moitié. Annuler (`unthaw`) : une heure après la décongélation au plus, et avant la date limite (`FREEZER_UNDO_UNAVAILABLE`) ; chaque poche décongelée porte `undoableUntil` tant que c'est possible. Une poche : `id`, `reference`, `quantityMl`, `frozenOn`, `expiresOn`, `status` (`frozen`, `used`, `expired`, `discarded`), `statusAt`, `daysLeft` (au congélateur seulement ; 0 = dernier jour), `undoableUntil`, `notes`, `enteredBy`. L'historique : 30 poches au plus, la plus récente d'abord (une poche périmée compte au lendemain de sa date). Suggestions (`thaw-plan`) : le planificateur de la 0.20 porté tel quel (`ThawPlanner`, ses tests aussi) ; `enough: false` quand le stock ne suffit pas (la seule option est alors toutes les poches) ; `overshootMl` est négatif dans ce cas ; `leavesUrgent` : les poches qui périment dans 3 jours et que l'option laisse. Avis du temps réel `freezer` (parents et aidant) à chaque changement, et `household` quand l'interrupteur change. **« Poches qui périment »** (carte d'Aujourd'hui, B-112) : `summary.expiringSoonCount`, ou `Freezer.expiringSoon()` côté serveur (7 jours ou moins). Pas de `quickEntry` ici : le + se pré-remplit avec `nextReference` et `lastQuantityMl` (B-112 les reprendra dans `…/today`).
 
 ### Données
 
@@ -352,7 +355,8 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 | `EVENT_TIMES_INVALID` | 400 | fin avant le début, saisie à plus de 5 minutes dans le futur |
 | `EVENT_ID_CONFLICT` | 409 | `PUT` d'un identifiant existant pour une autre personne ou un autre type |
 | `FREEZER_REFERENCE_TAKEN` | 409 | numéro déjà pris par une poche encore congelée |
-| `FREEZER_BAG_NOT_FROZEN` | 409 | décongeler ou jeter une poche qui n'est plus au congélateur |
+| `FREEZER_BAG_NOT_FROZEN` | 409 | décongeler, modifier ou jeter une poche qui n'est plus au congélateur (ou périmée) |
+| `FREEZER_UNDO_UNAVAILABLE` | 409 | annuler une décongélation : poche pas décongelée, plus d'une heure après, ou date limite passée (ajouté par B-110) |
 | `ADMIN_PASSWORD_WRONG` | 400 | action d'administration |
 | `CLIENT_HEADER_MISSING` | 403 | requête autre que `GET`, `HEAD` ou `OPTIONS` sans `X-Requested-With: serelina` (ajouté par B-101, squelette du backend) |
 | `METHOD_NOT_ALLOWED` | 405 | méthode HTTP non prévue sur une adresse qui existe (B-101) |
