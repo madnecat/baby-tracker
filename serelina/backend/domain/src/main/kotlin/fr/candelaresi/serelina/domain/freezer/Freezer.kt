@@ -8,22 +8,27 @@ import java.time.LocalDate
 
 /**
  * Le congélateur d'un foyer (B-110 ; api.md « Congélateur », design/decisions.md « Congélateur ») : l'objet
- * métier de la carte (DDD léger). Repris de la 0.20 (`freezerService.js`) sans rien ajouter :
+ * métier de la carte (DDD léger). Repris de la 0.20 (`freezerService.js`) :
  * - des poches numérotées (le numéro s'écrit sur la poche) : le suivant est le plus grand jamais donné plus un ;
  *   un numéro tapé à la main ne dépasse pas le plus grand de plus de [MAX_REFERENCE_JUMP] (une faute de frappe
- *   comme 5000 pousserait tous les suivants), et n'est pas celui d'une poche encore congelée ;
+ *   comme 5000 pousserait tous les suivants), et n'a jamais été donné à une autre poche ;
  * - une date limite proposée à 4 mois ([SHELF_LIFE_MONTHS]), modifiable, jamais déjà passée quand on la choisit ;
  * - de 1 à [MAX_BAG_ML] ml, une note facultative ;
  * - modifier, jeter, décongeler une poche **encore au congélateur** ; décongeler est tout ou rien (une suggestion
  *   devenue fausse, parce que l'autre parent vient de décongeler une poche, n'est jamais appliquée à moitié) ;
  * - annuler une décongélation pendant [UNDO_WINDOW] (une erreur de clic, pas recongeler du lait).
  *
+ * Écarts voulus avec la 0.20 (base-de-donnees.md, « Fait en B-110 ») : jeter donne « jetée » (`discarded`), plus
+ * « périmée » ; un jour de congélation dans le futur est refusé ; l'annulation n'a qu'un refus
+ * (`UNDO_UNAVAILABLE`, deux codes dans la 0.20) ; une poche inconnue répond `404` ; à coût égal, les suggestions
+ * se départagent par numéro (la 0.20 : par ordre de saisie, ce qui revient au même pour des numéros donnés en suivant).
+ *
  * « Périmée » se calcule à la lecture : rien ne s'écrit quand la date passe (pas de tâche planifiée en v1.0).
  * L'objet est immuable : chaque action rend les poches changées, que le service enregistre. Ni base ni HTTP ici.
- * [bags] : toutes les poches du foyer ; [now] et [timezone] donnent le jour du foyer.
+ * [bags] : toutes les poches du foyer ; [now] et [timezone] donnent le jour du foyer. Les vérifications de
+ * chaque champ (quantité, numéro, dates, note, liste de poches) sont dans `BagChecks.kt`.
  */
-class Freezer(val bags: List<FreezerBag>, timezone: HouseholdTimezone, private val now: Instant) {
-    private val zone = timezone
+class Freezer(val bags: List<FreezerBag>, private val timezone: HouseholdTimezone, private val now: Instant) {
     val today: LocalDate = timezone.today(now)
 
     /** Les poches encore au congélateur, de celle qui périme la première à la dernière. */
@@ -40,16 +45,20 @@ class Freezer(val bags: List<FreezerBag>, timezone: HouseholdTimezone, private v
             .take(limit)
 
     /** Quand la poche a quitté le congélateur : décongelée ou jetée à [FreezerBag.statusAt], périmée au lendemain de sa date. */
-    fun closedAt(bag: FreezerBag): Instant = bag.statusAt ?: zone.startOfDayAfter(bag.expiresOn)
+    fun closedAt(bag: FreezerBag): Instant = bag.statusAt ?: timezone.startOfDayAfter(bag.expiresOn)
 
     /** Le numéro de la prochaine poche : un de plus que le plus grand jamais donné (un numéro ne revient pas de lui-même). */
     fun nextReference(): Int = (bags.maxOfOrNull { it.reference } ?: 0) + 1
 
-    /** Jusqu'à quand la décongélation de [bag] peut être annulée ; `null` si elle ne peut pas (ou plus) l'être. */
+    /**
+     * Jusqu'à quand la décongélation de [bag] peut être annulée : une heure après, mais jamais au-delà de la fin
+     * de sa date limite (une poche décongelée à 23:30 son dernier jour ne revient plus après minuit) ; `null` si
+     * elle ne peut pas (ou plus) l'être.
+     */
     fun undoableUntil(bag: FreezerBag): Instant? {
         val thawedAt = bag.statusAt ?: return null
-        val until = thawedAt.plus(UNDO_WINDOW)
-        return until.takeIf { bag.status == BagStatus.USED && it > now && !bag.expiresOn.isBefore(today) }
+        val until = minOf(thawedAt.plus(UNDO_WINDOW), timezone.startOfDayAfter(bag.expiresOn))
+        return until.takeIf { bag.status == BagStatus.USED && it > now }
     }
 
     /** Congeler une poche (H2.20, H2.21). */
@@ -130,31 +139,6 @@ class Freezer(val bags: List<FreezerBag>, timezone: HouseholdTimezone, private v
     private fun inFreezerBag(id: FreezerBagId, message: String): FreezerBag =
         bag(id).takeIf { it.isInFreezer(today) } ?: refuse(FreezerProblem.NOT_FROZEN, null, message)
 
-    private fun checkIds(ids: List<FreezerBagId>) {
-        if (ids.isEmpty() || ids.size > MAX_BAGS_AT_ONCE) invalid("bagIds", "bagIds must list between 1 and $MAX_BAGS_AT_ONCE bags")
-        if (ids.toSet().size != ids.size) invalid("bagIds", "bagIds must be distinct")
-    }
-
-    private fun checkedQuantity(quantityMl: Int): Int =
-        quantityMl.takeIf { it in 1..MAX_BAG_ML } ?: invalid("quantityMl", "quantityMl must be between 1 and $MAX_BAG_ML")
-
-    private fun checkedReference(reference: Int, self: FreezerBagId?): Int {
-        if (reference !in 1..MAX_REFERENCE) invalid("reference", "reference must be a positive whole number")
-        val highest = bags.filter { it.id != self }.maxOfOrNull { it.reference } ?: 0
-        if (reference > highest + MAX_REFERENCE_JUMP) {
-            invalid("reference", "reference cannot be more than $MAX_REFERENCE_JUMP above the highest number")
-        }
-        if (bags.any { it.id != self && it.status == BagStatus.FROZEN && it.reference == reference }) {
-            refuse(FreezerProblem.REFERENCE_TAKEN, "reference", "Another bag in the freezer already has this number")
-        }
-        return reference
-    }
-
-    private fun checkDates(frozenOn: LocalDate, expiresOn: LocalDate, expiryChosen: Boolean) {
-        if (expiresOn.isBefore(frozenOn)) invalid("expiresOn", "expiresOn cannot be before frozenOn")
-        if (expiryChosen && expiresOn.isBefore(today)) invalid("expiresOn", "expiresOn is already in the past")
-    }
-
     companion object {
         /** La date limite proposée : 4 mois après la congélation (31 oct. + 4 mois = 28 ou 29 févr.). */
         const val SHELF_LIFE_MONTHS = 4L
@@ -167,13 +151,5 @@ class Freezer(val bags: List<FreezerBag>, timezone: HouseholdTimezone, private v
 
         /** Le temps pour annuler une décongélation (erreur de clic). */
         val UNDO_WINDOW: Duration = Duration.ofHours(1)
-
-        /** La note nettoyée (comme une mesure de croissance) ; vide : pas de note. Texte libre, donnée de santé. */
-        internal fun cleanNotes(raw: String?): String? {
-            val notes = raw?.replace("\r\n", "\n")?.replace('\t', ' ')?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-            if (notes.codePointCount(0, notes.length) > NOTES_MAX) invalid("notes", "Notes are too long")
-            if (notes.any { it.isISOControl() && it != '\n' }) invalid("notes", "Notes contain a control character")
-            return notes
-        }
     }
 }

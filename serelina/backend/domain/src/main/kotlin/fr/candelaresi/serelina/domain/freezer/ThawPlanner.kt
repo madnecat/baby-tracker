@@ -100,17 +100,22 @@ object ThawPlanner {
         val usable = all.filter { it !== banned }
         val sum = usable.sumOf { it.ml }
         if (sum < targetMl) return null
+        // Aucun total au-delà de [cap] ne peut gagner : retirer n'importe quelle poche (500 ml au plus) d'un tel
+        // choix garde la cible atteinte et baisse toujours le coût (le dépassement coûte 180 par ml au-delà de
+        // 60 ml, plus que le gâchis évité, 80 par ml au plus). La table reste donc petite, quel que soit le stock.
+        val cap = minOf(sum, targetMl + LARGE_OVERSHOOT_ML + Freezer.MAX_BAG_ML)
 
         // best[t] : coût minimal d'un ensemble de total t ; took[i][t] : la poche i a produit ce minimum.
-        val best = LongArray(sum + 1) { Long.MAX_VALUE }.also { it[0] = 0 }
-        val took = Array(usable.size) { BooleanArray(sum + 1) }
+        val best = LongArray(cap + 1) { Long.MAX_VALUE }.also { it[0] = 0 }
+        val took = Array(usable.size) { BooleanArray(cap + 1) }
         var reachable = 0
         usable.forEachIndexed { i, item ->
             // Ce que la poche ajoute, net du gâchis qu'elle évite (peut être négatif).
             val bagCost = PER_BAG + FRESHNESS_PER_DAY * minOf(item.daysLeft, FRESHNESS_DAYS_CAP) - wastePerMl(item.daysLeft) * item.ml
-            for (t in reachable downTo 0) {
+            for (t in minOf(reachable, cap) downTo 0) {
                 if (best[t] == Long.MAX_VALUE) continue
                 val next = t + item.ml
+                if (next > cap) continue
                 val cost = best[t] + bagCost
                 if (cost < best[next]) {
                     best[next] = cost
@@ -122,7 +127,7 @@ object ThawPlanner {
 
         var bestTotal = -1
         var bestCost = Long.MAX_VALUE
-        for (t in targetMl..sum) {
+        for (t in targetMl..cap) {
             if (best[t] == Long.MAX_VALUE) continue
             val cost = best[t] + overshootCost(t - targetMl)
             if (cost < bestCost) {

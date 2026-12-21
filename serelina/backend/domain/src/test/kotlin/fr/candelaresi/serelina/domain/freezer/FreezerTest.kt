@@ -51,9 +51,10 @@ class FreezerTest {
         assertEquals(FreezerProblem.REFERENCE_TAKEN, f.freeze(FreezerBagId.random(), newBag(reference = 3)).refusal().problem)
         assertEquals("notes", f.freeze(FreezerBagId.random(), newBag(notes = "x".repeat(201))).refusal().field)
         assertEquals("notes", f.freeze(FreezerBagId.random(), newBag(notes = "a\u0007b")).refusal().field)
-        // Un numéro tapé : jusqu'à 10 au-dessus du plus grand, et celui d'une poche qui n'est plus au congélateur.
+        // Un numéro tapé : jusqu'à 10 au-dessus du plus grand, jamais celui d'une poche déjà numérotée (0.20).
         assertEquals(13, f.freeze(FreezerBagId.random(), newBag(reference = 13)).ok().reference)
-        assertEquals(2, freezer(bag(2, 50, 10, BagStatus.USED)).freeze(FreezerBagId.random(), newBag(reference = 2)).ok().reference)
+        assertEquals(FreezerProblem.REFERENCE_TAKEN, freezer(bag(2, 50, 10, BagStatus.USED)).freeze(FreezerBagId.random(), newBag(reference = 2)).refusal().problem)
+        assertEquals(FreezerProblem.REFERENCE_TAKEN, freezer(bag(2, 50, -3)).freeze(FreezerBagId.random(), newBag(reference = 2)).refusal().problem)
         assertNull(f.freeze(FreezerBagId.random(), newBag(notes = "  ")).ok().notes)
     }
 
@@ -98,7 +99,7 @@ class FreezerTest {
         assertEquals(listOf(1, 3), f.expiringSoon().map { it.reference })
         assertEquals(BagStatus.EXPIRED, past.shownStatus(today))
         assertEquals(listOf(2), f.history().map { it.reference })
-        // Périmée au lendemain de sa date, minuit à Paris (23:00 UTC en hiver).
+        // Périmée au lendemain de sa date, minuit à Paris (22:00 UTC : encore l'heure d'été le 25 oct. 2026 à minuit).
         assertEquals(Instant.parse("2026-10-24T22:00:00Z"), f.closedAt(past))
     }
 
@@ -131,6 +132,16 @@ class FreezerTest {
         // Le numéro a été repris par une nouvelle poche entre-temps.
         val taken = freezer(recent, bag(1, 80, 30).copy(id = FreezerBagId.random()))
         assertEquals(FreezerProblem.REFERENCE_TAKEN, taken.unthaw(listOf(recent.id)).refusal().problem)
+    }
+
+    @Test
+    fun `decongelee le soir de son dernier jour - l'annulation s'arrete a minuit`() {
+        // 21:30 UTC = 23:30 à Paris (heure d'été jusqu'au 25 oct. 3:00) ; la poche périme ce jour-là.
+        val late = Instant.parse("2026-10-24T21:30:00Z")
+        val thawed = bag(1, 50, -1, BagStatus.USED).copy(statusAt = late)
+        val f = freezer(thawed, at = late.plusSeconds(10 * 60))
+        assertEquals(Instant.parse("2026-10-24T22:00:00Z"), f.undoableUntil(thawed))
+        assertEquals(FreezerProblem.UNDO_UNAVAILABLE, freezer(thawed, at = late.plusSeconds(40 * 60)).unthaw(listOf(thawed.id)).refusal().problem)
     }
 
     @Test

@@ -29,6 +29,12 @@ internal fun growthReferenceOf(raw: String?): GrowthReference? =
 internal fun dateOf(field: String, raw: String?): LocalDate? =
     raw?.let { requiredDateOf(field, it) }
 
-/** Une date `AAAA-MM-JJ` obligatoire. */
+/**
+ * Une date `AAAA-MM-JJ` obligatoire. Le format est vérifié avant `LocalDate.parse`, qui accepterait aussi
+ * `+6000000-01-01` : PostgreSQL refuserait cette date à l'écriture, et la route répondrait `500` (B-110).
+ */
 internal fun requiredDateOf(field: String, raw: String): LocalDate =
-    runCatching { LocalDate.parse(raw) }.getOrNull() ?: invalid(field, "Date must be YYYY-MM-DD")
+    raw.takeIf { DATE_FORMAT.matches(it) }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+        ?: invalid(field, "Date must be YYYY-MM-DD")
+
+private val DATE_FORMAT = Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")

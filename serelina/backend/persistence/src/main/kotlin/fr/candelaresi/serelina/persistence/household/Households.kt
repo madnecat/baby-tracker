@@ -24,10 +24,11 @@ import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.jetbrains.exposed.v1.jdbc.update
 import java.time.Instant
 import java.time.LocalTime
 
-// Le dépôt du foyer lui-même : la table `households` (B-102, B-105 ; base-de-donnees.md).
+// Le dépôt du foyer lui-même : la table `households` (B-102, B-105, B-110 ; base-de-donnees.md).
 // Toutes ces fonctions tournent dans une transaction qui a déclaré le foyer (règle par ligne, V003).
 
 data class HouseholdRow(
@@ -95,6 +96,13 @@ fun JdbcTransaction.createHouseholdForParent(accountId: AccountId, displayName: 
     insertMembership(household, accountId, Role.PARENT, displayName, now)
     return household
 }
+
+/** Active ou coupe le congélateur du foyer. Vrai si l'interrupteur a changé. */
+fun JdbcTransaction.setFreezerEnabled(householdId: HouseholdId, enabled: Boolean, now: Instant): Boolean =
+    HouseholdsTable.update({ (HouseholdsTable.id eq householdId) and (HouseholdsTable.freezerEnabled neq enabled) }) {
+        it[freezerEnabled] = enabled
+        it[updatedAt] = now
+    } > 0
 
 /**
  * Ce que contient le foyer déclaré, pour savoir s'il est vide (`HouseholdUsage`) : tout sauf l'adhésion

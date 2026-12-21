@@ -41,8 +41,16 @@ class FreezerTest {
             assertEquals(true, client.householdOf(parent).freezerEnabled)
             // Recouper l'interrupteur garde les poches ; la vue se lit encore.
             client.frozen(parent, 120)
+            val kept = client.frozen(parent, 90)
+            client.thaw(parent, kept.id)
             assertEquals(200, client.setFreezer(parent, false).status.value)
             assertEquals(false to 1, client.freezerOf(aidant).let { it.enabled to it.bags.size })
+            // Coupé : toute écriture est refusée.
+            val bag = client.freezerOf(parent).bags.single()
+            assertEquals(ErrorCode.FEATURE_DISABLED, client.editBag(parent, bag.id, UpdateFreezerBagRequest(quantityMl = 10)).errorCode())
+            assertEquals(ErrorCode.FEATURE_DISABLED, client.discard(aidant, bag.id).errorCode())
+            assertEquals(ErrorCode.FEATURE_DISABLED, client.thaw(aidant, bag.id).errorCode())
+            assertEquals(ErrorCode.FEATURE_DISABLED, client.unthaw(parent, kept.id).errorCode())
         }
     }
 
@@ -88,9 +96,11 @@ class FreezerTest {
             assertEquals(ErrorCode.FREEZER_BAG_NOT_FROZEN, client.discard(parent, second.id).errorCode())
             assertEquals(ErrorCode.FREEZER_BAG_NOT_FROZEN, client.editBag(parent, second.id, UpdateFreezerBagRequest(quantityMl = 10)).errorCode())
             assertEquals(listOf("discarded"), client.freezerOf(parent).history.map { it.status })
-            // Un numéro qui n'est plus au congélateur peut resservir s'il est tapé ; le suivant ne recule pas.
-            assertEquals(2, client.frozen(parent, 60, reference = 2).reference)
+            // Un numéro ne sert qu'une fois, même quand sa poche n'est plus au congélateur (0.20) ; le suivant ne recule pas.
+            assertEquals(ErrorCode.FREEZER_REFERENCE_TAKEN, client.freeze(parent, CreateFreezerBagRequest(quantityMl = 60, reference = 2)).errorCode())
             assertEquals(3, client.freezerOf(parent).nextReference)
+            // Une date hors de la plage de la base : 400, jamais 500.
+            assertEquals(ErrorCode.VALIDATION_FAILED, client.freeze(parent, CreateFreezerBagRequest(quantityMl = 50, expiresOn = "+6000000-01-01")).errorCode())
         }
     }
 
@@ -110,6 +120,9 @@ class FreezerTest {
             assertEquals(ErrorCode.NOT_FOUND, client.discard(alix, UUID.randomUUID().toString()).errorCode())
             assertEquals(ErrorCode.NOT_FOUND, client.discard(alix, "pas-un-id").errorCode())
             assertEquals(ErrorCode.NOT_FOUND, client.thaw(noa, bag.id).errorCode())
+            assertEquals(ErrorCode.NOT_FOUND, client.editBag(noa, bag.id, UpdateFreezerBagRequest(quantityMl = 10)).errorCode())
+            assertEquals(ErrorCode.NOT_FOUND, client.unthaw(noa, bag.id).errorCode())
+            assertEquals(ErrorCode.NOT_FOUND, client.thawPlan(noa.copy(householdId = alix.householdId), "100").errorCode())
         }
     }
 }

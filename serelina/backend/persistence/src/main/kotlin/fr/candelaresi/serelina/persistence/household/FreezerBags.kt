@@ -5,20 +5,19 @@ import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.domain.freezer.BagStatus
 import fr.candelaresi.serelina.domain.freezer.FreezerBag
 import fr.candelaresi.serelina.persistence.schema.FreezerBagsTable
-import fr.candelaresi.serelina.persistence.schema.HouseholdsTable
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.TextColumnType
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
-import org.jetbrains.exposed.v1.core.neq
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.update
 import java.time.Instant
 
-// Le congélateur du foyer (B-110 ; base-de-donnees.md, `freezer_bags` et `households.freezer_enabled`), en DSL
-// Exposed. Chaque requête filtre aussi le foyer, en plus de la règle par ligne de la base.
+// Les poches du congélateur du foyer (B-110 ; base-de-donnees.md, `freezer_bags`), en DSL Exposed. Chaque requête
+// filtre aussi le foyer, en plus de la règle par ligne de la base. L'interrupteur `households.freezer_enabled` est
+// dans `Households.kt`, avec le reste de la table `households`.
 
 /** Une poche telle qu'elle est en base : l'objet métier, qui l'a congelée (`null` : compte supprimé) et quand. */
 data class FreezerBagRow(val bag: FreezerBag, val enteredBy: AccountId?, val createdAt: Instant) {
@@ -79,13 +78,6 @@ fun JdbcTransaction.saveFreezerBags(householdId: HouseholdId, bags: List<Freezer
         }
     }
 }
-
-/** Active ou coupe le congélateur du foyer. Vrai si l'interrupteur a changé. */
-fun JdbcTransaction.setFreezerEnabled(householdId: HouseholdId, enabled: Boolean, now: Instant): Boolean =
-    HouseholdsTable.update({ (HouseholdsTable.id eq householdId) and (HouseholdsTable.freezerEnabled neq enabled) }) {
-        it[freezerEnabled] = enabled
-        it[updatedAt] = now
-    } > 0
 
 private fun ResultRow.toFreezerBagRow() = FreezerBagRow(
     bag = FreezerBag(
