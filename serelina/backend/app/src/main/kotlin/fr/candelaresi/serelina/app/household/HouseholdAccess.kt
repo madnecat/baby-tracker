@@ -31,6 +31,9 @@ class HouseholdAccess(private val database: Database) {
         return membership
     }
 
+    /** L'adhésion actuelle du compte, sans contrôle (le temps réel revérifie ainsi une connexion ouverte, B-107). */
+    fun currentMembership(accountId: AccountId): MembershipRow? = database.asAccount(accountId) { findMembership(accountId) }
+
     /** L'adhésion d'un **parent** de ce foyer (routes P). */
     fun parent(accountId: AccountId, rawHouseholdId: String?): MembershipRow {
         val membership = member(accountId, rawHouseholdId)
@@ -46,26 +49,39 @@ class HouseholdAccess(private val database: Database) {
      * vérifiée avant de déclarer le foyer ([parent]), puis **revérifiée dans la transaction**, sous un verrou partagé du foyer : un parent
      * retiré ou passé aidant entre-temps ne peut plus rien lire ni écrire.
      */
-    fun <T> inParentHousehold(accountId: AccountId, rawHouseholdId: String?, block: JdbcTransaction.(HouseholdId) -> T): T {
-        val id = parent(accountId, rawHouseholdId).householdId
-        return database.inHousehold(id) {
-            // Verrou partagé d'abord : un changement de rôle ou un retrait en cours finit avant la
-            // revérification, et aucun ne peut commencer avant la fin de ce bloc.
-            if (!shareLockHousehold(id)) {
-                denied(id)
-                throw notFound()
-            }
-            val again = findMembership(accountId)
-            if (again == null || again.householdId != id) {
-                denied(id)
-                throw notFound()
-            }
-            if (!again.role.managesHousehold) {
-                denied(id)
-                throw forbiddenRole()
-            }
-            block(id)
+    fun <T> inParentHousehold(accountId: AccountId, rawHouseholdId: String?, block: JdbcTransaction.(HouseholdId) -> T): T =
+        inCheckedHousehold(accountId, parent(accountId, rawHouseholdId).householdId, parentsOnly = true) { block(it.householdId) }
+
+    /**
+     * Une transaction dans le foyer d'un **membre**, parent ou aidant (routes P+A, B-107). Mêmes vérifications
+     * que [inParentHousehold] ; le bloc reçoit l'adhésion revérifiée, pour appliquer les règles de l'aidant
+     * (seulement les enfants, seulement ses propres saisies à supprimer).
+     */
+    fun <T> inMemberHousehold(accountId: AccountId, rawHouseholdId: String?, block: JdbcTransaction.(MembershipRow) -> T): T =
+        inCheckedHousehold(accountId, member(accountId, rawHouseholdId).householdId, parentsOnly = false, block)
+
+    private fun <T> inCheckedHousehold(
+        accountId: AccountId,
+        id: HouseholdId,
+        parentsOnly: Boolean,
+        block: JdbcTransaction.(MembershipRow) -> T,
+    ): T = database.inHousehold(id) {
+        // Verrou partagé d'abord : un changement de rôle ou un retrait en cours finit avant la
+        // revérification, et aucun ne peut commencer avant la fin de ce bloc.
+        if (!shareLockHousehold(id)) {
+            denied(id)
+            throw notFound()
         }
+        val again = findMembership(accountId)
+        if (again == null || again.householdId != id) {
+            denied(id)
+            throw notFound()
+        }
+        if (parentsOnly && !again.role.managesHousehold) {
+            denied(id)
+            throw forbiddenRole()
+        }
+        block(again)
     }
 
     /** `authz.denied` (WARN), avec le foyer demandé s'il est connu. */

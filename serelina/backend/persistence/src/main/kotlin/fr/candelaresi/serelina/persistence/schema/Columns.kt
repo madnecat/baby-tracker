@@ -1,14 +1,21 @@
 package fr.candelaresi.serelina.persistence.schema
 
 import fr.candelaresi.serelina.domain.AccountId
+import fr.candelaresi.serelina.domain.EventId
 import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.domain.InvitationId
+import fr.candelaresi.serelina.domain.MedicationId
 import fr.candelaresi.serelina.domain.PersonId
 import fr.candelaresi.serelina.domain.household.Role
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import org.jetbrains.exposed.v1.core.Column
+import org.jetbrains.exposed.v1.core.ColumnType
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.core.java.javaUUID
 import org.jetbrains.exposed.v1.javatime.timestampWithTimeZone
+import org.postgresql.util.PGobject
 import java.time.Instant
 import java.time.ZoneOffset
 
@@ -27,6 +34,34 @@ fun Table.householdId(name: String): Column<HouseholdId> = javaUUID(name).transf
 fun Table.personId(name: String): Column<PersonId> = javaUUID(name).transform({ PersonId(it) }, { it.value })
 
 fun Table.invitationId(name: String): Column<InvitationId> = javaUUID(name).transform({ InvitationId(it) }, { it.value })
+
+fun Table.eventId(name: String): Column<EventId> = javaUUID(name).transform({ EventId(it) }, { it.value })
+
+fun Table.medicationId(name: String): Column<MedicationId> = javaUUID(name).transform({ MedicationId(it) }, { it.value })
+
+/**
+ * Une colonne `jsonb`, lue et écrite comme un [JsonObject]. Exposed n'a de colonne JSON que dans un module à
+ * part : ce petit type suffit (le contenu est vérifié par le domaine, la base vérifie que c'est un objet).
+ */
+fun Table.jsonb(name: String): Column<JsonObject> = registerColumn(name, JsonbColumnType())
+
+class JsonbColumnType : ColumnType<JsonObject>() {
+    override fun sqlType(): String = "JSONB"
+
+    override fun valueFromDB(value: Any): JsonObject = Json.parseToJsonElement(
+        when (value) {
+            is PGobject -> checkNotNull(value.value)
+            else -> value.toString()
+        },
+    ).jsonObject
+
+    override fun notNullValueToDB(value: JsonObject): Any = PGobject().apply {
+        type = "jsonb"
+        this.value = value.toString()
+    }
+
+    override fun nonNullValueToString(value: JsonObject): String = "'${value.toString().replace("'", "''")}'"
+}
 
 /** `parent` ou `caregiver` en base, [Role] en Kotlin. */
 fun Table.role(name: String): Column<Role> = text(name).transform({ Role.trusted(it) }, { it.code })

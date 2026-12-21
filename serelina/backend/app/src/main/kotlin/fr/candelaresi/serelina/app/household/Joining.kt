@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.app.household
 
+import fr.candelaresi.serelina.app.live.householdChanged
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.app.logging.LogField
@@ -75,6 +76,8 @@ internal object Joining {
             declare(Database.HOUSEHOLD_SETTING, target.value.toString())
         }
         insertMembership(target, accountId, role, displayName, now)
+        // L'écran Foyer des parents montre le nouveau membre (temps réel, B-107).
+        householdChanged(target, parentsOnly = true)
         return Outcome.Joined(target, role)
     }
 

@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.app.household
 
+import fr.candelaresi.serelina.app.live.householdChanged
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.app.logging.LogField
@@ -25,7 +26,10 @@ class InvitationService(
         val role = requestedRole(request.role)
         val token = InvitationLinks.generate()
         val invitation = access.inParentHousehold(accountId, rawHouseholdId) { id ->
-            Invitation.create(id, role, Instant.now(clock)).also { insertInvitation(it, checkNotNull(InvitationLinks.hashOf(token)), accountId) }
+            Invitation.create(id, role, Instant.now(clock)).also {
+                insertInvitation(it, checkNotNull(InvitationLinks.hashOf(token)), accountId)
+                householdChanged(id, parentsOnly = true)
+            }
         }
         val id = invitation.householdId
         AppLog.info(LogEvent.HOUSEHOLD_INVITATION_CREATED, LogField.HOUSEHOLD_ID to id.value, LogField.ROLE to role.code)
@@ -43,6 +47,7 @@ class InvitationService(
         val id = access.inParentHousehold(accountId, rawHouseholdId) { id ->
             // Lu après le contrôle d'accès : un aidant reçoit 403, même avec un identifiant mal formé.
             if (!revokeInvitation(id, invitationIdOf(rawInvitationId), now)) throw notFound()
+            householdChanged(id, parentsOnly = true)
             id
         }
         AppLog.info(LogEvent.HOUSEHOLD_INVITATION_REVOKED, LogField.HOUSEHOLD_ID to id.value)

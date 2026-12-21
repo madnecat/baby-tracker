@@ -12,6 +12,8 @@ import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.account.deleteOtherSessions
 import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.account.saveAccount
+import fr.candelaresi.serelina.persistence.live.LiveSignal
+import fr.candelaresi.serelina.persistence.live.publishLive
 import java.time.Clock
 import java.time.Instant
 
@@ -43,7 +45,7 @@ class PasswordService(
         val newHash = hasher.hash(request.newPassword)
         val ended = database.central {
             saveAccount(account.changePassword(newHash), Instant.now(clock))
-            deleteOtherSessions(account.id, session.tokenHash)
+            deleteOtherSessions(account.id, session.tokenHash).also { publishLive(LiveSignal.Access(account.id)) }
         }
         withAccount(account.id) { AppLog.info(LogEvent.AUTH_PASSWORD_CHANGED, LogField.SESSIONS_ENDED to ended) }
     }

@@ -45,4 +45,8 @@ enum class ErrorCode(val httpStatus: Int) {
     // Ajouté par B-106 (enfants et fonctions).
     /** Le jour J d'un enfant déjà né. */
     ALREADY_BORN(409),
+
+    // Ajouté par B-107 (saisies et minuteurs, temps réel).
+    /** Le temps réel ouvert avec le cookie depuis une autre origine que le site de Serelina, ou sans en-tête `Origin`. */
+    ORIGIN_NOT_ALLOWED(403),
 }

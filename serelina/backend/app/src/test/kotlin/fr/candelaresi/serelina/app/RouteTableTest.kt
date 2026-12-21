@@ -1,11 +1,11 @@
 package fr.candelaresi.serelina.app
 
+import fr.candelaresi.serelina.app.http.routeTemplate
 import io.ktor.server.application.Application
 import io.ktor.server.routing.HttpMethodRouteSelector
 import io.ktor.server.routing.RoutingNode
 import io.ktor.server.routing.routingRoot
 import io.ktor.server.testing.testApplication
-import fr.candelaresi.serelina.app.http.routeTemplate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -52,6 +52,12 @@ class RouteTableTest {
         "DELETE /v1/households/{householdId}/persons/{personId}" to Access.PARENT,
         "POST /v1/households/{householdId}/persons/{personId}/birth" to Access.PARENT,
         "PUT /v1/households/{householdId}/persons/{personId}/features/{feature}" to Access.PARENT,
+        // B-107 (saisies et minuteurs, temps réel).
+        "PUT /v1/households/{householdId}/events/{eventId}" to Access.PARENT_OR_CAREGIVER,
+        "PATCH /v1/households/{householdId}/events/{eventId}" to Access.PARENT_OR_CAREGIVER,
+        "DELETE /v1/households/{householdId}/events/{eventId}" to Access.PARENT_OR_CAREGIVER,
+        "POST /v1/households/{householdId}/events/{eventId}/timer" to Access.PARENT_OR_CAREGIVER,
+        "GET /v1/households/{householdId}/live" to Access.PARENT_OR_CAREGIVER,
     )
 
     @Test
@@ -69,7 +75,9 @@ class RouteTableTest {
 
     private fun Application.registeredRoutes(): Set<String> =
         allNodes(routingRoot).filter { it.hasHandler() }.mapNotNull { node ->
-            val method = (node.selector as? HttpMethodRouteSelector)?.method?.value ?: return@mapNotNull null
+            // La méthode est sur le nœud de la route, ou plus haut (WebSocket : `GET`, puis les en-têtes `Upgrade`).
+            val method = generateSequence(node) { it.parent }.firstNotNullOfOrNull { (it.selector as? HttpMethodRouteSelector)?.method?.value }
+                ?: return@mapNotNull null
             "$method ${routeTemplate(node)}"
         }.toSet()
 

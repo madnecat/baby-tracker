@@ -1,13 +1,15 @@
 package fr.candelaresi.serelina.persistence
 
 import com.zaxxer.hikari.HikariConfig
+import com.zaxxer.hikari.HikariDataSource
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.HouseholdId
-import com.zaxxer.hikari.HikariDataSource
 import org.jetbrains.exposed.v1.core.TextColumnType
 import org.jetbrains.exposed.v1.jdbc.Database as ExposedDatabase
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import java.sql.Connection
+import java.sql.DriverManager
 import java.util.Properties
 
 /**
@@ -16,7 +18,7 @@ import java.util.Properties
  * Toute lecture ou écriture des données d'un foyer passe par [inHousehold] : la transaction déclare
  * son foyer, et la base (règle par ligne, migration V003) ne lui montre que ce foyer.
  */
-class Database(settings: DatabaseSettings) : AutoCloseable {
+class Database(private val settings: DatabaseSettings) : AutoCloseable {
     private val dataSource = HikariDataSource(
         HikariConfig().apply {
             jdbcUrl = settings.jdbcUrl
@@ -77,6 +79,25 @@ class Database(settings: DatabaseSettings) : AutoCloseable {
 
     /** Une transaction sans foyer : seulement les tables du niveau central (comptes, sessions…). */
     fun <T> central(block: JdbcTransaction.() -> T): T = transaction(exposed) { block() }
+
+    /**
+     * Une connexion à part, hors du pool, pour écouter les avis du temps réel (`LISTEN`, [fr.candelaresi.serelina.persistence.live.LiveListener]) :
+     * elle reste ouverte tant que le pod tourne, et ne prend pas la place d'une requête dans le pool.
+     */
+    internal fun openDedicatedConnection(applicationName: String): Connection =
+        DriverManager.getConnection(
+            settings.jdbcUrl,
+            Properties().apply {
+                setProperty("user", settings.user)
+                setProperty("password", settings.password)
+                setProperty("logServerErrorDetail", "false")
+                setProperty("ApplicationName", applicationName)
+                setProperty("tcpKeepAlive", "true")
+                setProperty("connectTimeout", "5")
+                // Une base partie sans couper la connexion : la sonde échoue vite au lieu d'attendre TCP.
+                setProperty("socketTimeout", "15")
+            },
+        )
 
     override fun close() {
         dataSource.close()

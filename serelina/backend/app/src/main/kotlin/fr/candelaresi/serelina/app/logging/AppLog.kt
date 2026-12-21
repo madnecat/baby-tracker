@@ -52,6 +52,13 @@ enum class LogEvent(val code: String) {
     // B-106 (enfants et fonctions). Avec `householdId` : effacer un enfant efface toutes ses saisies, c'est un
     // geste à retrouver dans les logs. Jamais le prénom, ni les dates.
     HOUSEHOLD_CHILD_DELETED("household.child.deleted"),
+
+    // B-107 (temps réel). L'écoute des avis de PostgreSQL est tombée ; elle recommence seule (ERROR, avec la trace).
+    LIVE_LISTENER_FAILED("live.listener.failed"),
+
+    // B-107 (temps réel). La revérification des droits d'une connexion a échoué (base injoignable) ; l'app est
+    // débranchée en `1013` et se reconnecte (ERROR, avec la trace).
+    LIVE_RECHECK_FAILED("live.recheck.failed"),
 }
 
 /**

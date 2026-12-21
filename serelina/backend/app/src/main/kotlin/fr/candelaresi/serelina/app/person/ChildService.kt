@@ -2,6 +2,7 @@ package fr.candelaresi.serelina.app.person
 
 import fr.candelaresi.serelina.app.household.HouseholdAccess
 import fr.candelaresi.serelina.app.household.notFound
+import fr.candelaresi.serelina.app.live.householdChanged
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.app.logging.LogField
@@ -49,6 +50,7 @@ class ChildService(
             val child = Child.create(PersonId.random(), request.displayName, sex, birthDate, dueDate, reference, today(id, now)).orThrow()
             insertChild(id, child, now)
             enableUnsetFeatures(id, child.id, Feature.ESSENTIALS, now)
+            householdChanged(id)
             personView(id, child.id)
         }
     }
@@ -66,6 +68,7 @@ class ChildService(
         return access.inParentHousehold(accountId, rawHouseholdId) { id ->
             val child = lockChild(id, personIdOf(rawPersonId)) ?: throw notFound()
             updateChild(id, child.edit(changes, today(id, now)).orThrow(), now)
+            householdChanged(id)
             personView(id, child.id)
         }
     }
@@ -84,6 +87,7 @@ class ChildService(
             updateChild(id, child.born(birthDate, request.displayName, sex, today(id, now)).orThrow(), now)
             enableUnsetFeatures(id, child.id, Feature.ESSENTIALS, now)
             if (contractionsEndAfterBirth(lockExpectedChildren(id))) disableForAdults(id, Feature.CONTRACTIONS, now)
+            householdChanged(id)
             personView(id, child.id)
         }
     }
@@ -93,6 +97,7 @@ class ChildService(
         val household = access.inParentHousehold(accountId, rawHouseholdId) { id ->
             val child = lockChild(id, personIdOf(rawPersonId)) ?: throw notFound()
             deleteChild(id, child.id)
+            householdChanged(id)
             id
         }
         AppLog.info(LogEvent.HOUSEHOLD_CHILD_DELETED, LogField.HOUSEHOLD_ID to household.value)

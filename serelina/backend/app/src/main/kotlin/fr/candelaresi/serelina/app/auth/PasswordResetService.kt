@@ -27,6 +27,8 @@ import fr.candelaresi.serelina.persistence.account.deleteAllSessions
 import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.account.findAccountByEmail
 import fr.candelaresi.serelina.persistence.account.saveAccount
+import fr.candelaresi.serelina.persistence.live.LiveSignal
+import fr.candelaresi.serelina.persistence.live.publishLive
 import java.time.Clock
 import java.time.Instant
 
@@ -105,7 +107,9 @@ class PasswordResetService(
             // l'inscription, ou le foyer du parent (B-105).
             val justVerified = !account.isVerified
             val joined = if (justVerified) settleVerifiedAccount(account, timezone, now) else null
-            ResetDone(id, deleteAllSessions(id), justVerified, joined)
+            val ended = deleteAllSessions(id)
+            publishLive(LiveSignal.Access(id))
+            ResetDone(id, ended, justVerified, joined)
         } ?: throw tokenInvalid()
         limiter.forgive(attempt)
         withAccount(result.accountId) {

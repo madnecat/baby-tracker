@@ -338,11 +338,23 @@ Le temps réel arrive avec B-107 (saisies et minuteurs) : chaque copie de l'API 
 
 1. `kubectl -n serelina get pods -l app=serelina-api` : noter les deux copies, A et B.
 2. Dans deux terminaux, joindre chaque copie directement, sans passer par le tunnel : `kubectl -n serelina port-forward pod/<A> 18080:8080` et `kubectl -n serelina port-forward pod/<B> 28080:8080`.
-3. Parent 1 se connecte à `localhost:18080` et ouvre `/live` ; parent 2 se connecte à `localhost:28080` et ouvre `/live` (avec `websocat`, ou les apps pointées sur ces adresses).
-4. Parent 2 enregistre une saisie sur la copie B : parent 1 doit recevoir l'avis sur la copie A. Puis l'inverse.
-5. `kubectl -n serelina rollout restart deployment/serelina-api` pendant que les deux sont connectés : les clients se reconnectent tout seuls et rattrapent ce qu'ils ont manqué.
+3. Chaque parent se connecte avec l'en-tête `X-Client: android` pour recevoir un jeton (comme dans Postman), puis ouvre `/live` sur sa copie avec `websocat` (`sudo apt install websocat`, ou un binaire de GitHub) :
+   ```bash
+   # parent 1, copie A (le jeton et le foyer viennent de la réponse de /v1/auth/login)
+   websocat -H "Authorization: Bearer $JETON_1" ws://localhost:18080/v1/households/$FOYER/live
+   # parent 2, copie B
+   websocat -H "Authorization: Bearer $JETON_2" ws://localhost:28080/v1/households/$FOYER/live
+   ```
+4. Parent 2 enregistre une saisie sur la copie B :
+   ```bash
+   curl -s -X PUT "http://localhost:28080/v1/households/$FOYER/events/$(uuidgen)" \
+     -H "Authorization: Bearer $JETON_2" -H "X-Requested-With: serelina" -H "Content-Type: application/json" \
+     -d '{"personId":"'$ENFANT'","type":"diaper","startedAt":"'$(date -u +%FT%TZ)'","details":{"wet":true}}'
+   ```
+   Les **deux** terminaux `websocat` affichent `{"kind":"event","personId":"…","id":"…"}`. Puis l'inverse (saisie sur la copie A).
+5. `kubectl -n serelina rollout restart deployment/serelina-api` pendant que les deux sont connectés : `websocat` s'arrête (la copie s'éteint) ; une app se reconnecte toute seule et recharge son écran.
 
-B-107 complète cette section avec les commandes exactes (adresse et format de `/live`).
+Ce que le serveur envoie, et quand il ferme la connexion : `api.md`, « Temps réel ». Si l'écoute de PostgreSQL tombe sur une copie, les logs ont `live.listener.failed` ; elle recommence seule, et débranche ses apps pour qu'elles rechargent.
 
 ## Ce qui n'est pas fait ici
 

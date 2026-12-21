@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.app.household
 
+import fr.candelaresi.serelina.app.live.householdChanged
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.app.logging.LogField
@@ -18,6 +19,8 @@ import fr.candelaresi.serelina.persistence.household.loadHousehold
 import fr.candelaresi.serelina.persistence.household.lockHousehold
 import fr.candelaresi.serelina.persistence.household.revokeInvitationsBy
 import fr.candelaresi.serelina.persistence.household.updateMemberRole
+import fr.candelaresi.serelina.persistence.live.LiveSignal
+import fr.candelaresi.serelina.persistence.live.publishLive
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import java.time.Clock
 import java.time.Instant
@@ -47,6 +50,9 @@ class MemberService(
                     updateMemberRole(id, target, role, displayNameOf(target), now)
                     // Un parent passé aidant ne peut plus inviter : ses liens en attente ne marchent plus.
                     if (!role.managesHousehold) revokeInvitationsBy(id, target, now)
+                    // Ses connexions du temps réel se ferment : l'app se reconnecte avec ses nouveaux droits.
+                    publishLive(LiveSignal.Access(target))
+                    householdChanged(id, parentsOnly = true)
                     true
                 }
             }
@@ -72,6 +78,8 @@ class MemberService(
                 is MemberChange.Done -> {
                     val timezone = checkNotNull(findHousehold(id)).timezone
                     deleteMembership(id, target)
+                    publishLive(LiveSignal.Access(target))
+                    householdChanged(id, parentsOnly = true)
                     // Ses liens en attente ne marchent plus : il ne pourrait pas revenir par l'un d'eux.
                     revokeInvitationsBy(id, target, now)
                     // Déclare le nouveau foyer pour la fin de la transaction : rien ne s'écrit plus dans l'ancien.

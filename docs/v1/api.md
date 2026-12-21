@@ -85,6 +85,7 @@ Le temps réel est dans le MVP (décision de Thomas, 2026-12-09) : c'est l'un de
 - **Le serveur n'envoie que des avis de changement, jamais de données** : `{"kind": "event", "personId": "…", "id": "…"}`, `{"kind": "freezer"}`, `{"kind": "household"}`, `{"kind": "medication", "personId": "…"}`. Le client recharge l'écran concerné avec les appels habituels. Un seul chemin pour les données, donc rien à recalculer côté client, et un aidant ne reçoit que les avis sur les enfants.
 - **Deux pods** : un changement fait sur un pod doit prévenir les téléphones branchés sur l'autre. PostgreSQL le fait déjà (`LISTEN` / `NOTIFY`) : pas de nouveau service à installer.
 - **Coupure** : le client se reconnecte tout seul et recharge l'écran affiché, au cas où il aurait manqué un avis.
+- **Fait en B-107** : un avis par message texte JSON (`LiveNotice` du contrat). **Le premier message est `{"kind":"ready"}`** : la connexion reçoit les avis à partir de là, et c'est à ce message (pas à l'ouverture) que l'app charge ou recharge son écran, pour ne rien manquer entre les deux. Les refus arrivent avant l'ouverture, en HTTP : `401`, `404` (pas membre), `403 ORIGIN_NOT_ALLOWED` (avec le cookie, une origine autre que le site de Serelina ou absente ; CORS refuse aussi une autre origine), `503 SERVICE_UNAVAILABLE` (la copie de l'API n'écoute pas encore la base : l'app réessaie). Un `GET` qui ne demande pas de WebSocket répond `400`. Fermetures : `1008` quand les droits ont changé (déconnexion, « Me déconnecter de mes autres appareils », changement de mot de passe, rôle changé, membre retiré, compte bloqué) : l'app se reconnecte et la réponse HTTP dit pourquoi ; `1013` quand des avis ont pu être perdus (la copie de l'API a perdu la base un moment, ou l'app ne lit pas assez vite) : l'app se reconnecte et recharge. Les droits sont aussi revérifiés au moins chaque minute (session expirée). Ping toutes les 30 s. Avis `household` (l'app recharge `GET /me` ou l'écran Foyer) : enfant ajouté, modifié, né ou supprimé, fonction changée, invitation créée ou annulée, membre arrivé, rôle changé, membre retiré ; un aidant ne reçoit pas ceux qui ne regardent que les parents (invitations, membres, fonctions d'une fiche adulte). `medication` et `freezer` viennent avec B-108 et B-110.
 - **App en arrière-plan** : pas de temps réel ni de notification (la v1.0 n'a pas de notifications). L'app recharge en revenant au premier plan.
 
 ## Les appels, par domaine
@@ -180,6 +181,18 @@ L'ordre automatique suit la plage de nuit ; minuteur et fièvre sont toujours en
 | `DELETE /households/{h}/events/{eventId}` | P+A | Supprime. Un aidant ne supprime que ses propres saisies. « Annuler » côté client renvoie la même saisie avec `PUT` : un renvoi après suppression recrée donc la saisie, et c'est voulu. |
 
 Règles vérifiées par le serveur (B-107) : type activé pour la personne, deux minuteurs au plus par personne et une seule tétée en cours par personne, fin après le début, pas plus de 5 minutes dans le futur, `details` valides pour le type (liste dans B-003). Une prise de médicament prend la dose et l'unité de la fiche, sauf si la feuille les a changées (H2.14) ; elles sont copiées dans la saisie pour que l'historique ne change pas si la fiche change.
+
+**Fait en B-107** (précisions de l'écriture) :
+
+- **Réponse** : la saisie (`id`, `personId`, `type`, `startedAt`, `endedAt`, `medicationId`, `details`, `enteredBy` = « qui a saisi », vide pour un ancien membre, `createdAt`, `updatedAt`) ; `201` à la création, `200` pour un renvoi, `PATCH` et action de minuteur. `DELETE` : `204`, puis `404` (déjà supprimée).
+- **Types qui durent** (minuteur possible) : `breastfeeding`, `sleep`, `outing`, `tummy_time`, `contraction`. Les autres sont instantanés : `endedAt` absent ou égal à `startedAt`. Un minuteur peut démarrer dans le passé (H2.9), pas dans le futur.
+- **Deux minuteurs au plus par personne, et jamais deux du même type** (`TIMER_LIMIT_REACHED`) : la règle « une seule tétée » étendue à tous les types.
+- **Tétée** : un minuteur demande `details.firstSide` (le côté choisi, H2.3). Pendant qu'il tourne, `details` porte son état, écrit par le serveur seulement : `currentSide`, `sideSince` (depuis quand ce côté compte ; vide en pause), `sides` (`left`, `right` : secondes déjà comptées), `pauses` (`from`, `to` ; 20 au plus). Le chrono de l'app (`Ref-Minuteur`) : `sides.left` + `sides.right` + (maintenant − `sideSince`) si `sideSince` est présent, figé en pause ; le temps de chaque côté (G / D) : `sides` de ce côté, + l'écoulé pour le côté en cours. À l'arrêt, `currentSide` et `sideSince` disparaissent. `PATCH` de `firstSide` juste après le départ (rien encore compté) change aussi le côté en cours (« un appui sur Droite corrige », H2.3). Notée après coup ou corrigée (`PATCH`) : `sides` facultatif, jamais plus que la durée moins les pauses.
+- **Actions** : `pause`, `resume` et `switchSide` sont propres à la tétée ; les autres minuteurs ne font que `stop` (« Réveil », H2.10). `at` absent = maintenant ; une heure plus ancienne que le dernier changement (autre téléphone) compte comme ce changement ; une pause déjà faite ne fait rien.
+- **`PATCH`** : dans `details`, `null` retire un champ. Une fin donnée à un minuteur en cours l'arrête. L'état d'un minuteur (`currentSide`, `sideSince`, `pauses`, et `sides` tant qu'il tourne) ne se change pas ainsi (`VALIDATION_FAILED`).
+- **Aidant** : seulement les enfants (une fiche adulte répond `404`) ; il change ses propres saisies, un minuteur en cours d'un enfant (l'arrêter, corriger les heures) et un minuteur arrêté depuis moins de 15 minutes (dire la qualité d'une tétée qu'il vient d'arrêter, H2.6) ; pas une saisie finie depuis longtemps par un parent : `403 FORBIDDEN_ROLE`. Il ne supprime que ses propres saisies. Un renvoi (`PUT`) d'un identifiant d'une saisie qu'il n'a pas faite répond `409 EVENT_ID_CONFLICT`, sans la montrer.
+- **Médicament** : `medicationId` d'une fiche de la même personne (sinon `VALIDATION_FAILED` sur `medicationId`), même archivée. Le nouvel état du médicament dans la réponse vient avec B-108 (médicaments).
+- **Temps réel** : chaque changement envoie l'avis `{"kind":"event","personId","id"}`.
 
 ### Journal
 
@@ -342,6 +355,7 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 | `INTERNAL_ERROR` | 500 | erreur non prévue ; le détail n'est que dans les logs, retrouvé par `X-Request-Id` (B-101) |
 | `SERVICE_UNAVAILABLE` | 503 | serveur pas prêt : base injoignable ou arrêt en cours (B-101) |
 | `ALREADY_BORN` | 409 | jour J d'un enfant déjà né (B-106) |
+| `ORIGIN_NOT_ALLOWED` | 403 | temps réel ouvert avec le cookie sans en-tête `Origin` du site de Serelina (B-107) |
 
 Dans le code, la liste est `ErrorCode` (`serelina/shared/api-contract`) ; `ErrorCodeTest` échoue si un code est renommé, supprimé ou change de statut.
 

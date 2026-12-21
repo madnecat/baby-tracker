@@ -33,6 +33,11 @@ object ApiPaths {
     const val HOUSEHOLD_PERSON = "$HOUSEHOLD_PERSONS/{personId}"
     const val HOUSEHOLD_PERSON_BIRTH = "$HOUSEHOLD_PERSON/birth"
     const val HOUSEHOLD_PERSON_FEATURE = "$HOUSEHOLD_PERSON/features/{feature}"
+
+    // Saisies et minuteurs, temps réel (B-107, api.md « Saisies et minuteurs », « Temps réel »).
+    const val HOUSEHOLD_EVENT = "$HOUSEHOLD/events/{eventId}"
+    const val HOUSEHOLD_EVENT_TIMER = "$HOUSEHOLD_EVENT/timer"
+    const val HOUSEHOLD_LIVE = "$HOUSEHOLD/live"
 }
 
 /** En-têtes HTTP propres à Serelina. */

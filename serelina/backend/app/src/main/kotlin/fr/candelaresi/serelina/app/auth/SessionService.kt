@@ -24,6 +24,8 @@ import fr.candelaresi.serelina.persistence.account.findSession
 import fr.candelaresi.serelina.persistence.account.insertSession
 import fr.candelaresi.serelina.persistence.account.touchSession
 import fr.candelaresi.serelina.persistence.account.updatePasswordHash
+import fr.candelaresi.serelina.persistence.live.LiveSignal
+import fr.candelaresi.serelina.persistence.live.publishLive
 import java.time.Clock
 import java.time.Instant
 import kotlin.time.toJavaDuration
@@ -122,6 +124,7 @@ class SessionService(
             val account = findAccount(session.accountId) ?: throw unauthenticated()
             if (account.signInRefusal() == SignInRefusal.BLOCKED) {
                 deleteAllSessions(account.id)
+                publishLive(LiveSignal.Access(account.id))
                 return@central null
             }
             var refreshed: Instant? = null
@@ -133,15 +136,33 @@ class SessionService(
         } ?: throw blocked()
     }
 
+    /**
+     * La session [tokenHash] est-elle encore ouverte, sur un compte non bloqué ? Pour le temps réel, qui la
+     * revérifie pendant que la connexion dure (B-107). Ne la prolonge pas.
+     */
+    fun isStillOpen(tokenHash: String): Boolean {
+        val now = Instant.now(clock)
+        return database.central {
+            val session = findSession(tokenHash, now) ?: return@central false
+            findAccount(session.accountId)?.let { it.signInRefusal() != SignInRefusal.BLOCKED } ?: false
+        }
+    }
+
     /** `POST /auth/logout` : ferme cette session. */
     fun logout(session: CurrentSession) {
-        database.central { deleteSession(session.tokenHash) }
+        database.central {
+            deleteSession(session.tokenHash)
+            // Le temps réel de cette session se ferme (api.md « Temps réel »).
+            publishLive(LiveSignal.Access(session.accountId))
+        }
         withAccount(session.accountId) { AppLog.info(LogEvent.AUTH_LOGOUT) }
     }
 
     /** `POST /auth/logout-others` : « Me déconnecter de mes autres appareils ». */
     fun logoutOthers(session: CurrentSession) {
-        val ended = database.central { deleteOtherSessions(session.accountId, session.tokenHash) }
+        val ended = database.central {
+            deleteOtherSessions(session.accountId, session.tokenHash).also { publishLive(LiveSignal.Access(session.accountId)) }
+        }
         withAccount(session.accountId) { AppLog.info(LogEvent.AUTH_LOGOUT_OTHERS, LogField.SESSIONS_ENDED to ended) }
     }
 }
