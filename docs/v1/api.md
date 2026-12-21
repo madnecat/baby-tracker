@@ -168,7 +168,7 @@ Réponse :
   - `suggestion` : une fonction à proposer, une seule fois (H1.6) ;
   - `contractionsLastHour`, `medications` : sur la fiche d'un adulte (H8.1, H1.14) ;
   - `firstDay`, `noChild` : les états vides.
-- `night` : en mode nuit, la dernière tétée, le côté suggéré, la nuit en une ligne.
+- `night` : en mode nuit, le dernier repas (tétée ou biberon, le plus récent, décision de Thomas du 21 déc.), le côté suggéré (après une tétée), la nuit en une ligne.
 - `quickEntry` : pour le +, les saisies activées pour cette personne et leur valeur probable : côté suggéré, volume du dernier biberon, temps d'éveil, dose due, dernière température, quantité de la dernière poche, numéro de la prochaine poche.
 
 L'ordre automatique suit la plage de nuit ; minuteur et fièvre sont toujours en tête. Pour un aidant, la réponse ne contient que les cartes de son mode (H5.8, qui fait foi sur H1.11 : prochain sommeil, dernières fois, frise des 24 h) et la carte Congélateur (`bagCount`, `totalMl` : « 7 poches · 820 ml »), seulement si le congélateur du foyer est activé.

@@ -82,6 +82,22 @@ class TodayTest {
     }
 
     @Test
+    fun `la nuit - un enfant au biberon, le bloc donne le dernier biberon`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(testDeps(mailbox = mailbox)) {
+            val client = authClient()
+            val parent = client.someone(mailbox)
+            val lea = client.newChild(parent).id
+            client.newEvent(parent, putRequest(lea, "bottle", "2026-03-29T00:30:00Z", details = """{"volumeMl":120,"contents":"formula"}"""))
+
+            val night = assertNotNull(client.todayOf(parent, lea).night)
+            assertEquals("bottle", night.lastFeed?.type)
+            assertNull(night.lastFeedSide)
+            assertNull(night.suggestedSide)
+        }
+    }
+
+    @Test
     fun `le matin - resume de la nuit en tete, fievre ancienne absente, cartes masquees et ordre fixe`() {
         val mailbox = InMemoryEmailSender()
         val clock = TestClock(Instant.parse("2026-03-29T06:30:00Z")) // 08:30 à Paris

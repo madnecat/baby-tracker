@@ -149,6 +149,7 @@ data class UpcomingDose(val medicationId: String, val name: String, val presetKe
 /** Le mode nuit (H1.5) : la dernière tétée, le côté suggéré, la nuit en une ligne. */
 @Serializable
 data class NightModeResponse(
+    /** Le dernier repas : tétée ou biberon (le plus récent des deux). */
     val lastFeed: EventResponse? = null,
     val lastFeedSide: String? = null,
     val suggestedSide: String? = null,

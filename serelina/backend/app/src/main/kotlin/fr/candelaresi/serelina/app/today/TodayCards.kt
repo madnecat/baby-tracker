@@ -142,10 +142,14 @@ internal class TodayCards(private val d: TodayData) {
         .mapNotNull { m -> m.state.nextPossibleAt?.takeIf { Instant.parse(it) > now }?.let { UpcomingDose(m.id, m.name, m.presetKey, it) } }
         .sortedBy { Instant.parse(it.possibleAt) }
 
-    private fun nightMode(tonight: NightSummary) = NightModeResponse(
-        lastFeed = lastFeed?.toResponse(),
-        lastFeedSide = lastFeed?.let { FeedSides.lastSide(it.event)?.code },
-        suggestedSide = FeedSides.suggestedNext(lastFinishedFeed, now)?.code,
-        tonight = tonight.toCard(),
-    )
+    /** Le bloc de nuit (H1.5) : le dernier repas, tétée ou biberon (décision de Thomas du 21 déc.), et le côté d'une tétée. */
+    private fun nightMode(tonight: NightSummary): NightModeResponse {
+        val lastMeal = listOfNotNull(lastFeed, d.latest[EventType.BOTTLE]).maxByOrNull { it.event.startedAt }
+        return NightModeResponse(
+            lastFeed = lastMeal?.toResponse(),
+            lastFeedSide = lastMeal?.let { FeedSides.lastSide(it.event)?.code },
+            suggestedSide = FeedSides.suggestedNext(lastFinishedFeed, now)?.code,
+            tonight = tonight.toCard(),
+        )
+    }
 }
