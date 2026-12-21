@@ -1,4 +1,4 @@
-# Handover — où on en est (2026-12-20, B-106 faite)
+# Handover — où on en est (2026-12-21, B-107 faite)
 
 ## Où on en est
 
@@ -42,7 +42,10 @@
   - Jour J : la date prévue est gardée (sans usage en v1.0), les essentiels jamais choisis s'activent, « Grossesse et contractions » se masque sur les fiches adultes s'il ne reste plus d'enfant à venir. La référence OMS est gardée si le sexe change (« demandée une seule fois »).
   - **Retour arrière vers la 0.6.0** : vérifier d'abord qu'aucun enfant à venir n'est sans prénom (commande dans `operations.md`, « Retour arrière »).
 - **Reporté de B-106** : `invalid()` et `notFound()` vers `app/http`, colonnes typées pour `kind` / `sex` → **P-09** ; avis temps réel `household` après ces changements → **B-107** ; écrans (suppression d'un enfant, enfant à venir sans prénom, H7.5 en deux lignes, bornes des dates, légende du jour J, où activer « Grossesse et contractions ») → **B-011** (`design/todo.md`).
-- **Prochaine carte : B-107 (saisies et minuteurs)**. En parallèle C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
+- **B-107 (saisies et minuteurs) : fait**, PR #56 mergée le 2026-12-21. Routes `PUT` (id créé par l'app, idempotent), `PATCH`, `DELETE …/events/{eventId}` et `POST …/events/{eventId}/timer` (`pause`, `resume`, `switchSide`, `stop`) ; 9 types (`domain/event` : `EventType`, `EventDetails`, `BreastfeedingDetails`, objets métier `Event` et `Timer`, deux minuteurs au plus, jamais deux du même type). Temps réel : WebSocket `/live`, `NOTIFY` dans la transaction, une connexion `LISTEN` par copie de l'API (`LiveListener`, `LiveHub`), premier message `ready`, fermetures `1008` / `1013`, `503` tant que l'écoute n'est pas posée. Pas de migration. Logs `live.listener.failed`, `live.recheck.failed`. Scénario Postman 10. Version 0.8.0. Détail : `api.md` (« Saisies et minuteurs », « Temps réel »), `base-de-donnees.md` (« Fait en B-107 »), `operations.md` (vérification avec deux copies).
+- **Décisions de B-107** : une seule qualité par tétée (Thomas, 21 déc.) ; seule la tétée se met en pause (comme la 0.20) ; un aidant change ses saisies, un minuteur en cours ou arrêté depuis moins de 15 minutes.
+- **Reporté de B-107** : début d'une tétée en cours déplacé plus tard, ordre des verrous d'un conflit d'identifiant → **P-09** ; `LiveKind` vers le contrat (avec `medication`) → **B-108** ; tests du temps réel entre foyers et file pleine, plafond de connexions par session → **B-114** ; 11 écarts de maquettes (pause du sommeil, état « en pause », H3.5, unités…) → **B-011** (`design/todo.md`) ; mode hors ligne des apps → **P-12** (après la v1, Thomas, 21 déc.). Question ouverte : le temps sur le ventre reste en v1.0 tant que Thomas ne dit pas le contraire (HB-001).
+- **Prochaine carte : B-108 (médicaments)**, seulement quand Thomas la demande. En parallèle C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
 - **Mise en ligne de la 0.7.0** : sur le VPS, dans `~/serelina` : `git pull` puis `serelina/deploy/k3s/scripts/deploy.sh c5b3da83bb5e9bfbd7d9d339707ea51f629452c7` (commit de merge de la PR #54 ; la migration `V005` passe avant les pods).
 - La 0.20 tourne sur le **VPS** (Docker Compose), pas sur le Pi : le skill `deploy` du dépôt est à mettre à jour (il vise encore le Pi ; la v1 se déploie avec `operations.md`).
 
