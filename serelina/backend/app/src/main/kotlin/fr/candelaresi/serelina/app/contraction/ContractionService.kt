@@ -5,6 +5,8 @@ import fr.candelaresi.serelina.app.household.notFound
 import fr.candelaresi.serelina.app.person.personIdOf
 import fr.candelaresi.serelina.contract.ContractionsResponse
 import fr.candelaresi.serelina.domain.AccountId
+import fr.candelaresi.serelina.domain.EventId
+import fr.candelaresi.serelina.domain.contraction.ContractionSeries
 import fr.candelaresi.serelina.domain.person.PersonKind
 import fr.candelaresi.serelina.persistence.household.contractions
 import fr.candelaresi.serelina.persistence.household.findPerson
@@ -29,11 +31,20 @@ class ContractionService(
     /** `GET …/persons/{p}/contractions?series=` : les séries, la dernière heure, la série demandée (ou la plus récente). */
     fun read(accountId: AccountId, rawHouseholdId: String?, rawPersonId: String?, rawSeries: String?): ContractionsResponse {
         val personId = personIdOf(rawPersonId)
-        val series = seriesIdOf(rawSeries)
         val now = Instant.now(clock)
         return access.inParentHousehold(accountId, rawHouseholdId) { household ->
             if (findPerson(household, personId)?.kind != PersonKind.ADULT) throw notFound()
-            contractionsView(contractions(household, personId), now, series)
+            // Lue après les droits : un aidant ou un inconnu reçoit 403 ou 404, jamais 400.
+            val requested = seriesIdOf(rawSeries)
+            val grouped = ContractionSeries.group(contractions(household, personId))
+            contractionsView(grouped, selectedSeries(grouped, requested), now)
         }
     }
+
+    /**
+     * La série à ouvrir : celle qui contient la contraction [requested] ; `404` si ce n'est pas (ou plus) une
+     * contraction de cette personne. Sans [requested], la plus récente (`null` s'il n'y en a aucune).
+     */
+    private fun selectedSeries(series: List<ContractionSeries>, requested: EventId?): ContractionSeries? =
+        if (requested == null) series.lastOrNull() else series.firstOrNull { it.contains(requested) } ?: throw notFound()
 }

@@ -3,6 +3,7 @@ package fr.candelaresi.serelina.app.contraction
 import fr.candelaresi.serelina.app.auth.authClient
 import fr.candelaresi.serelina.app.auth.errorCode
 import fr.candelaresi.serelina.app.auth.withBearer
+import fr.candelaresi.serelina.app.event.deleteEvent
 import fr.candelaresi.serelina.app.event.newEvent
 import fr.candelaresi.serelina.app.event.putRequest
 import fr.candelaresi.serelina.app.household.Someone
@@ -94,6 +95,12 @@ class ContractionsTest {
             assertEquals(alert.id, opened.selected?.summary?.id)
             assertEquals("strong", opened.selected?.contractions?.single()?.intensity)
             assertEquals(40L, opened.selected?.contractions?.single()?.durationSeconds)
+
+            // Par n'importe quelle contraction de la série (ici la 3e) ; supprimée, elle n'ouvre plus rien.
+            val third = selected.contractions[2].id
+            assertEquals(tonight.id, client.contractions(parent, adult, series = third).body<ContractionsResponse>().selected?.summary?.id)
+            assertEquals(204, client.deleteEvent(parent, third).status.value)
+            assertEquals(ErrorCode.NOT_FOUND, client.contractions(parent, adult, series = third).errorCode())
         }
     }
 
@@ -116,6 +123,24 @@ class ContractionsTest {
 
             val nanny = client.join(parent, client.someone(mailbox, "Sam"), "caregiver")
             assertEquals(ErrorCode.FORBIDDEN_ROLE, client.contractions(nanny, adult).errorCode())
+            // Les droits passent avant la lecture de ?series= : jamais 400 pour l'aidant.
+            assertEquals(ErrorCode.FORBIDDEN_ROLE, client.contractions(nanny, adult, series = "pas-un-id").errorCode())
+
+            // Isolation : une autre fiche du foyer, un autre foyer, une saisie qui n'est pas une contraction.
+            val other = client.join(parent, client.someone(mailbox, "Charlie"), "parent")
+            val otherAdult = client.householdOf(parent).persons.single { it.kind == "adult" && it.id != adult }.id
+            client.setFeature(parent, otherAdult, "contractions", true)
+            val theirs = client.newEvent(other, contraction(otherAdult, "2026-03-29T01:10:00Z", "2026-03-29T01:11:00Z"))
+            assertEquals(ErrorCode.NOT_FOUND, client.contractions(parent, adult, series = theirs.id).errorCode())
+            val bottle = client.newEvent(parent, putRequest(lea.id, "bottle", startedAt = "2026-03-29T01:00:00Z", details = """{"volumeMl":90,"contents":"formula"}"""))
+            assertEquals(ErrorCode.NOT_FOUND, client.contractions(parent, adult, series = bottle.id).errorCode())
+
+            val elsewhere = client.someone(mailbox, "Robin")
+            val elsewhereAdult = client.householdOf(elsewhere).persons.single { it.kind == "adult" }.id
+            client.setFeature(elsewhere, elsewhereAdult, "contractions", true)
+            val foreign = client.newEvent(elsewhere, contraction(elsewhereAdult, "2026-03-29T01:00:00Z", "2026-03-29T01:01:00Z"))
+            assertEquals(ErrorCode.NOT_FOUND, client.contractions(parent, elsewhereAdult).errorCode())
+            assertEquals(ErrorCode.NOT_FOUND, client.contractions(parent, adult, series = foreign.id).errorCode())
 
             val stranger = client.someone(mailbox, "Noa")
             assertEquals(ErrorCode.NOT_FOUND, client.contractions(stranger.copy(householdId = parent.householdId), adult).errorCode())

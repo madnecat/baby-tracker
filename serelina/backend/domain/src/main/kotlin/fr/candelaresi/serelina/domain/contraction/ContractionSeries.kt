@@ -75,3 +75,6 @@ class ContractionSeries private constructor(val entries: List<SeriesEntry>) {
         }
     }
 }
+
+/** Une contraction dans sa série, avec l'écart depuis le **début** de la précédente (début à début, comme la 0.20). */
+data class SeriesEntry(val contraction: Contraction, val gapFromPrevious: Duration?)

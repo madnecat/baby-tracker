@@ -36,7 +36,7 @@ data class ContractionSpreadResponse(
     val meanSeconds: Long,
 )
 
-/** Les contractions commencées dans les dernières [minutes] minutes : « Dernière heure » (H8.1), onglets 1 h / 2 h (H8.4). */
+/** Les contractions de la série la plus récente commencées dans les dernières [minutes] minutes : « Dernière heure » (H8.1), onglets 1 h / 2 h (H8.4). */
 @Serializable
 data class ContractionWindowResponse(
     val minutes: Int,

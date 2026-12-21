@@ -131,4 +131,13 @@ class ContractionSeriesTest {
         assertEquals(first.id, series.id)
         assertTrue(series.contains(second.id))
     }
+
+    @Test
+    fun `durees tronquees a la seconde, la moyenne reste entre la plus courte et la plus longue`() {
+        val a = Contraction(EventId.random(), t0, t0.plusMillis(59_600), null)
+        val b = Contraction(EventId.random(), t0.plusMillis(119_200), t0.plusMillis(178_800), null)
+        val durations = ContractionSeries.group(listOf(a, b)).single().durations!!
+        assertEquals(59L to 59L, durations.min.seconds to durations.max.seconds)
+        assertEquals(59L, durations.mean.seconds)
+    }
 }

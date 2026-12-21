@@ -26,6 +26,7 @@ fun JdbcTransaction.contractions(householdId: HouseholdId, personId: PersonId): 
         }
         .orderBy(EventsTable.startedAt to SortOrder.ASC, EventsTable.id to SortOrder.ASC)
         .map {
-            val details = EventDetails.trusted(EventType.CONTRACTION, it[EventsTable.details]) as ContractionDetails
+            val details = EventDetails.trusted(EventType.CONTRACTION, it[EventsTable.details]) as? ContractionDetails
+                ?: error("Contraction ${it[EventsTable.id]} has unexpected details")
             Contraction(it[EventsTable.id], it[EventsTable.startedAt], it[EventsTable.endedAt], details.intensity)
         }
