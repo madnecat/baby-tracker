@@ -3,6 +3,7 @@ package fr.candelaresi.serelina.app.today
 import fr.candelaresi.serelina.app.freezer.FreezerSnapshot
 import fr.candelaresi.serelina.app.history.ENTRY_AHEAD
 import fr.candelaresi.serelina.app.history.SLEEP_HISTORY
+import fr.candelaresi.serelina.app.history.ofEnabled
 import fr.candelaresi.serelina.app.household.HouseholdAccess
 import fr.candelaresi.serelina.app.household.notFound
 import fr.candelaresi.serelina.app.medication.medicationView
@@ -45,14 +46,14 @@ class TodayService(private val access: HouseholdAccess, private val clock: Clock
             val parent = member.role.managesHousehold
             if (member.role.seesChildrenOnly && person.kind != PersonKind.CHILD) throw notFound()
             val row = checkNotNull(findHousehold(household))
-            val latest = latestEvents(household, personId, LATEST_TYPES)
+            val latest = latestEvents(household, personId, LATEST_TYPES).ofEnabled(person.features)
             val freezerShown = row.freezerEnabled && person.kind == PersonKind.CHILD
             TodayData(
                 now = now,
                 person = person,
                 parent = parent,
                 nightRange = NightRange(row.nightStart, row.nightEnd, ZoneId.of(row.timezone.value)),
-                history = personEvents(household, personId, now.minus(SLEEP_HISTORY), now.plus(ENTRY_AHEAD)),
+                history = personEvents(household, personId, now.minus(SLEEP_HISTORY), now.plus(ENTRY_AHEAD)).ofEnabled(person.features),
                 latest = latest,
                 hasEverEntered = firstEventStart(household, personId) != null,
                 householdHasChild = listPersons(household, childrenOnly = true).isNotEmpty(),

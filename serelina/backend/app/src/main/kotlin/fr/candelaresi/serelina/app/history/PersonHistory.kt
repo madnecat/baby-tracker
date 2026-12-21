@@ -44,33 +44,44 @@ internal class PersonHistory(
     val events: List<Event> = rows.map { it.event }
 
     /** Ce que lisent les graphiques sur les jours [period] (les saisies chargées doivent les couvrir). */
-    fun input(period: List<CalendarDay>): TrendInput {
+    fun input(period: List<CalendarDay>, withWakeWindows: Boolean = true): TrendInput {
         val sleeps = sleepIntervals(events, now)
         return TrendInput(
             days = TrendDays(period, now, firstEntry),
             now = now,
             events = events,
             sleeps = sleeps,
-            wakeWindows = sleeps.wakeWindows(events, person.birthDate, now, days.zone),
+            wakeWindows = if (withWakeWindows) sleeps.wakeWindows(events, person.birthDate, now, days.zone) else emptyList(),
             nightRange = nightRange,
             medicationNames = medicationNames,
         )
     }
 
     companion object {
-        /** [from] : depuis quand lire les saisies, d'après les jours du foyer (son fuseau) et la date d'aujourd'hui. */
-        fun JdbcTransaction.loadHistory(household: HouseholdId, personId: PersonId, now: Instant, from: (CalendarDays, LocalDate) -> Instant): PersonHistory {
+        /**
+         * [window] : de quand à quand lire les saisies (la fin : `null` jusqu'à maintenant), d'après les jours et la
+         * plage de nuit du foyer et la date d'aujourd'hui. Seules les saisies des fonctions activées sont gardées.
+         */
+        fun JdbcTransaction.loadHistory(
+            household: HouseholdId,
+            personId: PersonId,
+            now: Instant,
+            window: (CalendarDays, NightRange, LocalDate) -> Pair<Instant, Instant?>,
+        ): PersonHistory {
             val person = findPerson(household, personId) ?: throw notFound()
             val row = checkNotNull(findHousehold(household))
             val zone = ZoneId.of(row.timezone.value)
             val calendar = CalendarDays(zone)
-            val rows = personEvents(household, personId, from(calendar, calendar.dateOf(now)), now.plus(ENTRY_AHEAD))
+            val nightRange = NightRange(row.nightStart, row.nightEnd, zone)
+            val (from, until) = window(calendar, nightRange, calendar.dateOf(now))
+            val end = until?.plus(PERIOD_TAIL)?.let { minOf(it, now.plus(ENTRY_AHEAD)) } ?: now.plus(ENTRY_AHEAD)
+            val rows = personEvents(household, personId, from, end).ofEnabled(person.features)
             val names = rows.mapNotNull { it.event.medicationId }.distinct()
                 .mapNotNull { id -> findMedication(household, id)?.let { id to it.medication.name } }.toMap()
             return PersonHistory(
                 person = person,
                 days = calendar,
-                nightRange = NightRange(row.nightStart, row.nightEnd, zone),
+                nightRange = nightRange,
                 firstEntry = firstEventStart(household, personId)?.atZone(zone)?.toLocalDate(),
                 rows = rows,
                 medicationNames = names,

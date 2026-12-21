@@ -37,8 +37,10 @@ class TrendsService(private val access: HouseholdAccess, private val clock: Cloc
         return access.inParentHousehold(accountId, rawHouseholdId) { household ->
             val period = rawPeriod?.let { TrendPeriod.parse(it) ?: invalid("period", "period must be 7d, 30d or 3m") } ?: TrendPeriod.DAYS_7
             val chart = rawChart?.let { TrendChart.parse(it) ?: invalid("chart", "unknown chart") }
-            val history = loadHistory(household, personId, now) { calendar, today ->
-                minOf(calendar.day(period.firstDay(today)).from, now.minus(SLEEP_HISTORY))
+            // Depuis le début de la nuit qui finit le matin du premier jour (« Nuit et siestes » la compte).
+            val history = loadHistory(household, personId, now) { calendar, nights, today ->
+                val first = period.firstDay(today)
+                minOf(nights.nightEndingOn(first).from, calendar.day(first).from, now.minus(SLEEP_HISTORY)) to null
             }
             val features = history.person.features
             val available = TrendChart.entries.filter { it.availableWith(features) }

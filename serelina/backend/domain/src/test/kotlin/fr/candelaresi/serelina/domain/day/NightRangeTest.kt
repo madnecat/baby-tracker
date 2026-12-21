@@ -39,4 +39,12 @@ class NightRangeTest {
         assertTrue(late.isNight(Instant.parse("2026-06-15T00:00:00Z")))
         assertFalse(late.isNight(Instant.parse("2026-06-14T21:00:00Z")))
     }
+
+    @Test
+    fun `un debut de plage dans l'heure sautee ne fait pas d'erreur`() {
+        val gap = NightRange(LocalTime.of(2, 30), LocalTime.of(6, 0), paris)
+        // 03:10 le 29 mars (01:10Z) : l'heure dit « nuit », mais la nuit commence à 03:30 (02:30 n'existe pas).
+        assertNull(gap.current(Instant.parse("2026-03-29T01:10:00Z")))
+        assertEquals(Instant.parse("2026-03-29T01:30:00Z"), gap.current(Instant.parse("2026-03-29T02:00:00Z"))?.from)
+    }
 }

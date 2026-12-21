@@ -32,8 +32,9 @@ class JournalService(private val access: HouseholdAccess, private val clock: Clo
         val now = Instant.now(clock)
         return access.inParentHousehold(accountId, rawHouseholdId) { household ->
             val date = dateOf("date", rawDate)
-            val filter = rawType?.let { JournalGroup.parse(it) ?: invalid("type", "unknown type") }
-            val history = loadHistory(household, personId, now) { calendar, today -> calendar.day(date ?: today).from }
+            val parsed = rawType?.let { JournalGroup.parse(it) ?: invalid("type", "unknown type") }
+            val history = loadHistory(household, personId, now) { calendar, _, today -> calendar.day(date ?: today).let { it.from to it.to } }
+            val filter = parsed?.also { if (!it.availableWith(history.person.features)) invalid("type", "this type is not enabled for this person") }
             val day = history.days.day(date ?: history.today)
             val events = history.events
             val view = JournalDay.of(day, events, sleepIntervals(events, now), history.person.features, filter, now)
@@ -68,25 +69,33 @@ class JournalService(private val access: HouseholdAccess, private val clock: Clo
     }
 
     private fun JdbcTransaction.week(household: HouseholdId, personId: PersonId, now: Instant, start: LocalDate?, rawTypes: String?): JournalPeriodResponse {
-        val groups = rawTypes?.split(',')?.filter { it.isNotBlank() }
-            ?.map { JournalGroup.parse(it.trim()) ?: invalid("types", "unknown type") }?.toSet()
-            ?: JournalGroup.WEEK_DEFAULTS.toSet()
-        val history = loadHistory(household, personId, now) { calendar, today -> calendar.day(JournalPeriod.weekStart(start ?: today)).from }
+        val chosen = rawTypes?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
+            ?.map { JournalGroup.parse(it) ?: invalid("types", "unknown type") }?.toSet()
+        if (chosen != null && chosen.isEmpty()) invalid("types", "types must name at least one type")
+        val history = loadHistory(household, personId, now) { calendar, _, today ->
+            val monday = JournalPeriod.weekStart(start ?: today)
+            calendar.day(monday).from to calendar.day(monday.plusDays(6)).to
+        }
+        val features = history.person.features
+        if (chosen != null && chosen.any { !it.availableWith(features) }) invalid("types", "a type is not enabled for this person")
+        val groups = chosen ?: JournalGroup.WEEK_DEFAULTS.filter { it.availableWith(features) }.toSet()
         val monday = JournalPeriod.weekStart(start ?: history.today)
         val days = history.days.range(monday, monday.plusDays(6))
-        return journalWeekView(JournalPeriod.week(history.input(days), groups), now)
+        return journalWeekView(JournalPeriod.week(history.input(days, withWakeWindows = false), groups), now)
     }
 
     private fun JdbcTransaction.month(household: HouseholdId, personId: PersonId, now: Instant, start: LocalDate?, rawMeasure: String?): JournalPeriodResponse {
         val measure = rawMeasure?.let { JournalGroup.parse(it)?.takeIf { g -> g in JournalPeriod.MONTH_MEASURES } ?: invalid("measure", "measure must be sleep, feeds or diapers") }
             ?: JournalGroup.SLEEP
-        val history = loadHistory(household, personId, now) { calendar, today ->
-            calendar.day(YearMonth.from(start ?: today).minusMonths(1).atDay(1)).from
+        val history = loadHistory(household, personId, now) { calendar, _, today ->
+            val month = YearMonth.from(start ?: today)
+            calendar.day(month.minusMonths(1).atDay(1)).from to calendar.day(month.atEndOfMonth()).to
         }
+        if (!measure.availableWith(history.person.features)) invalid("measure", "this measure is not enabled for this person")
         val month = YearMonth.from(start ?: history.today)
         val previous = month.minusMonths(1)
         val days = history.days.range(month.atDay(1), month.atEndOfMonth())
         val previousDays = history.days.range(previous.atDay(1), previous.atEndOfMonth())
-        return journalMonthView(JournalPeriod.month(history.input(days), month, measure, history.input(previousDays)), now)
+        return journalMonthView(JournalPeriod.month(history.input(days, withWakeWindows = false), month, measure, history.input(previousDays, withWakeWindows = false)), now)
     }
 }

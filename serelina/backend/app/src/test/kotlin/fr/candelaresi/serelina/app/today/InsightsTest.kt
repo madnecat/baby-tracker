@@ -10,6 +10,7 @@ import fr.candelaresi.serelina.app.household.someone
 import fr.candelaresi.serelina.app.mail.InMemoryEmailSender
 import fr.candelaresi.serelina.app.person.newChild
 import fr.candelaresi.serelina.app.person.setFeature
+import fr.candelaresi.serelina.app.person.setFeature
 import fr.candelaresi.serelina.app.serelinaTest
 import fr.candelaresi.serelina.app.testDeps
 import fr.candelaresi.serelina.contract.DisplayPreferencesBody
@@ -56,6 +57,7 @@ class InsightsTest {
             val minutes = sleep.series.single { it.key == "minutes" }
             // Le 28 : 19:30 → 23:00 puis 23:25 → minuit (heure d'hiver) ; le 29 : minuit → 03:00 (heure d'été).
             assertEquals(listOf(245L, 120L), minutes.values.takeLast(2))
+            assertEquals(List(5) { null }, minutes.values.take(5), "Rien avant la première saisie (pas de zéros)")
             assertEquals(245.0, minutes.average, "Seul le 28 est un jour fini depuis la première saisie")
             assertEquals(listOf(2L, 0L), sleep.series.single { it.key == "count" }.values.takeLast(2))
             assertEquals(210.0, sleep.figures.single { it.key == "longestMinutes" }.value)
@@ -66,6 +68,46 @@ class InsightsTest {
             assertEquals(400, client.trends(parent, lea, period = "1y").status.value)
             assertEquals(400, client.trends(parent, lea, chart = "weather").status.value)
             assertEquals(404, client.trends(parent, lea, chart = "tummy_time").status.value)
+        }
+    }
+
+    @Test
+    fun `tendances sur 30 jours - la nuit qui finit le matin du premier jour compte en entier`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(testDeps(mailbox = mailbox)) {
+            val client = authClient()
+            val parent = client.someone(mailbox)
+            val lea = client.newChild(parent).id
+            client.setFeature(parent, lea, "night_and_naps", true)
+            // Premier jour des 30 jours : le 28 février. Sa nuit commence le 27 à 19:00 (18:00Z).
+            client.newEvent(parent, putRequest(lea, "sleep", "2026-02-27T18:30:00Z", "2026-02-27T21:30:00Z"))
+            client.newEvent(parent, putRequest(lea, "sleep", "2026-02-27T22:00:00Z", "2026-02-28T05:00:00Z"))
+
+            val trends = client.trends(parent, lea, period = "30d", chart = "night_and_naps").body<TrendsResponse>()
+            assertEquals("2026-02-28", trends.dates.first())
+            assertEquals(180L + 420L, trends.charts.single().series.single { it.key == "night" }.values.first())
+        }
+    }
+
+    @Test
+    fun `une fonction coupee ne s'affiche plus - Aujourd'hui, Journal`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(testDeps(mailbox = mailbox)) {
+            val client = authClient()
+            val parent = client.someone(mailbox)
+            val lea = client.newChild(parent).id
+            client.sleeps(parent, lea)
+            client.setFeature(parent, lea, "diapers", false)
+
+            val today = client.todayOf(parent, lea)
+            assertEquals(0, today.last24h?.diapers)
+            assertTrue(today.last24h!!.latest.none { it.type == "diaper" })
+            val day = client.journalDay(parent, lea, date = "2026-03-29").body<JournalDayResponse>()
+            assertTrue(day.entries.none { it.event.type == "diaper" })
+            assertEquals(400, client.journalDay(parent, lea, type = "diapers").status.value)
+            assertEquals(400, client.journalPeriod(parent, lea, "week", types = "sleep,diapers").status.value)
+            assertEquals(400, client.journalPeriod(parent, lea, "week", types = ",").status.value)
+            assertEquals(400, client.journalPeriod(parent, lea, "month", measure = "diapers").status.value)
         }
     }
 

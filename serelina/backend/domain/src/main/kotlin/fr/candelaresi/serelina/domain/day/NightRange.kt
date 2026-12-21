@@ -43,7 +43,7 @@ class NightRange(val start: LocalTime, val end: LocalTime, val zone: ZoneId) {
     fun current(now: Instant): Night? {
         if (!isNight(now)) return null
         val today = now.atZone(zone).toLocalDate()
-        return listOf(nightEndingOn(today), nightEndingOn(today.plusDays(1))).first { now >= it.from && now < it.to }
+        return listOf(nightEndingOn(today), nightEndingOn(today.plusDays(1))).firstOrNull { now >= it.from && now < it.to }
     }
 
     /** Le matin : hors de la plage, depuis moins de [MORNING] après sa fin (le résumé de la nuit s'affiche, H1.1). */

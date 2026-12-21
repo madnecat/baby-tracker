@@ -39,8 +39,9 @@ class TrendDays(val days: List<CalendarDay>, private val now: Instant, private v
         !day.isPartial(now) && firstEntry != null && day.date >= firstEntry
     }
 
+    /** Une valeur par jour ; `null` avant la première saisie de la personne et pour un jour pas encore commencé. */
     fun series(key: String, unit: TrendUnit, value: (CalendarDay) -> Long?): TrendSeries {
-        val values = days.map(value)
+        val values = days.map { day -> if (firstEntry == null || day.date < firstEntry || day.from >= now) null else value(day) }
         return TrendSeries(key, unit, values, average(values))
     }
 
