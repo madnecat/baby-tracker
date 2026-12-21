@@ -57,17 +57,6 @@ data class EventResponse(
     val enteredBy: String?,
     val createdAt: String,
     val updatedAt: String,
-)
-
-/**
- * Un avis du temps réel (`GET /v1/households/{householdId}/live`, WebSocket) : quelque chose a changé, l'app
- * recharge l'écran concerné avec les appels habituels. Jamais de données. `kind` : `ready` (premier message :
- * la connexion reçoit les avis, l'app recharge son écran), `event` (avec `personId` et `id`), `household`,
- * `medication` (avec `personId`), `freezer`.
- */
-@Serializable
-data class LiveNotice(
-    val kind: String,
-    val personId: String? = null,
-    val id: String? = null,
+    /** Une prise de médicament (`PUT`, `PATCH`) : l'état de sa fiche après cette prise (B-108). */
+    val medication: MedicationResponse? = null,
 )

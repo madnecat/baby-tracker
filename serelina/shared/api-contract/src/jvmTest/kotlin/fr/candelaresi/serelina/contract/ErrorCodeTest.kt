@@ -40,6 +40,7 @@ class ErrorCodeTest {
         "SERVICE_UNAVAILABLE" to 503,
         "ALREADY_BORN" to 409,
         "ORIGIN_NOT_ALLOWED" to 403,
+        "MEDICATION_ALREADY_EXISTS" to 409,
     )
 
     @Test

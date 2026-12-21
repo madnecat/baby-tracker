@@ -14,17 +14,6 @@ import org.jetbrains.exposed.v1.core.TextColumnType
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import java.util.UUID
 
-/** Les sortes d'avis envoyés aux apps (`kind` de l'avis, api.md « Temps réel »). */
-object LiveKind {
-    const val EVENT = "event"
-    const val HOUSEHOLD = "household"
-    const val MEDICATION = "medication"
-    const val FREEZER = "freezer"
-
-    /** Le premier message d'une connexion : elle est branchée, l'app (re)charge son écran (jamais envoyé par `NOTIFY`). */
-    const val READY = "ready"
-}
-
 /**
  * Ce qu'un pod dit aux autres par PostgreSQL (`NOTIFY`, api.md « Temps réel ») : un changement dans un foyer,
  * à relayer aux apps branchées, ou des droits à revérifier pour un compte. Jamais de données de santé : des
@@ -32,7 +21,7 @@ object LiveKind {
  */
 sealed interface LiveSignal {
     /**
-     * Un avis à relayer aux apps du foyer : [kind] est une valeur de [LiveKind].
+     * Un avis à relayer aux apps du foyer : [kind] est une valeur de `LiveKind` (contrat).
      * [parentsOnly] : l'avis concerne une fiche adulte ou un écran de parent, un aidant ne le reçoit pas.
      */
     data class Notice(

@@ -11099,6 +11099,2001 @@
           }
         }
       ]
+    },
+    {
+      "name": "11. Médicaments (B-108)",
+      "description": "Un parent et un aidant : noms suggérés, fiches d'enfant (nom suggéré et « Autre… », une fois par jour), refus, dose donnée et état recalculé à partir de l'heure réelle, dose de l'aidant, modification, fiche du parent (404 pour l'aidant), retrait (les prises restent).",
+      "item": [
+        {
+          "name": "Préparer (nouvelle adresse, API joignable)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Deux comptes neufs à chaque exécution : adresses uniques, adresse IP fictive unique.",
+                  "const stamp = Date.now() + '-' + Math.floor(Math.random() * 1e6);",
+                  "const r = () => Math.floor(Math.random() * 254) + 1;",
+                  "pm.collectionVariables.set('email', 'foyer-parent-' + stamp + '@example.test');",
+                  "pm.collectionVariables.set('emailB', 'foyer-invite-' + stamp + '@example.test');",
+                  "pm.collectionVariables.set('password', 'Biberon-' + stamp);",
+                  "pm.collectionVariables.set('language', 'fr');",
+                  "pm.collectionVariables.set('clientIp', '10.' + r() + '.' + r() + '.' + r());",
+                  "['tokenA', 'tokenB', 'verifyToken', 'mailId', 'retry', 'householdId', 'householdB', 'inviteToken', 'invitationId', 'accountA', 'accountB', 'childId', 'adultId', 'medId', 'adultMedId', 'doseId', 'dose2Id'].forEach(v => pm.collectionVariables.unset(v));",
+                  "// Les identifiants des saisies sont choisis par l'app (PUT idempotent) : tirés ici.",
+                  "const uuid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, ch => { const n = Math.random() * 16 | 0; return (ch === 'x' ? n : (n & 0x3 | 0x8)).toString(16); });",
+                  "['doseId', 'dose2Id'].forEach(v => pm.collectionVariables.set(v, uuid()));",
+                  "// Les heures, relatives à maintenant (minutes avant) : la tétée commence il y a 20 min.",
+                  "const ago = m => new Date(Date.now() - m * 60000).toISOString().replace(/\\.\\d{3}Z$/, 'Z');",
+                  "[['t40', 40], ['t20', 20], ['t15', 15], ['t13', 13], ['t8', 8], ['t2', 2], ['t1', 1]].forEach(([k, m]) => pm.collectionVariables.set(k, ago(m)));",
+                  "pm.collectionVariables.set('tFuture', new Date(Date.now() + 60 * 60000).toISOString().replace(/\\.\\d{3}Z$/, 'Z'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('API joignable (HTTP 200)', () => pm.response.to.have.status(200));",
+                  "console.log('Compte de ce scénario :', pm.collectionVariables.get('email'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/version",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "version"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Tire deux adresses e-mail uniques (le parent et la personne invitée) et une adresse IP fictive, et vérifie que l'API répond."
+          }
+        },
+        {
+          "name": "Inscription (parent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 202', () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "signup"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Répond toujours 202.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mailpit : trouver l'e-mail de confirmation (parent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cherche dans Mailpit l'e-mail envoyé à l'adresse du scénario. Les e-mails partent en arrière-plan :",
+                  "// s'il n'est pas encore arrivé, on rejoue cette requête (jusqu'à 20 fois, une demi-seconde d'écart).",
+                  "const subjects = [\"Confirmez votre adresse e-mail\", \"Confirm your email address\"];",
+                  "const found = (pm.response.json().messages || []).filter(m => subjects.includes(m.Subject));",
+                  "const retry = Number(pm.collectionVariables.get('retry') || 0);",
+                  "if (found.length === 0 && retry < 20) {",
+                  "    pm.collectionVariables.set('retry', retry + 1);",
+                  "    pm.execution.setNextRequest(pm.info.requestId);",
+                  "    setTimeout(() => {}, 500);",
+                  "} else {",
+                  "    pm.collectionVariables.unset('retry');",
+                  "    pm.test('e-mail reçu dans Mailpit (' + subjects.join(' / ') + ')', () => pm.expect(found.length).to.be.above(0));",
+                  "    if (found.length) pm.collectionVariables.set('mailId', found[0].ID);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mailpitUrl}}/api/v1/search?query=to:\"{{email}}\"",
+              "host": [
+                "{{mailpitUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "to:\"{{email}}\""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "API de Mailpit : les e-mails reçus pour l'adresse du scénario, le plus récent en premier."
+          }
+        },
+        {
+          "name": "Mailpit : lire le lien de confirmation (parent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "// Le lien ressemble à http://localhost:8092/…#token=XXXX : le jeton est après #token=.",
+                  "const text = pm.response.json().Text || '';",
+                  "const match = text.match(/#token=([A-Za-z0-9_-]+)/);",
+                  "pm.test('le lien contient un jeton après #token=', () => pm.expect(match).to.not.be.null);",
+                  "if (match) pm.collectionVariables.set('verifyToken', match[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mailpitUrl}}/api/v1/message/{{mailId}}",
+              "host": [
+                "{{mailpitUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "message",
+                "{{mailId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Lit l'e-mail dans Mailpit et garde le jeton du lien."
+          }
+        },
+        {
+          "name": "Confirmer l'adresse (parent)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('tokenA', body.token);",
+                  "pm.collectionVariables.set('householdId', body.me.household.id);",
+                  "pm.collectionVariables.set('accountA', body.me.id);",
+                  "pm.test('rôle parent', () => pm.expect(body.me.household.role).to.eql('parent'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/auth/verify-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "verify-email"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Ouvre une session. Crée le foyer du parent.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{verifyToken}}\",\n  \"timezone\": \"{{timezone}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Inscription (personne invitée)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 202', () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "signup"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Répond toujours 202.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mailpit : trouver l'e-mail de confirmation (personne invitée)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cherche dans Mailpit l'e-mail envoyé à l'adresse du scénario. Les e-mails partent en arrière-plan :",
+                  "// s'il n'est pas encore arrivé, on rejoue cette requête (jusqu'à 20 fois, une demi-seconde d'écart).",
+                  "const subjects = [\"Confirmez votre adresse e-mail\", \"Confirm your email address\"];",
+                  "const found = (pm.response.json().messages || []).filter(m => subjects.includes(m.Subject));",
+                  "const retry = Number(pm.collectionVariables.get('retry') || 0);",
+                  "if (found.length === 0 && retry < 20) {",
+                  "    pm.collectionVariables.set('retry', retry + 1);",
+                  "    pm.execution.setNextRequest(pm.info.requestId);",
+                  "    setTimeout(() => {}, 500);",
+                  "} else {",
+                  "    pm.collectionVariables.unset('retry');",
+                  "    pm.test('e-mail reçu dans Mailpit (' + subjects.join(' / ') + ')', () => pm.expect(found.length).to.be.above(0));",
+                  "    if (found.length) pm.collectionVariables.set('mailId', found[0].ID);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mailpitUrl}}/api/v1/search?query=to:\"{{emailB}}\"",
+              "host": [
+                "{{mailpitUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "query",
+                  "value": "to:\"{{emailB}}\""
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "API de Mailpit : les e-mails reçus pour l'adresse du scénario, le plus récent en premier."
+          }
+        },
+        {
+          "name": "Mailpit : lire le lien de confirmation (personne invitée)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "// Le lien ressemble à http://localhost:8092/…#token=XXXX : le jeton est après #token=.",
+                  "const text = pm.response.json().Text || '';",
+                  "const match = text.match(/#token=([A-Za-z0-9_-]+)/);",
+                  "pm.test('le lien contient un jeton après #token=', () => pm.expect(match).to.not.be.null);",
+                  "if (match) pm.collectionVariables.set('verifyToken', match[1]);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mailpitUrl}}/api/v1/message/{{mailId}}",
+              "host": [
+                "{{mailpitUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "message",
+                "{{mailId}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Lit l'e-mail dans Mailpit et garde le jeton du lien."
+          }
+        },
+        {
+          "name": "Confirmer l'adresse (personne invitée)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('tokenB', body.token);",
+                  "pm.collectionVariables.set('householdB', body.me.household.id);",
+                  "pm.collectionVariables.set('accountB', body.me.id);",
+                  "pm.test('rôle parent', () => pm.expect(body.me.household.role).to.eql('parent'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/auth/verify-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "auth",
+                "verify-email"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Ouvre une session. Crée le foyer du parent.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{verifyToken}}\",\n  \"timezone\": \"{{timezone}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Inviter un aidant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('rôle caregiver', () => pm.expect(body.role).to.eql('caregiver'));",
+                  "pm.test('lien avec le jeton après #token=', () => pm.expect(body.url).to.match(/\\/invitation#token=[A-Za-z0-9_-]+$/));",
+                  "pm.collectionVariables.set('inviteToken', body.url.split('#token=')[1]);",
+                  "pm.collectionVariables.set('invitationId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/invitations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "invitations"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Parents seulement. Le lien (pour le QR code ou à partager) vaut 7 jours, une seule fois ; il n'apparaît que dans cette réponse.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"caregiver\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "La personne invitée accepte",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const me = pm.response.json();",
+                  "pm.test('dans le foyer qui invite', () => pm.expect(me.household.id).to.eql(pm.collectionVariables.get('householdId')));",
+                  "pm.test('rôle aidant', () => pm.expect(me.household.role).to.eql('caregiver'));",
+                  "pm.test('un aidant ne voit que les enfants', () => pm.expect(me.household.persons).to.eql([]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/invitations/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "invitations",
+                "accept"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Son foyer vide (créé à l'inscription) est supprimé. Répond comme /me.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{inviteToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ajouter un enfant né (Léa)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.test('un enfant né', () => pm.expect([p.kind, p.displayName, p.sex, p.birthDate]).to.eql(['child', 'Léa', 'female', '2026-01-12']));",
+                  "pm.test('les essentiels activés d\\'office', () => pm.expect(p.features).to.eql(['breastfeeding', 'bottle', 'diapers', 'sleep', 'medication_temperature']));",
+                  "pm.collectionVariables.set('childId', p.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Parents seulement (H7.4, Foyer → Ajouter un enfant). Date de naissance OU date prévue.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"displayName\": \"Léa\",\n  \"birthDate\": \"2026-01-12\",\n  \"sex\": \"female\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ma fiche (GET /me)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('adultId', pm.response.json().household.persons.find(p => p.kind === 'adult').id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "me"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Noms suggérés (H2.15)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('quatre noms suggérés', () => pm.expect(p.map(x => x.key)).to.eql(['paracetamol', 'ibuprofen', 'vitamin_d', 'iron']));",
+                  "pm.test('le nom seulement : ni dose ni délai', () => pm.expect(p.every(x => Object.keys(x).join() === 'key')).to.be.true);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/medication-presets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "medication-presets"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Ajouter le paracétamol de Léa (nom suggéré)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const m = pm.response.json();",
+                  "pm.collectionVariables.set('medId', m.id);",
+                  "pm.test('nom suggéré, rien donné encore', () => pm.expect([m.name, m.state.canGiveNow, m.state.nextPossibleAt]).to.eql(['Paracetamol', true, undefined]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/medications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "medications"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Le nom suggéré ne donne que le nom : dose, écart et maximum sont tapés par le parent.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"presetKey\": \"paracetamol\",\n  \"doseAmount\": 2.5,\n  \"doseUnit\": \"ml\",\n  \"intervalMinutes\": 360,\n  \"maxDosesPer24h\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ajouter le paracétamol une 2e fois : MEDICATION_ALREADY_EXISTS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('MEDICATION_ALREADY_EXISTS', () => pm.expect(pm.response.json().code).to.eql('MEDICATION_ALREADY_EXISTS'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/medications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "medications"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Une seule fiche par nom : sinon l'intervalle et le maximum ne verraient pas les prises de l'autre.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"presetKey\": \"paracetamol\",\n  \"doseAmount\": 2.5,\n  \"doseUnit\": \"ml\",\n  \"intervalMinutes\": 360\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Nom suggéré inconnu : VALIDATION_FAILED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('VALIDATION_FAILED', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED'));",
+                  "pm.test('champ presetKey', () => pm.expect(pm.response.json().field).to.eql('presetKey'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/medications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "medications"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"presetKey\": \"codeine\",\n  \"doseAmount\": 30,\n  \"doseUnit\": \"mg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Intervalle et une fois par jour ensemble : VALIDATION_FAILED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "pm.test('VALIDATION_FAILED', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/medications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "medications"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sirop\",\n  \"intervalMinutes\": 240,\n  \"daily\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ajouter la vitamine D (une fois par jour, « Autre… »)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('pas encore aujourd\\'hui', () => pm.expect(pm.response.json().state.givenToday).to.eql(false));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/medications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "medications"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Vitamine D (gouttes)\",\n  \"doseAmount\": 1,\n  \"doseUnit\": \"drop\",\n  \"daily\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "L'aidant ne peut pas ajouter de fiche : FORBIDDEN_ROLE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('FORBIDDEN_ROLE', () => pm.expect(pm.response.json().code).to.eql('FORBIDDEN_ROLE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/medications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "medications"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sirop\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Donner une dose (il y a 40 min) : l'état revient avec la prise (H2.14)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const e = pm.response.json();",
+                  "pm.test('dose de la fiche copiée', () => pm.expect([e.details.doseAmount, e.details.doseUnit]).to.eql([2.5, 'ml']));",
+                  "const next = new Date(new Date(pm.collectionVariables.get('t40')).getTime() + 360 * 60000).toISOString().replace(/\\.\\d{3}Z$/, 'Z');",
+                  "pm.test('prochaine dose : 6 h après la prise réelle', () => pm.expect([e.medication.state.canGiveNow, e.medication.state.nextPossibleAt]).to.eql([false, next]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/events/{{doseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "events",
+                "{{doseId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"personId\": \"{{childId}}\",\n  \"type\": \"medication\",\n  \"startedAt\": \"{{t40}}\",\n  \"medicationId\": \"{{medId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "L'aidant voit les fiches de Léa et leur état",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const l = pm.response.json();",
+                  "pm.test('deux fiches, la plus ancienne d\\'abord', () => pm.expect(l.map(m => m.name)).to.eql(['Paracetamol', 'Vitamine D (gouttes)']));",
+                  "pm.test('une prise sur 24 h', () => pm.expect(l[0].state.dosesLast24h).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/medications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "medications"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "L'aidant donne une dose aussi (une saisie)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('dose changée dans la feuille', () => pm.expect(pm.response.json().details.doseAmount).to.eql(2));",
+                  "pm.test('deux prises sur 24 h', () => pm.expect(pm.response.json().medication.state.dosesLast24h).to.eql(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/events/{{dose2Id}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "events",
+                "{{dose2Id}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "« Le serveur ne refuse jamais une dose trop tôt » : repère indicatif, pas un avis médical.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"personId\": \"{{childId}}\",\n  \"type\": \"medication\",\n  \"startedAt\": \"{{t2}}\",\n  \"medicationId\": \"{{medId}}\",\n  \"details\": {\n    \"doseAmount\": 2\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Modifier la fiche : toutes les 4 h (H2.16)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const m = pm.response.json();",
+                  "pm.test('nom suggéré gardé', () => pm.expect([m.presetKey, m.name, m.intervalMinutes]).to.eql(['paracetamol', 'Paracetamol', 240]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/medications/{{medId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "medications",
+                "{{medId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doseAmount\": 2.5,\n  \"doseUnit\": \"ml\",\n  \"intervalMinutes\": 240,\n  \"maxDosesPer24h\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Fiche de médicament du parent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('adultMedId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{adultId}}/medications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{adultId}}",
+                "medications"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"presetKey\": \"ibuprofen\",\n  \"doseAmount\": 400,\n  \"doseUnit\": \"mg\",\n  \"intervalMinutes\": 480,\n  \"maxDosesPer24h\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "L'aidant ne voit pas les fiches du parent : 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('NOT_FOUND', () => pm.expect(pm.response.json().code).to.eql('NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{adultId}}/medications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{adultId}}",
+                "medications"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Retirer le paracétamol (H2.17)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/medications/{{medId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "medications",
+                "{{medId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Retiré : plus dans la liste",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('reste la vitamine D', () => pm.expect(pm.response.json().map(m => m.name)).to.eql(['Vitamine D (gouttes)']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/medications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "medications"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Retirer une 2e fois : 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('NOT_FOUND', () => pm.expect(pm.response.json().code).to.eql('NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/medications/{{medId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "medications",
+                "{{medId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Rajouter le paracétamol : il revient avec ses prises (H2.17)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const m = pm.response.json();",
+                  "pm.test('même fiche', () => pm.expect(m.id).to.eql(pm.collectionVariables.get('medId')));",
+                  "pm.test('ses deux prises comptent encore', () => pm.expect([m.state.dosesLast24h, m.state.recentDoseTimes.length]).to.eql([2, 2]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{childId}}/medications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{childId}}",
+                "medications"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"presetKey\": \"paracetamol\",\n  \"doseAmount\": 2.5,\n  \"doseUnit\": \"ml\",\n  \"intervalMinutes\": 360,\n  \"maxDosesPer24h\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Les prises restent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('la prise est toujours là', () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('doseId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/events/{{doseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "events",
+                "{{doseId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Renvoyer la même prise répond 200 : elle existe toujours.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"personId\": \"{{childId}}\",\n  \"type\": \"medication\",\n  \"startedAt\": \"{{t40}}\",\n  \"medicationId\": \"{{medId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   ],
   "variable": [

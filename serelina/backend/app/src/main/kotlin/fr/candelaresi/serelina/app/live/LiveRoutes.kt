@@ -8,7 +8,7 @@ import fr.candelaresi.serelina.contract.ApiJson
 import fr.candelaresi.serelina.contract.ApiPaths
 import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.contract.LiveNotice
-import fr.candelaresi.serelina.persistence.live.LiveKind
+import fr.candelaresi.serelina.contract.LiveKind
 import io.ktor.http.HttpMethod
 import io.ktor.server.application.createRouteScopedPlugin
 import io.ktor.server.routing.Route

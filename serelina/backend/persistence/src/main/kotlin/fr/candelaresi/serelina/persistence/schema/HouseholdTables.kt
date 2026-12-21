@@ -85,13 +85,22 @@ object EventsTable : Table("events") {
     override val primaryKey = PrimaryKey(householdId, id)
 }
 
-/** Les fiches de médicaments : B-107 n'en lit que la dose (copiée dans une prise) ; le reste vient avec B-108. */
+/** Les fiches de médicaments (B-108 ; B-107 en lit la dose, copiée dans une prise). */
 object MedicationsTable : Table("medications") {
     val householdId = householdId("household_id")
     val id = medicationId("id")
     val personId = personId("person_id")
+    val name = text("name")
+    val presetKey = text("preset_key").nullable()
     val doseAmount = decimal("dose_amount", 10, 3).nullable()
     val doseUnit = text("dose_unit").nullable()
+    val intervalMinutes = integer("interval_minutes").nullable()
+    val maxDosesPer24h = integer("max_doses_per_24h").nullable()
+    val daily = bool("daily")
+    /** Rempli au retrait (H2.17) : la fiche n'est plus listée, ses prises restent. */
+    val archivedAt = instant("archived_at").nullable()
+    val createdAt = instant("created_at")
+    val updatedAt = instant("updated_at")
     override val primaryKey = PrimaryKey(householdId, id)
 }
 

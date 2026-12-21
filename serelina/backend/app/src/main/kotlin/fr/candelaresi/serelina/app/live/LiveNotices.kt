@@ -1,10 +1,11 @@
 package fr.candelaresi.serelina.app.live
 
-import fr.candelaresi.serelina.domain.EventId
 import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.domain.PersonId
+import fr.candelaresi.serelina.domain.event.Event
+import fr.candelaresi.serelina.domain.event.EventType
 import fr.candelaresi.serelina.domain.person.PersonKind
-import fr.candelaresi.serelina.persistence.live.LiveKind
+import fr.candelaresi.serelina.contract.LiveKind
 import fr.candelaresi.serelina.persistence.live.LiveSignal
 import fr.candelaresi.serelina.persistence.live.publishLive
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
@@ -19,6 +20,15 @@ import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 internal fun JdbcTransaction.householdChanged(householdId: HouseholdId, parentsOnly: Boolean = false) =
     publishLive(LiveSignal.Notice(householdId, LiveKind.HOUSEHOLD, parentsOnly = parentsOnly))
 
-/** Avis : cette saisie a changé. Une fiche adulte ne regarde que les parents. */
-internal fun JdbcTransaction.eventChanged(householdId: HouseholdId, personId: PersonId, eventId: EventId, kind: PersonKind) =
-    publishLive(LiveSignal.Notice(householdId, LiveKind.EVENT, personId, eventId, parentsOnly = kind == PersonKind.ADULT))
+/**
+ * Avis : cette saisie a changé. Une fiche adulte ne regarde que les parents. Une prise de médicament change
+ * aussi l'état de sa fiche (prochaine dose) : avis `medication` en plus (B-108).
+ */
+internal fun JdbcTransaction.eventChanged(householdId: HouseholdId, event: Event, kind: PersonKind) {
+    publishLive(LiveSignal.Notice(householdId, LiveKind.EVENT, event.personId, event.id, parentsOnly = kind == PersonKind.ADULT))
+    if (event.type == EventType.MEDICATION) medicationChanged(householdId, event.personId, kind)
+}
+
+/** Avis : les fiches de médicament de cette personne ou leur état ont changé (fiche, prise). Une fiche adulte ne regarde que les parents. */
+internal fun JdbcTransaction.medicationChanged(householdId: HouseholdId, personId: PersonId, kind: PersonKind) =
+    publishLive(LiveSignal.Notice(householdId, LiveKind.MEDICATION, personId, parentsOnly = kind == PersonKind.ADULT))

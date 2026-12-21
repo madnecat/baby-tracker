@@ -419,7 +419,7 @@ Le modèle reprend tout ce que la 0.20 stocke. Le détail, ligne par ligne, est 
 | `settings.feed_prompt` | non repris |
 | `events` | Médicament : `who` = `baby` → l'enfant ; `mom` ou pas de `who` → Maman. Température : `who` = `mom` → Maman, sinon l'enfant. Contraction → Maman. Tout le reste → l'enfant. Aucun minuteur en cours (un `ended_at` vide arrête l'import). Tétée : `side` et `tags` → `firstSide`, `sides`, `quality` (`both` = répartition vide). `valueC` → `tenthsC`. |
 | notes des températures et des sorties | non reprises : gardées dans l'archive de bascule |
-| médicaments saisis librement | une fiche `medications` par personne et par nom distinct. Dose, unité et intervalle de la prise la plus récente, chacun peut être vide. Fiche d'enfant : `preset_key` toujours vide. Archivée si la dernière prise date de plus de 30 jours |
+| médicaments saisis librement | une fiche `medications` par personne et par nom distinct. Dose, unité et intervalle de la prise la plus récente, chacun peut être vide. `preset_key` rempli si le nom est un nom suggéré (enfant ou adulte). Archivée si la dernière prise date de plus de 30 jours |
 | `growth_measurements` (kg, cm) | `growth_measurements` (g, mm) |
 | `milestone_completions` | pas de table en v1.0 : exportées et gardées avec les sauvegardes de la bascule, pour être reprises quand les premières fois reviendront (carte P-03) |
 | `freezer_bags` | `freezer_bags` (le statut `expired` reste `expired` ; `used_at` → `status_at` pour une poche utilisée ; `created_by` → `entered_by`). La 0.20 range déjà le congélateur par foyer |
@@ -516,4 +516,12 @@ Saisies, minuteurs et temps réel. Pas de migration : la table `events` de V002 
 4. **Deux minuteurs au plus par personne, et jamais deux du même type** (la règle de la carte, « une seule tétée en cours », étendue : deux sommeils en même temps n'ont pas de sens). La ligne de la personne est verrouillée (`FOR NO KEY UPDATE`) pour créer une saisie : deux téléphones qui démarrent en même temps passent l'un après l'autre. Pour changer une saisie, la personne puis la saisie sont verrouillées, toujours dans cet ordre.
 5. **`details` en `jsonb`** : un petit type de colonne pour Exposed (`Columns.kt`), sans le module JSON d'Exposed.
 6. **Temps réel** : `pg_notify('serelina_live', …)` dans la transaction qui écrit (envoyé au commit seulement, rien si elle est annulée ou rejouée), et une connexion par copie de l'API, hors du pool, qui fait `LISTEN` (`persistence/live`). Le contenu de l'avis : des identifiants et une sorte de changement, jamais de données de santé.
+
+## Fait en B-108 (2026-12-21)
+
+1. **Pas de migration** : la table `medications` de V002 suffit.
+2. **Objet métier `Medication`** (`domain/medication`) : nom (nom suggéré ou « Autre… »), dose habituelle facultative, règle (intervalle **ou** une fois par jour **ou** à la demande, maximum sur 24 h facultatif). `stateAt` calcule l'état à partir des heures réelles des prises (26 h de prises lues, et la plus récente de chaque fiche).
+3. **Noms suggérés** (`MedicationPresets`) : une liste dans le code, la même pour tous les pays et toutes les personnes en v1.0, **le nom seulement** (ni dose, ni délai, ni maximum : décision de Thomas, 21 déc.). `preset_key` + `name` anglais stocké (`Paracetamol`), l'app traduit.
+4. **Dépôt** `Medications.kt` en DSL Exposed : créer, lire (verrouillée), remplacer, archiver, fiches actives, heures des prises (`doseTimes`).
+5. **Retrait** : `archived_at` ; la fiche n'est plus listée, ses prises restent, et une prise peut encore la viser (notée après coup).
 

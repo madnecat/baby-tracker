@@ -35,6 +35,8 @@ import fr.candelaresi.serelina.app.live.LiveHub
 import fr.candelaresi.serelina.app.live.LiveService
 import fr.candelaresi.serelina.app.live.liveRoutes
 import fr.candelaresi.serelina.app.mail.TransactionalEmails
+import fr.candelaresi.serelina.app.medication.MedicationService
+import fr.candelaresi.serelina.app.medication.medicationRoutes
 import fr.candelaresi.serelina.app.person.ChildService
 import fr.candelaresi.serelina.app.person.FeatureService
 import fr.candelaresi.serelina.app.person.personRoutes
@@ -121,6 +123,7 @@ fun Application.serelina(deps: AppDependencies) {
     val features = FeatureService(access, deps.clock)
     // Les saisies, les minuteurs et le temps réel (B-107).
     val events = EventService(access, deps.clock)
+    val medications = MedicationService(access, deps.clock)
     val timers = TimerService(access, deps.clock)
     val live = LiveService(sessions, access, deps.webOrigin)
     val hub = LiveHub(LiveListener(deps.database))
@@ -138,6 +141,7 @@ fun Application.serelina(deps: AppDependencies) {
             invitationRoutes(sessions, invitations, joins, me, clientAddress)
             personRoutes(sessions, children, features)
             eventRoutes(sessions, events, timers)
+            medicationRoutes(sessions, medications)
             liveRoutes(live, hub, deps.liveRecheck)
             apiDocs(deps.version)
         }

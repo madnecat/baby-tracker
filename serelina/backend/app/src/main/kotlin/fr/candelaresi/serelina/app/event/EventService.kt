@@ -20,6 +20,7 @@ import fr.candelaresi.serelina.persistence.household.insertEvent
 import fr.candelaresi.serelina.persistence.household.lockEvent
 import fr.candelaresi.serelina.persistence.household.medicationDose
 import fr.candelaresi.serelina.persistence.household.runningTimers
+import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import java.time.Clock
 import java.time.Instant
 
@@ -47,14 +48,14 @@ class EventService(
             type = eventTypeOf(request.type),
             startedAt = instantOf("startedAt", request.startedAt) ?: invalid("startedAt", "Start is required"),
             endedAt = instantOf("endedAt", request.endedAt),
-            medicationId = medicationIdOf(request.medicationId),
+            medicationId = bodyMedicationIdOf(request.medicationId),
             details = request.details,
         )
         val now = Instant.now(clock)
         return access.inMemberHousehold(accountId, rawHouseholdId) { member ->
             val household = member.householdId
             val kind = lockPersonFor(member, draft.personId)
-            lockEvent(household, draft.id)?.let { return@inMemberHousehold replayed(it, draft, member, accountId) }
+            lockEvent(household, draft.id)?.let { return@inMemberHousehold replayed(it, draft, member, accountId, now) }
             if (draft.type.feature !in enabledFeaturesOf(household, draft.personId)) throw featureDisabled()
             val dose = draft.medicationId?.let {
                 medicationDose(household, draft.personId, it) ?: invalid("medicationId", "No such medication for this person")
@@ -62,17 +63,17 @@ class EventService(
             val event = Event.create(draft, accountId, now, dose).orThrow()
             if (event.isRunning) Timer.checkCanStart(event.type, runningTimers(household, event.personId)).orThrow()
             // Un renvoi simultané du même identifiant (pour une autre personne) a pu l'écrire juste avant.
-            if (!insertEvent(household, event, now)) return@inMemberHousehold replayed(checkNotNull(lockEvent(household, draft.id)), draft, member, accountId)
-            eventChanged(household, event.personId, event.id, kind)
-            SavedEvent(EventRow(event, now, now).toResponse(), created = true)
+            if (!insertEvent(household, event, now)) return@inMemberHousehold replayed(checkNotNull(lockEvent(household, draft.id)), draft, member, accountId, now)
+            eventChanged(household, event, kind)
+            SavedEvent(responseOf(EventRow(event, now, now), household, now), created = true)
         }
     }
 
     /** Un aidant ne relit par un renvoi que ses propres saisies : sinon, le même refus qu'un autre identifiant. */
-    private fun replayed(existing: EventRow, draft: EventDraft, member: MembershipRow, accountId: AccountId): SavedEvent {
+    private fun JdbcTransaction.replayed(existing: EventRow, draft: EventDraft, member: MembershipRow, accountId: AccountId, now: Instant): SavedEvent {
         if (!existing.event.isSameEntryAs(draft)) throw eventIdConflict()
         if (member.role.seesChildrenOnly && existing.event.enteredBy != accountId) throw eventIdConflict()
-        return SavedEvent(existing.toResponse(), created = false)
+        return SavedEvent(responseOf(existing, member.householdId, now), created = false)
     }
 
     /** `PATCH /households/{h}/events/{eventId}` : heures (H2.11), qualité (H2.6), intensité (H8.3)… */
@@ -85,7 +86,7 @@ class EventService(
         )
         val now = Instant.now(clock)
         return access.inMemberHousehold(accountId, rawHouseholdId) { member ->
-            changeEntry(member, accountId, eventId, now) { it.correct(changes, now) }
+            responseOf(changeEntry(member, accountId, eventId, now) { it.correct(changes, now) }, member.householdId, now)
         }
     }
 
@@ -97,7 +98,7 @@ class EventService(
             val event = entry.row.event
             if (member.role.seesChildrenOnly && !event.caregiverMayDelete(accountId)) throw forbiddenRole()
             deleteEvent(member.householdId, eventId)
-            eventChanged(member.householdId, event.personId, event.id, entry.personKind)
+            eventChanged(member.householdId, event, entry.personKind)
         }
     }
 }
