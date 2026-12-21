@@ -32,3 +32,7 @@ internal fun JdbcTransaction.eventChanged(householdId: HouseholdId, event: Event
 /** Avis : les fiches de médicament de cette personne ou leur état ont changé (fiche, prise). Une fiche adulte ne regarde que les parents. */
 internal fun JdbcTransaction.medicationChanged(householdId: HouseholdId, personId: PersonId, kind: PersonKind) =
     publishLive(LiveSignal.Notice(householdId, LiveKind.MEDICATION, personId, parentsOnly = kind == PersonKind.ADULT))
+
+/** Avis : les mesures de croissance de cet enfant ont changé (B-109). Écran de parent : l'aidant ne le reçoit pas. */
+internal fun JdbcTransaction.growthChanged(householdId: HouseholdId, personId: PersonId) =
+    publishLive(LiveSignal.Notice(householdId, LiveKind.GROWTH, personId, parentsOnly = true))

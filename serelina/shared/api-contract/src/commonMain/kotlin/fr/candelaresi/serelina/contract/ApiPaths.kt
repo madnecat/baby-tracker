@@ -43,6 +43,10 @@ object ApiPaths {
     const val HOUSEHOLD_PERSON_MEDICATIONS = "$HOUSEHOLD_PERSON/medications"
     const val HOUSEHOLD_MEDICATION = "$HOUSEHOLD/medications/{medicationId}"
     const val MEDICATION_PRESETS = "$PREFIX/medication-presets"
+
+    // Croissance (B-109).
+    const val HOUSEHOLD_PERSON_GROWTH = "$HOUSEHOLD_PERSON/growth"
+    const val HOUSEHOLD_PERSON_GROWTH_MEASUREMENT = "$HOUSEHOLD_PERSON_GROWTH/{measurementId}"
 }
 
 /** En-têtes HTTP propres à Serelina. */

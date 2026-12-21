@@ -525,3 +525,10 @@ Saisies, minuteurs et temps réel. Pas de migration : la table `events` de V002 
 4. **Dépôt** `Medications.kt` en DSL Exposed : créer, lire (verrouillée), remplacer, archiver, fiches actives, heures des prises (`doseTimes`).
 5. **Retrait** : `archived_at` ; la fiche n'est plus listée, ses prises restent, et une prise peut encore la viser (notée après coup).
 
+## Fait en B-109 (2026-12-21)
+
+1. **Pas de migration** : la table `growth_measurements` de V002 suffit (grammes, millimètres, au moins une valeur, note de 500 caractères au plus).
+2. **Objet métier `GrowthMeasurement`** (`domain/growth`) : au moins une valeur, plages plausibles (poids 200 g à 60 kg, taille 15 cm à 1,80 m, tour de tête 15 à 70 cm, plus strictes que les contraintes de la base), jour entre la naissance et aujourd'hui (jamais pour un enfant à venir), note sans caractère de contrôle sauf le retour à la ligne.
+3. **Courbes OMS** (`WhoCurves`) : les tables LMS de la 0.20 (`web/src/data/who/`, poids et tour de tête jusqu'à 60 mois, taille couchée jusqu'à 24 mois) copiées en CSV dans `domain/src/main/resources/who/`, même calcul que `web/src/lib/whoPercentiles.js`. Seulement les courbes : aucun centile d'une mesure n'est calculé.
+4. **Dépôt** `GrowthMeasurements.kt` en DSL Exposed : créer, lister (par jour de mesure), lire verrouillée, remplacer, supprimer ; chaque requête filtre le foyer **et** l'enfant. `entered_by` : le compte qui a saisi.
+5. **Référence** : le sexe de l'enfant, ou `persons.growth_reference` s'il est « non précisé » (choisie par `PATCH …/persons/{p}`, B-106).

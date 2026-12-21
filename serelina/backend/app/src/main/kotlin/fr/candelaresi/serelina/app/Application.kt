@@ -35,6 +35,8 @@ import fr.candelaresi.serelina.app.live.LiveHub
 import fr.candelaresi.serelina.app.live.LiveService
 import fr.candelaresi.serelina.app.live.liveRoutes
 import fr.candelaresi.serelina.app.mail.TransactionalEmails
+import fr.candelaresi.serelina.app.growth.GrowthService
+import fr.candelaresi.serelina.app.growth.growthRoutes
 import fr.candelaresi.serelina.app.medication.MedicationService
 import fr.candelaresi.serelina.app.medication.medicationRoutes
 import fr.candelaresi.serelina.app.person.ChildService
@@ -125,6 +127,8 @@ fun Application.serelina(deps: AppDependencies) {
     val events = EventService(access, deps.clock)
     val medications = MedicationService(access, deps.clock)
     val timers = TimerService(access, deps.clock)
+    // La croissance (B-109).
+    val growth = GrowthService(access, deps.clock)
     val live = LiveService(sessions, access, deps.webOrigin)
     val hub = LiveHub(LiveListener(deps.database))
     hub.start()
@@ -142,6 +146,7 @@ fun Application.serelina(deps: AppDependencies) {
             personRoutes(sessions, children, features)
             eventRoutes(sessions, events, timers)
             medicationRoutes(sessions, medications)
+            growthRoutes(sessions, growth)
             liveRoutes(live, hub, deps.liveRecheck)
             apiDocs(deps.version)
         }
