@@ -1,6 +1,8 @@
 package fr.candelaresi.serelina.app.today
 
 import fr.candelaresi.serelina.app.freezer.FreezerSnapshot
+import fr.candelaresi.serelina.app.history.ENTRY_AHEAD
+import fr.candelaresi.serelina.app.history.SLEEP_HISTORY
 import fr.candelaresi.serelina.app.household.HouseholdAccess
 import fr.candelaresi.serelina.app.household.notFound
 import fr.candelaresi.serelina.app.medication.medicationView
@@ -25,7 +27,6 @@ import fr.candelaresi.serelina.persistence.household.latestEvents
 import fr.candelaresi.serelina.persistence.household.listPersons
 import fr.candelaresi.serelina.persistence.household.personEvents
 import java.time.Clock
-import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 
@@ -51,7 +52,7 @@ class TodayService(private val access: HouseholdAccess, private val clock: Clock
                 person = person,
                 parent = parent,
                 nightRange = NightRange(row.nightStart, row.nightEnd, ZoneId.of(row.timezone.value)),
-                history = personEvents(household, personId, now.minus(HISTORY), now.plus(AHEAD)),
+                history = personEvents(household, personId, now.minus(SLEEP_HISTORY), now.plus(ENTRY_AHEAD)),
                 latest = latest,
                 hasEverEntered = firstEventStart(household, personId) != null,
                 householdHasChild = listPersons(household, childrenOnly = true).isNotEmpty(),
@@ -69,14 +70,8 @@ class TodayService(private val access: HouseholdAccess, private val clock: Clock
         return TodayCards(data).response()
     }
 
-    companion object {
-        /** L'estimation du sommeil rejoue 22 jours (phases) ; un jour de plus pour une nuit à cheval. */
-        val HISTORY: Duration = Duration.ofDays(23)
-
-        /** Une saisie peut être datée jusqu'à 5 minutes dans le futur (horloges décalées, api.md). */
-        val AHEAD: Duration = Duration.ofMinutes(5)
-
-        private val LATEST_TYPES = listOf(
+    private companion object {
+        val LATEST_TYPES = listOf(
             EventType.BREASTFEEDING, EventType.BOTTLE, EventType.DIAPER, EventType.SLEEP, EventType.MEDICATION, EventType.TEMPERATURE,
         )
     }

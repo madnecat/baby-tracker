@@ -4,7 +4,10 @@ import fr.candelaresi.serelina.app.auth.invalid
 import fr.candelaresi.serelina.app.household.HouseholdAccess
 import fr.candelaresi.serelina.app.household.notFound
 import fr.candelaresi.serelina.app.person.personIdOf
-import fr.candelaresi.serelina.app.trends.PersonHistory.Companion.loadHistory
+import fr.candelaresi.serelina.app.history.PersonHistory
+import fr.candelaresi.serelina.app.history.PersonHistory.Companion.loadHistory
+import fr.candelaresi.serelina.app.history.SLEEP_HISTORY
+import fr.candelaresi.serelina.app.history.nightAndNapsCard
 import fr.candelaresi.serelina.contract.SuggestionCard
 import fr.candelaresi.serelina.contract.TrendsResponse
 import fr.candelaresi.serelina.domain.AccountId
@@ -19,7 +22,6 @@ import fr.candelaresi.serelina.domain.trends.TrendCharts
 import fr.candelaresi.serelina.domain.trends.TrendPeriod
 import fr.candelaresi.serelina.persistence.household.displayPreferences
 import java.time.Clock
-import java.time.Duration
 import java.time.Instant
 
 /**
@@ -60,16 +62,11 @@ class TrendsService(private val access: HouseholdAccess, private val clock: Cloc
     private fun suggestion(history: PersonHistory, prefs: DisplayPreferences, now: Instant): SuggestionCard? {
         val person = history.person
         val features = person.features
-        if (person.kind != PersonKind.CHILD || person.birthDate == null || Feature.SLEEP !in features || Feature.NIGHT_AND_NAPS in features) return null
-        if (Suggestion.NIGHT_AND_NAPS in prefs.dismissedSuggestions) return null
-        val recent = history.rows.map { it.event }.filter { it.startedAt >= now.minus(SLEEP_HISTORY) || it.endedAt == null }
+        if (person.kind != PersonKind.CHILD || person.birthDate == null || Feature.SLEEP !in features) return null
+        if (!Suggestion.nightAndNapsOpen(features, prefs.dismissedSuggestions)) return null
+        val recent = history.events.filter { it.startedAt >= now.minus(SLEEP_HISTORY) || it.endedAt == null }
         val phase = NextSleep.estimate(sleepLog(recent), person.birthDate, now, history.days.zone).phase.phase
-        if (phase < 2) return null
-        return SuggestionCard(Suggestion.NIGHT_AND_NAPS.code, history.nightRange.start.toString(), history.nightRange.end.toString())
-    }
-
-    private companion object {
-        /** Les phases du sommeil se rejouent sur 22 jours (comme Aujourd'hui). */
-        val SLEEP_HISTORY: Duration = Duration.ofDays(23)
+        if (!Suggestion.nightAndNapsDue(phase, features, prefs.dismissedSuggestions)) return null
+        return nightAndNapsCard(history.nightRange)
     }
 }

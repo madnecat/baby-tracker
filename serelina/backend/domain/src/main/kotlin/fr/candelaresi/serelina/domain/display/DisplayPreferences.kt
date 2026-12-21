@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.domain.display
 
 import fr.candelaresi.serelina.domain.PersonId
+import fr.candelaresi.serelina.domain.person.Feature
 import fr.candelaresi.serelina.domain.today.TodayCard
 import fr.candelaresi.serelina.domain.trends.TrendChart
 
@@ -18,6 +19,17 @@ enum class Suggestion(val code: String) {
 
     companion object {
         fun parse(code: String): Suggestion? = entries.firstOrNull { it.code == code }
+
+        /**
+         * « Nuit et siestes » (H1.6 sur Aujourd'hui, H4.3 sur les Tendances, la même règle) : une vraie nuit est
+         * apparue ([sleepPhase] 2 et plus), la fonction n'est pas encore activée, la suggestion n'a jamais été écartée.
+         */
+        fun nightAndNapsDue(sleepPhase: Int, features: Collection<Feature>, dismissed: Set<Suggestion>): Boolean =
+            sleepPhase >= 2 && nightAndNapsOpen(features, dismissed)
+
+        /** « Nuit et siestes » peut encore être proposée (avant d'estimer le sommeil, qui rejoue trois semaines). */
+        fun nightAndNapsOpen(features: Collection<Feature>, dismissed: Set<Suggestion>): Boolean =
+            Feature.NIGHT_AND_NAPS !in features && NIGHT_AND_NAPS !in dismissed
     }
 }
 

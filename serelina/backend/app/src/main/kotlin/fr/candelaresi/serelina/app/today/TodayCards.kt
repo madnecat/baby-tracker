@@ -2,6 +2,7 @@ package fr.candelaresi.serelina.app.today
 
 import fr.candelaresi.serelina.app.contraction.toResponse
 import fr.candelaresi.serelina.app.event.toResponse
+import fr.candelaresi.serelina.app.history.nightAndNapsCard
 import fr.candelaresi.serelina.contract.BirthCard
 import fr.candelaresi.serelina.contract.ContractionsLastHourCard
 import fr.candelaresi.serelina.contract.LastTimesCard
@@ -103,11 +104,11 @@ internal class TodayCards(private val d: TodayData) {
         )
     }
 
-    /** « Nuit et siestes » (H1.6) : une vraie nuit est apparue (phase 2 et plus), fonction pas encore activée, jamais écartée. */
+    /** « Nuit et siestes » (H1.6) : pour un parent, la règle est dans le domaine ([Suggestion.nightAndNapsDue]). */
     private fun suggestion(): SuggestionCard? {
         val phase = nextSleep?.phase?.phase ?: return null
-        if (!d.parent || phase < 2 || d.has(Feature.NIGHT_AND_NAPS) || Suggestion.NIGHT_AND_NAPS in d.preferences.dismissedSuggestions) return null
-        return SuggestionCard(Suggestion.NIGHT_AND_NAPS.code, d.nightRange.start.toString(), d.nightRange.end.toString())
+        if (!d.parent || !Suggestion.nightAndNapsDue(phase, d.features, d.preferences.dismissedSuggestions)) return null
+        return nightAndNapsCard(d.nightRange)
     }
 
     /** « Dernière heure » (H8.1) : seulement quand « Grossesse et contractions » est activée et qu'il y a des contractions. */
