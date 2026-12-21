@@ -1,8 +1,8 @@
 package fr.candelaresi.serelina.app.journal
 
 import fr.candelaresi.serelina.app.event.toResponse
-import fr.candelaresi.serelina.app.today.toResponse
-import fr.candelaresi.serelina.app.trends.toResponse
+import fr.candelaresi.serelina.app.history.oneDecimal
+import fr.candelaresi.serelina.app.history.toResponse
 import fr.candelaresi.serelina.contract.JournalColumnResponse
 import fr.candelaresi.serelina.contract.JournalDayResponse
 import fr.candelaresi.serelina.contract.JournalDotResponse
@@ -53,6 +53,6 @@ internal fun journalMonthView(month: JournalMonth, now: Instant) = JournalPeriod
     dates = (1..month.month.lengthOfMonth()).map { month.month.atDay(it).toString() },
     series = listOf(month.values.toResponse()),
     measure = month.measure.code,
-    previousAverage = month.previousAverage?.let { Math.round(it * 10) / 10.0 },
+    previousAverage = month.previousAverage?.let(::oneDecimal),
     longestNight = month.longestNight?.let { JournalRecordResponse(it.date.toString(), it.minutes) },
 )

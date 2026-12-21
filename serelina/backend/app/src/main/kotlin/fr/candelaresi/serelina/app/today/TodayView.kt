@@ -1,20 +1,19 @@
 package fr.candelaresi.serelina.app.today
 
 import fr.candelaresi.serelina.app.event.toResponse
+import fr.candelaresi.serelina.app.history.toResponse
 import fr.candelaresi.serelina.contract.DoseResponse
 import fr.candelaresi.serelina.contract.FeverCard
 import fr.candelaresi.serelina.contract.Last24hCard
 import fr.candelaresi.serelina.contract.MedicationResponse
 import fr.candelaresi.serelina.contract.NextSleepCard
 import fr.candelaresi.serelina.contract.NightSummaryCard
-import fr.candelaresi.serelina.contract.TimelineSegmentResponse
 import fr.candelaresi.serelina.domain.event.MedicationDetails
 import fr.candelaresi.serelina.domain.event.TemperatureDetails
 import fr.candelaresi.serelina.domain.sleep.NextSleep
 import fr.candelaresi.serelina.domain.today.Fever
 import fr.candelaresi.serelina.domain.today.Last24h
 import fr.candelaresi.serelina.domain.today.NightSummary
-import fr.candelaresi.serelina.domain.today.TimelineSegment
 import fr.candelaresi.serelina.persistence.household.EventRow
 
 // Les cartes d'Aujourd'hui dans le format de l'API (B-112) : seulement la mise en forme de ce que le domaine a
@@ -47,9 +46,6 @@ internal fun NextSleep.toCard() = NextSleepCard(
     phase = phase.phase,
     flags = flags,
 )
-
-internal fun TimelineSegment.toResponse() =
-    TimelineSegmentResponse(eventId.toString(), type.code, from.toString(), to.toString(), running)
 
 /** [rows] : les saisies chargées, pour répondre les dernières avec leurs dates d'écriture. */
 internal fun Last24h.toCard(rows: List<EventRow>): Last24hCard {

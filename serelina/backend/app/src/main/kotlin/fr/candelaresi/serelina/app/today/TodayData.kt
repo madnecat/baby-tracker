@@ -14,7 +14,7 @@ import java.time.Instant
 
 /**
  * Tout ce que l'écran Aujourd'hui lit, chargé en une transaction (`TodayService`), puis mis en cartes sans base
- * (`TodayCards`). [history] : les saisies de la personne sur [TodayService.HISTORY] (l'estimation du sommeil rejoue
+ * (`TodayCards`). [history] : les saisies de la personne sur `SLEEP_HISTORY` (l'estimation du sommeil rejoue
  * trois semaines) ; [latest] : la plus récente de chaque type, même ancienne (« Dernières fois »).
  */
 internal data class TodayData(
