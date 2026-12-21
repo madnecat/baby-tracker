@@ -100,4 +100,12 @@ class ChildTest {
         assertTrue(contractionsEndAfterBirth(expectedChildrenLeft = 0))
         assertTrue(!contractionsEndAfterBirth(expectedChildrenLeft = 1))
     }
+
+    @Test
+    fun `les courbes OMS - le sexe, ou la reference choisie si le sexe n'est pas precise`() {
+        assertEquals(GrowthReference.FEMALE, GrowthReference.of(Sex.FEMALE, GrowthReference.MALE))
+        assertEquals(GrowthReference.MALE, GrowthReference.of(Sex.MALE, null))
+        assertEquals(GrowthReference.MALE, GrowthReference.of(Sex.UNSPECIFIED, GrowthReference.MALE))
+        assertNull(GrowthReference.of(Sex.UNSPECIFIED, null))
+    }
 }

@@ -38,5 +38,15 @@ enum class GrowthReference(val code: String) {
         fun parse(code: String): GrowthReference? = entries.firstOrNull { it.code == code }
 
         fun trusted(stored: String): GrowthReference = requireNotNull(parse(stored)) { "unknown growth reference in database" }
+
+        /**
+         * Les courbes d'un enfant (B-109) : son sexe, ou, s'il est « non précisé », la référence choisie une fois
+         * ([chosen], H4.7). `null` : pas encore choisie, l'app la demande avant d'afficher les courbes.
+         */
+        fun of(sex: Sex?, chosen: GrowthReference?): GrowthReference? = when (sex) {
+            Sex.FEMALE -> FEMALE
+            Sex.MALE -> MALE
+            Sex.UNSPECIFIED, null -> chosen
+        }
     }
 }

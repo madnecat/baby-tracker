@@ -17,7 +17,7 @@ import java.time.temporal.ChronoUnit
 /** `GET …/growth` : les mesures de [child] et, si sa référence est connue, les courbes jusqu'à son âge plus un mois. */
 internal fun growthView(child: PersonRow, measurements: List<GrowthMeasurementRow>, today: LocalDate): GrowthResponse {
     val birthDate = child.birthDate
-    val reference = WhoCurves.referenceFor(child.sex, child.growthReference)
+    val reference = GrowthReference.of(child.sex, child.growthReference)
     return GrowthResponse(
         birthDate = birthDate?.toString(),
         reference = reference?.code,
@@ -27,12 +27,15 @@ internal fun growthView(child: PersonRow, measurements: List<GrowthMeasurementRo
     )
 }
 
-/** Une mesure ; [birthDate] place le point sur l'axe des âges. */
+/**
+ * Une mesure ; [birthDate] place le point sur l'axe des âges. Si la naissance a été corrigée après coup pour une
+ * date plus tardive que la mesure, son âge vaut 0 (le point reste au début de la courbe, la mesure reste corrigeable).
+ */
 internal fun GrowthMeasurementRow.toResponse(birthDate: LocalDate) = GrowthMeasurementResponse(
     id = measurement.id.toString(),
     personId = measurement.personId.toString(),
     measuredOn = measurement.measuredOn.toString(),
-    ageDays = ChronoUnit.DAYS.between(birthDate, measurement.measuredOn).toInt(),
+    ageDays = ChronoUnit.DAYS.between(birthDate, measurement.measuredOn).coerceAtLeast(0).toInt(),
     weightG = measurement.weightG,
     lengthMm = measurement.lengthMm,
     headCircumferenceMm = measurement.headCircumferenceMm,

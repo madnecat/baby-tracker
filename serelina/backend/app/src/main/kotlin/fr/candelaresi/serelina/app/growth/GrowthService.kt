@@ -40,7 +40,7 @@ class GrowthService(
     private val clock: Clock,
 ) {
     /** `GET …/persons/{p}/growth` (H4.6) : les mesures et les courbes OMS. */
-    fun growth(accountId: AccountId, rawHouseholdId: String?, rawPersonId: String?): GrowthResponse {
+    fun read(accountId: AccountId, rawHouseholdId: String?, rawPersonId: String?): GrowthResponse {
         val personId = personIdOf(rawPersonId)
         val now = Instant.now(clock)
         return access.inParentHousehold(accountId, rawHouseholdId) { household ->
@@ -49,15 +49,19 @@ class GrowthService(
         }
     }
 
-    /** `POST …/persons/{p}/growth` (H4.6 « + mesure ») ; refusé si « Croissance » est retirée pour cet enfant. */
-    fun add(accountId: AccountId, rawHouseholdId: String?, rawPersonId: String?, request: GrowthMeasurementRequest): GrowthMeasurementResponse {
+    /**
+     * `POST …/persons/{p}/growth` (H4.6 « + mesure ») ; refusé si « Croissance » est retirée pour cet enfant.
+     * Pas idempotent (l'identifiant est tiré par le serveur) : un double envoi crée deux mesures, visibles et
+     * supprimables (risque accepté, api.md ; le mode hors ligne, P-12, choisira peut-être l'identifiant côté app).
+     */
+    fun create(accountId: AccountId, rawHouseholdId: String?, rawPersonId: String?, request: GrowthMeasurementRequest): GrowthMeasurementResponse {
         val personId = personIdOf(rawPersonId)
-        val form = request.toForm()
         val now = Instant.now(clock)
         return access.inParentHousehold(accountId, rawHouseholdId) { household ->
             val child = child(household, personId)
             if (Feature.GROWTH !in child.features) throw growthDisabled()
-            val measurement = GrowthMeasurement.create(GrowthMeasurementId.random(), personId, form, child.birthDate, today(household, now)).orThrow()
+            // Le formulaire est lu après les droits : un aidant ou un inconnu reçoit 403 ou 404, jamais 400.
+            val measurement = GrowthMeasurement.create(GrowthMeasurementId.random(), personId, request.toForm(), child.birthDate, today(household, now)).orThrow()
             insertGrowthMeasurement(household, measurement, accountId, now)
             growthChanged(household, personId)
             GrowthMeasurementRow(measurement, accountId).toResponse(checkNotNull(child.birthDate))
@@ -74,12 +78,11 @@ class GrowthService(
     ): GrowthMeasurementResponse {
         val personId = personIdOf(rawPersonId)
         val measurementId = measurementIdOf(rawMeasurementId)
-        val form = request.toForm()
         val now = Instant.now(clock)
         return access.inParentHousehold(accountId, rawHouseholdId) { household ->
             val child = child(household, personId)
             val current = lockGrowthMeasurement(household, personId, measurementId) ?: throw notFound()
-            val edited = current.measurement.edit(form, child.birthDate, today(household, now)).orThrow()
+            val edited = current.measurement.edit(request.toForm(), child.birthDate, today(household, now)).orThrow()
             if (edited != current.measurement) {
                 updateGrowthMeasurement(household, edited, now)
                 growthChanged(household, personId)

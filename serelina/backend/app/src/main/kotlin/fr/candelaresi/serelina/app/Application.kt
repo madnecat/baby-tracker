@@ -15,6 +15,8 @@ import fr.candelaresi.serelina.app.auth.passwordResetRoutes
 import fr.candelaresi.serelina.app.event.EventService
 import fr.candelaresi.serelina.app.event.TimerService
 import fr.candelaresi.serelina.app.event.eventRoutes
+import fr.candelaresi.serelina.app.growth.GrowthService
+import fr.candelaresi.serelina.app.growth.growthRoutes
 import fr.candelaresi.serelina.app.health.ReadinessCheck
 import fr.candelaresi.serelina.app.health.ShutdownState
 import fr.candelaresi.serelina.app.health.healthRoutes
@@ -35,8 +37,6 @@ import fr.candelaresi.serelina.app.live.LiveHub
 import fr.candelaresi.serelina.app.live.LiveService
 import fr.candelaresi.serelina.app.live.liveRoutes
 import fr.candelaresi.serelina.app.mail.TransactionalEmails
-import fr.candelaresi.serelina.app.growth.GrowthService
-import fr.candelaresi.serelina.app.growth.growthRoutes
 import fr.candelaresi.serelina.app.medication.MedicationService
 import fr.candelaresi.serelina.app.medication.medicationRoutes
 import fr.candelaresi.serelina.app.person.ChildService

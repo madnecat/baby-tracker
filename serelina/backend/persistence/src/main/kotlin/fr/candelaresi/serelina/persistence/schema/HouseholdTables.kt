@@ -123,8 +123,6 @@ object GrowthMeasurementsTable : Table("growth_measurements") {
 
 // Les tables qu'un foyer remplit, décrites ici seulement pour les compter (« le foyer est-il vide ? »).
 // Leurs autres colonnes viennent avec leurs cartes.
-
-
 object FreezerBagsTable : Table("freezer_bags") {
     val householdId = householdId("household_id")
 }

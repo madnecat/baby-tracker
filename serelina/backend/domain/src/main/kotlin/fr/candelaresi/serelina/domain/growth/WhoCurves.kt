@@ -1,7 +1,6 @@
 package fr.candelaresi.serelina.domain.growth
 
 import fr.candelaresi.serelina.domain.person.GrowthReference
-import fr.candelaresi.serelina.domain.person.Sex
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
@@ -44,18 +43,9 @@ object WhoCurves {
             .associateWith { (indicator, reference) -> loadTable(indicator, reference) }
 
     /**
-     * La référence des courbes d'un enfant : son sexe, ou, s'il est « non précisé », la référence choisie
-     * une fois (H4.7). `null` : pas encore choisie, l'app la demande avant d'afficher les courbes.
-     */
-    fun referenceFor(sex: Sex?, chosen: GrowthReference?): GrowthReference? = when (sex) {
-        Sex.FEMALE -> GrowthReference.FEMALE
-        Sex.MALE -> GrowthReference.MALE
-        Sex.UNSPECIFIED, null -> chosen
-    }
-
-    /**
      * Jusqu'où tracer les courbes d'un enfant né le [birthDate] (H4.6 : de la naissance à un peu après son âge) :
-     * ses mois révolus à [today], plus un. Borné aux tables par [curve].
+     * ses mois calendaires révolus à [today], plus un. Borné aux tables par [curve] : au-delà, la liste s'arrête
+     * (taille couchée après 24 mois, tout après 60 mois) et l'app n'a plus que les points des mesures.
      */
     fun untilMonthFor(birthDate: LocalDate, today: LocalDate): Int =
         ChronoUnit.MONTHS.between(birthDate, today).coerceIn(0, 1_000).toInt() + 1

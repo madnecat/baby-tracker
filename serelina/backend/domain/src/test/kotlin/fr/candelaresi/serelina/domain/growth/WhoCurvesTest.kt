@@ -1,22 +1,12 @@
 package fr.candelaresi.serelina.domain.growth
 
 import fr.candelaresi.serelina.domain.person.GrowthReference
-import fr.candelaresi.serelina.domain.person.Sex
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class WhoCurvesTest {
-    @Test
-    fun `la reference vient du sexe, ou du choix si le sexe n'est pas precise`() {
-        assertEquals(GrowthReference.FEMALE, WhoCurves.referenceFor(Sex.FEMALE, GrowthReference.MALE))
-        assertEquals(GrowthReference.MALE, WhoCurves.referenceFor(Sex.MALE, null))
-        assertEquals(GrowthReference.MALE, WhoCurves.referenceFor(Sex.UNSPECIFIED, GrowthReference.MALE))
-        assertNull(WhoCurves.referenceFor(Sex.UNSPECIFIED, null))
-    }
-
     @Test
     fun `valeurs des centiles, comme la 0_20 (methode LMS de l'OMS)`() {
         // Garçon à la naissance : 3e centile 2,5 kg, médiane 3,35 kg, 97e 4,35 kg (tables OMS).
@@ -28,6 +18,11 @@ class WhoCurvesTest {
         assertEquals(24, length.ageMonths)
         assertEquals(listOf(803, 864, 925), listOf(length.values[0], length.values[2], length.values[4]))
         assertEquals(WhoCurves.PERCENTILES.size, length.values.size)
+        // Garçon à la naissance : tour de tête 32,1 / 34,5 / 36,9 cm. Fille à 12 mois : poids 7,1 / 8,9 / 11,3 kg.
+        val head = WhoCurves.curve(GrowthIndicator.HEAD_CIRCUMFERENCE, GrowthReference.MALE, 0).single().values
+        assertEquals(listOf(321, 345, 369), listOf(head[0], head[2], head[4]))
+        val weight = WhoCurves.curve(GrowthIndicator.WEIGHT, GrowthReference.FEMALE, 12).last().values
+        assertEquals(listOf(7_142, 8_948, 11_333), listOf(weight[0], weight[2], weight[4]))
     }
 
     @Test

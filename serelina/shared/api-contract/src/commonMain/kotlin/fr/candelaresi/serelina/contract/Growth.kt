@@ -8,7 +8,8 @@ import kotlinx.serialization.Serializable
 
 /**
  * `POST …/persons/{personId}/growth` (« + mesure ») et `PUT …/persons/{personId}/growth/{measurementId}`
- * (corriger : le formulaire complet, un champ absent est vidé). Au moins une des trois valeurs.
+ * (corriger : le formulaire complet, un champ absent est vidé ; une feuille qui ne montre pas `notes` la renvoie
+ * telle quelle, sinon elle serait effacée). Au moins une des trois valeurs.
  */
 @Serializable
 data class GrowthMeasurementRequest(
@@ -26,7 +27,10 @@ data class GrowthMeasurementResponse(
     val id: String,
     val personId: String,
     val measuredOn: String,
-    /** L'âge de l'enfant ce jour-là, en jours (la place du point sur l'axe des courbes). */
+    /**
+     * L'âge de l'enfant ce jour-là, en jours (0 au plus tôt). Sur l'axe des courbes, en mois :
+     * `ageDays / 30.4375` (le mois moyen des tables de l'OMS).
+     */
     val ageDays: Int,
     val weightG: Int? = null,
     val lengthMm: Int? = null,

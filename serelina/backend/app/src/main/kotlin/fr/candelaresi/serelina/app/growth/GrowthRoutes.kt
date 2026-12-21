@@ -31,7 +31,7 @@ import io.ktor.utils.io.ExperimentalKtorApi
 fun Route.growthRoutes(sessions: SessionService, growth: GrowthService) {
     get(ApiPaths.HOUSEHOLD_PERSON_GROWTH) {
         val session = call.session(sessions)
-        call.respond(blocking { growth.growth(session.accountId, call.parameters["householdId"], call.parameters["personId"]) })
+        call.respond(blocking { growth.read(session.accountId, call.parameters["householdId"], call.parameters["personId"]) })
     }.describe {
         summary = "Growth measurements and WHO curves of a child"
         description = "Parents only. Measurements (oldest first) and the WHO percentile curves (3, 15, 50, 85, 97) from birth " +
@@ -50,7 +50,7 @@ fun Route.growthRoutes(sessions: SessionService, growth: GrowthService) {
     post(ApiPaths.HOUSEHOLD_PERSON_GROWTH) {
         val session = call.session(sessions)
         val request = call.receive<GrowthMeasurementRequest>()
-        val saved = blocking { growth.add(session.accountId, call.parameters["householdId"], call.parameters["personId"], request) }
+        val saved = blocking { growth.create(session.accountId, call.parameters["householdId"], call.parameters["personId"], request) }
         call.respond(HttpStatusCode.Created, saved)
     }.describe {
         summary = "Add a growth measurement"

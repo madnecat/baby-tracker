@@ -15,12 +15,14 @@ import fr.candelaresi.serelina.app.household.join
 import fr.candelaresi.serelina.app.household.someone
 import fr.candelaresi.serelina.app.mail.InMemoryEmailSender
 import fr.candelaresi.serelina.app.person.newChild
+import fr.candelaresi.serelina.app.person.setFeature
 import fr.candelaresi.serelina.app.serelinaTest
 import fr.candelaresi.serelina.app.testDeps
 import fr.candelaresi.serelina.contract.ApiHeaders
 import fr.candelaresi.serelina.contract.ApiJson
 import fr.candelaresi.serelina.contract.ApiPaths
 import fr.candelaresi.serelina.contract.ErrorCode
+import fr.candelaresi.serelina.contract.GrowthMeasurementRequest
 import fr.candelaresi.serelina.contract.LiveNotice
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
@@ -29,6 +31,7 @@ import io.ktor.client.plugins.websocket.webSocketSession
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
+import io.ktor.client.request.setBody
 import io.ktor.http.HttpHeaders
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.websocket.CloseReason
@@ -94,6 +97,29 @@ class LiveTest {
             client.newChild(parent)
             assertEquals(LiveNotice("household"), parentLive.nextNotice())
             assertEquals(LiveNotice("household"), nannyLive.nextNotice())
+        }
+    }
+
+    @Test
+    fun `l'avis d'une mesure de croissance ne va qu'aux parents`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(deps(mailbox)) {
+            val client = authClient(port = port)
+            val parent = client.someone(mailbox, "Alix")
+            val lea = client.newChild(parent)
+            client.setFeature(parent, lea.id, "growth", true)
+            val nanny = client.join(parent, client.someone(mailbox, "Sam"), "caregiver")
+            val ws = wsClient()
+            val parentLive = ws.live(parent)
+            val nannyLive = ws.live(nanny)
+
+            val path = ApiPaths.HOUSEHOLD_PERSON_GROWTH.replace("{householdId}", parent.householdId).replace("{personId}", lea.id)
+            val added = client.post(path) { withBearer(parent.token); setBody(GrowthMeasurementRequest(measuredOn = "2026-03-01", weightG = 4_850)) }
+            assertEquals(201, added.status.value)
+            assertEquals(LiveNotice("growth", lea.id), parentLive.nextNotice())
+            // L'aidant ne reçoit pas l'avis de la croissance : le premier qu'il voit est celui du sommeil.
+            val sleep = client.newEvent(parent, putRequest(lea.id, "sleep"))
+            assertEquals(LiveNotice("event", lea.id, sleep.id), nannyLive.nextNotice())
         }
     }
 

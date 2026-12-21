@@ -30,10 +30,11 @@ sealed interface GrowthResult {
  * l'objet métier de la carte (DDD léger). Il garde les règles qui doivent toujours tenir :
  * - au moins une valeur : poids (grammes), taille (millimètres) ou tour de tête (millimètres), chacune dans
  *   une plage plausible pour un enfant ([WEIGHT_G], [LENGTH_MM], [HEAD_MM]) ;
- * - un jour de mesure ni avant la naissance, ni après aujourd'hui (jour du fuseau du foyer) ; jamais pour un
- *   enfant à venir ;
+ * - un jour de mesure choisi ni avant la naissance, ni après aujourd'hui (jour du fuseau du foyer) ; jamais pour
+ *   un enfant à venir. Un jour déjà enregistré n'est pas rejugé quand on corrige les valeurs : la date de
+ *   naissance a pu être corrigée après coup (B-106), la mesure doit rester corrigeable ;
  * - une note facultative : texte libre, donc donnée de santé (jamais dans les logs), [NOTES_MAX] caractères
- *   au plus, sans caractère de contrôle sauf le retour à la ligne.
+ *   au plus, sans caractère de contrôle sauf le retour à la ligne (une tabulation devient une espace).
  *
  * Unités entières en base et dans l'API (g, mm) : l'app affiche kg et cm, ou les unités impériales. Ni base ni HTTP ici.
  */
@@ -50,7 +51,7 @@ data class GrowthMeasurement(
 
     /** Corriger la mesure (H4.6) : le formulaire complet la remplace ; l'enfant ne change pas. */
     fun edit(form: GrowthForm, birthDate: LocalDate?, today: LocalDate): GrowthResult =
-        validated(id, personId, form, birthDate, today)
+        validated(id, personId, form, birthDate, today, dateChosen = form.measuredOn != measuredOn)
 
     companion object {
         /** De 200 g (grand prématuré) à 60 kg : au-delà des courbes OMS (5 ans), la mesure reste notée. */
@@ -67,14 +68,22 @@ data class GrowthMeasurement(
 
         /** Une nouvelle mesure de l'enfant [personId], né le [birthDate] (`null` : à venir). */
         fun create(id: GrowthMeasurementId, personId: PersonId, form: GrowthForm, birthDate: LocalDate?, today: LocalDate): GrowthResult =
-            validated(id, personId, form, birthDate, today)
+            validated(id, personId, form, birthDate, today, dateChosen = true)
 
-        private fun validated(id: GrowthMeasurementId, personId: PersonId, form: GrowthForm, birthDate: LocalDate?, today: LocalDate): GrowthResult {
-            val notes = form.notes?.replace("\r\n", "\n")?.trim()?.takeIf { it.isNotEmpty() }
+        /** [dateChosen] : le jour vient d'être choisi (création, ou jour changé), il doit donc être plausible. */
+        private fun validated(
+            id: GrowthMeasurementId,
+            personId: PersonId,
+            form: GrowthForm,
+            birthDate: LocalDate?,
+            today: LocalDate,
+            dateChosen: Boolean,
+        ): GrowthResult {
+            val notes = form.notes?.replace("\r\n", "\n")?.replace('\t', ' ')?.trim()?.takeIf { it.isNotEmpty() }
             val problem = when {
                 birthDate == null -> GrowthProblem("measuredOn", "A child not born yet has no measurements")
-                form.measuredOn.isBefore(birthDate) -> GrowthProblem("measuredOn", "Measurement date is before birth")
-                form.measuredOn.isAfter(today) -> GrowthProblem("measuredOn", "Measurement date is in the future")
+                dateChosen && form.measuredOn.isBefore(birthDate) -> GrowthProblem("measuredOn", "Measurement date is before birth")
+                dateChosen && form.measuredOn.isAfter(today) -> GrowthProblem("measuredOn", "Measurement date is in the future")
                 form.weightG == null && form.lengthMm == null && form.headCircumferenceMm == null ->
                     GrowthProblem("weightG", "Give a weight, a length or a head circumference")
                 form.weightG != null && form.weightG !in WEIGHT_G -> GrowthProblem("weightG", "Weight must be between 200 g and 60 kg")

@@ -58,6 +58,7 @@ Ce que ça coûterait ici :
 | B-106 · Enfants et fonctions à la carte | `Child` (petit) et `enum Feature` | né ou à venir, prénom obligatoire une fois né, dates plausibles, jour J ; quelles fonctions pour un enfant ou un parent (ajouté à l'écriture de B-106) |
 | B-107 · Saisies et minuteurs | `Timer` | démarré, en pause, arrêté ; deux minuteurs en même temps au plus ; correction des heures. **Fait** : `domain/event` (`Timer`, `Event`, une classe de `details` par type) |
 | B-108 · Médicaments | fonctions pures (`nextDose`, maximum sur 24 h) | pas besoin d'objet : on calcule à partir des prises. **Fait** : un petit objet `Medication` (`domain/medication`) garde les règles de la fiche, et la fonction pure `stateAt` calcule la prochaine dose |
+| B-109 · Croissance et courbes OMS | rien (simple saisie) | **Fait** : un petit objet `GrowthMeasurement` (`domain/growth`) garde les règles d'une mesure (au moins une valeur, plages plausibles, jour entre la naissance et aujourd'hui) ; `WhoCurves` calcule les courbes OMS |
 | B-110 · Congélateur au niveau du foyer | `Freezer` | numéros des poches, date limite à 4 mois, décongeler, annuler |
 | B-111 · Contractions | fonction pure (séries) | nouvelle série après 1 h |
 | B-112 · Agrégats pour Aujourd'hui et Tendances | fonctions pures (sommeil porté de la 0.20) | pas d'objet : ce sont des calculs |
@@ -76,7 +77,7 @@ En jours de travail ajoutés à la carte (estimations, pas mesurées).
 | B-106 · Enfants et fonctions à la carte | 0 | 0,5 |
 | B-107 · Saisies et minuteurs (et temps réel) | 0,5 (`Timer`) | 2 à 2,5 (entités par type de saisie, bus d'événements) |
 | B-108 · Médicaments | 0 | 0,5 |
-| B-109 · Croissance et courbes OMS | 0 | 0,25 |
+| B-109 · Croissance et courbes OMS | 0 (fait : petit objet `GrowthMeasurement`) | 0,25 |
 | B-110 · Congélateur au niveau du foyer | 0,5 (`Freezer`) | 1 |
 | B-111 · Contractions | 0 | 0,25 |
 | B-112 · Agrégats pour Aujourd'hui et Tendances | 0 | 1 (si modèles de lecture) |

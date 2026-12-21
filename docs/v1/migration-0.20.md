@@ -128,6 +128,8 @@ Les prises gardent leur propre dose et leur unité dans `details`, comme en v1.0
 | `notes` | `notes` (la v1.0 a ce champ) |
 | `created_by` | `entered_by` |
 
+Une mesure de la 0.20 hors des plages de la v1.0 (poids 200 g à 60 kg, taille 15 cm à 1,80 m, tour de tête 15 à 70 cm, B-109) est copiée telle quelle (la base accepte plus large) ; pour la corriger dans l'app, il faudra changer la valeur fautive.
+
 ### Congélateur
 
 | 0.20 | v1.0 |

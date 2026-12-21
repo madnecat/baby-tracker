@@ -64,6 +64,7 @@ class GrowthMeasurementTest {
         create(form(notes = "é".repeat(GrowthMeasurement.NOTES_MAX))).ok()
         assertEquals("notes", create(form(notes = "x".repeat(GrowthMeasurement.NOTES_MAX + 1))).field())
         assertEquals("notes", create(form(notes = "a\u0000b")).field())
+        assertEquals("a b", create(form(notes = "a\tb")).ok().notes)
     }
 
     @Test
@@ -73,6 +74,14 @@ class GrowthMeasurementTest {
         assertEquals(Triple(5_000, null, null), Triple(edited.weightG, edited.lengthMm, edited.headCircumferenceMm))
         assertEquals(m.id to m.personId, edited.id to edited.personId)
         assertEquals("measuredOn", m.edit(form(on = "2026-04-01"), birth, today).field())
+    }
+
+    @Test
+    fun `naissance corrigee apres coup - la mesure reste corrigeable tant que son jour ne change pas`() {
+        val m = create(form(on = "2026-01-12")).ok()
+        val laterBirth = LocalDate.parse("2026-01-20")
+        assertEquals(5_000, m.edit(form(on = "2026-01-12", weight = 5_000), laterBirth, today).ok().weightG)
+        assertEquals("measuredOn", m.edit(form(on = "2026-01-13"), laterBirth, today).field())
     }
 
     @Test

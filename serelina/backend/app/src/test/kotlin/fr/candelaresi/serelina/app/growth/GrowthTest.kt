@@ -137,6 +137,38 @@ class GrowthTest {
             val nanny = client.join(parent, client.someone(mailbox, "Sam"), "caregiver")
             assertEquals(ErrorCode.FORBIDDEN_ROLE, client.growth(nanny, lea.id).errorCode())
             assertEquals(ErrorCode.FORBIDDEN_ROLE, client.addMeasurement(nanny, lea.id, WEIGHED).errorCode())
+            assertEquals(
+                ErrorCode.FORBIDDEN_ROLE,
+                client.put(measurementPath(nanny, lea.id, m.id)) { withBearer(nanny.token); setBody(WEIGHED) }.errorCode(),
+            )
+            assertEquals(ErrorCode.FORBIDDEN_ROLE, client.delete(measurementPath(nanny, lea.id, m.id)) { withBearer(nanny.token) }.errorCode())
+            // Une mesure ne se supprime que sous son enfant ; un parent d'un autre foyer ne la voit pas.
+            assertEquals(ErrorCode.NOT_FOUND, client.delete(measurementPath(parent, baby.id, m.id)) { withBearer(parent.token) }.errorCode())
+            val stranger = client.someone(mailbox, "Noa")
+            assertEquals(ErrorCode.NOT_FOUND, client.get(growthPath(parent, lea.id)) { withBearer(stranger.token) }.errorCode())
+            assertEquals(ErrorCode.NOT_FOUND, client.delete(measurementPath(parent, lea.id, m.id)) { withBearer(stranger.token) }.errorCode())
+            assertEquals(1, client.growth(parent, lea.id).body<GrowthResponse>().measurements.size)
+        }
+    }
+
+    @Test
+    fun `naissance corrigee apres coup - age ramene a 0, mesure toujours corrigeable`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(testDeps(mailbox = mailbox)) {
+            val client = authClient()
+            val parent = client.someone(mailbox, "Alix")
+            val lea = client.newChild(parent)
+            client.setFeature(parent, lea.id, "growth", true)
+            val m = client.addMeasurement(parent, lea.id, GrowthMeasurementRequest(measuredOn = "2026-01-12", weightG = 3_400))
+                .body<GrowthMeasurementResponse>()
+            assertEquals(200, client.editChild(parent, lea.id, UpdateChildRequest(birthDate = "2026-01-20")).status.value)
+            assertEquals(0, client.growth(parent, lea.id).body<GrowthResponse>().measurements.single().ageDays)
+            val corrected = client.put(measurementPath(parent, lea.id, m.id)) {
+                withBearer(parent.token)
+                setBody(GrowthMeasurementRequest(measuredOn = "2026-01-12", weightG = 3_450))
+            }
+            assertEquals(200, corrected.status.value)
+            assertEquals(3_450, corrected.body<GrowthMeasurementResponse>().weightG)
         }
     }
 }
