@@ -83,6 +83,7 @@
 - B-011 (vu par B-112) : H3.2 « Sommeil 3 h 20 · fin de nuit » : aucune règle ne dit quand un sommeil est « fin de nuit » (dans l'exemple, celui de 06:55 l'est et celui de 03:10 ne l'est pas) et l'API ne le calcule pas. Retirer la mention, ou l'écrire comme un fait que l'app tire de la plage de nuit du foyer (« commencé pendant la plage de nuit, fini après sa fin »).
 - B-011 (vu par B-112) : H3.4 Mois : seul le résumé du sommeil est dessiné. Pour « Repas » et « Couches », l'API donne la moyenne par jour et celle du mois d'avant, pas de « plus longue nuit » : dessiner ces deux résumés (« 8 repas par jour · + 1 par rapport à octobre »).
 - B-011 (vu par B-112) : H4.1 montre trois graphiques par défaut ; l'API en ajoute un quatrième, « Nuit et siestes », dès que la fonction est activée (suggestion H4.3, « Activer »). Dessiner la liste par défaut avec « Nuit et siestes » sous « Sommeil par jour ». Une fiche adulte n'a que la température : la dessiner (Tendances d'un parent, aujourd'hui non dessinées).
+- B-011 (vu par B-112) : H1.14 « pris à 13:50 · 1 g » affiche la dose de la fiche, même si la dernière prise a été notée avec une autre dose (décision de Thomas du 21 déc.). Rien à redessiner.
 
 ## Petites décisions encore ouvertes
 
