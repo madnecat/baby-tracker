@@ -69,6 +69,8 @@ class RouteTableTest {
         "POST /v1/households/{householdId}/persons/{personId}/growth" to Access.PARENT,
         "PUT /v1/households/{householdId}/persons/{personId}/growth/{measurementId}" to Access.PARENT,
         "DELETE /v1/households/{householdId}/persons/{personId}/growth/{measurementId}" to Access.PARENT,
+        // B-111 : contractions (elles s'écrivent par les saisies).
+        "GET /v1/households/{householdId}/persons/{personId}/contractions" to Access.PARENT,
         // B-110 : congélateur du foyer.
         "GET /v1/households/{householdId}/freezer" to Access.PARENT_OR_CAREGIVER,
         "PUT /v1/households/{householdId}/freezer/enabled" to Access.PARENT,
