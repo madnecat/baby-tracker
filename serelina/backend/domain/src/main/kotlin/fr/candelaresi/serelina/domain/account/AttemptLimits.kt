@@ -19,7 +19,10 @@ enum class AttemptLimit(val max: Int, val window: Duration) {
      */
     LOGIN_PER_IP(10, 15.minutes),
 
-    /** Changement de mot de passe : 5 « mot de passe actuel » faux par compte en 15 minutes (session volée). */
+    /**
+     * Mot de passe redemandé à un compte connecté (changement de mot de passe, suppression du compte B-113) :
+     * 5 faux par compte en 15 minutes, un seul compteur pour les deux (une session volée ne devine pas).
+     */
     PASSWORD_CHANGE_PER_ACCOUNT(5, 15.minutes),
 
     /**
@@ -49,6 +52,9 @@ enum class AttemptLimit(val max: Int, val window: Duration) {
      * Sans elle, un inconnu ferait envoyer des e-mails à autant d'adresses qu'il veut.
      */
     EMAILS_PER_IP(20, 1.hours),
+
+    /** Exports du foyer (B-113) : 10 par compte en 15 minutes, réussis compris. Un export relit toutes les saisies. */
+    EXPORT_PER_ACCOUNT(10, 15.minutes),
     ;
 
     companion object {

@@ -17,6 +17,7 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.select
+import org.jetbrains.exposed.v1.jdbc.update
 import java.time.Instant
 import java.time.LocalDate
 
@@ -87,18 +88,28 @@ private fun JdbcTransaction.personsQuery(householdId: HouseholdId, filter: () ->
 /**
  * La fiche adulte d'un parent dans le foyer déclaré (ses propres contractions, médicaments, températures),
  * avec ses fonctions d'office ([Feature.ADULT_DEFAULTS], B-106). Sert à l'inscription, à un parent qui rejoint
- * un foyer ou qui le redevient, et à l'import de la 0.20.
+ * un foyer ou qui le redevient, et à l'import de la 0.20. Elle reste liée à [accountId] pour toujours : supprimer
+ * ce compte l'efface avec ses données de santé, même dans un foyer quitté (V007, décision du 2026-12-21).
  */
-fun JdbcTransaction.insertAdultPerson(householdId: HouseholdId, displayName: String, now: Instant): PersonId {
+fun JdbcTransaction.insertAdultPerson(householdId: HouseholdId, accountId: AccountId, displayName: String, now: Instant): PersonId {
     val person = PersonId.random()
     PersonsTable.insert {
         it[PersonsTable.householdId] = householdId
         it[id] = person
         it[kind] = PersonKind.ADULT.code
+        it[PersonsTable.accountId] = accountId
         it[PersonsTable.displayName] = displayName
         it[createdAt] = now
         it[updatedAt] = now
     }
     enableUnsetFeatures(householdId, person, Feature.ADULT_DEFAULTS, now)
     return person
+}
+
+/** Le prénom d'une fiche adulte suit celui du compte (B-113) : aucune autre route ne le change. */
+fun JdbcTransaction.renameAdultPerson(householdId: HouseholdId, personId: PersonId, displayName: String, now: Instant) {
+    PersonsTable.update({ (PersonsTable.householdId eq householdId) and (PersonsTable.id eq personId) }) {
+        it[PersonsTable.displayName] = displayName
+        it[updatedAt] = now
+    }
 }

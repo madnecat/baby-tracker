@@ -23,7 +23,8 @@ COPY --from=build /src/backend/app/build/install/app /opt/serelina
 USER 10001:10001
 # 8080 : l'API. 8081 : les sondes de santé, jamais publié.
 EXPOSE 8080 8081
-ENV JAVA_OPTS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError -Duser.timezone=UTC --enable-native-access=ALL-UNNAMED"
+# 60 % de la limite du pod pour le tas : à 75 %, le reste de la JVM dépassait la limite et le pod était tué (mesuré en B-113).
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=60 -XX:+ExitOnOutOfMemoryError -Duser.timezone=UTC --enable-native-access=ALL-UNNAMED"
 # Pour docker compose (k3s a ses propres sondes) : sans curl, avec bash.
 HEALTHCHECK --interval=10s --timeout=3s --start-period=30s --retries=3 \
   CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8081 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q ' 200 '"]

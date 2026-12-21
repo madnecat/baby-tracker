@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.app.live
 
 import fr.candelaresi.serelina.app.WEB_ORIGIN
+import fr.candelaresi.serelina.app.account.deleteMe
 import fr.candelaresi.serelina.app.auth.authClient
 import fr.candelaresi.serelina.app.auth.errorCode
 import fr.candelaresi.serelina.app.auth.withBearer
@@ -138,6 +139,22 @@ class LiveTest {
             val parentLive = ws.live(parent)
             client.post(ApiPaths.AUTH_LOGOUT) { withBearer(parent.token) }
             assertEquals(CloseReason.Codes.VIOLATED_POLICY.code, withTimeout(10_000) { parentLive.closeReason.await() }?.code)
+        }
+    }
+
+    @Test
+    fun `supprimer le compte du dernier parent ferme sa connexion et celle de l'aidant`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(deps(mailbox)) {
+            val client = authClient(port = port)
+            val parent = client.someone(mailbox, "Alix")
+            val nanny = client.join(parent, client.someone(mailbox, "Sam"), "caregiver")
+            val ws = wsClient()
+            val lives = listOf(ws.live(parent), ws.live(nanny))
+            assertEquals(204, client.deleteMe(parent).status.value)
+            for (live in lives) {
+                assertEquals(CloseReason.Codes.VIOLATED_POLICY.code, withTimeout(10_000) { live.closeReason.await() }?.code)
+            }
         }
     }
 

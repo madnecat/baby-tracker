@@ -146,7 +146,7 @@ private fun writeMedication(it: UpdateBuilder<*>, medication: Medication, now: I
     it[MedicationsTable.updatedAt] = now
 }
 
-private fun ResultRow.toMedicationRow() = MedicationRow(
+internal fun ResultRow.toMedicationRow() = MedicationRow(
     medication = Medication(
         id = this[MedicationsTable.id],
         personId = this[MedicationsTable.personId],

@@ -1,12 +1,18 @@
 package fr.candelaresi.serelina.domain.account
 
 /**
- * Les règles d'un compte à l'inscription (docs/v1/api.md, `POST /auth/signup`).
+ * Les règles d'un compte, à l'inscription (docs/v1/api.md, `POST /auth/signup`) et dans les Réglages ([ProfileChanges]).
  */
 object AccountRules {
     const val DISPLAY_NAME_MAX = 100
     const val EMAIL_MAX = 254
     val LANGUAGES = setOf("fr", "en")
+
+    /** Une seule préférence d'unités, métrique ou impérial (H6.5, B-113) : la conversion se fait à l'affichage. */
+    val UNITS = setOf("metric", "imperial")
+
+    /** Les apparences choisies ; « Auto » (suivre le téléphone) se garde comme une absence de choix. */
+    val THEMES = setOf("light", "dark")
 
     /**
      * Les adresses acceptées : ASCII seulement, une `@`, un domaine avec au moins un point.

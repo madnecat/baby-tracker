@@ -64,7 +64,8 @@ Logback, avec l'encodeur JSON de `logstash-logback-encoder`. Une ligne par évé
 | Erreur non prévue | `http.error` | classes des exceptions et lignes de code, code SQLSTATE ; jamais les messages |
 | Connexion réussie, échouée, bloquée ; déconnexion ; mot de passe changé | `auth.login.succeeded`, `auth.login.failed`, `auth.logout`, `auth.logout.others`, `auth.password.changed` (B-103), `auth.password.reset` (B-104) | raison (`bad_password`, `unknown_account`, `blocked`, `unverified`, `too_many_attempts`) ; nombre de sessions fermées (`sessionsEnded`) |
 | Accès refusé à un foyer | `authz.denied` (WARN, B-105) | route (sur la ligne `http.request` de la même requête), UUID du foyer demandé (`householdId`, absent si l'adresse n'en contient pas un valable) |
-| Compte créé, confirmé, supprimé | `account.created`, `account.verified` (B-103), `account.*` | — |
+| Compte créé, confirmé, supprimé | `account.created`, `account.verified` (B-103), `account.deleted` (B-113) | — |
+| Foyer supprimé avec son dernier parent, foyer exporté | `household.deleted`, `household.exported` (B-113) | UUID du foyer (`householdId`) ; jamais le contenu |
 | Invitation, membre retiré, rôle changé | `household.invitation.created`, `household.invitation.revoked`, `household.joined`, `household.member.role_changed`, `household.member.removed` (B-105) | UUID du foyer (`householdId`) et du compte visé (`targetAccountId`, en plus de `accountId`), rôle (`role`) |
 | Enfant supprimé (avec toutes ses saisies) | `household.child.deleted` (B-106) | UUID du foyer (`householdId`) ; jamais le prénom ni les dates |
 | Écoute du temps réel tombée (elle recommence seule) | `live.listener.failed` (B-107), en ERROR | la trace (classes et lignes), rien d'autre |

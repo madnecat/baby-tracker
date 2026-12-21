@@ -2,6 +2,7 @@ package fr.candelaresi.serelina.persistence.household
 
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.HouseholdId
+import fr.candelaresi.serelina.domain.day.NightHours
 import fr.candelaresi.serelina.domain.household.HouseholdTimezone
 import fr.candelaresi.serelina.domain.household.HouseholdUsage
 import fr.candelaresi.serelina.domain.household.Role
@@ -103,6 +104,16 @@ fun JdbcTransaction.setFreezerEnabled(householdId: HouseholdId, enabled: Boolean
         it[freezerEnabled] = enabled
         it[updatedAt] = now
     } > 0
+
+/** Les réglages du foyer (B-113) : le fuseau et la plage de nuit. */
+fun JdbcTransaction.updateHouseholdSettings(householdId: HouseholdId, timezone: HouseholdTimezone, night: NightHours, now: Instant) {
+    HouseholdsTable.update({ HouseholdsTable.id eq householdId }) {
+        it[HouseholdsTable.timezone] = timezone.value
+        it[nightStart] = night.start
+        it[nightEnd] = night.end
+        it[updatedAt] = now
+    }
+}
 
 /**
  * Ce que contient le foyer déclaré, pour savoir s'il est vide (`HouseholdUsage`) : tout sauf l'adhésion

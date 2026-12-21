@@ -18,6 +18,8 @@ object ApiPaths {
     const val AUTH_PASSWORD_RESET_CONFIRM = "$PREFIX/auth/password-reset/confirm"
     const val ME = "$PREFIX/me"
     const val ME_PASSWORD = "$PREFIX/me/password"
+    // Suppression du compte (B-113).
+    const val ME_DELETE = "$PREFIX/me/delete"
 
     // Foyer, membres, invitations (B-105, api.md « Foyer, membres, invitations »).
     // Les paramètres entre accolades sont ceux de Ktor : `{householdId}`, `{accountId}`, `{invitationId}`.
@@ -57,6 +59,9 @@ object ApiPaths {
     const val HOUSEHOLD_PERSON_JOURNAL_DAY = "$HOUSEHOLD_PERSON/journal/day"
     const val HOUSEHOLD_PERSON_JOURNAL_PERIOD = "$HOUSEHOLD_PERSON/journal/period"
     const val HOUSEHOLD_DISPLAY_PREFERENCES = "$HOUSEHOLD/display-preferences"
+
+    // Export des données du foyer (B-113) : `?format=csv` ou `?format=json`.
+    const val HOUSEHOLD_EXPORT = "$HOUSEHOLD/export"
 
     // Congélateur du foyer (B-110).
     const val HOUSEHOLD_FREEZER = "$HOUSEHOLD/freezer"

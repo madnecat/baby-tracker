@@ -41,6 +41,8 @@ fun Application.installCors(webOrigin: String) {
         allowHeader(HttpHeaders.Authorization)
         allowHeader(ApiHeaders.REQUESTED_WITH)
         exposeHeader(ApiHeaders.REQUEST_ID)
+        // Le nom du fichier d'un export (B-113), que le JavaScript du web ne lirait pas sans ça.
+        exposeHeader(HttpHeaders.ContentDisposition)
     }
 }
 

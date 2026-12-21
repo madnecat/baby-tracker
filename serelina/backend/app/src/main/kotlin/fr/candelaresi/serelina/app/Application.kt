@@ -1,7 +1,12 @@
 package fr.candelaresi.serelina.app
 
+import fr.candelaresi.serelina.app.account.AccountDeletionService
+import fr.candelaresi.serelina.app.account.ProfileService
+import fr.candelaresi.serelina.app.account.accountSettingsRoutes
 import fr.candelaresi.serelina.app.display.DisplayPreferencesService
 import fr.candelaresi.serelina.app.display.displayPreferencesRoutes
+import fr.candelaresi.serelina.app.export.ExportService
+import fr.candelaresi.serelina.app.export.exportRoutes
 import fr.candelaresi.serelina.app.journal.JournalService
 import fr.candelaresi.serelina.app.journal.journalRoutes
 import fr.candelaresi.serelina.app.today.TodayService
@@ -128,7 +133,7 @@ fun Application.serelina(deps: AppDependencies) {
     val clientAddress = ClientAddress(deps.trustedProxies)
     // Le foyer, ses membres et ses invitations (B-105).
     val access = HouseholdAccess(deps.database)
-    val households = HouseholdService(deps.database, access, deps.clock)
+    val households = HouseholdService(access, deps.clock)
     val members = MemberService(deps.database, access, deps.clock)
     val invitations = InvitationService(deps.database, access, InvitationLinks(deps.webOrigin), deps.clock)
     val joins = JoinService(deps.database, limiter, deps.clock)
@@ -148,6 +153,10 @@ fun Application.serelina(deps: AppDependencies) {
     val trends = TrendsService(access, deps.clock)
     val journal = JournalService(access, deps.clock)
     val displayPreferences = DisplayPreferencesService(access, deps.clock)
+    // Les réglages, l'export et la suppression du compte (B-113).
+    val profiles = ProfileService(deps.database, deps.clock)
+    val deletions = AccountDeletionService(deps.database, passwords, deps.clock)
+    val exports = ExportService(access, limiter, deps.clock)
     val live = LiveService(sessions, access, deps.webOrigin)
     val hub = LiveHub(LiveListener(deps.database))
     hub.start()
@@ -160,6 +169,7 @@ fun Application.serelina(deps: AppDependencies) {
             authRoutes(signup, sessions, me, clientAddress)
             passwordResetRoutes(passwordReset, me, clientAddress)
             meRoutes(sessions, passwords, me)
+            accountSettingsRoutes(sessions, profiles, deletions, me)
             householdRoutes(sessions, households, members)
             invitationRoutes(sessions, invitations, joins, me, clientAddress)
             personRoutes(sessions, children, features)
@@ -172,6 +182,7 @@ fun Application.serelina(deps: AppDependencies) {
             trendsRoutes(sessions, trends)
             journalRoutes(sessions, journal)
             displayPreferencesRoutes(sessions, displayPreferences)
+            exportRoutes(sessions, exports)
             liveRoutes(live, hub, deps.liveRecheck)
             apiDocs(deps.version)
         }

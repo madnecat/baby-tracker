@@ -249,9 +249,9 @@ erDiagram
 ```
 
 **Suppressions en cascade** :
-- supprimer un compte supprime ses sessions, jetons, préférences et adhésions ; ses saisies restent, avec `entered_by` vide (« ancien membre ») ;
+- supprimer un compte supprime ses sessions, jetons, préférences et adhésions ; ses saisies pour les autres personnes du foyer restent, avec `entered_by` vide (« ancien membre ») ; toutes ses fiches adultes partent avec leurs contractions, médicaments et températures, même dans un foyer quitté (`persons.account_id`, V007 ; décisions de Thomas du 2026-12-21, B-113) ;
 - supprimer un foyer supprime toutes ses lignes ;
-- quand le dernier parent supprime son compte, le foyer est supprimé en entier, aidants compris (le foyer ne reste que s'il a un autre parent) ;
+- quand le dernier parent supprime son compte, le foyer est supprimé en entier, aidants compris (le foyer ne reste que s'il a un autre parent) ; chaque aidant garde son compte et retrouve un foyer vide à lui (B-113) ;
 - supprimer une personne supprime ses saisies, fiches, mesures et fonctions, après confirmation dans l'app.
 
 `login_attempts`, `announcements` et `backup_runs` ne sont liées à rien : la première est purgée après 24 heures, la deuxième est gérée par l'administration, la troisième est écrite par la sauvegarde. `admin_actions` ne référence que l'admin qui agit : le compte visé peut avoir été supprimé.
@@ -278,7 +278,7 @@ erDiagram
 
 | Table | Colonnes principales | Remarques |
 |---|---|---|
-| `persons` | `id`, `household_id`, `kind` (`child` ou `adult`), `display_name`, `sex` (`female`, `male` ou `unspecified`, pour un enfant), `birth_date` (vide si « À venir »), `due_date`, `color`, `growth_reference` (courbes OMS filles ou garçons, choisies quand le sexe est « non précisé ») | Les enfants, et la fiche de chaque parent (pour ses propres saisies : contractions, médicaments, température). Un aidant n'a pas de fiche. |
+| `persons` | `id`, `household_id`, `kind` (`child` ou `adult`), `display_name`, `sex` (`female`, `male` ou `unspecified`, pour un enfant), `birth_date` (vide si « À venir »), `due_date`, `color`, `growth_reference` (courbes OMS filles ou garçons, choisies quand le sexe est « non précisé »), `account_id` (V007 : le compte à qui est une fiche adulte) | Les enfants, et la fiche de chaque parent (pour ses propres saisies : contractions, médicaments, température). Un aidant n'a pas de fiche. |
 | `person_features` | `household_id`, `person_id`, `feature`, `enabled`, `changed_at` | Fonctions à la carte, par personne. Une fonction désactivée cache ses saisies sans les effacer. Liste des fonctions plus bas. |
 | `events` | `id`, `household_id`, `person_id`, `type`, `started_at`, `ended_at` (vide pendant un minuteur), `medication_id`, `details` (JSONB), `entered_by`, `created_at`, `updated_at` | Une table pour toutes les saisies, comme dans la 0.20. Le contenu de `details` est vérifié par type dans `backend/domain` (détail plus bas). Une saisie supprimée est effacée ; l'« annuler » de l'app la recrée. **Note pour B-102** : `id` est choisi par le client (`PUT` idempotent, `api.md`), et la clé est ici `id` seul. Un `id` déjà pris dans un autre foyer doit donner une création normale, jamais `409` ni `500`, pour ne rien révéler de l'autre foyer. Le plus simple : une clé (`household_id`, `id`). Même règle pour les autres identifiants choisis par le client. |
 | `medications` | `id`, `household_id`, `person_id`, `name`, `preset_key`, `dose_amount`, `dose_unit`, `interval_minutes`, `max_doses_per_24h`, `daily` (pour un médicament quotidien comme la vitamine D), `archived_at` | La fiche d'un médicament (planche 25 bis). La prochaine dose et le maximum sur 24 h sont calculés par le serveur à partir des saisies. Le retrait archive la fiche et garde l'historique. |
@@ -548,3 +548,10 @@ Saisies, minuteurs et temps réel. Pas de migration : la table `events` de V002 
 1. **Pas de migration** : une contraction est une ligne de `events` (type `contraction`, `details.intensity` facultatif), écrite par les routes des saisies (B-107). Lecture par l'index `events_person_type_time_idx`.
 2. **Séries calculées à la lecture** (`domain/contraction` : `ContractionSeries`, `ContractionWindow`, fonctions pures), jamais enregistrées : une contraction corrigée ou supprimée recoupe les séries d'elle-même. Nouvelle série à 60 min de calme ou plus (de la plus tardive des fins au début suivant).
 3. **Dépôt** `Contractions.kt` en DSL Exposed : toutes les contractions d'une personne, filtrées sur le foyer. Volume attendu : quelques centaines par grossesse ; tout est relu à chaque appel.
+
+## Fait en B-113 (2026-12-21)
+
+1. **Migration V007** : `persons.account_id` (à quel compte est une fiche adulte, `ON DELETE CASCADE`), rempli pour les fiches actuelles d'après `memberships` ; des index sur les colonnes qui désignent un compte, parcourues à chaque suppression. Une fiche détachée avant V007 n'a pas de compte. Langue, unités, thème, plage de nuit et fuseau avaient déjà leurs colonnes ; « Auto » est un `theme` vide.
+2. **Supprimer un compte** (`app/account/AccountDeletion`, une seule transaction) : le foyer est verrouillé, `Household.closeAccount` (domaine) dit s'il reste, puis les fiches adultes, ou le foyer entier, partent par les clés étrangères `ON DELETE CASCADE`. La suppression par l'administration (B-114) appellera le même code.
+3. **Export** (`HouseholdExportRows.kt`) : lu sous la règle de sécurité par ligne (RLS) du foyer, saisies au fil de l'eau, en une transaction qui verrouille le foyer (fichier cohérent). Rien n'est écrit sur le disque du serveur.
+4. **Sauvegardes** : une donnée supprimée reste dans les sauvegardes chiffrées jusqu'à leur expiration (`serelina/deploy/backup/backup.sh` : 7 quotidiennes, 4 hebdomadaires, 12 mensuelles). À écrire dans la politique de confidentialité ; après une restauration, les comptes supprimés depuis la sauvegarde sont à supprimer de nouveau.

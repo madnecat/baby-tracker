@@ -15,6 +15,7 @@ import fr.candelaresi.serelina.contract.HouseholdResponse
 import fr.candelaresi.serelina.contract.InvitationTokenRequest
 import fr.candelaresi.serelina.contract.MeResponse
 import fr.candelaresi.serelina.contract.SessionResponse
+import fr.candelaresi.serelina.contract.UpdateHouseholdRequest
 import fr.candelaresi.serelina.contract.VerifyEmailRequest
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -74,6 +75,9 @@ suspend fun HttpClient.householdOf(who: Someone): HouseholdResponse {
     assertEquals(200, response.status.value)
     return response.body()
 }
+
+suspend fun HttpClient.updateHousehold(who: Someone, request: UpdateHouseholdRequest, householdId: String = who.householdId): HttpResponse =
+    patch(householdPath(householdId)) { withBearer(who.token); setBody(request) }
 
 suspend fun HttpClient.invite(who: Someone, role: String, householdId: String = who.householdId): HttpResponse =
     post(invitationsPath(householdId)) { withBearer(who.token); setBody(CreateInvitationRequest(role)) }

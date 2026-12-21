@@ -44,6 +44,17 @@ class HouseholdTest {
     }
 
     @Test
+    fun `un compte supprime laisse le foyer s'il reste un parent, sinon tout le foyer part`() {
+        val two = household(parent to Role.PARENT, secondParent to Role.PARENT, caregiver to Role.CAREGIVER)
+        assertEquals(AccountClosure.HouseholdStays, two.closeAccount(parent))
+        assertEquals(AccountClosure.HouseholdStays, two.closeAccount(caregiver))
+        val one = household(parent to Role.PARENT, caregiver to Role.CAREGIVER)
+        assertEquals(AccountClosure.HouseholdEnds(listOf(caregiver)), one.closeAccount(parent))
+        assertEquals(AccountClosure.HouseholdEnds(emptyList()), household(parent to Role.PARENT).closeAccount(parent))
+        assertEquals(null, one.closeAccount(AccountId.random()))
+    }
+
+    @Test
     fun `seul un parent gere le foyer`() {
         val h = household(parent to Role.PARENT, caregiver to Role.CAREGIVER)
         assertTrue(h.canManage(parent))

@@ -1,6 +1,6 @@
 # Ouvert et à faire — Serelina v1.0
 
-État au 14 décembre 2026.
+État au 21 décembre 2026.
 
 ## Design à reprendre
 
@@ -84,6 +84,17 @@
 - B-011 (vu par B-112) : H3.4 Mois : seul le résumé du sommeil est dessiné. Pour « Repas » et « Couches », l'API donne la moyenne par jour et celle du mois d'avant, pas de « plus longue nuit » : dessiner ces deux résumés (« 8 repas par jour · + 1 par rapport à octobre »).
 - B-011 (vu par B-112) : H4.1 montre trois graphiques par défaut ; l'API en ajoute un quatrième, « Nuit et siestes », dès que la fonction est activée (suggestion H4.3, « Activer »). Dessiner la liste par défaut avec « Nuit et siestes » sous « Sommeil par jour ». Une fiche adulte n'a que la température : la dessiner (Tendances d'un parent, aujourd'hui non dessinées).
 - B-011 (vu par B-112) : H1.14 « pris à 13:50 · 1 g » affiche la dose de la fiche, même si la dernière prise a été notée avec une autre dose (décision de Thomas du 21 déc.). Rien à redessiner.
+- B-011 (vu par B-113, 21 déc.) : les Réglages d'un **aidant** ne sont pas dessinés (H6.1 à H6.11 sont ceux d'un parent). Sans « Fiche de Léa », « Fonctions à la carte », « Plage de nuit » ni « Exporter » (réservés aux parents) ; avec langue, unités, apparence, compte, consentement, aide, à propos et suppression (H6.11 sans « Exporter d'abord »).
+- B-011 (vu par B-113, 21 déc.) : H6.11 : dire ce qui part, un texte selon le cas. Il reste un parent : « Le compte de Thomas et sa fiche : ses contractions, ses médicaments, ses températures. Le foyer de Léa reste pour Maman. Les saisies de Thomas pour les autres restent, sans son nom. » Dernier parent : « Le compte de Thomas et tout le foyer de Léa : personnes, saisies, médicaments, mesures, congélateur. Les aidants perdent l'accès. » Aidant : « Le compte de Nounou. Le foyer de Léa reste ; ses saisies aussi, sans son nom. »
+- B-011 (vu par B-113, 21 déc.) : H6.11 : ajouter « Mot de passe oublié ? » comme en H6.7 (sinon un parent qui l'a oublié ne peut pas supprimer son compte ici), le mot de passe faux, « trop d'essais » (compteur commun avec H6.7) ; après la suppression, retour à Bienvenue (H7.1). L'aidant d'un foyer supprimé arrive sur un foyer vide sans explication, comme le membre retiré (note de B-105).
+- B-011 (vu par B-113, 21 déc.) : H6.11 « sans retour possible » : ajouter « Les sauvegardes chiffrées gardent une copie jusqu'à leur expiration, un an au plus. » Même phrase dans la politique de confidentialité.
+- B-011 (vu par B-113, 21 déc.) : H6.8 : l'export ouvre un choix de format, puis la feuille de partage. « CSV » : un ZIP, un tableau par sujet, pour un tableur ; « JSON » : un seul fichier, complet. Dire que les titres de colonnes sont en anglais et les valeurs en métrique. Dessiner l'attente et l'échec (hors ligne), aussi pour « Exporter d'abord » de H6.11.
+- B-011 (vu par B-113, 21 déc.) : H6.8 « Une base par foyer » est faux depuis B-003. Texte proposé : « Une seule base, où chaque foyer est isolé des autres, sauvegardée et chiffrée chaque nuit. »
+- B-011 (vu par B-113, 21 déc.) : H6.8 : retirer le consentement supprime le compte (pas de route propre). Texte proposé : « Retirer le consentement supprime le compte. Exporter d'abord, si besoin. », puis H6.11 ; pour un aidant, directement H6.11.
+- B-011 (vu par B-113, 21 déc.) : H6.6 : Español et Deutsch sont hors v1.0. « Selon le téléphone » : l'API ne garde que `fr` ou `en` ; proposé : retirer ce choix (la langue du téléphone est prise à l'inscription, puis se change ici).
+- B-011 (vu par B-113, 21 déc.) : H6.5 montre trois choix d'unités : une seule préférence est décidée. Dans H6.1 et H10.9, « ml · kg · °C » devient « Métrique » ou « Impérial ». « Par défaut selon le pays » n'est pas fait par l'API (un compte naît en métrique) : l'app envoie `PATCH /me` à la première connexion, ou la phrase est retirée.
+- B-011 (vu par B-113, 21 déc.) : H6.4 : début et fin identiques sont refusés : « Le début et la fin doivent être différents. » L'app envoie les deux heures ensemble. Écrire « pour tout le foyer » au lieu de « pour toute l'app » : elle change aussi chez l'autre parent et l'aidant.
+- B-011 (vu par B-113, 21 déc.) : la ligne du compte de H6.1 ne mène à aucun écran. Proposé : prénom modifiable, e-mail en lecture seule (aucune route ne le change en v1.0 ; à confirmer par Thomas). Le fuseau du foyer : une ligne sous « Plage de nuit », parents seulement ; il s'applique aussi aux anciennes données, le dire.
 
 ## Petites décisions encore ouvertes
 

@@ -30,6 +30,8 @@ object PersonsTable : Table("persons") {
     val birthDate = date("birth_date").nullable()
     val dueDate = date("due_date").nullable()
     val growthReference = text("growth_reference").nullable()
+    /** Le compte à qui est cette fiche adulte, même s'il a quitté le foyer : elle part avec lui (migration V007, B-113). */
+    val accountId = accountId("account_id").nullable()
     val createdAt = instant("created_at")
     val updatedAt = instant("updated_at")
     override val primaryKey = PrimaryKey(householdId, id)

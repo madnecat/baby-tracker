@@ -102,7 +102,7 @@ fun JdbcTransaction.listMembers(householdId: HouseholdId): List<MemberRow> {
  * (prénom du compte) ; un aidant n'en a pas.
  */
 fun JdbcTransaction.insertMembership(householdId: HouseholdId, accountId: AccountId, role: Role, displayName: String, now: Instant) {
-    val person = if (role.hasAdultProfile) insertAdultPerson(householdId, displayName, now) else null
+    val person = if (role.hasAdultProfile) insertAdultPerson(householdId, accountId, displayName, now) else null
     MembershipsTable.insert {
         it[MembershipsTable.householdId] = householdId
         it[MembershipsTable.accountId] = accountId
@@ -118,7 +118,7 @@ fun JdbcTransaction.insertMembership(householdId: HouseholdId, accountId: Accoun
  * parent reçoit une nouvelle fiche adulte.
  */
 fun JdbcTransaction.updateMemberRole(householdId: HouseholdId, accountId: AccountId, role: Role, displayName: String, now: Instant) {
-    val person = if (role.hasAdultProfile) insertAdultPerson(householdId, displayName, now) else null
+    val person = if (role.hasAdultProfile) insertAdultPerson(householdId, accountId, displayName, now) else null
     MembershipsTable.update({ (MembershipsTable.householdId eq householdId) and (MembershipsTable.accountId eq accountId) }) {
         it[MembershipsTable.role] = role
         it[personId] = person

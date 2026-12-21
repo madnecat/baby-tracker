@@ -106,13 +106,23 @@ Abréviations : `{h}` = `householdId`, `{p}` = `personId`. **P** = parents seule
 | `POST /auth/password-reset/inspect` | — | `token`. Répond l'adresse (« Pour parent@example.test », H7.13), ou `TOKEN_INVALID` (H7.15), sans utiliser le lien. Le jeton passe dans le corps, jamais dans l'adresse. 20 liens faux par adresse IP en 15 minutes au plus (avec `confirm`). |
 | `POST /auth/password-reset/confirm` | — | `token`, `newPassword`, `timezone`. Change le mot de passe, ferme toutes les sessions du compte, marque l'adresse comme confirmée (le lien l'a prouvée ; si elle ne l'était pas, le foyer est créé avec `timezone`, comme à la confirmation), **ouvre une session** pour cet appareil (H7.14). Un compte bloqué : `ACCOUNT_BLOCKED`. |
 | `GET /me` | connecté | Le compte : `displayName`, `email`, `language`, `units`, `theme`, `healthConsentAt`, `isAdmin`, et son foyer (`id`, `timezone`, `role`, `freezerEnabled` : l'interrupteur « Congélateur » du foyer, B-110) avec **les personnes que ce compte peut voir** (seulement les enfants pour un aidant). C'est le premier appel de l'app, et celui qui donne la liste de « Changer de personne ». Une fiche adulte porte l'`accountId` du parent à qui elle est (« vous » si c'est le compte connecté) ; la fiche d'un ancien parent (retiré, ou devenu aidant) reste avec ses saisies mais sans `accountId`, et « Changer de personne » (H5.7) ne la montre pas (B-105). |
-| `PATCH /me` | connecté | `displayName`, `language`, `units` (`metric` ou `imperial`), `theme`. |
+| `PATCH /me` | connecté | `displayName`, `language` (`fr`, `en`), `units` (`metric` ou `imperial`), `theme` (`light`, `dark`, ou `auto` pour suivre le téléphone : `theme` est alors absent des réponses). Un champ absent ne change pas. Répond comme `GET /me`. Fait en B-113. |
 | `POST /me/password` | connecté | `currentPassword`, `newPassword` (décision de Thomas du 2026-12-14 : le mot de passe actuel puis le nouveau, avec un bouton « Afficher »). Ferme les autres sessions. 5 mots de passe actuels faux par compte en 15 minutes au plus. Fait en B-103. |
-| `POST /me/delete` | connecté | `password`. Suppression immédiate et définitive. Si c'était le dernier parent du foyer, tout le foyer part avec (B-003). Le retrait du consentement santé passe par ici, après l'export (B-003). |
+| `POST /me/delete` | connecté | `password` (faux : `CURRENT_PASSWORD_WRONG` ; même compteur que `POST /me/password`). Suppression immédiate et définitive. Si c'était le dernier parent du foyer, tout le foyer part avec (B-003). Le retrait du consentement santé passe par ici, après l'export (B-003). Répond `204`, efface le cookie. Fait en B-113 (détail plus bas). |
 
 « Modifier l'adresse » sur l'écran de confirmation (H7.2 bis) ramène au formulaire : une nouvelle inscription avec la bonne adresse. Le compte non confirmé de l'ancienne adresse est supprimé quand son lien expire (à la prochaine inscription, sans tâche planifiée ; il n'a pas encore de foyer).
 
-**Fait en B-103 (comptes et connexion par e-mail)** : inscription, confirmation, renvoi du lien, connexion, déconnexion, « Me déconnecter de mes autres appareils », `GET /me`, `POST /me/password`. **Fait en B-104 (mot de passe oublié)** : les trois routes `password-reset`. **Fait en B-105** : `invitationToken` et l'acceptation d'invitation (section suivante). Restent : `PATCH /me` et `POST /me/delete` (B-113), le blocage par l'admin (B-114 ; la connexion et chaque requête le vérifient déjà). Un mot de passe de plus de 1 024 caractères est refusé avec `VALIDATION_FAILED`. Les comptes repris de la 0.20 ne sont pas concernés : ils sont créés confirmés, avec leur consentement santé (`migration-0.20.md`).
+**Fait en B-103 (comptes et connexion par e-mail)** : inscription, confirmation, renvoi du lien, connexion, déconnexion, « Me déconnecter de mes autres appareils », `GET /me`, `POST /me/password`. **Fait en B-104 (mot de passe oublié)** : les trois routes `password-reset`. **Fait en B-105** : `invitationToken` et l'acceptation d'invitation (section suivante). Reste : le blocage par l'admin (B-114 ; la connexion et chaque requête le vérifient déjà). Un mot de passe de plus de 1 024 caractères est refusé avec `VALIDATION_FAILED`. Les comptes repris de la 0.20 ne sont pas concernés : ils sont créés confirmés, avec leur consentement santé (`migration-0.20.md`).
+
+**Fait en B-113** (réglages du compte, suppression) : quand le prénom change, la fiche adulte du parent le suit, et l'autre parent est prévenu en temps réel. Ce que `POST /me/delete` efface :
+
+| Situation | Ce qui part | Ce qui reste |
+|---|---|---|
+| Il reste un parent | le compte, ses sessions, ses préférences, ses invitations en attente (annulées), **toutes ses fiches adultes avec leurs contractions, médicaments et températures** (décisions de Thomas du 2026-12-21) | le foyer ; ses saisies pour les autres personnes, sans auteur (« ancien membre ») |
+| C'était le dernier parent | le compte et tout le foyer | rien. Chaque aidant garde son compte et retrouve un foyer vide à lui, au même fuseau, comme un membre retiré |
+| Un aidant | le compte, ses sessions, ses préférences | le foyer, ses saisies sans auteur |
+
+« Toutes ses fiches » : aussi celle laissée dans un foyer qu'il a quitté, et celle d'avant s'il est devenu aidant (`persons.account_id`, migration V007). Ces foyers ne reçoivent pas d'avis en temps réel : ils voient le changement au prochain chargement. Les sauvegardes gardent les données supprimées jusqu'à leur propre expiration (`base-de-donnees.md`).
 
 
 ### Foyer, membres, invitations
@@ -120,7 +130,7 @@ Abréviations : `{h}` = `householdId`, `{p}` = `personId`. **P** = parents seule
 | Appel | Accès | Rôle |
 |---|---|---|
 | `GET /households/{h}` | P | Fuseau, plage de nuit (`nightStart`, `nightEnd`, `HH:MM`), personnes (enfants et fiches adultes, comme dans `GET /me`, avec l'`accountId` d'une fiche de parent ; chacune avec ses fonctions à la carte activées, `features`, B-106), membres (`accountId`, `displayName`, `role`, `joinedAt` pour « membre depuis le 14 oct. », `entryCount` : nombre de saisies de la table `events`, « 126 saisies », H5.5), invitations en attente (`id`, `role`, `createdAt`, `expiresAt`), `freezerEnabled` (B-110). Fait en B-105. |
-| `PATCH /households/{h}` | P | `timezone`, `nightStart`, `nightEnd` (pas de 30 min). **B-113** (réglages). |
+| `PATCH /households/{h}` | P | `timezone` (fuseau IANA), `nightStart`, `nightEnd` (`HH:MM`, pas de 30 min ; les deux heures diffèrent, une plage de jour est permise). Un champ absent ne change pas. Le fuseau vaut pour toutes les données, anciennes comprises. Répond comme `GET /households/{h}`. Fait en B-113. |
 | `PATCH /households/{h}/members/{accountId}` | P | `role` (`parent` ou `caregiver`). Refusé s'il ne resterait aucun parent (`LAST_PARENT`). Répond `204`. Un parent qui devient aidant garde sa fiche adulte et ses saisies dans le foyer (seul le lien vers la fiche disparaît : un aidant n'en a pas) ; un aidant qui devient parent reçoit une fiche adulte. Fait en B-105. |
 | `DELETE /households/{h}/members/{accountId}` | P | Retire le membre (un parent peut se retirer lui-même). Ses saisies et sa fiche adulte restent (`entered_by`). Refusé pour le dernier parent (`LAST_PARENT`). **La personne retirée retrouve un foyer vide à elle**, au fuseau du foyer qu'elle quitte (décision de Thomas du 2026-12-20) : l'app a toujours un foyer à afficher. Répond `204`. Fait en B-105. |
 | `POST /households/{h}/invitations` | P | `role`. Répond `201` : `id`, `url` (`https://serelina.candelaresi.fr/invitation#token=…`, à mettre dans le QR code ou à partager ; le jeton n'est montré qu'ici), `role`, `expiresAt` (7 jours). H5.2 et H7.6 montrent le QR code dès l'ouverture, sous les pastilles du rôle : l'app crée l'invitation à l'affichage, et quand le rôle change, annule la précédente (`DELETE`) avant d'en créer une autre ; sinon H5.1 listerait une invitation en attente par appui. Fait en B-105. |
@@ -280,7 +290,13 @@ Donner une dose = créer une saisie `medication` (`PUT /events/{id}`) ; la répo
 
 | Appel | Accès | Rôle |
 |---|---|---|
-| `GET /households/{h}/export` | P | `format` (`csv` ou `json`). Tout le foyer, à tout moment (H6.8, H6.11). |
+| `GET /households/{h}/export` | P | `format` (`csv` ou `json`, obligatoire). Tout le foyer, à tout moment (H6.8, H6.11). Répond un fichier à télécharger, `serelina-<jour>.json` ou `serelina-<jour>.zip`. Fait en B-113. |
+
+**Fait en B-113** (export) :
+- **Contenu** : le compte qui exporte, le foyer, les membres, les personnes, toutes les saisies, les fiches de médicaments, les mesures, les poches. Ce que les écrans cachent y est aussi (fonction coupée, fiche retirée, poche jetée). N'y sont pas : l'adresse e-mail des autres membres, les invitations, les préférences d'affichage.
+- **JSON** (`HouseholdExport`, `formatVersion` 1) : les formats de l'API (UTC, métrique).
+- **CSV** : un ZIP de huit tableaux (`account`, `household`, `members`, `persons`, `events`, `medications`, `growth`, `freezer`), heures au fuseau du foyer (et en UTC pour les saisies). Séparateur `;` et virgule décimale pour un compte en français, `,` et point en anglais. Titres et valeurs sont les codes de l'API (le serveur ne traduit pas). Un texte qui commence comme une formule reçoit une apostrophe, pour qu'un tableur ne l'exécute pas. Seulement dans le JSON : le détail des pauses d'une tétée, l'état d'un minuteur en cours, les dates de création et de modification d'une saisie. Le nom d'un médicament suggéré est en anglais ; `presetKey` le désigne.
+- **Charge** : 10 exports par compte en 15 minutes (`TOO_MANY_ATTEMPTS`), un à la fois sur le serveur. Les saisies sont lues et compressées au fil de l'eau : mesuré avec 60 000 saisies, 80 exports par rafales de dix : l'API plafonne à 552 Mio (limite du pod : 640).
 
 ### Annonce
 
@@ -351,13 +367,13 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 | H5.3 Profil d'un enfant | `PATCH …/persons/{p}` |
 | H5.5, H5.6 Un membre | `PATCH`, `DELETE …/members/{accountId}` |
 | H5.9 à H5.12 Congélateur | `GET …/freezer`, `GET …/thaw-plan`, `PATCH`, `…/discard`, `…/thaw`, `…/unthaw` ; interrupteur (parents, pas encore dessiné) : `PUT …/freezer/enabled` |
-| H6.1, H6.2 Réglages | `GET /me`, `POST /auth/logout-others`, `POST /auth/logout` |
-| H6.4 Plage de nuit | `PATCH /households/{h}` |
+| H6.1, H6.2 Réglages | `GET /me`, `GET /households/{h}` (plage de nuit, parents), `POST /auth/logout-others`, `POST /auth/logout` |
+| H6.4 Plage de nuit | `GET`, `PATCH /households/{h}` (parents) |
 | H6.5, H6.6 Unités, apparence, langue | `PATCH /me` |
 | H6.7 Mot de passe | `POST /me/password` |
-| H6.8 Données | `GET /households/{h}/export` |
+| H6.8 Données | `GET /me` (`healthConsentAt`), `GET /households/{h}/export` (parents) ; retirer le consentement : H6.11 |
 | H6.9, H6.10 Aide, à propos | rien (e-mail pré-rempli, textes de l'app) |
-| H6.11 Supprimer le compte | `GET …/export`, `POST /me/delete` |
+| H6.11 Supprimer le compte | `GET /households/{h}` (reste-t-il un autre parent ? parents), `GET …/export` (parents), `POST /me/delete` |
 | H8.1 à H8.3 Contractions | `GET …/today` (fiche adulte), `PUT /events/{id}`, `POST …/timer` (fin), `PATCH` (intensité), `DELETE` (annuler) |
 | H8.4 à H8.6 Vue et Journal des contractions | `GET …/contractions` |
 | H10.15 Web | les mêmes appels que la tablette |
@@ -374,7 +390,7 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 | `INVALID_CREDENTIALS` | 401 | e-mail ou mot de passe faux (sans dire lequel) |
 | `EMAIL_NOT_VERIFIED` | 403 | connexion avant d'avoir confirmé l'adresse |
 | `ACCOUNT_BLOCKED` | 403 | compte bloqué par l'administration |
-| `TOO_MANY_ATTEMPTS` | 429 | limitation des tentatives : connexion, e-mail de confirmation (inscription ou renvoi, un par minute et par adresse), mot de passe actuel faux au changement de mot de passe |
+| `TOO_MANY_ATTEMPTS` | 429 | limitation des tentatives : connexion, e-mail de confirmation (inscription ou renvoi, un par minute et par adresse), mot de passe actuel faux au changement de mot de passe ou à la suppression du compte (un seul compteur) ; plus de 10 exports par compte en 15 minutes |
 | `PASSWORD_TOO_SHORT` | 400 | moins de 12 caractères |
 | `CURRENT_PASSWORD_WRONG` | 400 | changement de mot de passe, suppression du compte |
 | `CONSENT_REQUIRED` | 400 | inscription sans les deux cases cochées |
