@@ -133,7 +133,7 @@
 - D1 couleurs des données « piste 1 » ; D3 sombre en Crème + transparences ; D4 fond Indigo, cartes Nuit en creux ; D5 rouge d'alerte restreint ; D6 barre d'onglets B.
 - T1 Medium pour le 11 pt ; T2 titre 34 ; T3 chrono 56 ; T4 chrono toujours avec deux-points, heure du jour selon la langue.
 - E1 marges 16 ; E2 rayon des cartes 20. I1 Lucide ; I2 jeu d'icônes Serelina.
-- K1 erreurs bloquantes en rouge ; K2 retour d'appui : le standard de chaque plateforme. Fourni par Compose sur Android et le web ; sur iPhone, à écrire dans C-202 (Design system en Compose).
+- K1 erreurs bloquantes en rouge ; K2 retour d'appui : le standard de chaque plateforme. Fourni par Compose sur Android et le web ; sur iPhone, écrit dans C-202 (Design system en Compose).
 - Le + reste un + (pas le logo) : standard de l'industrie, règle d'Apple sur le logo.
 
 ## Technique déjà arrêtée côté clients

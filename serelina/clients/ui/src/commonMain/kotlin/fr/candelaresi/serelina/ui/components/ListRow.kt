@@ -17,6 +17,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,7 +37,15 @@ private val IconFrame = RoundedCornerShape(10.dp)
 // Au-delà, la valeur est coupée : elle ne doit pas écraser le libellé de la ligne.
 private val ValueMaxWidth = 160.dp
 
-/** Une ligne de liste, un seul arrêt du lecteur d'écran. [destructive] : sans carré ni chevron, en rouge. */
+// À partir de cette taille de texte, la valeur passe sous le libellé : côte à côte, ils se couperaient.
+private const val LARGE_TEXT = 1.5f
+
+/**
+ * Une ligne de liste, un seul arrêt du lecteur d'écran.
+ *
+ * [destructive] : sans carré ni chevron, en rouge. [divider] : un filet en bas, à mettre sur toutes les lignes sauf la
+ * dernière.
+ */
 @Composable
 internal fun ListRow(
     text: String,
@@ -42,9 +54,11 @@ internal fun ListRow(
     value: String? = null,
     icon: DrawableResource? = null,
     destructive: Boolean = false,
+    divider: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
     val colors = Serelina.colors
+    val valueBelow = LocalDensity.current.fontScale >= LARGE_TEXT
     Row(
         modifier
             .fillMaxWidth()
@@ -54,6 +68,12 @@ internal fun ListRow(
                 if (onClick == null) Modifier.semantics(mergeDescendants = true) {}
                 else Modifier.clickable(role = Role.Button, onClick = onClick),
             )
+            .drawBehind {
+                if (divider) {
+                    val line = Sizes.hairline.toPx()
+                    drawRect(colors.line, Offset(0f, size.height - line), Size(size.width, line))
+                }
+            }
             .padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(Space.m),
         verticalAlignment = Alignment.CenterVertically,
@@ -76,24 +96,26 @@ internal fun ListRow(
                 overflow = TextOverflow.Ellipsis,
             )
             if (detail != null) Text(detail, color = colors.text2, style = Serelina.type.label)
+            if (value != null && valueBelow) RowValue(value)
         }
-        if (value != null) {
-            Text(
-                value,
-                Modifier.widthIn(max = ValueMaxWidth),
-                color = colors.text2,
-                style = Serelina.type.body.copy(fontFeatureSettings = "tnum"),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        if (value != null && !valueBelow) RowValue(value, Modifier.widthIn(max = ValueMaxWidth))
         if (onClick != null && !destructive) {
             Icon(Res.drawable.ic_chevron_right, label = null, size = 18.dp, color = colors.text3)
         }
     }
 }
 
-/** Le filet entre deux lignes. */
+@Composable
+private fun RowValue(value: String, modifier: Modifier = Modifier) = Text(
+    value,
+    modifier,
+    color = Serelina.colors.text2,
+    style = Serelina.type.body.copy(fontFeatureSettings = "tnum"),
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+)
+
+/** Un filet seul, entre deux blocs d'une carte. Entre deux [ListRow], prendre leur `divider`. */
 @Composable
 internal fun ListDivider() {
     Box(Modifier.fillMaxWidth().height(Sizes.hairline).background(Serelina.colors.line))

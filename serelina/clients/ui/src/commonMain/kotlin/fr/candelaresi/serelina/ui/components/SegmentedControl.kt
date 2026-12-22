@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -20,10 +21,14 @@ import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Sizes
 
+/** Une pilule tant que les segments sont sur une ligne, un cadre arrondi quand ils s'empilent. */
+private val Track = RoundedCornerShape(22.dp)
+
 /**
  * Le sélecteur segmenté des zooms et des périodes : toujours un segment choisi.
  *
- * [fill] : les segments se partagent à parts égales la largeur donnée par l'appelant.
+ * [fill] : les segments se partagent toute la largeur à parts égales, et passent l'un sous l'autre si un libellé n'y
+ * tient plus ([EqualRow]).
  */
 @Composable
 internal fun SegmentedControl(
@@ -34,14 +39,12 @@ internal fun SegmentedControl(
     fill: Boolean = false,
 ) {
     val colors = Serelina.colors
-    Row(
-        modifier.selectableGroup().border(Sizes.hairline, colors.line, Shapes.pill).padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
+    val track = modifier.selectableGroup().border(Sizes.hairline, colors.line, Track).padding(3.dp)
+    val segments = @Composable {
         options.forEachIndexed { index, option ->
             val selected = index == selectedIndex
             Box(
-                (if (fill) Modifier.weight(1f) else Modifier)
+                Modifier
                     .clip(Shapes.pill)
                     .selectable(selected, role = Role.Tab) { onSelect(index) }
                     .then(if (selected) Modifier.background(colors.primary) else Modifier)
@@ -57,5 +60,10 @@ internal fun SegmentedControl(
                 )
             }
         }
+    }
+    if (fill) {
+        EqualRow(track, gap = 2.dp) { segments() }
+    } else {
+        Row(track, horizontalArrangement = Arrangement.spacedBy(2.dp)) { segments() }
     }
 }

@@ -3,7 +3,6 @@ package fr.candelaresi.serelina.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
@@ -21,7 +20,7 @@ import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 
 /**
- * La carte d'un minuteur qui tourne. [actions] : des boutons `ButtonSize.Card`, chacun en `weight(1f)`.
+ * La carte d'un minuteur qui tourne. [actions] : des boutons `ButtonSize.Card`, côte à côte tant qu'ils tiennent ([EqualRow]).
  * [second] : un autre minuteur en même temps, d'ordinaire un [SecondTimer].
  *
  * Le temps n'est volontairement pas une `liveRegion` (l'`aria-live` du web) : le lecteur d'écran parlerait à chaque
@@ -36,18 +35,14 @@ internal fun TimerCard(
     info: String? = null,
     paused: Boolean = false,
     second: (@Composable () -> Unit)? = null,
-    actions: @Composable RowScope.() -> Unit,
+    actions: @Composable () -> Unit,
 ) = Card(modifier) {
     SplitRow(
         start = { TimerTitle(kind, title, it) },
         end = info?.let { { Text(info, color = Serelina.colors.text2, style = Serelina.type.label) } },
     )
     TimerText(time, Serelina.type.timer, if (paused) Serelina.colors.text3 else Serelina.colors.text)
-    Row(
-        Modifier.fillMaxWidth().padding(top = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(Space.s),
-        content = actions,
-    )
+    EqualRow(Modifier.padding(top = 6.dp), content = actions)
     if (second != null) {
         Column(Modifier.padding(top = Space.xs), verticalArrangement = Arrangement.spacedBy(Space.m)) {
             ListDivider()

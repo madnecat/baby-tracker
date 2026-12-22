@@ -51,10 +51,12 @@ jobs:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v6
-      - name: Tests du code commun, règles de dépendance, app Android (debug), app web
+      - name: Tests du code commun et des composants, code Kotlin de l'iPhone, règles de dépendance, app Android (debug), app web
         run: >
           ./gradlew --no-daemon
           :clients:ui:testAndroidHostTest
+          :clients:ui:jvmTest
+          :clients:ui:compileKotlinIosArm64
           :architecture-tests:test
           :clients:android:assembleDebug
           :clients:web:wasmJsBrowserDistribution

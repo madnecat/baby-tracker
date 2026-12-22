@@ -34,6 +34,9 @@ internal enum class ButtonSize(val minHeight: Dp) {
     /** Dans une carte. */
     Card(44.dp),
 
+    /** Les − et + d'un réglage. */
+    Step(48.dp),
+
     /** En bas d'une feuille ou d'un écran. */
     Sheet(52.dp),
 
@@ -77,14 +80,19 @@ internal fun AlertButton(
 
 /** Un bouton sans fond ni contour : « Plus tard ». */
 @Composable
-internal fun TextAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
-    PressableBox(
-        onClick,
-        modifier.heightIn(min = Sizes.touch),
-        ButtonLook(if (enabled) Serelina.colors.text else Serelina.colors.text3),
-        enabled = enabled,
-        padding = PaddingValues(horizontal = Space.s),
-    ) { ButtonText(text) }
+internal fun TextAction(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    color: Color = Serelina.colors.text,
+) = PressableBox(
+    onClick,
+    modifier.heightIn(min = Sizes.touch),
+    ButtonLook(if (enabled) color else Serelina.colors.text3),
+    enabled = enabled,
+    padding = PaddingValues(horizontal = Space.s),
+) { ButtonText(text) }
 
 /** Une icône seule, à toucher. [label] est ce que dit le lecteur d'écran : « Fermer ». */
 @Composable

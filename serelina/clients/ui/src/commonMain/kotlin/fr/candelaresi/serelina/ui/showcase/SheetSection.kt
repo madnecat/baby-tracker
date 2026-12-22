@@ -1,0 +1,144 @@
+package fr.candelaresi.serelina.ui.showcase
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import fr.candelaresi.serelina.ui.components.Card
+import fr.candelaresi.serelina.ui.components.ChoiceTile
+import fr.candelaresi.serelina.ui.components.EntryTile
+import fr.candelaresi.serelina.ui.components.InfoNote
+import fr.candelaresi.serelina.ui.components.ListRow
+import fr.candelaresi.serelina.ui.components.PersonPicker
+import fr.candelaresi.serelina.ui.components.PrimaryButton
+import fr.candelaresi.serelina.ui.components.Sheet
+import fr.candelaresi.serelina.ui.components.SingleChoiceChips
+import fr.candelaresi.serelina.ui.components.Stepper
+import fr.candelaresi.serelina.ui.components.Wheel
+import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.ic_biberon
+import fr.candelaresi.serelina.ui.resources.ic_couche
+import fr.candelaresi.serelina.ui.resources.ic_moon
+import fr.candelaresi.serelina.ui.resources.ic_pill
+import fr.candelaresi.serelina.ui.resources.ic_snowflake
+import fr.candelaresi.serelina.ui.resources.ic_sortie
+import fr.candelaresi.serelina.ui.resources.ic_tetee
+import fr.candelaresi.serelina.ui.resources.ic_thermometer
+import fr.candelaresi.serelina.ui.theme.Serelina
+
+private enum class DemoSheet(val row: String) {
+    Entry("Noter (H2.1)"),
+    Diaper("Couche (H2.7)"),
+    Bottle("Biberon (H2.8)"),
+    Temperature("Température (Ref-Feuilles)"),
+}
+
+private val When = listOf("Maintenant", "−10 min", "−30 min", "Autre…")
+
+@Composable
+internal fun SheetsSection() = Section("Feuilles") {
+    var open by remember { mutableStateOf<DemoSheet?>(null) }
+    val close = { open = null }
+    Card {
+        DemoSheet.entries.forEachIndexed { index, sheet ->
+            ListRow(sheet.row, divider = index < DemoSheet.entries.lastIndex, onClick = { open = sheet })
+        }
+    }
+    when (open) {
+        null -> Unit
+        DemoSheet.Entry -> EntrySheet(close)
+        DemoSheet.Diaper -> DiaperSheet(close)
+        DemoSheet.Bottle -> BottleSheet(close)
+        DemoSheet.Temperature -> TemperatureSheet(close)
+    }
+}
+
+@Composable
+private fun EntrySheet(onDismiss: () -> Unit) = Sheet("Noter", onDismiss) {
+    var person by remember { mutableIntStateOf(0) }
+    PersonPicker(listOf("Léa", "Maman", "Papa"), person, { person = it })
+    val tiles = listOf(
+        Triple(Res.drawable.ic_tetee, "Tétée", "gauche suggéré"),
+        Triple(Res.drawable.ic_biberon, "Biberon", "120 ml, comme le dernier"),
+        Triple(Res.drawable.ic_couche, "Couche", null),
+        Triple(Res.drawable.ic_moon, "Sommeil", "éveillée depuis 1 h 35"),
+        Triple(Res.drawable.ic_pill, "Médicament", "vit. D à donner"),
+        Triple(Res.drawable.ic_thermometer, "Température", null),
+        Triple(Res.drawable.ic_sortie, "Sortie", null),
+        Triple(Res.drawable.ic_snowflake, "Congeler une poche", "lait au congélateur"),
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        tiles.chunked(2).forEach { pair ->
+            // Les deux tuiles d'une ligne prennent la hauteur de la plus grande.
+            Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
+                pair.forEach { (icon, title, detail) ->
+                    EntryTile(icon, title, onDismiss, Modifier.weight(1f).fillMaxHeight(), detail)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DiaperSheet(onDismiss: () -> Unit) = Sheet("Couche", onDismiss, person = "Léa") {
+    var texture by remember { mutableStateOf<Int?>(null) }
+    var time by remember { mutableIntStateOf(0) }
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Une consistance choisie désactive « Pipi ».
+        ChoiceTile("Pipi", onDismiss, Modifier.weight(1f), enabled = texture == null)
+        ChoiceTile("Selles", onDismiss, Modifier.weight(1f))
+        ChoiceTile("Les deux", onDismiss, Modifier.weight(1f))
+    }
+    Text(
+        "Un appui enregistre, à l’heure choisie dessous. Détails facultatifs :",
+        color = Serelina.colors.text2,
+        style = Serelina.type.label,
+    )
+    GroupLabel("Consistance")
+    SingleChoiceChips(
+        listOf("Liquide", "Molle", "Normale", "Dure"),
+        texture,
+        { texture = if (texture == it) null else it },
+    )
+    GroupLabel("Quand")
+    SingleChoiceChips(When, time, { time = it })
+}
+
+@Composable
+private fun BottleSheet(onDismiss: () -> Unit) = Sheet("Biberon", onDismiss, person = "Léa") {
+    var volume by remember { mutableIntStateOf(120) }
+    var content by remember { mutableIntStateOf(1) }
+    var time by remember { mutableIntStateOf(0) }
+    GroupLabel("Volume")
+    Stepper("$volume", "ml", "10", "Volume", { volume -= 10 }, { volume += 10 }, canDecrease = volume > 10)
+    InfoNote("Pré-rempli avec le volume du dernier biberon (09:30). Modifiable avant d’enregistrer.")
+    GroupLabel("Contenu")
+    SingleChoiceChips(listOf("Lait maternel", "Lait infantile", "Mixte"), content, { content = it })
+    GroupLabel("Quand")
+    SingleChoiceChips(When, time, { time = it })
+    PrimaryButton("Enregistrer", onDismiss, Modifier.fillMaxWidth())
+}
+
+/** De 34,0 à 42,0, de dixième en dixième. */
+private val Temperatures = (340..420).map { "${it / 10},${it % 10}" }
+
+@Composable
+private fun TemperatureSheet(onDismiss: () -> Unit) = Sheet("Température", onDismiss, person = "Léa") {
+    var selected by remember { mutableIntStateOf(Temperatures.indexOf("38,1")) }
+    GroupLabel("Mesure")
+    Wheel(Temperatures, selected, { selected = it }, "Mesure", unit = "°C", large = true)
+    InfoNote("La roue part de la dernière mesure (38,4 °C, il y a 3 h). Elle avance de 0,1 °C.")
+    PrimaryButton("Enregistrer", onDismiss, Modifier.fillMaxWidth())
+}

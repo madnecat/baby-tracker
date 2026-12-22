@@ -147,7 +147,8 @@ L'outil de migration (B-007 « plan de migration de la 0.20 », B-117, module `b
 
 Les clients n'ont pas de règle métier : ils ont donc peu de tests.
 
-- **La compilation** d'Android et du web en CI (et de l'iPhone, sans signature, au merge et à la demande). Le contrat partagé fait le reste : un champ renommé côté serveur casse la compilation des apps.
+- **La compilation** d'Android, du web et du code Kotlin de l'iPhone en CI (et de l'app iPhone entière, sans signature, au merge et à la demande). Le contrat partagé fait le reste : un champ renommé côté serveur casse la compilation des apps.
+- **Les composants du design system** (C-202 « Design system en Compose »), affichés et touchés sur la JVM de la machine (`jvmTest`) : ce qu'annonce le lecteur d'écran, l'appui, la roue, la feuille, la grande taille de texte.
 - **Quelques tests unitaires** dans `clients/ui` (code commun) pour la mise en forme : conversion en oz, lb et °F, durées (« 1 h 35 »), heures dans le fuseau du foyer, accords (« éveillée », « éveillé »), français et anglais. Leurs noms s'écrivent `avec_des_soulignés`, pas entre accents graves : ils peuvent tourner sur iOS et le web, où tous les caractères ne passent pas.
 - **Pas de tests d'écran automatiques en v1.0.** Chaque carte d'écran (C-204 à C-211) se vérifie à la main, sur un foyer de démo fictif.
 
@@ -275,7 +276,7 @@ Un nouveau workflow, `serelina-ci.yml`. Tous ses jobs tournent sur `ubuntu-lates
 | Quand | Ce qui tourne | Durée visée |
 |---|---|---|
 | **Chaque PR vers `main` qui touche `serelina/`** (hors `serelina/clients/`) | `./gradlew check` : les trois niveaux, architecture, contrat, rapport de couverture ; script « migrations jamais modifiées » ; garde-fou des fichiers de base. Puis l'image du backend, démarrée avec un PostgreSQL jetable : `/health/ready` répond, le processus ne tourne pas en root (comme `server-image.yml` pour la 0.20), et **tous les scénarios Postman passent** (`docs/v1/postman/`) Une carte d'app lance aussi cette CI dès qu'elle monte la version (`serelina/gradle.properties`) | `check` : **moins de 10 minutes** (délai maximal du job : 20 minutes) |
-| **Chaque PR qui touche les clients** (`serelina-clients-ci.yml`, depuis C-201 « projet Kotlin Multiplatform ») : `serelina/architecture-tests/`, `serelina/clients/`, `serelina/shared/`, `serelina/gradle/libs.versions.toml`, `serelina/build-logic/`, `serelina/settings.gradle.kts`, `serelina/gradle.properties` | compilation Android (debug), et web (Wasm), tests de `clients/ui`, règles de dépendance, même version dans l'app iOS | moins de 15 minutes |
+| **Chaque PR qui touche les clients** (`serelina-clients-ci.yml`, depuis C-201 « projet Kotlin Multiplatform ») : `serelina/architecture-tests/`, `serelina/clients/`, `serelina/shared/`, `serelina/gradle/libs.versions.toml`, `serelina/build-logic/`, `serelina/settings.gradle.kts`, `serelina/gradle.properties` | compilation Android (debug), web (Wasm) et code Kotlin de l'iPhone, tests de `clients/ui` et de ses composants, règles de dépendance, même version dans l'app iOS | moins de 15 minutes |
 | **Merge dans `main`** | les mêmes vérifications, l'app iPhone compilée sans signature si les clients ont changé, scénarios Postman compris, puis publication de l'image du backend dans GHCR, avec l'image de la sauvegarde (construite aussi à chaque PR) : B-116 (déploiement de la v1 sur le VPS) | moins de 15 minutes |
 | **La nuit** | rien en v1.0 : tout tourne déjà à chaque PR | — |
 | **À la main** (`workflow_dispatch`) | tout, pour relancer sans nouveau commit | — |

@@ -1,8 +1,6 @@
 package fr.candelaresi.serelina.ui.components
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -20,10 +18,10 @@ import kotlin.test.assertEquals
 class TextFieldTest {
     @Test
     fun on_saisit_dans_le_champ_nomme_par_son_libelle() = runComposeUiTest {
-        var value by mutableStateOf("")
-        setContent { SerelinaTheme { TextField(value, { value = it }, "Prénom") } }
+        val state = TextFieldState()
+        setContent { SerelinaTheme { TextField(state, "Prénom") } }
         onNodeWithContentDescription("Prénom").performTextInput("Lou")
-        assertEquals("Lou", value)
+        assertEquals("Lou", state.text.toString())
         // Le libellé visible ne fait pas un second arrêt du lecteur d'écran.
         onNodeWithText("Prénom").assertDoesNotExist()
     }
@@ -31,7 +29,7 @@ class TextFieldTest {
     @Test
     fun une_erreur_est_annoncee() = runComposeUiTest {
         setContent {
-            SerelinaTheme { TextField("abc", {}, "Mot de passe", error = "Trop court", password = true) }
+            SerelinaTheme { TextField(TextFieldState("abc"), "Mot de passe", error = "Trop court", password = true) }
         }
         onNodeWithContentDescription("Mot de passe")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Error, "Trop court"))

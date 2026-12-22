@@ -85,9 +85,11 @@ Les apps Android et iPhone parlent à l'API en ligne (`https://api-serelina.cand
 
 **Sur un vrai iPhone** : copier `clients/ios/Config/Signature.local.xcconfig.exemple` en `Signature.local.xcconfig` et y mettre l'identifiant de son équipe Apple. Ce fichier est ignoré par git. Avec un compte Apple gratuit, l'app cesse de s'ouvrir au bout de 7 jours : il suffit de la relancer depuis Xcode.
 
+**La page de démonstration du design system** : dans une version de test (debug, ou le web sur localhost), appui long sur le logo de l'écran de bienvenue.
+
 **Sans SDK Android** : `-Pserelina.clients=false` retire les apps du build. `./gradlew check` a alors les mêmes besoins qu'avant.
 
-La CI des apps (`.github/workflows/serelina-clients-ci.yml`) compile Android et le web, et joue les tests de `clients/ui`. L'app iPhone n'y est compilée qu'au merge et à la demande, sans signature. La CI ne lance pas les apps : avant de merger un changement, ouvrir l'app sur un vrai iPhone depuis le Mac.
+La CI des apps (`.github/workflows/serelina-clients-ci.yml`) compile Android, le web et le code Kotlin de l'iPhone, et joue les tests de `clients/ui`. L'app iPhone entière (Xcode et Swift) n'y est compilée qu'au merge et à la demande, sans signature. La CI ne lance pas les apps : avant de merger un changement, ouvrir l'app sur un vrai iPhone depuis le Mac.
 
 ## Le déploiement (VPS, k3s)
 

@@ -34,7 +34,7 @@ Exceptions autorisées :
 | barre d'onglets | crème + filet en haut | nuit, sans filet |
 | bouton principal | indigo, texte crème | crème, texte nuit |
 | bouton secondaire | contour indigo 1,5 px | hors carte : contour crème 1,5 px ; dans une carte nuit : plein indigo |
-| mode nuit | — | nuit (sombre même en thème clair) |
+| mode nuit | — | fond nuit (sombre même en thème clair) ; cartes et boutons secondaires en indigo |
 
 Texte posé sur du Sable : toujours Indigo (contraste 7:1 ; le Crème sur Sable fait 2,1:1).
 
@@ -61,25 +61,29 @@ Inter uniquement, quatre graisses (400, 500, 600, 700). Tailles en pt (iOS) / sp
 |---|---|---|---|---|
 | `titre-ecran` | 34 / 40 | 700 | −0,02 em | Titre de l'écran |
 | `chrono` | 56 / 60 | 700 | −0,02 em, chiffres tabulaires | Minuteur |
+| `chrono-s` | 28 / 32 | 700 | −0,02 em, tabulaires | Deuxième minuteur d'une carte |
+| `valeur` | 34 / 40 | 700 | tabulaires | Valeur réglée dans une feuille (roue, + / −) |
 | `chiffre` | 24 / 30 | 700 | −0,01 em, tabulaires | Valeur principale d'une carte |
 | `chiffre-s` | 17 / 22 | 600 | tabulaires | Compteurs |
-| `titre` | 17 / 22 | 600 | — | Panneau, feuille, détail |
+| `titre-feuille` | 20 / 26 | 700 | — | Titre d'une feuille |
+| `titre` | 17 / 22 | 600 | — | Panneau, détail |
 | `corps` | 15 / 22 | 400 | — | Listes, texte courant |
 | `bouton` | 15 / 20 | 600 | — | Boutons, pastilles |
 | `libelle` | 13 / 18 | 400 | — | Titre de carte, date (texte-2) |
+| `libelle-fort` | 13 / 18 | 600 | — | Nom d'un groupe de pastilles, personne d'une feuille |
 | `legende` | 11 / 14 | 500 | +0,01 em, tabulaires | Unités, axes, onglets |
 | `marque` | — | 500 | +0,32 em, capitales | Logotype uniquement |
 
 Règles : formats selon la langue (heure du jour, durées, décimales, unités, dates, ponctuation) ; chrono toujours avec deux-points ; un seul gros chiffre par carte ; pas de capitales dans l'app ; taille du texte du téléphone respectée ; libellés d'onglet de 11 caractères au plus.
 
-**Texte trop long** : jamais réduire la taille ; un nom passe sur deux lignes au plus, avec césure selon la langue ; une valeur secondaire tient sur une ligne et se coupe avec « … » ; si un mot ne tient toujours pas, la mise en page change.
+**Texte trop long** : jamais réduire la taille ; un nom passe sur deux lignes au plus, avec césure selon la langue ; une valeur secondaire tient sur une ligne et se coupe avec « … » ; si un mot ne tient toujours pas, la mise en page change (les boutons côte à côte passent l'un sous l'autre).
 
 ## 3. Espacements, formes, tailles
 
 - Espacements (grille de 4) : 4, 8, 12, 16, 24, 32, 48.
-- Marges de l'écran : 16 (téléphone), 24 (moyen), 32 (large).
+- Marges de l'écran : 16 (téléphone), 24 (moyen), 32 (large). Dans une feuille : 20.
 - Rayons : 8 (case, étiquette), 12 (champ), 20 (carte, panneau, tuile du +), 28 (haut des feuilles), pilule (bouton, pastille, avatar).
-- Tailles : cible tactile 48 × 48 ; bouton 44 (dans une carte), 52 (bas de feuille), 120 (contraction).
+- Tailles : cible tactile 48 × 48 ; bouton 44 (dans une carte), 52 (bas de feuille), 64 (plage de nuit), 120 (contraction). Ce sont des minimums : tout grandit avec la taille de texte du téléphone.
 - Traits : filet 1 px ; contour de bouton 1,5 px. Aucune ombre : les niveaux viennent des fonds.
 - Carte type : intérieur 16, 8 entre les lignes, rayon 20, 12 entre deux cartes.
 
@@ -99,7 +103,7 @@ Une icône seulement si elle distingue (pas d'icône répétée sur trois bouton
 ## 5. Composants
 
 - **Boutons** : pilule. Principal plein ; secondaire en contour (ou plein Indigo dans une carte Nuit) ; désactivé : contour et texte-3, jamais de fond grisé ; texte ; alerte (rouge, restreint) ; géant 120.
-- **Retour d'appui (K2)** : celui de la plateforme. iPhone : le bouton s'atténue à l'appui, comme sur iOS ; Compose ne le fournit pas, l'effet est à écrire une fois dans C-202 (Design system en Compose). Android et web : fourni par Compose (Material 3 : onde de la couleur du texte, voile 8 % au survol et 12 % à l'appui sur le web).
+- **Retour d'appui (K2)** : celui de la plateforme. iPhone : l'élément passe à 50 % d'opacité dès le contact, puis revient en 250 ms ; Compose ne le fournit pas, l'effet est écrit une fois dans `FadeIndication.kt`. Android et web : fourni par Compose (Material 3 : onde de la couleur du texte, voile de 8 % au survol et 10 % à l'appui).
 - **Pastilles, sélecteur segmenté** : sélection remplie de la couleur du texte (jamais le Sable).
 - **Champs** : rayon 12 ; focus contour 2 px texte ; erreur bloquante en rouge (K1).
 - **Case à cocher** (rayon 8), **interrupteur** (piste couleur du texte quand actif).
@@ -111,6 +115,8 @@ Une icône seulement si elle distingue (pas d'icône répétée sur trois bouton
 - **Feuilles** (téléphone) : montent du bas, rayon 28, poignée, fond assombri ; en sombre, la feuille est Nuit et son contenu suit la règle des cartes. Panneau à droite en tablette et web.
 - **Valeur pré-remplie** : toujours dire d'où elle vient.
 - **Navigation** : barre d'onglets (5 colonnes, 12 de marge, actif en couleur de texte Semibold, inactifs texte-3), rail, barre latérale (actif : voile de la couleur du texte 8 % / 10 %).
+
+**Dans le code** : tout est dans `serelina/clients/ui`, paquets `theme` (jetons) et `components`. La page de démonstration (`showcase`) les montre tous : dans une version de test, appui long sur le logo de l'écran de bienvenue. Les icônes se régénèrent avec `serelina/clients/ui/tools/icones.py`.
 
 ## 6. Logo
 
