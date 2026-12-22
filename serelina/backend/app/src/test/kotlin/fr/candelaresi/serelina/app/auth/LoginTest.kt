@@ -179,7 +179,7 @@ class LoginTest {
         assertTrue(PasswordHasher().verify(fr.candelaresi.serelina.persistence.testing.DEMO_PASSWORD, fr.candelaresi.serelina.persistence.testing.DEMO_PASSWORD_HASH))
     }
 
-    // Le blocage par l'administration arrive avec B-114 ; en attendant, le test l'écrit avec le compte propriétaire.
+    // Écrit directement en base : le blocage par l'administration elle-même est dans AdminAccountsTest (B-114).
     private fun block(id: UUID) {
         TestPostgres.connect(TestPostgres.ownerSettings).use { conn ->
             conn.prepareStatement("UPDATE accounts SET blocked_at = now() WHERE id = ?").use { it.setObject(1, id); it.executeUpdate() }

@@ -4,9 +4,9 @@ import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.domain.freezer.BagStatus
 import fr.candelaresi.serelina.domain.freezer.FreezerBag
+import fr.candelaresi.serelina.persistence.lockUntilCommit
 import fr.candelaresi.serelina.persistence.schema.FreezerBagsTable
 import org.jetbrains.exposed.v1.core.ResultRow
-import org.jetbrains.exposed.v1.core.TextColumnType
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
@@ -32,12 +32,11 @@ data class FreezerBagRow(val bag: FreezerBag, val enteredBy: AccountId?, val cre
  * (deux parents, ou un parent et l'aidant) s'enregistrent l'une après l'autre, chacune sur l'état à jour (le
  * numéro suivant, une poche que l'autre vient de décongeler). Verrou jusqu'à la fin de la transaction.
  *
- * SQL en texte : un verrou « conseillé » est une fonction propre à PostgreSQL, que le DSL ne décrit pas
- * (comme `lockAttemptKey`). Pas un verrou de la ligne du foyer : les routes l'ont déjà en partage
+ * Pas un verrou de la ligne du foyer : les routes l'ont déjà en partage
  * (`FOR SHARE`), le prendre en exclusif à deux ferait un interblocage.
  */
 fun JdbcTransaction.lockFreezer(householdId: HouseholdId) {
-    exec("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", listOf(TextColumnType() to "freezer:$householdId")) { }
+    lockUntilCommit("freezer:$householdId")
 }
 
 /** Toutes les poches du foyer (au congélateur et historique) : l'objet métier `Freezer` en a besoin pour les numéros. */

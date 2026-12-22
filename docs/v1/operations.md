@@ -71,7 +71,7 @@ serelina/deploy/
     ├── base/                   ce qui tourne en permanence (kubectl kustomize base)
     │   ├── namespace.yaml      le namespace serelina, conteneurs sans droits obligatoires
     │   ├── postgres.yaml       la base (StatefulSet), son disque, son nom serelina-db
-    │   ├── postgres/           scripts joués à la création de la base : comptes, puis mots de passe
+    │   ├── postgres/           scripts joués à la création de la base (comptes, mots de passe), et pg_hba.conf : qui peut s'y connecter
     │   ├── api.yaml            l'API (Deployment, 2 copies, sondes, limites) et son nom serelina-api
     │   ├── tunnel.yaml         le connecteur du tunnel Cloudflare « serelina »
     │   ├── backup.yaml         la sauvegarde de la nuit (CronJob)
@@ -275,6 +275,12 @@ kubectl -n serelina exec serelina-db-0 -- psql -U postgres -d serelina -tAc 'SEL
 
 Sinon, ce foyer verrait `GET /me` en erreur avec l'ancienne version : donner d'abord un prénom à l'enfant dans l'app (ou rester en 0.7.0). Le même cas existe pendant la mise à jour vers la 0.7.0, tant que les anciennes copies tournent : il ne peut pas se produire, puisque seule la 0.7.0 crée un enfant sans prénom.
 
+**Exception connue (B-114, migration `V008`)** : l'image de sauvegarde d'avant la 0.15.0 ne sait pas restaurer une copie d'avant `V008` par-dessus une base qui l'a jouée (« cannot drop schema serelina »). Seulement dans ce cas (retour à la 0.14.0 ou avant, **et** restauration), lancer d'abord, une fois le retour arrière fait :
+
+```sh
+kubectl -n serelina exec serelina-db-0 -- psql -U postgres -d serelina -c 'DROP FUNCTION serelina.admin_household_counts()'
+```
+
 Si une migration a cassé des données (cas rare, que la règle ci-dessus et les tests doivent éviter) : **d'abord** `scripts/rollback.sh <commit d'avant>` (l'ancienne image accepte encore le nouveau schéma), **puis** restaurer la sauvegarde d'avant migration (`scripts/snapshots.sh`, étiquette `pre_migration`). Dans l'autre ordre, l'API récente redémarrerait sur un schéma trop ancien et ne serait jamais prête.
 
 ## Si une migration échoue
@@ -292,7 +298,7 @@ scripts/snapshots.sh            # la liste : date, type (nightly, pre_migration)
 scripts/restore.sh <identifiant>
 ```
 
-Il demande de taper « restaurer », arrête l'API et la sauvegarde de la nuit, rejoue la sauvegarde (le superutilisateur `postgres` supprime puis recrée les tables du schéma `serelina`, **en une seule transaction** : si une étape échoue, la base reste comme avant), puis redémarre l'API et la sauvegarde ; il les redémarre aussi s'il s'arrête en route (erreur, Ctrl-C). Tout ce qui a été écrit après la sauvegarde est perdu. L'image de l'API doit accepter le schéma de la sauvegarde : pour revenir avant une migration, faire d'abord le retour arrière (section précédente).
+Il demande de taper « restaurer », arrête l'API et la sauvegarde de la nuit, rejoue la sauvegarde (le superutilisateur `postgres` supprime tout le schéma `serelina`, puis recrée celui de la sauvegarde, **en une seule transaction** : si une étape échoue, la base reste comme avant), puis redémarre l'API et la sauvegarde ; il les redémarre aussi s'il s'arrête en route (erreur, Ctrl-C). Tout ce qui a été écrit après la sauvegarde est perdu. L'image de l'API doit accepter le schéma de la sauvegarde : pour revenir avant une migration, faire d'abord le retour arrière (section précédente).
 
 **Si le VPS est perdu** : réinstaller k3s (étapes 1 et 2), recréer les Secrets avec `create-secrets.sh` en donnant **le même dépôt restic**, puis remplacer le mot de passe restic tiré au hasard par celui du gestionnaire de mots de passe (« Changer un secret »), déployer, et restaurer la dernière sauvegarde.
 
@@ -301,7 +307,7 @@ Il demande de taper « restaurer », arrête l'API et la sauvegarde de la nuit, 
 - **Quand** : chaque nuit à 4 h 15 (heure de Paris, `backup.yaml` : hors de l'heure qui saute ou se répète au changement d'heure), et avant chaque migration.
 - **Comment** : restic lance `pg_dump` avec le compte `serelina_backup` (lecture seule, mais il voit tous les foyers : `BYPASSRLS`) et lit sa sortie, sans fichier en clair ; si `pg_dump` échoue, aucune sauvegarde tronquée n'est enregistrée. La copie est chiffré, puis copié par rclone dans Google Drive, dossier `serelina-backups`. Mêmes outils et mêmes versions que la 0.20, dépôt et mot de passe séparés.
 - **Ce qu'on garde** : 7 sauvegardes de nuit quotidiennes, 4 hebdomadaires, 12 mensuelles (comme la 0.20) ; les 10 dernières sauvegardes d'avant migration ; les 10 dernières lancées à la main.
-- **Ce qui est écrit** : une ligne dans `backup_runs` (type, début, fin, résultat `ok` ou `failed`, taille, espace libre du disque), que l'écran « Serveur » de l'administration (B-114) affichera en « Dernière sauvegarde », « Taille des sauvegardes » et « Espace disque libre ». La taille est celle de **toutes les sauvegardes gardées** dans Google Drive (`restic stats --mode raw-data`), pas celle de la dernière copie ; vide si la sauvegarde a échoué. Logs `backup.started`, `backup.succeeded` (avec la taille de la copie et celle du dépôt), `backup.failed` (avec l'étape), sans aucune donnée.
+- **Ce qui est écrit** : une ligne dans `backup_runs` (type, début, fin, résultat `ok` ou `failed`, taille, espace libre du disque), que l'écran « Serveur » de l'administration (B-114) affiche en « Dernière sauvegarde », « Taille des sauvegardes » et « Espace disque libre ». La taille est celle de **toutes les sauvegardes gardées** dans Google Drive (`restic stats --mode raw-data`), pas celle de la dernière copie ; vide si la sauvegarde a échoué. Logs `backup.started`, `backup.succeeded` (avec la taille de la copie et celle du dépôt), `backup.failed` (avec l'étape), sans aucune donnée.
 - **Si elle échoue** (de nuit ou d'avant migration) : un e-mail « Serelina : la sauvegarde a échoué » part vers l'adresse d'alerte. Il dit laquelle (de la nuit, d'avant migration), ce qui a raté en clair (dépôt introuvable, copie de la base, effacement des anciennes sauvegardes), l'heure de début (heure de Paris) et la commande pour lire le log ; aucune donnée. Pas de nouvel essai automatique.
 - **Lancer une sauvegarde maintenant** : `scripts/backup-now.sh`.
 
@@ -331,6 +337,31 @@ kubectl -n serelina rollout restart deployment/serelina-tunnel
 
 - **Options de l'API** (SMTP, `webOrigin`) : relire `options.json` (`kubectl -n serelina get secret serelina-options -o jsonpath='{.data.options\.json}' | base64 -d`), le modifier, le remettre de la même façon, puis `kubectl -n serelina rollout restart deployment/serelina-api` (redémarrage copie par copie, sans coupure).
 - **Mot de passe d'un compte PostgreSQL** : le Secret `serelina-db` ne sert qu'à la création de la base. Changer d'abord dans la base (`kubectl -n serelina exec -it serelina-db-0 -- psql -U postgres -d serelina -c '\password serelina_app'`), puis dans `serelina-db` et dans les options.
+
+## Devenir administrateur
+
+L'API ne sait pas nommer un administrateur : ça se fait ici, sur le VPS (B-114). Le compte doit exister et avoir confirmé son adresse.
+
+```sh
+cd ~/serelina/serelina/deploy/k3s
+scripts/admin.sh add       # demande l'adresse e-mail ; `remove` pour retirer le rôle, `list` pour vérifier
+```
+
+Pas besoin de se reconnecter : l'API relit ce droit à chaque requête.
+
+## Interroger la base avec son propre compte
+
+Un compte PostgreSQL à soi, en lecture seule (comme un login SQL Server avec `db_datareader`), pour ne pas utiliser `postgres`.
+
+1. Une fois, sur le VPS : `scripts/create-db-user.sh thomas`. Il demande un mot de passe ; le relancer le change.
+2. Sur le VPS, ouvrir le passage vers la base, et le laisser ouvert : `kubectl -n serelina port-forward pod/serelina-db-0 15432:5432`.
+3. Sur le Mac, dans un autre terminal : `ssh -N -L 15432:127.0.0.1:15432 deploy@<VPS>`.
+4. Se connecter à `localhost:15432`, base `serelina`, compte `thomas` (DBeaver, VS Code, `psql`…).
+
+- **Les tables des foyers paraissent vides** : la règle par ligne s'applique à ce compte aussi. Les comptes, les sauvegardes et le journal se lisent.
+- **Garder ce mot de passe comme celui de `postgres`** : ce compte n'écrit rien, mais il lit les adresses e-mail et les empreintes des mots de passe.
+- **Un mot de passe est toujours demandé**, même par ce tunnel (`base/postgres/pg_hba.conf`, depuis la 0.15.0). Fermer les deux terminaux quand on a fini.
+- **Après une reconstruction du serveur** : une restauration ne ramène pas ce compte ; relancer l'étape 1.
 
 ## Vérifier le temps réel en ligne (au jalon « API utilisable par un client »)
 
@@ -363,5 +394,4 @@ Ce que le serveur envoie, et quand il ferme la connexion : `api.md`, « Temps r�
 - **Le site web et les liens d'app** (`serelina.candelaresi.fr`, `.well-known`) : avec C-201 (projet Kotlin Multiplatform) et C-215 (liens d'app et page de secours), sur le même tunnel.
 - **Surveillance externe et historique des logs** : après la v1.0 (P-05, P-06, `logs.md`).
 - **Alerte « la sauvegarde n'a pas tourné du tout »** (CronJob suspendu, pod qui ne démarre pas) : l'e-mail d'échec ne part que si le script tourne. Un signal externe (type Healthchecks.io) vient avec P-06 ; en attendant, `scripts/status.sh` montre la date de la dernière sauvegarde.
-- **Le compte PostgreSQL personnel de Thomas** (`base-de-donnees.md`, « Accès à PostgreSQL ») : pas encore créé. Les scripts lisent la base avec `postgres` par le socket local du conteneur (`kubectl exec`). À créer avec B-114 (administration).
 - **PostgreSQL 19** : `veille.md` prévoit de passer en 19 avant la mise en ligne. La base de prod est vide jusqu'à B-117 (reprise des données de la 0.20) : le changement reste simple jusque-là (une PR qui change l'image partout, puis recréer la base vide).

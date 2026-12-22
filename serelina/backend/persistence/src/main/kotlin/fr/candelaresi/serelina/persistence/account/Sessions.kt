@@ -7,6 +7,7 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.greater
 import org.jetbrains.exposed.v1.core.inSubQuery
 import org.jetbrains.exposed.v1.core.lessEq
+import org.jetbrains.exposed.v1.core.max
 import org.jetbrains.exposed.v1.core.neq
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
@@ -56,6 +57,12 @@ fun JdbcTransaction.deleteOtherSessions(accountId: AccountId, keepTokenHash: Str
 /** Toutes les sessions du compte (blocage par l'administration, B-114). */
 fun JdbcTransaction.deleteAllSessions(accountId: AccountId): Int =
     SessionsTable.deleteWhere { SessionsTable.accountId eq accountId }
+
+/** Le dernier usage de l'app par ce compte, d'après ses sessions encore ouvertes ; `null` s'il n'en a pas (B-114). */
+fun JdbcTransaction.lastSessionUse(accountId: AccountId): Instant? {
+    val last = SessionsTable.lastUsedAt.max()
+    return SessionsTable.select(last).where { SessionsTable.accountId eq accountId }.single()[last]
+}
 
 /** Les sessions expirées, effacées au passage (pas de tâche planifiée), au plus [limit] à la fois. */
 fun JdbcTransaction.deleteExpiredSessions(now: Instant, limit: Int = 100): Int {

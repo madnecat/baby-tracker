@@ -3,6 +3,13 @@ package fr.candelaresi.serelina.app
 import fr.candelaresi.serelina.app.account.AccountDeletionService
 import fr.candelaresi.serelina.app.account.ProfileService
 import fr.candelaresi.serelina.app.account.accountSettingsRoutes
+import fr.candelaresi.serelina.app.admin.AdminAccess
+import fr.candelaresi.serelina.app.admin.AdminAccountService
+import fr.candelaresi.serelina.app.admin.AdminStatsService
+import fr.candelaresi.serelina.app.admin.adminAccountRoutes
+import fr.candelaresi.serelina.app.admin.adminStatsRoutes
+import fr.candelaresi.serelina.app.announcement.AnnouncementService
+import fr.candelaresi.serelina.app.announcement.announcementRoutes
 import fr.candelaresi.serelina.app.display.DisplayPreferencesService
 import fr.candelaresi.serelina.app.display.displayPreferencesRoutes
 import fr.candelaresi.serelina.app.export.ExportService
@@ -157,6 +164,11 @@ fun Application.serelina(deps: AppDependencies) {
     val profiles = ProfileService(deps.database, deps.clock)
     val deletions = AccountDeletionService(deps.database, passwords, deps.clock)
     val exports = ExportService(access, limiter, deps.clock)
+    // L'administration et l'annonce (B-114).
+    val adminAccess = AdminAccess(deps.database, sessions, passwords)
+    val adminAccounts = AdminAccountService(deps.database, adminAccess, deps.clock)
+    val adminStats = AdminStatsService(deps.database, deps.version, deps.clock)
+    val announcements = AnnouncementService(deps.database, deps.clock)
     val live = LiveService(sessions, access, deps.webOrigin)
     val hub = LiveHub(LiveListener(deps.database))
     hub.start()
@@ -183,6 +195,9 @@ fun Application.serelina(deps: AppDependencies) {
             journalRoutes(sessions, journal)
             displayPreferencesRoutes(sessions, displayPreferences)
             exportRoutes(sessions, exports)
+            announcementRoutes(adminAccess, announcements)
+            adminStatsRoutes(adminAccess, adminStats)
+            adminAccountRoutes(adminAccess, adminAccounts)
             liveRoutes(live, hub, deps.liveRecheck)
             apiDocs(deps.version)
         }

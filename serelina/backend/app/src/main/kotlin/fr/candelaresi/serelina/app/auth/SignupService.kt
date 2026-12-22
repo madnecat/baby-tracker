@@ -53,6 +53,7 @@ class SignupService(
      * - aucune : un compte non confirmé, et l'e-mail de confirmation ;
      * - un compte **non confirmé** : la nouvelle inscription remplace prénom, mot de passe et langue,
      *   et annule les anciens liens (personne ne bloque une adresse en l'inscrivant sans la confirmer) ;
+     * - un compte **bloqué avant d'être confirmé** (B-114) : rien ne change, aucun e-mail ;
      * - un compte **confirmé** : rien ne change, et l'adresse reçoit « vous avez déjà un compte ».
      * Le mot de passe est haché dans tous les cas : le temps de réponse ne dit rien du compte.
      * Le foyer n'est créé qu'à la confirmation ([verifyEmail]) ; avec `invitationToken` (B-105), c'est
@@ -98,6 +99,7 @@ class SignupService(
                     SignupOutcome.Replaced(again.account)
                 }
                 SignupAgain.AlreadyVerified -> SignupOutcome.AlreadyVerified(existing)
+                SignupAgain.Blocked -> SignupOutcome.Blocked
             }
         }
         when (outcome) {
@@ -106,6 +108,7 @@ class SignupService(
                 sendVerification(outcome.account, token)
             }
             is SignupOutcome.Replaced -> sendVerification(outcome.account, token)
+            SignupOutcome.Blocked -> Unit
             is SignupOutcome.AlreadyVerified ->
                 // L'adresse et le prénom du compte existant, dans sa langue : pas ceux que l'inconnu a tapés.
                 emails.sendAccountExists(
@@ -120,6 +123,7 @@ class SignupService(
         data class Created(val account: Account) : SignupOutcome
         data class Replaced(val account: Account) : SignupOutcome
         data class AlreadyVerified(val account: Account) : SignupOutcome
+        data object Blocked : SignupOutcome
     }
 
     private fun sendVerification(account: Account, token: String) {

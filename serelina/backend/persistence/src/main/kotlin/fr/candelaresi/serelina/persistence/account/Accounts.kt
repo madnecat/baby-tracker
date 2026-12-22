@@ -8,11 +8,13 @@ import fr.candelaresi.serelina.persistence.schema.AccountsTable
 import fr.candelaresi.serelina.persistence.schema.AdminsTable
 import fr.candelaresi.serelina.persistence.schema.EmailTokensTable
 import org.jetbrains.exposed.v1.core.Coalesce
+import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.greater
 import org.jetbrains.exposed.v1.core.inSubQuery
+import org.jetbrains.exposed.v1.core.isNotNull
 import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.core.notExists
@@ -118,17 +120,47 @@ fun JdbcTransaction.updatePasswordHash(id: AccountId, passwordHash: String, now:
  * (PostgreSQL n'a pas de `DELETE … LIMIT` : la limite est dans la sous-requête).
  */
 fun JdbcTransaction.deleteAbandonedAccounts(now: Instant, limit: Int = 100): Int {
+    val abandoned = AccountsTable.select(AccountsTable.id).where { isAbandoned(now) }.limit(limit)
+    return AccountsTable.deleteWhere { AccountsTable.id inSubQuery abandoned }
+}
+
+/** Jamais confirmé, et plus aucun lien de confirmation valable. Un compte bloqué reste : l'effacer lèverait le blocage. */
+private fun isAbandoned(now: Instant): Op<Boolean> {
     val validVerifyLink = EmailTokensTable.select(EmailTokensTable.tokenHash).where {
         (EmailTokensTable.accountId eq AccountsTable.id) and
             (EmailTokensTable.purpose eq EmailTokenPurpose.VERIFY_EMAIL.code) and
             EmailTokensTable.usedAt.isNull() and
             (EmailTokensTable.expiresAt greater now)
     }
-    val abandoned = AccountsTable.select(AccountsTable.id)
-        .where { AccountsTable.emailVerifiedAt.isNull() and notExists(validVerifyLink) }
-        .limit(limit)
-    return AccountsTable.deleteWhere { AccountsTable.id inSubQuery abandoned }
+    return AccountsTable.emailVerifiedAt.isNull() and AccountsTable.blockedAt.isNull() and notExists(validVerifyLink)
 }
+
+/** Combien de comptes (B-114) : confirmés, pas encore confirmés, et parmi ceux-ci ceux dont le lien a expiré. */
+data class AccountCounts(val verified: Int, val unverified: Int, val unverifiedExpired: Int)
+
+fun JdbcTransaction.countAccounts(now: Instant): AccountCounts = AccountCounts(
+    verified = AccountsTable.selectAll().where { AccountsTable.emailVerifiedAt.isNotNull() }.count().toInt(),
+    unverified = AccountsTable.selectAll().where { AccountsTable.emailVerifiedAt.isNull() }.count().toInt(),
+    unverifiedExpired = AccountsTable.selectAll().where { isAbandoned(now) }.count().toInt(),
+)
+
+/** Bloque le compte (B-114). Faux s'il l'est déjà (ou n'existe plus). */
+fun JdbcTransaction.blockAccount(id: AccountId, now: Instant): Boolean =
+    AccountsTable.update({ (AccountsTable.id eq id) and AccountsTable.blockedAt.isNull() }) {
+        it[blockedAt] = now
+        it[updatedAt] = now
+    } > 0
+
+/** Débloque le compte (B-114). Faux s'il n'est pas bloqué (ou n'existe plus). */
+fun JdbcTransaction.unblockAccount(id: AccountId, now: Instant): Boolean =
+    AccountsTable.update({ (AccountsTable.id eq id) and AccountsTable.blockedAt.isNotNull() }) {
+        it[blockedAt] = null
+        it[updatedAt] = now
+    } > 0
+
+/** Quand le compte a été créé. */
+fun JdbcTransaction.accountCreatedAt(id: AccountId): Instant? =
+    AccountsTable.select(AccountsTable.createdAt).where { AccountsTable.id eq id }.singleOrNull()?.get(AccountsTable.createdAt)
 
 /** Vrai si le compte est dans la table `admins` (remplie à la main sur le serveur). */
 fun JdbcTransaction.isAdmin(id: AccountId): Boolean =

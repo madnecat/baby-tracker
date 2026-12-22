@@ -46,4 +46,15 @@ class AccountTest {
         val verified = fresh.verify(now)
         assertSame(verified, verified.verify(now.plusSeconds(60)))
     }
+
+    @Test
+    fun `bloque avant d'etre confirme - une nouvelle inscription ne change rien`() {
+        val blocked = fresh.copy(blockedAt = now)
+        assertEquals(SignInRefusal.BLOCKED, blocked.signInRefusal())
+        assertSame(SignupAgain.Blocked, blocked.signupAgain("autre", "Basile", "en", now))
+        assertEquals(
+            listOf(AccountStatus.BLOCKED, AccountStatus.UNVERIFIED, AccountStatus.ACTIVE),
+            listOf(blocked, fresh, fresh.verify(now)).map { it.status },
+        )
+    }
 }

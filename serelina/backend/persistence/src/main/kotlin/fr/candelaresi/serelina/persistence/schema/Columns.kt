@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.persistence.schema
 
 import fr.candelaresi.serelina.domain.AccountId
+import fr.candelaresi.serelina.domain.AnnouncementId
 import fr.candelaresi.serelina.domain.EventId
 import fr.candelaresi.serelina.domain.FreezerBagId
 import fr.candelaresi.serelina.domain.GrowthMeasurementId
@@ -46,6 +47,8 @@ fun Table.medicationId(name: String): Column<MedicationId> = javaUUID(name).tran
 fun Table.growthMeasurementId(name: String): Column<GrowthMeasurementId> = javaUUID(name).transform({ GrowthMeasurementId(it) }, { it.value })
 
 fun Table.freezerBagId(name: String): Column<FreezerBagId> = javaUUID(name).transform({ FreezerBagId(it) }, { it.value })
+
+fun Table.announcementId(name: String): Column<AnnouncementId> = javaUUID(name).transform({ AnnouncementId(it) }, { it.value })
 
 /**
  * Une colonne `jsonb`, lue et écrite comme un [JsonObject]. Exposed n'a de colonne JSON que dans un module à

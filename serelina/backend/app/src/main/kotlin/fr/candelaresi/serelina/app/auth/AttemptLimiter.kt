@@ -6,9 +6,9 @@ import fr.candelaresi.serelina.domain.account.AttemptLimit
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.account.attemptsSince
 import fr.candelaresi.serelina.persistence.account.deleteAttempt
-import fr.candelaresi.serelina.persistence.account.lockAttemptKey
 import fr.candelaresi.serelina.persistence.account.purgeAttempts
 import fr.candelaresi.serelina.persistence.account.recordAttempt
+import fr.candelaresi.serelina.persistence.lockUntilCommit
 import java.time.Clock
 import java.time.Instant
 import java.util.UUID
@@ -45,7 +45,7 @@ class AttemptLimiter(
             purgeAttempts(now.minus(AttemptLimit.RETENTION.toJavaDuration()))
             // Un verrou par clé, jusqu'à la fin de la transaction : deux essais simultanés se comptent
             // l'un après l'autre, même sur deux instances de l'app.
-            lockAttemptKey(key)
+            lockUntilCommit(key)
             val id = recordAttempt(key, now)
             val count = attemptsSince(key, since).size
             if (count > limit.max) {

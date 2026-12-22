@@ -41,6 +41,8 @@ docker compose up -d
 
 On s'y connecte (`POST /v1/auth/login`, ou depuis la page http://localhost:8090/docs) avec `camille.demo@example.test`, `dany.demo@example.test` (parents) ou `gaby.demo@example.test` (aidant), mot de passe **`serelina-demo-2026`** (fictif, seulement pour la base locale).
 
+Pour essayer l'administration (`/v1/admin/…`), créer `admin.demo@example.test` (même mot de passe) : `docker compose exec -T db psql -U postgres -d serelina < local/admin-demo.sql`.
+
 Il ne se charge que dans une base locale. Pour repartir de zéro : `docker compose down -v`, puis les deux commandes.
 
 ## La base de données

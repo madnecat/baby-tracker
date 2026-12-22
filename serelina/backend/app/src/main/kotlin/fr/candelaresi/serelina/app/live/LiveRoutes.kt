@@ -38,20 +38,25 @@ private val AdmittedKey = AttributeKey<LiveConnection>("LiveConnection")
  */
 fun Route.liveRoutes(live: LiveService, hub: LiveHub, recheckEvery: Duration) {
     route(ApiPaths.HOUSEHOLD_LIVE, HttpMethod.Get) {
-        // Avant l'ouverture : les refus sont des réponses HTTP ordinaires (401, 403, 404), pas une connexion fermée.
+        // Avant l'ouverture : les refus sont des réponses HTTP ordinaires (401, 403, 404, 429, 503), pas une connexion fermée.
         install(
             createRouteScopedPlugin("LiveAdmission") {
                 onCall { call ->
                     val connection = live.admit(call)
                     // Pod qui démarre ou a perdu la base : l'app réessaie, plutôt que d'attendre des avis qui ne viendront pas.
                     if (!hub.isListening) throw ApiException(ErrorCode.SERVICE_UNAVAILABLE, "Live updates are starting, try again")
+                    if (hub.isFull(connection.accountId)) throw ApiException(ErrorCode.TOO_MANY_ATTEMPTS, "Too many live connections for this account")
                     call.attributes.put(AdmittedKey, connection)
                 }
             },
         )
         webSocket {
             val connection = call.attributes[AdmittedKey]
-            hub.register(connection)
+            if (!hub.register(connection)) {
+                // Plusieurs ouvertures au même instant ont passé la vérification d'avant : la place est prise.
+                close(CloseReason(CloseReason.Codes.TRY_AGAIN_LATER, "too many connections"))
+                return@webSocket
+            }
             try {
                 // Branchée : les avis arrivent à partir d'ici. L'app (re)charge son écran à ce message, pas à
                 // l'ouverture, pour ne rien manquer entre les deux.

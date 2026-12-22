@@ -1,6 +1,9 @@
 package fr.candelaresi.serelina.app.auth
 
 import fr.candelaresi.serelina.app.TestClock
+import fr.candelaresi.serelina.app.admin.adminBlock
+import fr.candelaresi.serelina.app.admin.adminUnblock
+import fr.candelaresi.serelina.app.admin.administrator
 import fr.candelaresi.serelina.app.mail.EmailTemplate
 import fr.candelaresi.serelina.app.mail.InMemoryEmailSender
 import fr.candelaresi.serelina.app.serelinaTest
@@ -13,6 +16,7 @@ import fr.candelaresi.serelina.contract.PasswordResetConfirmRequest
 import fr.candelaresi.serelina.contract.PasswordResetInspectRequest
 import fr.candelaresi.serelina.contract.PasswordResetInspectResponse
 import fr.candelaresi.serelina.contract.PasswordResetRequest
+import fr.candelaresi.serelina.contract.SessionResponse
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -148,6 +152,30 @@ class PasswordResetTest {
 
             assertEquals(ErrorCode.PASSWORD_TOO_SHORT, client.confirm(token, password = "court").errorCode())
             assertEquals(ErrorCode.VALIDATION_FAILED, client.confirm(token, timezone = "Paris").errorCode())
+            assertEquals(200, client.confirm(token).status.value)
+        }
+    }
+
+    @Test
+    fun `un compte bloque ne recoit pas de lien, et son ancien lien ne sert plus`() {
+        val mailbox = InMemoryEmailSender()
+        val clock = TestClock()
+        serelinaTest(testDeps(mailbox = mailbox, clock = clock)) {
+            val client = authClient()
+            val admin = client.administrator(mailbox)
+            val email = uniqueEmail()
+            val id = client.signupAndVerify(mailbox, email).body<SessionResponse>().me.id
+            client.askReset(email)
+            mailbox.awaitEmail(email, n = 2)
+            val token = mailbox.lastTokenFor(email)
+            assertEquals(204, client.adminBlock(admin, id).status.value)
+
+            assertEquals(ErrorCode.ACCOUNT_BLOCKED, client.inspect(token).errorCode())
+            assertEquals(ErrorCode.ACCOUNT_BLOCKED, client.confirm(token).errorCode())
+            // Une nouvelle demande répond pareil, mais rien ne part ; débloqué, le lien d'avant sert encore.
+            clock.advance(Duration.ofSeconds(61))
+            assertEquals(202, client.askReset(email).status.value)
+            assertEquals(204, client.adminUnblock(admin, id).status.value)
             assertEquals(200, client.confirm(token).status.value)
         }
     }

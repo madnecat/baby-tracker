@@ -3,6 +3,7 @@ package fr.candelaresi.serelina.app.live
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.contract.LiveNotice
+import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.persistence.live.LiveListener
 import fr.candelaresi.serelina.persistence.live.LiveSignal
@@ -27,10 +28,21 @@ class LiveHub(private val listener: LiveListener) {
     /** L'écoute de PostgreSQL est en place : sinon, une app branchée manquerait des avis sans le savoir. */
     val isListening: Boolean get() = listening.get()
 
-    fun register(connection: LiveConnection) {
+    /** Branche l'app. Faux si le compte a déjà toutes ses connexions : compter et ajouter se font ensemble. */
+    @Synchronized
+    fun register(connection: LiveConnection): Boolean {
+        if (isFull(connection.accountId)) return false
         // L'ajout dans l'opération atomique : un ensemble vidé et retiré en même temps ne la perd pas.
         connections.compute(connection.householdId) { _, set -> (set ?: ConcurrentHashMap.newKeySet()).apply { add(connection) } }
+        return true
     }
+
+    /**
+     * Ce compte a déjà [MAX_PER_ACCOUNT] connexions sur ce pod (B-114) : une app en boucle, ou un jeton volé, ne
+     * remplit pas la mémoire. Large pour un usage normal (une par app ouverte, une par onglet du web). Par compte et
+     * non par session : se reconnecter ne donne pas de place en plus.
+     */
+    fun isFull(accountId: AccountId): Boolean = all().count { it.accountId == accountId } >= MAX_PER_ACCOUNT
 
     fun unregister(connection: LiveConnection) {
         connections.computeIfPresent(connection.householdId) { _, set -> set.apply { remove(connection) }.ifEmpty { null } }
@@ -88,9 +100,10 @@ class LiveHub(private val listener: LiveListener) {
         }
     }
 
-    private companion object {
-        const val RETRY_FIRST_MILLIS = 1_000L
-        const val RETRY_MAX_MILLIS = 30_000L
-        const val STOP_WAIT_MILLIS = 3_000L
+    companion object {
+        const val MAX_PER_ACCOUNT = 20
+        private const val RETRY_FIRST_MILLIS = 1_000L
+        private const val RETRY_MAX_MILLIS = 30_000L
+        private const val STOP_WAIT_MILLIS = 3_000L
     }
 }

@@ -11,6 +11,8 @@ KUBECTL="${KUBECTL:-kubectl}"
 IMAGES="${SERELINA_IMAGES:-ghcr.io/madnecat}"
 
 k() { "$KUBECTL" -n "$NS" "$@"; }
+# psql dans le conteneur de la base, en superutilisateur. Les requêtes passent par l'entrée : rien dans la liste des processus.
+db_psql() { k exec -i serelina-db-0 -c postgres -- psql --no-psqlrc -v ON_ERROR_STOP=1 -U postgres -d serelina "$@"; }
 step() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
 ok() { printf '   ok : %s\n' "$*"; }
 die() { printf '\n\033[31mARRÊT : %s\033[0m\n' "$*" >&2; exit 1; }
