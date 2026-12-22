@@ -63,6 +63,18 @@ object ApiPaths {
     // Export des données du foyer (B-113) : `?format=csv` ou `?format=json`.
     const val HOUSEHOLD_EXPORT = "$HOUSEHOLD/export"
 
+    // Annonce et administration (B-114).
+    const val ANNOUNCEMENT = "$PREFIX/announcement"
+    const val ADMIN_OVERVIEW = "$PREFIX/admin/overview"
+    const val ADMIN_HOUSEHOLDS = "$PREFIX/admin/households"
+    const val ADMIN_SERVER = "$PREFIX/admin/server"
+    const val ADMIN_ACTIONS = "$PREFIX/admin/actions"
+    const val ADMIN_ANNOUNCEMENT = "$PREFIX/admin/announcement"
+    const val ADMIN_ACCOUNTS_SEARCH = "$PREFIX/admin/accounts/search"
+    const val ADMIN_ACCOUNT_BLOCK = "$PREFIX/admin/accounts/{accountId}/block"
+    const val ADMIN_ACCOUNT_UNBLOCK = "$PREFIX/admin/accounts/{accountId}/unblock"
+    const val ADMIN_ACCOUNT_DELETE = "$PREFIX/admin/accounts/{accountId}/delete"
+
     // Congélateur du foyer (B-110).
     const val HOUSEHOLD_FREEZER = "$HOUSEHOLD/freezer"
     const val HOUSEHOLD_FREEZER_ENABLED = "$HOUSEHOLD_FREEZER/enabled"

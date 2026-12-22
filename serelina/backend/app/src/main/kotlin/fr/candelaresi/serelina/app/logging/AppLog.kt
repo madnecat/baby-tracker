@@ -60,6 +60,14 @@ enum class LogEvent(val code: String) {
     HOUSEHOLD_DELETED("household.deleted"),
     HOUSEHOLD_EXPORTED("household.exported"),
 
+    // B-114 (administration). `accountId` : l'administrateur ; `targetAccountId` : le compte visé ; `reason` : le motif
+    // (liste fermée). Jamais l'adresse du compte ni le texte de l'annonce.
+    ADMIN_ACCOUNT_BLOCKED("admin.account.blocked"),
+    ADMIN_ACCOUNT_UNBLOCKED("admin.account.unblocked"),
+    ADMIN_ACCOUNT_DELETED("admin.account.deleted"),
+    ADMIN_ANNOUNCEMENT_PUBLISHED("admin.announcement.published"),
+    ADMIN_ANNOUNCEMENT_WITHDRAWN("admin.announcement.withdrawn"),
+
     // B-107 (temps réel). L'écoute des avis de PostgreSQL est tombée ; elle recommence seule (ERROR, avec la trace).
     LIVE_LISTENER_FAILED("live.listener.failed"),
 
@@ -95,7 +103,7 @@ enum class LogField(val key: String) {
     SESSIONS_ENDED("sessionsEnded"),
     /** L'UUID d'un foyer : seulement sur `authz.denied` et `household.*` (logs.md). */
     HOUSEHOLD_ID("householdId"),
-    /** L'UUID du compte visé par un changement de membre (`household.member.*`). */
+    /** L'UUID du compte visé par un changement de membre (`household.member.*`) ou par l'administration (`admin.account.*`). */
     TARGET_ACCOUNT_ID("targetAccountId"),
     /** Un rôle : `parent` ou `caregiver`. */
     ROLE("role"),

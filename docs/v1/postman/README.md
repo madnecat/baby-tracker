@@ -3,14 +3,15 @@
 Des scénarios enchaînés qui testent l'API v1 comme le ferait l'app, contre le serveur lancé par `docker compose up` dans `serelina/`. Ils lisent les e-mails dans Mailpit, comme un parent qui clique le lien.
 
 - `serelina-e2e.postman_collection.json` : la collection (format Postman v2.1).
-- `serelina-local.postman_environment.json` : l'environnement « Serelina — local » (`baseUrl` = http://localhost:8090, `mailpitUrl` = http://localhost:8025, `timezone` = Europe/Paris).
+- `serelina-local.postman_environment.json` : l'environnement « Serelina — local » (`baseUrl` = http://localhost:8090, `mailpitUrl` = http://localhost:8025, `timezone` = Europe/Paris, `adminEmail` et `adminPassword` = le compte administrateur de démo).
 
 ## Lancer
 
 1. Démarrer le serveur local : `cd serelina && docker compose up --build`.
-2. Dans Postman : **Import**, puis glisser les deux fichiers de ce dossier.
-3. En haut à droite, choisir l'environnement **Serelina — local**.
-4. Clic droit sur la collection **Serelina v1 — scénarios de bout en bout** → **Run collection** (le Collection Runner), puis **Run**. On peut aussi lancer un seul dossier, ou une requête à la main dans l'ordre.
+2. Une fois par base, créer le compte administrateur de démo du scénario 17 (l'API ne sait pas le faire) : `docker compose exec -T db psql -U postgres -d serelina < local/admin-demo.sql`, depuis `serelina/`.
+3. Dans Postman : **Import**, puis glisser les deux fichiers de ce dossier. Déjà importés : réimporter aussi l'environnement, il a deux variables de plus (`adminEmail`, `adminPassword`).
+4. En haut à droite, choisir l'environnement **Serelina — local**.
+5. Clic droit sur la collection **Serelina v1 — scénarios de bout en bout** → **Run collection** (le Collection Runner), puis **Run**. On peut aussi lancer un seul dossier, ou une requête à la main dans l'ordre.
 
 Chaque dossier est un scénario **indépendant** : sa première requête (« Préparer ») tire une adresse e-mail neuve (`…@example.test`). On peut donc relancer autant de fois qu'on veut, sans vider la base.
 
@@ -42,9 +43,10 @@ npx newman run serelina-e2e.postman_collection.json -e serelina-local.postman_en
 | 14. Contractions (B-111) | un parent et un aidant ; « Grossesse et contractions » activée sur la fiche du parent ; vue vide ; une fausse alerte il y a 4 h, trois contractions (une légère) et une en cours, notées par les saisies ; vue contractions : dernière heure (4, écart moyen 16 min, durée moyenne 1 min), deux séries (la plus récente en cours), série ouverte en détail ; « Terminée », intensité forte après coup, « Annuler » un appui par erreur (la série est recalculée) ; ouvrir l'ancienne série par `?series=` ; série inconnue (`404`) ou mal formée (`400`) ; l'aidant n'a pas cet écran (`403`) |
 | 15. Aujourd'hui, Tendances, Journal, préférences (B-112) | un parent et un aidant, Léa ; un sommeil, une tétée des deux côtés et une couche ; Aujourd'hui du parent (cartes triées, chaque carte annoncée a son champ, 24 h, dernier côté et côté proposé au +, prochain sommeil estimé) et de l'aidant (pas de numéro de poche, fiche adulte `404`) ; Tendances 7 jours, un graphique en grand sur 30 jours, période inconnue (`400`), fonction coupée (`404`), aidant (`403`) ; Journal du jour, filtré, semaine du lundi au dimanche, mois, vue inconnue (`400`) ; préférences par défaut, ordre fixe et graphiques choisis (les Tendances suivent), fièvre non masquable (`400`), préférences de l'aidant à lui, fiche adulte refusée à l'aidant (`400`) |
 | 16. Réglages, export, suppression du compte (B-113) | un parent et un aidant, Léa ; prénom, unités et apparence changés (la fiche du parent suit), « Auto », langue inconnue (`400`) ; plage de nuit et fuseau du foyer, nuit vide (`400`), aidant (`403`) ; export JSON (sans l'adresse de l'autre membre) et CSV (ZIP), format inconnu (`400`), aidant (`403`) ; suppression du compte : mauvais mot de passe (`400`), puis `204`, session fermée, connexion refusée, l'aidant retrouve un foyer vide à lui |
+| 17. Administration et annonce (B-114) | un parent et le compte administrateur de démo ; `403` pour un parent ; vue d'ensemble, foyers sans prénom ni adresse ; recherche par adresse exacte ; mauvais mot de passe administrateur, motif inconnu ; blocage (session fermée, `ACCOUNT_BLOCKED` à la connexion), déblocage ; compte administrateur protégé (`409`) ; suppression (le foyer aussi), journal ; annonce publiée, lue sans connexion, retirée ; serveur |
 | 6. « Vous avez déjà un compte » | réinscription sur une adresse confirmée : refusée dans la minute (un e-mail par minute et par adresse), puis `202` et l'e-mail « vous avez déjà un compte », sans lien ; le mot de passe de l'inconnu ne marche pas |
 
-Le scénario 6 attend que la limite d'un e-mail par minute soit passée (une requête « Attendre la fin de la minute » se rejoue toute seule) : c'est le plus lent. Les scénarios 7 et 8 (B-105), 9 (B-106) puis 10 (B-107), 11 (B-108), 12 (B-109), 13 (B-110), 14 (B-111), 15 (B-112) et 16 (B-113) sont après lui dans la collection ; chacun utilise deux comptes (`tokenA` pour le parent, `tokenB` pour la personne invitée).
+Le scénario 6 attend que la limite d'un e-mail par minute soit passée (une requête « Attendre la fin de la minute » se rejoue toute seule) : c'est le plus lent. Les scénarios 7 et 8 (B-105), 9 (B-106) puis 10 (B-107), 11 (B-108), 12 (B-109), 13 (B-110), 14 (B-111), 15 (B-112), 16 (B-113) et 17 (B-114) sont après lui dans la collection ; chacun utilise deux comptes (`tokenA` pour le parent, `tokenB` pour la personne invitée ; dans le 17, `tokenAdmin` pour l'administrateur).
 
 ## Comment c'est fait (l'équivalent .NET : des tests d'intégration HTTP, mais dans Postman)
 

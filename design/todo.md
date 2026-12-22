@@ -95,6 +95,11 @@
 - B-011 (vu par B-113, 21 déc.) : H6.5 montre trois choix d'unités : une seule préférence est décidée. Dans H6.1 et H10.9, « ml · kg · °C » devient « Métrique » ou « Impérial ». « Par défaut selon le pays » n'est pas fait par l'API (un compte naît en métrique) : l'app envoie `PATCH /me` à la première connexion, ou la phrase est retirée.
 - B-011 (vu par B-113, 21 déc.) : H6.4 : début et fin identiques sont refusés : « Le début et la fin doivent être différents. » L'app envoie les deux heures ensemble. Écrire « pour tout le foyer » au lieu de « pour toute l'app » : elle change aussi chez l'autre parent et l'aidant.
 - B-011 (vu par B-113, 21 déc.) : la ligne du compte de H6.1 ne mène à aucun écran. Proposé : prénom modifiable, e-mail en lecture seule (aucune route ne le change en v1.0 ; à confirmer par Thomas). Le fuseau du foyer : une ligne sous « Plage de nuit », parents seulement ; il s'applique aussi aux anciennes données, le dire.
+- B-011 (vu par B-114, 22 déc.) : H10.17 et H10.19 : « Foyer #0042 » et « Compte #0187 » : l'API n'a que des UUID. Proposé : les huit premiers caractères. Retirer « SQLite », la taille et la version par foyer.
+- B-011 (vu par B-114, 22 déc.) : H10.18 : retirer le type d'annonce (info, maintenance, nouvelle version) ; prévoir un texte par langue, avec le début et la fin ; montrer l'annonce programmée ou en cours, avec « Retirer ». Aperçu fait par l'app.
+- B-011 (vu par B-114, 22 déc.) : H10.18 « Serveur » : états manquants : dernière sauvegarde en échec (avec la date de la dernière réussie), pas encore de sauvegarde. « cron sur la machine » est à retirer.
+- B-011 (vu par B-114, 22 déc.) : H10.19 : états manquants : compte pas confirmé, compte administrateur (ni bloquer ni supprimer), aucun compte à cette adresse. « Dernière connexion » devient « Dernier usage », vide si le compte n'a aucune session ouverte.
+- B-011 (vu par B-114, 22 déc.) : le menu de l'administration a cinq entrées pour trois pages.
 
 ## Petites décisions encore ouvertes
 

@@ -86,6 +86,7 @@ Le temps réel est dans le MVP (décision de Thomas, 2026-12-09) : c'est l'un de
 - **Deux pods** : un changement fait sur un pod doit prévenir les téléphones branchés sur l'autre. PostgreSQL le fait déjà (`LISTEN` / `NOTIFY`) : pas de nouveau service à installer.
 - **Coupure** : le client se reconnecte tout seul et recharge l'écran affiché, au cas où il aurait manqué un avis.
 - **Fait en B-107** : un avis par message texte JSON (`LiveNotice` du contrat). **Le premier message est `{"kind":"ready"}`** : la connexion reçoit les avis à partir de là, et c'est à ce message (pas à l'ouverture) que l'app charge ou recharge son écran, pour ne rien manquer entre les deux. Les refus arrivent avant l'ouverture, en HTTP : `401`, `404` (pas membre), `403 ORIGIN_NOT_ALLOWED` (avec le cookie, une origine autre que le site de Serelina ou absente ; CORS refuse aussi une autre origine), `503 SERVICE_UNAVAILABLE` (la copie de l'API n'écoute pas encore la base : l'app réessaie). Un `GET` qui ne demande pas de WebSocket répond `400`. Fermetures : `1008` quand les droits ont changé (déconnexion, « Me déconnecter de mes autres appareils », changement de mot de passe, rôle changé, membre retiré, compte bloqué) : l'app se reconnecte et la réponse HTTP dit pourquoi ; `1013` quand des avis ont pu être perdus (la copie de l'API a perdu la base un moment, ou l'app ne lit pas assez vite) : l'app se reconnecte et recharge. Les droits sont aussi revérifiés au moins chaque minute (session expirée). Ping toutes les 30 s. Avis `household` (l'app recharge `GET /me` ou l'écran Foyer) : enfant ajouté, modifié, né ou supprimé, fonction changée, invitation créée ou annulée, membre arrivé, rôle changé, membre retiré ; un aidant ne reçoit pas ceux qui ne regardent que les parents (invitations, membres, fonctions d'une fiche adulte). `medication` (B-108) : fiche ajoutée, modifiée ou retirée, prise notée, corrigée ou supprimée. `growth` (B-109, parents seulement) : mesure de croissance ajoutée, corrigée ou supprimée. `freezer` (B-110, parents et aidant) : poche congelée, modifiée, jetée, décongelée ou remise ; l'interrupteur du congélateur envoie aussi `household`.
+- **Plafond (B-114)** : 10 connexions ouvertes par session et par copie de l'API ; au-delà, `429 TOO_MANY_ATTEMPTS` avant l'ouverture. Un onglet ou un téléphone en ouvre une.
 - **App en arrière-plan** : pas de temps réel ni de notification (la v1.0 n'a pas de notifications). L'app recharge en revenant au premier plan.
 
 ## Les appels, par domaine
@@ -112,7 +113,7 @@ Abréviations : `{h}` = `householdId`, `{p}` = `personId`. **P** = parents seule
 
 « Modifier l'adresse » sur l'écran de confirmation (H7.2 bis) ramène au formulaire : une nouvelle inscription avec la bonne adresse. Le compte non confirmé de l'ancienne adresse est supprimé quand son lien expire (à la prochaine inscription, sans tâche planifiée ; il n'a pas encore de foyer).
 
-**Fait en B-103 (comptes et connexion par e-mail)** : inscription, confirmation, renvoi du lien, connexion, déconnexion, « Me déconnecter de mes autres appareils », `GET /me`, `POST /me/password`. **Fait en B-104 (mot de passe oublié)** : les trois routes `password-reset`. **Fait en B-105** : `invitationToken` et l'acceptation d'invitation (section suivante). Reste : le blocage par l'admin (B-114 ; la connexion et chaque requête le vérifient déjà). Un mot de passe de plus de 1 024 caractères est refusé avec `VALIDATION_FAILED`. Les comptes repris de la 0.20 ne sont pas concernés : ils sont créés confirmés, avec leur consentement santé (`migration-0.20.md`).
+**Fait en B-103 (comptes et connexion par e-mail)** : inscription, confirmation, renvoi du lien, connexion, déconnexion, « Me déconnecter de mes autres appareils », `GET /me`, `POST /me/password`. **Fait en B-104 (mot de passe oublié)** : les trois routes `password-reset`. **Fait en B-105** : `invitationToken` et l'acceptation d'invitation (section suivante). **Fait en B-114** : le blocage par l'admin (« Administration »). Un mot de passe de plus de 1 024 caractères est refusé avec `VALIDATION_FAILED`. Les comptes repris de la 0.20 ne sont pas concernés : ils sont créés confirmés, avec leur consentement santé (`migration-0.20.md`).
 
 **Fait en B-113** (réglages du compte, suppression) : quand le prénom change, la fiche adulte du parent le suit, et l'autre parent est prévenu en temps réel. Ce que `POST /me/delete` efface :
 
@@ -302,7 +303,9 @@ Donner une dose = créer une saisie `medication` (`PUT /events/{id}`) ; la répo
 
 | Appel | Accès | Rôle |
 |---|---|---|
-| `GET /announcement` | — | L'annonce en cours, s'il y en a une : texte dans la langue demandée, fin. |
+| `GET /announcement?language=fr` | — | L'annonce en cours, s'il y en a une : `id`, `text` dans la langue demandée, `endsAt`. |
+
+**Fait en B-114** : `language` absente = anglais, inconnue = `400` ; un texte qui manque dans une langue est remplacé par l'autre (comme la 0.20). C'est du texte simple, jamais du HTML. `id` change à chaque publication : l'app retient celui qu'on a fermé. L'app la lit à l'ouverture et au retour au premier plan ; elle ne passe pas par le temps réel.
 
 ### Administration
 
@@ -312,12 +315,23 @@ Réservé aux comptes de `admins`. Les actions sur un compte demandent le mot de
 |---|---|
 | `GET /admin/overview` | Foyers (et nouveaux ce mois), comptes (dont aidants), foyers actifs sur 7 jours, taille de la base. |
 | `GET /admin/households` | Une ligne par foyer : membres, enfants, nombre de saisies, dernière activité. Aucun nom, aucun prénom (W1). |
-| `GET /admin/accounts` | `email` exact (pas de liste de tous les comptes) : identifiant, foyer et rôle, création, dernière connexion, statut. |
+| `POST /admin/accounts/search` | `email` exact (pas de liste de tous les comptes) : identifiant, foyer et rôle, création, dernier usage, statut (`active`, `unverified`, `blocked`), `isAdmin`. |
 | `POST /admin/accounts/{id}/block`, `…/unblock` | `adminPassword`, `reason` (`abus`, `demande_rgpd` ou `autre` ; aucun pour un déblocage). Bloquer ferme les sessions du compte. |
-| `POST /admin/accounts/{id}/delete` | `adminPassword`, `reason`. La même suppression que `POST /me/delete`. |
+| `POST /admin/accounts/{id}/delete` | `adminPassword`, `reason`. La même suppression que `POST /me/delete` : si c'est le dernier parent, le foyer part avec lui. |
 | `GET /admin/actions` | Le journal des actions (H10.19). |
-| `PUT /admin/announcement`, `DELETE /admin/announcement` | Publier ou retirer l'annonce : texte par langue, début, fin (pas de type). |
+| `GET`, `PUT`, `DELETE /admin/announcement` | Voir, publier (remplace la précédente) ou retirer l'annonce : texte par langue, début, fin (pas de type). |
 | `GET /admin/server` | Version de l'API, dernière sauvegarde et son état, taille, espace disque libre (`backup_runs`), comptes non confirmés et liens expirés. |
+
+**Fait en B-114** :
+- **Recherche en `POST`** (le contrat disait `GET …?email=`) : une adresse e-mail dans une URL finirait dans les logs des intermédiaires (Cloudflare, navigateur). Elle va dans le corps, comme les jetons.
+- **Mot de passe** : redemandé pour bloquer, débloquer et supprimer. Pas pour l'annonce : elle ne touche aucun compte et se retire aussitôt. Un mot de passe faux compte dans la même limite que le changement de mot de passe.
+- **Compte administrateur** : ni bloqué ni supprimé d'ici (`ADMIN_ACCOUNT_PROTECTED`). On lui retire d'abord ce rôle, sur le serveur (`operations.md`).
+- **Bloquer** ferme les sessions et le temps réel, et annule les invitations en attente créées par ce compte. Bloquer deux fois répond `204` sans nouvelle ligne au journal.
+- **Chiffres** : « comptes » = adresse confirmée ; « ce mois » commence le 1er à 0 h UTC ; « dernière activité » d'un foyer = sa création, sa dernière saisie ou le dernier usage de l'app par un membre.
+- **`lastUsedAt`** vient des sessions ouvertes : absent si le compte est déconnecté partout ou bloqué.
+- **`GET /admin/announcement`** (ajouté) : montre aussi une annonce programmée ou terminée (`visible`). 500 caractères au plus par langue.
+- **`GET /admin/server`** : `lastBackup` et `lastSuccessfulBackup`, pour voir depuis quand ça échoue ; absents sans sauvegarde.
+- **Journal** : les 200 dernières actions.
 
 Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles sont sur le port interne (B-004).
 
@@ -377,7 +391,10 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 | H8.1 à H8.3 Contractions | `GET …/today` (fiche adulte), `PUT /events/{id}`, `POST …/timer` (fin), `PATCH` (intensité), `DELETE` (annuler) |
 | H8.4 à H8.6 Vue et Journal des contractions | `GET …/contractions` |
 | H10.15 Web | les mêmes appels que la tablette |
-| H10.17 à H10.19 Administration | `/admin/*` |
+| H10.17 Administration, vue d'ensemble | `GET /admin/overview`, `GET /admin/households` |
+| H10.18 Serveur et annonce | `GET /admin/server`, `GET`, `PUT`, `DELETE /admin/announcement` (l'aperçu est fait par l'app) |
+| H10.19 Comptes | `POST /admin/accounts/search`, `POST /admin/accounts/{id}/block`, `…/unblock`, `…/delete`, `GET /admin/actions` |
+| Bannière d'annonce | `GET /announcement` |
 
 ## Codes d'erreur
 
@@ -390,7 +407,7 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 | `INVALID_CREDENTIALS` | 401 | e-mail ou mot de passe faux (sans dire lequel) |
 | `EMAIL_NOT_VERIFIED` | 403 | connexion avant d'avoir confirmé l'adresse |
 | `ACCOUNT_BLOCKED` | 403 | compte bloqué par l'administration |
-| `TOO_MANY_ATTEMPTS` | 429 | limitation des tentatives : connexion, e-mail de confirmation (inscription ou renvoi, un par minute et par adresse), mot de passe actuel faux au changement de mot de passe ou à la suppression du compte (un seul compteur) ; plus de 10 exports par compte en 15 minutes |
+| `TOO_MANY_ATTEMPTS` | 429 | limitation des tentatives : connexion, e-mail de confirmation (inscription ou renvoi, un par minute et par adresse), mot de passe actuel faux au changement de mot de passe ou à la suppression du compte (un seul compteur, partagé avec les actions d'administration) ; plus de 10 exports par compte en 15 minutes ; plus de 10 connexions de temps réel par session |
 | `PASSWORD_TOO_SHORT` | 400 | moins de 12 caractères |
 | `CURRENT_PASSWORD_WRONG` | 400 | changement de mot de passe, suppression du compte |
 | `CONSENT_REQUIRED` | 400 | inscription sans les deux cases cochées |
@@ -407,7 +424,8 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 | `FREEZER_REFERENCE_TAKEN` | 409 | numéro déjà donné à une autre poche du foyer (un numéro ne sert qu'une fois, comme la 0.20) |
 | `FREEZER_BAG_NOT_FROZEN` | 409 | décongeler, modifier ou jeter une poche qui n'est plus au congélateur (ou périmée) |
 | `FREEZER_UNDO_UNAVAILABLE` | 409 | annuler une décongélation : poche pas décongelée, plus d'une heure après, ou date limite passée (ajouté par B-110) |
-| `ADMIN_PASSWORD_WRONG` | 400 | action d'administration |
+| `ADMIN_PASSWORD_WRONG` | 400 | bloquer, débloquer ou supprimer un compte |
+| `ADMIN_ACCOUNT_PROTECTED` | 409 | bloquer ou supprimer un compte administrateur (ajouté par B-114) |
 | `CLIENT_HEADER_MISSING` | 403 | requête autre que `GET`, `HEAD` ou `OPTIONS` sans `X-Requested-With: serelina` (ajouté par B-101, squelette du backend) |
 | `METHOD_NOT_ALLOWED` | 405 | méthode HTTP non prévue sur une adresse qui existe (B-101) |
 | `INTERNAL_ERROR` | 500 | erreur non prévue ; le détail n'est que dans les logs, retrouvé par `X-Request-Id` (B-101) |

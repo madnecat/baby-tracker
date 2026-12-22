@@ -32,6 +32,12 @@ class LiveHub(private val listener: LiveListener) {
         connections.compute(connection.householdId) { _, set -> (set ?: ConcurrentHashMap.newKeySet()).apply { add(connection) } }
     }
 
+    /**
+     * Cette session a déjà [MAX_PER_SESSION] connexions sur ce pod (B-114) : une app en boucle, ou un jeton volé, ne
+     * remplit pas la mémoire. Large pour un usage normal (une par app ouverte, une par onglet du web).
+     */
+    fun isFull(tokenHash: String): Boolean = all().count { it.tokenHash == tokenHash } >= MAX_PER_SESSION
+
     fun unregister(connection: LiveConnection) {
         connections.computeIfPresent(connection.householdId) { _, set -> set.apply { remove(connection) }.ifEmpty { null } }
     }
@@ -88,9 +94,10 @@ class LiveHub(private val listener: LiveListener) {
         }
     }
 
-    private companion object {
-        const val RETRY_FIRST_MILLIS = 1_000L
-        const val RETRY_MAX_MILLIS = 30_000L
-        const val STOP_WAIT_MILLIS = 3_000L
+    companion object {
+        const val MAX_PER_SESSION = 10
+        private const val RETRY_FIRST_MILLIS = 1_000L
+        private const val RETRY_MAX_MILLIS = 30_000L
+        private const val STOP_WAIT_MILLIS = 3_000L
     }
 }

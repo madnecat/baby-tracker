@@ -57,4 +57,8 @@ enum class ErrorCode(val httpStatus: Int) {
     // Ajouté par B-110 (congélateur du foyer).
     /** Annuler une décongélation : la poche n'a pas été décongelée, c'était il y a plus d'une heure, ou sa date limite est passée. */
     FREEZER_UNDO_UNAVAILABLE(409),
+
+    // Ajouté par B-114 (administration).
+    /** Bloquer ou supprimer un compte administrateur depuis l'administration : refusé (on s'enfermerait dehors). */
+    ADMIN_ACCOUNT_PROTECTED(409),
 }

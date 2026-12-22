@@ -23,7 +23,7 @@ internal data class DeletedAccount(val endedHousehold: HouseholdId?)
 
 /**
  * Supprimer un compte et régler son foyer (B-113 ; base-de-donnees.md, « Suppressions en cascade »). Un seul
- * endroit, pour `POST /me/delete` et, plus tard, la suppression par l'administration (B-114). Tourne dans la
+ * endroit, pour `POST /me/delete` et la suppression par l'administration (B-114). Tourne dans la
  * transaction de l'appelant (`Database.central`) : tout part, ou rien.
  *
  * - Dans tous les cas, ses fiches adultes partent avec leurs données de santé, dans son foyer et dans ceux qu'il

@@ -301,7 +301,7 @@ Il demande de taper « restaurer », arrête l'API et la sauvegarde de la nuit, 
 - **Quand** : chaque nuit à 4 h 15 (heure de Paris, `backup.yaml` : hors de l'heure qui saute ou se répète au changement d'heure), et avant chaque migration.
 - **Comment** : restic lance `pg_dump` avec le compte `serelina_backup` (lecture seule, mais il voit tous les foyers : `BYPASSRLS`) et lit sa sortie, sans fichier en clair ; si `pg_dump` échoue, aucune sauvegarde tronquée n'est enregistrée. La copie est chiffré, puis copié par rclone dans Google Drive, dossier `serelina-backups`. Mêmes outils et mêmes versions que la 0.20, dépôt et mot de passe séparés.
 - **Ce qu'on garde** : 7 sauvegardes de nuit quotidiennes, 4 hebdomadaires, 12 mensuelles (comme la 0.20) ; les 10 dernières sauvegardes d'avant migration ; les 10 dernières lancées à la main.
-- **Ce qui est écrit** : une ligne dans `backup_runs` (type, début, fin, résultat `ok` ou `failed`, taille, espace libre du disque), que l'écran « Serveur » de l'administration (B-114) affichera en « Dernière sauvegarde », « Taille des sauvegardes » et « Espace disque libre ». La taille est celle de **toutes les sauvegardes gardées** dans Google Drive (`restic stats --mode raw-data`), pas celle de la dernière copie ; vide si la sauvegarde a échoué. Logs `backup.started`, `backup.succeeded` (avec la taille de la copie et celle du dépôt), `backup.failed` (avec l'étape), sans aucune donnée.
+- **Ce qui est écrit** : une ligne dans `backup_runs` (type, début, fin, résultat `ok` ou `failed`, taille, espace libre du disque), que l'écran « Serveur » de l'administration (B-114) affiche en « Dernière sauvegarde », « Taille des sauvegardes » et « Espace disque libre ». La taille est celle de **toutes les sauvegardes gardées** dans Google Drive (`restic stats --mode raw-data`), pas celle de la dernière copie ; vide si la sauvegarde a échoué. Logs `backup.started`, `backup.succeeded` (avec la taille de la copie et celle du dépôt), `backup.failed` (avec l'étape), sans aucune donnée.
 - **Si elle échoue** (de nuit ou d'avant migration) : un e-mail « Serelina : la sauvegarde a échoué » part vers l'adresse d'alerte. Il dit laquelle (de la nuit, d'avant migration), ce qui a raté en clair (dépôt introuvable, copie de la base, effacement des anciennes sauvegardes), l'heure de début (heure de Paris) et la commande pour lire le log ; aucune donnée. Pas de nouvel essai automatique.
 - **Lancer une sauvegarde maintenant** : `scripts/backup-now.sh`.
 
@@ -331,6 +331,30 @@ kubectl -n serelina rollout restart deployment/serelina-tunnel
 
 - **Options de l'API** (SMTP, `webOrigin`) : relire `options.json` (`kubectl -n serelina get secret serelina-options -o jsonpath='{.data.options\.json}' | base64 -d`), le modifier, le remettre de la même façon, puis `kubectl -n serelina rollout restart deployment/serelina-api` (redémarrage copie par copie, sans coupure).
 - **Mot de passe d'un compte PostgreSQL** : le Secret `serelina-db` ne sert qu'à la création de la base. Changer d'abord dans la base (`kubectl -n serelina exec -it serelina-db-0 -- psql -U postgres -d serelina -c '\password serelina_app'`), puis dans `serelina-db` et dans les options.
+
+## Devenir administrateur
+
+L'API ne sait pas nommer un administrateur : ça se fait ici, sur le VPS (B-114). Le compte doit exister et avoir confirmé son adresse.
+
+```sh
+cd ~/serelina/serelina/deploy/k3s
+scripts/admin.sh add       # demande l'adresse e-mail ; `remove` pour retirer le rôle, `list` pour vérifier
+```
+
+Pas besoin de se reconnecter : l'API relit ce droit à chaque requête.
+
+## Interroger la base avec son propre compte
+
+Un compte PostgreSQL à soi, en lecture seule (comme un login SQL Server avec `db_datareader`), pour ne pas utiliser `postgres`.
+
+1. Une fois, sur le VPS : `scripts/create-db-user.sh thomas`. Il demande un mot de passe ; le relancer le change.
+2. Sur le VPS, ouvrir le passage vers la base, et le laisser ouvert : `kubectl -n serelina port-forward pod/serelina-db-0 15432:5432`.
+3. Sur le Mac, dans un autre terminal : `ssh -N -L 15432:127.0.0.1:15432 deploy@<VPS>`.
+4. Se connecter à `localhost:15432`, base `serelina`, compte `thomas` (DBeaver, VS Code, `psql`…).
+
+- **Les tables des foyers paraissent vides** : la règle par ligne s'applique à ce compte aussi. Les comptes, les sauvegardes et le journal se lisent.
+- **Le mot de passe n'est pas vérifié par ce chemin** : PostgreSQL fait confiance aux connexions venues de l'intérieur de son pod, et `port-forward` arrive par là. La vraie protection est l'accès SSH au VPS.
+- **Après une reconstruction du serveur** : une restauration ne ramène pas ce compte ; relancer l'étape 1.
 
 ## Vérifier le temps réel en ligne (au jalon « API utilisable par un client »)
 
@@ -363,5 +387,4 @@ Ce que le serveur envoie, et quand il ferme la connexion : `api.md`, « Temps r�
 - **Le site web et les liens d'app** (`serelina.candelaresi.fr`, `.well-known`) : avec C-201 (projet Kotlin Multiplatform) et C-215 (liens d'app et page de secours), sur le même tunnel.
 - **Surveillance externe et historique des logs** : après la v1.0 (P-05, P-06, `logs.md`).
 - **Alerte « la sauvegarde n'a pas tourné du tout »** (CronJob suspendu, pod qui ne démarre pas) : l'e-mail d'échec ne part que si le script tourne. Un signal externe (type Healthchecks.io) vient avec P-06 ; en attendant, `scripts/status.sh` montre la date de la dernière sauvegarde.
-- **Le compte PostgreSQL personnel de Thomas** (`base-de-donnees.md`, « Accès à PostgreSQL ») : pas encore créé. Les scripts lisent la base avec `postgres` par le socket local du conteneur (`kubectl exec`). À créer avec B-114 (administration).
 - **PostgreSQL 19** : `veille.md` prévoit de passer en 19 avant la mise en ligne. La base de prod est vide jusqu'à B-117 (reprise des données de la 0.20) : le changement reste simple jusque-là (une PR qui change l'image partout, puis recréer la base vide).

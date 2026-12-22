@@ -70,7 +70,7 @@ Logback, avec l'encodeur JSON de `logstash-logback-encoder`. Une ligne par évé
 | Enfant supprimé (avec toutes ses saisies) | `household.child.deleted` (B-106) | UUID du foyer (`householdId`) ; jamais le prénom ni les dates |
 | Écoute du temps réel tombée (elle recommence seule) | `live.listener.failed` (B-107), en ERROR | la trace (classes et lignes), rien d'autre |
 | Revérification des droits d'une connexion du temps réel en échec (base injoignable ; l'app est débranchée en `1013`) | `live.recheck.failed` (B-107), en ERROR | la trace, rien d'autre |
-| Action d'administration | `admin.*` | UUID du compte visé, motif |
+| Action d'administration | `admin.account.blocked`, `admin.account.unblocked`, `admin.account.deleted`, `admin.announcement.published`, `admin.announcement.withdrawn` (B-114) | UUID du compte visé (`targetAccountId`), motif ; jamais l'adresse cherchée ni le texte de l'annonce |
 | E-mail envoyé ou en échec | `mail.sent`, `mail.failed` (ERROR) | modèle (`verify`, `reset`, `exists` : les trois seuls e-mails de la v1.0, B-115 ; les invitations passent par un lien ou un QR code), raison (`queue_full`, `shutdown`), langue, durée ; jamais l'adresse, le prénom ni le lien |
 | Démarrage, arrêt | `app.*` | version |
 | Migration (Job Flyway) | `db.migration.*` | versions, durée, résultat |

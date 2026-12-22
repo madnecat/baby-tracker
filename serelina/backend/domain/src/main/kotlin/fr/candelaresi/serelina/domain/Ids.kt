@@ -84,3 +84,13 @@ value class FreezerBagId(val value: UUID) {
         fun random() = FreezerBagId(UUID.randomUUID())
     }
 }
+
+/** L'annonce de l'administration (B-114). Une nouvelle à chaque publication : l'app sait laquelle a été fermée. */
+@JvmInline
+value class AnnouncementId(val value: UUID) {
+    override fun toString(): String = value.toString()
+
+    companion object {
+        fun random() = AnnouncementId(UUID.randomUUID())
+    }
+}

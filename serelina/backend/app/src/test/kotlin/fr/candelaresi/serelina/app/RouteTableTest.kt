@@ -92,6 +92,19 @@ class RouteTableTest {
         "POST /v1/me/delete" to Access.SIGNED_IN,
         "PATCH /v1/households/{householdId}" to Access.PARENT,
         "GET /v1/households/{householdId}/export" to Access.PARENT,
+        // B-114 : annonce et administration (AdminStatsTest essaie chaque route ADMIN).
+        "GET /v1/announcement" to Access.PUBLIC,
+        "GET /v1/admin/overview" to Access.ADMIN,
+        "GET /v1/admin/households" to Access.ADMIN,
+        "GET /v1/admin/server" to Access.ADMIN,
+        "GET /v1/admin/actions" to Access.ADMIN,
+        "GET /v1/admin/announcement" to Access.ADMIN,
+        "PUT /v1/admin/announcement" to Access.ADMIN,
+        "DELETE /v1/admin/announcement" to Access.ADMIN,
+        "POST /v1/admin/accounts/search" to Access.ADMIN,
+        "POST /v1/admin/accounts/{accountId}/block" to Access.ADMIN,
+        "POST /v1/admin/accounts/{accountId}/unblock" to Access.ADMIN,
+        "POST /v1/admin/accounts/{accountId}/delete" to Access.ADMIN,
     )
 
     @Test

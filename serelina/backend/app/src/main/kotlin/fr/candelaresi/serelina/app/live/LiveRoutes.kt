@@ -45,6 +45,7 @@ fun Route.liveRoutes(live: LiveService, hub: LiveHub, recheckEvery: Duration) {
                     val connection = live.admit(call)
                     // Pod qui démarre ou a perdu la base : l'app réessaie, plutôt que d'attendre des avis qui ne viendront pas.
                     if (!hub.isListening) throw ApiException(ErrorCode.SERVICE_UNAVAILABLE, "Live updates are starting, try again")
+                    if (hub.isFull(connection.tokenHash)) throw ApiException(ErrorCode.TOO_MANY_ATTEMPTS, "Too many live connections for this session")
                     call.attributes.put(AdmittedKey, connection)
                 }
             },

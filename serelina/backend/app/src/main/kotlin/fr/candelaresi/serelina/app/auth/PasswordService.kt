@@ -50,14 +50,14 @@ class PasswordService(
 
     /**
      * Le mot de passe redemandé à un compte connecté avant un geste sensible (changer le mot de passe, supprimer
-     * le compte B-113), ou `CURRENT_PASSWORD_WRONG` sur le champ [field]. 5 faux par compte en 15 minutes.
+     * le compte B-113, une action d'administration B-114), ou l'erreur [wrong] sur le champ [field]. 5 faux par compte en 15 minutes.
      */
-    fun confirmPassword(accountId: AccountId, password: String, field: String) {
+    fun confirmPassword(accountId: AccountId, password: String, field: String, wrong: ErrorCode = ErrorCode.CURRENT_PASSWORD_WRONG) {
         if (password.isEmpty()) invalid(field, "Current password is required")
         val attempt = limiter.take(AttemptLimit.PASSWORD_CHANGE_PER_ACCOUNT, accountId.value.toString())
         val account = database.central { findAccount(accountId) } ?: throw unauthenticated()
         if (!hasher.matches(password, account.passwordHash)) {
-            throw ApiException(ErrorCode.CURRENT_PASSWORD_WRONG, "Current password is wrong", field = field)
+            throw ApiException(wrong, "Current password is wrong", field = field)
         }
         limiter.forgive(attempt)
     }

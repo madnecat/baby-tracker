@@ -183,5 +183,35 @@ class LiveTest {
         }
     }
 
+    @Test
+    fun `une saisie d'un foyer n'arrive jamais dans un autre`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(deps(mailbox)) {
+            val client = authClient(port = port)
+            val alix = client.someone(mailbox, "Alix")
+            val noa = client.someone(mailbox, "Noa")
+            val lea = client.newChild(alix)
+            val sam = client.newChild(noa)
+            val noaLive = wsClient().live(noa)
+            client.newEvent(alix, putRequest(lea.id, "sleep"))
+            val own = client.newEvent(noa, putRequest(sam.id, "sleep"))
+            // Les avis arrivent dans l'ordre : si celui d'Alix passait, il serait le premier.
+            assertEquals(LiveNotice("event", sam.id, own.id), noaLive.nextNotice())
+        }
+    }
+
+    @Test
+    fun `au plus dix connexions par session`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(deps(mailbox)) {
+            val client = authClient(port = port)
+            val parent = client.someone(mailbox, "Alix")
+            val ws = wsClient()
+            val lives = List(LiveHub.MAX_PER_SESSION) { ws.live(parent) }
+            assertEquals(ErrorCode.TOO_MANY_ATTEMPTS, client.get(livePath(parent.householdId)) { withBearer(parent.token) }.errorCode())
+            assertTrue(lives.all { it.isActiveSession() })
+        }
+    }
+
     private fun DefaultClientWebSocketSession.isActiveSession(): Boolean = !closeReason.isCompleted
 }

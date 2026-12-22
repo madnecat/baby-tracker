@@ -334,7 +334,7 @@ Revue faite le 2026-12-08, avant le merge. Ce qui suit fait partie du modèle : 
    - un compte applicatif, sans droit de modifier la structure, soumis aux règles par ligne (`FORCE ROW LEVEL SECURITY` sur toutes les tables d'un foyer, pour que même le propriétaire y soit soumis) ;
    - un compte de sauvegarde (ajouté le 2026-12-09, B-004), utilisé seulement par la sauvegarde de la nuit et celle d'avant migration. `pg_dump` doit lire tous les foyers, ce que `FORCE ROW LEVEL SECURITY` empêche : ce compte a donc `BYPASSRLS`, mais il est en lecture seule, sauf le droit d'ajouter des lignes à `backup_runs`.
 3. **L'administration est hors de `accounts`**, dans `admins`, que l'API ne sait pas écrire. Une route qui recopierait un champ de trop ne peut donc pas faire d'un compte un administrateur.
-4. **Les chiffres de l'administration** : l'admin, c'est Thomas, et il s'engage à ne pas regarder les données des familles. L'écran d'administration n'affiche que des comptages. Le compte administrateur est protégé comme tout le reste : mot de passe fort et unique, et le mot de passe redemandé à chaque action d'administration (B-006 : pas de sessions courtes, car ce compte est aussi celui d'un parent).
+4. **Les chiffres de l'administration** : l'admin, c'est Thomas, et il s'engage à ne pas regarder les données des familles. L'écran d'administration n'affiche que des comptages. Le compte administrateur est protégé comme tout le reste : mot de passe fort et unique, et le mot de passe redemandé à chaque action sur un compte (B-006 : pas de sessions courtes, car ce compte est aussi celui d'un parent).
 5. **Aucune donnée dans les logs de PostgreSQL** : ni valeur dans les messages d'erreur (un doublon d'e-mail n'écrit pas l'e-mail), ni paramètre de requête, ni requête lente avec ses valeurs. Seuls les connexions, les erreurs sans détail et les durées sont journalisés.
 6. **Toutes les références d'un foyer passent par la paire (foyer, identifiant)**, y compris `memberships.person_id` et `display_preferences.displayed_person_id`. `display_preferences` exige en plus que le compte soit membre du foyer.
 7. **`login_attempts` ne stocke que des HMAC** (clé secrète du serveur), jamais un hachage simple d'e-mail ou d'adresse IP qui se retrouverait par essais, et est purgée après 24 heures.
@@ -344,7 +344,7 @@ Revue faite le 2026-12-08, avant le merge. Ce qui suit fait partie du modèle : 
 ### Accès à PostgreSQL
 
 - Joignable **seulement depuis les pods backend, le Job de migration et le CronJob de sauvegarde** (règle réseau de k3s : `serelina/deploy/k3s/base/network-policies.yaml`). Aucun port publié.
-- **Thomas a son propre identifiant** pour interroger la base directement, à travers SSH (`kubectl port-forward` sur le VPS), jamais par un port ouvert sur Internet. Ses connexions sont journalisées, sans le contenu des requêtes.
+- **Thomas a son propre identifiant** (`create-db-user.sh`, B-114 : lecture seule, soumis à la règle par ligne) pour interroger la base directement, à travers SSH (`kubectl port-forward` sur le VPS), jamais par un port ouvert sur Internet. Ses connexions sont journalisées, sans le contenu des requêtes.
 - Mots de passe forts, rangés dans des secrets Kubernetes créés sur le VPS, jamais dans le dépôt.
 
 ### À reporter dans l'API (B-101, B-102)
@@ -473,7 +473,7 @@ Le schéma ci-dessus est écrit dans `serelina/backend/persistence/src/main/reso
 6. **`/health/ready`** répond `503` tant que la base n'a pas joué toutes les migrations connues de l'app. Une base plus récente que l'app est acceptée (l'ancien pod pendant une mise à jour). Les migrations sont jouées par `app migrate` (Job de k3s en prod, service `migrate` de docker compose en local), jamais par les pods.
 7. **Reste à faire ailleurs** :
    - la sauvegarde avant migration et le retour arrière sont des procédures d'exploitation : **faites en B-116** (déploiement de la v1 sur le VPS, `operations.md`), ainsi que les réglages de logs de PostgreSQL (point 5 de « Sécurité du modèle ») ;
-   - les **chiffres de l'administration** (comptages sur tous les foyers) ne passent pas la règle par ligne : **B-114** (administration) devra les lire par une fonction dédiée, qui ne renvoie que des comptages ;
+   - les **chiffres de l'administration** (comptages sur tous les foyers) ne passent pas la règle par ligne : **B-114** (administration) les lit par une fonction dédiée, qui ne renvoie que des comptages (**fait**, V008) ;
    - les tables Exposed et les dépôts sont écrits par chaque carte avec ses routes (B-103 comptes, B-105 foyers, B-107 saisies…) ;
    - le test « un lien ne sert qu'une fois » vient avec la requête qui consomme le lien (B-103, B-104, B-105) ;
    - le premier schéma figé du test d'upgrade : à la sortie de la v1.0, en gardant les propriétaires et les lignes de `flyway_schema_history` (`db/frozen/README.md`) ;
@@ -552,6 +552,14 @@ Saisies, minuteurs et temps réel. Pas de migration : la table `events` de V002 
 ## Fait en B-113 (2026-12-21)
 
 1. **Migration V007** : `persons.account_id` (à quel compte est une fiche adulte, `ON DELETE CASCADE`), rempli pour les fiches actuelles d'après `memberships` ; des index sur les colonnes qui désignent un compte, parcourues à chaque suppression. Une fiche détachée avant V007 n'a pas de compte. Langue, unités, thème, plage de nuit et fuseau avaient déjà leurs colonnes ; « Auto » est un `theme` vide.
-2. **Supprimer un compte** (`app/account/AccountDeletion`, une seule transaction) : le foyer est verrouillé, `Household.closeAccount` (domaine) dit s'il reste, puis les fiches adultes, ou le foyer entier, partent par les clés étrangères `ON DELETE CASCADE`. La suppression par l'administration (B-114) appellera le même code.
+2. **Supprimer un compte** (`app/account/AccountDeletion`, une seule transaction) : le foyer est verrouillé, `Household.closeAccount` (domaine) dit s'il reste, puis les fiches adultes, ou le foyer entier, partent par les clés étrangères `ON DELETE CASCADE`. La suppression par l'administration (B-114) appelle le même code.
 3. **Export** (`HouseholdExportRows.kt`) : lu sous la règle de sécurité par ligne (RLS) du foyer, saisies au fil de l'eau, en une transaction qui verrouille le foyer (fichier cohérent). Rien n'est écrit sur le disque du serveur.
 4. **Sauvegardes** : une donnée supprimée reste dans les sauvegardes chiffrées jusqu'à leur expiration (`serelina/deploy/backup/backup.sh` : 7 quotidiennes, 4 hebdomadaires, 12 mensuelles). À écrire dans la politique de confidentialité ; après une restauration, les comptes supprimés depuis la sauvegarde sont à supprimer de nouveau.
+
+## Fait en B-114 (2026-12-22)
+
+1. **Migration V008** : la fonction `admin_household_counts()` lit tous les foyers et ne renvoie que des comptages et des dates (membres, aidants, enfants, saisies, création, dernière activité). Elle s'exécute avec les droits du propriétaire (`SECURITY DEFINER`). La règle par ligne s'applique aussi au propriétaire : quatre règles de lecture `comptages_admin` lui ouvrent les tables comptées, seulement quand il agit à travers une fonction (`session_user <> current_user`). L'API n'a que le droit d'appeler la fonction.
+2. **Tables déjà là** (V001) : `admins`, `admin_actions`, `announcements`, `backup_runs`. L'API lit la première et la dernière sans pouvoir y écrire.
+3. **`admins` se remplit sur le serveur** : `deploy/k3s/scripts/admin.sh`. En local : `serelina/local/admin-demo.sql`.
+4. **Une seule annonce** : publier remplace la précédente, avec un nouvel identifiant.
+5. **Compte PostgreSQL personnel** : rôle intégré `pg_read_all_data`, transactions en lecture seule par défaut, aucun droit d'écriture. Sans foyer déclaré, les tables des foyers paraissent vides. Il voit en revanche les tables centrales, adresses e-mail et hachages compris.
