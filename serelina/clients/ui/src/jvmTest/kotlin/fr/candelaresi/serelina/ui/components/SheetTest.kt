@@ -16,7 +16,9 @@ import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.v2.runComposeUiTest
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class SheetTest {
@@ -42,5 +44,34 @@ class SheetTest {
         onNodeWithText("Couche").performTouchInput { swipeDown(startY = centerY, endY = centerY + 900f) }
         waitForIdle()
         assertFalse(open)
+    }
+
+    @Test
+    fun un_bouton_du_contenu_la_fait_descendre_et_n_agit_qu_une_fois() = runComposeUiTest {
+        var saved = 0
+        setContent {
+            SerelinaTheme {
+                if (open) {
+                    Sheet("Couche", { open = false }) { close ->
+                        ChoiceTile("Selles", {
+                            saved++
+                            close()
+                        })
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        mainClock.autoAdvance = false
+        onNodeWithText("Selles").performClick()
+        mainClock.advanceTimeBy(50)
+        onNodeWithText("Selles").performClick()
+        mainClock.advanceTimeBy(100)
+        // Encore à l'écran : elle descend, elle ne disparaît pas d'un coup.
+        assertTrue(open)
+        mainClock.autoAdvance = true
+        waitForIdle()
+        assertFalse(open)
+        assertEquals(1, saved)
     }
 }

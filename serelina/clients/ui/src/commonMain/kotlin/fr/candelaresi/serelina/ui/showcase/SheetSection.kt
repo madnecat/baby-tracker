@@ -68,7 +68,7 @@ internal fun SheetsSection() = Section("Feuilles") {
 }
 
 @Composable
-private fun EntrySheet(onDismiss: () -> Unit) = Sheet("Noter", onDismiss) {
+private fun EntrySheet(onDismiss: () -> Unit) = Sheet("Noter", onDismiss) { close ->
     var person by remember { mutableIntStateOf(0) }
     PersonPicker(DemoPeople, person, { person = it })
     val tiles = listOf(
@@ -88,7 +88,7 @@ private fun EntrySheet(onDismiss: () -> Unit) = Sheet("Noter", onDismiss) {
             // Les deux tuiles d'une ligne prennent la hauteur de la plus grande.
             Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
                 pair.forEach { (icon, title, detail) ->
-                    EntryTile(icon, title, onDismiss, Modifier.weight(1f).fillMaxHeight(), detail)
+                    EntryTile(icon, title, close, Modifier.weight(1f).fillMaxHeight(), detail)
                 }
             }
         }
@@ -96,14 +96,14 @@ private fun EntrySheet(onDismiss: () -> Unit) = Sheet("Noter", onDismiss) {
 }
 
 @Composable
-private fun DiaperSheet(onDismiss: () -> Unit) = Sheet("Couche", onDismiss, person = "Léa") {
+private fun DiaperSheet(onDismiss: () -> Unit) = Sheet("Couche", onDismiss, person = "Léa") { close ->
     var texture by remember { mutableStateOf<Int?>(null) }
     var time by remember { mutableIntStateOf(0) }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         // Une consistance choisie désactive « Pipi ».
-        ChoiceTile("Pipi", onDismiss, Modifier.weight(1f), enabled = texture == null)
-        ChoiceTile("Selles", onDismiss, Modifier.weight(1f))
-        ChoiceTile("Les deux", onDismiss, Modifier.weight(1f))
+        ChoiceTile("Pipi", close, Modifier.weight(1f), enabled = texture == null)
+        ChoiceTile("Selles", close, Modifier.weight(1f))
+        ChoiceTile("Les deux", close, Modifier.weight(1f))
     }
     Text(
         "Un appui enregistre, à l’heure choisie dessous. Détails facultatifs :",
@@ -121,7 +121,7 @@ private fun DiaperSheet(onDismiss: () -> Unit) = Sheet("Couche", onDismiss, pers
 }
 
 @Composable
-private fun BottleSheet(onDismiss: () -> Unit) = Sheet("Biberon", onDismiss, person = "Léa") {
+private fun BottleSheet(onDismiss: () -> Unit) = Sheet("Biberon", onDismiss, person = "Léa") { close ->
     var volume by remember { mutableIntStateOf(120) }
     var content by remember { mutableIntStateOf(1) }
     var time by remember { mutableIntStateOf(0) }
@@ -132,17 +132,17 @@ private fun BottleSheet(onDismiss: () -> Unit) = Sheet("Biberon", onDismiss, per
     SingleChoiceChips(listOf("Lait maternel", "Lait infantile", "Mixte"), content, { content = it })
     GroupLabel("Quand")
     SingleChoiceChips(When, time, { time = it })
-    PrimaryButton("Enregistrer", onDismiss, Modifier.fillMaxWidth())
+    PrimaryButton("Enregistrer", close, Modifier.fillMaxWidth())
 }
 
 /** De 34,0 à 42,0, de dixième en dixième. */
 private val Temperatures = (340..420).map { "${it / 10},${it % 10}" }
 
 @Composable
-private fun TemperatureSheet(onDismiss: () -> Unit) = Sheet("Température", onDismiss, person = "Léa") {
+private fun TemperatureSheet(onDismiss: () -> Unit) = Sheet("Température", onDismiss, person = "Léa") { close ->
     var selected by remember { mutableIntStateOf(Temperatures.indexOf("38,1")) }
     GroupLabel("Mesure")
     Wheel(Temperatures, selected, { selected = it }, "Mesure", unit = "°C", large = true)
     InfoNote("La roue part de la dernière mesure (38,4 °C, il y a 3 h). Elle avance de 0,1 °C.")
-    PrimaryButton("Enregistrer", onDismiss, Modifier.fillMaxWidth())
+    PrimaryButton("Enregistrer", close, Modifier.fillMaxWidth())
 }

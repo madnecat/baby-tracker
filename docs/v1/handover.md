@@ -101,6 +101,7 @@
   - **Ouvrir la page de démonstration** : version de test (debug), appui long sur le logo de l'écran de bienvenue. L'app publiée ne l'ouvre pas.
   - **Écrire un écran** : prendre les composants de `components`, les couleurs par `Serelina.colors` et `Serelina.surface`, jamais un composant Material nu ni une couleur en dur. Un composant neuf s'ajoute à la page de démonstration.
   - **Effet d'appui de l'iPhone** : `FadeIndication.kt`, posé une fois par le thème. `clickable` s'écrit avant `background`, sinon l'effet ne se voit pas.
+  - **Fermer une feuille depuis un de ses boutons** : appeler le `close` reçu par son contenu, jamais `onDismiss`, sinon elle disparaît d'un coup.
   - **Tests des composants** : `jvmTest`, sur la JVM de la machine, sans téléphone (`./gradlew :clients:ui:jvmTest`).
   - **La CI des PR compile aussi le code Kotlin de l'iPhone** (`compileKotlinIosArm64`, sous Linux). Le projet Xcode et le Swift restent à compiler sur le Mac.
   - **Reporté de C-202** : frises et graphiques, avec l'écran qui fournit leurs données → **C-205** (Aujourd'hui), **C-207** (Journal), **C-208** (Tendances) ; thème « Auto » qui suit le téléphone → **C-210** (Réglages) : sur l'iPhone, `SerelinaApp.swift` impose le thème pour colorer l'heure et la batterie, donc Compose ne voit pas le réglage du téléphone ; en-tête de feuille sur tablette et retour d'Android depuis la page de démonstration → **C-203** (Navigation et tailles d'écran).

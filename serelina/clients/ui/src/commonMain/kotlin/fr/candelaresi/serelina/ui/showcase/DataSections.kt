@@ -62,7 +62,7 @@ internal fun ValuesSection() = Section("Valeurs sans clavier") {
 @Composable
 internal fun ListsSection() = Section("Cartes, listes et avatars") {
     var person by remember { mutableIntStateOf(0) }
-    SummaryCard("Prochain sommeil", "vers 14 h 20", Modifier.fillMaxWidth(), "estimation", "éveillée depuis 1 h 35", {})
+    SummaryCard("Prochain sommeil", "vers 14 h 20", Modifier.fillMaxWidth(), "estimation", "éveillée depuis 1 h 35")
     Card {
         ListRow("Plage de nuit", value = "19:00 → 07:00", divider = true, onClick = {})
         ListRow("Biberon", detail = "il y a 2 h", value = "120 ml", icon = Res.drawable.ic_biberon, divider = true) {}

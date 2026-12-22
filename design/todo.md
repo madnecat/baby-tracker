@@ -34,6 +34,7 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
 
 **C-205 (Aujourd'hui)**
 
+- (C-202) à trancher : les planches disent qu'un appui sur une carte ouvre son détail, mais aucun détail n'est dessiné pour « Prochain sommeil ». Sans destination, une carte ne réagit pas à l'appui (retour de Thomas du 22 déc.).
 - (B-119) carte Congélateur de l'aidant à 0 poche (il vient de prendre la dernière et peut encore annuler) : ne pas écrire « 0 poche · 0 ml · décongeler du lait », mais par exemple « Aucune poche · annuler la décongélation ». L'app la retire d'elle-même à `undoableUntil` : aucun avis n'arrive à ce moment-là.
 - (B-107) une carte de minuteur s'affiche même si sa fonction a été désactivée entre-temps (contraction en cours au jour J), pour pouvoir l'arrêter : l'API accepte toujours l'arrêt.
 
