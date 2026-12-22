@@ -1,9 +1,12 @@
 package fr.candelaresi.serelina.ui.components
 
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -14,6 +17,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,12 +42,51 @@ class SheetTest {
         assertFalse(open)
     }
 
-    @Test
-    fun la_tirer_vers_le_bas_la_ferme() = runComposeUiTest {
-        showSheet()
-        onNodeWithText("Couche").performTouchInput { swipeDown(startY = centerY, endY = centerY + 900f) }
+    /** Tire la feuille de [distance], puis lève le doigt en remontant d'un rien, comme un vrai doigt. */
+    private fun ComposeUiTest.dragSlowly(from: String, distance: Float) {
+        open = true
         waitForIdle()
-        assertFalse(open)
+        onNodeWithText(from).performTouchInput {
+            down(center)
+            repeat(20) { moveBy(Offset(0f, distance / 20), delayMillis = 40) }
+            repeat(5) { moveBy(Offset(0f, -1f), delayMillis = 40) }
+            up()
+        }
+        waitForIdle()
+    }
+
+    @Test
+    fun lachee_apres_la_moitie_elle_se_ferme_avant_elle_remonte() = runComposeUiTest {
+        setContent {
+            SerelinaTheme {
+                if (open) Sheet("Couche", { open = false }) { Text("Consistance", Modifier.height(420.dp)) }
+            }
+        }
+        // Par le titre, puis par le contenu : ce ne sont pas les mêmes gestes pour Compose.
+        listOf("Couche", "Consistance").forEach { from ->
+            val top = onNodeWithText("Couche").fetchSemanticsNode().positionInRoot.y
+            dragSlowly(from, distance = 150f)
+            assertTrue(open, "tirée de 150 par $from")
+            assertEquals(top, onNodeWithText("Couche").fetchSemanticsNode().positionInRoot.y, "remontée à sa place")
+            dragSlowly(from, distance = 330f)
+            assertFalse(open, "tirée de 330 par $from")
+            open = true
+            waitForIdle()
+        }
+    }
+
+    @Test
+    fun un_geste_rapide_la_ferme_meme_court() = runComposeUiTest {
+        showSheet()
+        listOf("Couche", "Consistance").forEach { from ->
+            open = true
+            waitForIdle()
+            onNodeWithText(from).performTouchInput {
+                swipeDown(startY = centerY, endY = centerY + 60f, durationMillis = 60)
+            }
+            waitForIdle()
+            assertFalse(open, "geste rapide par $from")
+        }
     }
 
     @Test

@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.theme.OnCard
@@ -39,8 +40,9 @@ private const val PRESS_VISIBLE_MILLIS = 100L
  * Une feuille qui monte du bas : titre, personne concernée, croix, puis [content], qui défile s'il est plus haut que
  * l'écran. Sur téléphone seulement : plus large, c'est [SidePanel]. Un écran ouvre un `Panel` et n'a pas à choisir.
  *
- * Bâtie sur celle de Material, habillée : elle se ferme en la tirant, en touchant le fond assombri, avec la croix ou
- * avec le retour d'Android. [onDismiss] est appelé une fois la feuille descendue : c'est là que l'écran la retire.
+ * Bâtie sur celle de Material, habillée, avec son propre geste ([SheetDrag]). Elle se ferme en la tirant, en touchant le
+ * fond assombri, avec la croix ou avec le retour d'Android. [onDismiss] est appelé une fois la feuille descendue : c'est
+ * là que l'écran la retire.
  *
  * [content] reçoit `close`, à appeler quand un de ses boutons ferme la feuille : l'appui se voit, puis elle descend.
  * Appeler [onDismiss] à la place la ferait disparaître d'un coup.
@@ -56,30 +58,35 @@ internal fun Sheet(
     val state = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
     val scope = rememberCoroutineScope()
     var closing by remember { mutableStateOf(false) }
-    val close: () -> Unit = {
-        if (!closing) {
-            closing = true
-            scope.launch {
-                delay(PRESS_VISIBLE_MILLIS)
-                state.hide()
-            }.invokeOnCompletion {
-                // Rattrapée au vol par le doigt, la feuille reste ouverte.
-                closing = false
-                if (!state.isVisible) onDismiss()
-            }
+    fun hide(delayMillis: Long) {
+        if (closing) return
+        closing = true
+        scope.launch {
+            delay(delayMillis)
+            state.hide()
+        }.invokeOnCompletion {
+            closing = false
+            if (!state.isVisible) onDismiss()
         }
     }
+    val close = { hide(PRESS_VISIBLE_MILLIS) }
+    val drag = rememberSheetDrag(onClose = { hide(delayMillis = 0) })
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        Modifier.movedBy(drag),
         sheetState = state,
+        sheetGesturesEnabled = false,
         shape = Shapes.sheet,
         containerColor = Serelina.colors.card.background,
         contentColor = Serelina.colors.text,
         scrimColor = Serelina.colors.scrim,
-        dragHandle = { Handle() },
+        dragHandle = null,
     ) {
         OnCard {
-            PaneHeader(title, person, close, SheetMargin)
+            Column(Modifier.ignoreTouches(closing).drags(drag), horizontalAlignment = Alignment.CenterHorizontally) {
+                Handle()
+                PaneHeader(title, person, close, SheetMargin)
+            }
             // Un autre contenu dans la même feuille repart du haut.
             val scroll = key(title) { rememberScrollState() }
             Column(

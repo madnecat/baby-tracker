@@ -133,6 +133,7 @@
 - (C-203) Le rappel d'un minuteur ne s'affiche pas sur Aujourd'hui, qui a déjà sa carte. En moyen, il est en haut du contenu (H9.9), pas en bas.
 - (C-203) Un aidant garde l'avatar en haut à droite à toutes les tailles, même en large (absent de H10.10) : c'est son seul accès aux Réglages.
 - (C-203) Le retour en haut d'un écran (« ‹ Foyer ») est en 17 normal avec un chevron de 24, au lieu de 15 et 20 sur les planches : la taille habituelle sur iPhone (essai de Thomas du 22 déc.).
+- (C-203) Une feuille tirée vers le bas se ferme si on la lâche au-delà de la moitié de sa hauteur, ou d'un geste rapide même court ; sinon elle remonte (demande de Thomas du 22 déc.).
 - (C-203) iPad : glisser depuis le bord gauche ne ferme pas le panneau posé à côté, pour ne pas perdre la saisie ; la croix le ferme. Le « + Noter » d'un aidant n'est que sur Aujourd'hui, pas sur ses Réglages.
 - Pliant à moitié ouvert : seulement pendant un minuteur (chrono en haut, boutons en bas).
 - Web : une adresse par écran, survol, raccourcis ; sans connexion → connexion directe, « Télécharger l'app » et badges officiels des stores.
