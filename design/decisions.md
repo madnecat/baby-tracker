@@ -88,6 +88,7 @@
 
 - Deux rôles : parent (tout) et aidant. Aidant : pas d'onglets, Aujourd'hui et le + (enfants), plus la carte Congélateur.
 - **Le rôle d'un membre ne change pas (22 déc.)** : il est choisi à l'invitation. En cas d'erreur, annuler l'invitation ou retirer la personne, puis l'inviter à nouveau. Un aidant n'y perd que ses réglages d'affichage ; un parent repart aussi avec une fiche neuve (l'ancienne, avec ses contractions, médicaments et températures, reste dans l'export).
+- **Un aidant ne quitte pas un foyer lui-même (22 déc.)** : il n'a pas l'onglet Foyer ; c'est un parent qui le retire. Ni écran, ni changement d'API.
 - Invitation par QR code ou lien, 7 jours, usage unique, annulable.
 - Fonctions à la carte, activées par enfant (et par parent pour ses propres fonctions). Exception : le congélateur, activé pour tout le foyer.
 - Pas de nom de foyer ; jamais de photo d'enfant. La référence OMS reste dans la fiche de l'enfant, visible seulement si le sexe est « non précisé ».
