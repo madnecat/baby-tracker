@@ -18,11 +18,11 @@ import kotlin.test.assertTrue
 
 /**
  * Ce que la relecture technique de la PR 51 a demandé (B-105) : isolation entre deux foyers, liens d'un
- * parent retiré ou passé aidant, concurrence sur le dernier parent, ordre des contrôles.
+ * parent retiré, concurrence sur le dernier parent, ordre des contrôles.
  */
 class MembersSafetyTest {
     @Test
-    fun `un parent retire ou passe aidant ne peut plus faire entrer personne par ses anciens liens`() {
+    fun `un parent retire, meme revenu aidant, ne peut plus faire entrer personne par ses anciens liens`() {
         val mailbox = InMemoryEmailSender()
         serelinaTest(testDeps(mailbox = mailbox)) {
             val client = authClient()
@@ -35,7 +35,7 @@ class MembersSafetyTest {
             val fromAlix = client.newInvitation(alix, "caregiver")
 
             assertEquals(204, client.removeMember(alix, camille.accountId).status.value)
-            assertEquals(204, client.changeRole(alix, sacha.accountId, "caregiver").status.value)
+            client.reinvite(alix, sacha, "caregiver")
             assertEquals(ErrorCode.INVITATION_INVALID, client.inspect(fromCamille.token).errorCode())
             assertEquals(ErrorCode.INVITATION_INVALID, client.inspect(fromSacha.token).errorCode())
             // Les liens des autres parents restent valables.
@@ -55,7 +55,7 @@ class MembersSafetyTest {
 
             // Alix vise, dans son propre foyer, des identifiants du foyer de Noa.
             assertEquals(ErrorCode.NOT_FOUND, client.removeMember(alix, sacha.accountId).errorCode())
-            assertEquals(ErrorCode.NOT_FOUND, client.changeRole(alix, noa.accountId, "caregiver").errorCode())
+            assertEquals(ErrorCode.NOT_FOUND, client.removeMember(alix, noa.accountId).errorCode())
             val revoke = client.delete(invitationPath(alix.householdId, noaInvitation.id)) { withBearer(alix.token) }
             assertEquals(ErrorCode.NOT_FOUND, revoke.errorCode())
 
@@ -77,14 +77,28 @@ class MembersSafetyTest {
 
             val statuses = coroutineScope {
                 listOf(
-                    async { client.changeRole(alix, camille.accountId, "caregiver").status.value },
-                    async { client.changeRole(camille, alix.accountId, "caregiver").status.value },
+                    async { client.removeMember(alix, camille.accountId).status.value },
+                    async { client.removeMember(camille, alix.accountId).status.value },
                 ).awaitAll()
             }
             assertEquals(1, statuses.count { it == 204 }, "statuts : $statuses")
-            assertTrue(statuses.all { it == 204 || it == 409 || it == 403 }, "statuts : $statuses")
+            assertTrue(statuses.all { it == 204 || it == 404 }, "statuts : $statuses")
             val parent = if (statuses[0] == 204) alix else camille
             assertEquals(1, client.householdOf(parent).members.count { it.role == "parent" })
+        }
+    }
+
+    @Test
+    fun `deux parents qui partent d'eux-memes en meme temps - le second est le dernier parent, il reste`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(testDeps(mailbox = mailbox)) {
+            val client = authClient()
+            val alix = client.someone(mailbox, "Alix")
+            val camille = client.join(alix, client.someone(mailbox, "Camille"), "parent")
+            val statuses = coroutineScope {
+                listOf(alix, camille).map { who -> async { client.removeMember(who, who.accountId).status.value } }.awaitAll()
+            }
+            assertEquals(listOf(204, 409), statuses.sorted())
         }
     }
 
@@ -96,7 +110,6 @@ class MembersSafetyTest {
             val alix = client.someone(mailbox, "Alix")
             val sacha = client.join(alix, client.someone(mailbox, "Sacha"), "caregiver")
             assertEquals(ErrorCode.FORBIDDEN_ROLE, client.removeMember(sacha, "pas-un-uuid").errorCode())
-            assertEquals(ErrorCode.FORBIDDEN_ROLE, client.changeRole(sacha, "pas-un-uuid", "parent").errorCode())
             val revoke = client.delete(invitationPath(sacha.householdId, "pas-un-uuid")) { withBearer(sacha.token) }
             assertEquals(ErrorCode.FORBIDDEN_ROLE, revoke.errorCode())
         }

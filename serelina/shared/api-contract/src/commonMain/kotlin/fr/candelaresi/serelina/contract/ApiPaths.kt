@@ -77,7 +77,6 @@ object ApiPaths {
 
     // Congélateur du foyer (B-110).
     const val HOUSEHOLD_FREEZER = "$HOUSEHOLD/freezer"
-    const val HOUSEHOLD_FREEZER_ENABLED = "$HOUSEHOLD_FREEZER/enabled"
     const val HOUSEHOLD_FREEZER_BAGS = "$HOUSEHOLD_FREEZER/bags"
     const val HOUSEHOLD_FREEZER_BAG = "$HOUSEHOLD_FREEZER_BAGS/{bagId}"
     const val HOUSEHOLD_FREEZER_BAG_DISCARD = "$HOUSEHOLD_FREEZER_BAG/discard"

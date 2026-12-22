@@ -5626,7 +5626,7 @@
           }
         },
         {
-          "name": "Le dernier parent ne peut pas devenir aidant",
+          "name": "Le dernier parent ne peut pas être retiré",
           "event": [
             {
               "listen": "test",
@@ -5640,7 +5640,7 @@
             }
           ],
           "request": {
-            "method": "PATCH",
+            "method": "DELETE",
             "header": [
               {
                 "key": "Content-Type",
@@ -5685,143 +5685,11 @@
                 }
               ]
             },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"role\": \"caregiver\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Passer l'aidant parent",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "X-Requested-With",
-                "value": "serelina",
-                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
-              },
-              {
-                "key": "X-Client",
-                "value": "android",
-                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
-              },
-              {
-                "key": "CF-Connecting-IP",
-                "value": "{{clientIp}}",
-                "description": "Adresse IP fictive, propre à chaque scénario."
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/v1/households/{{householdId}}/members/{{accountB}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "v1",
-                "households",
-                "{{householdId}}",
-                "members",
-                "{{accountB}}"
-              ]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenA}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"role\": \"parent\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Devenu parent, il voit le foyer",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test('deux parents', () => pm.expect(pm.response.json().members.map(m => m.role)).to.eql(['parent', 'parent']));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "X-Client",
-                "value": "android",
-                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
-              },
-              {
-                "key": "CF-Connecting-IP",
-                "value": "{{clientIp}}",
-                "description": "Adresse IP fictive, propre à chaque scénario."
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/v1/households/{{householdId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "v1",
-                "households",
-                "{{householdId}}"
-              ]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenB}}",
-                  "type": "string"
-                }
-              ]
-            },
             "description": ""
           }
         },
         {
-          "name": "Retirer le 2e membre",
+          "name": "Corriger un rôle (1) : retirer l'aidant",
           "event": [
             {
               "listen": "test",
@@ -5879,7 +5747,7 @@
                 }
               ]
             },
-            "description": "Ses saisies restent. Il retrouve un foyer vide à lui."
+            "description": "Un rôle ne change jamais : on retire, puis on réinvite. Ses saisies restent. Il retrouve un foyer vide à lui."
           }
         },
         {
@@ -5986,9 +5854,208 @@
             },
             "description": ""
           }
+        },
+        {
+          "name": "Corriger un rôle (2) : le réinviter comme parent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('rôle parent', () => pm.expect(body.role).to.eql('parent'));",
+                  "pm.test('lien avec le jeton après #token=', () => pm.expect(body.url).to.match(/\\/invitation#token=[A-Za-z0-9_-]+$/));",
+                  "pm.collectionVariables.set('inviteToken', body.url.split('#token=')[1]);",
+                  "pm.collectionVariables.set('invitationId', body.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/invitations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "invitations"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Parents seulement. Le lien (pour le QR code ou à partager) vaut 7 jours, une seule fois ; il n'apparaît que dans cette réponse.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"parent\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Corriger un rôle (3) : il accepte, le voilà parent",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const me = pm.response.json();",
+                  "pm.test('de retour dans le foyer', () => pm.expect(me.household.id).to.eql(pm.collectionVariables.get('householdId')));",
+                  "pm.test('rôle parent', () => pm.expect(me.household.role).to.eql('parent'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/invitations/accept",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "invitations",
+                "accept"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Son foyer vide (créé à l'inscription) est supprimé. Répond comme /me.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{inviteToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Devenu parent, il voit le foyer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('deux parents', () => pm.expect(pm.response.json().members.map(m => m.role)).to.eql(['parent', 'parent']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenB}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
         }
       ],
-      "description": "B-105. Un parent invite, la personne invitée voit l'invitation puis l'accepte, la règle du dernier parent, le retrait."
+      "description": "B-105. Un parent invite, la personne invitée voit l'invitation puis l'accepte, la règle du dernier parent, le retrait, et corriger un rôle en réinvitant (B-119)."
     },
     {
       "name": "8. Invitation à la création du compte, annulation",
@@ -15035,7 +15102,7 @@
     },
     {
       "name": "13. Congélateur du foyer (B-110)",
-      "description": "Un parent et un aidant : interrupteur du foyer (coupé par défaut, parents seulement, porté par /me), congeler (numéro, jour et date limite proposés), refus (numéro pris, quantité, date passée), vue Congélateur, modifier, suggestions de décongélation, décongeler tout ou rien, annuler, jeter, historique, couper l'interrupteur (les poches restent).",
+      "description": "Un parent et un aidant : congélateur toujours là, congeler (numéro, jour et date limite proposés), refus (numéro pris, quantité, date passée), vue Congélateur, modifier, suggestions de décongélation, décongeler tout ou rien, annuler, jeter, historique.",
       "item": [
         {
           "name": "Préparer (nouvelle adresse, API joignable)",
@@ -15676,7 +15743,7 @@
           }
         },
         {
-          "name": "Congélateur coupé par défaut : la vue se lit (aidant)",
+          "name": "Congélateur là dès la création du foyer, vide (aidant)",
           "event": [
             {
               "listen": "test",
@@ -15685,7 +15752,8 @@
                 "exec": [
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                   "const f = pm.response.json();",
-                  "pm.test('interrupteur coupé, congélateur vide', () => pm.expect([f.enabled, f.bags.length, f.nextReference]).to.eql([false, 0, 1]));"
+                  "pm.test('congélateur vide, première poche n° 1', () => pm.expect([f.bags.length, f.nextReference]).to.eql([0, 1]));",
+                  "pm.test('plus d\\'interrupteur', () => pm.expect(f).to.not.have.property('enabled'));"
                 ]
               }
             }
@@ -15714,269 +15782,6 @@
                 "households",
                 "{{householdId}}",
                 "freezer"
-              ]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenB}}",
-                  "type": "string"
-                }
-              ]
-            }
-          }
-        },
-        {
-          "name": "Congeler alors qu'il est coupé : FEATURE_DISABLED",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
-                  "pm.test('code FEATURE_DISABLED', () => pm.expect(pm.response.json().code).to.eql('FEATURE_DISABLED'));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "X-Requested-With",
-                "value": "serelina",
-                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
-              },
-              {
-                "key": "X-Client",
-                "value": "android",
-                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
-              },
-              {
-                "key": "CF-Connecting-IP",
-                "value": "{{clientIp}}",
-                "description": "Adresse IP fictive, propre à chaque scénario."
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/v1/households/{{householdId}}/freezer/bags",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "v1",
-                "households",
-                "{{householdId}}",
-                "freezer",
-                "bags"
-              ]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenA}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"quantityMl\": 120\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "L'aidant ne touche pas à l'interrupteur : FORBIDDEN_ROLE",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
-                  "pm.test('code FORBIDDEN_ROLE', () => pm.expect(pm.response.json().code).to.eql('FORBIDDEN_ROLE'));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "X-Requested-With",
-                "value": "serelina",
-                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
-              },
-              {
-                "key": "X-Client",
-                "value": "android",
-                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
-              },
-              {
-                "key": "CF-Connecting-IP",
-                "value": "{{clientIp}}",
-                "description": "Adresse IP fictive, propre à chaque scénario."
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/v1/households/{{householdId}}/freezer/enabled",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "v1",
-                "households",
-                "{{householdId}}",
-                "freezer",
-                "enabled"
-              ]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenB}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"enabled\": true\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "Activer le congélateur du foyer (Foyer → Congélateur)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test('activé', () => pm.expect(pm.response.json().enabled).to.eql(true));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "X-Requested-With",
-                "value": "serelina",
-                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
-              },
-              {
-                "key": "X-Client",
-                "value": "android",
-                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
-              },
-              {
-                "key": "CF-Connecting-IP",
-                "value": "{{clientIp}}",
-                "description": "Adresse IP fictive, propre à chaque scénario."
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/v1/households/{{householdId}}/freezer/enabled",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "v1",
-                "households",
-                "{{householdId}}",
-                "freezer",
-                "enabled"
-              ]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenA}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"enabled\": true\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "GET /me de l'aidant : freezerEnabled",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test('le foyer porte l\\'interrupteur', () => pm.expect(pm.response.json().household.freezerEnabled).to.eql(true));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "X-Client",
-                "value": "android",
-                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
-              },
-              {
-                "key": "CF-Connecting-IP",
-                "value": "{{clientIp}}",
-                "description": "Adresse IP fictive, propre à chaque scénario."
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/v1/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "v1",
-                "me"
               ]
             },
             "auth": {
@@ -17213,78 +17018,6 @@
                   "type": "string"
                 }
               ]
-            }
-          }
-        },
-        {
-          "name": "Couper le congélateur : les poches restent",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "const f = pm.response.json();",
-                  "pm.test('coupé, une poche gardée', () => pm.expect([f.enabled, f.bags.length]).to.eql([false, 1]));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "X-Requested-With",
-                "value": "serelina",
-                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
-              },
-              {
-                "key": "X-Client",
-                "value": "android",
-                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
-              },
-              {
-                "key": "CF-Connecting-IP",
-                "value": "{{clientIp}}",
-                "description": "Adresse IP fictive, propre à chaque scénario."
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/v1/households/{{householdId}}/freezer/enabled",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "v1",
-                "households",
-                "{{householdId}}",
-                "freezer",
-                "enabled"
-              ]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{tokenA}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"enabled\": false\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
             }
           }
         }

@@ -42,7 +42,6 @@ data class ExportedHousehold(
     val timezone: String,
     val nightStart: String,
     val nightEnd: String,
-    val freezerEnabled: Boolean,
 )
 
 @Serializable

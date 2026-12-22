@@ -3,13 +3,11 @@ package fr.candelaresi.serelina.app.freezer
 import fr.candelaresi.serelina.app.household.HouseholdAccess
 import fr.candelaresi.serelina.app.household.forbiddenRole
 import fr.candelaresi.serelina.app.live.freezerChanged
-import fr.candelaresi.serelina.app.live.householdChanged
 import fr.candelaresi.serelina.contract.CreateFreezerBagRequest
 import fr.candelaresi.serelina.contract.FreezerBagIdsRequest
 import fr.candelaresi.serelina.contract.FreezerBagResponse
 import fr.candelaresi.serelina.contract.FreezerBagsResponse
 import fr.candelaresi.serelina.contract.FreezerResponse
-import fr.candelaresi.serelina.contract.SetFreezerEnabledRequest
 import fr.candelaresi.serelina.contract.ThawPlanResponse
 import fr.candelaresi.serelina.contract.UpdateFreezerBagRequest
 import fr.candelaresi.serelina.domain.AccountId
@@ -19,23 +17,21 @@ import fr.candelaresi.serelina.domain.freezer.Freezer
 import fr.candelaresi.serelina.domain.freezer.FreezerBag
 import fr.candelaresi.serelina.domain.freezer.FreezerRights
 import fr.candelaresi.serelina.domain.household.Role
-import fr.candelaresi.serelina.persistence.household.FreezerBagRow
 import fr.candelaresi.serelina.persistence.household.findHousehold
 import fr.candelaresi.serelina.persistence.household.freezerBags
 import fr.candelaresi.serelina.persistence.household.insertFreezerBag
 import fr.candelaresi.serelina.persistence.household.lockFreezer
 import fr.candelaresi.serelina.persistence.household.saveFreezerBags
-import fr.candelaresi.serelina.persistence.household.setFreezerEnabled
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import java.time.Clock
 import java.time.Instant
 
 /**
  * Le congélateur du foyer (B-110 ; api.md « Congélateur », écrans H2.20, H2.21, H5.9 à H5.12). Les règles sont
- * dans l'objet métier `Freezer` ; ici, la transaction, les droits, l'interrupteur, l'enregistrement et l'avis
- * du temps réel. Droits ([FreezerRights], décision de Thomas du 2026-12-21) : tout le monde lit ; l'aidant
- * décongèle et annule sa propre décongélation ; le reste (interrupteur, congeler, modifier, jeter) est aux
- * parents. Interrupteur coupé : la vue se lit encore, toute écriture répond `FEATURE_DISABLED` ; les poches restent.
+ * dans l'objet métier `Freezer` ; ici, la transaction, les droits, l'enregistrement et l'avis du temps réel.
+ * Toujours actif, sans interrupteur (décision de Thomas du 2026-12-22, B-119). Droits ([FreezerRights], décision
+ * de Thomas du 2026-12-21) : tout le monde lit ; l'aidant décongèle et annule sa propre décongélation ; le reste
+ * (congeler, modifier, jeter) est aux parents.
  */
 class FreezerService(
     private val access: HouseholdAccess,
@@ -45,21 +41,7 @@ class FreezerService(
     fun read(accountId: AccountId, rawHouseholdId: String?): FreezerResponse {
         val now = Instant.now(clock)
         return access.inMemberHousehold(accountId, rawHouseholdId) { membership ->
-            val household = membership.householdId
-            load(household, now).view(enabled(household))
-        }
-    }
-
-    /** `PUT …/freezer/enabled` (Foyer → Congélateur) : parents seulement. */
-    fun setEnabled(accountId: AccountId, rawHouseholdId: String?, request: SetFreezerEnabledRequest): FreezerResponse {
-        val now = Instant.now(clock)
-        return access.inParentHouseholdLocked(accountId, rawHouseholdId) { household ->
-            if (setFreezerEnabled(household, request.enabled, now)) {
-                freezerChanged(household)
-                // `GET /me` porte l'interrupteur (tuile du +, cartes d'Aujourd'hui) : les apps le rechargent.
-                householdChanged(household)
-            }
-            load(household, now).view(request.enabled)
+            load(membership.householdId, now).view()
         }
     }
 
@@ -139,7 +121,7 @@ class FreezerService(
     }
 
     /**
-     * Une écriture : membre du foyer, interrupteur activé, congélateur verrouillé ([lockFreezer]) puis chargé.
+     * Une écriture : membre du foyer, congélateur verrouillé ([lockFreezer]) puis chargé.
      * [change] rend les poches changées ; la réponse les écrit dans l'état d'après (jours restants, annulation).
      */
     private fun write(
@@ -150,19 +132,15 @@ class FreezerService(
         val now = Instant.now(clock)
         return access.inMemberHousehold(accountId, rawHouseholdId) { membership ->
             val household = membership.householdId
-            if (!enabled(household)) throw freezerDisabled()
             lockFreezer(household)
-            val before = freezerBags(household)
-            val writer = Writer(this, accountId, membership.role, before.associate { it.bag.id to it.statusBy })
-            val changed = writer.change(household, load(household, now, before).freezer, now)
+            val before = load(household, now)
+            val changed = Writer(this, accountId, membership.role, before.thawedBy).change(household, before.freezer, now)
             freezerChanged(household)
-            val after = load(household, now, freezerBags(household))
+            val after = load(household, now)
             changed.map { bag -> after.bag(after.freezer.bags.first { it.id == bag.id }) }
         }
     }
 
-    private fun JdbcTransaction.load(household: HouseholdId, now: Instant, rows: List<FreezerBagRow> = freezerBags(household)) =
-        FreezerSnapshot(Freezer(rows.map { it.bag }, checkNotNull(findHousehold(household)).timezone, now), rows)
-
-    private fun JdbcTransaction.enabled(household: HouseholdId): Boolean = checkNotNull(findHousehold(household)).freezerEnabled
+    private fun JdbcTransaction.load(household: HouseholdId, now: Instant) =
+        FreezerSnapshot(freezerBags(household), checkNotNull(findHousehold(household)).timezone, now)
 }

@@ -14,7 +14,6 @@ import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.contraction.ContractionSeries
 import fr.candelaresi.serelina.domain.day.NightRange
 import fr.candelaresi.serelina.domain.event.EventType
-import fr.candelaresi.serelina.domain.freezer.Freezer
 import fr.candelaresi.serelina.domain.person.Feature
 import fr.candelaresi.serelina.domain.person.PersonKind
 import fr.candelaresi.serelina.persistence.household.activeMedications
@@ -47,9 +46,9 @@ class TodayService(private val access: HouseholdAccess, private val clock: Clock
             if (member.role.seesChildrenOnly && person.kind != PersonKind.CHILD) throw notFound()
             val row = checkNotNull(findHousehold(household))
             val latest = latestEvents(household, personId, LATEST_TYPES).ofEnabled(person.features)
-            val freezerShown = row.freezerEnabled && person.kind == PersonKind.CHILD
             TodayData(
                 now = now,
+                viewer = accountId,
                 person = person,
                 parent = parent,
                 nightRange = NightRange(row.nightStart, row.nightEnd, ZoneId.of(row.timezone.value)),
@@ -64,7 +63,7 @@ class TodayService(private val access: HouseholdAccess, private val clock: Clock
                 },
                 doseMedication = latest[EventType.MEDICATION]?.event?.medicationId?.let { medicationView(household, it, now) },
                 contractions = if (Feature.CONTRACTIONS in person.features) ContractionSeries.group(contractions(household, personId)) else emptyList(),
-                freezer = if (freezerShown) freezerBags(household).let { FreezerSnapshot(Freezer(it.map { r -> r.bag }, row.timezone, now), it) } else null,
+                freezer = FreezerSnapshot(freezerBags(household), row.timezone, now),
                 preferences = displayPreferences(household, accountId),
             )
         }

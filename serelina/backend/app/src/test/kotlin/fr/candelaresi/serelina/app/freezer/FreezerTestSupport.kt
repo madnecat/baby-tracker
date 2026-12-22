@@ -7,14 +7,12 @@ import fr.candelaresi.serelina.contract.CreateFreezerBagRequest
 import fr.candelaresi.serelina.contract.FreezerBagIdsRequest
 import fr.candelaresi.serelina.contract.FreezerBagResponse
 import fr.candelaresi.serelina.contract.FreezerResponse
-import fr.candelaresi.serelina.contract.SetFreezerEnabledRequest
 import fr.candelaresi.serelina.contract.UpdateFreezerBagRequest
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.patch
 import io.ktor.client.request.post
-import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import kotlin.test.assertEquals
@@ -29,9 +27,6 @@ suspend fun HttpClient.freezer(who: Someone, householdId: String = who.household
     get(path(ApiPaths.HOUSEHOLD_FREEZER, who, householdId = householdId)) { withBearer(who.token) }
 
 suspend fun HttpClient.freezerOf(who: Someone): FreezerResponse = freezer(who).body()
-
-suspend fun HttpClient.setFreezer(who: Someone, enabled: Boolean): HttpResponse =
-    put(path(ApiPaths.HOUSEHOLD_FREEZER_ENABLED, who)) { withBearer(who.token); setBody(SetFreezerEnabledRequest(enabled)) }
 
 suspend fun HttpClient.freeze(who: Someone, request: CreateFreezerBagRequest, householdId: String = who.householdId): HttpResponse =
     post(path(ApiPaths.HOUSEHOLD_FREEZER_BAGS, who, householdId = householdId)) { withBearer(who.token); setBody(request) }

@@ -52,7 +52,7 @@ fun main() {
 
         val zone = ZoneId.of("Europe/Paris")
         val today = LocalDate.now(zone)
-        val foyer = data.unFoyer(fuseau = zone.id, congelateur = true, parent = data.unCompte(prenom = "Camille", email = DEMO_EMAIL, motDePasseHachage = DEMO_PASSWORD_HASH))
+        val foyer = data.unFoyer(fuseau = zone.id, parent = data.unCompte(prenom = "Camille", email = DEMO_EMAIL, motDePasseHachage = DEMO_PASSWORD_HASH))
         data.unMembre(foyer, role = "parent", compte = data.unCompte(prenom = "Dany", email = "dany.demo@example.test", motDePasseHachage = DEMO_PASSWORD_HASH))
         data.unMembre(foyer, role = "caregiver", compte = data.unCompte(prenom = "Gaby", email = "gaby.demo@example.test", motDePasseHachage = DEMO_PASSWORD_HASH))
         val bebe = data.unEnfant(foyer, prenom = "Ilona", naissance = today.minusWeeks(7))

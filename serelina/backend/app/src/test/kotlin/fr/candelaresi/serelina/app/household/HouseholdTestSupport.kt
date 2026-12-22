@@ -8,7 +8,6 @@ import fr.candelaresi.serelina.app.auth.withBearer
 import fr.candelaresi.serelina.app.mail.InMemoryEmailSender
 import fr.candelaresi.serelina.contract.ApiHeaders
 import fr.candelaresi.serelina.contract.ApiPaths
-import fr.candelaresi.serelina.contract.ChangeRoleRequest
 import fr.candelaresi.serelina.contract.CreateInvitationRequest
 import fr.candelaresi.serelina.contract.CreateInvitationResponse
 import fr.candelaresi.serelina.contract.HouseholdResponse
@@ -94,9 +93,6 @@ suspend fun HttpClient.inspect(token: String): HttpResponse =
 suspend fun HttpClient.accept(who: Someone, token: String): HttpResponse =
     post(ApiPaths.INVITATIONS_ACCEPT) { withBearer(who.token); setBody(InvitationTokenRequest(token)) }
 
-suspend fun HttpClient.changeRole(who: Someone, target: String, role: String, householdId: String = who.householdId): HttpResponse =
-    patch(memberPath(householdId, target)) { withBearer(who.token); setBody(ChangeRoleRequest(role)) }
-
 suspend fun HttpClient.removeMember(who: Someone, target: String, householdId: String = who.householdId): HttpResponse =
     delete(memberPath(householdId, target)) { withBearer(who.token) }
 
@@ -105,4 +101,10 @@ suspend fun HttpClient.join(inviter: Someone, invitee: Someone, role: String): S
     val invitation = newInvitation(inviter, role)
     assertEquals(200, accept(invitee, invitation.token).status.value, "acceptation")
     return invitee.copy(householdId = inviter.householdId)
+}
+
+/** Corriger le rôle de [member] : [parent] le retire, puis le réinvite avec [role] (le rôle ne change jamais, B-119). */
+suspend fun HttpClient.reinvite(parent: Someone, member: Someone, role: String): Someone {
+    assertEquals(204, removeMember(parent, member.accountId).status.value, "retrait")
+    return join(parent, member, role)
 }

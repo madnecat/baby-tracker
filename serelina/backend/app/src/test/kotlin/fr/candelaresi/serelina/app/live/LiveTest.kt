@@ -8,9 +8,9 @@ import fr.candelaresi.serelina.app.auth.withBearer
 import fr.candelaresi.serelina.app.event.newEvent
 import fr.candelaresi.serelina.app.event.putRequest
 import fr.candelaresi.serelina.app.event.timer
-import fr.candelaresi.serelina.app.household.changeRole
 import fr.candelaresi.serelina.app.household.householdOf
 import fr.candelaresi.serelina.app.household.join
+import fr.candelaresi.serelina.app.household.removeMember
 import fr.candelaresi.serelina.app.household.someone
 import fr.candelaresi.serelina.app.mail.InMemoryEmailSender
 import fr.candelaresi.serelina.app.person.newChild
@@ -80,7 +80,7 @@ class LiveTest {
     }
 
     @Test
-    fun `la connexion se ferme a la deconnexion et quand le role change`() {
+    fun `la connexion se ferme a la deconnexion et au retrait du foyer`() {
         val mailbox = InMemoryEmailSender()
         serelinaTest(liveDeps(mailbox)) {
             val client = authClient(port = LIVE_PORT)
@@ -88,7 +88,7 @@ class LiveTest {
             val other = client.join(parent, client.someone(mailbox, "Sam"), "parent")
             val ws = wsClient()
             val otherLive = ws.live(other)
-            assertEquals(204, client.changeRole(parent, other.accountId, "caregiver").status.value)
+            assertEquals(204, client.removeMember(parent, other.accountId).status.value)
             assertEquals(CloseReason.Codes.VIOLATED_POLICY.code, otherLive.closeCode())
 
             val parentLive = ws.live(parent)

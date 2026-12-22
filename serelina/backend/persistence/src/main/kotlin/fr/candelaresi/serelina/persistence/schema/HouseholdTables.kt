@@ -13,8 +13,8 @@ object HouseholdsTable : Table("households") {
     val timezone = text("timezone")
     val nightStart = time("night_start")
     val nightEnd = time("night_end")
-    /** Le congélateur du foyer, un seul interrupteur (décision de Thomas du 2026-12-14, B-110). */
-    val freezerEnabled = bool("freezer_enabled")
+    // `freezer_enabled` (V002) existe encore en base mais ne sert plus (B-119) : une prochaine version la supprime,
+    // quand plus aucune copie de l'API ne la lit pendant un déploiement ni un retour arrière.
     val createdAt = instant("created_at")
     val updatedAt = instant("updated_at")
     override val primaryKey = PrimaryKey(id)

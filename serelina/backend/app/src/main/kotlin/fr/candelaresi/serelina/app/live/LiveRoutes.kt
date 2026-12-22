@@ -32,7 +32,7 @@ private val AdmittedKey = AttributeKey<LiveConnection>("LiveConnection")
  * `GET /v1/households/{householdId}/live` (B-107 ; api.md « Temps réel ») : une connexion WebSocket par app
  * ouverte. Le serveur n'envoie que des avis (`LiveNotice`), jamais de données ; ce que l'app envoie est ignoré.
  *
- * Fermetures : `1008` (droits changés : déconnexion, blocage, retrait, rôle) — l'app se reconnecte et voit
+ * Fermetures : `1008` (droits changés : déconnexion, blocage, retrait) — l'app se reconnecte et voit
  * pourquoi en HTTP ; `1013` (avis manqués : pod qui a perdu la base, app trop lente) — l'app se reconnecte et
  * recharge son écran.
  */

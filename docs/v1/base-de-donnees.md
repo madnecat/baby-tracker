@@ -95,7 +95,7 @@ erDiagram
     text timezone "ex. Europe/London"
     time night_start
     time night_end
-    boolean freezer_enabled "congélateur du foyer, 2026-12-14"
+    boolean freezer_enabled "ne sert plus (B-119), à supprimer"
     timestamptz created_at
     timestamptz updated_at
   }
@@ -286,7 +286,7 @@ erDiagram
 | `freezer_bags` | `id`, `household_id`, `reference`, `quantity_ml` (1 à 500), `frozen_on`, `expires_on`, `status` (`frozen`, `used`, `expired`, `discarded`), `status_at`, `notes`, `entered_by` | Au niveau du foyer, comme décidé. Un numéro est unique parmi les poches encore congelées du foyer. La 0.20 confond « périmée » et « jetée », alors que l'historique du design les distingue : `discarded` est ajouté. |
 | `display_preferences` | `account_id`, `household_id`, `displayed_person_id`, `today_cards` (ordre et cartes masquées, par personne), `trends_cards`, `dismissed_suggestions` | Ce que chaque compte a choisi d'afficher. Ce sont des réglages d'affichage, pas des règles métier. |
 
-**Fonctions** (`person_features.feature`) : `breastfeeding`, `bottle`, `diapers`, `sleep`, `night_and_naps`, `outings`, `tummy_time`, `medication_temperature`, `growth`, `contractions` (pour la fiche d'un adulte). Le congélateur n'est plus une fonction de la personne : c'est `households.freezer_enabled`, un seul interrupteur pour tout le foyer (décision de Thomas, 2026-12-14, `audit-design.md`).
+**Fonctions** (`person_features.feature`) : `breastfeeding`, `bottle`, `diapers`, `sleep`, `night_and_naps`, `outings`, `tummy_time`, `medication_temperature`, `growth`, `contractions` (pour la fiche d'un adulte). Le congélateur n'est plus une fonction de la personne : il est au foyer (décision de Thomas, 2026-12-14, `audit-design.md`), toujours actif depuis le 2026-12-22 (B-119).
 
 **Saisies** (`events.type`) et leur `details` :
 
@@ -485,16 +485,16 @@ Foyers, membres, rôles, invitations. Ce que l'écriture a précisé :
 
 1. **Migration `V004`** : `accounts.pending_invitation_hash`, le hachage du lien d'invitation reçu par `POST /auth/signup` (`invitationToken`). La confirmation de l'adresse le lit, l'efface, et fait rejoindre le foyer si l'invitation est encore en attente ; sinon le compte reçoit son propre foyer. Compatible avec la 0.5.1 (une colonne vide de plus).
 2. **Dépôts** : `persistence/household/` (`Households.kt`, `Memberships.kt`, `Persons.kt`, `Invitations.kt`), écrits en DSL Exposed sur les tables de `persistence/schema/` (ceux de B-103 aussi ; `Jdbc.kt` et son SQL en texte disparaissent). L'objet métier `Household` (`domain/household`) garde la règle « au moins un parent » ; `Invitation` sait si elle est en attente et qui peut l'accepter ; `HouseholdUsage` dit si un foyer est vide.
-3. **Au moins un parent, même en concurrence** : changer un rôle ou retirer un membre verrouille la ligne du foyer (`SELECT … FOR UPDATE`) avant de relire les membres. Deux parents qui se retirent l'un l'autre en même temps ne laissent pas un foyer sans parent.
+3. **Au moins un parent, même en concurrence** : retirer un membre verrouille la ligne du foyer (`SELECT … FOR UPDATE`) avant de relire les membres. Deux parents qui se retirent l'un l'autre en même temps ne laissent pas un foyer sans parent.
 4. **Accepter une invitation**, en une transaction : lire l'invitation par son lien (exception de lecture `serelina.invitation_token_hash`), vérifier le foyer actuel (déclaré à son tour) sans rien écrire, déclarer le foyer de l'invitation, la consommer en une seule requête conditionnelle (usage unique, testé avec huit acceptations simultanées), puis seulement supprimer l'ancien foyer vide et insérer l'adhésion.
-5. **Fiche adulte** : un parent a toujours la sienne ; un parent qui devient aidant perd seulement le lien vers elle (la fiche et ses saisies restent) ; un aidant qui devient parent, ou un parent qui rejoint un foyer, en reçoit une nouvelle. Un membre retiré laisse sa fiche dans le foyer et retrouve un foyer vide à lui (décision de Thomas du 2026-12-20).
+5. **Fiche adulte** : un parent a toujours la sienne ; un parent qui rejoint un foyer en reçoit une nouvelle, même s'il y revient. Un membre retiré laisse sa fiche dans le foyer et retrouve un foyer vide à lui (décision de Thomas du 2026-12-20).
 6. **Après la relecture technique de la PR 51** :
-   - un parent retiré ou passé aidant voit ses invitations en attente annulées (sinon il pourrait revenir comme parent par un lien créé avant) ;
+   - un parent retiré voit ses invitations en attente annulées (sinon il pourrait revenir comme parent par un lien créé avant) ;
    - accepter une invitation verrouille aussi le foyer actuel, dans l'ordre des identifiants, avant de vérifier qu'il est vide ; un foyer qui attend une invitation envoyée n'est pas vide ;
    - les routes de parent revérifient l'adhésion dans la transaction qui lit ou écrit (`HouseholdAccess.inParentHousehold`).
 7. **Exceptions assumées à « le foyer vient de la session »** (point 1 de « Sécurité du modèle ») : `inspect` et `accept` déclarent le foyer **lu dans l'invitation** trouvée par le hachage du lien ; c'est le lien (256 bits) qui donne le droit de voir les prénoms des enfants (api.md) ou d'entrer. Accepter une invitation, et retirer un membre (qui reçoit un foyer vide), déclarent plusieurs foyers l'un après l'autre dans la même transaction ; chaque écriture vise le foyer déclaré à ce moment-là.
 8. **Compatibilité de V004 avec la 0.5.1** (pendant une mise à jour, les deux versions tournent) : un lien de confirmation traité par un pod 0.5.1 laisse le hachage d'invitation sur le compte (sans effet : il n'est relu qu'à une confirmation) ; et la 0.5.1 refuse `invitationToken` (`400`). Aucun client ne l'envoie avant la v1.0 : sans conséquence.
-9. **Reporté** : un aidant qui redevient parent, ou un membre qui revient, reçoit une nouvelle fiche adulte (l'ancienne reste, sans `accountId`) → à revoir avec B-106 (enfants et fonctions) si besoin ; le choix « invitation, sinon son propre foyer » à la confirmation est dans `app` (`Joining`) → `domain` avec **P-09** (DDD complet) ; la relecture par le superutilisateur avec témoin (tests.md, isolation) est vérifiée ici par l'API seulement → harnais d'isolation commun avec **B-107**.
+9. **Reporté** : un parent qui revient dans le foyer reçoit une nouvelle fiche adulte (l'ancienne reste, sans `accountId`) → à revoir avec B-106 (enfants et fonctions) si besoin ; le choix « invitation, sinon son propre foyer » à la confirmation est dans `app` (`Joining`) → `domain` avec **P-09** (DDD complet) ; la relecture par le superutilisateur avec témoin (tests.md, isolation) est vérifiée ici par l'API seulement → harnais d'isolation commun avec **B-107**.
 
 ## Fait en B-106 (2026-12-20)
 
@@ -535,10 +535,10 @@ Saisies, minuteurs et temps réel. Pas de migration : la table `events` de V002 
 
 ## Fait en B-110 (2026-12-21)
 
-1. **Migration V006** : `freezer_bags.status_by` (compte qui a décongelé ou jeté la poche, `null` au congélateur ; `ON DELETE SET NULL`), pour que l'aidant n'annule que sa propre décongélation (décision de Thomas du 2026-12-21). Retour arrière vers 0.10.0 sans risque : l'ancienne version ignore la colonne. Le reste vient de V002 (`freezer_bags`, `households.freezer_enabled`). Un numéro ne sert qu'une fois dans le foyer (règle de la 0.20, vérifiée par `Freezer`) ; l'index « un numéro par poche congelée » (`status = 'frozen'`) reste le filet de sécurité de la base.
+1. **Migration V006** : `freezer_bags.status_by` (compte qui a décongelé ou jeté la poche, `null` au congélateur ; `ON DELETE SET NULL`), pour que l'aidant n'annule que sa propre décongélation (décision de Thomas du 2026-12-21). Retour arrière vers 0.10.0 sans risque : l'ancienne version ignore la colonne. Le reste vient de V002 (`freezer_bags`). Un numéro ne sert qu'une fois dans le foyer (règle de la 0.20, vérifiée par `Freezer`) ; l'index « un numéro par poche congelée » (`status = 'frozen'`) reste le filet de sécurité de la base.
 2. **Objet métier `Freezer`** (`domain/freezer`) : toutes les poches du foyer, le fuseau et l'heure ; il décide du numéro suivant, des dates, de ce qui est encore au congélateur, de l'historique et de l'annulation, et rend les poches changées. `ThawPlanner` : le planificateur de la 0.20, fonction pure. « Périmée » se calcule à la lecture, rien ne s'écrit quand la date passe.
-3. **Dépôt** `FreezerBags.kt` en DSL Exposed : lire toutes les poches du foyer, créer, enregistrer les poches changées, l'interrupteur. Chaque requête filtre le foyer.
-4. **Verrou du congélateur** : `pg_advisory_xact_lock` sur `freezer:<foyer>` (comme `lockAttemptKey`), pris après le verrou partagé du foyer : deux écritures simultanées (deux parents, ou un parent et l'aidant) passent l'une après l'autre sur l'état à jour (numéro suivant, poche déjà décongelée). L'interrupteur modifie la ligne `households` : il prend le verrou **exclusif** du foyer (`HouseholdAccess.inParentHouseholdLocked`) au lieu du partagé, sinon deux changements simultanés s'attendraient l'un l'autre.
+3. **Dépôt** `FreezerBags.kt` en DSL Exposed : lire toutes les poches du foyer, créer, enregistrer les poches changées. Chaque requête filtre le foyer.
+4. **Verrou du congélateur** : `pg_advisory_xact_lock` sur `freezer:<foyer>` (comme `lockAttemptKey`), pris après le verrou partagé du foyer : deux écritures simultanées (deux parents, ou un parent et l'aidant) passent l'une après l'autre sur l'état à jour (numéro suivant, poche déjà décongelée). Les réglages du foyer (B-113) modifient la ligne `households` : ils prennent le verrou **exclusif** du foyer (`HouseholdAccess.inParentHouseholdLocked`) au lieu du partagé, sinon deux changements simultanés s'attendraient l'un l'autre.
 5. **`status_at`** : l'heure de la décongélation ou du jet ; `null` au congélateur et pour une poche périmée. `entered_by` : le compte qui a congelé la poche.
 6. **Écarts voulus avec la 0.20** : jeter donne `discarded` (la 0.20 écrivait `expired`) ; un jour de congélation dans le futur est refusé ; l'annulation n'a qu'un code de refus (`FREEZER_UNDO_UNAVAILABLE`) et s'arrête à la fin du jour de la date limite ; une poche inconnue répond `404` ; à coût égal, les suggestions se départagent par numéro. Le planificateur ne regarde pas les totaux au-delà de la cible + 560 ml (jamais gagnants) : sa mémoire reste petite quel que soit le stock.
 7. **Dates** : une date reçue doit avoir la forme `AAAA-MM-JJ` (quatre chiffres pour l'année) : `+6000000-01-01` répond `400`, plus `500` (vaut pour toutes les routes qui lisent une date).
@@ -563,3 +563,9 @@ Saisies, minuteurs et temps réel. Pas de migration : la table `events` de V002 
 3. **`admins` se remplit sur le serveur** : `deploy/k3s/scripts/admin.sh`. En local : `serelina/local/admin-demo.sql`.
 4. **Une seule annonce** : publier remplace la précédente, avec un nouvel identifiant.
 5. **Compte PostgreSQL personnel** : rôle intégré `pg_read_all_data`, transactions en lecture seule par défaut, aucun droit d'écriture. Sans foyer déclaré, les tables des foyers paraissent vides. Il lit en revanche les tables centrales (adresses e-mail et hachages compris), les empreintes des mots de passe PostgreSQL, et un foyer s'il le déclare exprès (`set_config`).
+
+## Fait en B-119 (2026-12-22)
+
+1. **Pas de migration, exprès** : l'app ne lit ni n'écrit plus `households.freezer_enabled` (V002), mais la colonne reste. Pendant un déploiement, les copies de la 0.16.0 tournent encore et la lisent ; la supprimer tout de suite les casserait, et empêcherait un retour arrière.
+2. **À faire ensuite** : une migration `ALTER TABLE households DROP COLUMN freezer_enabled`, dans une version **suivante**, une fois la 0.17.0 en ligne et sans retour arrière prévu. D'ici là, un nouveau foyer y a la valeur par défaut (`false`), que la 0.17.0 ne lit pas ; en cas de retour à la 0.16.0, voir « Retour arrière » dans `operations.md`.
+3. **Le rôle d'un membre ne change plus** : `memberships.role` s'écrit à l'entrée dans le foyer, jamais ensuite.

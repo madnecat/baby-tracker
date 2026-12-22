@@ -5,7 +5,7 @@ package fr.candelaresi.serelina.domain.person
  *
  * Elles s'activent **par personne** : chaque enfant a les siennes, et chaque parent les siennes sur sa
  * fiche adulte. Une fonction désactivée cache ses saisies sans les effacer. Le congélateur n'en fait pas
- * partie : il est activé pour tout le foyer (`households.freezer_enabled`, B-110).
+ * partie : il est au foyer, toujours actif (décision de Thomas du 2026-12-22, B-119).
  *
  * [code] est la valeur de l'API et de la base (`person_features.feature`, contrainte CHECK de V002).
  */

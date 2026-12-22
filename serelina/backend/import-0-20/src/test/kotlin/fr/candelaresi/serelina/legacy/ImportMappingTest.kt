@@ -71,10 +71,10 @@ class ImportMappingTest {
 
     @Test
     fun `le foyer, ses deux parents et leurs fiches`() {
-        val settings = query("SELECT timezone, night_start::text, night_end::text, freezer_enabled FROM households WHERE id = ?", household) {
-            listOf(getString(1), getString(2), getString(3), getBoolean(4))
+        val settings = query("SELECT timezone, night_start::text, night_end::text FROM households WHERE id = ?", household) {
+            listOf(getString(1), getString(2), getString(3))
         }.single()
-        assertEquals(listOf<Any>("Europe/London", "19:00:00", "07:00:00", true), settings)
+        assertEquals(listOf("Europe/London", "19:00:00", "07:00:00"), settings)
         val members = query("SELECT account_id, role, person_id FROM memberships WHERE household_id = ?", household) {
             Triple(checkNotNull(uuid(1)), getString(2), uuid(3))
         }.toSet()

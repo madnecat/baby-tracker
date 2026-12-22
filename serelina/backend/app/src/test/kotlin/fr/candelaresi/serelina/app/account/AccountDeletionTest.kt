@@ -14,15 +14,14 @@ import fr.candelaresi.serelina.app.event.newEvent
 import fr.candelaresi.serelina.app.event.putRequest
 import fr.candelaresi.serelina.app.export.exportOf
 import fr.candelaresi.serelina.app.freezer.frozen
-import fr.candelaresi.serelina.app.freezer.setFreezer
 import fr.candelaresi.serelina.app.household.accept
-import fr.candelaresi.serelina.app.household.changeRole
 import fr.candelaresi.serelina.app.household.household
 import fr.candelaresi.serelina.app.household.householdOf
 import fr.candelaresi.serelina.app.household.inspect
 import fr.candelaresi.serelina.app.household.join
 import fr.candelaresi.serelina.app.household.me
 import fr.candelaresi.serelina.app.household.newInvitation
+import fr.candelaresi.serelina.app.household.reinvite
 import fr.candelaresi.serelina.app.household.removeMember
 import fr.candelaresi.serelina.app.household.someone
 import fr.candelaresi.serelina.app.household.token
@@ -179,15 +178,14 @@ class AccountDeletionTest {
     }
 
     @Test
-    fun `parent, aidant, puis de nouveau parent - toutes ses fiches partent`() {
+    fun `retire puis reinvite comme parent - toutes ses fiches partent`() {
         val mailbox = InMemoryEmailSender()
         serelinaTest(testDeps(mailbox = mailbox)) {
             val client = authClient()
             val alix = client.someone(mailbox, "Alix")
             val camille = client.join(alix, client.someone(mailbox, "Camille"), "parent")
             client.newEvent(alix, putRequest(client.adultOf(alix, "Camille"), "temperature", details = """{"tenthsC":378}"""))
-            assertEquals(204, client.changeRole(alix, camille.accountId, "caregiver").status.value)
-            assertEquals(204, client.changeRole(alix, camille.accountId, "parent").status.value)
+            client.reinvite(alix, camille, "parent")
             assertEquals(2, client.householdOf(alix).persons.count { it.displayName == "Camille" })
 
             assertEquals(204, client.deleteMe(camille).status.value)
@@ -205,7 +203,6 @@ class AccountDeletionTest {
             val alix = client.someone(mailbox, "Alix")
             val lea = client.newChild(alix)
             client.setFeature(alix, lea.id, "growth", true)
-            client.setFreezer(alix, true)
             val camille = client.join(alix, client.someone(mailbox, "Camille"), "parent")
             client.newEvent(camille, putRequest(client.adultOf(alix, "Camille"), "temperature", details = """{"tenthsC":378}"""))
             val sleep = client.newEvent(camille, putRequest(lea.id, "sleep"))

@@ -281,6 +281,12 @@ Sinon, ce foyer verrait `GET /me` en erreur avec l'ancienne version : donner d'a
 kubectl -n serelina exec serelina-db-0 -- psql -U postgres -d serelina -c 'DROP FUNCTION serelina.admin_household_counts()'
 ```
 
+**Exception connue (B-119, sans migration)** : la 0.16.0 et les versions d'avant ont un interrupteur du congélateur, que la 0.17.0 n'écrit plus. Un foyer créé ou repris de la 0.20 en 0.17.0 y verrait son congélateur coupé (poches gardées, mais ni congeler ni décongeler). Après un retour à la 0.16.0 ou avant, l'activer partout :
+
+```sh
+kubectl -n serelina exec serelina-db-0 -- psql -U postgres -d serelina -c 'UPDATE serelina.households SET freezer_enabled = true'
+```
+
 Si une migration a cassé des données (cas rare, que la règle ci-dessus et les tests doivent éviter) : **d'abord** `scripts/rollback.sh <commit d'avant>` (l'ancienne image accepte encore le nouveau schéma), **puis** restaurer la sauvegarde d'avant migration (`scripts/snapshots.sh`, étiquette `pre_migration`). Dans l'autre ordre, l'API récente redémarrerait sur un schéma trop ancien et ne serait jamais prête.
 
 ## Si une migration échoue

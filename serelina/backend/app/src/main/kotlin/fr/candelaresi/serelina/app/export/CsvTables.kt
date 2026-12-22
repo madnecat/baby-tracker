@@ -58,8 +58,8 @@ private fun CsvNames.accountTable(data: HouseholdExport) = CsvTable(
 
 private fun householdTable(data: HouseholdExport) = CsvTable(
     "household",
-    listOf("timezone", "nightStart", "nightEnd", "freezerEnabled", "exportedAtUtc"),
-    sequenceOf(data.household.run { listOf(timezone, nightStart, nightEnd, freezerEnabled, data.exportedAt) }),
+    listOf("timezone", "nightStart", "nightEnd", "exportedAtUtc"),
+    sequenceOf(data.household.run { listOf(timezone, nightStart, nightEnd, data.exportedAt) }),
 )
 
 private fun CsvNames.membersTable(data: HouseholdExport) = CsvTable(

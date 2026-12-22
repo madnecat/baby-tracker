@@ -97,13 +97,13 @@ class ConstraintsTest {
     @Test
     fun `deux poches congelees du foyer ne partagent pas un numero, mais une poche utilisee le libere`() {
         TestData().use { data ->
-            val f = data.unFoyer(congelateur = true)
+            val f = data.unFoyer()
             data.unePoche(f, numero = 7)
             assertEquals("23505", sqlState { data.unePoche(f, numero = 7) })
             data.unePoche(f, numero = 8, statut = "used")
             data.unePoche(f, numero = 8)
             // Un autre foyer a ses propres numéros.
-            val autre = data.unFoyer(congelateur = true)
+            val autre = data.unFoyer()
             data.unePoche(autre, numero = 7)
         }
     }
@@ -111,7 +111,7 @@ class ConstraintsTest {
     @Test
     fun `une poche contient de 1 a 500 ml`() {
         TestData().use { data ->
-            val f = data.unFoyer(congelateur = true)
+            val f = data.unFoyer()
             assertEquals("23514", sqlState { data.unePoche(f, numero = 1, quantiteMl = 0) })
             assertEquals("23514", sqlState { data.unePoche(f, numero = 1, quantiteMl = 501) })
             data.unePoche(f, numero = 1, quantiteMl = 500)
@@ -177,7 +177,7 @@ class ConstraintsTest {
     @Test
     fun `supprimer un foyer supprime toutes ses lignes`() {
         TestData().use { data ->
-            val f = data.unFoyer(congelateur = true)
+            val f = data.unFoyer()
             val e = data.unEnfant(f)
             data.unePrise(f, e, data.unMedicament(f, e))
             data.uneTetee(f, e)

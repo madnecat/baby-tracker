@@ -69,8 +69,8 @@ internal class TodayCards(private val d: TodayData) {
             if (nextSleep != null) put(TodayCard.NEXT_SLEEP, Unit)
             if (contractionsCard() != null) put(TodayCard.CONTRACTIONS_LAST_HOUR, Unit)
             if (!d.isChild && d.medications.isNotEmpty()) put(TodayCard.MEDICATIONS, Unit)
-            if (d.parent && d.freezer?.freezer?.expiringSoon()?.isNotEmpty() == true) put(TodayCard.FREEZER_EXPIRING, Unit)
-            if (!d.parent && d.freezer != null) put(TodayCard.FREEZER, Unit)
+            if (d.parent && d.isChild && d.freezer.freezer.expiringSoon().isNotEmpty()) put(TodayCard.FREEZER_EXPIRING, Unit)
+            if (!d.parent && d.freezer.caregiverHasAction(d.viewer)) put(TodayCard.FREEZER, Unit)
             // L'aidant a aussi la frise (H5.8 fait foi sur H1.11, audit-design.md).
             if (!d.isExpectedChild) put(TodayCard.LAST_24H, Unit)
             if (d.isChild && !d.isExpectedChild && lastTimes() != null) put(TodayCard.LAST_TIMES, Unit)
@@ -79,7 +79,6 @@ internal class TodayCards(private val d: TodayData) {
         }.keys
         val order = TodayLayout.order(cards, moment, d.preferences.todayCards, nightBlock = night != null && bornChild)
         fun shown(card: TodayCard) = card in order
-        val snapshot = d.freezer
         return TodayResponse(
             serverNow = now.toString(),
             personId = d.person.id.toString(),
@@ -94,8 +93,8 @@ internal class TodayCards(private val d: TodayData) {
             nextSleep = nextSleep?.takeIf { shown(TodayCard.NEXT_SLEEP) }?.toCard(),
             contractionsLastHour = contractionsCard()?.takeIf { shown(TodayCard.CONTRACTIONS_LAST_HOUR) },
             medications = d.medications.takeIf { shown(TodayCard.MEDICATIONS) },
-            freezerExpiring = snapshot?.takeIf { shown(TodayCard.FREEZER_EXPIRING) }?.let { s -> s.freezer.expiringSoon().map(s::bag) },
-            freezer = snapshot?.takeIf { shown(TodayCard.FREEZER) }?.view(enabled = true)?.summary,
+            freezerExpiring = if (shown(TodayCard.FREEZER_EXPIRING)) d.freezer.freezer.expiringSoon().map(d.freezer::bag) else null,
+            freezer = if (shown(TodayCard.FREEZER)) d.freezer.view().summary else null,
             last24h = if (shown(TodayCard.LAST_24H)) Last24h.of(events, sleeps, now, if (d.isChild) 2 else 3).toCard(d.history) else null,
             lastTimes = lastTimes()?.takeIf { shown(TodayCard.LAST_TIMES) },
             upcoming = upcoming().takeIf { shown(TodayCard.UPCOMING) },

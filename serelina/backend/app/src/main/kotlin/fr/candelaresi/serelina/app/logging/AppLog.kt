@@ -48,7 +48,6 @@ enum class LogEvent(val code: String) {
     HOUSEHOLD_INVITATION_REVOKED("household.invitation.revoked"),
     /** Un compte rejoint un foyer par une invitation (acceptée, ou à la confirmation de l'adresse). */
     HOUSEHOLD_JOINED("household.joined"),
-    HOUSEHOLD_MEMBER_ROLE_CHANGED("household.member.role_changed"),
     HOUSEHOLD_MEMBER_REMOVED("household.member.removed"),
 
     // B-106 (enfants et fonctions). Avec `householdId` : effacer un enfant efface toutes ses saisies, c'est un

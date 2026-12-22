@@ -130,11 +130,6 @@ data class MeHousehold(
     val role: String,
     /** Les personnes que ce compte peut voir : toutes pour un parent, les enfants seulement pour un aidant. */
     val persons: List<MePerson>,
-    /**
-     * Le congélateur est activé pour tout le foyer (B-110) : il commande la vue Congélateur, la tuile « Congeler
-     * une poche » du + et la carte « poches qui périment » (et la carte Congélateur de l'aidant).
-     */
-    val freezerEnabled: Boolean,
 )
 
 @Serializable
@@ -151,7 +146,7 @@ data class MePerson(
     val dueDate: String? = null,
     /**
      * Fiche adulte : le compte du parent à qui elle est (« vous » si c'est `me.id`). Absent pour un enfant, et pour
-     * la fiche d'un ancien parent (retiré, ou devenu aidant), qui reste dans le foyer avec ses saisies :
+     * la fiche d'un ancien parent (retiré du foyer), qui reste dans le foyer avec ses saisies :
      * « Changer de personne » (H5.7) ne montre que les fiches adultes qui ont un `accountId` (B-105).
      */
     val accountId: String? = null,

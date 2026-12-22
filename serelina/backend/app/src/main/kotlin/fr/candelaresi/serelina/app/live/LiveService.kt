@@ -14,8 +14,8 @@ import io.ktor.server.application.ApplicationCall
  * - la même authentification que le reste (cookie du web, jeton des apps), membre du foyer demandé ;
  * - **origine vérifiée** avec le cookie : `X-Requested-With` ne protège pas ce `GET` ; seule l'origine du
  *   site de Serelina passe, et pas une connexion sans `Origin`. Les apps (`Authorization: Bearer`) ne sont pas concernées ;
- * - les droits sont revérifiés pendant la connexion ([stillAllowed]) : déconnexion, blocage, retrait du
- *   foyer, changement de rôle la ferment.
+ * - les droits sont revérifiés pendant la connexion ([stillAllowed]) : déconnexion, blocage ou retrait du
+ *   foyer la ferment.
  */
 class LiveService(
     private val sessions: SessionService,

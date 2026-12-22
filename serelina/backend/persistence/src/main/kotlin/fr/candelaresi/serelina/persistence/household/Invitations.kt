@@ -75,8 +75,8 @@ fun JdbcTransaction.revokeInvitation(householdId: HouseholdId, id: InvitationId,
     } == 1
 
 /**
- * Annule les invitations en attente créées par [enteredBy] dans le foyer déclaré : un parent retiré ou
- * passé aidant ne peut plus faire entrer personne (ni revenir lui-même) par un lien créé avant.
+ * Annule les invitations en attente créées par [enteredBy] dans le foyer déclaré : un parent retiré
+ * ne peut plus faire entrer personne (ni revenir lui-même) par un lien créé avant.
  */
 fun JdbcTransaction.revokeInvitationsBy(householdId: HouseholdId, enteredBy: AccountId, now: Instant): Int =
     InvitationsTable.update({

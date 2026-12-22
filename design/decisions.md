@@ -76,7 +76,7 @@
 
 - Repris de la 0.20 sans rien ajouter : poches numérotées (numéro à écrire sur la poche), date limite calculée à 4 mois et modifiable, note facultative, quantité de 1 à 500 ml ; la date limite est le dernier jour où la poche se donne (« à donner jusqu'au », « dernier jour ») ; liste triée par date limite, historique (décongelée, périmée, jetée) ; modifier, décongeler, jeter ; « Décongeler du lait » propose jusqu'à 3 options de poches entières en privilégiant celles qui périment ; annulation possible pendant une heure.
 - **Le congélateur appartient au foyer** : vue « Congélateur » dans l'onglet Foyer, à côté de « Personnes ».
-- **Toujours actif, sans interrupteur (22 déc.)** (remplace l'interrupteur du 14 déc.) : la vue Congélateur du Foyer et la tuile « Congeler une poche » du + (parents) sont toujours là. La carte « poches qui périment » et la carte Congélateur de l'aidant n'apparaissent que s'il y a des poches. Rien à activer à l'inscription. La ligne « Tire-lait et congélateur » disparaît des fonctions de l'enfant. L'API a encore `households.freezer_enabled` et `PUT …/freezer/enabled` : à retirer.
+- **Toujours actif, sans interrupteur (22 déc.)** (remplace l'interrupteur du 14 déc.) : la vue Congélateur du Foyer et la tuile « Congeler une poche » du + (parents) sont toujours là. La carte « poches qui périment » et la carte Congélateur de l'aidant n'apparaissent que s'il y a des poches (celle de l'aidant reste aussi tant qu'il peut annuler sa décongélation ; comme les autres cartes, elle n'est pas là la nuit). Rien à activer à l'inscription. La ligne « Tire-lait et congélateur » disparaît des fonctions de l'enfant.
 - La tuile « Congeler une poche » est dans le +, quelle que soit la personne choisie.
 - Carte de rappel « poches qui périment » dans Aujourd'hui, calculée à l'ouverture (pas d'e-mail).
 - L'aidant y accède par une carte Congélateur dans son Aujourd'hui.
@@ -97,7 +97,7 @@
 - **Le rôle d'un membre ne change pas (22 déc.)** : il est choisi à l'invitation. En cas d'erreur, annuler l'invitation ou retirer la personne, puis l'inviter à nouveau. Un aidant n'y perd que ses réglages d'affichage ; un parent repart aussi avec une fiche neuve (l'ancienne, avec ses contractions, médicaments et températures, reste dans l'export).
 - **Un aidant ne quitte pas un foyer lui-même (22 déc.)** : il n'a pas l'onglet Foyer ; c'est un parent qui le retire. Ni écran, ni changement d'API.
 - Invitation par QR code ou lien, 7 jours, usage unique, annulable.
-- Fonctions à la carte, activées par enfant (et par parent pour ses propres fonctions). Exception : le congélateur, activé pour tout le foyer.
+- Fonctions à la carte, activées par enfant (et par parent pour ses propres fonctions). Exception : le congélateur, au foyer et toujours actif.
 - Pas de nom de foyer ; jamais de photo d'enfant. La référence OMS reste dans la fiche de l'enfant, visible seulement si le sexe est « non précisé ».
 - **On supprime un profil, pas un enfant (22 déc.)** : « Supprimer le profil de Léa », jamais « Supprimer cet enfant ». Pour un enfant à venir : « Retirer ce profil », sans rouge.
 - Ajouter un enfant : uniquement dans Foyer. Sexe : fille, garçon ou non précisé.

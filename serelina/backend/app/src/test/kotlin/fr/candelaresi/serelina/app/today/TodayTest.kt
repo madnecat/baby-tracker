@@ -5,7 +5,7 @@ import fr.candelaresi.serelina.app.auth.authClient
 import fr.candelaresi.serelina.app.event.newEvent
 import fr.candelaresi.serelina.app.event.putRequest
 import fr.candelaresi.serelina.app.freezer.frozen
-import fr.candelaresi.serelina.app.freezer.setFreezer
+import fr.candelaresi.serelina.app.freezer.thaw
 import fr.candelaresi.serelina.app.household.householdOf
 import fr.candelaresi.serelina.app.household.join
 import fr.candelaresi.serelina.app.household.someone
@@ -18,6 +18,7 @@ import fr.candelaresi.serelina.contract.DisplayPreferencesBody
 import fr.candelaresi.serelina.contract.MedicationRequest
 import fr.candelaresi.serelina.contract.TodayCardsPreferences
 import io.ktor.client.HttpClient
+import java.time.Duration
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -161,7 +162,6 @@ class TodayTest {
             val adult = client.householdOf(parent).persons.single { it.kind == "adult" }.id
             val lea = client.newChild(parent).id
             client.newEvent(parent, putRequest(lea, "diaper", "2026-03-29T01:05:00Z", details = """{"dirty":true}"""))
-            client.setFreezer(parent, true)
             client.frozen(parent, 120)
             val nanny = client.join(parent, client.someone(mailbox, "Sam"), "caregiver")
 
@@ -173,6 +173,41 @@ class TodayTest {
             assertEquals(1 to 120, today.freezer?.bagCount to today.freezer?.totalMl)
             assertNull(today.quickEntry.freezerNextReference)
             assertEquals(2, client.todayOf(parent, lea).quickEntry.freezerNextReference)
+        }
+    }
+
+    @Test
+    fun `carte congelateur de l'aidant - une poche, ou une decongelation a lui encore annulable, sinon rien`() {
+        val mailbox = InMemoryEmailSender()
+        val clock = TestClock(Instant.parse("2026-03-29T10:00:00Z"))
+        serelinaTest(testDeps(mailbox = mailbox, clock = clock)) {
+            val client = authClient()
+            val parent = client.someone(mailbox)
+            val lea = client.newChild(parent).id
+            val nanny = client.join(parent, client.someone(mailbox, "Sam"), "caregiver")
+            suspend fun bagCountOnCard(): Int? {
+                val today = client.todayOf(nanny, lea)
+                assertEquals(today.freezer != null, "freezer" in today.cards)
+                return today.freezer?.bagCount
+            }
+
+            // Congélateur vide : pas de carte pour l'aidant ; le + du parent propose déjà la première poche.
+            assertNull(bagCountOnCard())
+            assertEquals(1, client.todayOf(parent, lea).quickEntry.freezerNextReference)
+            // Sur sa propre fiche aussi : la tuile « Congeler une poche » est là quelle que soit la personne.
+            val adult = client.householdOf(parent).persons.single { it.kind == "adult" }.id
+            assertEquals(1, client.todayOf(parent, adult).quickEntry.freezerNextReference)
+            // La dernière poche prise par le parent : l'aidant ne peut pas l'annuler, rien à lui montrer.
+            val first = client.frozen(parent, 120)
+            assertEquals(1, bagCountOnCard())
+            assertEquals(200, client.thaw(parent, first.id).status.value)
+            assertNull(bagCountOnCard())
+            // Prise par lui : la carte reste une heure, pour « Annuler ».
+            val second = client.frozen(parent, 90)
+            assertEquals(200, client.thaw(nanny, second.id).status.value)
+            assertEquals(0, bagCountOnCard())
+            clock.advance(Duration.ofMinutes(61))
+            assertNull(bagCountOnCard())
         }
     }
 }

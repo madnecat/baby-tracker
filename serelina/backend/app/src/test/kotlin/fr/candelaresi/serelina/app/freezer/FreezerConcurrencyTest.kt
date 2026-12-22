@@ -3,18 +3,19 @@ package fr.candelaresi.serelina.app.freezer
 import fr.candelaresi.serelina.app.auth.authClient
 import fr.candelaresi.serelina.app.household.join
 import fr.candelaresi.serelina.app.household.someone
+import fr.candelaresi.serelina.app.household.updateHousehold
 import fr.candelaresi.serelina.app.mail.InMemoryEmailSender
 import fr.candelaresi.serelina.app.serelinaTest
 import fr.candelaresi.serelina.app.testDeps
 import fr.candelaresi.serelina.contract.CreateFreezerBagRequest
 import fr.candelaresi.serelina.contract.FreezerBagResponse
+import fr.candelaresi.serelina.contract.UpdateHouseholdRequest
 import io.ktor.client.call.body
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 // Deux téléphones en même temps (un parent et l'aidant) : le verrou du congélateur (`lockFreezer`) fait passer
 // les écritures l'une après l'autre, sur l'état à jour.
@@ -27,7 +28,6 @@ class FreezerConcurrencyTest {
             val client = authClient()
             val parent = client.someone(mailbox, "Alix")
             val aidant = client.join(parent, client.someone(mailbox, "Sacha"), "caregiver")
-            client.setFreezer(parent, true)
             val bag = client.frozen(parent, 120)
             val statuses = coroutineScope {
                 listOf(parent, aidant, parent, aidant).map { who -> async { client.thaw(who, bag.id).status.value } }.awaitAll()
@@ -37,12 +37,11 @@ class FreezerConcurrencyTest {
     }
 
     @Test
-    fun `quatre congelations simultanees - quatre numeros differents, et l'interrupteur en meme temps sans 500`() {
+    fun `quatre congelations simultanees - quatre numeros differents, et les reglages du foyer en meme temps sans 500`() {
         val mailbox = InMemoryEmailSender()
         serelinaTest(testDeps(mailbox = mailbox)) {
             val client = authClient()
             val parent = client.someone(mailbox, "Alix")
-            client.setFreezer(parent, true)
             val references = coroutineScope {
                 (1..4).map {
                     async { client.freeze(parent, CreateFreezerBagRequest(quantityMl = 100)).body<FreezerBagResponse>().reference }
@@ -50,12 +49,15 @@ class FreezerConcurrencyTest {
             }
             assertEquals(listOf(1, 2, 3, 4), references.sorted())
 
+            // Congeler prend le verrou partagé du foyer, changer ses réglages le verrou exclusif : pas d'interblocage.
             val statuses = coroutineScope {
                 val writes = (1..3).map { async { client.freeze(parent, CreateFreezerBagRequest(quantityMl = 50)).status.value } }
-                val switches = listOf(true, true, true).map { on -> async { client.setFreezer(parent, on).status.value } }
-                (writes + switches).awaitAll()
+                val settings = listOf("20:00", "20:30", "21:00").map { start ->
+                    async { client.updateHousehold(parent, UpdateHouseholdRequest(nightStart = start)).status.value }
+                }
+                (writes + settings).awaitAll()
             }
-            assertTrue(statuses.none { it >= 500 }, "aucune erreur serveur : $statuses")
+            assertEquals(listOf(200, 200, 200, 201, 201, 201), statuses.sorted())
         }
     }
 }

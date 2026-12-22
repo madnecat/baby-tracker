@@ -32,7 +32,7 @@ sealed interface LiveSignal {
         val parentsOnly: Boolean = false,
     ) : LiveSignal
 
-    /** Les droits du compte ont changé (déconnexion, rôle, retrait) : ses connexions sont revérifiées tout de suite. */
+    /** Les droits du compte ont changé (déconnexion, blocage, retrait) : ses connexions sont revérifiées tout de suite. */
     data class Access(val accountId: AccountId) : LiveSignal
 
     companion object {

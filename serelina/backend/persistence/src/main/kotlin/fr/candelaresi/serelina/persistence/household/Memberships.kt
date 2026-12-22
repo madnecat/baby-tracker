@@ -20,7 +20,6 @@ import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.select
-import org.jetbrains.exposed.v1.jdbc.update
 import java.time.Instant
 
 // Le dépôt des adhésions : la table `memberships` (B-105 ; base-de-donnees.md). Un compte n'a qu'un
@@ -116,19 +115,6 @@ fun JdbcTransaction.insertMembership(
         it[MembershipsTable.role] = role
         it[personId] = person
         it[joinedAt] = now
-    }
-}
-
-/**
- * Le nouveau rôle d'un membre. Un parent qui devient aidant perd le lien vers sa fiche adulte (un aidant
- * n'en a pas, contrainte CHECK), mais la fiche et ses saisies restent dans le foyer. Un aidant qui devient
- * parent reçoit une nouvelle fiche adulte.
- */
-fun JdbcTransaction.updateMemberRole(householdId: HouseholdId, accountId: AccountId, role: Role, displayName: String, now: Instant) {
-    val person = if (role.hasAdultProfile) insertAdultPerson(householdId, accountId, displayName, now) else null
-    MembershipsTable.update({ (MembershipsTable.householdId eq householdId) and (MembershipsTable.accountId eq accountId) }) {
-        it[MembershipsTable.role] = role
-        it[personId] = person
     }
 }
 
