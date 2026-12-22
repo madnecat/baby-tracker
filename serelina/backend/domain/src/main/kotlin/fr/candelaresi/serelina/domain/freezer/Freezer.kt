@@ -44,8 +44,11 @@ class Freezer(val bags: List<FreezerBag>, private val timezone: HouseholdTimezon
             .sortedWith(compareByDescending<FreezerBag> { closedAt(it) }.thenByDescending { it.reference })
             .take(limit)
 
-    /** Quand la poche a quitté le congélateur : décongelée ou jetée à [FreezerBag.statusAt], périmée au lendemain de sa date. */
-    fun closedAt(bag: FreezerBag): Instant = bag.statusAt ?: timezone.startOfDayAfter(bag.expiresOn)
+    /**
+     * Quand la poche a quitté le congélateur : décongelée ou jetée à [FreezerBag.statusAt], périmée au lendemain de sa date.
+     * Une poche jetée dans la 0.20 n'a ni l'un ni l'autre (B-117) : jamais plus tard que maintenant.
+     */
+    fun closedAt(bag: FreezerBag): Instant = bag.statusAt ?: minOf(timezone.startOfDayAfter(bag.expiresOn), now)
 
     /** Le numéro de la prochaine poche : un de plus que le plus grand jamais donné (un numéro ne revient pas de lui-même). */
     fun nextReference(): Int = (bags.maxOfOrNull { it.reference } ?: 0) + 1

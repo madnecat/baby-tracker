@@ -83,6 +83,7 @@ Manifestes dans [`deploy/k3s/`](deploy/k3s/), image de la sauvegarde dans [`depl
 | `backend/domain` | Règles métier, Kotlin pur (vide au squelette) | `api-contract` |
 | `backend/persistence` | PostgreSQL : pool de connexions, comptes, migrations (Flyway), foyer déclaré par transaction ; builders de données fictives et foyer de démo (`testFixtures`) | `domain` |
 | `backend/app` | Ktor : routes, options, logs, santé, erreurs, OpenAPI ; point d'entrée | tout le backend |
+| `backend/import-0-20` | L'import des foyers de la 0.20 (B-117), une commande à part, lancée à la main sur le VPS ; à supprimer après la bascule de toutes les familles | `domain`, `persistence` |
 | `architecture-tests` | Vérifie les règles de dépendance ci-dessus (Konsist) | — |
 | `build-logic` | Réglages Gradle communs (JDK, tests en fuseau `Asia/Kolkata`, couverture) | — |
 

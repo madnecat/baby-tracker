@@ -63,7 +63,7 @@ Trois commandes suffisent pour regarder : `kubectl -n serelina get pods` (ce qui
 serelina/deploy/
 ├── backup/                     image de la sauvegarde (PostgreSQL 18 + restic + rclone + curl)
 │   ├── Dockerfile
-│   ├── lib.sh                  commun aux trois scripts : logs JSON, réglages restic et rclone
+│   ├── lib.sh                  commun aux quatre scripts : logs JSON, réglages restic et rclone
 │   ├── backup.sh               pg_dump → restic → Google Drive ; ligne dans backup_runs ; e-mail si échec
 │   ├── restore.sh              restic → pg_restore, en une seule transaction
 │   └── snapshots.sh            la liste des sauvegardes (restic snapshots)
@@ -76,7 +76,7 @@ serelina/deploy/
     │   ├── tunnel.yaml         le connecteur du tunnel Cloudflare « serelina »
     │   ├── backup.yaml         la sauvegarde de la nuit (CronJob)
     │   └── network-policies.yaml  qui peut parler à qui
-    ├── jobs/                   ce qui se lance une fois : migration, restauration, liste des sauvegardes
+    ├── jobs/                   ce qui se lance une fois : migration, restauration, liste des sauvegardes, import de la 0.20
     └── scripts/                ce que Thomas lance en SSH (voir plus bas)
 ```
 
@@ -338,6 +338,115 @@ kubectl -n serelina rollout restart deployment/serelina-tunnel
 - **Options de l'API** (SMTP, `webOrigin`) : relire `options.json` (`kubectl -n serelina get secret serelina-options -o jsonpath='{.data.options\.json}' | base64 -d`), le modifier, le remettre de la même façon, puis `kubectl -n serelina rollout restart deployment/serelina-api` (redémarrage copie par copie, sans coupure).
 - **Mot de passe d'un compte PostgreSQL** : le Secret `serelina-db` ne sert qu'à la création de la base. Changer d'abord dans la base (`kubectl -n serelina exec -it serelina-db-0 -- psql -U postgres -d serelina -c '\password serelina_app'`), puis dans `serelina-db` et dans les options.
 
+## Migrer une famille depuis la 0.20
+
+L'outil et les scripts de B-117 (migration réelle 0.20 → v1.0). Ce que devient chaque donnée, le calendrier et les messages aux familles : `migration-0.20.md`. **La 0.20 n'est ni arrêtée ni modifiée** : les scripts lisent ses fichiers en lecture seule.
+
+Tout se lance sur le VPS, dans `~/serelina/serelina/deploy/k3s`. Les données restent sur le VPS. `rehearse` et `check` n'affichent que des nombres et des raisons ; `list` et `migrate` affichent aussi des noms de dossiers et des identifiants : **ne pas coller leur sortie** dans une conversation, une issue ou une PR.
+
+### Une seule fois
+
+1. La v1.0 est déployée en 0.16.0 ou plus (« Mettre à jour »).
+2. `sudo apt install sqlite3`
+3. `scripts/migrate-020.sh list` : le numéro de chaque foyer. Si la 0.20 n'est pas dans `~/baby-tracker` : `HOUSEHOLDS_020=<dossier>/data/households scripts/migrate-020.sh list`.
+
+### La répétition à blanc
+
+```sh
+scripts/migrate-020.sh rehearse
+```
+
+Elle passe tous les foyers dans l'import, avec des adresses fictives, et n'en garde rien. Elle peut se lancer n'importe quand, autant de fois qu'on veut. À la fin : « tous passeraient », ou les numéros des foyers à corriger. À refaire peu avant la première bascule : les familles notent encore.
+
+### Une ligne refusée
+
+L'import montre la table, le numéro de la ligne et la raison, par exemple `events, ligne 412 : minuteur en cours`. Pour retrouver la saisie, sur le VPS (à garder pour soi) :
+
+```sh
+sudo sqlite3 -readonly <dossier de la 0.20>/data/households/<foyer>/data.db "SELECT type, started_at, ended_at FROM events WHERE id = 412"
+```
+
+| Raison | Quoi faire |
+|---|---|
+| minuteur en cours | la famille arrête ou supprime cette saisie dans la 0.20 |
+| heures refusées, valeur hors bornes, champ refusé | la famille corrige ou supprime la saisie dans la 0.20 |
+| illisible, format inattendu | supprimer la saisie dans la 0.20, ou ajouter une tolérance à l'outil (une PR, et une ligne dans `migration-0.20.md`) |
+| données « Maman » sans parent désigné | ajouter la ligne `maman=<identifiant>` le jour J |
+| l'adresse de ce parent a déjà un compte v1.0 | ce foyer est déjà importé ; sinon, le parent s'est inscrit seul (la répétition ne peut pas le voir). S'il n'a rien noté dans Serelina, il supprime ce compte et on relance ; sinon, il exporte d'abord |
+
+Ne jamais corriger directement le fichier de la 0.20 pendant qu'elle tourne.
+
+### Le jour J d'une famille
+
+Avant : les adresses des parents et leur pays (pour le fuseau) sont relus avec la famille, qui a arrêté ses minuteurs et ne note plus rien. Si le bébé n'est pas encore né, sa date prévue dans la 0.20 doit être à venir : sinon l'import le croit né.
+
+```sh
+scripts/migrate-020.sh migrate <n>
+```
+
+| Étape | Ce qui se passe | Si ça échoue |
+|---|---|---|
+| 1 | la 0.20 répond ; le pod de la bascule démarre ; le fichier du foyer est copié | rien n'a changé |
+| 2 | les identifiants des parents s'affichent ; on colle une ligne par parent, `identifiant adresse` (ou `identifiant -` pour un parent sans compte), puis une ligne vide | rien n'a changé |
+| 3 | l'essai : tout est écrit et recompté pour de vrai, puis annulé | rien n'a changé : corriger, relancer |
+| 4 | on relit, puis on tape « importer » | autre réponse : rien n'a changé |
+| 5 | l'import, en une seule transaction ; l'identifiant du foyer v1.0 s'affiche, puis la commande du lendemain : **la garder** | rien n'a été écrit ; si la connexion se coupe au mauvais moment, le script demande à la base si la famille est migrée et le dit |
+| 6 | la copie et le pod sont effacés | la commande pour effacer la copie s'affiche |
+
+Deux lignes facultatives à l'étape 2 : `maman=<identifiant>` (qui reprend l'onglet « Maman », si la 0.20 ne le dit pas ou si ce parent n'est pas repris) et `fuseau=Europe/Paris` (sinon `Europe/London`, le fuseau de la 0.20 ; les parents peuvent le changer dans l'app).
+
+Ensuite, écrire à la famille. Chaque parent se connecte avec son adresse et son mot de passe de la 0.20.
+
+**Pour le foyer de Thomas, le premier** : une fois connecté, se rendre administrateur avec `scripts/admin.sh add` (« Devenir administrateur »).
+
+### Le lendemain
+
+Lancer la commande affichée pendant la bascule : `scripts/migrate-020.sh check <n> <instant> <empreinte>`. Elle dit si quelque chose a changé dans la 0.20 depuis la copie (ajouté, modifié ou supprimé), et combien. Si oui, la famille le recopie dans Serelina. Garder la commande : elle resservira avant de supprimer le fichier.
+
+### Annuler une bascule
+
+La 0.20 a toujours les données : la famille y retourne avec ses identifiants. Si elle a déjà noté des choses dans Serelina, elle les exporte d'abord. Puis supprimer les comptes importés dans l'administration (`POST /admin/accounts/{id}/delete`, B-114) : avec le dernier parent, tout le foyer part. L'import peut alors être relancé avec `migrate <n>`. Tout cela n'est possible que tant que le fichier 0.20 de la famille n'est pas supprimé.
+
+Tant que l'écran d'administration n'existe pas (C-217, administration web), cette route s'appelle avec le compte administrateur, par exemple depuis Postman. Pour le foyer de Thomas lui-même : chaque parent supprime son propre compte (`POST /me/delete`, ou les réglages de l'app).
+
+### Supprimer le fichier 0.20 d'une famille
+
+Seulement quand la famille a confirmé que tout est dans Serelina. **C'est définitif** : les premières fois et les notes des températures et des sorties, que la v1.0 ne reprend pas, partent aussi.
+
+1. Relancer la commande `check` gardée à la bascule. Si elle ne dit pas « rien n'a changé », s'arrêter et voir avec la famille.
+2. Relever le nom du dossier du foyer : `scripts/migrate-020.sh list`.
+3. Supprimer, la 0.20 arrêtée (l'autre famille est coupée pendant ce temps) :
+
+```sh
+cd ~/baby-tracker/deploy/compose
+sudo docker compose stop app
+sudo rm -r data/households/<foyer>
+sudo nano secrets/options.json     # retirer ce foyer : ses parents et leurs mots de passe
+sudo ./apply.sh                    # relance la 0.20
+```
+
+**Ne pas oublier `options.json`** : sinon la 0.20 recrée un foyer vide au démarrage, avec les anciens identifiants, et la famille pourrait y noter par erreur. Pour `household-1`, ce sont `parent1_…`, `parent2_…` et `mom_parent` en haut du fichier ; pour un foyer de la liste `households`, son bloc entier. Après la suppression, `list` ne montre plus ce foyer, et les numéros des suivants ont changé : les relire avant un `check`.
+
+S'il ne reste que ce foyer, passer directement à la suite.
+
+### Arrêter la 0.20 et supprimer ses sauvegardes
+
+La toute dernière étape, quand **les deux familles** ont confirmé. Après elle, il ne reste aucune copie de la 0.20.
+
+1. Dernier `check` pour chaque foyer encore présent.
+2. D'abord une petite PR, déployée : retirer la vérification de la 0.20 (`check_020`) des scripts de la v1.0. Sans elle, `deploy.sh`, `rollback.sh` et `restore.sh` refusent de tourner dès que la 0.20 est arrêtée.
+3. Dans Cloudflare, rediriger `baby.candelaresi.fr` vers `serelina.candelaresi.fr`.
+4. Arrêter la 0.20, puis supprimer ses données et ses secrets :
+
+```sh
+cd ~/baby-tracker/deploy/compose
+sudo docker compose down
+sudo rm -r data secrets
+```
+
+5. Dans Google Drive, supprimer le dossier **`baby-tracker-backups`**, puis vider la corbeille (sinon il y reste 30 jours). **Ne pas toucher à `serelina-backups`** : ce sont les sauvegardes de la v1.0. Vérifier ensuite que celles-ci sont toujours là : `scripts/snapshots.sh`.
+6. S'il reste une ancienne sauvegarde Home Assistant du Pi, elle contient aussi ces données : la supprimer.
+
 ## Devenir administrateur
 
 L'API ne sait pas nommer un administrateur : ça se fait ici, sur le VPS (B-114). Le compte doit exister et avoir confirmé son adresse.
@@ -394,4 +503,4 @@ Ce que le serveur envoie, et quand il ferme la connexion : `api.md`, « Temps r�
 - **Le site web et les liens d'app** (`serelina.candelaresi.fr`, `.well-known`) : avec C-201 (projet Kotlin Multiplatform) et C-215 (liens d'app et page de secours), sur le même tunnel.
 - **Surveillance externe et historique des logs** : après la v1.0 (P-05, P-06, `logs.md`).
 - **Alerte « la sauvegarde n'a pas tourné du tout »** (CronJob suspendu, pod qui ne démarre pas) : l'e-mail d'échec ne part que si le script tourne. Un signal externe (type Healthchecks.io) vient avec P-06 ; en attendant, `scripts/status.sh` montre la date de la dernière sauvegarde.
-- **PostgreSQL 19** : `veille.md` prévoit de passer en 19 avant la mise en ligne. La base de prod est vide jusqu'à B-117 (reprise des données de la 0.20) : le changement reste simple jusque-là (une PR qui change l'image partout, puis recréer la base vide).
+- **PostgreSQL 19** : `veille.md` prévoit d'attendre sa première ou deuxième version corrective. Au 22 décembre 2026, seule la 19.0 existe : B-117 ne l'a donc pas fait. La base de prod reste sans vraie famille jusqu'à la première bascule : le changement reste simple jusque-là (une PR qui change l'image partout, puis recréer la base vide). À faire avant de migrer le foyer pilote si la 19.1 est sortie ; sinon, le pilote se fait en 18 (supportée cinq ans) et le passage en 19 devient une vraie mise à jour de la base.

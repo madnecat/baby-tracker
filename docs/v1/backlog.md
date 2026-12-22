@@ -163,7 +163,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 - **Dépend de** : B-103.
 
 ### B-117 · Migration réelle 0.20 → v1.0 — L
-- Écrire et tester l'outil de migration décrit en B-007 sur des copies de la prod ; répétition à blanc ; procédure de bascule.
+- Écrire et tester l'outil de migration décrit en B-007 (données fictives), les scripts du VPS, la répétition à blanc et la procédure de bascule (`operations.md`, « Migrer une famille depuis la 0.20 »). La bascule des familles elle-même se fait aux jalons J4 et J5 (`plan.md`), quand les apps sont prêtes.
 - **Dépend de** : B-105 à B-113.
 
 ---
@@ -214,7 +214,7 @@ Retirés de la v1.0 parce qu'ils ne sont pas dessinés (décision du 2026-12-08,
 
 - **P-01 · Rendez-vous** (vaccins, pédiatre) : le design montre « Vaccin 4 mois » dans « À venir » et des anneaux dans le Journal (mois), sans écran de saisie.
 - **P-02 · Diversification alimentaire** : fonction activable dans le design (« à partir de 4–6 mois »), sans écran de saisie.
-- **P-03 · Premières fois** (jalons de la 0.20) : pas encore dessinées. Les jalons déjà notés dans la 0.20 sont gardés de côté à la migration (B-117), pour être repris quand la fonction reviendra.
+- **P-03 · Premières fois** (jalons de la 0.20) : pas encore dessinées. Ceux déjà notés dans la 0.20 ne sont ni repris ni gardés (Thomas, 22 déc.).
 
 Outillage d'exploitation (ce n'est pas une fonction de l'app, donc pas de passage de design) :
 

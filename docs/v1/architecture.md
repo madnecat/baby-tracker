@@ -32,6 +32,7 @@ baby-tracker/
     ├── backend/
     │   ├── domain/                    règles métier, Kotlin pur, sans base ni HTTP
     │   ├── persistence/               base, migrations, dépôts
+    │   ├── import-0-20/               l'import des foyers de la 0.20 (B-117), supprimé après la bascule
     │   ├── app/                       Ktor : routes, auth, e-mails, logs, santé ; point d'entrée
     │   └── Dockerfile                 image du backend
     ├── clients/
@@ -56,7 +57,8 @@ baby-tracker/
 | `shared/api-contract` | kotlinx.serialization | tout le reste |
 | `backend/domain` | `shared/api-contract` | `persistence`, `app`, Ktor, la base |
 | `backend/persistence` | `domain` | `app`, Ktor |
-| `backend/app` | `domain`, `persistence`, `shared/api-contract` | `clients/*` |
+| `backend/app` | `domain`, `persistence`, `shared/api-contract` | `clients/*`, `import-0-20` |
+| `backend/import-0-20` (B-117, supprimé après la bascule des familles) | `domain`, `persistence` | `app`, Ktor |
 | `clients/*` | `shared/api-contract`, et `clients/ui` pour les apps | `backend/*` |
 
 Comme `backend/*` est en JVM uniquement, il ne peut pas compiler pour Android, iOS ni le web : un client qui voudrait l'importer ne compilerait pas. `architecture-tests` vérifie en plus le reste du tableau, notamment que `api-contract` ne contient que des classes de données, des énumérations et des constantes. Un skill `serelina-backend` (écrit avec le squelette, B-101) rappelle ces règles à Claude.

@@ -13,13 +13,15 @@ COPY backend backend
 COPY architecture-tests architecture-tests
 # Les tests tournent dans la CI (./gradlew check), pas ici.
 RUN --mount=type=cache,target=/root/.gradle \
-    ./gradlew --no-daemon :backend:app:installDist
+    ./gradlew --no-daemon :backend:app:installDist :backend:import-0-20:installDist
 
 FROM eclipse-temurin:25.0.5.1_2-jre-resolute
 # Un utilisateur sans droits, jamais root.
 RUN groupadd --system --gid 10001 serelina \
  && useradd --system --uid 10001 --gid serelina --no-create-home --shell /usr/sbin/nologin serelina
 COPY --from=build /src/backend/app/build/install/app /opt/serelina
+# L'import des foyers de la 0.20 (B-117), lancé à la main sur le VPS, jamais par l'API.
+COPY --from=build /src/backend/import-0-20/build/install/import-0-20 /opt/serelina-import
 USER 10001:10001
 # 8080 : l'API. 8081 : les sondes de santé, jamais publié.
 EXPOSE 8080 8081

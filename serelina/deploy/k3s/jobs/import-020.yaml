@@ -1,0 +1,64 @@
+# Le pod de la bascule 0.20 → v1.0 (B-117, docs/v1/migration-0.20.md). Lancé par scripts/migrate-020.sh,
+# qui y envoie la copie d'un foyer, y lance l'import, puis le supprime.
+# Un « Pod » tout court (pas un Job) : il ne fait rien de lui-même, il attend.
+# L'image du backend, qui parle à la base avec le compte de l'app (soumis à la règle par ligne).
+# La copie du foyer vit en mémoire (emptyDir « Memory »), jamais sur le disque, et disparaît avec le pod.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: serelina-import-020
+  namespace: serelina
+  labels:
+    app: serelina-import-020
+    app.kubernetes.io/part-of: serelina
+    serelina/db-client: "true"
+spec:
+  restartPolicy: Never
+  activeDeadlineSeconds: 7200 # oublié ouvert, il s'arrête seul
+  terminationGracePeriodSeconds: 0
+  automountServiceAccountToken: false # ce pod ne parle jamais à k3s lui-même
+  securityContext:
+    runAsUser: 10001
+    runAsGroup: 10001
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: import
+      image: ghcr.io/madnecat/serelina-backend:main # remplacé par l'image de l'API qui tourne
+      command: [sleep, infinity]
+      env:
+        - name: SERELINA_OPTIONS
+          value: /run/serelina/options.json
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          memory: 768Mi # la copie en mémoire compte dedans
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]
+      volumeMounts:
+        - name: options
+          mountPath: /run/serelina
+          readOnly: true
+        - name: copy
+          mountPath: /bascule
+        - name: import-tmp
+          mountPath: /tmp
+  volumes:
+    - name: options
+      secret:
+        secretName: serelina-options
+        items:
+          - key: options.json
+            path: options.json
+    - name: copy
+      emptyDir:
+        medium: Memory
+        sizeLimit: 256Mi
+    - name: import-tmp
+      emptyDir: {}

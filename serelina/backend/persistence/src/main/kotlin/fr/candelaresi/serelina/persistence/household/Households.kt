@@ -2,6 +2,7 @@ package fr.candelaresi.serelina.persistence.household
 
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.HouseholdId
+import fr.candelaresi.serelina.domain.PersonId
 import fr.candelaresi.serelina.domain.day.NightHours
 import fr.candelaresi.serelina.domain.household.HouseholdTimezone
 import fr.candelaresi.serelina.domain.household.HouseholdUsage
@@ -85,7 +86,13 @@ fun JdbcTransaction.shareLockHousehold(householdId: HouseholdId): Boolean =
  * lignes du foyer déclaré (migration V003). L'identifiant est tiré ici, jamais reçu d'un client.
  * Les heures de nuit prennent la valeur par défaut de la base.
  */
-fun JdbcTransaction.createHouseholdForParent(accountId: AccountId, displayName: String, timezone: HouseholdTimezone, now: Instant): HouseholdId {
+fun JdbcTransaction.createHouseholdForParent(
+    accountId: AccountId,
+    displayName: String,
+    timezone: HouseholdTimezone,
+    now: Instant,
+    adultPerson: PersonId = PersonId.random(),
+): HouseholdId {
     val household = HouseholdId.random()
     declare(Database.HOUSEHOLD_SETTING, household.value.toString())
     HouseholdsTable.insert {
@@ -94,7 +101,7 @@ fun JdbcTransaction.createHouseholdForParent(accountId: AccountId, displayName: 
         it[createdAt] = now
         it[updatedAt] = now
     }
-    insertMembership(household, accountId, Role.PARENT, displayName, now)
+    insertMembership(household, accountId, Role.PARENT, displayName, now, adultPerson)
     return household
 }
 

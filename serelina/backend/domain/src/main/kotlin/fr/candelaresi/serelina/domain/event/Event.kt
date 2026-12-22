@@ -141,6 +141,19 @@ data class Event(
             Event(draft.id, draft.personId, type, draft.startedAt, endedAt, draft.medicationId, details, enteredBy)
         }
 
+        /**
+         * Une saisie terminée reprise de la 0.20 (B-117, `migration-0.20.md`) : heures et `details` vérifiés comme
+         * pour une saisie de l'app. L'import garantit lui-même la fiche visée par une prise et la fin d'une saisie
+         * sans durée. L'auteur peut manquer (un parent qui n'a pas de compte v1.0). À supprimer avec l'import.
+         */
+        fun imported(draft: EventDraft, enteredBy: AccountId?, now: Instant): EventOutcome<Event> = checked {
+            val endedAt = draft.endedAt ?: refuse(EventProblem.TIMES_INVALID, "endedAt", "An imported entry is finished")
+            checkNotAhead("startedAt", draft.startedAt, now)
+            checkTimes(draft.startedAt, endedAt, now)
+            val details = EventDetails.read(draft.type, draft.details)
+            Event(draft.id, draft.personId, draft.type, draft.startedAt, endedAt, draft.medicationId, details, enteredBy).also { it.checkSidesFit() }
+        }
+
         internal fun checkNotAhead(field: String, at: Instant, now: Instant) {
             if (at > now.plus(MAX_AHEAD)) refuse(EventProblem.TIMES_INVALID, field, "At most 5 minutes in the future")
         }
