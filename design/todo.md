@@ -40,7 +40,8 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
 
 **C-206 (Saisie)**
 
-- (C-202) composants à ajouter avec leur écran : bouton principal à deux lignes (« Dort maintenant », « démarre le minuteur »), barre « se ferme seule dans 6 s » (aussi pour C-211 « Contractions »), ligne de liste avec un bouton à droite (« Donner », de 44 et non 40 : minimum de la charte).
+- (C-202) règle du 22 déc. : une feuille de saisie se remplit, puis « Enregistrer » la ferme. **H2.13 Médicaments** ne la suit pas (« Donner » note la dose habituelle sans autre étape) : à trancher avec Thomas.
+- (C-202) composants à ajouter avec leur écran : bouton principal à deux lignes (« Dort maintenant », « démarre le minuteur »), ligne de liste avec un bouton à droite (« Donner », de 44 et non 40 : minimum de la charte).
 - (B-119) H7.3 sexies « Le + sans enfant » : ajouter la tuile « Congeler une poche », toujours là pour un parent.
 - (B-106) un enfant à venir sans prénom : le libellé « À venir » et son icône (H5.1) sont à reprendre dans le sélecteur du + et la carte « La naissance ».
 - (B-107) deux minuteurs au plus par personne, jamais deux du même type (`TIMER_LIMIT_REACHED`) : pas d'écran pour ce refus (troisième minuteur, ou « Tétée » alors qu'une tétée tourne déjà sur un autre téléphone). Proposer d'ouvrir le minuteur en cours plutôt qu'un message d'erreur (l'erreur ne dit pas lequel : l'app recharge Aujourd'hui pour le trouver).
@@ -77,6 +78,7 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
 
 **C-211 (Contractions)**
 
+- (C-202) H8.3 « Après » se ferme seule (« 7 s » sur le dessin, « 10 s » dans le texte), alors que Thomas a retiré cette fermeture à l'arrêt d'une tétée le 22 déc. À trancher avec lui.
 - (B-111) H8.4 onglets « 1 h / 2 h / Depuis 02:15 » : les onglets 1 h et 2 h comptent les contractions de la série la plus récente **commencées** dans la fenêtre (une fenêtre de 2 h qui touche la fin d'une série précédente ne la compte pas) ; « Depuis 02:15 » est la série ouverte. Préciser dans la légende ; dessiner ce que montrent les onglets 1 h et 2 h quand on ouvre une série passée depuis H8.6 (ils parlent de maintenant).
 - (B-111) états vides et cas limites des contractions, aucun dessiné : carte « Dernière heure » (H8.1, H8.7) sans contraction dans l'heure ou avec une seule (pas d'écart moyen), aucune contraction du tout (H8.1, H8.4, H8.6), ligne « Depuis 02:15 · 18 contractions » quand aucune série n'est en cours (à masquer ?), une série passée ouverte depuis H8.6 (« un appui ouvre la série dans la vue 4 / 5 ») : les onglets 1 h et 2 h parlent de maintenant, pas de cette série (n'afficher que la série ?).
 

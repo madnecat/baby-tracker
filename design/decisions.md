@@ -63,8 +63,9 @@
 
 - Zéro clavier : pastilles, roues, + / −, valeurs pré-remplies. Seules exceptions : le nom d'un médicament « Autre… », la dose (22 déc. : l'app ne propose plus aucune dose, + / − ne suffit pas), le numéro et la note facultative d'une poche.
 - Toute valeur pré-remplie dit d'où elle vient ; le pas est écrit sur les boutons (−10 / +10).
-- Tétée : un appui, carte du minuteur directe, côté suggéré pré-choisi, qualité facultative à l'arrêt (fermeture seule après 6 s).
-- Couche : trois grands boutons texte (Pipi, Selles, Les deux), sans icône répétée.
+- Tétée : un appui, carte du minuteur directe, côté suggéré pré-choisi, qualité facultative à l'arrêt, dans une feuille qui reste ouverte jusqu'à « Enregistrer » ou la croix ; la tétée est déjà enregistrée (22 déc., remplace la fermeture seule après 6 s).
+- **Une feuille de saisie se remplit, puis « Enregistrer » la ferme (22 déc.)** : aucun choix n'enregistre ni ne ferme à lui seul. Les minuteurs (tétée, sommeil) démarrent toujours en un appui.
+- Couche : trois grands boutons texte (Pipi, Selles, Les deux), sans icône répétée. Le choix reste affiché ; la consistance, facultative, n'apparaît que pour Selles et Les deux (22 déc., remplace l'enregistrement en un appui).
 - Biberon pré-rempli avec le dernier volume. Sommeil : « Dort maintenant » ou « Endormie il y a… ».
 - Pas de « pour qui ? » dans les feuilles : l'en-tête montre l'avatar et le prénom.
 - Médicaments : intervalle et maximum sur la fiche ; prochaine dose recalculée selon l'heure de prise. « Repère indicatif, pas un avis médical. » Fiche modifiable (écran « Modifier un médicament », planche 25 bis), retrait sans rouge.
