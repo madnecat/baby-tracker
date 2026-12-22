@@ -135,7 +135,7 @@ internal fun MemberScreen(index: Int, onBack: () -> Unit) {
 /** Les Réglages provisoires servent à essayer la navigation : thème, rôle, minuteurs. */
 @Composable
 internal fun SettingsScreen(settings: DemoSettings, navigator: Navigator) =
-    AppScreen("Réglages", back = BackLink(stringResource(navigator.tab.label), navigator::back)) {
+    AppScreen("Réglages", back = BackLink(stringResource(navigator.tab.label)) { navigator.back(Screen.Settings) }) {
         ScrollingColumn {
             Choice("Apparence", listOf("Clair", "Sombre", "Nuit"), settings.mode.ordinal) {
                 settings.onMode(ThemeMode.entries[it])

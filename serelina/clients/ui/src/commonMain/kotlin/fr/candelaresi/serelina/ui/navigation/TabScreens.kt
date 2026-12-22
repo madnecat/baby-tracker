@@ -14,6 +14,7 @@ import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigation3.ui.defaultPopTransitionSpec
 import androidx.navigation3.ui.defaultTransitionSpec
 
 /**
@@ -41,7 +42,8 @@ internal fun TabScreens(navigator: Navigator, twoPanes: Boolean, screen: @Compos
             entries.getValue(navigator.tab),
             sceneStrategies = strategies,
             transitionSpec = unlessResized(defaultTransitionSpec()),
-            onBack = navigator::back,
+            popTransitionSpec = unlessResized(defaultPopTransitionSpec()),
+            onBack = { navigator.back() },
         )
     }
 }

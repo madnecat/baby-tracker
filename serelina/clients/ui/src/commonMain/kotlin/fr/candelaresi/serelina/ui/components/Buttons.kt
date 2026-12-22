@@ -32,7 +32,12 @@ import fr.candelaresi.serelina.ui.theme.Space
 import org.jetbrains.compose.resources.DrawableResource
 
 /** La hauteur d'un bouton. C'est un minimum : il grandit avec la taille de texte du téléphone. */
-internal enum class ButtonSize(val minHeight: Dp) {
+internal enum class ButtonSize(
+    val minHeight: Dp,
+    val sidePadding: Dp = Space.l,
+    val iconSize: Dp = 18.dp,
+    val large: Boolean = false,
+) {
     /** Dans une carte. */
     Card(44.dp),
 
@@ -42,11 +47,12 @@ internal enum class ButtonSize(val minHeight: Dp) {
     /** En bas d'une feuille ou d'un écran. */
     Sheet(52.dp),
 
-    /** Le « + Noter » qui flotte sur l'écran d'un aidant (planches H1.11 et H10.10). */
-    Floating(56.dp),
+    /** Le « + Noter » qui flotte sur l'écran d'un aidant : au téléphone (H1.11), puis sur une grande fenêtre (H10.10). */
+    FloatingPhone(56.dp, sidePadding = 20.dp, iconSize = 22.dp, large = true),
+    Floating(56.dp, sidePadding = 22.dp, iconSize = 20.dp),
 
     /** La plage de nuit : une seule main, dans le noir (planche H1.15). */
-    Night(64.dp),
+    Night(64.dp, iconSize = 22.dp, large = true),
 }
 
 /** Le bouton principal, plein. Un seul par écran ou par carte. */
@@ -164,17 +170,17 @@ private fun PillButton(
         modifier.heightIn(min = size.minHeight),
         if (enabled) look else disabledLook(),
         enabled = enabled,
-        padding = PaddingValues(horizontal = if (size == ButtonSize.Floating) 22.dp else Space.l, vertical = Space.s),
-    ) { ButtonLabel(text, icon, large = size == ButtonSize.Night) }
+        padding = PaddingValues(horizontal = size.sidePadding, vertical = Space.s),
+    ) { ButtonLabel(text, icon, size.iconSize, size.large) }
 }
 
 /** Le libellé, avec son icône devant s'il y en a une. [large] : la plage de nuit. */
 @Composable
-private fun ButtonLabel(text: String, icon: DrawableResource?, large: Boolean = false) = Row(
+private fun ButtonLabel(text: String, icon: DrawableResource?, iconSize: Dp = 18.dp, large: Boolean = false) = Row(
     horizontalArrangement = Arrangement.spacedBy(if (large) 10.dp else Space.s),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    if (icon != null) Icon(icon, label = null, size = if (large) 22.dp else 18.dp)
+    if (icon != null) Icon(icon, label = null, size = iconSize)
     Text(text, style = if (large) Serelina.type.title else Serelina.type.button, textAlign = TextAlign.Center)
 }
 

@@ -90,7 +90,7 @@ internal fun RowTab(tab: Tab, selected: Boolean, onClick: () -> Unit, modifier: 
         horizontalArrangement = Arrangement.spacedBy(Space.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(tab.icon, label = null, color = color)
+        Icon(tab.icon, label = null, size = 22.dp, color = color)
         Text(
             stringResource(tab.label),
             color = color,

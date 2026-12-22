@@ -1,6 +1,5 @@
 package fr.candelaresi.serelina.ui.navigation
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +29,7 @@ import fr.candelaresi.serelina.ui.components.Avatar
 import fr.candelaresi.serelina.ui.components.AvatarSize
 import fr.candelaresi.serelina.ui.components.ButtonSize
 import fr.candelaresi.serelina.ui.components.Icon
+import fr.candelaresi.serelina.ui.components.ListDivider
 import fr.candelaresi.serelina.ui.components.PrimaryButton
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.action_log
@@ -42,7 +42,6 @@ import fr.candelaresi.serelina.ui.resources.wordmark_cream
 import fr.candelaresi.serelina.ui.theme.OnCard
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
-import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -70,12 +69,14 @@ internal fun Sidebar(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 28.dp, bottom = Space.l),
             Arrangement.spacedBy(Space.l),
         ) {
-            MaterialIcon(
-                painterResource(Res.drawable.wordmark_cream),
-                stringResource(Res.string.app_name),
-                Modifier.padding(start = 14.dp).height(10.dp),
-                tint = Serelina.colors.text,
-            )
+            Box(Modifier.height(26.dp).padding(start = 14.dp), contentAlignment = Alignment.Center) {
+                MaterialIcon(
+                    painterResource(Res.drawable.wordmark_cream),
+                    stringResource(Res.string.app_name),
+                    Modifier.height(10.dp),
+                    tint = Serelina.colors.text,
+                )
+            }
             PrimaryButton(
                 stringResource(Res.string.action_log),
                 onLog,
@@ -96,7 +97,7 @@ internal fun Sidebar(
 @Composable
 private fun PersonBlock(name: String, onClick: () -> Unit) {
     val label = stringResource(Res.string.person_switch, name)
-    Box(Modifier.fillMaxWidth().height(Sizes.hairline).background(Serelina.colors.line))
+    ListDivider()
     Row(
         Modifier.fillMaxWidth().padding(vertical = Space.s).clip(Shapes.field)
             .clickable(onClickLabel = label, role = Role.Button, onClick = onClick)

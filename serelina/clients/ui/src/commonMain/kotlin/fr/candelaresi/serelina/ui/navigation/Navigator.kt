@@ -54,9 +54,10 @@ internal class Navigator(
         }
     }
 
-    fun back() {
+    /** Ferme [from]. Un double appui n'en ferme pas deux : pendant qu'il sort, l'écran n'est déjà plus le dernier. */
+    fun back(from: Screen = current) {
         val stack = stacks.getValue(tab)
-        if (stack.size > 1) stack.removeAt(stack.lastIndex)
+        if (stack.size > 1 && stack.last() == from) stack.removeAt(stack.lastIndex)
     }
 
     fun openPanel(panel: Panel) {

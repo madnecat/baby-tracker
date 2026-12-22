@@ -51,7 +51,7 @@ fun SerelinaApp(
     var mode by rememberSaveable { mutableStateOf(ThemeMode.Light) }
 
     // D'après l'écran affiché, et pas dans chaque écran : pendant un retour en glissant, deux sont visibles.
-    val bars = if (areas.last() == Area.Welcome) SystemBars.Welcome else SystemBars.of(mode != ThemeMode.Light)
+    val bars = if (areas.last() == Area.Welcome) SystemBars.Welcome else SystemBars.of(mode.colors.isDark)
     LaunchedEffect(bars) { onSystemBars(bars) }
 
     NavDisplay(areas) { area ->

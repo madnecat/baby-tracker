@@ -9,8 +9,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -59,13 +57,5 @@ internal fun PaneHeader(
             close,
             color = Serelina.colors.text2,
         )
-    }
-}
-
-/** Pendant la fermeture d'une feuille ou d'un panneau, un second appui n'enregistre pas une deuxième fois. */
-internal fun Modifier.ignoreTouches(ignored: Boolean) = if (!ignored) this else pointerInput(Unit) {
-    awaitPointerEventScope {
-        // `Initial` : avant les boutons, qui n'en voient donc rien.
-        while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
     }
 }

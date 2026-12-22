@@ -80,7 +80,6 @@ internal fun Sheet(
         OnCard {
             PaneHeader(title, person, close, SheetMargin)
             Column(
-                // Pendant la descente, un second appui n'enregistre pas une deuxième fois.
                 Modifier.ignoreTouches(closing).verticalScroll(rememberScrollState())
                     .padding(start = SheetMargin, end = SheetMargin, top = Space.s, bottom = Space.xl),
                 Arrangement.spacedBy(Space.l),

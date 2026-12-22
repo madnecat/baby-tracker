@@ -56,14 +56,14 @@ internal fun TabBar(selected: Tab, onSelect: (Tab) -> Unit, onLog: () -> Unit, m
     ) {
         Tab.entries.forEach { tab ->
             if (tab == Tab.Trends) {
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { LogButton(onLog, 50.dp) }
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { LogButton(onLog, 50.dp, iconSize = 22.dp) }
             }
             StackedTab(
                 tab,
                 selected == tab,
                 { onSelect(tab) },
                 idle = Serelina.colors.text3,
-                Modifier.weight(1f).heightIn(min = 56.dp),
+                Modifier.weight(1f).heightIn(min = 64.dp),
             )
         }
     }
@@ -79,9 +79,10 @@ internal fun NavRail(selected: Tab, onSelect: (Tab) -> Unit, onLog: () -> Unit, 
             .verticalScroll(rememberScrollState())
             .padding(vertical = Space.xl),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(Space.xl),
+        // Avec les 4 au-dessus de l'icône, 32 entre le + et le premier onglet.
+        verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
-        LogButton(onLog, 56.dp)
+        LogButton(onLog, 56.dp, iconSize = 24.dp)
         Column(Modifier.selectableGroup(), Arrangement.spacedBy(10.dp)) {
             Tab.entries.forEach { tab ->
                 StackedTab(
@@ -99,7 +100,7 @@ internal fun NavRail(selected: Tab, onSelect: (Tab) -> Unit, onLog: () -> Unit, 
 
 /** Le + rond de la barre d'onglets et du rail. */
 @Composable
-private fun LogButton(onClick: () -> Unit, size: Dp) {
+private fun LogButton(onClick: () -> Unit, size: Dp, iconSize: Dp) {
     val label = stringResource(Res.string.action_log)
     CompositionLocalProvider(LocalContentColor provides Serelina.colors.onPrimary) {
         Box(
@@ -108,6 +109,6 @@ private fun LogButton(onClick: () -> Unit, size: Dp) {
                 .background(Serelina.colors.primary)
                 .semantics { contentDescription = label },
             contentAlignment = Alignment.Center,
-        ) { Icon(Res.drawable.ic_plus, label = null) }
+        ) { Icon(Res.drawable.ic_plus, label = null, size = iconSize) }
     }
 }

@@ -75,8 +75,8 @@ internal fun ProvisionalMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onQui
                     Tab.Trends -> TrendsScreen()
                     Tab.Household -> HouseholdScreen(navigator)
                 }
-                is Screen.JournalEntry -> JournalEntryScreen(screen.index, navigator::back)
-                is Screen.Member -> MemberScreen(screen.index, navigator::back)
+                is Screen.JournalEntry -> JournalEntryScreen(screen.index) { navigator.back(screen) }
+                is Screen.Member -> MemberScreen(screen.index) { navigator.back(screen) }
                 Screen.Settings -> SettingsScreen(settings, navigator)
             }
         }

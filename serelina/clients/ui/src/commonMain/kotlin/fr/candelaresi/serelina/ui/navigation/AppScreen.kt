@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.ui.navigation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -27,6 +27,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -46,16 +47,19 @@ import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
 import org.jetbrains.compose.resources.stringResource
 
-/** Ce que la coquille donne à l'en-tête des écrans. [person] : `null` quand elle est déjà dans la barre latérale. */
-internal class HeaderContext(
+/**
+ * Ce que la coquille donne aux écrans. [person] : `null` quand elle est déjà dans la barre latérale. [bottomSpace] : la
+ * place d'un bouton flottant, à laisser vide sous le contenu.
+ */
+internal class ScreenContext(
     val window: WindowClass,
-    val margin: Dp,
+    val bottomSpace: Dp,
     val person: String?,
     val onPerson: () -> Unit,
     val timers: @Composable () -> Unit,
 )
 
-internal val LocalHeaderContext = compositionLocalOf<HeaderContext> { error("MainShell manque autour de cet écran") }
+internal val LocalScreenContext = compositionLocalOf<ScreenContext> { error("MainShell manque autour de cet écran") }
 
 /** Le retour en haut d'un écran : « ‹ Réglages ». [to] : le titre de l'écran où il mène. */
 internal class BackLink(val to: String, val onClick: () -> Unit)
@@ -77,25 +81,25 @@ internal fun AppScreen(
     content: @Composable () -> Unit,
 ) {
     if (LocalInSidePane.current) return content()
-    val context = LocalHeaderContext.current
+    val context = LocalScreenContext.current
     // Au moins 32 en haut sur une grande fenêtre ; sur téléphone, l'encoche puis 10.
     val top = barInsets.only(WindowInsetsSides.Top).add(WindowInsets(top = 10.dp))
         .let { if (context.window == WindowClass.Compact) it else it.union(WindowInsets(top = Space.xxl)) }
     // Un fond opaque : pendant le retour en glissant, l'écran précédent est juste derrière.
     Column(Modifier.fillMaxSize().background(Serelina.surface.background).windowInsetsPadding(top)) {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = context.margin).padding(bottom = Space.m),
+            Modifier.fillMaxWidth().padding(horizontal = context.window.margin).padding(bottom = if (context.window == WindowClass.Compact) Space.m else Space.l),
             Arrangement.spacedBy(Space.l),
         ) {
             ScreenHeader(title, overline, back, context)
             context.timers()
         }
-        Box(Modifier.weight(1f).padding(horizontal = context.margin)) { content() }
+        Box(Modifier.weight(1f).padding(horizontal = context.window.margin)) { content() }
     }
 }
 
 @Composable
-private fun ScreenHeader(title: String, overline: String?, back: BackLink?, context: HeaderContext) {
+private fun ScreenHeader(title: String, overline: String?, back: BackLink?, context: ScreenContext) {
     Row(verticalAlignment = Alignment.Bottom) {
         Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
             if (back != null) BackLine(back)
@@ -106,9 +110,19 @@ private fun ScreenHeader(title: String, overline: String?, back: BackLink?, cont
     }
 }
 
+/** La place de la ligne de retour, pour garder le titre près du haut (planche H6.1). Le doigt, lui, a toujours 48. */
+private val BackLineHeight = 28.dp
+
+/** N'occupe que [height] dans la page, et déborde d'autant au-dessus et au-dessous. */
+private fun Modifier.overflowVertically(height: Dp) = layout { measurable, constraints ->
+    val content = measurable.measure(constraints)
+    val taken = height.roundToPx()
+    layout(content.width, taken) { content.place(0, (taken - content.height) / 2) }
+}
+
 @Composable
 private fun BackLine(back: BackLink) = Row(
-    Modifier.heightIn(min = Sizes.touch)
+    Modifier.overflowVertically(BackLineHeight).heightIn(min = Sizes.touch)
         // Le chevron a un vide de 9 à sa gauche dans son icône : décalé d'autant, il s'aligne sur le titre.
         .offset(x = (-6).dp)
         .pressArea(Modifier.clickable(role = Role.Button, onClick = back.onClick)),
@@ -136,7 +150,7 @@ private fun AvatarButton(person: String, onClick: () -> Unit) {
 internal fun ScrollingColumn(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Column(
     modifier.fillMaxSize().verticalScroll(rememberScrollState())
         .windowInsetsPadding(barInsets.only(WindowInsetsSides.Bottom))
-        .padding(bottom = Space.xl),
+        .padding(bottom = Space.xl + LocalScreenContext.current.bottomSpace),
     Arrangement.spacedBy(Space.m),
     content = content,
 )
