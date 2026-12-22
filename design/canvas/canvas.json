@@ -809,6 +809,30 @@
    "h": 3000,
    "page": "dsref",
    "title": "Assets (SVG)"
+  },
+  "B011-Foyer-Membres.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1700,
+   "h": 6134,
+   "page": "b011",
+   "title": "G1 · Foyer : les membres (à valider)"
+  },
+  "B011-Foyer-Enfants.dc.html": {
+   "x": 1780,
+   "y": 0,
+   "w": 1700,
+   "h": 5188,
+   "page": "b011",
+   "title": "G1 · Foyer : les enfants (à valider)"
+  },
+  "B011-Fonctions-Compte.dc.html": {
+   "x": 3560,
+   "y": 0,
+   "w": 1700,
+   "h": 4242,
+   "page": "b011",
+   "title": "G1 · Fonctions d’un parent et compte (à valider)"
   }
  },
  "createdOnFiles": {
@@ -840,7 +864,8 @@
   "dsref-titre",
   "dsref-avenir",
   "hf-titre",
-  "hf-todo"
+  "hf-todo",
+  "b011-titre"
  ],
  "notes": {
   "cadrage": {
@@ -1007,6 +1032,14 @@
    "fill": "orange",
    "page": "hf",
    "text": "À AJOUTER\n\n• Rien en attente côté écrans : tout est dessiné, à relire\n\nFAIT (6 déc.)\n• Congélateur dans Foyer, congeler une poche, rappel, aidant\n• Aujourd’hui d’un parent (H1.14)\n• « Me déconnecter de mes autres appareils », 12 caractères minimum\n• Mot de passe oublié (H7.11 à H7.15)\n• Tablettes et web : H9 et H10, avec la vue Mois et les écrans de compte en moyen\n• Vectoriels : planche Assets (★ Design system) et archive serelina-assets.zip\n\nIDÉES POUR PLUS TARD\n• Liste des appareils connectés (sessions) : pas en v1.0"
+  },
+  "b011-titre": {
+   "x": 0,
+   "y": -260,
+   "kind": "title1",
+   "maxW": 5260,
+   "text": "B-011 — planches à part, groupe 1 : foyer et personnes",
+   "page": "b011"
   }
  },
  "order": [
@@ -1110,7 +1143,10 @@
   "HF-Foyer-2.dc.html",
   "HF-Reglages-2.dc.html",
   "HF-Tailles2-6.dc.html",
-  "Ref-Assets.dc.html"
+  "Ref-Assets.dc.html",
+  "B011-Foyer-Membres.dc.html",
+  "B011-Foyer-Enfants.dc.html",
+  "B011-Fonctions-Compte.dc.html"
  ],
  "pages": [
   {
@@ -1176,6 +1212,10 @@
   {
    "id": "hf",
    "name": "13 · Haute fidélité"
+  },
+  {
+   "id": "b011",
+   "name": "14 · B-011 — planches à part"
   }
  ],
  "title": "Baby Tracker → v1.0 — Cadrage"

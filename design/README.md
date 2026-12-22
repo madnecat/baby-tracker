@@ -22,6 +22,7 @@ Chaque fichier `canvas/*.dc.html` s'ouvre directement dans un navigateur. Les pl
 - **Haute fidélité, téléphone** : `HF-Onboarding*`, `HF-Aujourdhui*`, `HF-Saisie*`, `HF-Journal`, `HF-Tendances`, `HF-Foyer*`, `HF-Reglages*`, `HF-Contractions`.
 - **Haute fidélité, tablettes et web** : `HF-Tailles1*`, `HF-Tailles2*`.
 - **Basse fidélité** : `Nav-*`, `Today`, `Journal`, `Tendances`, `Foyer`, `Onboarding`, `Reglages`, `Contractions`, `Tailles-*`, `Compte-MotDePasse`.
+- **Planches à part de B-011** (Adapter le design aux décisions prises) : `B011-*`, écrans G1.1 et suivants. Des propositions tant qu'elles ne sont pas intégrées dans les planches HF ; chacune dit quel écran elle complète ou remplace.
 - **Récapitulatifs des décisions** : `Recap-*`.
 
 Les planches de plus de 7 900 px sont découpées en parties (`-2`, `-3`…), parce que le canvas n'affiche pas une planche au-delà de 8 000 px.
