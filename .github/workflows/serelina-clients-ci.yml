@@ -66,10 +66,11 @@ jobs:
           path: serelina/**/build/reports/
           retention-days: 7
 
-  # Un Mac de GitHub (Apple Silicon), gratuit pour un dépôt public. `xcode-27` : macos-latest n'a que Xcode 26.
+  # Un Mac de GitHub (Apple Silicon), gratuit pour un dépôt public. Xcode 26 et pas 27 comme sur le Mac de Thomas :
+  # les machines `xcode-27` manquent chez GitHub (décembre 2026). À repasser en Xcode 27 quand elles arrivent vite.
   ios:
     name: App iPhone
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
