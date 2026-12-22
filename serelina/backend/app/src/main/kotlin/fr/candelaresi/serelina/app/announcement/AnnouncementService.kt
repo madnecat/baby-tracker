@@ -15,9 +15,9 @@ import fr.candelaresi.serelina.domain.account.AccountRules
 import fr.candelaresi.serelina.domain.announcement.Announcement
 import fr.candelaresi.serelina.domain.announcement.AnnouncementResult
 import fr.candelaresi.serelina.persistence.Database
-import fr.candelaresi.serelina.persistence.admin.deleteAnnouncement
-import fr.candelaresi.serelina.persistence.admin.findAnnouncement
-import fr.candelaresi.serelina.persistence.admin.replaceAnnouncement
+import fr.candelaresi.serelina.persistence.announcement.deleteAnnouncement
+import fr.candelaresi.serelina.persistence.announcement.findAnnouncement
+import fr.candelaresi.serelina.persistence.announcement.replaceAnnouncement
 import java.time.Clock
 import java.time.Instant
 

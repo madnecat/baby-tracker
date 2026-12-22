@@ -23,6 +23,9 @@ data class Announcement(
     companion object {
         const val TEXT_MAX = 500
 
+        /** Une date hors de ces bornes est une faute de frappe, et PostgreSQL refuserait les plus lointaines. */
+        private val DATES = Instant.parse("2020-01-01T00:00:00Z")..Instant.parse("2100-01-01T00:00:00Z")
+
         /** Une nouvelle annonce, ou le premier champ refusé. Un texte vide compte comme absent. [startsAt] absent : maintenant. */
         fun publish(textByLanguage: Map<String, String>, startsAt: Instant?, endsAt: Instant?, now: Instant): AnnouncementResult {
             val texts = textByLanguage.mapValues { it.value.trim() }.filterValues { it.isNotEmpty() }
@@ -32,6 +35,8 @@ data class Announcement(
                 texts.isEmpty() -> AnnouncementResult.Invalid("text", "Text is required in at least one language")
                 texts.values.any { it.length > TEXT_MAX } -> AnnouncementResult.Invalid("text", "Text must be at most $TEXT_MAX characters")
                 texts.values.any(::hasControlCharacter) -> AnnouncementResult.Invalid("text", "Text must not contain control characters")
+                start !in DATES -> AnnouncementResult.Invalid("startsAt", "Start must be between 2020 and 2100")
+                endsAt != null && endsAt !in DATES -> AnnouncementResult.Invalid("endsAt", "End must be between 2020 and 2100")
                 endsAt != null && endsAt <= start -> AnnouncementResult.Invalid("endsAt", "End must be after the start")
                 endsAt != null && endsAt <= now -> AnnouncementResult.Invalid("endsAt", "End must be in the future")
                 else -> AnnouncementResult.Valid(Announcement(AnnouncementId.random(), texts, start, endsAt))

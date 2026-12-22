@@ -27,22 +27,31 @@ data class Account(
 
     /** Pourquoi ce compte ne peut pas se connecter, une fois le mot de passe vérifié ; `null` s'il le peut. */
     fun signInRefusal(): SignInRefusal? = when {
-        !isVerified -> SignInRefusal.UNVERIFIED
         isBlocked -> SignInRefusal.BLOCKED
+        !isVerified -> SignInRefusal.UNVERIFIED
         else -> null
     }
+
+    /** L'état montré à l'administration (B-114). Le blocage passe d'abord : bloqué, même jamais confirmé. */
+    val status: AccountStatus
+        get() = when (signInRefusal()) {
+            SignInRefusal.BLOCKED -> AccountStatus.BLOCKED
+            SignInRefusal.UNVERIFIED -> AccountStatus.UNVERIFIED
+            null -> AccountStatus.ACTIVE
+        }
 
     /**
      * Ce que fait une nouvelle inscription sur cette adresse (api.md, `POST /auth/signup`) :
      * un compte confirmé ne change pas (l'adresse reçoit « vous avez déjà un compte ») ; un compte non
      * confirmé prend le nouveau prénom, le nouveau mot de passe et la nouvelle langue (personne ne bloque
-     * une adresse en l'inscrivant sans la confirmer), et ses anciens liens sont annulés par le service.
+     * une adresse en l'inscrivant sans la confirmer), et ses anciens liens sont annulés par le service. Bloqué avant
+     * d'être confirmé (B-114) : rien ne change, sinon une nouvelle inscription lèverait le blocage.
      */
     fun signupAgain(passwordHash: String, displayName: String, language: String, now: Instant): SignupAgain =
-        if (isVerified) {
-            SignupAgain.AlreadyVerified
-        } else {
-            SignupAgain.Replaced(copy(passwordHash = passwordHash, displayName = displayName, language = language, healthConsentAt = now))
+        when {
+            isVerified -> SignupAgain.AlreadyVerified
+            isBlocked -> SignupAgain.Blocked
+            else -> SignupAgain.Replaced(copy(passwordHash = passwordHash, displayName = displayName, language = language, healthConsentAt = now))
         }
 
     /** L'adresse est confirmée (le lien de l'e-mail l'a prouvée). Un compte bloqué ne l'est pas. */
@@ -78,7 +87,14 @@ data class Account(
 
 enum class SignInRefusal { UNVERIFIED, BLOCKED }
 
+enum class AccountStatus(val code: String) {
+    ACTIVE("active"),
+    UNVERIFIED("unverified"),
+    BLOCKED("blocked"),
+}
+
 sealed interface SignupAgain {
     data object AlreadyVerified : SignupAgain
+    data object Blocked : SignupAgain
     data class Replaced(val account: Account) : SignupAgain
 }

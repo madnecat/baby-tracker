@@ -71,7 +71,7 @@ serelina/deploy/
     ├── base/                   ce qui tourne en permanence (kubectl kustomize base)
     │   ├── namespace.yaml      le namespace serelina, conteneurs sans droits obligatoires
     │   ├── postgres.yaml       la base (StatefulSet), son disque, son nom serelina-db
-    │   ├── postgres/           scripts joués à la création de la base : comptes, puis mots de passe
+    │   ├── postgres/           scripts joués à la création de la base (comptes, mots de passe), et pg_hba.conf : qui peut s'y connecter
     │   ├── api.yaml            l'API (Deployment, 2 copies, sondes, limites) et son nom serelina-api
     │   ├── tunnel.yaml         le connecteur du tunnel Cloudflare « serelina »
     │   ├── backup.yaml         la sauvegarde de la nuit (CronJob)
@@ -275,6 +275,12 @@ kubectl -n serelina exec serelina-db-0 -- psql -U postgres -d serelina -tAc 'SEL
 
 Sinon, ce foyer verrait `GET /me` en erreur avec l'ancienne version : donner d'abord un prénom à l'enfant dans l'app (ou rester en 0.7.0). Le même cas existe pendant la mise à jour vers la 0.7.0, tant que les anciennes copies tournent : il ne peut pas se produire, puisque seule la 0.7.0 crée un enfant sans prénom.
 
+**Exception connue (B-114, migration `V008`)** : l'image de sauvegarde d'avant la 0.15.0 ne sait pas restaurer une copie d'avant `V008` par-dessus une base qui l'a jouée (« cannot drop schema serelina »). Seulement dans ce cas (retour à la 0.14.0 ou avant, **et** restauration), lancer d'abord, une fois le retour arrière fait :
+
+```sh
+kubectl -n serelina exec serelina-db-0 -- psql -U postgres -d serelina -c 'DROP FUNCTION serelina.admin_household_counts()'
+```
+
 Si une migration a cassé des données (cas rare, que la règle ci-dessus et les tests doivent éviter) : **d'abord** `scripts/rollback.sh <commit d'avant>` (l'ancienne image accepte encore le nouveau schéma), **puis** restaurer la sauvegarde d'avant migration (`scripts/snapshots.sh`, étiquette `pre_migration`). Dans l'autre ordre, l'API récente redémarrerait sur un schéma trop ancien et ne serait jamais prête.
 
 ## Si une migration échoue
@@ -292,7 +298,7 @@ scripts/snapshots.sh            # la liste : date, type (nightly, pre_migration)
 scripts/restore.sh <identifiant>
 ```
 
-Il demande de taper « restaurer », arrête l'API et la sauvegarde de la nuit, rejoue la sauvegarde (le superutilisateur `postgres` supprime puis recrée les tables du schéma `serelina`, **en une seule transaction** : si une étape échoue, la base reste comme avant), puis redémarre l'API et la sauvegarde ; il les redémarre aussi s'il s'arrête en route (erreur, Ctrl-C). Tout ce qui a été écrit après la sauvegarde est perdu. L'image de l'API doit accepter le schéma de la sauvegarde : pour revenir avant une migration, faire d'abord le retour arrière (section précédente).
+Il demande de taper « restaurer », arrête l'API et la sauvegarde de la nuit, rejoue la sauvegarde (le superutilisateur `postgres` supprime tout le schéma `serelina`, puis recrée celui de la sauvegarde, **en une seule transaction** : si une étape échoue, la base reste comme avant), puis redémarre l'API et la sauvegarde ; il les redémarre aussi s'il s'arrête en route (erreur, Ctrl-C). Tout ce qui a été écrit après la sauvegarde est perdu. L'image de l'API doit accepter le schéma de la sauvegarde : pour revenir avant une migration, faire d'abord le retour arrière (section précédente).
 
 **Si le VPS est perdu** : réinstaller k3s (étapes 1 et 2), recréer les Secrets avec `create-secrets.sh` en donnant **le même dépôt restic**, puis remplacer le mot de passe restic tiré au hasard par celui du gestionnaire de mots de passe (« Changer un secret »), déployer, et restaurer la dernière sauvegarde.
 
@@ -353,7 +359,8 @@ Un compte PostgreSQL à soi, en lecture seule (comme un login SQL Server avec `d
 4. Se connecter à `localhost:15432`, base `serelina`, compte `thomas` (DBeaver, VS Code, `psql`…).
 
 - **Les tables des foyers paraissent vides** : la règle par ligne s'applique à ce compte aussi. Les comptes, les sauvegardes et le journal se lisent.
-- **Le mot de passe n'est pas vérifié par ce chemin** : PostgreSQL fait confiance aux connexions venues de l'intérieur de son pod, et `port-forward` arrive par là. La vraie protection est l'accès SSH au VPS.
+- **Garder ce mot de passe comme celui de `postgres`** : ce compte n'écrit rien, mais il lit les adresses e-mail et les empreintes des mots de passe.
+- **Un mot de passe est toujours demandé**, même par ce tunnel (`base/postgres/pg_hba.conf`, depuis la 0.15.0). Fermer les deux terminaux quand on a fini.
 - **Après une reconstruction du serveur** : une restauration ne ramène pas ce compte ; relancer l'étape 1.
 
 ## Vérifier le temps réel en ligne (au jalon « API utilisable par un client »)

@@ -9,7 +9,8 @@ enum class AdminActionKind(val code: String) {
 
     companion object {
         /** Une action déjà en base, donc déjà vérifiée (contrainte CHECK). */
-        fun trusted(stored: String): AdminActionKind = entries.first { it.code == stored }
+        fun trusted(stored: String): AdminActionKind =
+            requireNotNull(entries.firstOrNull { it.code == stored }) { "unknown admin action in database" }
     }
 }
 
@@ -23,5 +24,8 @@ enum class AdminReason(val code: String) {
     companion object {
         /** Le motif de ce texte, ou `null` s'il n'en est pas un. */
         fun parse(code: String): AdminReason? = entries.firstOrNull { it.code == code }
+
+        /** Un motif déjà en base, donc déjà vérifié (contrainte CHECK). */
+        fun trusted(stored: String): AdminReason = requireNotNull(parse(stored)) { "unknown admin reason in database" }
     }
 }

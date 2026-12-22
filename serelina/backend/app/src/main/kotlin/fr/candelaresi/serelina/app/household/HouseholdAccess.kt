@@ -1,11 +1,13 @@
 package fr.candelaresi.serelina.app.household
 
+import fr.candelaresi.serelina.app.auth.unauthenticated
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.app.logging.LogField
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.persistence.Database
+import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.household.MembershipRow
 import fr.candelaresi.serelina.persistence.household.findMembership
 import fr.candelaresi.serelina.persistence.household.lockHousehold
@@ -93,6 +95,8 @@ class HouseholdAccess(private val database: Database) {
             denied(id)
             throw forbiddenRole()
         }
+        // Un blocage (B-114) prend le même verrou : une requête commencée juste avant lui n'écrit plus rien après.
+        if (findAccount(accountId)?.isBlocked != false) throw unauthenticated()
         block(again)
     }
 

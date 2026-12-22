@@ -25,3 +25,7 @@ configMapGenerator:
     files:
       - postgres/01-roles.sql
       - postgres/02-passwords.sh
+  # Qui peut se connecter à la base. Un changement redémarre la base (nouveau nom de ConfigMap).
+  - name: serelina-db-hba
+    files:
+      - postgres/pg_hba.conf

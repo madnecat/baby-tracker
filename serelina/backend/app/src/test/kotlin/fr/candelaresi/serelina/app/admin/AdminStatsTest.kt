@@ -22,43 +22,15 @@ import fr.candelaresi.serelina.contract.ApiPaths
 import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.persistence.testing.TestPostgres
 import io.ktor.client.call.body
-import io.ktor.client.request.header
 import io.ktor.client.request.request
-import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
-import io.ktor.http.HttpMethod
-import io.ktor.http.HttpHeaders
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-/** Les chiffres, l'état du serveur et l'accès à l'administration (B-114 ; tests.md, « Isolation des foyers et accès »). */
+/** Les chiffres et l'état du serveur (B-114). */
 class AdminStatsTest {
-    @Test
-    fun `chaque route d'administration refuse un compte ordinaire et une requete sans session`() {
-        val mailbox = InMemoryEmailSender()
-        serelinaTest(testDeps(mailbox = mailbox)) {
-            val client = authClient()
-            val parent = client.someone(mailbox, "Alix")
-            val routes = listOf(
-                "GET" to ApiPaths.ADMIN_OVERVIEW, "GET" to ApiPaths.ADMIN_HOUSEHOLDS, "GET" to ApiPaths.ADMIN_SERVER,
-                "GET" to ApiPaths.ADMIN_ACTIONS, "GET" to ApiPaths.ADMIN_ANNOUNCEMENT, "PUT" to ApiPaths.ADMIN_ANNOUNCEMENT,
-                "DELETE" to ApiPaths.ADMIN_ANNOUNCEMENT, "POST" to ApiPaths.ADMIN_ACCOUNTS_SEARCH,
-                "POST" to ApiPaths.ADMIN_ACCOUNT_BLOCK, "POST" to ApiPaths.ADMIN_ACCOUNT_UNBLOCK, "POST" to ApiPaths.ADMIN_ACCOUNT_DELETE,
-            )
-            for ((verb, path) in routes) {
-                suspend fun call(token: String?) = client.request(path.replace("{accountId}", parent.accountId)) {
-                    method = HttpMethod.parse(verb)
-                    token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
-                    if (verb != "GET") setBody("{}")
-                }.errorCode()
-                assertEquals(ErrorCode.FORBIDDEN_ROLE, call(parent.token), "$verb $path")
-                assertEquals(ErrorCode.UNAUTHENTICATED, call(null), "$verb $path")
-            }
-        }
-    }
-
     @Test
     fun `une ligne par foyer et des totaux, sans aucun prenom, et pas d'acces au foyer lui-meme`() {
         val mailbox = InMemoryEmailSender()

@@ -54,7 +54,12 @@ data class AdminAccountResponse(
 )
 
 @Serializable
-data class AdminAccountHousehold(val id: String, val role: String)
+data class AdminAccountHousehold(
+    val id: String,
+    val role: String,
+    /** Le seul parent : supprimer ce compte supprime aussi le foyer et ses données. */
+    val lastParent: Boolean,
+)
 
 /** `POST /v1/admin/accounts/{accountId}/block` et `…/delete`. Répond `204`. */
 @Serializable

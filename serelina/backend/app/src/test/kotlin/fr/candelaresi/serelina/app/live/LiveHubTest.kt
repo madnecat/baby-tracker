@@ -7,6 +7,7 @@ import fr.candelaresi.serelina.domain.household.Role
 import fr.candelaresi.serelina.persistence.live.LiveListener
 import fr.candelaresi.serelina.persistence.live.LiveSignal
 import kotlinx.coroutines.runBlocking
+import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -21,8 +22,8 @@ class LiveHubTest {
     @Test
     fun `une app trop lente est debranchee quand sa file est pleine, les autres non`() = runBlocking {
         val home = HouseholdId.random()
-        val slow = connection(home).also(hub::register)
-        val fast = connection(home).also(hub::register)
+        val slow = connection(home).also { hub.register(it) }
+        val fast = connection(home).also { hub.register(it) }
         var received = 0
         repeat(65) {
             hub.dispatch(LiveSignal.Notice(home, "event"))
@@ -36,19 +37,22 @@ class LiveHubTest {
 
     @Test
     fun `un avis ne va qu'aux connexions de son foyer`() {
-        val here = connection(HouseholdId.random()).also(hub::register)
-        val elsewhere = connection(HouseholdId.random()).also(hub::register)
+        val here = connection(HouseholdId.random()).also { hub.register(it) }
+        val elsewhere = connection(HouseholdId.random()).also { hub.register(it) }
         hub.dispatch(LiveSignal.Notice(here.householdId, "event"))
         assertTrue(here.queue.tryReceive().isSuccess)
         assertTrue(elsewhere.queue.tryReceive().isFailure)
     }
 
     @Test
-    fun `le plafond compte par session, et une connexion fermee libere sa place`() {
-        val open = List(LiveHub.MAX_PER_SESSION) { connection(HouseholdId.random(), "a").also(hub::register) }
-        assertTrue(hub.isFull("a"))
-        assertFalse(hub.isFull("b"))
-        hub.unregister(open.first())
-        assertFalse(hub.isFull("a"))
+    fun `le plafond compte par compte, meme en ouvrant tout en meme temps, et une connexion fermee libere sa place`() {
+        val account = AccountId.random()
+        fun attempt() = LiveConnection(HouseholdId.random(), account, UUID.randomUUID().toString(), Role.PARENT)
+        val opened = List(100) { attempt() }.parallelStream().filter(hub::register).toList()
+        assertEquals(LiveHub.MAX_PER_ACCOUNT, opened.size)
+        assertTrue(hub.register(connection(HouseholdId.random())), "un autre compte n'est pas gêné")
+        hub.unregister(opened.first())
+        assertFalse(hub.isFull(account))
+        assertTrue(hub.register(attempt()))
     }
 }

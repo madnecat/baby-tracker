@@ -562,4 +562,4 @@ Saisies, minuteurs et temps réel. Pas de migration : la table `events` de V002 
 2. **Tables déjà là** (V001) : `admins`, `admin_actions`, `announcements`, `backup_runs`. L'API lit la première et la dernière sans pouvoir y écrire.
 3. **`admins` se remplit sur le serveur** : `deploy/k3s/scripts/admin.sh`. En local : `serelina/local/admin-demo.sql`.
 4. **Une seule annonce** : publier remplace la précédente, avec un nouvel identifiant.
-5. **Compte PostgreSQL personnel** : rôle intégré `pg_read_all_data`, transactions en lecture seule par défaut, aucun droit d'écriture. Sans foyer déclaré, les tables des foyers paraissent vides. Il voit en revanche les tables centrales, adresses e-mail et hachages compris.
+5. **Compte PostgreSQL personnel** : rôle intégré `pg_read_all_data`, transactions en lecture seule par défaut, aucun droit d'écriture. Sans foyer déclaré, les tables des foyers paraissent vides. Il lit en revanche les tables centrales (adresses e-mail et hachages compris), les empreintes des mots de passe PostgreSQL, et un foyer s'il le déclare exprès (`set_config`).

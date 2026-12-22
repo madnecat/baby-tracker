@@ -43,6 +43,8 @@ spec:
             - log_connections=on
             - -c
             - log_disconnections=on
+            - -c
+            - hba_file=/etc/serelina/pg_hba.conf # B-114 : un mot de passe, même par port-forward
           env:
             - name: POSTGRES_DB
               value: serelina
@@ -90,6 +92,9 @@ spec:
             - name: init
               mountPath: /docker-entrypoint-initdb.d
               readOnly: true
+            - name: hba
+              mountPath: /etc/serelina
+              readOnly: true
             - name: secrets
               mountPath: /run/secrets/db
               readOnly: true
@@ -100,6 +105,9 @@ spec:
           configMap:
             name: serelina-db-init
             defaultMode: 0555 # exécutables : l'image postgres lance le .sh au lieu de le charger dans son propre shell
+        - name: hba
+          configMap:
+            name: serelina-db-hba
         - name: secrets
           secret:
             secretName: serelina-db # créé par scripts/create-secrets.sh, jamais commité

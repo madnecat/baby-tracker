@@ -2,7 +2,6 @@ package fr.candelaresi.serelina.persistence.admin
 
 import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.persistence.Database
-import fr.candelaresi.serelina.persistence.DatabaseSettings
 import fr.candelaresi.serelina.persistence.testing.TestData
 import fr.candelaresi.serelina.persistence.testing.TestPostgres
 import java.sql.SQLException
@@ -54,8 +53,7 @@ class AdminCountsTest {
 
     @Test
     fun `seule l'app peut appeler la fonction`() {
-        val backup: DatabaseSettings = TestPostgres.backupSettings
-        TestPostgres.connect(backup).use { conn ->
+        TestPostgres.connect(TestPostgres.backupSettings).use { conn ->
             val e = assertFailsWith<SQLException> { conn.createStatement().use { it.executeQuery("SELECT * FROM admin_household_counts()") } }
             assertEquals("42501", e.sqlState)
         }

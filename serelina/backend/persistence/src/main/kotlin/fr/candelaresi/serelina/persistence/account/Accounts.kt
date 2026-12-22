@@ -124,7 +124,7 @@ fun JdbcTransaction.deleteAbandonedAccounts(now: Instant, limit: Int = 100): Int
     return AccountsTable.deleteWhere { AccountsTable.id inSubQuery abandoned }
 }
 
-/** Jamais confirmé, et plus aucun lien de confirmation valable. */
+/** Jamais confirmé, et plus aucun lien de confirmation valable. Un compte bloqué reste : l'effacer lèverait le blocage. */
 private fun isAbandoned(now: Instant): Op<Boolean> {
     val validVerifyLink = EmailTokensTable.select(EmailTokensTable.tokenHash).where {
         (EmailTokensTable.accountId eq AccountsTable.id) and
@@ -132,7 +132,7 @@ private fun isAbandoned(now: Instant): Op<Boolean> {
             EmailTokensTable.usedAt.isNull() and
             (EmailTokensTable.expiresAt greater now)
     }
-    return AccountsTable.emailVerifiedAt.isNull() and notExists(validVerifyLink)
+    return AccountsTable.emailVerifiedAt.isNull() and AccountsTable.blockedAt.isNull() and notExists(validVerifyLink)
 }
 
 /** Combien de comptes (B-114) : confirmés, pas encore confirmés, et parmi ceux-ci ceux dont le lien a expiré. */

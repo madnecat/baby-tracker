@@ -2,7 +2,15 @@
 --   docker compose exec -T db psql -U postgres -d serelina < local/admin-demo.sql
 -- Adresse admin.demo@example.test, mot de passe « serelina-demo-2026 » (celui du foyer de démo).
 -- L'API ne sait pas écrire dans `admins` : en prod, c'est deploy/k3s/scripts/admin.sh qui le fait.
+\set ON_ERROR_STOP on
 SET search_path = serelina;
+
+-- Garde-fou : ce mot de passe est public. Une base qui a déjà été sauvegardée n'est pas une base locale.
+DO $$ BEGIN
+    IF EXISTS (SELECT 1 FROM backup_runs) THEN
+        RAISE EXCEPTION 'cette base a des sauvegardes : ce n''est pas une base locale, rien n''est créé';
+    END IF;
+END $$;
 
 INSERT INTO accounts (email, email_verified_at, password_hash, display_name, language, health_consent_at)
 SELECT 'admin.demo@example.test', now(),

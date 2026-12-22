@@ -1,7 +1,7 @@
-package fr.candelaresi.serelina.persistence.admin
+package fr.candelaresi.serelina.persistence.announcement
 
 import fr.candelaresi.serelina.domain.announcement.Announcement
-import fr.candelaresi.serelina.persistence.account.lockAttemptKey
+import fr.candelaresi.serelina.persistence.lockUntilCommit
 import fr.candelaresi.serelina.persistence.schema.AnnouncementsTable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -28,7 +28,7 @@ fun JdbcTransaction.findAnnouncement(): Announcement? =
 
 fun JdbcTransaction.replaceAnnouncement(announcement: Announcement, now: Instant) {
     // Deux publications en même temps passent l'une après l'autre : il n'en reste qu'une.
-    lockAttemptKey("announcement")
+    lockUntilCommit("announcement")
     AnnouncementsTable.deleteAll()
     AnnouncementsTable.insert {
         it[id] = announcement.id

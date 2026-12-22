@@ -11,6 +11,7 @@ import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.app.logging.LogField
 import fr.candelaresi.serelina.app.logging.withAccount
 import fr.candelaresi.serelina.contract.AdminAccountActionRequest
+import fr.candelaresi.serelina.contract.AdminAccountHousehold
 import fr.candelaresi.serelina.contract.AdminAccountResponse
 import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.contract.SearchAccountRequest
@@ -19,7 +20,9 @@ import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.account.EmailAddress
 import fr.candelaresi.serelina.domain.admin.AdminActionKind
 import fr.candelaresi.serelina.domain.admin.AdminReason
+import fr.candelaresi.serelina.domain.household.AccountClosure
 import fr.candelaresi.serelina.persistence.Database
+import fr.candelaresi.serelina.persistence.Database.Companion.declare
 import fr.candelaresi.serelina.persistence.account.accountCreatedAt
 import fr.candelaresi.serelina.persistence.account.blockAccount
 import fr.candelaresi.serelina.persistence.account.deleteAllSessions
@@ -30,6 +33,7 @@ import fr.candelaresi.serelina.persistence.account.lastSessionUse
 import fr.candelaresi.serelina.persistence.account.unblockAccount
 import fr.candelaresi.serelina.persistence.admin.insertAdminAction
 import fr.candelaresi.serelina.persistence.household.findMembership
+import fr.candelaresi.serelina.persistence.household.loadHousehold
 import fr.candelaresi.serelina.persistence.household.revokeInvitationsBy
 import fr.candelaresi.serelina.persistence.live.LiveSignal
 import fr.candelaresi.serelina.persistence.live.publishLive
@@ -52,12 +56,19 @@ class AdminAccountService(
         return database.central {
             val account = findAccountByEmail(email) ?: throw notFound()
             account.toAdminResponse(
-                membership = findMembership(account.id),
+                household = householdOf(account.id),
                 createdAt = checkNotNull(accountCreatedAt(account.id)),
                 lastUsedAt = lastSessionUse(account.id),
                 isAdmin = isAdmin(account.id),
             )
         }
+    }
+
+    private fun JdbcTransaction.householdOf(accountId: AccountId): AdminAccountHousehold? {
+        val membership = findMembership(accountId) ?: return null
+        declare(Database.HOUSEHOLD_SETTING, membership.householdId.toString())
+        val ends = loadHousehold(membership.householdId).closeAccount(accountId) is AccountClosure.HouseholdEnds
+        return AdminAccountHousehold(membership.householdId.toString(), membership.role.code, lastParent = ends)
     }
 
     /**

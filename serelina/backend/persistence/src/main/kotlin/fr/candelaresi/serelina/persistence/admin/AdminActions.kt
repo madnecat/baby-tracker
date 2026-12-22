@@ -36,7 +36,7 @@ fun JdbcTransaction.listAdminActions(limit: Int): List<AdminActionRow> =
             AdminActionRow(
                 action = AdminActionKind.trusted(it[AdminActionsTable.action]),
                 targetAccountId = it[AdminActionsTable.targetAccountId],
-                reason = it[AdminActionsTable.reason]?.let(AdminReason::parse),
+                reason = it[AdminActionsTable.reason]?.let(AdminReason::trusted),
                 createdAt = it[AdminActionsTable.createdAt],
             )
         }

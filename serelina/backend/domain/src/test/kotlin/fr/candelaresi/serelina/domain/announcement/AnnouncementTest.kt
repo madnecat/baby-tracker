@@ -30,6 +30,8 @@ class AnnouncementTest {
         assertEquals("text", refusedField(mapOf("fr" to "a\u0000b")))
         assertEquals("endsAt", refusedField(startsAt = now.plusSeconds(60), endsAt = now.plusSeconds(60)))
         assertEquals("endsAt", refusedField(startsAt = now.minusSeconds(60), endsAt = now))
+        assertEquals("startsAt", refusedField(startsAt = Instant.MIN))
+        assertEquals("endsAt", refusedField(endsAt = Instant.MAX))
         assertIs<AnnouncementResult.Valid>(Announcement.publish(mapOf("fr" to "a\nb" + "x".repeat(497)), null, null, now))
     }
 }

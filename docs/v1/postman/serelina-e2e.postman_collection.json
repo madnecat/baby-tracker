@@ -23473,7 +23473,7 @@
                 "exec": [
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                   "const body = pm.response.json();",
-                  "pm.test('le compte, son foyer et son rôle', () => { pm.expect(body.id).to.eql(pm.collectionVariables.get('accountA')); pm.expect(body.household.id).to.eql(pm.collectionVariables.get('householdId')); pm.expect(body.household.role).to.eql('parent'); });",
+                  "pm.test('le compte, son foyer (seul parent) et son rôle', () => { pm.expect(body.household.lastParent).to.eql(true); pm.expect(body.id).to.eql(pm.collectionVariables.get('accountA')); pm.expect(body.household.id).to.eql(pm.collectionVariables.get('householdId')); pm.expect(body.household.role).to.eql('parent'); });",
                   "pm.test('actif, déjà utilisé', () => { pm.expect(body.status).to.eql('active'); pm.expect(body.isAdmin).to.eql(false); pm.expect(body.lastUsedAt).to.be.a('string'); });"
                 ]
               }
