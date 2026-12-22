@@ -1,6 +1,5 @@
 // L'app Android (clients/android). Kotlin est fourni par le plugin d'Android lui-même (AGP 9).
 import org.gradle.accessors.dm.LibrariesForLibs
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
@@ -16,15 +15,15 @@ android {
         targetSdk = ANDROID_COMPILE_SDK
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.toVersion(ANDROID_JVM_TARGET.target)
+        targetCompatibility = JavaVersion.toVersion(ANDROID_JVM_TARGET.target)
     }
 }
 
 kotlin {
     jvmToolchain(libs.versions.jdk.get().toInt())
     compilerOptions {
-        jvmTarget = JvmTarget.JVM_17
+        jvmTarget = ANDROID_JVM_TARGET
         allWarningsAsErrors = true
     }
 }

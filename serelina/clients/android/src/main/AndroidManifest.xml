@@ -3,9 +3,11 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- allowBackup=false : des données de santé ne partent pas dans la sauvegarde Google du téléphone. -->
+    <!-- Des données de santé ne partent ni dans la sauvegarde Google (allowBackup), ni vers un nouveau téléphone
+         (dataExtractionRules, Android 12 et plus) : on se reconnecte. -->
     <application
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="Serelina"
         android:supportsRtl="true"

@@ -20,7 +20,7 @@ const val PRODUCTION_API = "https://api-serelina.candelaresi.fr"
  * `HttpClient` est celui de Ktor, l'équivalent de `HttpClient` en .NET. Ktor choisit tout seul le moteur
  * de la plateforme : OkHttp sur Android, NSURLSession sur iOS, `fetch` sur le web.
  */
-class SerelinaApi(private val baseUrl: String, httpClient: HttpClient = HttpClient()) : AutoCloseable {
+internal class SerelinaApi(private val baseUrl: String, private val httpClient: HttpClient = HttpClient()) : AutoCloseable {
     private val http = httpClient.config {
         // Une réponse autre que 2xx lève une exception, comme `EnsureSuccessStatusCode()`.
         expectSuccess = true
@@ -31,5 +31,9 @@ class SerelinaApi(private val baseUrl: String, httpClient: HttpClient = HttpClie
     /** `GET /v1/version`, sans connexion. `suspend` se lit comme `async` en C#. */
     suspend fun version(): VersionResponse = http.get(baseUrl + ApiPaths.VERSION).body()
 
-    override fun close() = http.close()
+    override fun close() {
+        http.close()
+        // `config` a créé un second client sur le même moteur : il ne s'arrête que quand les deux sont fermés.
+        httpClient.close()
+    }
 }

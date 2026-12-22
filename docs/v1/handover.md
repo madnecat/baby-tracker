@@ -92,6 +92,9 @@
   - **Android lit la version JVM de `api-contract`** (compilée pour Java 17) : le backend et son image n'ont pas besoin du SDK Android.
   - **Onde Material retirée sur iOS** (`platformHasRipple`). L'atténuation à l'appui → **C-202** (Design system en Compose).
   - **Signature iOS** : l'équipe Apple est dans `clients/ios/Config/Signature.local.xcconfig`, jamais commité. Les versions debug ont un identifiant en `.dev`, pour ne pas réserver l'identifiant final.
+  - **À savoir** : Android et iPhone parlent à l'API **en ligne**, même en debug. À régler au début de **C-216** (Accès à l'API côté app), avant tout essai d'inscription.
+  - **Version** : elle s'écrit dans `serelina/gradle.properties` **et** `clients/ios/Config/Serelina.xcconfig`, sinon la CI des apps échoue.
+  - **Trois relectures faites** ; ce qui reste pour le design (contraste en paysage et sur la maquette H7.1, phrase anglaise à valider) est dans `design/todo.md`, C-204.
   - **Reporté de C-201** : identifiant d'app définitif (`fr.candelaresi.serelina` en attendant) → **HB-002** (Identifiant d'app, nom sur les stores, recherche de marque) ; connexion, erreurs par code, temps réel → **C-216** (accès à l'API côté app) ; police Inter, thèmes, composants → **C-202** ; image et mise en ligne de l'app web (`plan.md`, « Cartes à ajouter ») → pas de carte, le web vient après Android et iOS.
 - **Prochaine carte** : C-202 (Design system en Compose), sur feu vert de Thomas (une carte à la fois). Voir `plan.md`.
 - **Mise en ligne de la 0.7.0** : sur le VPS, dans `~/serelina` : `git pull` puis `serelina/deploy/k3s/scripts/deploy.sh c5b3da83bb5e9bfbd7d9d339707ea51f629452c7` (commit de merge de la PR #54 ; la migration `V005` passe avant les pods).

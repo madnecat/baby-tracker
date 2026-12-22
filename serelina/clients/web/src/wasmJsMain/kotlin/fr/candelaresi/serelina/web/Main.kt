@@ -12,6 +12,9 @@ private const val LOCAL_API = "http://localhost:8090"
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
+    // Le lecteur d'écran prend la voix de la langue affichée : français ou, par défaut, anglais (composeResources).
+    val language = if (window.navigator.language.startsWith("fr")) "fr" else "en"
+    document.documentElement?.setAttribute("lang", language)
     val api = if (window.location.hostname == "localhost") LOCAL_API else PRODUCTION_API
     ComposeViewport(document.body!!) { SerelinaApp(api) }
 }

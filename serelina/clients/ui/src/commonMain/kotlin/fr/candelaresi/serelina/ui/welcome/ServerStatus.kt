@@ -3,14 +3,14 @@ package fr.candelaresi.serelina.ui.welcome
 import kotlinx.coroutines.CancellationException
 
 /** Ce que l'écran sait du serveur. `sealed` : la liste des cas est fermée, le compilateur vérifie qu'on les traite tous. */
-sealed interface ServerStatus {
+internal sealed interface ServerStatus {
     data object Checking : ServerStatus
     data class Reachable(val version: String) : ServerStatus
     data object Unreachable : ServerStatus
 }
 
 /** Demande sa version au serveur. Une panne devient un état à afficher, jamais un plantage. */
-suspend fun checkServer(loadServerVersion: suspend () -> String): ServerStatus =
+internal suspend fun checkServer(loadServerVersion: suspend () -> String): ServerStatus =
     try {
         ServerStatus.Reachable(loadServerVersion())
     } catch (e: CancellationException) {

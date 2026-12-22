@@ -18,8 +18,20 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
+/** Un outil publié en archive à télécharger, pas dans un dépôt Maven. */
+fun RepositoryHandler.toolArchive(label: String, url: String, pattern: String, group: String, module: String) {
+    ivy(url) {
+        name = label
+        patternLayout { artifact(pattern) }
+        metadataSources { artifact() }
+        content { includeModule(group, module) }
+    }
+}
+
 dependencyResolutionManagement {
-    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+    // Seuls les dépôts écrits ici servent. PREFER et pas FAIL : pour le web, le plugin Kotlin ajoute lui-même les
+    // adresses de ses outils aux modules ; elles sont ignorées, au profit de celles déclarées plus bas.
+    repositoriesMode = RepositoriesMode.PREFER_SETTINGS
     repositories {
         mavenCentral()
         // Les bibliothèques d'Android (AndroidX), et rien d'autre.
@@ -30,6 +42,10 @@ dependencyResolutionManagement {
                 includeGroupAndSubgroups("com.google")
             }
         }
+        // Les outils du build web (Wasm), chacun depuis son site officiel, et rien d'autre.
+        toolArchive("Node.js", "https://nodejs.org/dist", "v[revision]/[artifact](-v[revision]-[classifier]).[ext]", "org.nodejs", "node")
+        toolArchive("Yarn", "https://github.com/yarnpkg/yarn/releases/download", "v[revision]/[artifact](-v[revision]).[ext]", "com.yarnpkg", "yarn")
+        toolArchive("Binaryen", "https://github.com/WebAssembly/binaryen/releases/download", "version_[revision]/[module]-version_[revision]-[classifier].[ext]", "com.github.webassembly", "binaryen")
     }
 }
 

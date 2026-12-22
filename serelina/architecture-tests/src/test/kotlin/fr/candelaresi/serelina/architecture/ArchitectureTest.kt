@@ -75,15 +75,17 @@ class ArchitectureTest {
 
     @Test
     fun `les apps ne connaissent que le contrat d'API et clients-ui`() {
-        val allowed = listOf("contract", "ui", "android", "web").map { "fr.candelaresi.serelina.$it." }
-        val bad = listOf("clients/ui", "clients/android", "clients/web").flatMap(::importsOf).filter { (_, name) ->
-            name.startsWith("fr.candelaresi.serelina.") && allowed.none(name::startsWith)
+        mapOf(
+            "clients/ui" to listOf("contract", "ui"),
+            "clients/android" to listOf("contract", "ui", "android"),
+            "clients/web" to listOf("contract", "ui", "web"),
+        ).forEach { (module, packages) ->
+            val allowed = packages.map { "fr.candelaresi.serelina.$it." }
+            val bad = importsOf(module).filter { (_, name) ->
+                name.startsWith("fr.candelaresi.serelina.") && allowed.none(name::startsWith)
+            }
+            check(bad.isEmpty()) { "$module importe : $bad" }
         }
-        check(bad.isEmpty()) { "une app importe : $bad" }
-        val shell = importsOf("clients/ui").filter { (_, name) ->
-            name.startsWith("fr.candelaresi.serelina.android.") || name.startsWith("fr.candelaresi.serelina.web.")
-        }
-        check(shell.isEmpty()) { "clients/ui importe une des apps qui l'affichent : $shell" }
     }
 
     @Test

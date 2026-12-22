@@ -6,7 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-class BrandTest {
+class BrandGradientTest {
     @Test
     fun le_degrade_suit_la_convention_de_css() {
         // 180° : de haut en bas.

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -53,7 +54,7 @@ import org.jetbrains.compose.resources.stringResource
  * (écrans de bienvenue et de compte), qui remplacera la ligne du serveur.
  */
 @Composable
-fun WelcomeScreen(loadServerVersion: suspend () -> String) {
+internal fun WelcomeScreen(loadServerVersion: suspend () -> String) {
     // Un état observé par Compose : le changer redessine l'écran (comme `INotifyPropertyChanged`, sans l'écrire).
     var status by remember { mutableStateOf<ServerStatus>(ServerStatus.Checking) }
     var attempt by remember { mutableIntStateOf(0) }
@@ -81,7 +82,7 @@ private fun WelcomeContent(status: ServerStatus, onRetry: () -> Unit) {
     ) {
         Image(painterResource(Res.drawable.symbol_on_dark), contentDescription = null, Modifier.size(132.dp))
         Spacer(Modifier.height(24.dp))
-        Image(painterResource(Res.drawable.wordmark_cream), stringResource(Res.string.app_name), Modifier.height(18.dp))
+        Image(painterResource(Res.drawable.wordmark_cream), stringResource(Res.string.app_name), Modifier.height(16.dp))
         Spacer(Modifier.height(24.dp))
         Text(
             stringResource(Res.string.welcome_tagline),
@@ -89,6 +90,7 @@ private fun WelcomeContent(status: ServerStatus, onRetry: () -> Unit) {
             color = BrandColors.Cream,
             fontSize = 17.sp,
             lineHeight = 24.sp,
+            letterSpacing = 0.sp,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(32.dp))
@@ -111,11 +113,22 @@ private fun ServerLine(status: ServerStatus, onRetry: () -> Unit) {
             color = BrandColors.Cream,
             fontSize = 13.sp,
             lineHeight = 18.sp,
+            letterSpacing = 0.sp,
             textAlign = TextAlign.Center,
         )
         if (status == ServerStatus.Unreachable) {
-            TextButton(onRetry, Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(Res.string.server_retry), color = BrandColors.Cream, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            TextButton(
+                onRetry,
+                Modifier.heightIn(min = 48.dp),
+                // Colore le texte et l'onde (design-system.md, § 5).
+                colors = ButtonDefaults.textButtonColors(contentColor = BrandColors.Cream),
+            ) {
+                Text(
+                    stringResource(Res.string.server_retry),
+                    fontSize = 15.sp,
+                    letterSpacing = 0.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
         }
     }

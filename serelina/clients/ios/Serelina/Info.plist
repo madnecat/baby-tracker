@@ -11,6 +11,9 @@
 		<string>en</string>
 		<string>fr</string>
 	</array>
+	<!-- Heure et batterie claires pendant le lancement ; ensuite, SerelinaApp.swift décide. -->
+	<key>UIStatusBarStyle</key>
+	<string>UIStatusBarStyleLightContent</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

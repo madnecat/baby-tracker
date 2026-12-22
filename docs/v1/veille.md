@@ -101,7 +101,7 @@ On ne court pas après chaque version : on suit les versions **stables et suppor
 | iOS | 16 au minimum | `serelina/clients/ios/Serelina.xcodeproj` |
 | Xcode | 27.3 | le Mac de Thomas |
 
-**Kotlin, Gradle, Android Gradle Plugin et Xcode vont ensemble** : avant de monter l'un, lire le [tableau de compatibilité de Kotlin](https://kotlinlang.org/docs/multiplatform/multiplatform-compatibility-guide.html). Kotlin 2.5.0 y est annoncé jusqu'à Gradle 9.8.1, AGP 9.4.1 et Xcode 27.0. Nous avons Gradle 9.9.4 (depuis B-101) et Xcode 27.3, un peu au-dessus : ça compile, et la prochaine version de Kotlin devrait les couvrir. Une PR Dependabot qui monte AGP au-dessus de 9.4.1 attend cette version.
+**Kotlin, Gradle, Android Gradle Plugin et Xcode vont ensemble** : avant de monter l'un, lire le [tableau de compatibilité de Kotlin](https://kotlinlang.org/docs/multiplatform/multiplatform-compatibility-guide.html). Kotlin 2.5.0 y est annoncé jusqu'à Gradle 9.8.1, AGP 9.4.1 et Xcode 27.0. Nous avons Gradle 9.9.4 (depuis B-101) et Xcode 27.3, un peu au-dessus : ça compile, et la prochaine version de Kotlin devrait les couvrir. Dependabot met Kotlin, Compose et AGP dans une PR à part (`outils-apps`) : si elle monte AGP au-dessus de 9.4.1, elle attend cette version, sans bloquer les autres.
 
 **PostgreSQL 18 plutôt que 19** : la 19.0 venait de sortir au moment du squelette. On passe en 19 à sa première ou deuxième version corrective, avant la première bascule d'une famille (`operations.md`, « Migrer une famille depuis la 0.20 ») pour ne pas avoir à migrer une base pleine juste après. Au 22 décembre 2026, seule la 19.0 existe.
 

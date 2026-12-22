@@ -7,6 +7,10 @@ updates:
     schedule: { interval: weekly, day: monday }
     open-pull-requests-limit: 5
     groups:
+      # En premier : une dépendance va dans le premier groupe qui la prend. Ces outils se montent ensemble (veille.md).
+      outils-apps:
+        patterns: ["org.jetbrains.kotlin:*", "org.jetbrains.kotlin.*", "org.jetbrains.compose*", "com.android.*", "androidx.*"]
+        update-types: [minor, patch]
       mineures:
         update-types: [minor, patch]
   # Images de base des Dockerfile (JDK du backend ; PostgreSQL de la sauvegarde, à garder égal au catalogue : la CI le vérifie)

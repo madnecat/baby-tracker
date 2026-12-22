@@ -2,7 +2,6 @@
 // Android n'a pas de cible à lui : il lit la version JVM, ce qui évite le SDK Android au backend.
 import org.gradle.accessors.dm.LibrariesForLibs
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
@@ -14,8 +13,11 @@ val libs = the<LibrariesForLibs>()
 kotlin {
     jvmToolchain(libs.versions.jdk.get().toInt())
     jvm {
-        // Java 17, pas 25 : les outils d'Android ne lisent pas encore les classes de Java 25.
-        compilerOptions { jvmTarget = JvmTarget.JVM_17 }
+        // Lu aussi par Android. `-Xjdk-release` refuse en plus les classes du JDK apparues après cette version.
+        compilerOptions {
+            jvmTarget = ANDROID_JVM_TARGET
+            freeCompilerArgs.add("-Xjdk-release=${ANDROID_JVM_TARGET.target}")
+        }
     }
     if (clientsEnabled()) {
         iosArm64()

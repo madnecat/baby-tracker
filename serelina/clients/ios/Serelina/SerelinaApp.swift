@@ -9,6 +9,8 @@ struct SerelinaApp: App {
             CommonScreen()
                 // Compose gère lui-même l'encoche, la barre d'accueil et le clavier.
                 .ignoresSafeArea()
+                // Heure et batterie claires sur l'Indigo. À revoir avec les thèmes : C-202 (Design system en Compose).
+                .preferredColorScheme(.dark)
         }
     }
 }

@@ -12,9 +12,12 @@ import fr.candelaresi.serelina.ui.SerelinaApp
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Dessine sous les barres du système, avec des icônes claires : l'écran de bienvenue est toujours sombre.
-        val bars = SystemBarStyle.dark(Color.TRANSPARENT)
-        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+        // Dessine sous les barres du système. Icônes claires en haut (Indigo), foncées en bas (Sable) : le dégradé de
+        // l'écran de bienvenue est le même en thème clair et sombre.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+        )
         setContent { SerelinaApp() }
     }
 }

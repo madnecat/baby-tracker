@@ -3,4 +3,5 @@ build/
 .kotlin/
 .idea/
 *.iml
+local.properties
 local/*.local.json
