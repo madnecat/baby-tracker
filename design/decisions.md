@@ -1,6 +1,6 @@
 # Décisions — Serelina v1.0
 
-État au 21 décembre 2026. Les options écartées restent visibles sur le canvas (planches marquées « écarté »).
+État au 22 décembre 2026. Les options écartées restent visibles sur le canvas (planches marquées « écarté »).
 
 **Les maquettes ne sont pas encore corrigées** : les écarts entre les planches et ces décisions sont listés dans `docs/v1/audit-design.md` (carte B-010 « Audit des écrans et du design »). Les corriger, c'est la carte B-011 « Adapter le design », qui attend le travail sur le front (décision du 14 déc.). En cas de doute, ces décisions et `docs/v1/` font foi, pas la maquette.
 
@@ -87,6 +87,7 @@
 ## Foyer et partage
 
 - Deux rôles : parent (tout) et aidant. Aidant : pas d'onglets, Aujourd'hui et le + (enfants), plus la carte Congélateur.
+- **Le rôle d'un membre ne change pas (22 déc.)** : il est choisi à l'invitation. En cas d'erreur, annuler l'invitation ou retirer la personne, puis l'inviter à nouveau. Un aidant n'y perd que ses réglages d'affichage ; un parent repart aussi avec une fiche neuve (l'ancienne, avec ses contractions, médicaments et températures, reste dans l'export).
 - Invitation par QR code ou lien, 7 jours, usage unique, annulable.
 - Fonctions à la carte, activées par enfant (et par parent pour ses propres fonctions). Exception : le congélateur, activé pour tout le foyer.
 - Pas de nom de foyer ; jamais de photo d'enfant. La référence OMS reste dans la fiche de l'enfant, visible seulement si le sexe est « non précisé ».
