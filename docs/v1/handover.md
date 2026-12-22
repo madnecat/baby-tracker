@@ -1,4 +1,4 @@
-# Handover — où on en est (2026-12-22, B-119 faite)
+# Handover — où on en est (2026-12-22, C-201 en PR)
 
 ## Où on en est
 
@@ -87,7 +87,13 @@
 - **Reste de B-119** :
   - supprimer la colonne `households.freezer_enabled` par une migration, dans une version livrée **après** la mise en ligne de la 0.17.0 (la 0.16.0 lit encore cette colonne). Pas de carte pour l'instant ;
   - à régler avant C-209 (Écran Foyer et congélateur) : une personne retirée qui a noté quelque chose dans son nouveau foyer ne peut plus être réinvitée (`ALREADY_IN_HOUSEHOLD`).
-- **Prochaine carte** : C-201 (projet Kotlin Multiplatform), sur feu vert de Thomas (une carte à la fois). Voir `plan.md`.
+- **C-201 (projet Kotlin Multiplatform) : en PR** (0.18.0, 2026-12-22). Le squelette des trois apps, dans `serelina/clients/` : `ui` (code commun : écrans, client HTTP, textes en français et en anglais), `android`, `web` (Wasm) et `ios` (projet Xcode). Un premier écran affiche la marque et la version du serveur (`GET /v1/version`). Mode d'emploi : `serelina/README.md`, « Les apps ».
+  - **Deux CI séparées** : `serelina-ci.yml` (backend, avec `-Pserelina.clients=false`) et `serelina-clients-ci.yml` (Android et web). iOS se vérifie sur le Mac.
+  - **Android lit la version JVM de `api-contract`** (compilée pour Java 17) : le backend et son image n'ont pas besoin du SDK Android.
+  - **Onde Material retirée sur iOS** (`platformHasRipple`). L'atténuation à l'appui → **C-202** (Design system en Compose).
+  - **Signature iOS** : l'équipe Apple est dans `clients/ios/Config/Signature.local.xcconfig`, jamais commité. Les versions debug ont un identifiant en `.dev`, pour ne pas réserver l'identifiant final.
+  - **Reporté de C-201** : identifiant d'app définitif (`fr.candelaresi.serelina` en attendant) → **HB-002** (Identifiant d'app, nom sur les stores, recherche de marque) ; connexion, erreurs par code, temps réel → **C-216** (accès à l'API côté app) ; police Inter, thèmes, composants → **C-202** ; image et mise en ligne de l'app web (`plan.md`, « Cartes à ajouter ») → pas de carte, le web vient après Android et iOS.
+- **Prochaine carte** : C-202 (Design system en Compose), sur feu vert de Thomas (une carte à la fois). Voir `plan.md`.
 - **Mise en ligne de la 0.7.0** : sur le VPS, dans `~/serelina` : `git pull` puis `serelina/deploy/k3s/scripts/deploy.sh c5b3da83bb5e9bfbd7d9d339707ea51f629452c7` (commit de merge de la PR #54 ; la migration `V005` passe avant les pods).
 - La 0.20 tourne sur le **VPS** (Docker Compose), pas sur le Pi : le skill `deploy` du dépôt est à mettre à jour (il vise encore le Pi ; la v1 se déploie avec `operations.md`).
 

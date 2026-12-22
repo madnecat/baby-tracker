@@ -1,0 +1,64 @@
+# CI des apps de la v1.0 (C-201, docs/v1/tests.md) : compile Android et le web, joue les tests du code commun.
+# L'app iOS se compile sur un Mac, à la main (serelina/README.md).
+name: serelina-clients-ci
+on:
+  pull_request:
+    branches: [main]
+    paths: &paths
+      - "serelina/clients/**"
+      - "serelina/shared/**"
+      - "serelina/architecture-tests/**"
+      - "serelina/build-logic/**"
+      - "serelina/gradle/**"
+      - "serelina/build.gradle.kts"
+      - "serelina/settings.gradle.kts"
+      - "serelina/gradle.properties"
+      - ".github/workflows/serelina-clients-ci.yml"
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: serelina-clients-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: serelina
+
+jobs:
+  clients:
+    name: Apps Android et web
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: L'app iOS porte la même version que le reste
+        run: |
+          gradle=$(sed -n 's/^version=//p' gradle.properties)
+          ios=$(sed -n 's/^MARKETING_VERSION = //p' clients/ios/Config/Serelina.xcconfig)
+          echo "gradle.properties: $gradle, iOS: $ios"
+          test -n "$gradle" && test "$gradle" = "$ios"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Tests du code commun, règles de dépendance, app Android (debug), app web
+        run: >
+          ./gradlew --no-daemon
+          :clients:ui:testAndroidHostTest
+          :architecture-tests:test
+          :clients:android:assembleDebug
+          :clients:web:wasmJsBrowserDistribution
+      - name: Rapports en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapports-de-tests-apps
+          path: serelina/**/build/reports/
+          retention-days: 7

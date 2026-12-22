@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Serelina</string>
+    <string name="welcome_tagline">Tout noter d’une main, tout comprendre d’un coup d’œil.</string>
+    <string name="server_checking">Connexion au serveur…</string>
+    <string name="server_reachable">Connecté au serveur · version %1$s</string>
+    <string name="server_unreachable">Serveur injoignable</string>
+    <string name="server_retry">Réessayer</string>
+</resources>

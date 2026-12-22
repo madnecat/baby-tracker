@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Xcode complète ce fichier avec les réglages du projet (nom, version, identifiant). -->
+<plist version="1.0">
+<dict>
+	<!-- 120 images par seconde sur les iPhone Pro. Compose refuse de démarrer sans cette ligne. -->
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>fr</string>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>FondLancement</string>
+	</dict>
+</dict>
+</plist>

@@ -91,6 +91,18 @@ On ne court pas après chaque version : on suit les versions **stables et suppor
 | PostgreSQL | 18.7 | version catalog (`postgres-image`) et `serelina/compose.yaml`, identiques (vérifié par la CI) |
 | Testcontainers | 2.0.5 | version catalog |
 
+### Versions de départ des apps (C-201, 2026-12-22)
+
+| Outil | Version | Où |
+|---|---|---|
+| Compose Multiplatform | 1.13.0 | version catalog |
+| Android Gradle Plugin | 9.4.1 | version catalog |
+| Android | API 37.1 pour compiler, 37 ciblée, 26 (Android 8) au minimum | `serelina/build-logic` (`SerelinaAndroid.kt`) |
+| iOS | 16 au minimum | `serelina/clients/ios/Serelina.xcodeproj` |
+| Xcode | 27.3 | le Mac de Thomas |
+
+**Kotlin, Gradle, Android Gradle Plugin et Xcode vont ensemble** : avant de monter l'un, lire le [tableau de compatibilité de Kotlin](https://kotlinlang.org/docs/multiplatform/multiplatform-compatibility-guide.html). Kotlin 2.5.0 y est annoncé jusqu'à Gradle 9.8.1, AGP 9.4.1 et Xcode 27.0. Nous avons Gradle 9.9.4 (depuis B-101) et Xcode 27.3, un peu au-dessus : ça compile, et la prochaine version de Kotlin devrait les couvrir. Une PR Dependabot qui monte AGP au-dessus de 9.4.1 attend cette version.
+
 **PostgreSQL 18 plutôt que 19** : la 19.0 venait de sortir au moment du squelette. On passe en 19 à sa première ou deuxième version corrective, avant la première bascule d'une famille (`operations.md`, « Migrer une famille depuis la 0.20 ») pour ne pas avoir à migrer une base pleine juste après. Au 22 décembre 2026, seule la 19.0 existe.
 
 Dependabot suit aussi `serelina/compose.yaml` (écosystème `docker-compose`). L'image PostgreSQL du version catalog se met à jour à la main dans la même PR : la CI échoue tant que les deux diffèrent.
@@ -102,7 +114,8 @@ Le premier lundi du mois :
 1. **Merger les PR Dependabot** en attente, si la CI est verte. Lire les notes de version des PR majeures avant.
 2. **Regarder l'onglet *Security*** du dépôt : une alerte sur la v1.0 encore ouverte ?
 3. **Vérifier le calendrier** ci-dessus : une fin de support ou une échéance de store dans les 3 mois ? Si oui, créer une carte.
-4. **Mettre à jour le wrapper Gradle** si une nouvelle version est sortie (`./gradlew wrapper --gradle-version <version>`). Après une mise à jour de Docker Desktop, vérifier que Testcontainers marche encore.
+4. **Apps** : une nouvelle version de Kotlin, de Compose Multiplatform, d'AGP ou de Xcode ? Vérifier le tableau de compatibilité de Kotlin, puis compiler l'app iPhone sur le Mac (la CI ne le fait pas).
+   **Mettre à jour le wrapper Gradle** si une nouvelle version est sortie (`./gradlew wrapper --gradle-version <version>`). Après une mise à jour de Docker Desktop, vérifier que Testcontainers marche encore.
 5. **k3s et le VPS** (une fois la v1.0 déployée) : mises à jour de sécurité du système, version de k3s encore supportée. Installée : **v1.37.3+k3s1** (B-116). Pour monter de version : `curl -sfL https://get.k3s.io | INSTALL_K3S_VERSION=<version> sh -s - --disable traefik --disable servicelb --secrets-encryption`, une version mineure à la fois, en vérifiant la 0.20 avant et après (`scripts/check-020.sh`), puis corriger la version dans `operations.md`. À chaque montée de version, regarder si son containerd contient la correction AppArmor (containerd#14485) : si oui, retirer `/etc/apparmor.d/cri-containerd-serelina` et `serelina/deploy/k3s/host/` (operations.md, étape 2).
 6. **Images de l'exploitation** : `cloudflare/cloudflared` (même version dans `deploy/compose` et `serelina/deploy/k3s/base/tunnel.yaml`), restic et rclone (mêmes versions et sommes dans le `Dockerfile` de la 0.20 et `serelina/deploy/backup/Dockerfile`).
 
@@ -120,4 +133,4 @@ Le premier lundi du mois :
 
 - **B-101 (squelette)** : committer `.github/dependabot.yml`, fixer les versions de départ (JDK, Kotlin, Ktor, Gradle, PostgreSQL) dans le version catalog et les Dockerfile.
 - **B-116 (déploiement)** : la version de k3s installée sur le VPS, et sa mise à jour dans la checklist.
-- **Lot 3** : ajouter Compose Multiplatform, Android et Xcode à la checklist quand les clients démarrent.
+- **Lot 3** : Compose Multiplatform, Android et Xcode ajoutés à la checklist (C-201).

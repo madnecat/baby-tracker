@@ -1,0 +1,11 @@
+// Réglages de l'app iOS qui peuvent changer. Le reste est dans le projet Xcode.
+
+// La même version que serelina/gradle.properties (vérifié par la CI des apps).
+MARKETING_VERSION = 0.18.0
+CURRENT_PROJECT_VERSION = 1
+
+// À confirmer avant la première publication (HB-002, identifiant d'app).
+SERELINA_BUNDLE_ID = fr.candelaresi.serelina
+
+// Ton équipe de signature Apple, propre à chaque Mac et jamais commitée : voir Signature.local.xcconfig.exemple.
+#include? "Signature.local.xcconfig"

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Anglais : la langue par défaut. Le français est dans values-fr. Les autres langues : C-213 (langues). -->
+<resources>
+    <string name="app_name">Serelina</string>
+    <string name="welcome_tagline">Log everything one-handed, understand it all at a glance.</string>
+    <string name="server_checking">Connecting to the server…</string>
+    <string name="server_reachable">Connected to the server · version %1$s</string>
+    <string name="server_unreachable">The server can’t be reached</string>
+    <string name="server_retry">Try again</string>
+</resources>

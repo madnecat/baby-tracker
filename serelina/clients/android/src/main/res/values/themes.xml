@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le fond de la fenêtre avant le premier affichage de Compose : indigo, pas un éclair blanc. -->
+<resources>
+    <style name="Theme.Serelina" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#1A1D3A</item>
+    </style>
+</resources>
