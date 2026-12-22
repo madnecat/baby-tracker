@@ -14,11 +14,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import fr.candelaresi.serelina.ui.components.Card
 import fr.candelaresi.serelina.ui.components.ChoiceTile
 import fr.candelaresi.serelina.ui.components.EntryTile
 import fr.candelaresi.serelina.ui.components.EntryTileGrid
 import fr.candelaresi.serelina.ui.components.InfoNote
+import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.ListRow
 import fr.candelaresi.serelina.ui.components.PersonPicker
 import fr.candelaresi.serelina.ui.components.PrimaryButton
@@ -55,7 +55,7 @@ private val When = listOf("Maintenant", "−10 min", "−30 min", "Autre…")
 internal fun SheetsSection() = Section("Feuilles") {
     var open by remember { mutableStateOf<DemoSheet?>(null) }
     val close = { open = null }
-    Card {
+    ListCard {
         DemoSheet.entries.forEachIndexed { index, sheet ->
             ListRow(sheet.row, divider = index < DemoSheet.entries.lastIndex, onClick = { open = sheet })
         }
@@ -77,7 +77,7 @@ private fun EntrySheet(onDismiss: () -> Unit) = Sheet("Noter", onDismiss) { clos
         Triple(Res.drawable.ic_tetee, "Tétée", "gauche suggéré"),
         Triple(Res.drawable.ic_biberon, "Biberon", "120 ml, comme le dernier"),
         Triple(Res.drawable.ic_couche, "Couche", null),
-        Triple(Res.drawable.ic_moon, "Sommeil", "éveillée depuis 1 h 35"),
+        Triple(Res.drawable.ic_moon, "Sommeil", "éveillée depuis 1\u00A0h\u00A035"),
         Triple(Res.drawable.ic_pill, "Médicament", "vit. D à donner"),
         Triple(Res.drawable.ic_thermometer, "Température", null),
         Triple(Res.drawable.ic_sortie, "Sortie", null),
@@ -85,9 +85,8 @@ private fun EntrySheet(onDismiss: () -> Unit) = Sheet("Noter", onDismiss) { clos
         Triple(Res.drawable.ic_tummy_time, "Tummy time", null),
         Triple(Res.drawable.ic_ellipsis, "Plus…", null),
     )
-    EntryTileGrid(tiles.size) { index, modifier ->
-        val (icon, title, detail) = tiles[index]
-        EntryTile(icon, title, close, modifier, detail)
+    EntryTileGrid {
+        tiles.forEach { (icon, title, detail) -> EntryTile(icon, title, close, detail = detail) }
     }
 }
 
@@ -136,7 +135,7 @@ private val Temperatures = (340..420).map { "${it / 10},${it % 10}" }
 
 @Composable
 private fun TemperatureSheet(onDismiss: () -> Unit) = Sheet("Température", onDismiss, person = "Léa") { close ->
-    var selected by remember { mutableIntStateOf(Temperatures.indexOf("38,1")) }
+    var selected by remember { mutableIntStateOf(Temperatures.indexOf("38,4")) }
     GroupLabel("Mesure")
     Wheel(Temperatures, selected, { selected = it }, "Mesure", unit = "°C", large = true)
     InfoNote("La roue part de la dernière mesure (38,4 °C, il y a 3 h). Elle avance de 0,1 °C.")

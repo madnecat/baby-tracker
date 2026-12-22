@@ -42,6 +42,7 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
 
 - (C-202) règle du 22 déc. : une feuille de saisie se remplit, puis « Enregistrer » la ferme. **H2.13 Médicaments** ne la suit pas (« Donner » note la dose habituelle sans autre étape) : à trancher avec Thomas.
 - (C-202) composants à ajouter avec leur écran : bouton principal à deux lignes (« Dort maintenant », « démarre le minuteur »), ligne de liste avec un bouton à droite (« Donner », de 44 et non 40 : minimum de la charte).
+- (C-202) contraste à trancher : en sombre, l'icône rouge d'une ligne destructive (`#B3261E`, voulue par la charte) est à 2,5 à 2,8 pour 1 sur le fond, sous les 3 pour 1 conseillés pour une icône. Le texte à côté, en Crème, se lit bien.
 - (B-119) H7.3 sexies « Le + sans enfant » : ajouter la tuile « Congeler une poche », toujours là pour un parent.
 - (B-106) un enfant à venir sans prénom : le libellé « À venir » et son icône (H5.1) sont à reprendre dans le sélecteur du + et la carte « La naissance ».
 - (B-107) deux minuteurs au plus par personne, jamais deux du même type (`TIMER_LIMIT_REACHED`) : pas d'écran pour ce refus (troisième minuteur, ou « Tétée » alors qu'une tétée tourne déjà sur un autre téléphone). Proposer d'ouvrir le minuteur en cours plutôt qu'un message d'erreur (l'erreur ne dit pas lequel : l'app recharge Aujourd'hui pour le trouver).

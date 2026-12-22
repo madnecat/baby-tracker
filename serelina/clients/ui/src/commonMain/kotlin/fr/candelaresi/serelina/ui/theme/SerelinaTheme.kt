@@ -100,4 +100,7 @@ private fun materialColors(colors: SerelinaColors) = (if (colors.isDark) darkCol
     error = colors.alert,
     onError = colors.onAlert,
     scrim = colors.scrim,
+    // L'infobulle de la poignée d'une feuille, à la souris.
+    inverseSurface = colors.primary,
+    inverseOnSurface = colors.onPrimary,
 )

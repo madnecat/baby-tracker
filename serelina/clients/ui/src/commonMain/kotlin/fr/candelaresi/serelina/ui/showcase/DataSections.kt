@@ -19,6 +19,7 @@ import fr.candelaresi.serelina.ui.components.AvatarSize
 import fr.candelaresi.serelina.ui.components.ButtonSize
 import fr.candelaresi.serelina.ui.components.Card
 import fr.candelaresi.serelina.ui.components.InfoNote
+import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.ListRow
 import fr.candelaresi.serelina.ui.components.MiniTimerBar
 import fr.candelaresi.serelina.ui.components.PersonPicker
@@ -63,7 +64,7 @@ internal fun ValuesSection() = Section("Valeurs sans clavier") {
 internal fun ListsSection() = Section("Cartes, listes et avatars") {
     var person by remember { mutableIntStateOf(0) }
     SummaryCard("Prochain sommeil", "vers 14 h 20", Modifier.fillMaxWidth(), "estimation", "éveillée depuis 1 h 35")
-    Card {
+    ListCard {
         ListRow("Plage de nuit", value = "19:00 → 07:00", divider = true, onClick = {})
         ListRow("Biberon", detail = "il y a 2 h", value = "120 ml", icon = Res.drawable.ic_biberon, divider = true) {}
         ListRow("Supprimer le compte", icon = Res.drawable.ic_trash_2, destructive = true, onClick = {})

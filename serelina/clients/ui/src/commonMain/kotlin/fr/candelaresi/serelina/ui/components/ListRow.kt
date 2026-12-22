@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,7 +27,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_chevron_right
+import fr.candelaresi.serelina.ui.theme.OnCard
 import fr.candelaresi.serelina.ui.theme.Serelina
+import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.theme.isLargeText
@@ -38,8 +41,14 @@ private val IconFrame = RoundedCornerShape(10.dp)
 // Au-delà, la valeur est coupée : elle ne doit pas écraser le libellé de la ligne.
 private val ValueMaxWidth = 160.dp
 
+/** Une carte faite de [ListRow] : les lignes se touchent, un filet entre deux. */
+@Composable
+internal fun ListCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = OnCard {
+    Column(modifier.cardSurface(Shapes.card).padding(horizontal = Space.l, vertical = Space.xs), content = content)
+}
+
 /**
- * Une ligne de liste, un seul arrêt du lecteur d'écran.
+ * Une ligne de liste, à poser dans une [ListCard]. Un seul arrêt du lecteur d'écran.
  *
  * [destructive] : en rouge, sans chevron. [divider] : un filet en bas, à mettre sur toutes les lignes sauf la
  * dernière.
@@ -65,7 +74,7 @@ internal fun ListRow(
             .then(
                 // Sans clic, `mergeDescendants` regroupe les textes, comme `clickable` le fait de lui-même.
                 if (onClick == null) Modifier.semantics(mergeDescendants = true) {}
-                else Modifier.clickable(role = Role.Button, onClick = onClick),
+                else Modifier.pressArea(Modifier.clickable(role = Role.Button, onClick = onClick)),
             )
             .drawBehind {
                 if (divider) {

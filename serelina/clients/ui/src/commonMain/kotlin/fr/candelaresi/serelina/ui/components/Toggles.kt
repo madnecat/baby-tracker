@@ -46,7 +46,9 @@ internal fun Checkbox(
     Row(
         modifier
             .heightIn(min = Sizes.touch)
-            .toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = onCheckedChange)
+            .pressArea(
+                Modifier.toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = onCheckedChange),
+            )
             .padding(vertical = if (longText) Space.m else 0.dp),
         horizontalArrangement = Arrangement.spacedBy(Space.m),
         verticalAlignment = if (longText) Alignment.Top else Alignment.CenterVertically,
@@ -101,7 +103,9 @@ internal fun SwitchRow(
     Row(
         modifier
             .heightIn(min = Sizes.row)
-            .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange)
+            .pressArea(
+                Modifier.toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onCheckedChange),
+            )
             // La marge ne sert que si le texte dépasse la hauteur minimale.
             .padding(vertical = Space.s),
         horizontalArrangement = Arrangement.spacedBy(Space.m),

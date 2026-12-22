@@ -67,6 +67,7 @@
 - Toute valeur pré-remplie dit d'où elle vient ; le pas est écrit sur les boutons (−10 / +10).
 - Tétée : un appui, carte du minuteur directe, côté suggéré pré-choisi, qualité facultative à l'arrêt, dans une feuille qui reste ouverte jusqu'à « Enregistrer » ou la croix ; la tétée est déjà enregistrée (22 déc., remplace la fermeture seule après 6 s).
 - **Une feuille de saisie se remplit, puis « Enregistrer » la ferme (22 déc.)** : aucun choix n'enregistre ni ne ferme à lui seul. Les minuteurs (tétée, sommeil) démarrent toujours en un appui.
+- **Tuiles de « Noter » (22 déc.)**, dans toutes les langues : un texte n'est jamais tronqué ; il passe à la ligne entre deux mots et la tuile grandit. Si un mot ne tient pas dans une demi-ligne, toutes les tuiles passent sur une colonne.
 - Couche : trois grands boutons texte (Pipi, Selles, Les deux), sans icône répétée. Le choix reste affiché ; la consistance, facultative, n'apparaît que pour Selles et Les deux (22 déc., remplace l'enregistrement en un appui).
 - Biberon pré-rempli avec le dernier volume. Sommeil : « Dort maintenant » ou « Endormie il y a… ».
 - Pas de « pour qui ? » dans les feuilles : l'en-tête montre l'avatar et le prénom.
