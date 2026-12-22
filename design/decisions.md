@@ -2,7 +2,7 @@
 
 État au 22 décembre 2026. Les options écartées restent visibles sur le canvas (planches marquées « écarté »).
 
-**Les maquettes ne sont pas encore corrigées** : les écarts entre les planches et ces décisions sont listés dans `docs/v1/audit-design.md` (carte B-010 « Audit des écrans et du design »). Les corriger, c'est la carte B-011 « Adapter le design », qui attend le travail sur le front (décision du 14 déc.). En cas de doute, ces décisions et `docs/v1/` font foi, pas la maquette.
+**Les maquettes haute fidélité suivent ces décisions** depuis le 22 déc. (carte B-011 « Adapter le design aux décisions prises »). Les cas d'erreur et états vides laissés aux cartes d'écran sont dans `todo.md`.
 
 ## Produit et identité
 
@@ -39,8 +39,11 @@
 
 - Uniquement des cartes, chacune ouvre son détail.
 - Frise glissante des dernières 24 h (maintenant à droite) avec une **légende compacte toujours visible**, résumé de la nuit le matin, prochain sommeil (estimation), dernières fois, à venir.
-- Cartes contextuelles (fièvre en cours, poches qui périment, prochaine dose…) et suggestions de fonctions une seule fois.
+- Cartes contextuelles (température récente, poches qui périment, prochaine dose…) et suggestions de fonctions une seule fois.
 - Plage de nuit unique et réglable : résumé du matin, mode nuit (sombre même en thème clair), ordre des cartes. « Modifier les cartes » en bas de la liste.
+- « Il y a… » se compte depuis la fin, pour une tétée, un sommeil ou une contraction. Contractions : seulement des faits (« écart 11 → 5 min »), ni « plus rapprochées », ni « irrégulières ».
+- La nuit, un geste par appui (Thomas, 22 déc.) : pendant un sommeil, le seul bouton est « Réveil » ; la tétée se lance ensuite. Une tétée n'arrête jamais un sommeil toute seule. Pendant une tétée, le chrono remplace « Dernière tétée », sans question sur la qualité à l'arrêt.
+- L'annonce s'affiche en haut d'Aujourd'hui pour tous les membres et sur l'accueil sans connexion ; cachée la nuit. La carte s'appelle « Température », jamais « Fièvre ».
 
 ## Journal
 
@@ -58,23 +61,26 @@
 
 ## Saisies
 
-- Zéro clavier : pastilles, roues, + / −, valeurs pré-remplies. Seul champ texte : le nom d'un médicament « Autre… » (et la note facultative d'une poche).
+- Zéro clavier : pastilles, roues, + / −, valeurs pré-remplies. Seules exceptions : le nom d'un médicament « Autre… », la dose (22 déc. : l'app ne propose plus aucune dose, + / − ne suffit pas), le numéro et la note facultative d'une poche.
 - Toute valeur pré-remplie dit d'où elle vient ; le pas est écrit sur les boutons (−10 / +10).
 - Tétée : un appui, carte du minuteur directe, côté suggéré pré-choisi, qualité facultative à l'arrêt (fermeture seule après 6 s).
 - Couche : trois grands boutons texte (Pipi, Selles, Les deux), sans icône répétée.
 - Biberon pré-rempli avec le dernier volume. Sommeil : « Dort maintenant » ou « Endormie il y a… ».
 - Pas de « pour qui ? » dans les feuilles : l'en-tête montre l'avatar et le prénom.
 - Médicaments : intervalle et maximum sur la fiche ; prochaine dose recalculée selon l'heure de prise. « Repère indicatif, pas un avis médical. » Fiche modifiable (écran « Modifier un médicament », planche 25 bis), retrait sans rouge.
+- **Éviter une double prise (22 déc.)** : trop tôt, pas de bouton « Donner », ligne atténuée avec « pas avant 12:30 ». Toucher la ligne ouvre un écran « Trop tôt pour une autre dose » ; noter une dose déjà donnée reste possible, en petit, sans heure choisie d'avance. L'app ne bloque jamais une dose vraiment donnée. Sinon, toucher la ligne ouvre la dose (plus d'appui long).
+- Rappel sur chaque écran où une dose se règle ou se note : « Repère indicatif, pas un avis médical. En cas de doute, demander à un médecin. » (attendu par Apple).
+- L'unité vient de la fiche ; elle ne se change pas en notant une dose.
 
 ## Congélateur (6 déc.)
 
-- Repris de la 0.20 sans rien ajouter : poches numérotées (numéro à écrire sur la poche), date limite calculée à 4 mois et modifiable, note facultative, quantité de 1 à 500 ml ; liste triée par date limite, historique (utilisée, périmée, jetée) ; modifier, décongeler, jeter ; « Décongeler du lait » propose jusqu'à 3 options de poches entières en privilégiant celles qui périment ; annulation possible.
+- Repris de la 0.20 sans rien ajouter : poches numérotées (numéro à écrire sur la poche), date limite calculée à 4 mois et modifiable, note facultative, quantité de 1 à 500 ml ; la date limite est le dernier jour où la poche se donne (« à donner jusqu'au », « dernier jour ») ; liste triée par date limite, historique (décongelée, périmée, jetée) ; modifier, décongeler, jeter ; « Décongeler du lait » propose jusqu'à 3 options de poches entières en privilégiant celles qui périment ; annulation possible pendant une heure.
 - **Le congélateur appartient au foyer** : vue « Congélateur » dans l'onglet Foyer, à côté de « Personnes ».
-- **Un seul interrupteur « Congélateur » pour tout le foyer (14 déc.)**, dans Foyer → Congélateur. Il commande la vue Congélateur, la tuile du + et la carte « poches qui périment ». La ligne « Tire-lait et congélateur » disparaît des fonctions de l'enfant ; en base, `pumping_freezer` est remplacé par `households.freezer_enabled`.
+- **Toujours actif, sans interrupteur (22 déc.)** (remplace l'interrupteur du 14 déc.) : la vue Congélateur du Foyer et la tuile « Congeler une poche » du + (parents) sont toujours là. La carte « poches qui périment » et la carte Congélateur de l'aidant n'apparaissent que s'il y a des poches. Rien à activer à l'inscription. La ligne « Tire-lait et congélateur » disparaît des fonctions de l'enfant. L'API a encore `households.freezer_enabled` et `PUT …/freezer/enabled` : à retirer.
 - La tuile « Congeler une poche » est dans le +, quelle que soit la personne choisie.
 - Carte de rappel « poches qui périment » dans Aujourd'hui, calculée à l'ouverture (pas d'e-mail).
 - L'aidant y accède par une carte Congélateur dans son Aujourd'hui.
-- **Droits de l'aidant (21 déc.)** : un aidant ne tire pas de lait, il n'a pas de stock à gérer. Il voit le congélateur, décongèle des poches et annule **sa propre** décongélation. Congeler, modifier, jeter, annuler la décongélation d'un autre et l'interrupteur sont réservés aux parents.
+- **Droits de l'aidant (21 déc.)** : un aidant ne tire pas de lait, il n'a pas de stock à gérer. Il voit le congélateur, décongèle des poches et annule **sa propre** décongélation. Congeler, modifier, jeter, et annuler la décongélation d'un autre sont réservés aux parents.
 - Jeter une poche : couleur normale avec confirmation.
 - Pas de séances de tire-lait (absentes de la 0.20).
 
@@ -83,6 +89,7 @@
 - Par défaut : sommeil total et nombre de sommeils, repas comptés (tétées et biberons empilés), couches.
 - Périodes glissantes 7 j / 30 j / 3 mois. Catalogue à la carte, « Personnaliser » en bas de la liste ; nuit et siestes en option.
 - Pas de norme ni de verdict, sauf les courbes OMS avec leur avertissement toujours visible ; référence demandée si sexe non précisé.
+- Une mesure de croissance n'enregistre que les valeurs touchées : la taille et le tour de tête ne sont pas pré-remplis, pour ne pas créer de fausses mesures.
 
 ## Foyer et partage
 
@@ -92,6 +99,7 @@
 - Invitation par QR code ou lien, 7 jours, usage unique, annulable.
 - Fonctions à la carte, activées par enfant (et par parent pour ses propres fonctions). Exception : le congélateur, activé pour tout le foyer.
 - Pas de nom de foyer ; jamais de photo d'enfant. La référence OMS reste dans la fiche de l'enfant, visible seulement si le sexe est « non précisé ».
+- **On supprime un profil, pas un enfant (22 déc.)** : « Supprimer le profil de Léa », jamais « Supprimer cet enfant ». Pour un enfant à venir : « Retirer ce profil », sans rouge.
 - Ajouter un enfant : uniquement dans Foyer. Sexe : fille, garçon ou non précisé.
 
 ## Compte, onboarding, réglages
@@ -125,7 +133,7 @@
 - D1 couleurs des données « piste 1 » ; D3 sombre en Crème + transparences ; D4 fond Indigo, cartes Nuit en creux ; D5 rouge d'alerte restreint ; D6 barre d'onglets B.
 - T1 Medium pour le 11 pt ; T2 titre 34 ; T3 chrono 56 ; T4 chrono toujours avec deux-points, heure du jour selon la langue.
 - E1 marges 16 ; E2 rayon des cartes 20. I1 Lucide ; I2 jeu d'icônes Serelina.
-- K1 erreurs bloquantes en rouge ; K2 retour d'appui : le standard de chaque plateforme, fourni par le framework.
+- K1 erreurs bloquantes en rouge ; K2 retour d'appui : le standard de chaque plateforme. Fourni par Compose sur Android et le web ; sur iPhone, à écrire dans C-202 (Design system en Compose).
 - Le + reste un + (pas le logo) : standard de l'industrie, règle d'Apple sur le logo.
 
 ## Technique déjà arrêtée côté clients

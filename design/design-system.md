@@ -18,7 +18,7 @@ Six couleurs, et seulement elles. Ni blanc pur, ni noir pur, ni gris.
 Exceptions autorisées :
 
 - **Transparences des couleurs de texte** : texte-2 et texte-3 (Crème 65 % / 40 % en sombre, Indigo 40 % en clair), voile d'appui et de sélection (8–12 %), fond assombri derrière une feuille (Indigo 40 % en clair, Nuit 60 % en sombre).
-- **Rouge d'alerte `#B3261E`**, usage restreint : actions définitives (supprimer le compte, les données d'un foyer, retirer définitivement un membre, supprimer un compte en admin) et erreurs bloquantes de saisie (contour et icône du champ ; message rouge en clair, Crème en sombre). Jamais pour un avertissement, une fièvre, une donnée, une décoration, ni pour supprimer une saisie ou jeter une poche.
+- **Rouge d'alerte `#B3261E`**, usage restreint : actions définitives (supprimer le compte, les données d'un foyer, retirer définitivement un membre, quitter le foyer, supprimer le profil d'un enfant, supprimer un compte en admin) et erreurs bloquantes de saisie (contour et icône du champ ; message rouge en clair, Crème en sombre). Jamais pour un avertissement, une fièvre, une donnée, une décoration, ni pour supprimer une saisie ou jeter une poche.
 - **Dégradé de marque** 165° : indigo → ardoise à 58 % → sable. Réservé à l'identité (icône d'app, favicon, bienvenue, site).
 
 ### Thèmes
@@ -99,7 +99,7 @@ Une icône seulement si elle distingue (pas d'icône répétée sur trois bouton
 ## 5. Composants
 
 - **Boutons** : pilule. Principal plein ; secondaire en contour (ou plein Indigo dans une carte Nuit) ; désactivé : contour et texte-3, jamais de fond grisé ; texte ; alerte (rouge, restreint) ; géant 120.
-- **Retour d'appui (K2)** : celui de la plateforme, fourni par le framework (iOS natif ; Material 3 : onde de la couleur du texte, voile 8 % au survol et 12 % à l'appui sur le web).
+- **Retour d'appui (K2)** : celui de la plateforme. iPhone : le bouton s'atténue à l'appui, comme sur iOS ; Compose ne le fournit pas, l'effet est à écrire une fois dans C-202 (Design system en Compose). Android et web : fourni par Compose (Material 3 : onde de la couleur du texte, voile 8 % au survol et 12 % à l'appui sur le web).
 - **Pastilles, sélecteur segmenté** : sélection remplie de la couleur du texte (jamais le Sable).
 - **Champs** : rayon 12 ; focus contour 2 px texte ; erreur bloquante en rouge (K1).
 - **Case à cocher** (rayon 8), **interrupteur** (piste couleur du texte quand actif).
