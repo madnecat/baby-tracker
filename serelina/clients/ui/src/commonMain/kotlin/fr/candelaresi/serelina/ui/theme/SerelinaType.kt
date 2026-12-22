@@ -26,6 +26,9 @@ internal class SerelinaType(font: FontFamily) {
     /** Le second minuteur d'une carte. */
     val timerSmall = style(font, 28, 32, FontWeight.Bold, (-0.02).em, tabular = true)
 
+    /** Le temps de la mini-barre. */
+    val timerBar = style(font, 20, 26, FontWeight.Bold, (-0.02).em, tabular = true)
+
     /** La valeur choisie sur la roue d'une feuille. */
     val wheelValue = style(font, 34, 40, FontWeight.Bold, tabular = true)
     val figure = style(font, 24, 30, FontWeight.Bold, (-0.01).em, tabular = true)
@@ -41,6 +44,9 @@ internal class SerelinaType(font: FontFamily) {
     val caption = style(font, 11, 14, FontWeight.Medium, 0.01.em, tabular = true)
 }
 
+/** Chiffres tabulaires : tous de la même largeur, pour qu'un chrono ne tremble pas et que des valeurs s'alignent. */
+internal fun TextStyle.tabular() = copy(fontFeatureSettings = "tnum")
+
 private fun style(
     font: FontFamily,
     size: Int,
@@ -54,10 +60,8 @@ private fun style(
     lineHeight = lineHeight.sp,
     fontWeight = weight,
     letterSpacing = letterSpacing,
-    // Chiffres tabulaires : tous de la même largeur, pour qu'un chrono ne tremble pas.
-    fontFeatureSettings = if (tabular) "tnum" else null,
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
-)
+).let { if (tabular) it.tabular() else it }
 
 /** Inter, en un seul fichier : une police variable, dont les quatre graisses de la charte sont des réglages. */
 @Composable

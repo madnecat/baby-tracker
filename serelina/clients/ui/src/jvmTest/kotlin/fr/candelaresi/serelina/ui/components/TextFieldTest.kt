@@ -1,13 +1,18 @@
 package fr.candelaresi.serelina.ui.components
 
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme
@@ -36,5 +41,17 @@ class TextFieldTest {
             .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
         onNodeWithText("Trop court")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+    }
+
+    @Test
+    fun afficher_le_mot_de_passe_garde_le_focus() = runComposeUiTest {
+        var revealed by mutableStateOf(false)
+        setContent {
+            SerelinaTheme { TextField(TextFieldState("abc"), "Mot de passe", password = true, revealed = revealed) }
+        }
+        onNodeWithContentDescription("Mot de passe").performClick().assertIsFocused()
+        revealed = true
+        waitForIdle()
+        onNodeWithContentDescription("Mot de passe").assertIsFocused()
     }
 }

@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldDecorator
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,7 +47,8 @@ import fr.candelaresi.serelina.ui.theme.Sizes
  *
  * [state] contient le texte et le curseur (`rememberTextFieldState()`), comme un modèle lié par `@bind` dans Blazor.
  * [error] : seulement pour une erreur qui bloque la saisie (design-system.md, § 1).
- * [password] : cache le texte et prend le clavier des mots de passe, qui ne suggère ni ne retient rien.
+ * [password] : cache le texte et prend le clavier des mots de passe, qui ne suggère ni ne retient rien. Pour
+ * « Afficher », passer [revealed] à vrai : le champ garde le focus et le clavier reste ouvert.
  * [trailing] : au bout du champ, par exemple « Afficher ».
  */
 @Composable
@@ -58,6 +60,7 @@ internal fun TextField(
     error: String? = null,
     enabled: Boolean = true,
     password: Boolean = false,
+    revealed: Boolean = false,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onKeyboardAction: KeyboardActionHandler? = null,
     trailing: (@Composable () -> Unit)? = null,
@@ -65,25 +68,28 @@ internal fun TextField(
     val colors = Serelina.colors
     val interactions = remember { MutableInteractionSource() }
     val field = Modifier.fillMaxWidth().semantics {
-        contentDescription = label
+        if (fieldNamedByDescription) contentDescription = label
         if (error != null) error(error)
     }
     val style = Serelina.type.body.copy(color = if (enabled) colors.text else colors.text3)
     val cursor = SolidColor(colors.text)
     val frame = TextFieldDecorator { input ->
-        FieldFrame(interactions, error != null, placeholder.takeIf { state.text.isEmpty() }, trailing, input)
+        // Le libellé est dans le champ : le lecteur d'écran lit les deux ensemble, et le toucher ouvre le clavier.
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            FieldLabel(label)
+            FieldFrame(interactions, error != null, placeholder.takeIf { state.text.isEmpty() }, trailing, input)
+        }
     }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        // Le champ porte déjà ce libellé pour le lecteur d'écran.
-        Text(label, Modifier.clearAndSetSemantics {}, color = colors.text2, style = Serelina.type.label)
         if (password) {
             BasicSecureTextField(
                 state,
                 field,
                 enabled = enabled,
                 textStyle = style,
-                keyboardOptions = keyboardOptions.copy(keyboardType = KeyboardType.Password),
+                keyboardOptions = keyboardOptions.copy(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
+                textObfuscationMode = if (revealed) TextObfuscationMode.Visible else TextObfuscationMode.System,
                 onKeyboardAction = onKeyboardAction,
                 interactionSource = interactions,
                 cursorBrush = cursor,
@@ -106,6 +112,15 @@ internal fun TextField(
         if (error != null) FieldError(error)
     }
 }
+
+@Composable
+private fun FieldLabel(label: String) = Text(
+    label,
+    // Déjà porté par le champ : ne pas le dire deux fois.
+    if (fieldNamedByDescription) Modifier.clearAndSetSemantics {} else Modifier,
+    color = Serelina.colors.text2,
+    style = Serelina.type.label,
+)
 
 /** Le cadre autour de la saisie : fond, contour selon l'état, texte d'exemple. */
 @Composable
@@ -148,6 +163,6 @@ private fun FieldError(message: String) = Row(
     horizontalArrangement = Arrangement.spacedBy(6.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    Icon(Res.drawable.ic_circle_alert, label = null, size = 16.dp, color = Serelina.colors.alert)
+    Icon(Res.drawable.ic_circle_alert, label = null, size = Sizes.iconSmall, color = Serelina.colors.alert)
     Text(message, color = Serelina.colors.alertText, style = Serelina.type.label)
 }

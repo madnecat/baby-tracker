@@ -103,7 +103,7 @@ Une icône seulement si elle distingue (pas d'icône répétée sur trois bouton
 ## 5. Composants
 
 - **Boutons** : pilule. Principal plein ; secondaire en contour (ou plein Indigo dans une carte Nuit) ; désactivé : contour et texte-3, jamais de fond grisé ; texte ; alerte (rouge, restreint) ; géant 120.
-- **Retour d'appui (K2)** : celui de la plateforme. iPhone : l'élément passe à 50 % d'opacité dès le contact, puis revient en 250 ms ; Compose ne le fournit pas, l'effet est écrit une fois dans `FadeIndication.kt`. Android et web : fourni par Compose (Material 3 : onde de la couleur du texte, voile de 8 % au survol et 10 % à l'appui).
+- **Retour d'appui (K2)** : celui de la plateforme. iPhone : l'élément passe à 50 % d'opacité à l'appui, puis revient en 250 ms ; Compose ne le fournit pas, l'effet est écrit une fois dans `FadeIndication.kt`. Android et web : fourni par Compose (Material 3 : onde de la couleur du texte, voile de 8 % au survol et 10 % à l'appui).
 - **Pastilles, sélecteur segmenté** : sélection remplie de la couleur du texte (jamais le Sable).
 - **Champs** : rayon 12 ; focus contour 2 px texte ; erreur bloquante en rouge (K1).
 - **Case à cocher** (rayon 8), **interrupteur** (piste couleur du texte quand actif).

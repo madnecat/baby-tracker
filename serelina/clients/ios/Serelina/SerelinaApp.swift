@@ -20,12 +20,13 @@ struct SerelinaApp: App {
 
 /// Affiche dans SwiftUI l'écran écrit en Compose (MainViewController.kt).
 private struct CommonScreen: UIViewControllerRepresentable {
-    let onLightTopIcons: (Bool) -> Void
+    let onLightTopIcons: @MainActor (Bool) -> Void
 
     func makeUIViewController(context: Context) -> UIViewController {
         MainViewControllerKt.MainViewController(onLightTopIcons: { light in
             // Au tour suivant : SwiftUI refuse qu'on change son état pendant qu'il construit l'écran.
-            DispatchQueue.main.async { onLightTopIcons(light.boolValue) }
+            let isLight = light.boolValue
+            Task { @MainActor in onLightTopIcons(isLight) }
         })
     }
 

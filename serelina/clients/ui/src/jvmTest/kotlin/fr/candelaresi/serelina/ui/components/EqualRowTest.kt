@@ -1,6 +1,9 @@
 package fr.candelaresi.serelina.ui.components
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -40,5 +43,17 @@ class EqualRowTest {
     fun les_boutons_s_empilent_quand_le_texte_est_agrandi() = runComposeUiTest {
         showButtons(textScale = 2f)
         assertTrue(top("Pause") < top("Changer") && top("Changer") < top("Arrêter"))
+    }
+
+    @Test
+    fun une_largeur_sans_limite_ne_plante_pas() = runComposeUiTest {
+        setContent {
+            SerelinaTheme {
+                Row(Modifier.horizontalScroll(rememberScrollState())) {
+                    EqualRow { listOf("Oui", "Peut-être").forEach { SecondaryButton(it, {}) } }
+                }
+            }
+        }
+        assertEquals(top("Oui"), top("Peut-être"))
     }
 }

@@ -12,23 +12,18 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -41,9 +36,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
+import fr.candelaresi.serelina.ui.theme.tabular
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 /** Les lignes visibles au-dessus et en dessous de la valeur choisie. */
@@ -123,30 +118,9 @@ private fun WheelRow(
             Text(
                 value,
                 color = if (near) colors.text2 else colors.text3,
-                style = type.body.copy(fontSize = size.sp, fontFeatureSettings = "tnum"),
+                style = type.body.copy(fontSize = size.sp).tabular(),
             )
         }
-    }
-}
-
-/** Garde la roue et [selectedIndex] d'accord, dans les deux sens. */
-@Composable
-private fun SyncSelection(list: LazyListState, selectedIndex: Int, onSelect: (Int) -> Unit, centered: () -> Int) {
-    val haptics = LocalHapticFeedback.current
-    // `rememberUpdatedState` : la boucle ci-dessous, lancée une fois, appelle toujours la dernière fonction reçue.
-    val currentOnSelect by rememberUpdatedState(onSelect)
-    val currentSelected by rememberUpdatedState(selectedIndex)
-    LaunchedEffect(list) {
-        snapshotFlow(centered).drop(1).collect { index ->
-            if (index != currentSelected) {
-                haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
-                currentOnSelect(index)
-            }
-        }
-    }
-    // La valeur a changé ailleurs (une pastille « −10 min », le lecteur d'écran) : la roue la rejoint.
-    LaunchedEffect(selectedIndex) {
-        if (!list.isScrollInProgress && centered() != selectedIndex) list.scrollToItem(selectedIndex)
     }
 }
 

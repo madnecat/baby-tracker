@@ -30,12 +30,14 @@ import fr.candelaresi.serelina.ui.components.Wheel
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_biberon
 import fr.candelaresi.serelina.ui.resources.ic_couche
+import fr.candelaresi.serelina.ui.resources.ic_ellipsis
 import fr.candelaresi.serelina.ui.resources.ic_moon
 import fr.candelaresi.serelina.ui.resources.ic_pill
 import fr.candelaresi.serelina.ui.resources.ic_snowflake
 import fr.candelaresi.serelina.ui.resources.ic_sortie
 import fr.candelaresi.serelina.ui.resources.ic_tetee
 import fr.candelaresi.serelina.ui.resources.ic_thermometer
+import fr.candelaresi.serelina.ui.resources.ic_tummy_time
 import fr.candelaresi.serelina.ui.theme.Serelina
 
 private enum class DemoSheet(val row: String) {
@@ -68,7 +70,7 @@ internal fun SheetsSection() = Section("Feuilles") {
 @Composable
 private fun EntrySheet(onDismiss: () -> Unit) = Sheet("Noter", onDismiss) {
     var person by remember { mutableIntStateOf(0) }
-    PersonPicker(listOf("Léa", "Maman", "Papa"), person, { person = it })
+    PersonPicker(DemoPeople, person, { person = it })
     val tiles = listOf(
         Triple(Res.drawable.ic_tetee, "Tétée", "gauche suggéré"),
         Triple(Res.drawable.ic_biberon, "Biberon", "120 ml, comme le dernier"),
@@ -78,6 +80,8 @@ private fun EntrySheet(onDismiss: () -> Unit) = Sheet("Noter", onDismiss) {
         Triple(Res.drawable.ic_thermometer, "Température", null),
         Triple(Res.drawable.ic_sortie, "Sortie", null),
         Triple(Res.drawable.ic_snowflake, "Congeler une poche", "lait au congélateur"),
+        Triple(Res.drawable.ic_tummy_time, "Tummy time", null),
+        Triple(Res.drawable.ic_ellipsis, "Plus…", null),
     )
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         tiles.chunked(2).forEach { pair ->
@@ -123,7 +127,7 @@ private fun BottleSheet(onDismiss: () -> Unit) = Sheet("Biberon", onDismiss, per
     var time by remember { mutableIntStateOf(0) }
     GroupLabel("Volume")
     Stepper("$volume", "ml", "10", "Volume", { volume -= 10 }, { volume += 10 }, canDecrease = volume > 10)
-    InfoNote("Pré-rempli avec le volume du dernier biberon (09:30). Modifiable avant d’enregistrer.")
+    InfoNote(DEMO_NOTE)
     GroupLabel("Contenu")
     SingleChoiceChips(listOf("Lait maternel", "Lait infantile", "Mixte"), content, { content = it })
     GroupLabel("Quand")

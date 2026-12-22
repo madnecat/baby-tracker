@@ -26,7 +26,7 @@ class TogglesTest {
     @Test
     fun toucher_le_libelle_coche_la_case() = runComposeUiTest {
         var checked by mutableStateOf(false)
-        setContent { SerelinaTheme { Checkbox(checked, { checked = it }, "J'accepte") } }
+        setContent { SerelinaTheme { Checkbox("J'accepte", checked, { checked = it }) } }
         onNodeWithText("J'accepte")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Checkbox))
             .assertIsOff()

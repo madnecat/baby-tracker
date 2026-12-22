@@ -27,12 +27,15 @@ internal fun TypeSection() = Section("Typographie") {
         "Aujourd’hui" to type.screenTitle,
         "18:42" to type.timer,
         "42:10" to type.timerSmall,
+        "38,1" to type.wheelValue,
         "vers 14 h 20" to type.figure,
+        "27 min" to type.figureSmall,
         "Feuille" to type.sheetTitle,
         "Titre · 27 min" to type.title,
         "Texte courant · il y a 1 h 10" to type.body,
         "Bouton" to type.button,
         "Libellé" to type.label,
+        "Libellé fort" to type.labelStrong,
         "légende · 6 h" to type.caption,
     ).forEach { (sample, style) -> Text(sample, style = style) }
 }

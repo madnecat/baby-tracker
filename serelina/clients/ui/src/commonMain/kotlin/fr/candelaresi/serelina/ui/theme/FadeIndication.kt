@@ -22,7 +22,8 @@ internal const val PRESSED_ALPHA = 0.5f
 internal const val RELEASE_MILLIS = 250
 
 /**
- * L'effet d'appui d'iOS, que Compose ne fournit pas : l'élément s'atténue dès le contact, puis revient en douceur.
+ * L'effet d'appui d'iOS, que Compose ne fournit pas : l'élément s'atténue dès l'appui, puis revient en douceur.
+ * Dans une liste qui défile, Compose attend un instant avant l'appui, comme iOS : le doigt va peut-être défiler.
  *
  * `SerelinaTheme` le pose une fois pour toutes : `Modifier.clickable` et ses variantes le prennent tout seuls.
  * L'effet ne touche que ce qui est dessiné **après** `clickable` : écrire `clickable` avant `background`.

@@ -33,7 +33,7 @@ class TimerCardTest {
         setContent {
             SerelinaTheme {
                 stop = stringResource(Res.string.timer_stop)
-                MiniTimerBar(TimerKind.Feeding, "Tétée · gauche", "18:42", onStop = { stops++ }) { opens++ }
+                MiniTimerBar(TimerKind.Feeding, "Tétée · gauche", "18:42", onClick = { opens++ }, onStop = { stops++ })
             }
         }
         onNodeWithContentDescription(stop).performClick()

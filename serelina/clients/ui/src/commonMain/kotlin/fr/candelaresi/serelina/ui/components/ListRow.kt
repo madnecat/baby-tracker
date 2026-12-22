@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -30,6 +29,8 @@ import fr.candelaresi.serelina.ui.resources.ic_chevron_right
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
+import fr.candelaresi.serelina.ui.theme.isLargeText
+import fr.candelaresi.serelina.ui.theme.tabular
 import org.jetbrains.compose.resources.DrawableResource
 
 private val IconFrame = RoundedCornerShape(10.dp)
@@ -37,13 +38,10 @@ private val IconFrame = RoundedCornerShape(10.dp)
 // Au-delà, la valeur est coupée : elle ne doit pas écraser le libellé de la ligne.
 private val ValueMaxWidth = 160.dp
 
-// À partir de cette taille de texte, la valeur passe sous le libellé : côte à côte, ils se couperaient.
-private const val LARGE_TEXT = 1.5f
-
 /**
  * Une ligne de liste, un seul arrêt du lecteur d'écran.
  *
- * [destructive] : sans carré ni chevron, en rouge. [divider] : un filet en bas, à mettre sur toutes les lignes sauf la
+ * [destructive] : en rouge, sans chevron. [divider] : un filet en bas, à mettre sur toutes les lignes sauf la
  * dernière.
  */
 @Composable
@@ -58,7 +56,8 @@ internal fun ListRow(
     onClick: (() -> Unit)? = null,
 ) {
     val colors = Serelina.colors
-    val valueBelow = LocalDensity.current.fontScale >= LARGE_TEXT
+    // En grand texte, la valeur passe sous le libellé : côte à côte, ils se couperaient.
+    val valueBelow = isLargeText
     Row(
         modifier
             .fillMaxWidth()
@@ -79,12 +78,8 @@ internal fun ListRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            if (destructive) {
-                Icon(icon, label = null, size = 20.dp, color = colors.alert)
-            } else {
-                Box(Modifier.size(36.dp).insetSurface(IconFrame), contentAlignment = Alignment.Center) {
-                    Icon(icon, label = null, size = 20.dp)
-                }
+            Box(Modifier.size(36.dp).insetSurface(IconFrame), contentAlignment = Alignment.Center) {
+                Icon(icon, label = null, size = 20.dp, color = if (destructive) colors.alert else colors.text)
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -110,7 +105,7 @@ private fun RowValue(value: String, modifier: Modifier = Modifier) = Text(
     value,
     modifier,
     color = Serelina.colors.text2,
-    style = Serelina.type.body.copy(fontFeatureSettings = "tnum"),
+    style = Serelina.type.body.tabular(),
     maxLines = 1,
     overflow = TextOverflow.Ellipsis,
 )

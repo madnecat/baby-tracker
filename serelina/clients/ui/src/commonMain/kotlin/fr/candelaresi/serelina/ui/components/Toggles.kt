@@ -28,22 +28,28 @@ import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
 
-/** La case à cocher et son libellé : toute la ligne se touche. */
+/**
+ * La case à cocher et son libellé : toute la ligne se touche.
+ *
+ * [longText] : pour une phrase entière (un consentement), en plus petit et alignée en haut de la case.
+ */
 @Composable
 internal fun Checkbox(
+    text: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    label: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    longText: Boolean = false,
 ) {
     val colors = Serelina.colors
     Row(
         modifier
             .heightIn(min = Sizes.touch)
-            .toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = onCheckedChange),
+            .toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = onCheckedChange)
+            .padding(vertical = if (longText) Space.m else 0.dp),
         horizontalArrangement = Arrangement.spacedBy(Space.m),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = if (longText) Alignment.Top else Alignment.CenterVertically,
     ) {
         val box = when {
             !enabled -> Modifier.border(Sizes.buttonLine, if (checked) colors.text3 else colors.line, Shapes.small)
@@ -53,10 +59,16 @@ internal fun Checkbox(
         Box(Modifier.size(24.dp).clip(Shapes.small).then(box), contentAlignment = Alignment.Center) {
             if (checked) {
                 val tint = if (enabled) colors.onPrimary else colors.text3
-                Icon(Res.drawable.ic_check, label = null, size = 16.dp, color = tint)
+                Icon(Res.drawable.ic_check, label = null, size = Sizes.iconSmall, color = tint)
             }
         }
-        Text(label, color = if (enabled) colors.text else colors.text3, style = Serelina.type.body)
+        Text(
+            text,
+            // La première ligne se lit au milieu de la case.
+            if (longText) Modifier.padding(top = 3.dp) else Modifier,
+            color = if (enabled) colors.text else colors.text3,
+            style = if (longText) Serelina.type.label else Serelina.type.body,
+        )
     }
 }
 

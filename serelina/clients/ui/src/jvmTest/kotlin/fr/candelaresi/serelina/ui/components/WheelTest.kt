@@ -72,4 +72,33 @@ class WheelTest {
         waitForIdle()
         assertEquals(24, selected)
     }
+
+    @Test
+    fun une_valeur_changee_pendant_le_defilement_l_emporte() = runComposeUiTest {
+        showWheel()
+        mainClock.autoAdvance = false
+        wheel().performTouchInput { swipeUp(durationMillis = 100) }
+        mainClock.advanceTimeBy(50)
+        selected = 0
+        mainClock.autoAdvance = true
+        waitForIdle()
+        assertEquals(0, selected)
+        // La roue montre bien la première valeur : sa voisine du dessous est la deuxième.
+        wheel().performTouchInput { click(center.copy(y = center.y + 40.dp.toPx())) }
+        waitForIdle()
+        assertEquals(1, selected)
+    }
+
+    @Test
+    fun la_roue_revient_quand_l_ecran_refuse_la_valeur() = runComposeUiTest {
+        setContent {
+            SerelinaTheme { Wheel(values, 10, { selected = it }, "Température", Modifier.width(200.dp)) }
+        }
+        wheel().performTouchInput { swipeUp(durationMillis = 400) }
+        waitForIdle()
+        assertTrue(selected > 11, "valeur demandée : ${values[selected]}")
+        wheel().performTouchInput { click(center.copy(y = center.y + 40.dp.toPx())) }
+        waitForIdle()
+        assertEquals(11, selected)
+    }
 }

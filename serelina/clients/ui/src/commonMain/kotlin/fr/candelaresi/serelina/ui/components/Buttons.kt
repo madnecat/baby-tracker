@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,7 +36,7 @@ internal enum class ButtonSize(val minHeight: Dp) {
     Card(44.dp),
 
     /** Les − et + d'un réglage. */
-    Step(48.dp),
+    Step(Sizes.touch),
 
     /** En bas d'une feuille ou d'un écran. */
     Sheet(52.dp),
@@ -52,7 +53,8 @@ internal fun PrimaryButton(
     modifier: Modifier = Modifier,
     size: ButtonSize = ButtonSize.Sheet,
     enabled: Boolean = true,
-) = PillButton(text, onClick, modifier, size, enabled, ButtonLook(Serelina.colors.onPrimary, fill = Serelina.colors.primary))
+    icon: DrawableResource? = null,
+) = PillButton(text, onClick, modifier, size, enabled, ButtonLook(Serelina.colors.onPrimary, fill = Serelina.colors.primary), icon)
 
 /** Le bouton secondaire : en contour, ou plein Indigo quand il est posé sur une carte Nuit. */
 @Composable
@@ -62,11 +64,22 @@ internal fun SecondaryButton(
     modifier: Modifier = Modifier,
     size: ButtonSize = ButtonSize.Sheet,
     enabled: Boolean = true,
+    icon: DrawableResource? = null,
 ) {
-    val fill = Serelina.surface.secondaryFill
-    val color = Serelina.colors.text
-    PillButton(text, onClick, modifier, size, enabled, ButtonLook(color, fill, line = color.takeIf { fill == null }))
+    PillButton(text, onClick, modifier, size, enabled, secondaryLook(), icon)
 }
+
+/** Un des grands boutons d'un choix en un appui (la couche). Mêmes couleurs que [SecondaryButton]. */
+@Composable
+internal fun ChoiceTile(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
+    PressableBox(
+        onClick,
+        modifier.heightIn(min = 72.dp),
+        if (enabled) secondaryLook() else disabledLook(),
+        enabled = enabled,
+        shape = Shapes.card,
+        padding = PaddingValues(Space.s),
+    ) { Text(text, style = Serelina.type.title, textAlign = TextAlign.Center) }
 
 /** Le bouton rouge : seulement pour une action définitive (la liste est dans design-system.md, § 1). */
 @Composable
@@ -86,13 +99,14 @@ internal fun TextAction(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     color: Color = Serelina.colors.text,
+    icon: DrawableResource? = null,
 ) = PressableBox(
     onClick,
     modifier.heightIn(min = Sizes.touch),
     ButtonLook(if (enabled) color else Serelina.colors.text3),
     enabled = enabled,
     padding = PaddingValues(horizontal = Space.s),
-) { ButtonText(text) }
+) { ButtonLabel(text, icon) }
 
 /** Une icône seule, à toucher. [label] est ce que dit le lecteur d'écran : « Fermer ». */
 @Composable
@@ -123,6 +137,17 @@ internal fun GiantButton(text: String, hint: String, onClick: () -> Unit, modifi
 private data class ButtonLook(val content: Color, val fill: Color? = null, val line: Color? = null)
 
 @Composable
+private fun secondaryLook(): ButtonLook {
+    val fill = Serelina.surface.secondaryFill
+    val color = Serelina.colors.text
+    return ButtonLook(color, fill, line = color.takeIf { fill == null })
+}
+
+/** Désactivé : un contour et un texte pâles, jamais un fond grisé. */
+@Composable
+private fun disabledLook() = ButtonLook(Serelina.colors.text3, line = Serelina.colors.line)
+
+@Composable
 private fun PillButton(
     text: String,
     onClick: () -> Unit,
@@ -130,23 +155,26 @@ private fun PillButton(
     size: ButtonSize,
     enabled: Boolean,
     look: ButtonLook,
+    icon: DrawableResource? = null,
 ) {
     PressableBox(
         onClick,
         modifier.heightIn(min = size.minHeight),
-        // Désactivé : un contour et un texte pâles, jamais un fond grisé.
-        if (enabled) look else ButtonLook(Serelina.colors.text3, line = Serelina.colors.line),
+        if (enabled) look else disabledLook(),
         enabled = enabled,
         padding = PaddingValues(horizontal = Space.l, vertical = Space.s),
-    ) { ButtonText(text, large = size == ButtonSize.Night) }
+    ) { ButtonLabel(text, icon, large = size == ButtonSize.Night) }
 }
 
+/** Le libellé, avec son icône devant s'il y en a une. [large] : la plage de nuit. */
 @Composable
-private fun ButtonText(text: String, large: Boolean = false) = Text(
-    text,
-    style = if (large) Serelina.type.title else Serelina.type.button,
-    textAlign = TextAlign.Center,
-)
+private fun ButtonLabel(text: String, icon: DrawableResource?, large: Boolean = false) = Row(
+    horizontalArrangement = Arrangement.spacedBy(if (large) 10.dp else Space.s),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    if (icon != null) Icon(icon, label = null, size = if (large) 22.dp else 18.dp)
+    Text(text, style = if (large) Serelina.type.title else Serelina.type.button, textAlign = TextAlign.Center)
+}
 
 /** La base de tous les boutons : la forme, l'appui, puis le fond (dans cet ordre, voir FadeIndication). */
 @Composable

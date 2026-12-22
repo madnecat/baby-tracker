@@ -47,7 +47,8 @@ internal object Serelina {
  * Le thème des apps : couleurs, police et effet d'appui.
  *
  * Material reste dessous, pour l'onde, les textes et la feuille. Ses couleurs sont remplacées par les nôtres :
- * un composant Material oublié ne sort pas en violet.
+ * les textes et la feuille ne sortent pas en violet. Ce n'est pas un filet de sécurité : un écran ne prend que nos
+ * composants.
  *
  * [pressFeedback] ne se donne que dans un test ou la page de démonstration.
  */

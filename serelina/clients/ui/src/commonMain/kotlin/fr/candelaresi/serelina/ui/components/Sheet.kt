@@ -31,6 +31,7 @@ import fr.candelaresi.serelina.ui.theme.OnCard
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Space
+import fr.candelaresi.serelina.ui.theme.isLargeText
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -84,8 +85,13 @@ private fun SheetHeader(title: String, person: String?, state: SheetState, onDis
         horizontalArrangement = Arrangement.spacedBy(Space.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, Modifier.weight(1f).semantics { heading() }, style = Serelina.type.sheetTitle)
-        if (person != null) PersonTag(person)
+        // En grand texte, la personne passe sous le titre : à côté, elle le couperait.
+        val personBelow = isLargeText
+        Column(Modifier.weight(1f), Arrangement.spacedBy(Space.xs)) {
+            Text(title, Modifier.semantics { heading() }, style = Serelina.type.sheetTitle)
+            if (person != null && personBelow) PersonTag(person)
+        }
+        if (person != null && !personBelow) PersonTag(person)
         IconAction(
             Res.drawable.ic_x,
             stringResource(Res.string.action_close),

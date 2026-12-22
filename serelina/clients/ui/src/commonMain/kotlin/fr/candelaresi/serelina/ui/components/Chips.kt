@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,24 +44,21 @@ internal fun ChoiceChip(
         selected -> Modifier.background(colors.primary)
         else -> Modifier.border(Sizes.hairline, colors.line, Shapes.pill)
     }
-    Box(
-        modifier
-            .clip(Shapes.pill)
-            .selectable(selected, enabled = enabled, role = role, onClick = onClick)
-            .then(look)
-            .padding(horizontal = 14.dp, vertical = 9.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text,
-            color = when {
-                !enabled -> colors.text3
-                selected -> colors.onPrimary
-                else -> colors.text
-            },
-            style = Serelina.type.button,
-            textAlign = TextAlign.Center,
-        )
+    val content = when {
+        !enabled -> colors.text3
+        selected -> colors.onPrimary
+        else -> colors.text
+    }
+    // La couleur du contenu donne aussi celle de l'onde.
+    CompositionLocalProvider(LocalContentColor provides content) {
+        Box(
+            modifier
+                .clip(Shapes.pill)
+                .selectable(selected, enabled = enabled, role = role, onClick = onClick)
+                .then(look)
+                .padding(horizontal = 14.dp, vertical = 9.dp),
+            contentAlignment = Alignment.Center,
+        ) { Text(text, style = Serelina.type.button, textAlign = TextAlign.Center) }
     }
 }
 

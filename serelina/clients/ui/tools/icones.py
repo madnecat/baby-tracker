@@ -51,6 +51,8 @@ def path_of(element):
     raise SystemExit(f"Forme inconnue : {kind}")
 
 
+for old in TARGET.glob("ic_*.xml"):  # une icône retirée ou renommée ne laisse pas l'ancienne
+    old.unlink()
 for svg in sorted(SOURCE.glob("*.svg")):
     root = ET.parse(svg).getroot()
     assert root.get("viewBox") == "0 0 24 24", svg.name

@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Avant le premier affichage : les icônes de l'écran de bienvenue.
-        drawUnderBars(SystemBars(lightTopIcons = true, lightBottomIcons = false))
+        drawUnderBars(SystemBars.Welcome)
         val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         setContent { SerelinaApp(testBuild = debuggable, onSystemBars = ::drawUnderBars) }
     }

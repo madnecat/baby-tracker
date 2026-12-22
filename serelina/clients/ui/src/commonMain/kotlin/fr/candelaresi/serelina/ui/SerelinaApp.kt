@@ -14,9 +14,6 @@ import fr.candelaresi.serelina.ui.showcase.ShowcaseScreen
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme
 import fr.candelaresi.serelina.ui.welcome.WelcomeScreen
 
-/** Le dégradé de marque : Indigo en haut, Sable en bas, le même en thème clair et sombre. */
-private val WelcomeBars = SystemBars(lightTopIcons = true, lightBottomIcons = false)
-
 /**
  * Le point d'entrée commun : chaque app (Android, iOS, web) n'affiche que ça.
  *
@@ -41,7 +38,7 @@ fun SerelinaApp(
     if (showcase) {
         ShowcaseScreen(onClose = { showcase = false }, onSystemBars)
     } else {
-        LaunchedEffect(Unit) { onSystemBars(WelcomeBars) }
+        LaunchedEffect(Unit) { onSystemBars(SystemBars.Welcome) }
         SerelinaTheme {
             WelcomeScreen(
                 loadServerVersion = { api.version().version },

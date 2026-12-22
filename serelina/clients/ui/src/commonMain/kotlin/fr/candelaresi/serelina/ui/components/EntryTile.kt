@@ -1,10 +1,7 @@
 package fr.candelaresi.serelina.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
@@ -16,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.Hyphens
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.theme.Serelina
@@ -62,34 +58,5 @@ internal fun EntryTile(
                 )
             }
         }
-    }
-}
-
-/** Un des grands boutons d'un choix en un appui (la couche). Mêmes couleurs que [SecondaryButton]. */
-@Composable
-internal fun ChoiceTile(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    val colors = Serelina.colors
-    val fill = Serelina.surface.secondaryFill.takeIf { enabled }
-    val line = when {
-        !enabled -> colors.line
-        fill == null -> colors.text
-        else -> null
-    }
-    Box(
-        modifier
-            .heightIn(min = 72.dp)
-            .clip(Shapes.card)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .then(if (fill == null) Modifier else Modifier.background(fill))
-            .then(if (line == null) Modifier else Modifier.border(Sizes.buttonLine, line, Shapes.card))
-            .padding(Space.s),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text,
-            color = if (enabled) colors.text else colors.text3,
-            style = Serelina.type.title,
-            textAlign = TextAlign.Center,
-        )
     }
 }

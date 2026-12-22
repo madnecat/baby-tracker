@@ -16,8 +16,12 @@ import fr.candelaresi.serelina.ui.theme.Space
 @Composable
 internal fun EqualRow(modifier: Modifier = Modifier, gap: Dp = Space.s, content: @Composable () -> Unit) {
     Layout(content, modifier) { elements, constraints ->
-        val width = constraints.maxWidth
         val space = gap.roundToPx()
+        // Sans largeur imposée (dans un défilement horizontal), chacun prend celle du plus large.
+        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else {
+            val widest = elements.maxOfOrNull { it.maxIntrinsicWidth(Constraints.Infinity) } ?: 0
+            widest * elements.size + space * (elements.size - 1).coerceAtLeast(0)
+        }
         val share = (width - space * (elements.size - 1)) / elements.size.coerceAtLeast(1)
         // La largeur qu'il faudrait à chacun pour tenir sur une ligne.
         val sideBySide = elements.all { it.maxIntrinsicWidth(Constraints.Infinity) <= share }

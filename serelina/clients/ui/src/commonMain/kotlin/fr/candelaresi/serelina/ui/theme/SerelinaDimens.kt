@@ -45,6 +45,9 @@ internal object Sizes {
     val row = 52.dp
     val icon = 24.dp
 
+    /** Dans une ligne de texte : une erreur, un encart. */
+    val iconSmall = 16.dp
+
     /** Dans les tuiles de la feuille du +. */
     val tileIcon = 28.dp
     val hairline = 1.dp

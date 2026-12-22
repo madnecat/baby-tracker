@@ -36,6 +36,9 @@ import fr.candelaresi.serelina.ui.resources.ic_trash_2
 import fr.candelaresi.serelina.ui.theme.Space
 import kotlinx.coroutines.delay
 
+internal val DemoPeople = listOf("Léa", "Maman", "Papa")
+internal const val DEMO_NOTE = "Pré-rempli avec le volume du dernier biberon (09:30). Modifiable avant d’enregistrer."
+
 /** Toutes les heures d'une journée, de cinq en cinq minutes. */
 private val Times = List(24 * 12) { "${it / 12}".padStart(2, '0') + ":" + "${it % 12 * 5}".padStart(2, '0') }
 
@@ -65,11 +68,11 @@ internal fun ListsSection() = Section("Cartes, listes et avatars") {
         ListRow("Biberon", detail = "il y a 2 h", value = "120 ml", icon = Res.drawable.ic_biberon, divider = true) {}
         ListRow("Supprimer le compte", icon = Res.drawable.ic_trash_2, destructive = true, onClick = {})
     }
-    PersonPicker(listOf("Léa", "Maman", "Papa"), person, { person = it })
+    PersonPicker(DemoPeople, person, { person = it })
     Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.CenterVertically) {
         AvatarSize.entries.forEach { Avatar("Léa", size = it) }
     }
-    InfoNote("Pré-rempli avec le volume du dernier biberon (09:30). Modifiable avant d’enregistrer.")
+    InfoNote(DEMO_NOTE)
 }
 
 @Composable
@@ -86,7 +89,7 @@ internal fun TimersSection() = Section("Minuteurs") {
         TimerKind.Feeding,
         if (paused) "Tétée en pause · gauche" else "Tétée en cours · gauche",
         clock(seconds),
-        info = "G 12 · D 6 min",
+        info = if (paused) "depuis 3 min" else "G 12 · D 6 min",
         paused = paused,
     ) {
         if (paused) {
@@ -107,7 +110,7 @@ internal fun TimersSection() = Section("Minuteurs") {
             SecondTimer(TimerKind.Outing, "Sortie", "42:10", { SecondaryButton("Terminer", {}, size = ButtonSize.Card) })
         },
     ) { PrimaryButton("Réveil", {}, size = ButtonSize.Card) }
-    MiniTimerBar(TimerKind.Feeding, "Tétée · gauche", clock(seconds), onStop = {}) {}
+    MiniTimerBar(TimerKind.Feeding, "Tétée · gauche", clock(seconds), onClick = {}, onStop = {})
 }
 
 private fun clock(seconds: Int) = "${seconds / 60}:" + "${seconds % 60}".padStart(2, '0')

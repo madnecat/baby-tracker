@@ -20,6 +20,7 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
 
 **C-204 (Bienvenue, compte, onboarding)**
 
+- (C-202) champs : déclarer leur contenu (e-mail, nouveau mot de passe) pour le remplissage automatique ; ne pas garder le mot de passe dans l'état sauvegardé d'Android ; liens dans le texte des cases de consentement ; vérifier avec TalkBack et VoiceOver que le libellé puis le texte saisi sont lus.
 - (B-105) H7.8 « Invitation reçue » n'a pas d'état pour `INVITATION_INVALID` (lien expiré, annulé ou déjà utilisé) ni pour `ALREADY_MEMBER` (`ALREADY_IN_HOUSEHOLD` est déjà dans `audit-design.md`) ; ni de texte quand `inviterName` manque (compte de qui invite supprimé) : « Invitation à rejoindre le foyer de Léa ». Le texte « Aujourd'hui et le + seulement » vaut pour un aidant : écrire celui d'un parent.
 - (B-106) roues de date bornées comme l'API (fuseau du foyer) dans H7.4 (naissance jamais après aujourd'hui) et H7.4 bis (date prévue de 6 semaines avant à 300 jours après aujourd'hui).
 - messages d'erreur du compte, codes déjà renvoyés par l'API (B-103) mais sans état dessiné. H7.9 « Connexion » : `INVALID_CREDENTIALS` (e-mail ou mot de passe faux, sans dire lequel), `TOO_MANY_ATTEMPTS` (trop d’essais depuis ce réseau, réessayer plus tard), `EMAIL_NOT_VERIFIED` (proposer d'aller sur H7.2 bis « Confirmer l'adresse » avec l'adresse tapée, pour renvoyer le lien) et `ACCOUNT_BLOCKED` (déjà listé dans `audit-design.md`). H7.2 « Le compte » : `CONSENT_REQUIRED` en filet de sécurité (le bouton reste inactif sans les deux cases) et `TOO_MANY_ATTEMPTS` (un e-mail de confirmation est déjà parti il y a moins d'une minute : aller sur H7.2 bis). H6.7 « Mot de passe » : `CURRENT_PASSWORD_WRONG` et `TOO_MANY_ATTEMPTS` (5 essais en 15 minutes).
@@ -38,6 +39,7 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
 
 **C-206 (Saisie)**
 
+- (C-202) composants à ajouter avec leur écran : bouton principal à deux lignes (« Dort maintenant », « démarre le minuteur »), barre « se ferme seule dans 6 s » (aussi pour C-211 « Contractions »), ligne de liste avec un bouton à droite (« Donner », de 44 et non 40 : minimum de la charte).
 - (B-119) H7.3 sexies « Le + sans enfant » : ajouter la tuile « Congeler une poche », toujours là pour un parent.
 - (B-106) un enfant à venir sans prénom : le libellé « À venir » et son icône (H5.1) sont à reprendre dans le sélecteur du + et la carte « La naissance ».
 - (B-107) deux minuteurs au plus par personne, jamais deux du même type (`TIMER_LIMIT_REACHED`) : pas d'écran pour ce refus (troisième minuteur, ou « Tétée » alors qu'une tétée tourne déjà sur un autre téléphone). Proposer d'ouvrir le minuteur en cours plutôt qu'un message d'erreur (l'erreur ne dit pas lequel : l'app recharge Aujourd'hui pour le trouver).
@@ -47,6 +49,7 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
 
 **C-207 (Journal)**
 
+- (C-202) petite taille du sélecteur segmenté (13/600, marge 7), aussi pour C-208 (Tendances).
 - (B-107) le lieu d'une sortie (repris de la 0.20) n'est ni saisi ni affiché : l'afficher en lecture dans le détail d'une sortie du Journal, sans champ de saisie (zéro clavier).
 - (B-112) H3.4 Mois : seul le résumé du sommeil est dessiné. Pour « Repas » et « Couches », l'API donne la moyenne par jour et celle du mois d'avant, pas de « plus longue nuit » : dessiner ces deux résumés (« 8 repas par jour · + 1 par rapport à octobre »).
 - (B-117) tétée « des deux côtés » reprise de la 0.20, sans temps par côté : dans H3.1 et H3.5, afficher la durée moins les pauses (pas la somme des côtés) et « commencée à gauche · répartition non notée » ; dans H1.1, « Tétée » sans dernier côté ; dans « Côtés de tétée » (Tendances), une ligne « N tétées sans répartition ».
