@@ -6,4 +6,9 @@
     <string name="server_reachable">Connecté au serveur · version %1$s</string>
     <string name="server_unreachable">Serveur injoignable</string>
     <string name="server_retry">Réessayer</string>
+    <!-- Lus par le lecteur d'écran, dans les composants. -->
+    <string name="action_close">Fermer</string>
+    <string name="action_increase">Augmenter</string>
+    <string name="action_decrease">Diminuer</string>
+    <string name="timer_stop">Arrêter</string>
 </resources>

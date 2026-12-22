@@ -22,6 +22,7 @@
 - La 0.20 reste en ligne jusqu'à ce que la v1.0 ait fait ses preuves. Code dans `madnecat/baby-tracker`.
 - Refonte de l'algorithme de sommeil : chantier séparé, après le redesign.
 - **Comptes repris de la 0.20 (14 déc.)** : créés complets, sans écran de consentement ni de confirmation ; le parent se connecte avec son e-mail et son mot de passe de la 0.20 (`docs/v1/migration-0.20.md`).
+- **Accessibilité après la v1.0 (22 déc.)** : les essais au lecteur d'écran et en grand texte sont reportés à P-19 (Accessibilité : lecteur d'écran et grand texte). Ce qui est déjà codé reste.
 - Méthode : basse fidélité avant toute haute fidélité ; décisions une par une ; on suit les standards de l'industrie plutôt que d'inventer.
 - **La v1.0 ne fait que ce qui est dessiné (8 déc.).** Rendez-vous, diversification et premières fois sont reportés après la v1.0 (`docs/v1/backlog.md`, « Après la v1.0 »).
 - **Médicaments : noms suggérés seulement (21 déc.)**. L'app suggère des noms (paracétamol, ibuprofène, vitamine D, fer) mais ne pré-remplit ni dose, ni écart entre deux prises, ni maximum : la famille les saisit toujours, l'app ne donne aucun conseil de prise (Thomas).
@@ -29,6 +30,7 @@
 
 ## Navigation
 
+- **Un téléphone reste en portrait (22 déc.)**, iPhone et Android. Une tablette et un pliant ouvert tournent librement.
 - Barre du bas : Aujourd'hui · Journal · + · Tendances · Foyer.
 - Avatar en haut à droite : changer de personne (enfants, puis parents) et ouvrir les Réglages.
 - Le + ouvre une feuille avec un sélecteur de personne, ouvert sur la personne affichée. Pas d'appui long sur +, pas de recherche en v1.0.
@@ -63,8 +65,10 @@
 
 - Zéro clavier : pastilles, roues, + / −, valeurs pré-remplies. Seules exceptions : le nom d'un médicament « Autre… », la dose (22 déc. : l'app ne propose plus aucune dose, + / − ne suffit pas), le numéro et la note facultative d'une poche.
 - Toute valeur pré-remplie dit d'où elle vient ; le pas est écrit sur les boutons (−10 / +10).
-- Tétée : un appui, carte du minuteur directe, côté suggéré pré-choisi, qualité facultative à l'arrêt (fermeture seule après 6 s).
-- Couche : trois grands boutons texte (Pipi, Selles, Les deux), sans icône répétée.
+- Tétée : un appui, carte du minuteur directe, côté suggéré pré-choisi, qualité facultative à l'arrêt, dans une feuille qui reste ouverte jusqu'à « Enregistrer » ou la croix ; la tétée est déjà enregistrée (22 déc., remplace la fermeture seule après 6 s).
+- **Une feuille de saisie se remplit, puis « Enregistrer » la ferme (22 déc.)** : aucun choix n'enregistre ni ne ferme à lui seul. Les minuteurs (tétée, sommeil) démarrent toujours en un appui.
+- **Tuiles de « Noter » (22 déc.)**, dans toutes les langues : un texte n'est jamais tronqué ; il passe à la ligne entre deux mots et la tuile grandit. Si un mot ne tient pas dans une demi-ligne, toutes les tuiles passent sur une colonne.
+- Couche : trois grands boutons texte (Pipi, Selles, Les deux), sans icône répétée. Le choix reste affiché ; la consistance, facultative, n'apparaît que pour Selles et Les deux (22 déc., remplace l'enregistrement en un appui).
 - Biberon pré-rempli avec le dernier volume. Sommeil : « Dort maintenant » ou « Endormie il y a… ».
 - Pas de « pour qui ? » dans les feuilles : l'en-tête montre l'avatar et le prénom.
 - Médicaments : intervalle et maximum sur la fiche ; prochaine dose recalculée selon l'heure de prise. « Repère indicatif, pas un avis médical. » Fiche modifiable (écran « Modifier un médicament », planche 25 bis), retrait sans rouge.
@@ -133,7 +137,7 @@
 - D1 couleurs des données « piste 1 » ; D3 sombre en Crème + transparences ; D4 fond Indigo, cartes Nuit en creux ; D5 rouge d'alerte restreint ; D6 barre d'onglets B.
 - T1 Medium pour le 11 pt ; T2 titre 34 ; T3 chrono 56 ; T4 chrono toujours avec deux-points, heure du jour selon la langue.
 - E1 marges 16 ; E2 rayon des cartes 20. I1 Lucide ; I2 jeu d'icônes Serelina.
-- K1 erreurs bloquantes en rouge ; K2 retour d'appui : le standard de chaque plateforme. Fourni par Compose sur Android et le web ; sur iPhone, à écrire dans C-202 (Design system en Compose).
+- K1 erreurs bloquantes en rouge ; K2 retour d'appui : le standard de chaque plateforme. Fourni par Compose sur Android et le web ; sur iPhone, écrit dans C-202 (Design system en Compose).
 - Le + reste un + (pas le logo) : standard de l'industrie, règle d'Apple sur le logo.
 
 ## Technique déjà arrêtée côté clients

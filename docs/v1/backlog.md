@@ -176,6 +176,8 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 
 ### C-202 · Design system en Compose — L
 - Jetons de `design/design-system.md` (couleurs, thèmes clair / sombre / nuit, typographie Inter, espacements, rayons), composants de `design/canvas/Ref-Composants`, icônes de `design/assets/svg/icones/`. Une page de démonstration.
+- Avec eux, ce qui sert à plusieurs écrans : feuille, tuiles du +, carte du minuteur et mini-barre.
+- Ailleurs, avec l'écran qui fournit leurs données : frise des 24 h (C-205 « Aujourd'hui »), frises du Journal (C-207 « Journal »), graphiques (C-208 « Tendances »), barre d'onglets, rail et panneau de droite (C-203 « Navigation et tailles d'écran »).
 - **Dépend de** : C-201.
 
 ### C-203 · Navigation et tailles d'écran — M

@@ -148,7 +148,7 @@ Une poche encore `frozen` dont la date est passée reste `frozen` : la v1.0 calc
 |---|---|
 | `hide_contractions` | fonction `contractions` de la fiche de Maman (voir plus haut) |
 | `hide_baby_medication` | **non repris.** Dans la 0.20, il replie seulement la section « état des médicaments » du Journal (`HistoryPage.jsx`) ; ce n'est pas une fonction désactivée. |
-| `feed_prompt` (« Comment s'est passée la tétée ? ») | **non repris** : la v1.0 propose toujours la qualité à l'arrêt, et la feuille se ferme seule (`design/decisions.md`). |
+| `feed_prompt` (« Comment s'est passée la tétée ? ») | **non repris** : la v1.0 propose toujours la qualité à l'arrêt, facultative (`design/decisions.md`). |
 | langue, thème | sur le compte (voir « Niveau central ») |
 | — | `display_preferences` : rien d'importé, valeurs par défaut de la v1.0 |
 
