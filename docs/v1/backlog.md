@@ -79,7 +79,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 - **Fini quand** : la liste des écarts est validée par Thomas.
 - **Dépend de** : rien.
 
-### B-011 · Adapter le design aux décisions prises — M
+### B-011 · Adapter le design aux décisions prises — L
 - **Contexte** : le design a été fait en supposant que la v1.0 garderait SQLite, une API sous Docker Compose et des sauvegardes par cron sur la machine. Depuis, B-001 à B-004 ont choisi Kotlin/Ktor, k3s, PostgreSQL et des sauvegardes par CronJob k3s. Certains écrans et textes ne sont donc plus vrais : par exemple l'écran 42.4 dit « les sauvegardes tournent par cron sur la machine, hors API ».
 - **À faire** : corriger `design/` (canvas, `decisions.md`) pour suivre les documents de `docs/v1/` validés, et corriger les écarts retenus par B-010 et la liste « À revoir dans le design » de `docs/v1/api.md`. Mettre à jour les cartes de ce backlog qui décrivent l'ancienne hypothèse (B-101 `docker compose up`, B-116 Docker Compose et cron).
 - **Fini quand** : plus aucun écran ni aucune carte ne contredit `docs/v1/` ; validé par Thomas. C'est la dernière carte avant le code (lot 1).
