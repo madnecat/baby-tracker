@@ -42,6 +42,9 @@ internal enum class ButtonSize(val minHeight: Dp) {
     /** En bas d'une feuille ou d'un écran. */
     Sheet(52.dp),
 
+    /** Le « + Noter » qui flotte sur l'écran d'un aidant (planches H1.11 et H10.10). */
+    Floating(56.dp),
+
     /** La plage de nuit : une seule main, dans le noir (planche H1.15). */
     Night(64.dp),
 }
@@ -161,7 +164,7 @@ private fun PillButton(
         modifier.heightIn(min = size.minHeight),
         if (enabled) look else disabledLook(),
         enabled = enabled,
-        padding = PaddingValues(horizontal = Space.l, vertical = Space.s),
+        padding = PaddingValues(horizontal = if (size == ButtonSize.Floating) 22.dp else Space.l, vertical = Space.s),
     ) { ButtonLabel(text, icon, large = size == ButtonSize.Night) }
 }
 

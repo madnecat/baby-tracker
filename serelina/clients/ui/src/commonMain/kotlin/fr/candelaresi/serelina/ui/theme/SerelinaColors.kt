@@ -29,6 +29,8 @@ internal data class SerelinaColors(
     val alertText: Color,
     /** Ce qui assombrit l'écran derrière une feuille. */
     val scrim: Color,
+    /** Le voile derrière l'onglet affiché ou la ligne choisie d'une liste. */
+    val selected: Color,
     /** L'interrupteur éteint. */
     val switchOff: Color,
     /** Le contour de la case vide. */
@@ -81,6 +83,7 @@ internal val LightColors = SerelinaColors(
     onAlert = Cream,
     alertText = BrandColors.Alert,
     scrim = Indigo.copy(alpha = 0.40f),
+    selected = Indigo.copy(alpha = 0.08f),
     switchOff = LightSand,
     checkboxLine = Slate,
     data = DataColors(sleep = Indigo, feeding = Sand, bottle = LightSand, diaper = Slate, outing = Slate, other = Indigo),
@@ -100,6 +103,7 @@ internal val DarkColors = SerelinaColors(
     onAlert = Cream,
     alertText = Cream,
     scrim = Night.copy(alpha = 0.60f),
+    selected = Cream.copy(alpha = 0.10f),
     switchOff = Slate,
     checkboxLine = Cream.copy(alpha = 0.65f),
     data = DataColors(sleep = Slate, feeding = Sand, bottle = LightSand, diaper = Cream, outing = Slate, other = Cream),

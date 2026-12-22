@@ -33,6 +33,9 @@ internal object Shapes {
     val field = RoundedCornerShape(12.dp)
     val card = RoundedCornerShape(20.dp)
     val giant = RoundedCornerShape(28.dp)
+
+    /** Le panneau de droite, posé par-dessus l'écran. */
+    val panel = RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp)
     val sheet = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     val pill = CircleShape
 }

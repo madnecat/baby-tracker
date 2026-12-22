@@ -128,6 +128,10 @@
 - Trois classes : compacte (< 600), moyenne (600–840), large (> 840). Changement de classe en direct sans perdre l'état.
 - Compact : barre en bas ; moyen : rail avec libellés ; large : barre latérale avec « + Noter », minuteur, personne affichée en bas.
 - Le + ouvre un panneau à droite : par-dessus en moyen, à côté sans assombrir en large ; pas d'épinglage.
+- (C-203) Panneau à côté seulement s'il reste au moins 360 à l'écran, donc à partir de 1024 ; entre 840 et 1024, il passe par-dessus. Liste et détail côte à côte dès que l'écran a 500 de large, panneau et barre déduits.
+- (C-203) Chaque onglet garde ses écrans ouverts ; toucher l'onglet déjà affiché ramène à son premier écran. Android : le retour depuis un autre onglet mène d'abord à Aujourd'hui.
+- (C-203) Le rappel d'un minuteur ne s'affiche pas sur Aujourd'hui, qui a déjà sa carte. En moyen, il est en haut du contenu (H9.9), pas en bas.
+- (C-203) Un aidant garde l'avatar en haut à droite à toutes les tailles, même en large (absent de H10.10) : c'est son seul accès aux Réglages.
 - Pliant à moitié ouvert : seulement pendant un minuteur (chrono en haut, boutons en bas).
 - Web : une adresse par écran, survol, raccourcis ; sans connexion → connexion directe, « Télécharger l'app » et badges officiels des stores.
 - Administration dans l'app web, derrière le compte de Thomas : chiffres seulement, trois pages (Foyers avec la vue d'ensemble en tête, Comptes, Annonce et serveur) ; bloquer un compte par un interrupteur, supprimer ; annonce sans type, un texte par langue, affichée en bannière fermable en haut d'Aujourd'hui. Pas de capitales dans l'app : seul le logotype en a.

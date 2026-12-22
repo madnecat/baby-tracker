@@ -9,5 +9,8 @@ data class SystemBars(val lightTopIcons: Boolean, val lightBottomIcons: Boolean)
     companion object {
         /** Sur le dégradé de marque : Indigo en haut, Sable en bas, le même en thème clair et sombre. */
         val Welcome = SystemBars(lightTopIcons = true, lightBottomIcons = false)
+
+        /** Sur un écran ordinaire : des icônes claires sur un thème sombre, et l'inverse. */
+        fun of(darkTheme: Boolean) = SystemBars(lightTopIcons = darkTheme, lightBottomIcons = darkTheme)
     }
 }

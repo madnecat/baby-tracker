@@ -12,6 +12,9 @@ logstash-encoder = "9.0"
 agp = "9.4.1"
 compose-multiplatform = "1.13.0"
 activity-compose = "1.13.1"
+# La navigation des apps (C-203) : les versions de JetBrains, pour Android, iOS et le web.
+navigation3 = "1.2.0"
+navigationevent = "1.1.0"
 postgresql = "42.7.15"
 hikari = "7.1.0"
 exposed = "1.6.1"
@@ -66,6 +69,8 @@ compose-material3 = { module = "org.jetbrains.compose.material3:material3", vers
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
 compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose-multiplatform" }
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
+navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
+navigationevent-compose = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "navigationevent" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
 
 # Jakarta Mail (implémentation Angus) : l'envoi SMTP des e-mails (B-115).

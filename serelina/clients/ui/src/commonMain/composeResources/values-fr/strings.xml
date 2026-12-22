@@ -11,4 +11,13 @@
     <string name="action_increase">Augmenter</string>
     <string name="action_decrease">Diminuer</string>
     <string name="timer_stop">Arrêter</string>
+    <!-- La navigation. Un onglet : 11 caractères au plus. -->
+    <string name="tab_today">Aujourd’hui</string>
+    <string name="tab_journal">Journal</string>
+    <string name="tab_trends">Tendances</string>
+    <string name="tab_household">Foyer</string>
+    <string name="action_log">Noter</string>
+    <string name="person_block_hint">changer · réglages</string>
+    <!-- Lu par le lecteur d'écran, sur l'avatar : la personne affichée. -->
+    <string name="person_switch">%1$s, changer de personne ou ouvrir les réglages</string>
 </resources>
