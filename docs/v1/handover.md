@@ -104,6 +104,9 @@
   - **Fermer une feuille depuis un de ses boutons** : appeler le `close` reçu par son contenu, jamais `onDismiss`, sinon elle disparaît d'un coup.
   - **Tests des composants** : `jvmTest`, sur la JVM de la machine, sans téléphone (`./gradlew :clients:ui:jvmTest`).
   - **La CI des PR compile aussi le code Kotlin de l'iPhone** (`compileKotlinIosArm64`, sous Linux). Le projet Xcode et le Swift restent à compiler sur le Mac.
+  - **Comparée par Thomas aux planches sur son iPhone**, et regardée sur le web du petit téléphone à l'ordinateur. Android n'a pas été essayé sur un téléphone.
+  - **Un téléphone reste en portrait** (iPhone et Android), une tablette tourne librement.
+  - **VoiceOver, TalkBack et grand texte** : codés et testés sur la JVM, mais pas essayés sur un téléphone → **P-19** (Accessibilité : lecteur d'écran et grand texte), après la v1.0.
   - **Reporté de C-202** : frises et graphiques, avec l'écran qui fournit leurs données → **C-205** (Aujourd'hui), **C-207** (Journal), **C-208** (Tendances) ; thème « Auto » qui suit le téléphone → **C-210** (Réglages) : sur l'iPhone, `SerelinaApp.swift` impose le thème pour colorer l'heure et la batterie, donc Compose ne voit pas le réglage du téléphone ; en-tête de feuille sur tablette et retour d'Android depuis la page de démonstration → **C-203** (Navigation et tailles d'écran).
 - **Prochaine carte** : C-203 (Navigation et tailles d'écran), sur feu vert de Thomas (une carte à la fois). Voir `plan.md`.
 - **Mise en ligne de la 0.7.0** : sur le VPS, dans `~/serelina` : `git pull` puis `serelina/deploy/k3s/scripts/deploy.sh c5b3da83bb5e9bfbd7d9d339707ea51f629452c7` (commit de merge de la PR #54 ; la migration `V005` passe avant les pods).

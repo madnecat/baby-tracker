@@ -1,5 +1,7 @@
 package fr.candelaresi.serelina.android
 
+import android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+import android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.os.Bundle
@@ -10,10 +12,18 @@ import androidx.activity.enableEdgeToEdge
 import fr.candelaresi.serelina.ui.SerelinaApp
 import fr.candelaresi.serelina.ui.SystemBars
 
+/** À partir de cette largeur du plus petit côté, Android parle de tablette. */
+private const val TABLET_MIN_WIDTH_DP = 600
+
 /** L'unique fenêtre de l'app Android. Tout ce qu'elle affiche est dans clients/ui. */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Un téléphone reste en portrait ; une tablette ou un pliant ouvert tourne librement. Plier ou déplier recrée
+        // l'activité, et repasse donc ici.
+        requestedOrientation =
+            if (resources.configuration.smallestScreenWidthDp < TABLET_MIN_WIDTH_DP) SCREEN_ORIENTATION_PORTRAIT
+            else SCREEN_ORIENTATION_UNSPECIFIED
         // Avant le premier affichage : les icônes de l'écran de bienvenue.
         drawUnderBars(SystemBars.Welcome)
         val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0

@@ -3,11 +3,8 @@ package fr.candelaresi.serelina.ui.showcase
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.components.Card
 import fr.candelaresi.serelina.ui.components.ChoiceTile
 import fr.candelaresi.serelina.ui.components.EntryTile
+import fr.candelaresi.serelina.ui.components.EntryTileGrid
 import fr.candelaresi.serelina.ui.components.InfoNote
 import fr.candelaresi.serelina.ui.components.ListRow
 import fr.candelaresi.serelina.ui.components.PersonPicker
@@ -87,15 +85,9 @@ private fun EntrySheet(onDismiss: () -> Unit) = Sheet("Noter", onDismiss) { clos
         Triple(Res.drawable.ic_tummy_time, "Tummy time", null),
         Triple(Res.drawable.ic_ellipsis, "Plus…", null),
     )
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        tiles.chunked(2).forEach { pair ->
-            // Les deux tuiles d'une ligne prennent la hauteur de la plus grande.
-            Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
-                pair.forEach { (icon, title, detail) ->
-                    EntryTile(icon, title, close, Modifier.weight(1f).fillMaxHeight(), detail)
-                }
-            }
-        }
+    EntryTileGrid(tiles.size) { index, modifier ->
+        val (icon, title, detail) = tiles[index]
+        EntryTile(icon, title, close, modifier, detail)
     }
 }
 

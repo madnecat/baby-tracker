@@ -22,6 +22,7 @@
 - La 0.20 reste en ligne jusqu'à ce que la v1.0 ait fait ses preuves. Code dans `madnecat/baby-tracker`.
 - Refonte de l'algorithme de sommeil : chantier séparé, après le redesign.
 - **Comptes repris de la 0.20 (14 déc.)** : créés complets, sans écran de consentement ni de confirmation ; le parent se connecte avec son e-mail et son mot de passe de la 0.20 (`docs/v1/migration-0.20.md`).
+- **Accessibilité après la v1.0 (22 déc.)** : les essais au lecteur d'écran et en grand texte sont reportés à P-19 (Accessibilité : lecteur d'écran et grand texte). Ce qui est déjà codé reste.
 - Méthode : basse fidélité avant toute haute fidélité ; décisions une par une ; on suit les standards de l'industrie plutôt que d'inventer.
 - **La v1.0 ne fait que ce qui est dessiné (8 déc.).** Rendez-vous, diversification et premières fois sont reportés après la v1.0 (`docs/v1/backlog.md`, « Après la v1.0 »).
 - **Médicaments : noms suggérés seulement (21 déc.)**. L'app suggère des noms (paracétamol, ibuprofène, vitamine D, fer) mais ne pré-remplit ni dose, ni écart entre deux prises, ni maximum : la famille les saisit toujours, l'app ne donne aucun conseil de prise (Thomas).
@@ -29,6 +30,7 @@
 
 ## Navigation
 
+- **Un téléphone reste en portrait (22 déc.)**, iPhone et Android. Une tablette et un pliant ouvert tournent librement.
 - Barre du bas : Aujourd'hui · Journal · + · Tendances · Foyer.
 - Avatar en haut à droite : changer de personne (enfants, puis parents) et ouvrir les Réglages.
 - Le + ouvre une feuille avec un sélecteur de personne, ouvert sur la personne affichée. Pas d'appui long sur +, pas de recherche en v1.0.

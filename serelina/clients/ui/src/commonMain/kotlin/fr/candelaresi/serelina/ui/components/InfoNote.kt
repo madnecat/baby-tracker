@@ -2,6 +2,7 @@ package fr.candelaresi.serelina.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,7 +19,7 @@ import fr.candelaresi.serelina.ui.theme.Space
 @Composable
 internal fun InfoNote(text: String, modifier: Modifier = Modifier) {
     Row(
-        modifier.insetSurface(Shapes.field).padding(horizontal = Space.m, vertical = 10.dp),
+        modifier.fillMaxWidth().insetSurface(Shapes.field).padding(horizontal = Space.m, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(Space.s),
     ) {
         Icon(Res.drawable.ic_history, label = null, size = Sizes.iconSmall, color = Serelina.colors.text2)
