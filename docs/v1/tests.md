@@ -14,7 +14,7 @@ Version MVP : le minimum qui protège les données des familles, rien de plus.
 - **Des données fictives seulement**, créées par des fonctions de construction (*builders*) dans le code des tests. Jamais de donnée réelle, jamais de copie de la prod, même anonymisée (décidé le 2026-12-14), ni dans le dépôt, ni dans la CI.
 - **L'isolation des foyers est testée sur chaque route**, et un test échoue si une nouvelle route n'est pas dans la liste.
 - **Les règles métier sont couvertes cas par cas** : prochaine dose et maximum sur 24 h, planificateur du congélateur, séries de contractions, minuteurs, logique de sommeil portée de la 0.20 (avec ses ~95 tests), découpage des jours et changements d'heure.
-- **GitHub Actions** lance `./gradlew check` à chaque PR qui touche `serelina/`, en moins de 10 minutes. L'image Docker n'est construite et essayée qu'au merge dans `main`. Rien la nuit. Les PR de documentation ne lancent rien de plus qu'aujourd'hui et ne changent aucune version.
+- **GitHub Actions** lance `./gradlew check` à chaque PR qui touche `serelina/`, en moins de 10 minutes. L'image Docker est ensuite construite et essayée avec tous les scénarios Postman (depuis le 2026-12-22 ; avant, l'image n'était essayée qu'au merge). Elle n'est publiée qu'au merge dans `main`. Rien la nuit. Les PR de documentation ne lancent rien de plus qu'aujourd'hui et ne changent aucune version.
 - **La CI de la 0.20 ne change pas.**
 
 ## Les cartes citées
@@ -274,16 +274,17 @@ Un nouveau workflow, `serelina-ci.yml`. Tous ses jobs tournent sur `ubuntu-lates
 
 | Quand | Ce qui tourne | Durée visée |
 |---|---|---|
-| **Chaque PR vers `main` qui touche `serelina/`** (hors `serelina/clients/`) | `./gradlew check` : les trois niveaux, architecture, contrat, rapport de couverture ; script « migrations jamais modifiées » ; garde-fou des fichiers de base | **moins de 10 minutes** (délai maximal du job : 20 minutes) |
+| **Chaque PR vers `main` qui touche `serelina/`** (hors `serelina/clients/`) | `./gradlew check` : les trois niveaux, architecture, contrat, rapport de couverture ; script « migrations jamais modifiées » ; garde-fou des fichiers de base. Puis l'image du backend, démarrée avec un PostgreSQL jetable : `/health/ready` répond, le processus ne tourne pas en root (comme `server-image.yml` pour la 0.20), et **tous les scénarios Postman passent** (`docs/v1/postman/`) | `check` : **moins de 10 minutes** (délai maximal du job : 20 minutes) |
 | **Chaque PR qui touche les clients** (à partir de C-201 « projet Kotlin Multiplatform ») : `serelina/clients/`, `serelina/shared/`, `serelina/gradle/libs.versions.toml`, `serelina/build-logic/`, `serelina/settings.gradle.kts`, `serelina/gradle.properties` | compilation Android (debug) et web (Wasm), tests de `clients/ui` | moins de 15 minutes |
-| **Merge dans `main`** | les mêmes vérifications, puis construction de l'image du backend et démarrage avec un PostgreSQL jetable : `/health/ready` répond, le processus ne tourne pas en root (comme `server-image.yml` pour la 0.20). Publication dans GHCR, avec l'image de la sauvegarde (construite aussi à chaque PR) : B-116 (déploiement de la v1 sur le VPS) | moins de 15 minutes |
+| **Merge dans `main`** | les mêmes vérifications, scénarios Postman compris, puis publication de l'image du backend dans GHCR, avec l'image de la sauvegarde (construite aussi à chaque PR) : B-116 (déploiement de la v1 sur le VPS) | moins de 15 minutes |
 | **La nuit** | rien en v1.0 : tout tourne déjà à chaque PR | — |
 | **À la main** (`workflow_dispatch`) | tout, pour relancer sans nouveau commit | — |
 
+- **Les scénarios Postman** (`docs/v1/postman/*.json`) relancent aussi la CI, même modifiés seuls.
 - **Le fichier du workflow lui-même** fait partie des deux filtres : le modifier relance la CI.
 - **Les PR Dependabot** passent par la même CI (`veille.md`).
 - **Le cache Gradle** (action officielle `gradle/actions/setup-gradle`) garde les dépendances entre deux exécutions.
-- **Les PR de documentation** (`docs/`, `design/`, `*.md`) ne lancent pas cette CI et ne changent aucune version.
+- **Les PR de documentation** (`docs/`, `design/`, `*.md`, hors scénarios Postman) ne lancent pas cette CI et ne changent aucune version.
 - **La version de la v1.0** (`serelina/gradle.properties`) : elle monte à la main dans chaque PR qui change le code de `serelina/` (pratique depuis B-101, confirmée en B-116). Le déploiement désigne une version par son commit (étiquette des images), et l'API l'annonce sur `/v1/version` (`operations.md`).
 - **Si un jour les vérifications deviennent obligatoires pour merger** : un workflow filtré par dossier reste « en attente » sur une PR qui ne touche pas `serelina/`. Il faudra alors un job toujours lancé, qui regarde lui-même les fichiers changés. Rien à faire tant qu'aucune vérification n'est obligatoire.
 

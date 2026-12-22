@@ -15,12 +15,18 @@ Des scénarios enchaînés qui testent l'API v1 comme le ferait l'app, contre le
 
 Chaque dossier est un scénario **indépendant** : sa première requête (« Préparer ») tire une adresse e-mail neuve (`…@example.test`). On peut donc relancer autant de fois qu'on veut, sans vider la base.
 
-En option, sans ouvrir Postman (avec Node.js) :
+**La CI les lance tous** (`serelina-ci.yml`, job « Image du backend et scénarios Postman ») à chaque PR qui touche `serelina/` ou un des deux fichiers `.json`. Un scénario en échec met la PR en rouge : inutile de rejouer toute la collection à la main.
+
+Pour les lancer sans ouvrir Postman, exactement comme la CI, depuis `serelina/` (étapes 1 et 2 faites) :
+
+```sh
+docker compose run --rm scenarios
+```
+
+Pour un seul scénario, avec Node.js :
 
 ```sh
 cd docs/v1/postman
-npx newman run serelina-e2e.postman_collection.json -e serelina-local.postman_environment.json
-# un seul scénario :
 npx newman run serelina-e2e.postman_collection.json -e serelina-local.postman_environment.json --folder "4. Mot de passe oublié"
 ```
 
@@ -58,4 +64,4 @@ Le scénario 6 attend que la limite d'un e-mail par minute soit passée (une req
 
 ## Convention : chaque carte d'API met à jour ces scénarios
 
-Toute carte qui ajoute ou change une route (B-105 invitations, B-107 saisies et minuteurs, etc.) ajoute ou adapte ici son scénario de bout en bout, dans la même PR, et vérifie que toute la collection passe contre `docker compose up` (`npx newman run …`). Un nouveau scénario = un nouveau dossier qui commence par « Préparer », pour rester indépendant des autres.
+Toute carte qui ajoute ou change une route (B-105 invitations, B-107 saisies et minuteurs, etc.) ajoute ou adapte ici son scénario de bout en bout, dans la même PR. En local, lancer seulement le ou les dossiers concernés ; la CI de la PR joue toute la collection. Un nouveau scénario = un nouveau dossier qui commence par « Préparer », pour rester indépendant des autres.

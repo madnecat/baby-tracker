@@ -28,7 +28,7 @@ En local, l'API envoie ses e-mails (confirmation d'adresse, mot de passe oublié
 
 ### Les scénarios Postman
 
-Des scénarios de bout en bout (inscription, connexion, mots de passe, cas d'erreur), qui lisent les e-mails dans Mailpit : à importer dans Postman ou à lancer avec `newman`. Mode d'emploi : [`docs/v1/postman/README.md`](../docs/v1/postman/README.md).
+Des scénarios de bout en bout (inscription, connexion, mots de passe, cas d'erreur), qui lisent les e-mails dans Mailpit : à importer dans Postman ou à lancer avec `docker compose run --rm scenarios`. La CI les joue tous à chaque PR. Mode d'emploi : [`docs/v1/postman/README.md`](../docs/v1/postman/README.md).
 
 ### Le foyer de démo
 
@@ -69,7 +69,7 @@ gradlew.bat check        # Windows
 
 Il faut Docker qui tourne (les tests lancent un vrai PostgreSQL avec Testcontainers). Le JDK 25 est téléchargé tout seul par Gradle s'il n'est pas installé. Rapport de couverture : `./gradlew koverHtmlReport`, puis `build/reports/kover/html/index.html` dans chaque module.
 
-La CI (`.github/workflows/serelina-ci.yml`) lance la même commande à chaque PR qui touche `serelina/`. Au merge dans `main`, elle construit l'image, la lance avec `docker compose` et la publie dans GHCR (`ghcr.io/madnecat/serelina-backend`).
+La CI (`.github/workflows/serelina-ci.yml`) lance la même commande à chaque PR qui touche `serelina/`, puis construit l'image, la lance avec `docker compose` et joue les scénarios Postman. Au merge dans `main`, elle publie aussi l'image dans GHCR (`ghcr.io/madnecat/serelina-backend`).
 
 ## Le déploiement (VPS, k3s)
 

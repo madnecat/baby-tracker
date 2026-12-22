@@ -1,12 +1,12 @@
-# CI de la v1.0 (docs/v1/tests.md). Ne tourne que si serelina/ change ; la CI de la 0.20 ne change pas.
+# CI de la v1.0 (docs/v1/tests.md). Ne tourne que si serelina/ ou les scénarios Postman changent ; la CI de la 0.20 ne change pas.
 name: serelina-ci
 on:
   pull_request:
     branches: [main]
-    paths: ["serelina/**", ".github/workflows/serelina-ci.yml"]
+    paths: ["serelina/**", "docs/v1/postman/*.json", ".github/workflows/serelina-ci.yml"]
   push:
     branches: [main]
-    paths: ["serelina/**", ".github/workflows/serelina-ci.yml"]
+    paths: ["serelina/**", "docs/v1/postman/*.json", ".github/workflows/serelina-ci.yml"]
   workflow_dispatch:
 
 permissions:
@@ -78,11 +78,11 @@ jobs:
           path: serelina/**/build/reports/
           retention-days: 7
 
-  # L'image n'est construite et essayée qu'au merge dans main (tests.md), puis publiée dans GHCR
-  # (architecture.md). k3s la récupère de là (B-116, docs/v1/operations.md).
+  # À chaque PR et au merge : construit l'image, la lance, puis joue tous les scénarios Postman contre elle
+  # (tests.md). Publiée dans GHCR au merge seulement (architecture.md) : une image dont un scénario échoue
+  # n'est jamais publiée. k3s la récupère de là (B-116, docs/v1/operations.md).
   image:
-    name: Image du backend
-    if: github.event_name != 'pull_request'
+    name: Image du backend et scénarios Postman
     needs: check
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -101,6 +101,14 @@ jobs:
           test "$(docker compose exec -T api id -u)" = 10001
           # L'import de la 0.20 est dans l'image et démarre (sans fichier, il affiche son usage et sort avec 2).
           code=0; docker compose exec -T api /opt/serelina-import/bin/import-0-20 || code=$?; test "$code" = 2
+      - name: Scénarios Postman de bout en bout (docs/v1/postman/)
+        run: |
+          # L'administrateur de démo du scénario 17 : l'API ne sait pas le créer.
+          docker compose exec -T db psql -U postgres -d serelina < local/admin-demo.sql
+          docker compose run --rm scenarios
+      - name: Journaux des conteneurs en cas d'échec
+        if: failure()
+        run: docker compose logs --no-color api mailpit
       - name: S'arrête proprement
         run: |
           docker compose stop api
