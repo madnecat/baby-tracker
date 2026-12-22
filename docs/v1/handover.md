@@ -1,4 +1,4 @@
-# Handover — où on en est (2026-12-22, B-114 faite)
+# Handover — où on en est (2026-12-22, B-117 faite)
 
 ## Où on en est
 
@@ -73,7 +73,12 @@
 - **Aussi corrigé en B-114** : `restore.sh` restaure une sauvegarde d'avant une migration qui ajoute une fonction ou une table (exception pour un retour à la 0.14.0 ou avant : `operations.md`, « Retour arrière ») ; la base demande un mot de passe même par `port-forward` (`pg_hba.conf`) ; temps réel limité à 20 connexions par compte et par copie de l'API.
 - **Reporté de B-114** : six points de maquettes → **B-011** (adapter le design, `design/todo.md`) ; les écrans → **C-217** (administration web, proposée dans `plan.md`).
 - **Mise en ligne de la 0.15.0** : sur le VPS, commit de merge `0e7e31dc7957a086a0c2783228bde8b76ed93415` (`operations.md`, « Mettre à jour »). La base redémarre cette fois (nouveau `pg_hba.conf`) : courte coupure de l'API v1. Puis `scripts/admin.sh add`.
-- **Prochaine carte** : à choisir par Thomas (une carte à la fois). Toutes les routes de l'API v1.0 sont faites ; restent côté serveur B-117 (import réel des données de la 0.20), et côté apps C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
+- **B-117 (migration réelle 0.20 → v1.0) : fait**, PR #73 mergée le 2026-12-22 : l'outil d'import (`serelina/backend/import-0-20`), le script du VPS (`migrate-020.sh` : `list`, `rehearse`, `migrate`, `check`) et la procédure (`operations.md`, « Migrer une famille depuis la 0.20 »). **Aucune famille n'est migrée** : la bascule vient avec les apps (J4 et J5, `plan.md`). Version 0.16.0, pas de migration de base.
+- **Décisions de B-117 (Thomas, 22 déc.)** : deux foyers seulement à migrer, à la main ; pas d'archive : le fichier 0.20 reste en place jusqu'à la confirmation de la famille, puis il est supprimé ; une fois les deux foyers confirmés, la 0.20 est arrêtée et ses sauvegardes sont supprimées ; premières fois ni reprises ni gardées. Autre choix : la fonction « contractions » est coupée à l'import si l'enfant est né (l'historique reste).
+- **Pas encore vérifié en B-117** : le script sur le vrai k3s et les vraies données. C'est la répétition à blanc (`scripts/migrate-020.sh rehearse`), à lancer par Thomas une fois la 0.16.0 déployée, et à refaire juste avant la première bascule.
+- **Reporté de B-117** : quatre points d'affichage des données reprises → **B-011** (adapter le design, `design/todo.md`) ; PostgreSQL 19, avant la première bascule si la 19.1 est sortie (`veille.md`) ; retirer la vérification de la 0.20 (`check_020`) des scripts de la v1.0, juste avant d'arrêter la 0.20 ; nommer Thomas administrateur (`scripts/admin.sh add`) après la bascule de son foyer. Ces trois derniers points n'ont pas de carte.
+- **Mise en ligne de la 0.16.0** : sur le VPS, commit de merge `44c6d440193cda99f997baedb6a2ab5e113705dd` (`operations.md`, « Mettre à jour »).
+- **Prochaine carte** : à choisir par Thomas (une carte à la fois). Le backend de la v1.0 est fait (lots 1 et 2). Restent B-011 (adapter le design), puis côté apps C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
 - **Mise en ligne de la 0.7.0** : sur le VPS, dans `~/serelina` : `git pull` puis `serelina/deploy/k3s/scripts/deploy.sh c5b3da83bb5e9bfbd7d9d339707ea51f629452c7` (commit de merge de la PR #54 ; la migration `V005` passe avant les pods).
 - La 0.20 tourne sur le **VPS** (Docker Compose), pas sur le Pi : le skill `deploy` du dépôt est à mettre à jour (il vise encore le Pi ; la v1 se déploie avec `operations.md`).
 
