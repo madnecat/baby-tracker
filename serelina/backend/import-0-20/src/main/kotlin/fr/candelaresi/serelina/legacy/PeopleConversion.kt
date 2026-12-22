@@ -13,7 +13,7 @@ import java.time.Instant
 /** Un parent repris : son compte complet, et l'identifiant de sa fiche adulte, tiré d'avance pour lui rattacher des saisies. */
 class ConvertedParent(val legacyId: Long, val account: Account, val person: PersonId, val createdAt: Instant)
 
-// Les parents, « Maman » et l'enfant (migration-0.20.md, « Niveau central », « Personnes et fonctions »).
+/** Les parents, « Maman » et l'enfant (migration-0.20.md, « Niveau central », « Personnes et fonctions »). */
 internal class PeopleConversion(private val household: LegacyHousehold, private val request: ImportRequest, private val problems: Problems) {
     private val mapping = request.mapping
 
@@ -28,7 +28,9 @@ internal class PeopleConversion(private val household: LegacyHousehold, private 
         }
         val parents = household.users.mapNotNull { user ->
             val email = mapping.emails[user.username] ?: return@mapNotNull null
-            problems.collect(LegacyTable.USERS, user.id) { ConvertedParent(user.id, user.account(email), PersonId.random(), legacyInstant(user.createdAt, "created_at")) }
+            problems.collect(LegacyTable.USERS, user.id) {
+                ConvertedParent(user.id, user.account(email), PersonId.random(), legacyInstant(user.createdAt, "created_at"))
+            }
         }
         if (household.users.none { mapping.emails[it.username] != null }) problems.add(LegacyTable.USERS, null, "il faut au moins un parent repris")
         return parents
@@ -63,7 +65,9 @@ internal class PeopleConversion(private val household: LegacyHousehold, private 
             problems.add(LegacyTable.USERS, null, "maman= : cet identifiant n'existe pas dans ce foyer")
             return null
         }
-        val designated = chosen ?: household.users.firstOrNull { it.id == household.momUserId } ?: household.users.firstOrNull().takeIf { mapping.isRehearsal }
+        val designated = chosen
+            ?: household.users.firstOrNull { it.id == household.momUserId }
+            ?: household.users.firstOrNull().takeIf { mapping.isRehearsal }
         if (designated == null) {
             if (needed) problems.add(LegacyTable.USERS, null, "données « Maman » sans parent désigné : ajouter la ligne maman=<identifiant>")
             return null

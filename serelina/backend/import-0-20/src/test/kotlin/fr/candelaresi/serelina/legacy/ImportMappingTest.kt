@@ -4,41 +4,36 @@ import fr.candelaresi.serelina.legacy.testing.AliceAndBob
 import fr.candelaresi.serelina.legacy.testing.LegacyFile
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Path
 import java.time.Instant
 import java.util.UUID
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 /** Chaque ligne des tableaux de correspondance de `migration-0.20.md`, relue dans PostgreSQL après un vrai import. */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class ImportMappingTest {
-    @TempDir
-    lateinit var folder: Path
     private lateinit var home: AliceAndBob
     private lateinit var household: UUID
 
-    @BeforeTest
-    fun importOnce() {
-        if (::household.isInitialized) return
+    @BeforeAll
+    fun importOnce(@TempDir folder: Path) {
         home = AliceAndBob(folder)
-        val run = run(ImportMode.IMPORT, home.file, home.mapping)
+        val run = runImport(ImportMode.IMPORT, home.file, home.mapping)
         assertEquals(ImportCommand.OK, run.code, run.output)
-        household = query("SELECT household_id FROM memberships m JOIN accounts a ON a.id = m.account_id WHERE a.email = ?", home.aliceEmail) {
-            getObject(1, UUID::class.java)
-        }.single()
-        assertTrue(run.output.contains(household.toString()))
+        household = householdOf(home.aliceEmail)
+        // La ligne que lit scripts/migrate-020.sh.
+        assertEquals("IMPORTÉ. Foyer v1.0 : $household", run.output.lines().last())
     }
 
-    private fun account(email: String) = query("SELECT id FROM accounts WHERE email = ?", email) { getObject(1, UUID::class.java) }.single()
+    private fun account(email: String) = query("SELECT id FROM accounts WHERE email = ?", email) { checkNotNull(uuid(1)) }.single()
 
     private fun person(name: String) =
-        query("SELECT id FROM persons WHERE household_id = ? AND display_name = ?", household, name) { getObject(1, UUID::class.java) }.single()
+        query("SELECT id FROM persons WHERE household_id = ? AND display_name = ?", household, name) { checkNotNull(uuid(1)) }.single()
 
     private fun features(name: String) = query(
         "SELECT feature FROM person_features WHERE household_id = ? AND person_id = ? AND enabled", household, person(name),
@@ -50,8 +45,8 @@ class ImportMappingTest {
         "SELECT person_id, ended_at, details, entered_by, created_at, updated_at FROM events WHERE household_id = ? AND started_at = ?::timestamptz", household, start,
     ) {
         Row(
-            getObject(1, UUID::class.java), getTimestamp(2).toInstant(), Json.parseToJsonElement(getString(3)),
-            getObject(4, UUID::class.java), getTimestamp(5).toInstant(), getTimestamp(6).toInstant(),
+            checkNotNull(uuid(1)), getTimestamp(2).toInstant(), Json.parseToJsonElement(getString(3)),
+            uuid(4), getTimestamp(5).toInstant(), getTimestamp(6).toInstant(),
         )
     }.single()
 
@@ -81,10 +76,11 @@ class ImportMappingTest {
         }.single()
         assertEquals(listOf<Any>("Europe/London", "19:00:00", "07:00:00", true), settings)
         val members = query("SELECT account_id, role, person_id FROM memberships WHERE household_id = ?", household) {
-            Triple(getObject(1, UUID::class.java), getString(2), getObject(3, UUID::class.java))
+            Triple(checkNotNull(uuid(1)), getString(2), uuid(3))
         }.toSet()
         assertEquals(setOf(Triple(account(home.aliceEmail), "parent", person("Alice")), Triple(account(home.bobEmail), "parent", person("Bob"))), members)
-        assertEquals(setOf("contractions", "medication_temperature"), features("Alice"))
+        // Zoé est née : les contractions restent dans l'historique, la fonction est coupée, comme au jour J.
+        assertEquals(setOf("medication_temperature"), features("Alice"))
         assertEquals(setOf("medication_temperature"), features("Bob"))
     }
 
@@ -152,7 +148,7 @@ class ImportMappingTest {
                 listOf("Alice", "Gaviscon (sachet)", null, null, null, null, null, false, true),
                 listOf("Alice", "Paracetamol", "paracetamol", 0.5, "g", 240, null, false, false),
                 listOf("Zoé", "Paracetamol", "paracetamol", 2.5, "ml", 360, null, false, false),
-                listOf("Zoé", "Vitamin D", "vitamin_d", 3.0, "drops", 1440, null, false, false),
+                listOf("Zoé", "Vitamin D", "vitamin_d", 3.0, "drop", 1440, null, false, false),
             ),
             sheets,
         )
@@ -187,9 +183,10 @@ class ImportMappingTest {
         assertEquals(
             listOf(
                 listOf(1, 120, "2026-09-01", "2027-03-01", "used", true, null, account(home.aliceEmail), null),
-                listOf(2, 120, "2026-09-01", "2027-03-01", "expired", false, null, null, null),
+                listOf(2, 120, "2026-09-01", "2027-03-01", "discarded", false, null, null, null),
                 listOf(3, 120, "2026-09-01", "2027-03-01", "frozen", false, "Fond du tiroir", account(home.bobEmail), null),
                 listOf(4, 120, "2026-09-01", "2026-10-01", "frozen", false, null, account(home.aliceEmail), null),
+                listOf(5, 120, "2026-09-01", "2026-10-02", "expired", false, null, account(home.aliceEmail), null),
             ),
             rows,
         )

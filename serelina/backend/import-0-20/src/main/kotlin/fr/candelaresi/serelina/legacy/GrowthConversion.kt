@@ -18,14 +18,12 @@ private val HEAD_MM = 1..1_000
 
 /** Kilogrammes en grammes, centimètres en millimètres. */
 internal fun LegacyGrowth.convert(child: PersonId, enteredBy: AccountId?): ConvertedGrowth {
-    val note = cleanNote(notes)
-    if (note != null && codePoints(note) > GrowthMeasurement.NOTES_MAX) reject("notes : plus de ${GrowthMeasurement.NOTES_MAX} caractères")
     val weight = scaled(weightKg, 1_000, WEIGHT_G, "weight_kg")
     val length = scaled(heightCm, 10, LENGTH_MM, "height_cm")
     val head = scaled(headCircumferenceCm, 10, HEAD_MM, "head_circumference_cm")
     if (weight == null && length == null && head == null) reject("mesure vide")
     return ConvertedGrowth(
-        GrowthMeasurement(GrowthMeasurementId.random(), child, legacyDate(measuredAt, "measured_at"), weight, length, head, note),
+        GrowthMeasurement(GrowthMeasurementId.random(), child, legacyDate(measuredAt, "measured_at"), weight, length, head, cleanNote(notes, GrowthMeasurement.NOTES_MAX)),
         enteredBy,
         legacyInstant(createdAt, "created_at"),
     )

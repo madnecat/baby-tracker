@@ -101,6 +101,10 @@
 - B-011 (vu par B-114, 22 déc.) : H10.19 : états manquants : compte bloqué, pas confirmé (sans foyer), administrateur (ni bloquer ni supprimer), aucun compte à cette adresse, journal vide. « Dernière connexion » devient « Dernier usage », vide sans session ouverte. Dessiner la confirmation : mot de passe de l'admin, et motif (abus, demande RGPD, autre) pour bloquer et supprimer ; erreurs « mot de passe faux » et « trop d'essais ». « Réversible : vérifié à chaque connexion » devient « Réversible. Ferme ses sessions et annule ses invitations en attente. » Journal : « demande RGPD », sans « par e-mail ». Avant de supprimer, dire si le foyer part aussi (`lastParent`).
 - B-011 (vu par B-114, 22 déc.) : bannière d'annonce : en plus d'Aujourd'hui, la dessiner sur l'accueil sans connexion (H7.1, H10.16), comme `api.md` et la 0.20.
 - B-011 (vu par B-114, 22 déc.) : compte bloqué : en plus de H7.9, H7.13 « Nouveau mot de passe » reçoit aussi `ACCOUNT_BLOCKED`. Le message donne une adresse de contact : un compte bloqué ne peut plus exporter ni supprimer ses données dans l'app.
+- B-011 (vu par B-117, 22 déc.) : tétée « des deux côtés » reprise de la 0.20, sans temps par côté : dans H3.1 et H3.5, afficher la durée moins les pauses (pas la somme des côtés) et « commencée à gauche · répartition non notée » ; dans H1.1, « Tétée » sans dernier côté ; dans « Côtés de tétée » (Tendances), une ligne « N tétées sans répartition ».
+- B-011 (vu par B-117) : fiches de médicament reprises : H2.14 avec une unité hors liste (« sachet ») ; H2.16 avec un intervalle hors pastilles (« toutes les 24 h », « toutes les 5 h »), sans le remplacer à l'enregistrement.
+- B-011 (vu par B-117) : H5.9 : une poche « jetée » reprise de la 0.20 n'a pas de date de sortie : afficher « jetée » sans date.
+- B-011 (vu par B-117) : une saisie sans auteur peut venir d'un parent qui n'a pas de compte Serelina : un texte neutre plutôt que « ancien membre ».
 
 ## Petites décisions encore ouvertes
 

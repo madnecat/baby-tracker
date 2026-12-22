@@ -373,12 +373,13 @@ sudo sqlite3 -readonly <dossier de la 0.20>/data/households/<foyer>/data.db "SEL
 | heures refusées, valeur hors bornes, champ refusé | la famille corrige ou supprime la saisie dans la 0.20 |
 | illisible, format inattendu | supprimer la saisie dans la 0.20, ou ajouter une tolérance à l'outil (une PR, et une ligne dans `migration-0.20.md`) |
 | données « Maman » sans parent désigné | ajouter la ligne `maman=<identifiant>` le jour J |
+| l'adresse de ce parent a déjà un compte v1.0 | ce foyer est déjà importé ; sinon, le parent s'est inscrit seul (la répétition ne peut pas le voir). S'il n'a rien noté dans Serelina, il supprime ce compte et on relance ; sinon, il exporte d'abord |
 
 Ne jamais corriger directement le fichier de la 0.20 pendant qu'elle tourne.
 
 ### Le jour J d'une famille
 
-Avant : les adresses des parents sont relues avec la famille, qui a arrêté ses minuteurs et ne note plus rien.
+Avant : les adresses des parents et leur pays (pour le fuseau) sont relus avec la famille, qui a arrêté ses minuteurs et ne note plus rien. Si le bébé n'est pas encore né, sa date prévue dans la 0.20 doit être à venir : sinon l'import le croit né.
 
 ```sh
 scripts/migrate-020.sh migrate <n>
@@ -390,9 +391,9 @@ scripts/migrate-020.sh migrate <n>
 | 2 | les identifiants des parents s'affichent ; on colle une ligne par parent, `identifiant adresse` (ou `identifiant -` pour un parent sans compte), puis une ligne vide | rien n'a changé |
 | 3 | l'essai : tout est écrit et recompté pour de vrai, puis annulé | rien n'a changé : corriger, relancer |
 | 4 | on relit, puis on tape « importer » | autre réponse : rien n'a changé |
-| 5 | l'import, en une seule transaction ; l'identifiant du foyer v1.0 s'affiche | rien n'a été écrit |
+| 5 | l'import, en une seule transaction ; l'identifiant du foyer v1.0 s'affiche, puis la commande du lendemain : **la garder** | rien n'a été écrit ; si la connexion se coupe au mauvais moment, le script demande à la base si la famille est migrée et le dit |
 | 6 | la copie part dans l'archive chiffrée | la famille est migrée quand même ; le script donne la commande à relancer |
-| 7 | la copie et le pod sont effacés ; la commande du lendemain s'affiche : la garder | — |
+| 7 | la copie et le pod sont effacés | la commande pour effacer la copie s'affiche |
 
 Deux lignes facultatives à l'étape 2 : `maman=<identifiant>` (qui reprend l'onglet « Maman », si la 0.20 ne le dit pas ou si ce parent n'est pas repris) et `fuseau=Europe/Paris` (sinon `Europe/London`, le fuseau de la 0.20 ; les parents peuvent le changer dans l'app).
 
@@ -402,18 +403,18 @@ Ensuite, écrire à la famille. Chaque parent se connecte avec son adresse et so
 
 ### Le lendemain
 
-Lancer la commande affichée à la fin : `scripts/migrate-020.sh check <n> <instant>`. Elle compte ce qui a encore été noté dans la 0.20 depuis la copie. Si ce n'est pas zéro, la famille le recopie dans Serelina.
+Lancer la commande affichée pendant la bascule : `scripts/migrate-020.sh check <n> <instant> <empreinte>`. Elle dit si quelque chose a changé dans la 0.20 depuis la copie (ajouté, modifié ou supprimé), et combien. Si oui, la famille le recopie dans Serelina.
 
 ### Annuler une bascule
 
-La 0.20 a toujours les données : la famille y retourne avec ses identifiants. Si elle a déjà noté des choses dans Serelina, elle les exporte d'abord. Puis supprimer les comptes importés dans l'administration (`POST /admin/accounts/{id}/delete`, B-114) : avec le dernier parent, tout le foyer part. L'import peut alors être relancé, et l'ancienne archive est signalée « à effacer ».
+La 0.20 a toujours les données : la famille y retourne avec ses identifiants. Si elle a déjà noté des choses dans Serelina, elle les exporte d'abord. Puis supprimer les comptes importés dans l'administration (`POST /admin/accounts/{id}/delete`, B-114) : avec le dernier parent, tout le foyer part. L'import peut alors être relancé : `migrate <n>`, ou `scripts/migrate-020.sh migrate-archive <foyer v1.0>` pour repartir du fichier archivé (si la famille a continué dans la 0.20, ou si la 0.20 est arrêtée). L'ancienne archive s'efface ensuite avec `archives-020.sh forget`.
 
 Tant que l'écran d'administration n'existe pas (C-217, administration web), cette route s'appelle avec le compte administrateur, par exemple depuis Postman. Pour le foyer de Thomas lui-même : chaque parent supprime son propre compte (`POST /me/delete`, ou les réglages de l'app).
 
 ### Les archives de bascule
 
 ```sh
-scripts/archives-020.sh list                    # signale celles « à effacer » : foyer supprimé, ou plus d'un an
+scripts/archives-020.sh list                    # signale celles d'un foyer supprimé, ou de plus d'un an
 scripts/archives-020.sh forget <foyer v1.0>
 scripts/archives-020.sh add <n> <foyer v1.0>    # seulement si l'étape 6 a échoué
 ```
@@ -476,4 +477,4 @@ Ce que le serveur envoie, et quand il ferme la connexion : `api.md`, « Temps r�
 - **Le site web et les liens d'app** (`serelina.candelaresi.fr`, `.well-known`) : avec C-201 (projet Kotlin Multiplatform) et C-215 (liens d'app et page de secours), sur le même tunnel.
 - **Surveillance externe et historique des logs** : après la v1.0 (P-05, P-06, `logs.md`).
 - **Alerte « la sauvegarde n'a pas tourné du tout »** (CronJob suspendu, pod qui ne démarre pas) : l'e-mail d'échec ne part que si le script tourne. Un signal externe (type Healthchecks.io) vient avec P-06 ; en attendant, `scripts/status.sh` montre la date de la dernière sauvegarde.
-- **PostgreSQL 19** : `veille.md` prévoit d'attendre sa première ou deuxième version corrective. Au 22 décembre 2026, seule la 19.0 existe : B-117 ne l'a donc pas fait. La base de prod reste sans vraie famille jusqu'à la première bascule : le changement reste simple jusque-là (une PR qui change l'image partout, puis recréer la base vide). À faire avant de migrer le foyer pilote.
+- **PostgreSQL 19** : `veille.md` prévoit d'attendre sa première ou deuxième version corrective. Au 22 décembre 2026, seule la 19.0 existe : B-117 ne l'a donc pas fait. La base de prod reste sans vraie famille jusqu'à la première bascule : le changement reste simple jusque-là (une PR qui change l'image partout, puis recréer la base vide). À faire avant de migrer le foyer pilote si la 19.1 est sortie ; sinon, le pilote se fait en 18 (supportée cinq ans) et le passage en 19 devient une vraie mise à jour de la base.

@@ -4,7 +4,6 @@ import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.persistence.schema.EventsTable
 import fr.candelaresi.serelina.persistence.schema.FreezerBagsTable
 import fr.candelaresi.serelina.persistence.schema.GrowthMeasurementsTable
-import fr.candelaresi.serelina.persistence.schema.MedicationsTable
 import org.jetbrains.exposed.v1.core.count
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
@@ -31,6 +30,3 @@ internal fun JdbcTransaction.importedCounts(household: HouseholdId): ImportCount
         bags = FreezerBagsTable.selectAll().where { FreezerBagsTable.householdId eq household }.count().toInt(),
     )
 }
-
-internal fun JdbcTransaction.importedMedications(household: HouseholdId): Int =
-    MedicationsTable.selectAll().where { MedicationsTable.householdId eq household }.count().toInt()

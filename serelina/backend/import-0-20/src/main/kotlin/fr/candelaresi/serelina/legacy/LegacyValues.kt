@@ -40,9 +40,13 @@ internal fun legacyDate(raw: String, column: String): LocalDate = try {
 internal fun cleanLine(raw: String?): String? =
     raw?.map { if (it.isISOControl()) ' ' else it }?.joinToString("")?.trim()?.takeIf { it.isNotEmpty() }
 
-/** Une note de plusieurs lignes : comme [cleanLine], en gardant les retours à la ligne. */
-internal fun cleanNote(raw: String?): String? =
-    raw?.replace("\r\n", "\n")?.map { if (it.isISOControl() && it != '\n') ' ' else it }?.joinToString("")?.trim()?.takeIf { it.isNotEmpty() }
+/** Une note de plusieurs lignes : comme [cleanLine], en gardant les retours à la ligne ; refusée au-delà de [max] caractères. */
+internal fun cleanNote(raw: String?, max: Int): String? {
+    val lines = raw?.replace("\r\n", "\n") ?: return null
+    val note = lines.map { if (it.isISOControl() && it != '\n') ' ' else it }.joinToString("").trim()
+    if (codePoints(note) > max) reject("notes : plus de $max caractères")
+    return note.takeIf { it.isNotEmpty() }
+}
 
 internal fun codePoints(text: String): Int = text.codePointCount(0, text.length)
 

@@ -35,10 +35,12 @@ class AliceAndBob(folder: Path, passwordHash: String = LegacyFile.FAKE_BCRYPT) {
         file.growth("2026-08-02", kg = 3.45, cm = 50.5, headCm = 34.2, notes = "Naissance")
         file.growth("2026-09-15", kg = 4.35, by = 2)
         file.bag(1, status = "used", usedAt = "2026-09-20T07:00:00.000Z")
+        // `expired` avec une date limite à venir : la 0.20 écrit cela pour une poche jetée.
         file.bag(2, status = "expired", by = null)
         file.bag(3, notes = "Fond du tiroir", by = 2)
         // Une poche encore au congélateur, mais périmée : elle le reste, la v1.0 le calcule à la lecture.
         file.bag(4, expires = "2026-10-01")
+        file.bag(5, status = "expired", expires = "2026-10-02")
         file.exec("INSERT INTO milestone_completions (milestone_key, completed_at) VALUES ('first_smile', '2026-09-10T10:00:00.000Z')")
     }
 

@@ -9,10 +9,6 @@
 # shellcheck source=lib-020.sh
 . "$(dirname "$0")/lib-020.sh"
 
-require_household() {
-  [[ "${1:-}" =~ ^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$ ]] || die "donner l'identifiant du foyer v1.0 (affiché à la fin de la bascule, et par « list »)"
-}
-
 list() {
   local archives existing limit id date home note
   start_pod
@@ -22,7 +18,7 @@ list() {
   [ -n "$archives" ] || { ok "aucune archive"; return 0; }
   while read -r id date home; do
     note=""
-    if ! grep -qxF "$home" <<<"$existing"; then note="   À EFFACER : ce foyer n'existe plus dans la v1.0"
+    if ! grep -qxF "$home" <<<"$existing"; then note="   ce foyer n'existe plus dans la v1.0 : à effacer si la famille est partie, à garder si l'import est à refaire"
     elif [[ "$date" < "$limit" ]]; then note="   À EFFACER : plus d'un an"; fi
     printf '   %s  %s  foyer %s%s\n' "$date" "$id" "$home" "$note"
   done <<<"$archives"
@@ -39,12 +35,15 @@ forget() { # <foyer v1.0>
 }
 
 add() { # <numéro> <foyer v1.0>
-  local file
+  local file answer
   require_sqlite
   require_household "${2:-}"
   file="$(file_020 "${1:-}")"
+  # Le numéro d'un foyer change si un foyer est ajouté dans la 0.20 : on relit le nom.
+  read -r -p "   Archiver « $(basename "$(dirname "$file")") » pour ce foyer v1.0 ? Taper « archiver » : " answer
+  [ "$answer" = archiver ] || die "abandon"
   start_pod
-  send_copy "$file" "$1"
+  send_copy "$file" "$(date -u +%FT%TZ)"
   archive_020 add "$2" "$IN_POD" || die "l'archive a encore échoué"
   ok "archivé"
 }

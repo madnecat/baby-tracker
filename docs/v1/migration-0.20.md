@@ -39,7 +39,7 @@ Chaque code renvoie à une carte du backlog (`backlog.md`). B = backend et cadra
 
 Lu dans le code (`server/schema.sql`, version 8 de `migrations.js`) :
 
-- **Un fichier SQLite par foyer** (`households/<slug>/data.db`, dans le dossier `data/` monté par Docker Compose). Rien n'est partagé entre foyers. Le nom du dossier (`slug`) est choisi par Thomas et peut contenir un nom de famille : il n'est jamais repris ni journalisé.
+- **Un fichier SQLite par foyer** (`households/<slug>/data.db`, dans le dossier `data/` monté par Docker Compose). Rien n'est partagé entre foyers. Le nom du dossier (`slug`) est choisi par Thomas et peut contenir un nom de famille : il n'est jamais repris dans la v1.0 ni dans ses logs (le journal `sudo` du VPS, lui, garde les commandes de Thomas).
 - **Un seul enfant par foyer** (`child`, une ligne, `id = 1`), avec prénom, date de naissance et sexe (`male` ou `female`).
 - **Des parents** (`users`) : identifiant de connexion (`username`), prénom (`display_name`), hachage bcrypt (`bcryptjs`, coût 10), langue, thème. Pas d'e-mail de connexion. Un même identifiant ne peut pas exister dans deux foyers.
 - **Des sessions de 90 jours** (`sessions`) : une app installée sur un téléphone reste connectée longtemps.
@@ -77,8 +77,8 @@ Lu dans le code (`server/schema.sql`, version 8 de `migrations.js`) :
 |---|---|---|
 | `child` | `persons` (`kind` = `child`) | `name` → `display_name`, `date_of_birth` → `birth_date`, `sex` copié (`female` ou `male`), `growth_reference` vide. Une date de naissance dans le futur est une date prévue : l'enfant est « à venir » (`due_date`), sauf s'il a déjà des saisies ou des mesures (l'import s'arrête). Pas de ligne `child` mais des saisies d'enfant ou des mesures : l'import s'arrête ; des données « Maman » seules passent. Un `child` sans date de naissance, ou sans prénom, arrête aussi l'import (contraintes de `V005`, B-106 : un enfant né a un prénom, un enfant a toujours une date). |
 | chaque parent repris | `persons` (`kind` = `adult`) | Une fiche par parent repris, avec son prénom et les fonctions d'un parent créé par inscription en v1.0 (même code, B-106 « enfants et fonctions ») ; en B-106, une fiche adulte naît avec `medication_temperature` activée (`insertAdultPerson`). **Pas de fiche adulte sans compte** en v1.0 : un parent non repris n'a pas de fiche. |
-| `settings.mom_user_id` (« Maman ») | la fiche adulte de ce parent | Elle reçoit les saisies de l'onglet « Maman » (voir « Saisies ») et les fonctions `contractions` et `medication_temperature`. **L'import s'arrête** si le foyer a des données « Maman » et que `mom_user_id` est vide, **ou** que ce parent n'est pas repris (pas d'adresse). Thomas demande à la famille quel parent reprend ces données (option de la commande), ou que ce parent donne une adresse. |
-| `settings.hide_contractions` = 1 | `contractions` désactivée sur cette fiche | Les contractions restent, cachées, comme dans la 0.20. C'est aussi ce que fait la v1.0 au jour J. |
+| `settings.mom_user_id` (« Maman ») | la fiche adulte de ce parent | Elle reçoit les saisies de l'onglet « Maman » (voir « Saisies ») et la fonction `medication_temperature` ; `contractions` : ligne suivante. **L'import s'arrête** si le foyer a des données « Maman » et que `mom_user_id` est vide, **ou** que ce parent n'est pas repris (pas d'adresse). Thomas demande à la famille quel parent reprend ces données (option de la commande), ou que ce parent donne une adresse. |
+| `settings.hide_contractions` = 1, ou enfant déjà né | `contractions` désactivée sur cette fiche | Les contractions restent dans l'historique ; la tuile et la carte ne s'affichent plus. C'est ce que fait la v1.0 au jour J. Activée seulement si l'enfant est à venir (ou absent) et que la 0.20 ne la masquait pas ; un parent peut la réactiver. |
 | — | fonctions de l'enfant | Les essentiels de la v1.0 (tétée et biberon, couches, sommeil, médicaments et température), plus chaque fonction qui a au moins une donnée dans la 0.20 : `outings` (une sortie), `growth` (une mesure). Le congélateur du foyer (`households.freezer_enabled`) est activé s'il a au moins une poche. `tummy_time` et `night_and_naps` restent comme à la création d'un enfant en v1.0. |
 
 ### Saisies
@@ -87,7 +87,7 @@ Toutes les saisies vont dans `events`. `created_by` → `entered_by` (le compte 
 
 | Type 0.20 | Personne en v1.0 | `details` 0.20 → v1.0 |
 |---|---|---|
-| `breastfeeding` | enfant | `side` + `firstSide` → `firstSide` et `sides` (temps à gauche et à droite) : `left` ou `right` → tout le temps actif (durée moins les pauses) sur ce côté. **`both` : la 0.20 ne sait pas combien de temps de chaque côté** → `sides` vide, `firstSide` gardé (pas de 50/50 inventé). `pauses` (`from`, `to`) → `pauses`, même contenu. `tags` → `quality` (une seule valeur en v1.0, maquette H2.6) : un seul tag est repris tel quel ; plusieurs tags gardent le plus parlant, dans cet ordre : `hard_latch`, `dozed`, `searching`, `efficient` (B-107) ; `afterFeed` → `afterFeed`. Comme dans la 0.20 : une pause illisible est ignorée, une pause restée ouverte dure jusqu'à la fin de la tétée, une pause qui déborde est tenue dans ses heures, une étiquette inconnue est ignorée. |
+| `breastfeeding` | enfant | `side` + `firstSide` → `firstSide` et `sides` (temps à gauche et à droite) : `left` ou `right` → tout le temps actif (durée moins les pauses) sur ce côté. **`both` : la 0.20 ne sait pas combien de temps de chaque côté** → `sides` vide, `firstSide` gardé (pas de 50/50 inventé). `pauses` (`from`, `to`) → `pauses`, même contenu. `tags` → `quality` (une seule valeur en v1.0, maquette H2.6) : un seul tag est repris tel quel ; plusieurs tags gardent le plus parlant, dans cet ordre : `hard_latch`, `dozed`, `searching`, `efficient` (B-107) ; `afterFeed` → `afterFeed`. Comme dans la 0.20 : une pause illisible est ignorée, deux pauses qui se chevauchent n'en font qu'une, une pause restée ouverte dure jusqu'à la fin de la tétée, une pause qui déborde est tenue dans ses heures, une étiquette inconnue est ignorée. |
 | `bottle` | enfant | `volumeMl`, `contents` (`breast_milk`, `formula`, `mixed`) : copiés. Bornes de la v1.0 (B-107) : volume entier de 1 à 1 000 ml (un volume décimal est arrondi), lieu d'une sortie de 100 caractères au plus (coupé), température de 30,0 à 45,0 °C (hors bornes : ligne signalée à la famille). |
 | `diaper` | enfant | `wet`, `dirty` : copiés ; `consistency` seulement avec des selles (la 0.20 la garde quand on décoche « selles »). Ni pipi ni selles : l'import s'arrête. |
 | `sleep` | enfant | rien. |
@@ -102,18 +102,18 @@ Toutes les saisies vont dans `events`. `created_by` → `entered_by` (le compte 
 
 ### Médicaments
 
-La 0.20 n'a pas de fiches ; la v1.0 en a. L'import en crée **une par personne et par nom distinct**, sans tenir compte des majuscules (« paracetamol » et « Paracetamol » : une seule fiche, comme la v1.0 l'exige depuis B-108) :
+La 0.20 n'a pas de fiches ; la v1.0 en a. L'import en crée **une par personne et par nom distinct**, sans tenir compte des majuscules, comme la v1.0 l'exige depuis B-108. Un nom suggéré est reconnu en français et en anglais, avec ou sans accent (« Paracétamol » et « paracetamol » : une seule fiche) ; sinon la famille aurait deux fiches du même médicament, chacune ignorant les prises de l'autre :
 
 | `medications` v1.0 | Valeur |
 |---|---|
 | `person_id` | l'enfant ou la fiche de Maman, selon la règle de `who` ci-dessus |
 | `name` | le nom stocké dans la 0.20 (« Paracetamol », ou le texte tapé pour « Autre ») |
-| `preset_key` | rempli si le nom est l'un des noms suggérés de la v1.0 (paracétamol, ibuprofène, vitamine D, fer, sans tenir compte des majuscules), sinon vide (« Autre »), pour un enfant comme pour un adulte : un nom suggéré ne porte ni dose ni délai (21 déc.), la fiche garde les valeurs de la dernière prise. Diclofenac, Dihydrocodeine et Co-codamol n'ont pas de nom suggéré. |
-| `dose_amount`, `dose_unit` | ceux de la prise la plus récente de ce nom ; **vides si la 0.20 n'en a pas** (B-108 « médicaments » accepte une fiche sans dose) |
+| `preset_key` | rempli si le nom est l'un des noms suggérés de la v1.0 (paracétamol, ibuprofène, vitamine D, fer), sinon vide (« Autre »), pour un enfant comme pour un adulte : un nom suggéré ne porte ni dose ni délai (21 déc.), la fiche garde les valeurs de la dernière prise. Diclofenac, Dihydrocodeine et Co-codamol n'ont pas de nom suggéré : ils gardent ce nom anglais, même pour un parent francophone. |
+| `dose_amount`, `dose_unit` | ceux de la prise la plus récente de ce nom ; **vides si la 0.20 n'en a pas** (B-108 « médicaments » accepte une fiche sans dose ; sans dose, pas d'unité). Les unités courantes deviennent celles de la v1.0 (« mL » → `ml`, « gouttes » → `drop`, « comprimé » → `tablet`), de même dans chaque prise ; une autre reste telle quelle. |
 | `interval_minutes` | `intervalHours` × 60 de la prise la plus récente ; vide si absent ou 0 (« à la demande »), ou hors des bornes de la v1.0 (15 min à 92 jours ; le compte rendu en donne le nombre) |
 | `max_doses_per_24h` | vide (la 0.20 n'a pas de maximum) |
 | `daily` | faux |
-| `archived_at` | rempli (à l'heure de l'import) si la dernière prise date de plus de 30 jours : la fiche est retirée, son historique reste. Sinon, fiche active. |
+| `archived_at` | rempli (à l'heure de l'import) si la dernière prise date de plus de 30 jours **et** que son délai est passé (une ampoule tous les trois mois reste active) : la fiche est retirée, son historique reste. Sinon, fiche active. |
 
 Les prises gardent leur propre dose et leur unité dans `details`, comme en v1.0. La prochaine dose est recalculée par le serveur à partir de la fiche.
 
@@ -136,7 +136,7 @@ Une mesure de la 0.20 hors des plages de la v1.0 (poids 200 g à 60 kg, taille 1
 |---|---|
 | un fichier par foyer | `household_id` du foyer importé : rien à regrouper |
 | `reference`, `quantity_ml`, `frozen_on`, `expires_on`, `notes` | copiés |
-| `status` `frozen`, `used`, `expired` | copié. `expired` reste `expired` : la 0.20 ne distingue pas « périmée » de « jetée » (B-003). |
+| `status` `frozen`, `used`, `expired` | copié, sauf une poche `expired` dont la date limite n'est pas encore passée : la 0.20 ne périme que les dates passées, elle a donc été jetée → `discarded`, sans date de sortie. |
 | `used_at` | `status_at` pour une poche utilisée ; vide pour les autres (la 0.20 ne note pas quand une poche a été jetée) |
 | `created_by` (peut être vide) | `entered_by` |
 
@@ -207,7 +207,7 @@ Une poche encore `frozen` dont la date est passée reste `frozen` : la v1.0 calc
    Elle continue après un refus, pour donner toutes les lignes à corriger en une fois.
 
    Pour chaque cas, elle affiche **seulement le type, le numéro de ligne SQLite et la raison**. Jamais d'identifiant de connexion, de prénom ni de contenu.
-3. Ouvre **une transaction** PostgreSQL, écrit tout dans l'ordre des tableaux ci-dessus, et vérifie les comptages (saisies par type, poches, mesures) entre la 0.20 et ce qu'elle vient d'écrire : un écart annule tout.
+3. Ouvre **une transaction** PostgreSQL, écrit tout dans l'ordre des tableaux ci-dessus, et vérifie les comptages (saisies par type, poches, mesures) entre la 0.20 et ce qu'elle vient d'écrire : un écart annule tout. Ce qui est laissé ou raccourci sans arrêter l'import (notes, lieux trop longs, étiquettes en trop, pauses illisibles, intervalles hors bornes) est compté dans le compte rendu.
 4. **En mode essai**, elle annule la transaction. Sinon, elle la valide. Un troisième mode, **répétition**, est un essai sans aucune adresse à donner : elles sont fictives, et si « Maman » n'est pas désignée, le premier parent en tient lieu et le compte rendu le signale.
 5. Affiche un compte rendu : l'UUID du nouveau foyer et des comptages. Aucun prénom, aucune adresse, aucun identifiant 0.20, aucun nom de médicament, aucun `slug`.
 
@@ -248,7 +248,7 @@ Le script, lui, montre à Thomas les noms de dossiers (`list`) et les identifian
 
 **Décidé : la 0.20 n'est pas touchée**, même pour le foyer migré. Les sessions de la 0.20 durent 90 jours et l'app reste installée sur les téléphones : un parent pourrait encore y noter une prise de médicament que l'autre, sur Serelina, ne verrait pas.
 
-**La parade** : le message demande de ne plus rien noter dans la 0.20 et de la désinstaller. Thomas vérifie **le lendemain (J + 1)** avec `scripts/migrate-020.sh check <n> <instant>` (la commande exacte est affichée à la fin de la bascule). Il compte ce qui a été ajouté **ou modifié** depuis la copie : saisies, mesures, poches. S'il y en a, il prévient la famille, qui le note dans Serelina. Une saisie supprimée dans la 0.20 ne se voit pas.
+**La parade** : le message demande de ne plus rien noter dans la 0.20 et de la désinstaller. Thomas vérifie **le lendemain (J + 1)** avec `scripts/migrate-020.sh check` (la commande exacte est affichée pendant la bascule). Une empreinte du fichier, prise à la bascule, dit si l'enfant, une saisie, une mesure ou une poche a été ajouté, modifié ou supprimé ; des nombres disent quoi. S'il y a du nouveau, il prévient la famille, qui le note dans Serelina.
 
 ## Calendrier de bascule
 
@@ -270,7 +270,7 @@ Le script, lui, montre à Thomas les noms de dossiers (`list`) et les identifian
 6. Chaque parent se connecte à Serelina avec son e-mail et son mot de passe habituel.
 7. Le lendemain, Thomas vérifie qu'aucune saisie n'a été faite dans la 0.20 (voir « Pas de verrou dans la 0.20 »).
 
-**L'archive de bascule** : la copie du fichier SQLite du foyer, prise juste avant l'import, rangée dans les sauvegardes chiffrées (restic) avec une étiquette par foyer : son UUID v1.0, jamais un nom. Le ménage des sauvegardes de la nuit n'y touche pas. Elle garde les premières fois et les notes (pour P-03). **Gardée un an au plus**, comme toutes les sauvegardes (carte P-14, politique de confidentialité ; ce document disait environ 13 mois). Rien ne l'efface tout seul : `scripts/archives-020.sh list` signale celles de plus d'un an et celles d'un foyer qui n'existe plus dans la v1.0 (compte supprimé), et `forget` les efface.
+**L'archive de bascule** : la copie du fichier SQLite du foyer, prise juste avant l'import, rangée dans les sauvegardes chiffrées (restic) avec une étiquette par foyer : son UUID v1.0, jamais un nom. Le ménage des sauvegardes de la nuit n'y touche pas. Elle garde les premières fois et les notes (pour P-03). **Gardée un an au plus**, comme les sauvegardes de la nuit (à écrire dans la politique de confidentialité, carte P-14 du board ; ce document disait environ 13 mois). Rien ne l'efface tout seul : `scripts/archives-020.sh list` signale celles de plus d'un an et celles d'un foyer qui n'existe plus dans la v1.0 (compte supprimé, ou import annulé), et `forget` les efface. `migrate-020.sh migrate-archive` refait un import depuis une archive.
 
 ## Retour arrière
 
@@ -288,7 +288,7 @@ Le script, lui, montre à Thomas les noms de dossiers (`list`) et les identifian
 - **Rien à faire à la première connexion** : le compte est prêt.
 - **Tout est là** : l'historique, l'enfant, la croissance, les médicaments (qui deviennent des fiches), le congélateur.
 - **L'onglet « Maman »** devient la fiche du parent : on la choisit avec « Changer de personne ».
-- **Ce qui disparaît** : les rappels de médicaments par e-mail et les alertes de poches qui périment. Les premières fois ne sont pas encore dans Serelina : elles sont gardées de côté et reviendront. Les notes des températures et des sorties ne sont pas reprises.
+- **Ce qui disparaît** : les rappels de médicaments par e-mail et les alertes de poches qui périment. Les premières fois ne sont pas encore dans Serelina : Thomas en garde une copie pendant un an. Les notes des températures et des sorties ne sont pas reprises, ni les avertissements de la 0.20 sur certains médicaments (codéine, dihydrocodéine, diclofénac). Une seule étiquette de qualité par tétée.
 - **L'ancienne app reste ouverte** mais ne doit plus servir : elles la désinstallent après la bascule.
 
 ### Bannière de la 0.20 (300 caractères au plus, `announcement_fr` et `announcement_en`)
@@ -303,13 +303,13 @@ Le script, lui, montre à Thomas les noms de dossiers (`list`) et les identifian
 >
 > Baby Tracker devient **Serelina** : une nouvelle app, plus simple, avec vos données de toujours.
 >
-> Ce qu'il me faut : **une adresse e-mail par parent**. Elle servira à vous connecter, à la place de votre identifiant. Votre mot de passe reste le même.
+> Ce qu'il me faut : **une adresse e-mail par parent** (elle servira à vous connecter, à la place de votre identifiant ; votre mot de passe reste le même), le téléphone de chacun (Android ou iPhone), et le pays où vous vivez, pour les heures. Ne créez pas de compte vous-mêmes : je m'en occupe.
 >
 > Choisissez un soir. Ce soir-là, à l'heure convenue, arrêtez les minuteurs en cours et ne notez plus rien dans Baby Tracker. Je transfère vos données (une vingtaine de minutes) et je vous écris. Ensuite, ne notez plus rien dans Baby Tracker et désinstallez-le.
 >
-> Allez alors sur serelina.candelaresi.fr, connectez-vous avec votre e-mail et votre mot de passe habituel. Si votre mot de passe ne marche pas, utilisez « Mot de passe oublié ».
+> Installez alors l'app avec le lien que je vous enverrai (ou allez sur serelina.candelaresi.fr), connectez-vous avec votre e-mail et votre mot de passe habituel. Si votre mot de passe ne marche pas, utilisez « Mot de passe oublié ».
 >
-> Tout votre historique sera là. Les rappels par e-mail s'arrêtent, et les premières fois reviendront plus tard (elles sont gardées).
+> Votre historique sera là, sauf les notes des températures et des sorties. Les rappels par e-mail s'arrêtent. Les premières fois ne sont pas encore dans Serelina : j'en garde une copie pendant un an.
 >
 > En cas de gros souci, je peux vous remettre sur Baby Tracker tant qu'il tourne.
 >
@@ -345,8 +345,8 @@ Le script, lui, montre à Thomas les noms de dossiers (`list`) et les identifian
 - **B-106 (enfants et fonctions)** : une fonction qui crée la fiche adulte d'un parent, réutilisée par l'import ; pas de fiche adulte sans adhésion.
 - **B-107 (saisies et minuteurs)** : FAIT. `tags` → `quality` (ordre ci-dessus) ; `sides` vide accepté pour une tétée reprise ; mêmes valeurs que la 0.20 pour la qualité, « après », la consistance, l'intensité et le contenu d'un biberon.
 - **B-108 (médicaments)** : FAIT. Fiches sans dose, sans intervalle ni maximum, et noms hors suggestions acceptés ; un nom suggéré ne donne que le nom (21 déc.). Bornes de la v1.0 : intervalle de 15 min à 92 jours (un `intervalHours` hors bornes : fiche « à la demande », signalée dans le compte rendu) ; une seule fiche par nom suggéré ou par nom (l'import en crée déjà une par nom distinct), nom de 100 caractères au plus. Les noms `Paracetamol` et `Ibuprofen` de la 0.20 sont ceux des noms suggérés v1.0.
-- **B-011 (adapter le design)** : rien : le parcours réutilise la connexion et le mot de passe oublié.
+- **B-011 (adapter le design)** : aucun écran en plus ; quatre points d'affichage des données reprises, dans `design/todo.md` (« vu par B-117 »).
 - **B-116 (déploiement de la v1 sur le VPS)** : rien de nouveau pour le réseau (le pod de la bascule porte l'étiquette `serelina/db-client`, comme la migration) ; une étiquette par famille dans le dépôt restic de la v1.0 pour l'archive de bascule.
 - **B-114 (administration)** : rien de nouveau dans la carte, mais elle passe **avant le pilote (J4, `plan.md`)** : la suppression d'un compte par l'admin sert au retour arrière et à la reprise d'un import.
-- **P-03 (premières fois)** : les premières fois se reprendront depuis l'archive de bascule, tant qu'elle existe (un an au plus).
+- **P-03 (premières fois)** : les premières fois se reprendront depuis l'archive de bascule, tant qu'elle existe : à faire, ou à extraire, avant le premier anniversaire de la première bascule.
 - **La 0.20** : aucun changement de code. La bannière (`announcement_fr`, `announcement_en`) est réglée dans ses options ; rien n'est écrit dans ses fichiers.

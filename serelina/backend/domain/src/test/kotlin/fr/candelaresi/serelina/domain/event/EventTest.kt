@@ -142,15 +142,14 @@ class EventTest {
 
     @Test
     fun `une saisie reprise de la 0_20 passe les memes verifications, sans auteur si besoin`() {
-        fun imported(draft: EventDraft, end: String) = Event.imported(draft, at(end), enteredBy = null, now = NOW)
-        val feed = draft(EventType.BREASTFEEDING, details = """{"firstSide":"left","pauses":[{"from":"2026-12-20T12:50:00Z","to":"2026-12-20T13:05:00Z"}]}""")
-        val event = imported(feed, "13:20:00").ok()
-        assertNull(event.enteredBy)
-        assertEquals(at("13:20:00"), event.endedAt)
-        // Une pause qui déborde est tenue dans les heures de la tétée.
-        assertEquals(at("13:00:00"), event.feed.pauses.single().from)
-        assertEquals(EventProblem.TIMES_INVALID, imported(draft(EventType.SLEEP), "12:00:00").refusal().problem)
-        assertEquals(EventProblem.TIMES_INVALID, imported(draft(EventType.SLEEP), "15:00:00").refusal().problem)
-        assertEquals("details.wet", imported(draft(EventType.DIAPER), "13:00:00").refusal().field)
+        fun imported(draft: EventDraft) = Event.imported(draft, enteredBy = null, now = NOW)
+        val feed = imported(draft(EventType.BREASTFEEDING, end = "13:20:00", details = """{"firstSide":"left","sides":{"left":1200,"right":0}}""")).ok()
+        assertNull(feed.enteredBy)
+        assertEquals(at("13:20:00"), feed.endedAt)
+        assertEquals("details.sides", imported(draft(EventType.BREASTFEEDING, end = "13:10:00", details = """{"sides":{"left":1200,"right":0}}""")).refusal().field)
+        assertEquals("endedAt", imported(draft(EventType.SLEEP)).refusal().field)
+        assertEquals(EventProblem.TIMES_INVALID, imported(draft(EventType.SLEEP, end = "12:00:00")).refusal().problem)
+        assertEquals(EventProblem.TIMES_INVALID, imported(draft(EventType.SLEEP, end = "15:00:00")).refusal().problem)
+        assertEquals("details.wet", imported(draft(EventType.DIAPER, end = "13:00:00")).refusal().field)
     }
 }

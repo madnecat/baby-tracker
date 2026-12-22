@@ -32,6 +32,7 @@ baby-tracker/
     ├── backend/
     │   ├── domain/                    règles métier, Kotlin pur, sans base ni HTTP
     │   ├── persistence/               base, migrations, dépôts
+    │   ├── import-0-20/               l'import des foyers de la 0.20 (B-117), supprimé après la bascule
     │   ├── app/                       Ktor : routes, auth, e-mails, logs, santé ; point d'entrée
     │   └── Dockerfile                 image du backend
     ├── clients/

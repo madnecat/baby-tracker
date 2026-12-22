@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Outils communs des scripts de l'image de sauvegarde (backup.sh, restore.sh, snapshots.sh).
+# Outils communs des scripts de l'image de sauvegarde (backup.sh, restore.sh, snapshots.sh, archive-020.sh).
 # Chargé par eux (`. lib.sh`), jamais lancé seul. Ne lit que des variables posées par k3s.
 
 # Une ligne JSON par événement, jamais de donnée.

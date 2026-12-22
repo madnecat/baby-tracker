@@ -38,7 +38,8 @@ class ImportCommand(private val database: Database, private val import: LegacyIm
     } catch (e: Exception) {
         // Le message d'une exception peut contenir une valeur (logs.md) : seulement sa classe et son code SQL.
         val sqlState = generateSequence<Throwable>(e) { it.cause }.filterIsInstance<java.sql.SQLException>().firstOrNull()?.sqlState
-        print("ARRÊT, rien n'a été écrit : erreur inattendue (${e.javaClass.simpleName}${sqlState?.let { ", SQL $it" }.orEmpty()}).")
+        print("ARRÊT : erreur inattendue (${e.javaClass.simpleName}${sqlState?.let { ", SQL $it" }.orEmpty()}).")
+        // Seule une coupure pendant l'enregistrement laisse un doute : le script regarde alors dans la base.
         FAILED
     }
 
@@ -54,18 +55,20 @@ class ImportCommand(private val database: Database, private val import: LegacyIm
                 print("À SAVOIR : « Maman » n'est pas désignée dans la 0.20. Le jour J, ajouter la ligne maman=<identifiant>.")
             }
             show(result.report)
+            // « IMPORTÉ. Foyer v1.0 : … » est lue par scripts/migrate-020.sh : ne pas la reformuler.
             print(if (mode == ImportMode.IMPORT) "IMPORTÉ. Foyer v1.0 : ${result.report.household}" else "ESSAI RÉUSSI, rien n'a été gardé.")
             OK
         }
     }
 
     private fun show(report: ImportReport) {
+        print("Fuseau du foyer : ${report.timezone}")
         print("Parents repris : ${report.parents} ; enfant : ${if (report.hasChild) "oui" else "non"}")
         print("Saisies : ${report.counts.events}, dont ${report.momEvents} pour « Maman »")
         report.counts.eventsByType.toSortedMap().forEach { (type, count) -> print("  $type : $count") }
-        print("Fiches de médicament créées : ${report.medications}, dont ${report.archivedMedications} retirées (pas de prise depuis 30 jours)")
-        if (report.intervalsDropped > 0) print("  ${report.intervalsDropped} sans intervalle : il était hors des bornes de la v1.0 (15 min à 92 jours)")
+        print("Fiches de médicament créées : ${report.medications}, dont ${report.archivedMedications} retirées (plus prises depuis 30 jours, délai passé)")
         print("Mesures de croissance : ${report.counts.growth} ; poches de lait : ${report.counts.bags}")
+        report.tolerances.forEach { (tolerance, count) -> print("À savoir : $count ${tolerance.label}") }
         print("Premières fois laissées dans l'archive : ${report.milestonesLeft}")
         print("Les nombres relus dans la v1.0 sont ceux de la 0.20.")
     }

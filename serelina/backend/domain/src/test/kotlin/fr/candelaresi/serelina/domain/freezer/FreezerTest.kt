@@ -101,6 +101,9 @@ class FreezerTest {
         assertEquals(listOf(2), f.history().map { it.reference })
         // Périmée au lendemain de sa date, minuit à Paris (22:00 UTC : encore l'heure d'été le 25 oct. 2026 à minuit).
         assertEquals(Instant.parse("2026-10-24T22:00:00Z"), f.closedAt(past))
+        // Jetée dans la 0.20, sans date de sortie : pas « périmée » dans le futur.
+        val thrown = bag(5, 50, 30, BagStatus.DISCARDED).copy(statusAt = null)
+        assertEquals(now, freezer(thrown).closedAt(thrown))
     }
 
     @Test

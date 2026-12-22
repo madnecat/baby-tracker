@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.legacy
 
 import fr.candelaresi.serelina.domain.HouseholdId
+import fr.candelaresi.serelina.domain.household.HouseholdTimezone
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.account.findAccountByEmail
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
@@ -10,13 +11,14 @@ import java.time.Instant
 /** Ce qui a été écrit (ou l'aurait été, en essai) : des nombres et l'identifiant du foyer v1.0, rien d'autre. */
 class ImportReport(
     val household: HouseholdId,
+    val timezone: HouseholdTimezone,
     val counts: ImportCounts,
     val parents: Int,
     val hasChild: Boolean,
     val momEvents: Int,
     val medications: Int,
     val archivedMedications: Int,
-    val intervalsDropped: Int,
+    val tolerances: Map<Tolerance, Int>,
     val milestonesLeft: Int,
 )
 
@@ -51,7 +53,7 @@ class LegacyImport(private val database: Database, private val clock: Clock) {
             val household = writeHousehold(converted, now)
             val counts = importedCounts(household)
             if (counts != legacy.counts()) throw CountMismatch()
-            val report = report(household, counts, converted, importedMedications(household), legacy.milestones)
+            val report = report(household, counts, converted, legacy.milestones)
             if (!save) rollback()
             ImportResult.Done(report)
         }
@@ -64,15 +66,16 @@ class LegacyImport(private val database: Database, private val clock: Clock) {
         }
     }
 
-    private fun report(household: HouseholdId, counts: ImportCounts, converted: ConvertedHousehold, medications: Int, milestones: Int) = ImportReport(
+    private fun report(household: HouseholdId, counts: ImportCounts, converted: ConvertedHousehold, milestones: Int) = ImportReport(
         household = household,
+        timezone = converted.timezone,
         counts = counts,
         parents = converted.parents.size,
         hasChild = converted.child != null,
         momEvents = converted.events.count { it.event.personId == converted.mom?.person },
-        medications = medications,
+        medications = converted.medications.size,
         archivedMedications = converted.medications.count { it.archivedAt != null },
-        intervalsDropped = converted.intervalsDropped,
+        tolerances = converted.tolerances,
         milestonesLeft = milestones,
     )
 }

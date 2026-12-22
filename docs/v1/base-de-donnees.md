@@ -413,16 +413,16 @@ Le modèle reprend tout ce que la 0.20 stocke. Le détail, ligne par ligne, est 
 | `users.language`, `users.theme` | `accounts.language` (vide → `en`), `accounts.theme` : copiés |
 | `child` | `persons` (`child`) |
 | chaque parent repris | une fiche `persons` (`adult`) et son adhésion. Pas de fiche adulte sans adhésion |
-| `settings.mom_user_id` | L'onglet « Maman » est commun à tout le foyer. `mom_user_id` vient de la configuration de l'add-on et peut être vide. Ses données vont à la fiche adulte du parent qu'il désigne, avec les fonctions `contractions` et `medication_temperature`. Vide, ou parent non repris : l'import s'arrête, et Thomas désigne le parent. |
-| `settings.hide_contractions` = 1 | fonction `contractions` désactivée sur la fiche de Maman |
+| `settings.mom_user_id` | L'onglet « Maman » est commun à tout le foyer. `mom_user_id` vient de la configuration de l'add-on et peut être vide. Ses données vont à la fiche adulte du parent qu'il désigne, avec la fonction `medication_temperature`. Vide, ou parent non repris : l'import s'arrête, et Thomas désigne le parent. |
+| `settings.hide_contractions` = 1, ou enfant déjà né | fonction `contractions` désactivée sur la fiche de Maman (l'historique reste) |
 | `settings.hide_baby_medication` | non repris : il ne fait que replier une section du Journal |
 | `settings.feed_prompt` | non repris |
 | `events` | Médicament : `who` = `baby` → l'enfant ; `mom` ou pas de `who` → Maman. Température : `who` = `mom` → Maman, sinon l'enfant. Contraction → Maman. Tout le reste → l'enfant. Aucun minuteur en cours (une tétée, un sommeil, une sortie ou une contraction sans `ended_at` arrête l'import). Tétée : `side` et `tags` → `firstSide`, `sides`, `quality` (`both` = répartition vide). `valueC` → `tenthsC`. |
 | notes des températures et des sorties | non reprises : gardées dans l'archive de bascule |
-| médicaments saisis librement | une fiche `medications` par personne et par nom distinct (sans tenir compte des majuscules). Dose, unité et intervalle de la prise la plus récente, chacun peut être vide. `preset_key` rempli si le nom est un nom suggéré (enfant ou adulte). Archivée si la dernière prise date de plus de 30 jours |
+| médicaments saisis librement | une fiche `medications` par personne et par nom distinct (sans tenir compte des majuscules ; noms suggérés reconnus en français et en anglais). Dose, unité et intervalle de la prise la plus récente, chacun peut être vide. `preset_key` rempli si le nom est un nom suggéré (enfant ou adulte). Archivée si la dernière prise date de plus de 30 jours et que son délai est passé |
 | `growth_measurements` (kg, cm) | `growth_measurements` (g, mm) |
-| `milestone_completions` | pas de table en v1.0 : exportées et gardées avec les sauvegardes de la bascule, pour être reprises quand les premières fois reviendront (carte P-03) |
-| `freezer_bags` | `freezer_bags` (le statut `expired` reste `expired` ; `used_at` → `status_at` pour une poche utilisée ; `created_by` → `entered_by`). La 0.20 range déjà le congélateur par foyer |
+| `milestone_completions` | pas de table en v1.0 : gardées dans l'archive de bascule (un an au plus), pour être reprises quand les premières fois reviendront (carte P-03) |
+| `freezer_bags` | `freezer_bags` (le statut `expired` devient `discarded` si la date limite n'est pas passée : poche jetée ; `used_at` → `status_at` pour une poche utilisée ; `created_by` → `entered_by`). La 0.20 range déjà le congélateur par foyer |
 | `sessions` | non repris : une reconnexion |
 | `notification_prefs`, `medication_reminders`, `freezer_alert_runs` | non repris : la v1.0 n'a pas de tâche planifiée |
 

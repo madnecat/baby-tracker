@@ -110,7 +110,7 @@ class ImportedHouseholdTest {
         val today = client.todayOf(alice, child)
         assertEquals(emptyList(), today.timers.orEmpty(), "aucun minuteur repris")
         assertNotNull(today.last24h)
-        assertEquals(5, today.quickEntry.freezerNextReference, "le numéro de la prochaine poche suit ceux de la 0.20")
+        assertEquals(6, today.quickEntry.freezerNextReference, "le numéro de la prochaine poche suit ceux de la 0.20")
     }
 
     @Test
@@ -123,7 +123,7 @@ class ImportedHouseholdTest {
         assertEquals(AliceAndBob.MEDICATIONS, export.medications.size)
         assertEquals(1, export.medications.count { it.archived })
         assertEquals(2, export.growthMeasurements.size)
-        assertEquals(4, export.freezerBags.size)
+        assertEquals(5, export.freezerBags.size)
         assertEquals(200, client.export(alice, "csv").status.value)
     }
 }

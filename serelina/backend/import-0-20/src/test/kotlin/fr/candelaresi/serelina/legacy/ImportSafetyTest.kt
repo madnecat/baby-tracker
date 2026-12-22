@@ -7,20 +7,16 @@ import fr.candelaresi.serelina.persistence.household.listPersons
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
-import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /** Tout ou rien, jamais deux fois, un foyer à part, et rien de privé à l'écran (B-117, migration-0.20.md). */
 class ImportSafetyTest {
     @TempDir
     lateinit var folder: Path
-
-    private fun householdOf(email: String) = query("SELECT m.household_id FROM memberships m JOIN accounts a ON a.id = m.account_id WHERE a.email = ?", email) {
-        HouseholdId(getObject(1, UUID::class.java))
-    }.single()
 
     private fun assertNothingPrivate(home: AliceAndBob, run: CommandRun) = home.privateValues.forEach {
         assertFalse(run.output.contains(it, ignoreCase = true), "une donnée fictive est sortie : $it\n${run.output}")
@@ -31,11 +27,12 @@ class ImportSafetyTest {
         val home = AliceAndBob(folder)
         val before = rowCounts()
         listOf(ImportMode.TRIAL to home.mapping, ImportMode.REHEARSAL to "").forEach { (mode, mapping) ->
-            val run = run(mode, home.file, mapping)
+            val run = runImport(mode, home.file, mapping)
             assertEquals(ImportCommand.OK, run.code, run.output)
             assertTrue(run.output.contains("Saisies : ${AliceAndBob.EVENTS}, dont ${AliceAndBob.MOM_EVENTS} pour"), run.output)
             assertTrue(run.output.contains("médicament créées : ${AliceAndBob.MEDICATIONS}, dont 1 retirées"), run.output)
-            assertTrue(run.output.contains("poches de lait : 4") && run.output.contains("rien n'a été gardé"), run.output)
+            assertTrue(run.output.contains("poches de lait : 5") && run.output.contains("rien n'a été gardé"), run.output)
+            listOf("Fuseau du foyer : Europe/London", "2 notes de", "1 tétées à plusieurs").forEach { assertTrue(run.output.contains(it), run.output) }
             assertNothingPrivate(home, run)
         }
         assertEquals(before, rowCounts())
@@ -44,11 +41,12 @@ class ImportSafetyTest {
     @Test
     fun `une relance apres un succes est refusee`() {
         val home = AliceAndBob(folder)
-        val first = run(ImportMode.IMPORT, home.file, home.mapping)
+        val first = runImport(ImportMode.IMPORT, home.file, home.mapping)
         assertEquals(ImportCommand.OK, first.code, first.output)
         assertNothingPrivate(home, first)
         val before = rowCounts()
-        val second = run(ImportMode.IMPORT, home.file, home.mapping.uppercase().replace(home.aliceUsername.uppercase(), home.aliceUsername).replace(home.bobUsername.uppercase(), home.bobUsername))
+        val sameInCapitals = "${home.aliceUsername} ${home.aliceEmail.uppercase()}\n${home.bobUsername} ${home.bobEmail.uppercase()}\n"
+        val second = runImport(ImportMode.IMPORT, home.file, sameInCapitals)
         assertEquals(ImportCommand.REFUSED, second.code)
         assertTrue(second.output.contains("users, ligne 1 : l'adresse de ce parent a déjà un compte"), second.output)
         assertNothingPrivate(home, second)
@@ -61,7 +59,7 @@ class ImportSafetyTest {
         // Une poche trop grande, écrite en dernier : PostgreSQL la refuse quand tout le reste est déjà écrit.
         home.file.exec("UPDATE freezer_bags SET quantity_ml = 900, notes = 'Alice' WHERE id = 3")
         val before = rowCounts()
-        val run = run(ImportMode.IMPORT, home.file, home.mapping)
+        val run = runImport(ImportMode.IMPORT, home.file, home.mapping)
         assertEquals(ImportCommand.FAILED, run.code)
         assertTrue(run.output.contains("SQL 23514"), run.output)
         assertNothingPrivate(home, run)
@@ -71,9 +69,9 @@ class ImportSafetyTest {
     @Test
     fun `deux foyers importes restent isoles`() {
         val homes = List(2) { AliceAndBob(folder) }
-        homes.forEach { assertEquals(ImportCommand.OK, run(ImportMode.IMPORT, it.file, it.mapping).code) }
-        val (first, second) = homes.map { householdOf(it.aliceEmail) }
-        assertFalse(first == second)
+        homes.forEach { assertEquals(ImportCommand.OK, runImport(ImportMode.IMPORT, it.file, it.mapping).code) }
+        val (first, second) = homes.map { HouseholdId(householdOf(it.aliceEmail)) }
+        assertNotEquals(first, second)
         DATABASE.inHousehold(first) {
             assertEquals(3, listPersons(first, childrenOnly = false).size)
             assertEquals(0, listPersons(second, childrenOnly = false).size)
@@ -89,7 +87,7 @@ class ImportSafetyTest {
         val badJson = home.file.event("bottle", "2026-12-20T12:40:00.000Z", details = """{"volumeMl":"Alice"}""")
         val emptyGrowth = home.file.growth("2026-10-01")
         val before = rowCounts()
-        val run = run(ImportMode.IMPORT, home.file, home.mapping)
+        val run = runImport(ImportMode.IMPORT, home.file, home.mapping)
         assertEquals(ImportCommand.REFUSED, run.code)
         listOf("events, ligne $running : minuteur", "events, ligne $badDate : started_at", "events, ligne $badTemperature : ", "events, ligne $badJson : details.volumeMl", "growth_measurements, ligne $emptyGrowth : ")
             .forEach { assertTrue(run.output.contains(it), "$it\n${run.output}") }
@@ -100,12 +98,12 @@ class ImportSafetyTest {
 
     @Test
     fun `un fichier d'une autre version, ou qui n'est pas une base, est refuse`() {
-        val old = run(ImportMode.TRIAL, LegacyFile.create(folder, version = 7), "alice alice@example.test")
+        val old = runImport(ImportMode.TRIAL, LegacyFile.create(folder, version = 7), "alice alice@example.test")
         assertEquals(ImportCommand.REFUSED, old.code)
         assertTrue(old.output.contains("trouvé : 7"), old.output)
         val home = AliceAndBob(folder)
         Files.writeString(home.file.path, "Alice, Bob et Zoé".repeat(100))
-        val broken = run(ImportMode.TRIAL, home.file, home.mapping)
+        val broken = runImport(ImportMode.TRIAL, home.file, home.mapping)
         assertEquals(ImportCommand.REFUSED, broken.code)
         assertNothingPrivate(home, broken)
     }
@@ -113,7 +111,7 @@ class ImportSafetyTest {
     @Test
     fun `des adresses mal collees sont refusees avant toute ecriture`() {
         val home = AliceAndBob(folder)
-        val run = run(ImportMode.IMPORT, home.file, home.mapping + "carol pas-une-adresse")
+        val run = runImport(ImportMode.IMPORT, home.file, home.mapping + "carol pas-une-adresse")
         assertEquals(ImportCommand.INVALID_INPUT, run.code)
         assertTrue(run.output.contains("ligne 3"), run.output)
         assertNothingPrivate(home, run)

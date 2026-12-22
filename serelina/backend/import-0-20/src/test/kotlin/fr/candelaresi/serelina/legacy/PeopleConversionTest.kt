@@ -8,6 +8,7 @@ import java.nio.file.Path
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
@@ -80,13 +81,16 @@ class PeopleConversionTest {
     fun `la repetition prend le premier parent quand Maman n'est pas designee`() {
         val legacy = LegacyDatabase.read(file(mom = null).apply { contraction() }.path)
         val result = convertHousehold(legacy, ImportRequest(ParentMapping.rehearsal(legacy), AliceAndBob.NOW))
-        assertEquals("Alice", (result as ConversionResult.Ready).household.mom?.account?.displayName)
+        assertEquals("Alice", assertIs<ConversionResult.Ready>(result).household.mom?.account?.displayName)
     }
 
     @Test
     fun `contractions masquees dans la 0_20 - gardees, mais la fonction est coupee`() {
         val home = file(mom = 1, hideContractions = true).apply { contraction() }.ready()
         assertEquals(false, home.contractionsEnabled)
+        assertEquals(true, file(mom = 1).ready().contractionsEnabled)
+        assertEquals(true, file(mom = 1).apply { child(birth = "2027-02-10") }.ready().contractionsEnabled)
+        assertEquals(false, file(mom = 1).apply { child() }.ready().contractionsEnabled)
         assertEquals(1, home.events.size)
     }
 

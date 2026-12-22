@@ -1,5 +1,19 @@
 package fr.candelaresi.serelina.legacy
 
+/** Les tables reprises par l'import. [label] sert aux messages : « events, ligne 12 ». */
+enum class LegacyTable(val label: String) {
+    USERS("users"),
+    CHILD("child"),
+    EVENTS("events"),
+    GROWTH("growth_measurements"),
+    FREEZER("freezer_bags"),
+}
+
+/** Une ligne de la 0.20 qui empêche l'import. [reason] ne recopie jamais une valeur du fichier. */
+data class Problem(val table: LegacyTable, val row: Long?, val reason: String) {
+    override fun toString(): String = listOfNotNull(table.label, row?.let { "ligne $it" }).joinToString(", ") + " : $reason"
+}
+
 /** Levée pendant la conversion d'une ligne, et rattrapée par [Problems.collect]. [reason] : jamais une valeur du fichier. */
 internal class Rejected(val reason: String) : RuntimeException(reason, null, false, false)
 

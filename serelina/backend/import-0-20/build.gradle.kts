@@ -1,5 +1,12 @@
 // La commande d'import d'un foyer de la 0.20 (B-117, docs/v1/migration-0.20.md). Un programme à part, livré dans
-// l'image du backend : l'API ne dépend pas de lui. À supprimer quand toutes les familles ont migré.
+// l'image du backend : l'API ne dépend pas de lui. À supprimer quand toutes les familles ont migré, avec
+// ce qui n'existe que pour lui :
+//   - `Event.imported` et son test, le paramètre `person`/`adultPerson` de `insertAdultPerson`, `insertMembership` et
+//     `createHouseholdForParent`, `ImportedHouseholdTest` (backend/app) ;
+//   - ses lignes dans settings.gradle.kts, app/build.gradle.kts, libs.versions.toml (sqlite), ArchitectureTest, le
+//     Dockerfile du backend, serelina-ci.yml et README.md ;
+//   - deploy/k3s : scripts/{migrate,lib}-020.sh et jobs/import-020.yaml, une fois les archives de bascule effacées avec
+//     scripts/archives-020.sh et deploy/backup/archive-020.sh.
 plugins {
     id("serelina.kotlin-jvm")
     // Un foyer 0.20 fictif, partagé avec le test de connexion de backend/app.

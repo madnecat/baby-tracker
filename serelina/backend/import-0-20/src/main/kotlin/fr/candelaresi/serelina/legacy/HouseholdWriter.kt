@@ -47,6 +47,7 @@ internal fun JdbcTransaction.writeHousehold(converted: ConvertedHousehold, now: 
 private fun JdbcTransaction.insertParentAccount(parent: ConvertedParent, now: Instant) {
     val account = parent.account
     insertAccount(account, parent.createdAt)
+    // `insertAccount` laisse le thème automatique et les unités métriques (la valeur de la base) : le thème s'écrit ensuite.
     account.theme?.let { theme ->
         val changes = ProfileChanges.check(displayName = null, language = null, units = null, theme = theme)
         updateProfile(account.id, (changes as ProfileResult.Valid).changes, now)
