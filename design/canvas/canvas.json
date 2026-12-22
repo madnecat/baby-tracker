@@ -865,6 +865,7 @@
   "dsref-avenir",
   "hf-titre",
   "hf-todo",
+  "apres-v1",
   "b011-titre"
  ],
  "notes": {
@@ -1032,6 +1033,15 @@
    "fill": "orange",
    "page": "hf",
    "text": "À AJOUTER\n\n• Rien en attente côté écrans : tout est dessiné, à relire\n\nFAIT (6 déc.)\n• Congélateur dans Foyer, congeler une poche, rappel, aidant\n• Aujourd’hui d’un parent (H1.14)\n• « Me déconnecter de mes autres appareils », 12 caractères minimum\n• Mot de passe oublié (H7.11 à H7.15)\n• Tablettes et web : H9 et H10, avec la vue Mois et les écrans de compte en moyen\n• Vectoriels : planche Assets (★ Design system) et archive serelina-assets.zip\n\nIDÉES POUR PLUS TARD\n• Liste des appareils connectés (sessions) : pas en v1.0"
+  },
+  "apres-v1": {
+   "x": 8400,
+   "y": 0,
+   "w": 560,
+   "size": "m",
+   "fill": "blue",
+   "page": "decisions",
+   "text": "À PENSER APRÈS LA v1.0 (décidé le 8 déc.)\n\nRetirés de la v1.0 parce qu’ils ne sont pas dessinés. À designer plus tard :\n\n• Rendez-vous (« Vaccin 4 mois » dans « À venir », anneaux du mois dans le Journal)\n• Diversification (fonction activable, sans écran de saisie)\n• Premières fois (jalons de la 0.20)\n\nLes jalons déjà notés dans la 0.20 sont gardés de côté à la migration, pour être repris quand la fonction reviendra.\n\nEn attendant, les maquettes qui les montrent (« Vaccin 4 mois », « Diversification ») ne sont pas à reproduire en v1.0."
   },
   "b011-titre": {
    "x": 0,
