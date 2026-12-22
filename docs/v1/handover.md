@@ -1,4 +1,4 @@
-# Handover — où on en est (2026-12-21, B-113 faite)
+# Handover — où on en est (2026-12-22, B-114 faite)
 
 ## Où on en est
 
@@ -68,7 +68,12 @@
 - **Mémoire de l'API** : le tas de Java prend 60 % de la limite du pod (75 % avant) : à 75 %, l'API était tuée sous une rafale de gros exports.
 - **Reporté de B-113** : onze points de maquettes, dont les Réglages d'un aidant qui ne sont pas dessinés → **B-011** (`design/todo.md`) ; politique de confidentialité : dire que les sauvegardes chiffrées gardent une copie un an au plus (sans carte) ; écran → **C-210** (Réglages).
 - **Mise en ligne de la 0.14.0** : sur le VPS, `ssh deploy@187.6.166.174`, puis `cd ~/serelina && git pull && cd serelina/deploy/k3s && scripts/deploy.sh 6a86547b3789d6df9c6591b0038350cd826cd090` (commit de merge de la PR #69 ; la migration `V007` passe avant les pods, retour arrière vers la 0.13.0 sans risque).
-- **Prochaine carte** : à choisir par Thomas (une carte à la fois) ; il reste **B-114** (Administration) parmi les routes de l'API. En parallèle C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
+- **B-114 (administration) : fait**, PR #71 mergée le 2026-12-22. Routes `/admin/*` (chiffres, recherche par adresse exacte, bloquer, débloquer, supprimer, journal, annonce, serveur) et `GET /announcement` (publique). Migration `V008` : une fonction qui lit tous les foyers et ne renvoie que des comptages. Scripts du VPS : `admin.sh` (nommer un administrateur), `create-db-user.sh` (compte PostgreSQL personnel, lecture seule). Scénario Postman 17. Version 0.15.0. Détail : `api.md` et `base-de-donnees.md` (« Fait en B-114 »), `operations.md`.
+- **Décisions de B-114** : publier une annonce ne redemande pas le mot de passe (Thomas, 22 déc.) ; bloquer, débloquer et supprimer, oui. Un compte administrateur ne se bloque ni ne se supprime par l'API. Un compte bloqué avant d'avoir confirmé son adresse le reste.
+- **Aussi corrigé en B-114** : `restore.sh` restaure une sauvegarde d'avant une migration qui ajoute une fonction ou une table (exception pour un retour à la 0.14.0 ou avant : `operations.md`, « Retour arrière ») ; la base demande un mot de passe même par `port-forward` (`pg_hba.conf`) ; temps réel limité à 20 connexions par compte et par copie de l'API.
+- **Reporté de B-114** : six points de maquettes → **B-011** (adapter le design, `design/todo.md`) ; les écrans → **C-217** (administration web, proposée dans `plan.md`).
+- **Mise en ligne de la 0.15.0** : sur le VPS, commit de merge `0e7e31dc7957a086a0c2783228bde8b76ed93415` (`operations.md`, « Mettre à jour »). La base redémarre cette fois (nouveau `pg_hba.conf`) : courte coupure de l'API v1. Puis `scripts/admin.sh add`.
+- **Prochaine carte** : à choisir par Thomas (une carte à la fois). Toutes les routes de l'API v1.0 sont faites ; restent côté serveur B-117 (import réel des données de la 0.20), et côté apps C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
 - **Mise en ligne de la 0.7.0** : sur le VPS, dans `~/serelina` : `git pull` puis `serelina/deploy/k3s/scripts/deploy.sh c5b3da83bb5e9bfbd7d9d339707ea51f629452c7` (commit de merge de la PR #54 ; la migration `V005` passe avant les pods).
 - La 0.20 tourne sur le **VPS** (Docker Compose), pas sur le Pi : le skill `deploy` du dépôt est à mettre à jour (il vise encore le Pi ; la v1 se déploie avec `operations.md`).
 
