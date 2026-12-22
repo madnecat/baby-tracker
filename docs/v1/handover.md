@@ -1,8 +1,8 @@
-# Handover — où on en est (2026-12-22, B-117 faite)
+# Handover — où on en est (2026-12-22, B-011 faite)
 
 ## Où on en est
 
-- **Lot 0 (cadrage v1.0)** : B-001 à B-010 faits et mergés (PR #26 : migration, tests, plan ; PR #27 : audit des écrans). B-011 (adapter le design) attend le travail sur le front (décision de Thomas du 2026-12-14). Les décisions de Thomas sont dans les sections « Décisions de Thomas » de chaque doc de `docs/v1/`, et résumées plus bas.
+- **Lot 0 (cadrage v1.0)** : B-001 à B-010 faits et mergés (PR #26 : migration, tests, plan ; PR #27 : audit des écrans). B-011 (adapter le design aux décisions prises) : fait le 2026-12-22, voir plus bas. Les décisions de Thomas sont dans les sections « Décisions de Thomas » de chaque doc de `docs/v1/`, et résumées plus bas.
 - **B-101 (squelette du backend) : fait**, PR #28 mergée le 2026-12-14. Le dossier `serelina/` existe : build Gradle (JDK 25, Kotlin 2.5.0, Ktor 3.6.2, PostgreSQL 18.7), options JSON, logs JSON, `/health/live` et `/health/ready` (port 8081), codes d'erreur stables, `GET /v1/version`, OpenAPI sur `/docs`, 37 tests, CI `serelina-ci.yml`, Dependabot, skill `serelina-backend`. Mode d'emploi : `serelina/README.md`.
 - **Reporté de B-101** (ces points ont besoin des tables) :
   - migrations Flyway, `/health/ready` qui vérifie la version du schéma, builders de données fictives (`testFixtures`) et foyer de démo → **faits en B-102** ;
@@ -78,7 +78,10 @@
 - **Pas encore vérifié en B-117** : le script sur le vrai k3s et les vraies données. C'est la répétition à blanc (`scripts/migrate-020.sh rehearse`), à lancer par Thomas une fois la 0.16.0 déployée, et à refaire juste avant la première bascule.
 - **Reporté de B-117** : quatre points d'affichage des données reprises → **B-011** (adapter le design, `design/todo.md`) ; PostgreSQL 19, avant la première bascule si la 19.1 est sortie (`veille.md`) ; retirer la vérification de la 0.20 (`check_020`) des scripts de la v1.0, **juste avant** d'arrêter la 0.20 (sinon `deploy.sh` refuse de tourner) ; nommer Thomas administrateur (`scripts/admin.sh add`) après la bascule de son foyer. Ces trois derniers points n'ont pas de carte. Après la v1.0 : **P-17** (nettoyer la dette technique de la migration 0.20 ; la liste de ce qui est à retirer est en tête de `backend/import-0-20/build.gradle.kts`) et **P-18** (archiver la 0.20 proprement sur GitHub).
 - **Mise en ligne de la 0.16.0** : sur le VPS, commit de merge `44c6d440193cda99f997baedb6a2ab5e113705dd` (`operations.md`, « Mettre à jour »).
-- **Prochaine carte** : à choisir par Thomas (une carte à la fois). Le backend de la v1.0 est fait (lots 1 et 2). Restent B-011 (adapter le design), puis côté apps C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
+- **B-011 (adapter le design aux décisions prises) : fait**, PR #75 mergée le 2026-12-22 (design seulement, rien à déployer). Les planches `design/canvas/HF-*` suivent les décisions et l'API : foyer et personnes, congélateur et médicaments, Aujourd'hui et croissance, et les corrections simples.
+- **Décisions de B-011 (Thomas, 22 déc.)**, dans `design/decisions.md` : le rôle d'un membre ne change plus ; un aidant ne quitte pas un foyer seul ; congélateur toujours actif, sans interrupteur ; médicaments : ne pas bloquer, mais éviter absolument la double prise ; la nuit, arrêter le sommeil puis lancer la tétée (deux appuis).
+- **Reporté de B-011** : les cas d'erreur, plusieurs états vides et les Réglages d'un aidant, rangés par carte d'écran dans `design/todo.md` (**C-204 à C-211, C-217**) : chaque carte lit sa liste au démarrage ; retirer de l'API le changement de rôle et l'interrupteur du congélateur → **B-119** ; e-mails → **B-118** (e-mails aux couleurs de Serelina). Question ouverte pour Thomas : accepter ou non qu'on ne puisse plus retirer une pause d'une tétée terminée.
+- **Prochaine carte** : à choisir par Thomas (une carte à la fois). B-119 (retirer de l'API le changement de rôle et l'interrupteur du congélateur), à faire avant C-209 (Foyer et congélateur), ou C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
 - **Mise en ligne de la 0.7.0** : sur le VPS, dans `~/serelina` : `git pull` puis `serelina/deploy/k3s/scripts/deploy.sh c5b3da83bb5e9bfbd7d9d339707ea51f629452c7` (commit de merge de la PR #54 ; la migration `V005` passe avant les pods).
 - La 0.20 tourne sur le **VPS** (Docker Compose), pas sur le Pi : le skill `deploy` du dépôt est à mettre à jour (il vise encore le Pi ; la v1 se déploie avec `operations.md`).
 
