@@ -166,7 +166,7 @@ data class QuickEntryResponse(
     val lastWakeAt: String? = null,
     val medicationsDue: List<String> = emptyList(),
     val lastTemperatureTenthsC: Int? = null,
-    /** « Congeler une poche » (parents, congélateur activé) : le numéro suivant et la quantité de la dernière poche. */
+    /** « Congeler une poche » (parents, quelle que soit la personne) : le numéro suivant et la quantité de la dernière poche. */
     val freezerNextReference: Int? = null,
     val freezerLastQuantityMl: Int? = null,
 )

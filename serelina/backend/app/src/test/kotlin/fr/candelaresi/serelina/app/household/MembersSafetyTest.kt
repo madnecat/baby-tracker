@@ -89,6 +89,20 @@ class MembersSafetyTest {
     }
 
     @Test
+    fun `deux parents qui partent d'eux-memes en meme temps - le second est le dernier parent, il reste`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(testDeps(mailbox = mailbox)) {
+            val client = authClient()
+            val alix = client.someone(mailbox, "Alix")
+            val camille = client.join(alix, client.someone(mailbox, "Camille"), "parent")
+            val statuses = coroutineScope {
+                listOf(alix, camille).map { who -> async { client.removeMember(who, who.accountId).status.value } }.awaitAll()
+            }
+            assertEquals(listOf(204, 409), statuses.sorted())
+        }
+    }
+
+    @Test
     fun `un aidant recoit 403 avant que l'identifiant vise soit lu`() {
         val mailbox = InMemoryEmailSender()
         serelinaTest(testDeps(mailbox = mailbox)) {

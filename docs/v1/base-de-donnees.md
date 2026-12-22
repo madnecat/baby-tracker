@@ -494,7 +494,7 @@ Foyers, membres, rôles, invitations. Ce que l'écriture a précisé :
    - les routes de parent revérifient l'adhésion dans la transaction qui lit ou écrit (`HouseholdAccess.inParentHousehold`).
 7. **Exceptions assumées à « le foyer vient de la session »** (point 1 de « Sécurité du modèle ») : `inspect` et `accept` déclarent le foyer **lu dans l'invitation** trouvée par le hachage du lien ; c'est le lien (256 bits) qui donne le droit de voir les prénoms des enfants (api.md) ou d'entrer. Accepter une invitation, et retirer un membre (qui reçoit un foyer vide), déclarent plusieurs foyers l'un après l'autre dans la même transaction ; chaque écriture vise le foyer déclaré à ce moment-là.
 8. **Compatibilité de V004 avec la 0.5.1** (pendant une mise à jour, les deux versions tournent) : un lien de confirmation traité par un pod 0.5.1 laisse le hachage d'invitation sur le compte (sans effet : il n'est relu qu'à une confirmation) ; et la 0.5.1 refuse `invitationToken` (`400`). Aucun client ne l'envoie avant la v1.0 : sans conséquence.
-9. **Reporté** : un aidant qui redevient parent, ou un membre qui revient, reçoit une nouvelle fiche adulte (l'ancienne reste, sans `accountId`) → à revoir avec B-106 (enfants et fonctions) si besoin ; le choix « invitation, sinon son propre foyer » à la confirmation est dans `app` (`Joining`) → `domain` avec **P-09** (DDD complet) ; la relecture par le superutilisateur avec témoin (tests.md, isolation) est vérifiée ici par l'API seulement → harnais d'isolation commun avec **B-107**.
+9. **Reporté** : un parent qui revient dans le foyer reçoit une nouvelle fiche adulte (l'ancienne reste, sans `accountId`) → à revoir avec B-106 (enfants et fonctions) si besoin ; le choix « invitation, sinon son propre foyer » à la confirmation est dans `app` (`Joining`) → `domain` avec **P-09** (DDD complet) ; la relecture par le superutilisateur avec témoin (tests.md, isolation) est vérifiée ici par l'API seulement → harnais d'isolation commun avec **B-107**.
 
 ## Fait en B-106 (2026-12-20)
 
@@ -567,5 +567,5 @@ Saisies, minuteurs et temps réel. Pas de migration : la table `events` de V002 
 ## Fait en B-119 (2026-12-22)
 
 1. **Pas de migration, exprès** : l'app ne lit ni n'écrit plus `households.freezer_enabled` (V002), mais la colonne reste. Pendant un déploiement, les copies de la 0.16.0 tournent encore et la lisent ; la supprimer tout de suite les casserait, et empêcherait un retour arrière.
-2. **À faire ensuite** : une migration `ALTER TABLE households DROP COLUMN freezer_enabled`, dans une version **suivante**, une fois la 0.17.0 en ligne et sans retour arrière prévu. D'ici là, un nouveau foyer y a la valeur par défaut (`false`), que rien ne lit.
+2. **À faire ensuite** : une migration `ALTER TABLE households DROP COLUMN freezer_enabled`, dans une version **suivante**, une fois la 0.17.0 en ligne et sans retour arrière prévu. D'ici là, un nouveau foyer y a la valeur par défaut (`false`), que la 0.17.0 ne lit pas ; en cas de retour à la 0.16.0, voir « Retour arrière » dans `operations.md`.
 3. **Le rôle d'un membre ne change plus** : `memberships.role` s'écrit à l'entrée dans le foyer, jamais ensuite.

@@ -17,7 +17,6 @@ import fr.candelaresi.serelina.domain.freezer.Freezer
 import fr.candelaresi.serelina.domain.freezer.FreezerBag
 import fr.candelaresi.serelina.domain.freezer.FreezerRights
 import fr.candelaresi.serelina.domain.household.Role
-import fr.candelaresi.serelina.persistence.household.FreezerBagRow
 import fr.candelaresi.serelina.persistence.household.findHousehold
 import fr.candelaresi.serelina.persistence.household.freezerBags
 import fr.candelaresi.serelina.persistence.household.insertFreezerBag
@@ -134,15 +133,14 @@ class FreezerService(
         return access.inMemberHousehold(accountId, rawHouseholdId) { membership ->
             val household = membership.householdId
             lockFreezer(household)
-            val before = freezerBags(household)
-            val writer = Writer(this, accountId, membership.role, before.associate { it.bag.id to it.statusBy })
-            val changed = writer.change(household, load(household, now, before).freezer, now)
+            val before = load(household, now)
+            val changed = Writer(this, accountId, membership.role, before.thawedBy).change(household, before.freezer, now)
             freezerChanged(household)
-            val after = load(household, now, freezerBags(household))
+            val after = load(household, now)
             changed.map { bag -> after.bag(after.freezer.bags.first { it.id == bag.id }) }
         }
     }
 
-    private fun JdbcTransaction.load(household: HouseholdId, now: Instant, rows: List<FreezerBagRow> = freezerBags(household)) =
-        FreezerSnapshot(Freezer(rows.map { it.bag }, checkNotNull(findHousehold(household)).timezone, now), rows)
+    private fun JdbcTransaction.load(household: HouseholdId, now: Instant) =
+        FreezerSnapshot(freezerBags(household), checkNotNull(findHousehold(household)).timezone, now)
 }

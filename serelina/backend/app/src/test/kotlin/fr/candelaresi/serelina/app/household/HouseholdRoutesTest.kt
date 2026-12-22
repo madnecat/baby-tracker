@@ -64,6 +64,7 @@ class HouseholdRoutesTest {
             client.join(alix, client.someone(mailbox, "Sacha"), "caregiver")
             assertEquals(ErrorCode.LAST_PARENT, client.removeMember(alix, alix.accountId).errorCode())
             assertEquals(ErrorCode.NOT_FOUND, client.removeMember(alix, UUID.randomUUID().toString()).errorCode())
+            assertEquals(ErrorCode.VALIDATION_FAILED, client.invite(alix, "admin").errorCode())
         }
     }
 

@@ -185,22 +185,29 @@ class TodayTest {
             val parent = client.someone(mailbox)
             val lea = client.newChild(parent).id
             val nanny = client.join(parent, client.someone(mailbox, "Sam"), "caregiver")
-            suspend fun card() = client.todayOf(nanny, lea).let { today -> today.freezer?.bagCount.also { assertEquals(it != null, "freezer" in today.cards) } }
+            suspend fun bagCountOnCard(): Int? {
+                val today = client.todayOf(nanny, lea)
+                assertEquals(today.freezer != null, "freezer" in today.cards)
+                return today.freezer?.bagCount
+            }
 
             // Congélateur vide : pas de carte pour l'aidant ; le + du parent propose déjà la première poche.
-            assertNull(card())
+            assertNull(bagCountOnCard())
             assertEquals(1, client.todayOf(parent, lea).quickEntry.freezerNextReference)
+            // Sur sa propre fiche aussi : la tuile « Congeler une poche » est là quelle que soit la personne.
+            val adult = client.householdOf(parent).persons.single { it.kind == "adult" }.id
+            assertEquals(1, client.todayOf(parent, adult).quickEntry.freezerNextReference)
             // La dernière poche prise par le parent : l'aidant ne peut pas l'annuler, rien à lui montrer.
             val first = client.frozen(parent, 120)
-            assertEquals(1, card())
+            assertEquals(1, bagCountOnCard())
             assertEquals(200, client.thaw(parent, first.id).status.value)
-            assertNull(card())
+            assertNull(bagCountOnCard())
             // Prise par lui : la carte reste une heure, pour « Annuler ».
             val second = client.frozen(parent, 90)
             assertEquals(200, client.thaw(nanny, second.id).status.value)
-            assertEquals(0, card())
+            assertEquals(0, bagCountOnCard())
             clock.advance(Duration.ofMinutes(61))
-            assertNull(card())
+            assertNull(bagCountOnCard())
         }
     }
 }

@@ -20,21 +20,21 @@ class HouseholdTest {
     @Test
     fun `le dernier parent ne peut pas partir`() {
         val h = household(parent to Role.PARENT, caregiver to Role.CAREGIVER)
-        assertEquals(MemberChange.LastParent, h.remove(parent))
+        assertEquals(MemberRemoval.LastParent, h.remove(parent))
     }
 
     @Test
     fun `avec un second parent, l'un peut partir`() {
         val h = household(parent to Role.PARENT, secondParent to Role.PARENT)
-        val removed = assertIs<MemberChange.Done>(h.remove(parent)).household
+        val removed = assertIs<MemberRemoval.Done>(h.remove(parent)).household
         assertEquals(listOf(secondParent), removed.members.map { it.accountId })
     }
 
     @Test
     fun `un aidant se retire, et un inconnu n'est pas membre`() {
         val h = household(parent to Role.PARENT, caregiver to Role.CAREGIVER)
-        assertIs<MemberChange.Done>(h.remove(caregiver))
-        assertEquals(MemberChange.NotMember, h.remove(AccountId.random()))
+        assertIs<MemberRemoval.Done>(h.remove(caregiver))
+        assertEquals(MemberRemoval.NotMember, h.remove(AccountId.random()))
     }
 
     @Test

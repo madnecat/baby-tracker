@@ -12,6 +12,9 @@ Les planches HF font foi. Les planches basse fidélité (`Foyer`, `Tailles-Foyer
 
 - (B-107) H3.5 ne permet pas de retirer une pause de tétée (la 0.20 le permettait) : soit dessiner « Retirer » sur chaque pause (l'API acceptera alors `pauses` en `PATCH` d'une tétée terminée), soit accepter la perte.
 
+- (B-119) la nuit (19 h à 7 h par défaut), Aujourd'hui ne montre que le bloc de nuit : l'aidant n'a plus de carte Congélateur, sa seule entrée. Une personne qui garde l'enfant le soir ne peut donc pas décongeler une poche.
+- (B-119) une personne retirée qui note quelque chose dans son nouveau foyer vide ne peut plus être réinvitée (`ALREADY_IN_HOUSEHOLD`), même si elle efface tout : une poche jetée ou un médicament retiré compte encore.
+
 ### Consignes pour les cartes d'écran
 
 Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
@@ -23,13 +26,16 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
 - messages d'erreur du compte, codes déjà renvoyés par l'API (B-103) mais sans état dessiné. H7.9 « Connexion » : `INVALID_CREDENTIALS` (e-mail ou mot de passe faux, sans dire lequel), `TOO_MANY_ATTEMPTS` (trop d’essais depuis ce réseau, réessayer plus tard), `EMAIL_NOT_VERIFIED` (proposer d'aller sur H7.2 bis « Confirmer l'adresse » avec l'adresse tapée, pour renvoyer le lien) et `ACCOUNT_BLOCKED` (déjà listé dans `audit-design.md`). H7.2 « Le compte » : `CONSENT_REQUIRED` en filet de sécurité (le bouton reste inactif sans les deux cases) et `TOO_MANY_ATTEMPTS` (un e-mail de confirmation est déjà parti il y a moins d'une minute : aller sur H7.2 bis). H6.7 « Mot de passe » : `CURRENT_PASSWORD_WRONG` et `TOO_MANY_ATTEMPTS` (5 essais en 15 minutes).
 - lien de confirmation d'adresse expiré ou déjà utilisé (`TOKEN_INVALID` sur `POST /auth/verify-email`, lien valable 24 h) : aucun écran. H7.15 « Lien expiré » ne parle que du mot de passe oublié (« plus d'une heure »). Ajouter une variante « Lien de confirmation expiré » qui mène à « Renvoyer l'e-mail » (adresse à retaper si l'appareil ne la connaît pas) ou à la connexion.
 - (B-114) compte bloqué : en plus de H7.9, H7.13 « Nouveau mot de passe » reçoit aussi `ACCOUNT_BLOCKED`. Le message donne une adresse de contact : un compte bloqué ne peut plus exporter ni supprimer ses données dans l'app.
+- (B-119) H7.6 et H7.8 : « Aujourd'hui et le + seulement » oublie le congélateur ; reprendre le texte de H5.5 (« le congélateur s'il y a des poches »).
 
 **C-205 (Aujourd'hui)**
 
+- (B-119) carte Congélateur de l'aidant à 0 poche (il vient de prendre la dernière et peut encore annuler) : ne pas écrire « 0 poche · 0 ml · décongeler du lait », mais par exemple « Aucune poche · annuler la décongélation ». L'app la retire d'elle-même à `undoableUntil` : aucun avis n'arrive à ce moment-là.
 - (B-107) une carte de minuteur s'affiche même si sa fonction a été désactivée entre-temps (contraction en cours au jour J), pour pouvoir l'arrêter : l'API accepte toujours l'arrêt.
 
 **C-206 (Saisie)**
 
+- (B-119) H7.3 sexies « Le + sans enfant » : ajouter la tuile « Congeler une poche », toujours là pour un parent.
 - (B-106) un enfant à venir sans prénom : le libellé « À venir » et son icône (H5.1) sont à reprendre dans le sélecteur du + et la carte « La naissance ».
 - (B-107) deux minuteurs au plus par personne, jamais deux du même type (`TIMER_LIMIT_REACHED`) : pas d'écran pour ce refus (troisième minuteur, ou « Tétée » alors qu'une tétée tourne déjà sur un autre téléphone). Proposer d'ouvrir le minuteur en cours plutôt qu'un message d'erreur (l'erreur ne dit pas lequel : l'app recharge Aujourd'hui pour le trouver).
 - (B-107) l'état « en pause » existe dans `Ref-Minuteur` §1 (carte) mais pas en haute fidélité : H2.3, la mini-barre (H2.4) et l'écran verrouillé (H2.5, où « Pause » doit devenir « Reprendre ») sont à aligner sur ce modèle.
@@ -49,6 +55,7 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
 
 **C-209 (Foyer et congélateur)**
 
+- (B-119) H5.22 (aidant) avec un congélateur vide : l'historique et « Annuler », sans « Décongeler du lait » ni « Congeler une poche ». H5.2 et H10.5 disent ce que voit un aidant : reprendre le texte de H5.5.
 - (B-105) `Tailles-Foyer` 40.1 montre « l'invitation à droite » quand on la choisit dans la liste : le lien et le QR code ne se remontrent pas (le jeton n'est donné qu'à la création, seul son hachage est gardé). Le détail d'une invitation en attente : son rôle, « expire dans 5 j » et « Annuler », comme H5.1 ; pour un nouveau QR code, « Inviter ».
 
 **C-210 (Réglages)**

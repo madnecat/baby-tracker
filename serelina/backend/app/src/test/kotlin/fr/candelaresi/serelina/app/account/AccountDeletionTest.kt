@@ -21,8 +21,8 @@ import fr.candelaresi.serelina.app.household.inspect
 import fr.candelaresi.serelina.app.household.join
 import fr.candelaresi.serelina.app.household.me
 import fr.candelaresi.serelina.app.household.newInvitation
-import fr.candelaresi.serelina.app.household.removeMember
 import fr.candelaresi.serelina.app.household.reinvite
+import fr.candelaresi.serelina.app.household.removeMember
 import fr.candelaresi.serelina.app.household.someone
 import fr.candelaresi.serelina.app.household.token
 import fr.candelaresi.serelina.app.mail.InMemoryEmailSender

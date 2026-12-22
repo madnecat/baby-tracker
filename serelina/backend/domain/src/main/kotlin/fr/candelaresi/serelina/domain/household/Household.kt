@@ -19,10 +19,10 @@ data class Household(val id: HouseholdId, val members: List<Member>) {
     fun isMember(accountId: AccountId): Boolean = roleOf(accountId) != null
 
     /** `DELETE …/members/{accountId}` : [target] quitte le foyer, s'il n'en est pas le dernier parent. */
-    fun remove(target: AccountId): MemberChange {
-        if (!isMember(target)) return MemberChange.NotMember
+    fun remove(target: AccountId): MemberRemoval {
+        if (!isMember(target)) return MemberRemoval.NotMember
         val after = members.filterNot { it.accountId == target }
-        return if (after.none { it.role == Role.PARENT }) MemberChange.LastParent else MemberChange.Done(copy(members = after))
+        return if (after.none { it.role == Role.PARENT }) MemberRemoval.LastParent else MemberRemoval.Done(copy(members = after))
     }
 
     /**
@@ -48,11 +48,11 @@ data class Household(val id: HouseholdId, val members: List<Member>) {
 }
 
 /** Le résultat du retrait d'un membre ([Household.remove]). */
-sealed interface MemberChange {
-    data class Done(val household: Household) : MemberChange
-    data object NotMember : MemberChange
+sealed interface MemberRemoval {
+    data class Done(val household: Household) : MemberRemoval
+    data object NotMember : MemberRemoval
     /** Le foyer n'aurait plus de parent (`LAST_PARENT`). */
-    data object LastParent : MemberChange
+    data object LastParent : MemberRemoval
 }
 
 /** Ce que devient le foyer d'un compte supprimé ([Household.closeAccount]). */

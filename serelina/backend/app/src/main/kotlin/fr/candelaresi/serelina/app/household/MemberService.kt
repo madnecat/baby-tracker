@@ -7,7 +7,7 @@ import fr.candelaresi.serelina.app.logging.LogField
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.domain.household.Household
-import fr.candelaresi.serelina.domain.household.MemberChange
+import fr.candelaresi.serelina.domain.household.MemberRemoval
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.household.createHouseholdForParent
@@ -44,9 +44,9 @@ class MemberService(
         database.inHousehold(id) {
             val household = load(id, accountId)
             when (household.remove(target)) {
-                MemberChange.NotMember -> throw notFound()
-                MemberChange.LastParent -> throw lastParent()
-                is MemberChange.Done -> {
+                MemberRemoval.NotMember -> throw notFound()
+                MemberRemoval.LastParent -> throw lastParent()
+                is MemberRemoval.Done -> {
                     val timezone = checkNotNull(findHousehold(id)).timezone
                     deleteMembership(id, target)
                     publishLive(LiveSignal.Access(target))
@@ -54,7 +54,7 @@ class MemberService(
                     // Ses liens en attente ne marchent plus : il ne pourrait pas revenir par l'un d'eux.
                     revokeInvitationsBy(id, target, now)
                     // Déclare le nouveau foyer pour la fin de la transaction : rien ne s'écrit plus dans l'ancien.
-                    createHouseholdForParent(target, displayNameOf(target), timezone, now)
+                    createHouseholdForParent(target, checkNotNull(findAccount(target)).displayName, timezone, now)
                 }
             }
         }
@@ -75,6 +75,4 @@ class MemberService(
         }
         return household
     }
-
-    private fun JdbcTransaction.displayNameOf(account: AccountId): String = checkNotNull(findAccount(account)).displayName
 }

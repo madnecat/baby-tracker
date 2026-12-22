@@ -34,8 +34,8 @@ internal data class TodayData(
     /** Le nom des fiches, même retirées, pour la dernière prise de la carte Fièvre. */
     val doseMedication: MedicationResponse?,
     val contractions: List<ContractionSeries>,
-    /** Le congélateur du foyer, sur la page d'un enfant ; `null` sur une fiche adulte. */
-    val freezer: FreezerSnapshot?,
+    /** Le congélateur du foyer, le même quelle que soit la personne affichée. */
+    val freezer: FreezerSnapshot,
     val preferences: DisplayPreferences,
 ) {
     val features: List<Feature> get() = person.features
