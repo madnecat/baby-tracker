@@ -13,9 +13,10 @@
 - **L'onglet « Maman »** devient la fiche adulte du parent concerné, avec ses fonctions (contractions, médicaments et température). Chaque parent repris a sa fiche adulte, comme à l'inscription en v1.0.
 - **Le congélateur** est déjà rangé par foyer dans la 0.20 (un fichier par foyer, un enfant par foyer) : il passe tel quel.
 - **La 0.20 n'est pas verrouillée** après l'import. Le message demande aux familles de ne plus y noter, et Thomas vérifie le lendemain qu'aucune saisie n'y a été faite.
-- **Non repris** : les sessions, les rappels par e-mail, les premières fois (gardées de côté, carte P-03), les notes des températures et des sorties, et deux réglages d'affichage.
+- **Non repris** : les sessions, les rappels par e-mail, les premières fois, les notes des températures et des sorties, et deux réglages d'affichage.
 - **Retour arrière** : tant que la 0.20 tourne, une famille peut y revenir : ses données 0.20 sont toujours là.
-- **Pas de date de fin annoncée** pour la 0.20 : Thomas met un bandeau sur le site quand il décide de l'arrêter.
+- **Puis on supprime** (Thomas, 22 déc.) : quand une famille confirme que tout y est, son fichier 0.20 est supprimé à la main. Quand les deux familles ont confirmé, la 0.20 est arrêtée et ses sauvegardes sont supprimées. Rien n'est gardé à part.
+- **Deux familles seulement** utilisent encore la 0.20 : celle de Thomas et une autre. Tout se fait à la main.
 
 ## Les cartes citées
 
@@ -33,7 +34,6 @@ Chaque code renvoie à une carte du backlog (`backlog.md`). B = backend et cadra
 | B-114 | administration |
 | B-116 | déploiement de la v1 sur le VPS |
 | B-117 | import réel des données de la 0.20 |
-| P-03 | premières fois |
 
 ## Ce que la 0.20 stocke vraiment
 
@@ -156,8 +156,8 @@ Une poche encore `frozen` dont la date est passée reste `frozen` : la v1.0 calc
 
 | 0.20 | Pourquoi | Où il reste |
 |---|---|---|
-| `milestone_completions` (premières fois) | pas dessinées, pas en v1.0 | dans l'archive de bascule (voir plus bas), pour la carte P-03 (premières fois) |
-| `notes` des températures et des sorties | pas de champ en v1.0, pas utiles | dans l'archive de bascule |
+| `milestone_completions` (premières fois) | pas en v1.0 ; pas besoin de les garder (Thomas, 22 déc.) | nulle part, une fois la 0.20 supprimée |
+| `notes` des températures et des sorties | pas de champ en v1.0, pas utiles | nulle part, une fois la 0.20 supprimée |
 | `notification_prefs`, `medication_reminders`, `freezer_alert_runs` | la v1.0 n'a pas de tâche planifiée | nulle part : ce sont des réglages et des traces d'envoi |
 | `sessions` | jetons de la 0.20 | nulle part |
 | `notification_prefs.email` | adresse de rappel, jamais vérifiée, pas forcément celle que le parent veut pour se connecter | non utilisée : on demande l'adresse à la famille |
@@ -183,7 +183,7 @@ Une poche encore `frozen` dont la date est passée reste `frozen` : la v1.0 calc
 ### Où elle vit et comment elle tourne
 
 - **Le code** : un petit module Kotlin, `serelina/backend/import-0-20/`, qui dépend de `backend/domain` et `backend/persistence`. Il lit SQLite avec le pilote JDBC `sqlite-jdbc`. Il est livré dans l'image du backend, avec son propre point d'entrée. On le supprime quand toutes les familles ont migré.
-- **Le lancement** : les scripts `migrate-020.sh` et `archives-020.sh` (`serelina/deploy/k3s/scripts/`), lancés par Thomas sur le VPS. Ils démarrent un pod temporaire (`jobs/import-020.yaml`), y envoient la copie du foyer (`kubectl exec`), y lancent la commande, puis suppriment le pod. La copie n'est qu'en mémoire dans ce pod. Le pas à pas : `operations.md`, « Migrer une famille depuis la 0.20 ».
+- **Le lancement** : le script `migrate-020.sh` (`serelina/deploy/k3s/scripts/`), lancé par Thomas sur le VPS. Il démarre un pod temporaire (`jobs/import-020.yaml`), y envoie la copie du foyer (`kubectl exec`), y lance la commande, puis supprime le pod. La copie n'est qu'en mémoire dans ce pod. Le pas à pas : `operations.md`, « Migrer une famille depuis la 0.20 ».
 - **Pourquoi pas `docker run` et un `port-forward`**, comme prévu d'abord ici : depuis, la v1.0 tourne dans k3s. Un pod utilise l'image et les secrets déjà en place : aucun mot de passe à sortir de k3s, aucun port ouvert, et l'outil a toujours la version de la base.
 - **Le compte PostgreSQL** : le compte applicatif, soumis aux règles par ligne. La commande déclare le nouveau foyer dans sa transaction, comme le backend (B-003). Pas besoin du compte propriétaire ni de `BYPASSRLS`.
 
@@ -191,7 +191,7 @@ Une poche encore `frozen` dont la date est passée reste `frozen` : la v1.0 calc
 
 - **Depuis le VPS, pas depuis l'app** : `sqlite3 -readonly <dossier de la 0.20>/data/households/<slug>/data.db ".backup /root/bascule/<n>.db"`, lancée par le script. La commande `.backup` de SQLite fait une copie cohérente pendant que la 0.20 tourne (mode WAL). `backups.js` fait la même chose, mais depuis l'intérieur de l'app ; on ne peut pas s'en servir de l'extérieur. Installer `sqlite3` sur le VPS s'il manque (`apt install sqlite3`).
 - **Où elle va** : un dossier `/root/bascule/`, créé en `700`, la copie en `600`, propriété de root. Le nom du fichier est un numéro (`1.db`, `2.db`), jamais le `slug`.
-- **Après l'import** : la copie est mise dans l'archive de bascule (sauvegarde chiffrée, voir plus bas), puis effacée. Le script l'efface en sortant, même après une erreur ou un Ctrl-C : le dossier n'existe plus à la fin.
+- **Ensuite** : la copie est effacée du disque dès qu'elle est dans le pod. Le script efface aussi le dossier en sortant, même après une erreur ou un Ctrl-C. Le vrai fichier de la 0.20 reste en place : c'est lui le retour arrière, jusqu'à la confirmation de la famille.
 
 ### Ce qu'elle fait
 
@@ -248,7 +248,7 @@ Le script, lui, montre à Thomas les noms de dossiers (`list`) et les identifian
 
 **Décidé : la 0.20 n'est pas touchée**, même pour le foyer migré. Les sessions de la 0.20 durent 90 jours et l'app reste installée sur les téléphones : un parent pourrait encore y noter une prise de médicament que l'autre, sur Serelina, ne verrait pas.
 
-**La parade** : le message demande de ne plus rien noter dans la 0.20 et de la désinstaller. Thomas vérifie **le lendemain (J + 1)** avec `scripts/migrate-020.sh check` (la commande exacte est affichée pendant la bascule). Une empreinte du fichier, prise à la bascule, dit si l'enfant, une saisie, une mesure ou une poche a été ajouté, modifié ou supprimé ; des nombres disent quoi. S'il y a du nouveau, il prévient la famille, qui le note dans Serelina.
+**La parade** : le message demande de ne plus rien noter dans la 0.20 et de la désinstaller. Thomas vérifie **le lendemain (J + 1)** avec `scripts/migrate-020.sh check` (la commande exacte est affichée pendant la bascule). Une empreinte du fichier, prise à la bascule, dit si l'enfant, une saisie, une mesure ou une poche a été ajouté, modifié ou supprimé ; des nombres disent quoi. S'il y a du nouveau, il prévient la famille, qui le note dans Serelina. La même commande se relance juste avant de supprimer le fichier 0.20.
 
 ## Calendrier de bascule
 
@@ -256,28 +256,30 @@ Le script, lui, montre à Thomas les noms de dossiers (`list`) et les identifian
 |---|---|
 | Avant l'ouverture de la migration | B-117 (import réel des données de la 0.20) : commande écrite et testée sur données fictives ; répétition à blanc sur tous les foyers, en mode essai, sur le VPS. |
 | Semaine 1 | **Foyer pilote : celui de Thomas.** Import, deux semaines d'usage réel. |
-| Semaine 3 | **Annonce** dans la 0.20 (la bannière, réglée dans les options sans changer de code) et un message direct à chaque famille. Chaque famille choisit son soir et envoie ses adresses. |
+| Semaine 3 | **L'autre famille** : Thomas la prévient directement (la bannière de la 0.20 est facultative). Elle choisit son soir et envoie ses adresses. |
 | Jour J d'une famille | Voir ci-dessous. |
-| Quand Thomas le décide (pas de date annoncée) | Un bandeau sur la 0.20 prévient les familles ; puis la 0.20 est arrêtée après une dernière sauvegarde, et `baby.candelaresi.fr` redirige vers `serelina.candelaresi.fr`. |
+| Quand une famille confirme que tout est dans Serelina | Son fichier 0.20 est supprimé, à la main. |
+| Quand les deux familles ont confirmé | Tout à la fin : la 0.20 est arrêtée, ses données et **ses sauvegardes** sont supprimées, et `baby.candelaresi.fr` redirige vers `serelina.candelaresi.fr`. |
 
 **Le jour J d'une famille** (une heure convenue, le soir, une vingtaine de minutes) :
 
 1. La famille arrête de noter dans la 0.20 et arrête ses minuteurs.
 2. Thomas lance `scripts/migrate-020.sh migrate <n>` : copie, adresses collées, essai, et son compte rendu.
 3. Il tape « importer » : l'import se fait pour de bon.
-4. Le script range la copie dans l'archive de bascule, puis l'efface de `/root/bascule/`.
-5. Il écrit à la famille : « C'est prêt. »
-6. Chaque parent se connecte à Serelina avec son e-mail et son mot de passe habituel.
-7. Le lendemain, Thomas vérifie qu'aucune saisie n'a été faite dans la 0.20 (voir « Pas de verrou dans la 0.20 »).
+4. Il écrit à la famille : « C'est prêt. »
+5. Chaque parent se connecte à Serelina avec son e-mail et son mot de passe habituel.
+6. Le lendemain, Thomas vérifie qu'aucune saisie n'a été faite dans la 0.20 (voir « Pas de verrou dans la 0.20 »).
 
-**L'archive de bascule** : la copie du fichier SQLite du foyer, prise juste avant l'import, rangée dans les sauvegardes chiffrées (restic) avec une étiquette par foyer : son UUID v1.0, jamais un nom. Le ménage des sauvegardes de la nuit n'y touche pas. Elle garde les premières fois et les notes (pour P-03). **Gardée un an au plus**, comme les sauvegardes de la nuit (à écrire dans la politique de confidentialité, carte P-14 du board ; ce document disait environ 13 mois). Rien ne l'efface tout seul : `scripts/archives-020.sh list` signale celles de plus d'un an et celles d'un foyer qui n'existe plus dans la v1.0 (compte supprimé, ou import annulé), et `forget` les efface. `migrate-020.sh migrate-archive` refait un import depuis une archive.
+**La confirmation** : après quelques jours d'usage, Thomas demande à la famille si tout y est (historique, croissance, médicaments, congélateur). Sans réponse, rien n'est supprimé. Une fois qu'elle a dit oui, il supprime son fichier 0.20 : `operations.md`, « Supprimer le fichier 0.20 d'une famille ».
+
+**Les sauvegardes de la 0.20** (dossier `baby-tracker-backups` du Drive, chiffré) gardent encore une copie de ce fichier : jusqu'à environ 13 mois si on les laisse vieillir (12 copies mensuelles, puis la corbeille du Drive). Ce ménage est fait par la 0.20 elle-même : **si on l'arrête sans supprimer le dossier, les copies restent pour toujours.** D'où sa suppression à la main, en tout dernier. Celles de la v1.0 (`serelina-backups`) sont un autre dossier : on n'y touche pas.
 
 ## Retour arrière
 
-- **Pour une famille, tant que la 0.20 tourne** : rien à rouvrir, la 0.20 n'a pas été touchée. La famille revient sur `baby.candelaresi.fr` avec ses identifiants habituels et ses données d'avant la bascule. Thomas supprime ses comptes Serelina depuis l'administration (B-114 ; le foyer part avec le dernier parent). Ce qui a été noté dans Serelina entre-temps ne revient pas dans la 0.20 : la famille peut l'exporter avant (CSV ou JSON, `GET /export`) et le noter à nouveau.
-- **Pour toutes les familles** (Serelina a un gros problème) : la même chose, famille par famille. C'est l'intérêt de garder la 0.20 jusqu'au bout.
-- **Après l'arrêt de la 0.20** : plus de retour possible vers elle. Serelina se protège seule : sauvegarde de la nuit et sauvegarde avant chaque migration (B-003, base de données et migrations).
-- **Un import faux, trouvé après coup** : supprimer les comptes importés, corriger, réimporter depuis la copie de l'archive. Les saisies faites entre-temps dans Serelina seraient perdues : la famille les exporte d'abord.
+- **Pour une famille, tant que son fichier 0.20 n'est pas supprimé** : rien à rouvrir, la 0.20 n'a pas été touchée. La famille revient sur `baby.candelaresi.fr` avec ses identifiants habituels et ses données d'avant la bascule. Thomas supprime ses comptes Serelina depuis l'administration (B-114 ; le foyer part avec le dernier parent). Ce qui a été noté dans Serelina entre-temps ne revient pas dans la 0.20 : la famille peut l'exporter avant (CSV ou JSON, `GET /export`) et le noter à nouveau.
+- **Pour toutes les familles** (Serelina a un gros problème) : la même chose, famille par famille.
+- **Après la suppression de son fichier 0.20** : plus de retour vers la 0.20, sauf par une sauvegarde de nuit de la 0.20 (`docs/backups.md`), tant qu'elles existent. Serelina se protège seule : sauvegarde de la nuit et sauvegarde avant chaque migration (B-003, base de données et migrations).
+- **Un import faux, trouvé après coup** : tant que le fichier 0.20 est là, supprimer les comptes importés, corriger, relancer l'import. Les saisies faites entre-temps dans Serelina seraient perdues : la famille les exporte d'abord.
 
 ## Communication aux familles
 
@@ -288,8 +290,8 @@ Le script, lui, montre à Thomas les noms de dossiers (`list`) et les identifian
 - **Rien à faire à la première connexion** : le compte est prêt.
 - **Tout est là** : l'historique, l'enfant, la croissance, les médicaments (qui deviennent des fiches), le congélateur.
 - **L'onglet « Maman »** devient la fiche du parent : on la choisit avec « Changer de personne ».
-- **Ce qui disparaît** : les rappels de médicaments par e-mail et les alertes de poches qui périment. Les premières fois ne sont pas encore dans Serelina : Thomas en garde une copie pendant un an. Les notes des températures et des sorties ne sont pas reprises, ni les avertissements de la 0.20 sur certains médicaments (codéine, dihydrocodéine, diclofénac). Une seule étiquette de qualité par tétée.
-- **L'ancienne app reste ouverte** mais ne doit plus servir : elles la désinstallent après la bascule.
+- **Ce qui disparaît** : les rappels de médicaments par e-mail et les alertes de poches qui périment. Les premières fois ne sont pas reprises. Les notes des températures et des sorties ne sont pas reprises, ni les avertissements de la 0.20 sur certains médicaments (codéine, dihydrocodéine, diclofénac). Une seule étiquette de qualité par tétée.
+- **L'ancienne app reste ouverte** mais ne doit plus servir : elles la désinstallent après la bascule. Une fois qu'elles ont confirmé, leurs données y sont supprimées.
 
 ### Bannière de la 0.20 (300 caractères au plus, `announcement_fr` et `announcement_en`)
 
@@ -309,9 +311,9 @@ Le script, lui, montre à Thomas les noms de dossiers (`list`) et les identifian
 >
 > Installez alors l'app avec le lien que je vous enverrai (ou allez sur serelina.candelaresi.fr), connectez-vous avec votre e-mail et votre mot de passe habituel. Si votre mot de passe ne marche pas, utilisez « Mot de passe oublié ».
 >
-> Votre historique sera là, sauf les notes des températures et des sorties. Les rappels par e-mail s'arrêtent. Les premières fois ne sont pas encore dans Serelina : j'en garde une copie pendant un an.
+> Votre historique sera là, sauf les notes des températures et des sorties. Les rappels par e-mail s'arrêtent. Les premières fois ne sont pas reprises.
 >
-> En cas de gros souci, je peux vous remettre sur Baby Tracker tant qu'il tourne.
+> Regardez bien vos données, puis dites-moi si tout y est. Après votre accord, je supprime vos données de Baby Tracker. Jusque-là, en cas de gros souci, je peux vous y remettre.
 >
 > Thomas
 
@@ -323,9 +325,9 @@ Le script, lui, montre à Thomas les noms de dossiers (`list`) et les identifian
 | Une saisie notée dans la 0.20 après la bascule (double dose de médicament) | Le message demande de désinstaller la 0.20 ; vérification à J + 1. |
 | Données « Maman » mal rattachées | Les règles de `who` sont celles du code de la 0.20, testées ; l'import s'arrête si « Maman » n'est pas désigné ou pas repris. |
 | Une saisie 0.20 refusée par les règles de la v1.0 | Mode essai et répétition à blanc ; liste précise des cas ; correction dans la 0.20 par la famille, ou tolérance écrite dans ce document. |
-| Une copie de la prod qui fuit | Copies seulement dans `/root/bascule/` (700) et dans la mémoire du pod, effacées par le script en sortant ; archive chiffrée ; tests sur données fictives ; rien dans le dépôt ni dans les logs. |
+| Une copie de la prod qui fuit | Copies seulement dans `/root/bascule/` (700) et dans la mémoire du pod, effacées par le script ; tests sur données fictives ; rien dans le dépôt ni dans les logs. |
 | La 0.20 gênée | Copie par `.backup` (lecture cohérente) ; rien n'est écrit dans la 0.20 ; aucun changement de code ni de conteneur. |
-| Une famille qui ne migre jamais | Un bandeau sur la 0.20 quand Thomas décide de l'arrêter. |
+| Un fichier 0.20 supprimé trop tôt | Seulement après la confirmation de la famille, et après un dernier `check` ; les sauvegardes de nuit de la 0.20 restent jusqu'à son arrêt. |
 
 ## Décisions de Thomas (2026-12-14)
 
@@ -334,11 +336,12 @@ Le script, lui, montre à Thomas les noms de dossiers (`list`) et les identifian
 3. **Pas de verrou dans la 0.20** : vérification à J + 1 à la place.
 4. **Tétées « les deux côtés »** : répartition laissée vide.
 5. **Notes des températures et des sorties** : non reprises.
-6. **Pas de date de fin annoncée** : un bandeau manuel sur la 0.20 quand Thomas décide de l'arrêter.
+6. **Pas de date de fin annoncée** : la 0.20 s'arrête quand les deux familles ont confirmé.
+7. **Pas de copie gardée après la bascule** (22 déc.) : fichier 0.20 supprimé après la confirmation de la famille ; sauvegardes de la 0.20 supprimées à son arrêt ; premières fois ni reprises ni gardées.
 
 ## Conséquences
 
-- **B-117 (import réel des données de la 0.20)** : FAIT (outil, scripts, procédure ; la bascule des familles viendra avec les apps). La commande décrite ici (`serelina/backend/import-0-20/`), ses tests sur données fictives, la répétition à blanc et la procédure du jour J (copie, import, archive, vérification à J + 1) dans `docs/v1/operations.md`, sans détails de notre instance.
+- **B-117 (import réel des données de la 0.20)** : FAIT (outil, scripts, procédure ; la bascule des familles viendra avec les apps). La commande décrite ici (`serelina/backend/import-0-20/`), ses tests sur données fictives, la répétition à blanc et la procédure du jour J (copie, import, vérification à J + 1, confirmation, suppression) dans `docs/v1/operations.md`, sans détails de notre instance.
 - **B-003 (base de données et migrations)** (`base-de-donnees.md`), **corrigé dans la même PR** : la section « Depuis la 0.20 » selon ce document ; la liste des textes libres.
 - **`api.md` et B-103 (comptes et connexion par e-mail)** :
   - un ancien mot de passe de moins de 12 caractères reste accepté à la connexion ; hachages `$2a$` et `$2b$` acceptés et convertis.
@@ -346,7 +349,6 @@ Le script, lui, montre à Thomas les noms de dossiers (`list`) et les identifian
 - **B-107 (saisies et minuteurs)** : FAIT. `tags` → `quality` (ordre ci-dessus) ; `sides` vide accepté pour une tétée reprise ; mêmes valeurs que la 0.20 pour la qualité, « après », la consistance, l'intensité et le contenu d'un biberon.
 - **B-108 (médicaments)** : FAIT. Fiches sans dose, sans intervalle ni maximum, et noms hors suggestions acceptés ; un nom suggéré ne donne que le nom (21 déc.). Bornes de la v1.0 : intervalle de 15 min à 92 jours (un `intervalHours` hors bornes : fiche « à la demande », signalée dans le compte rendu) ; une seule fiche par nom suggéré ou par nom (l'import en crée déjà une par nom distinct), nom de 100 caractères au plus. Les noms `Paracetamol` et `Ibuprofen` de la 0.20 sont ceux des noms suggérés v1.0.
 - **B-011 (adapter le design)** : aucun écran en plus ; quatre points d'affichage des données reprises, dans `design/todo.md` (« vu par B-117 »).
-- **B-116 (déploiement de la v1 sur le VPS)** : rien de nouveau pour le réseau (le pod de la bascule porte l'étiquette `serelina/db-client`, comme la migration) ; une étiquette par famille dans le dépôt restic de la v1.0 pour l'archive de bascule.
+- **B-116 (déploiement de la v1 sur le VPS)** : rien de nouveau pour le réseau (le pod de la bascule porte l'étiquette `serelina/db-client`, comme la migration) ; rien de la 0.20 dans les sauvegardes de la v1.0, à part les données importées.
 - **B-114 (administration)** : rien de nouveau dans la carte, mais elle passe **avant le pilote (J4, `plan.md`)** : la suppression d'un compte par l'admin sert au retour arrière et à la reprise d'un import.
-- **P-03 (premières fois)** : les premières fois se reprendront depuis l'archive de bascule, tant qu'elle existe : à faire, ou à extraire, avant le premier anniversaire de la première bascule.
 - **La 0.20** : aucun changement de code. La bannière (`announcement_fr`, `announcement_en`) est réglée dans ses options ; rien n'est écrit dans ses fichiers.

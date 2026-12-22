@@ -4,8 +4,7 @@
 #   scripts/migrate-020.sh list                              le numéro de chaque foyer
 #   scripts/migrate-020.sh rehearse                          la répétition à blanc : tous les foyers, rien n'est gardé
 #   scripts/migrate-020.sh migrate <n>                       la bascule du foyer <n>
-#   scripts/migrate-020.sh migrate-archive <foyer v1.0>      refait un import annulé, depuis son archive
-#   scripts/migrate-020.sh check <n> <instant> <empreinte>   le lendemain : a-t-on encore écrit dans la 0.20 ?
+#   scripts/migrate-020.sh check <n> <instant> <empreinte>   a-t-on écrit dans la 0.20 depuis la bascule ?
 #
 # `list` et `migrate` affichent des identifiants : ne pas coller leur sortie dans une conversation ni une PR.
 # `rehearse` et `check` n'affichent que des nombres et des raisons.
@@ -33,7 +32,7 @@ rehearse() {
   for file in "${files[@]}"; do
     n=$((n + 1))
     step "Foyer $n"
-    send_copy "$file" "$(now_utc)"
+    send_copy "$file"
     import_020 repetition </dev/null || refused+=("$n")
   done
   check_020 "après"
@@ -54,12 +53,16 @@ household_in_db() { # <ce qui a été collé>
   printf "SELECT m.household_id FROM serelina.memberships m JOIN serelina.accounts a ON a.id = m.account_id WHERE lower(a.email) = lower('%s');\n" "$email" | db_psql -qAt
 }
 
-# Adresses, essai, confirmation, import, archive, à partir d'un fichier de la 0.20. $since et $PRINT sont remplis.
-import_household() { # <fichier> <numéro pour refaire l'archive, ou vide>
-  local file="$1" n="$2" report household answer mapping
+migrate() { # <numéro>
+  local n="${1:-}" file since mapping answer report household
+  require_sqlite
+  file="$(file_020 "$n")"
+  step "Foyer $n : $(basename "$(dirname "$file")")"
+  check_020 "avant"
+  start_pod
   # Noté avant la copie : tout ce qui est écrit ensuite dans la 0.20 n'est pas dans la v1.0.
   since="$(now_utc)"
-  send_copy "$file" "$since"
+  send_copy "$file"
 
   step "Les parents de ce foyer"
   ask_020 "$file" "SELECT '   ' || username || CASE WHEN id = (SELECT mom_user_id FROM settings) THEN '   (« Maman »)' ELSE '' END FROM users ORDER BY id"
@@ -88,44 +91,10 @@ import_household() { # <fichier> <numéro pour refaire l'archive, ou vide>
     echo "   La réponse s'est perdue, mais la famille est bien migrée. Foyer v1.0 : $household"
   fi
 
-  # Tout de suite : ce qui suit peut échouer, ces lignes ne doivent pas se perdre.
-  if [ -n "$n" ]; then
-    step "Foyer $n migré. À garder pour demain, pour vérifier que plus personne n'écrit dans la 0.20"
-    echo "     scripts/migrate-020.sh check $n $since $PRINT"
-  else
-    step "Foyer migré depuis son archive"
-  fi
-
-  step "Archive de la 0.20 (chiffrée, avec les sauvegardes)"
-  if archive_020 add "$household" "$IN_POD"; then
-    ok "archivé"
-  elif [ -n "$n" ]; then
-    echo "   L'archive a échoué, mais la famille est bien migrée. À relancer : scripts/archives-020.sh add $n $household" >&2
-  else
-    echo "   La nouvelle archive a échoué, mais la famille est bien migrée. Garder l'ancienne archive." >&2
-  fi
+  # Avant la dernière vérification, qui peut échouer : ces lignes ne doivent pas se perdre.
+  step "Foyer $n migré. À garder : pour vérifier demain, puis avant de supprimer son fichier, que plus personne n'écrit dans la 0.20"
+  echo "     scripts/migrate-020.sh check $n $since $PRINT"
   "$K3S_DIR/scripts/check-020.sh" "après" || echo "   La famille est migrée, mais la 0.20 est à regarder." >&2
-}
-
-migrate() { # <numéro>
-  local file since
-  require_sqlite
-  file="$(file_020 "${1:-}")"
-  step "Foyer $1 : $(basename "$(dirname "$file")")"
-  check_020 "avant"
-  start_pod
-  import_household "$file" "$1"
-}
-
-migrate_archive() { # <foyer v1.0 de l'import annulé>
-  local file="$COPY_DIR/archive.db" since
-  require_sqlite
-  require_household "${1:-}"
-  check_020 "avant"
-  start_pod
-  sudo install -d -m 700 -o root -g root "$COPY_DIR"
-  archive_020 get "$1" | sudo sh -c 'umask 077; cat >"$1"' sh "$file" || die "archive illisible (scripts/archives-020.sh list)"
-  import_household "$file" ""
 }
 
 check() { # <numéro> <instant de la copie> <empreinte>
@@ -135,7 +104,7 @@ check() { # <numéro> <instant de la copie> <empreinte>
     || die "recopier la commande affichée pendant la bascule : check <n> <instant> <empreinte>"
   file="$(file_020 "$1")"
   step "Dans la 0.20 depuis la bascule du foyer $1"
-  if [ "$(print_020 "$file" "$2")" = "$3" ]; then ok "rien n'a changé"; return 0; fi
+  if [ "$(print_020 "$file")" = "$3" ]; then ok "rien n'a changé"; return 0; fi
   # datetime() lit les deux formats de la 0.20 (celui de SQLite et l'ISO avec Z).
   counts="$(ask_020 "$file" "
     SELECT 'Saisies ajoutées : ' || count(*) FROM events WHERE datetime(created_at) >= datetime('$2');
@@ -151,7 +120,6 @@ case "${1:-}" in
   list) list ;;
   rehearse) rehearse ;;
   migrate) migrate "${2:-}" ;;
-  migrate-archive) migrate_archive "${2:-}" ;;
   check) check "${2:-}" "${3:-}" "${4:-}" ;;
-  *) die "usage : scripts/migrate-020.sh list | rehearse | migrate <n> | migrate-archive <foyer> | check <n> <instant> <empreinte>" ;;
+  *) die "usage : scripts/migrate-020.sh list | rehearse | migrate <n> | check <n> <instant> <empreinte>" ;;
 esac

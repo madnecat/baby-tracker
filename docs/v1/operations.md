@@ -66,8 +66,7 @@ serelina/deploy/
 │   ├── lib.sh                  commun aux quatre scripts : logs JSON, réglages restic et rclone
 │   ├── backup.sh               pg_dump → restic → Google Drive ; ligne dans backup_runs ; e-mail si échec
 │   ├── restore.sh              restic → pg_restore, en une seule transaction
-│   ├── snapshots.sh            la liste des sauvegardes (restic snapshots)
-│   └── archive-020.sh          les archives de bascule de la 0.20 (B-117)
+│   └── snapshots.sh            la liste des sauvegardes (restic snapshots)
 └── k3s/
     ├── base/                   ce qui tourne en permanence (kubectl kustomize base)
     │   ├── namespace.yaml      le namespace serelina, conteneurs sans droits obligatoires
@@ -392,8 +391,7 @@ scripts/migrate-020.sh migrate <n>
 | 3 | l'essai : tout est écrit et recompté pour de vrai, puis annulé | rien n'a changé : corriger, relancer |
 | 4 | on relit, puis on tape « importer » | autre réponse : rien n'a changé |
 | 5 | l'import, en une seule transaction ; l'identifiant du foyer v1.0 s'affiche, puis la commande du lendemain : **la garder** | rien n'a été écrit ; si la connexion se coupe au mauvais moment, le script demande à la base si la famille est migrée et le dit |
-| 6 | la copie part dans l'archive chiffrée | la famille est migrée quand même ; le script donne la commande à relancer |
-| 7 | la copie et le pod sont effacés | la commande pour effacer la copie s'affiche |
+| 6 | la copie et le pod sont effacés | la commande pour effacer la copie s'affiche |
 
 Deux lignes facultatives à l'étape 2 : `maman=<identifiant>` (qui reprend l'onglet « Maman », si la 0.20 ne le dit pas ou si ce parent n'est pas repris) et `fuseau=Europe/Paris` (sinon `Europe/London`, le fuseau de la 0.20 ; les parents peuvent le changer dans l'app).
 
@@ -403,23 +401,51 @@ Ensuite, écrire à la famille. Chaque parent se connecte avec son adresse et so
 
 ### Le lendemain
 
-Lancer la commande affichée pendant la bascule : `scripts/migrate-020.sh check <n> <instant> <empreinte>`. Elle dit si quelque chose a changé dans la 0.20 depuis la copie (ajouté, modifié ou supprimé), et combien. Si oui, la famille le recopie dans Serelina.
+Lancer la commande affichée pendant la bascule : `scripts/migrate-020.sh check <n> <instant> <empreinte>`. Elle dit si quelque chose a changé dans la 0.20 depuis la copie (ajouté, modifié ou supprimé), et combien. Si oui, la famille le recopie dans Serelina. Garder la commande : elle resservira avant de supprimer le fichier.
 
 ### Annuler une bascule
 
-La 0.20 a toujours les données : la famille y retourne avec ses identifiants. Si elle a déjà noté des choses dans Serelina, elle les exporte d'abord. Puis supprimer les comptes importés dans l'administration (`POST /admin/accounts/{id}/delete`, B-114) : avec le dernier parent, tout le foyer part. L'import peut alors être relancé : `migrate <n>`, ou `scripts/migrate-020.sh migrate-archive <foyer v1.0>` pour repartir du fichier archivé (si la famille a continué dans la 0.20, ou si la 0.20 est arrêtée). L'ancienne archive s'efface ensuite avec `archives-020.sh forget`.
+La 0.20 a toujours les données : la famille y retourne avec ses identifiants. Si elle a déjà noté des choses dans Serelina, elle les exporte d'abord. Puis supprimer les comptes importés dans l'administration (`POST /admin/accounts/{id}/delete`, B-114) : avec le dernier parent, tout le foyer part. L'import peut alors être relancé avec `migrate <n>`. Tout cela n'est possible que tant que le fichier 0.20 de la famille n'est pas supprimé.
 
 Tant que l'écran d'administration n'existe pas (C-217, administration web), cette route s'appelle avec le compte administrateur, par exemple depuis Postman. Pour le foyer de Thomas lui-même : chaque parent supprime son propre compte (`POST /me/delete`, ou les réglages de l'app).
 
-### Les archives de bascule
+### Supprimer le fichier 0.20 d'une famille
+
+Seulement quand la famille a confirmé que tout est dans Serelina. **C'est définitif** : les premières fois et les notes des températures et des sorties, que la v1.0 ne reprend pas, partent aussi.
+
+1. Relancer la commande `check` gardée à la bascule. Si elle ne dit pas « rien n'a changé », s'arrêter et voir avec la famille.
+2. Relever le nom du dossier du foyer : `scripts/migrate-020.sh list`.
+3. Supprimer, la 0.20 arrêtée (l'autre famille est coupée pendant ce temps) :
 
 ```sh
-scripts/archives-020.sh list                    # signale celles d'un foyer supprimé, ou de plus d'un an
-scripts/archives-020.sh forget <foyer v1.0>
-scripts/archives-020.sh add <n> <foyer v1.0>    # seulement si l'étape 6 a échoué
+cd ~/baby-tracker/deploy/compose
+sudo docker compose stop app
+sudo rm -r data/households/<foyer>
+sudo nano secrets/options.json     # retirer ce foyer : ses parents et leurs mots de passe
+sudo ./apply.sh                    # relance la 0.20
 ```
 
-À regarder quand une famille supprime son compte, et de temps en temps : rien ne les efface tout seul.
+**Ne pas oublier `options.json`** : sinon la 0.20 recrée un foyer vide au démarrage, avec les anciens identifiants, et la famille pourrait y noter par erreur. Pour `household-1`, ce sont `parent1_…`, `parent2_…` et `mom_parent` en haut du fichier ; pour un foyer de la liste `households`, son bloc entier. Après la suppression, `list` ne montre plus ce foyer, et les numéros des suivants ont changé : les relire avant un `check`.
+
+S'il ne reste que ce foyer, passer directement à la suite.
+
+### Arrêter la 0.20 et supprimer ses sauvegardes
+
+La toute dernière étape, quand **les deux familles** ont confirmé. Après elle, il ne reste aucune copie de la 0.20.
+
+1. Dernier `check` pour chaque foyer encore présent.
+2. D'abord une petite PR, déployée : retirer la vérification de la 0.20 (`check_020`) des scripts de la v1.0. Sans elle, `deploy.sh`, `rollback.sh` et `restore.sh` refusent de tourner dès que la 0.20 est arrêtée.
+3. Dans Cloudflare, rediriger `baby.candelaresi.fr` vers `serelina.candelaresi.fr`.
+4. Arrêter la 0.20, puis supprimer ses données et ses secrets :
+
+```sh
+cd ~/baby-tracker/deploy/compose
+sudo docker compose down
+sudo rm -r data secrets
+```
+
+5. Dans Google Drive, supprimer le dossier **`baby-tracker-backups`**, puis vider la corbeille (sinon il y reste 30 jours). **Ne pas toucher à `serelina-backups`** : ce sont les sauvegardes de la v1.0. Vérifier ensuite que celles-ci sont toujours là : `scripts/snapshots.sh`.
+6. S'il reste une ancienne sauvegarde Home Assistant du Pi, elle contient aussi ces données : la supprimer.
 
 ## Devenir administrateur
 

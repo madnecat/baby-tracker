@@ -193,7 +193,7 @@ flowchart TD
 | Étape | Fini quand | Cartes |
 |---|---|---|
 | **Fin 1 · Publication sur les stores** | test fermé de Google Play rempli (voir « Risques ») ; app acceptée et publique sur Google Play et l'App Store ; le web accepte les inscriptions sans invitation | C-212 (minuteur sur l'écran verrouillé), C-217 (proposée), C-214 Stores : assets et publication (proposée) |
-| **Fin 2 · 0.20 arrêtée** | Thomas a décidé de l'arrêter et l'a annoncé par un bandeau sur la 0.20 ; dernière sauvegarde de la 0.20 ; `baby.candelaresi.fr` redirige vers `serelina.candelaresi.fr` ; la commande d'import est supprimée du code | — |
+| **Fin 2 · 0.20 arrêtée** | les deux familles ont confirmé que tout est dans Serelina ; données et sauvegardes de la 0.20 supprimées (`operations.md`) ; `baby.candelaresi.fr` redirige vers `serelina.candelaresi.fr` ; la commande d'import est supprimée du code | — |
 
 Les deux fins sont indépendantes : la 0.20 peut s'arrêter avant la publication.
 

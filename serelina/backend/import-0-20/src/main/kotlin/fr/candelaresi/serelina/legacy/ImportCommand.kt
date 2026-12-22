@@ -69,7 +69,7 @@ class ImportCommand(private val database: Database, private val import: LegacyIm
         print("Fiches de médicament créées : ${report.medications}, dont ${report.archivedMedications} retirées (plus prises depuis 30 jours, délai passé)")
         print("Mesures de croissance : ${report.counts.growth} ; poches de lait : ${report.counts.bags}")
         report.tolerances.forEach { (tolerance, count) -> print("À savoir : $count ${tolerance.label}") }
-        print("Premières fois laissées dans l'archive : ${report.milestonesLeft}")
+        print("Premières fois pas reprises : ${report.milestonesLeft}")
         print("Les nombres relus dans la v1.0 sont ceux de la 0.20.")
     }
 

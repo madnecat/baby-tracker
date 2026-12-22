@@ -2,7 +2,7 @@ package fr.candelaresi.serelina.legacy
 
 /** Ce que l'import laisse ou raccourcit sans s'arrêter (migration-0.20.md) : compté, pour que l'essai le montre. */
 enum class Tolerance(val label: String) {
-    NOTE_LEFT("notes de température ou de sortie, laissées dans l'archive"),
+    NOTE_LEFT("notes de température ou de sortie, pas reprises"),
     LOCATION_CUT("lieux de sortie coupés à 100 caractères"),
     TAGS_REDUCED("tétées à plusieurs étiquettes, réduites à la plus parlante"),
     PAUSES_CHANGED("tétées dont une pause était illisible, vide ou en double"),

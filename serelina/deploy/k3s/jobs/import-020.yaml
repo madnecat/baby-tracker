@@ -1,9 +1,7 @@
-# Le pod de la bascule 0.20 → v1.0 (B-117, docs/v1/migration-0.20.md). Lancé par scripts/migrate-020.sh et
-# scripts/archives-020.sh, qui y envoient la copie d'un foyer, y lancent les commandes, puis le suppriment.
-# Un « Pod » tout court (pas un Job) : il ne fait rien de lui-même, il attend. Deux conteneurs, chacun avec
-# seulement les secrets dont il a besoin :
-#   import  : l'image du backend, qui parle à la base avec le compte de l'app (soumis à la règle par ligne) ;
-#   archive : l'image de la sauvegarde, qui parle à Google Drive.
+# Le pod de la bascule 0.20 → v1.0 (B-117, docs/v1/migration-0.20.md). Lancé par scripts/migrate-020.sh,
+# qui y envoie la copie d'un foyer, y lance l'import, puis le supprime.
+# Un « Pod » tout court (pas un Job) : il ne fait rien de lui-même, il attend.
+# L'image du backend, qui parle à la base avec le compte de l'app (soumis à la règle par ligne).
 # La copie du foyer vit en mémoire (emptyDir « Memory »), jamais sur le disque, et disparaît avec le pod.
 apiVersion: v1
 kind: Pod
@@ -18,7 +16,7 @@ spec:
   restartPolicy: Never
   activeDeadlineSeconds: 7200 # oublié ouvert, il s'arrête seul
   terminationGracePeriodSeconds: 0
-  automountServiceAccountToken: false # ces conteneurs ne parlent jamais à k3s lui-même
+  automountServiceAccountToken: false # ce pod ne parle jamais à k3s lui-même
   securityContext:
     runAsUser: 10001
     runAsGroup: 10001
@@ -38,7 +36,7 @@ spec:
           memory: 256Mi
         limits:
           memory: 768Mi # la copie en mémoire compte dedans
-      securityContext: &restricted
+      securityContext:
         allowPrivilegeEscalation: false
         readOnlyRootFilesystem: true
         capabilities:
@@ -51,28 +49,6 @@ spec:
           mountPath: /bascule
         - name: import-tmp
           mountPath: /tmp
-    - name: archive
-      image: ghcr.io/madnecat/serelina-backup:main # remplacé par l'image du CronJob de sauvegarde
-      command: [sleep, infinity]
-      env:
-        - name: RESTIC_PASSWORD_FILE
-          value: /run/secrets/backup/restic-password
-      envFrom:
-        - secretRef:
-            name: serelina-backup-env
-      resources:
-        limits:
-          memory: 512Mi
-      securityContext: *restricted
-      volumeMounts:
-        - name: restic-password
-          mountPath: /run/secrets/backup
-          readOnly: true
-        - name: copy
-          mountPath: /bascule
-          readOnly: true
-        - name: archive-tmp
-          mountPath: /tmp
   volumes:
     - name: options
       secret:
@@ -80,17 +56,9 @@ spec:
         items:
           - key: options.json
             path: options.json
-    - name: restic-password
-      secret:
-        secretName: serelina-backup
-        items:
-          - key: restic-password
-            path: restic-password
     - name: copy
       emptyDir:
         medium: Memory
         sizeLimit: 256Mi
     - name: import-tmp
-      emptyDir: {}
-    - name: archive-tmp
       emptyDir: {}

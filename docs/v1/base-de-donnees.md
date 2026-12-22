@@ -418,10 +418,10 @@ Le modèle reprend tout ce que la 0.20 stocke. Le détail, ligne par ligne, est 
 | `settings.hide_baby_medication` | non repris : il ne fait que replier une section du Journal |
 | `settings.feed_prompt` | non repris |
 | `events` | Médicament : `who` = `baby` → l'enfant ; `mom` ou pas de `who` → Maman. Température : `who` = `mom` → Maman, sinon l'enfant. Contraction → Maman. Tout le reste → l'enfant. Aucun minuteur en cours (une tétée, un sommeil, une sortie ou une contraction sans `ended_at` arrête l'import). Tétée : `side` et `tags` → `firstSide`, `sides`, `quality` (`both` = répartition vide). `valueC` → `tenthsC`. |
-| notes des températures et des sorties | non reprises : gardées dans l'archive de bascule |
+| notes des températures et des sorties | non reprises |
 | médicaments saisis librement | une fiche `medications` par personne et par nom distinct (sans tenir compte des majuscules ; noms suggérés reconnus en français et en anglais). Dose, unité et intervalle de la prise la plus récente, chacun peut être vide. `preset_key` rempli si le nom est un nom suggéré (enfant ou adulte). Archivée si la dernière prise date de plus de 30 jours et que son délai est passé |
 | `growth_measurements` (kg, cm) | `growth_measurements` (g, mm) |
-| `milestone_completions` | pas de table en v1.0 : gardées dans l'archive de bascule (un an au plus), pour être reprises quand les premières fois reviendront (carte P-03) |
+| `milestone_completions` | pas de table en v1.0 : ni reprises ni gardées (Thomas, 22 déc.) ; la fonction reviendra avec la carte P-03 (premières fois) |
 | `freezer_bags` | `freezer_bags` (le statut `expired` devient `discarded` si la date limite n'est pas passée : poche jetée ; `used_at` → `status_at` pour une poche utilisée ; `created_by` → `entered_by`). La 0.20 range déjà le congélateur par foyer |
 | `sessions` | non repris : une reconnexion |
 | `notification_prefs`, `medication_reminders`, `freezer_alert_runs` | non repris : la v1.0 n'a pas de tâche planifiée |

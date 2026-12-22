@@ -5,8 +5,7 @@
 //     `createHouseholdForParent`, `ImportedHouseholdTest` (backend/app) ;
 //   - ses lignes dans settings.gradle.kts, app/build.gradle.kts, libs.versions.toml (sqlite), ArchitectureTest, le
 //     Dockerfile du backend, serelina-ci.yml et README.md ;
-//   - deploy/k3s : scripts/{migrate,lib}-020.sh et jobs/import-020.yaml, une fois les archives de bascule effacées avec
-//     scripts/archives-020.sh et deploy/backup/archive-020.sh.
+//   - deploy/k3s : scripts/{migrate,lib}-020.sh et jobs/import-020.yaml.
 plugins {
     id("serelina.kotlin-jvm")
     // Un foyer 0.20 fictif, partagé avec le test de connexion de backend/app.
