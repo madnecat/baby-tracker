@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.components.Avatar
@@ -123,14 +124,15 @@ private fun Modifier.overflowVertically(height: Dp) = layout { measurable, const
 @Composable
 private fun BackLine(back: BackLink) = Row(
     Modifier.overflowVertically(BackLineHeight).heightIn(min = Sizes.touch)
-        // Le chevron a un vide de 9 à sa gauche dans son icône : décalé d'autant, il s'aligne sur le titre.
-        .offset(x = (-6).dp)
+        // Le chevron a un vide à sa gauche dans son icône : décalé, il s'aligne sur le titre.
+        .offset(x = (-7).dp)
         .pressArea(Modifier.clickable(role = Role.Button, onClick = back.onClick)),
     horizontalArrangement = Arrangement.spacedBy(2.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    Icon(Res.drawable.ic_chevron_left, label = null, size = 20.dp)
-    Text(back.to, style = Serelina.type.body)
+    Icon(Res.drawable.ic_chevron_left, label = null)
+    // 17, la taille du retour sur iPhone : les 15 de la planche H6.1 paraissaient petits au doigt.
+    Text(back.to, style = Serelina.type.title.copy(fontWeight = FontWeight.Normal))
 }
 
 /** L'avatar en haut à droite : changer de personne, ouvrir les Réglages. Une cible de 48 autour d'un rond de 34. */

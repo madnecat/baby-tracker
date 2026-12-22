@@ -15,6 +15,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -79,8 +80,10 @@ internal fun Sheet(
     ) {
         OnCard {
             PaneHeader(title, person, close, SheetMargin)
+            // Un autre contenu dans la même feuille repart du haut.
+            val scroll = key(title) { rememberScrollState() }
             Column(
-                Modifier.ignoreTouches(closing).verticalScroll(rememberScrollState())
+                Modifier.ignoreTouches(closing).verticalScroll(scroll)
                     .padding(start = SheetMargin, end = SheetMargin, top = Space.s, bottom = Space.xl),
                 Arrangement.spacedBy(Space.l),
             ) { content(close) }

@@ -68,11 +68,26 @@ class MainShellTest {
         hasClickAction() and (hasContentDescription("Noter") or hasContentDescription("Log") or hasText("Noter") or hasText("Log")),
     )
 
+    private fun ComposeUiTest.openJournalEntry() {
+        tab("Journal", "Journal").performClick()
+        onNodeWithText("Vitamine D").performClick()
+    }
+
+    private fun ComposeUiTest.openBottle() {
+        log().performClick()
+        onNodeWithText("Biberon").performClick()
+    }
+
+    /** Par l'avatar : à appeler en largeur de téléphone ou de tablette. */
+    private fun ComposeUiTest.openSettings() {
+        onNode(hasContentDescription("Léa", substring = true) and hasClickAction()).performClick()
+        onNodeWithText("Réglages").performClick()
+    }
+
     @Test
     fun un_detail_prend_tout_l_ecran_du_telephone_et_le_retour_ramene_a_la_liste() = onLargeWindow {
         show(Phone)
-        tab("Journal", "Journal").performClick()
-        onNodeWithText("Vitamine D").performClick()
+        openJournalEntry()
         onNodeWithText("notée par Thomas").assertIsDisplayed()
         onNodeWithText("09:30").assertDoesNotExist()
         back()
@@ -83,8 +98,7 @@ class MainShellTest {
     @Test
     fun chaque_onglet_garde_son_ecran_et_le_toucher_deux_fois_ramene_au_premier() = onLargeWindow {
         show(Phone)
-        tab("Journal", "Journal").performClick()
-        onNodeWithText("Vitamine D").performClick()
+        openJournalEntry()
         tab("Tendances", "Trends").performClick()
         onNodeWithText("Graphique d’exemple 1").assertIsDisplayed()
         tab("Journal", "Journal").performClick()
@@ -96,8 +110,7 @@ class MainShellTest {
     @Test
     fun ouvrir_un_pliant_met_le_detail_a_cote_de_la_liste_sans_rien_perdre() = onLargeWindow {
         show(Phone)
-        tab("Journal", "Journal").performClick()
-        onNodeWithText("Vitamine D").performClick()
+        openJournalEntry()
         onNodeWithText("Rassasiée").performClick()
         resize(Tablet)
         tab("Journal", "Journal").assertIsSelected()
@@ -112,8 +125,7 @@ class MainShellTest {
     @Test
     fun la_saisie_en_cours_passe_de_la_feuille_au_panneau_et_revient() = onLargeWindow {
         show(Phone)
-        log().performClick()
-        onNodeWithText("Biberon").performClick()
+        openBottle()
         onNodeWithText("+10").performClick()
         onNodeWithText("130", substring = true).assertIsDisplayed()
         listOf(Tablet, Computer, Phone).forEach {
@@ -133,8 +145,7 @@ class MainShellTest {
                 }
             }
         }
-        log().performClick()
-        onNodeWithText("Biberon").performClick()
+        openBottle()
         onNodeWithText("+10").performClick()
         val values = runOnIdle { saved!!.performSave() }
         saved = null
@@ -148,8 +159,7 @@ class MainShellTest {
     fun une_saisie_fermee_ne_revient_pas_a_la_suivante() = onLargeWindow {
         show(Tablet)
         repeat(2) {
-            log().performClick()
-            onNodeWithText("Biberon").performClick()
+            openBottle()
             onNodeWithText("120", substring = true).assertIsDisplayed()
             onNodeWithText("+10").performClick()
             back()
@@ -158,23 +168,24 @@ class MainShellTest {
 
     @Test
     fun le_retour_ferme_le_panneau_avant_l_ecran() = onLargeWindow {
-        show(Computer)
+        show(Phone)
+        tab("Journal", "Journal").performClick()
+        openSettings()
+        resize(Computer)
         tab("Foyer", "Household").performClick()
         log().performClick()
-        onNodeWithText("Tummy time").assertIsDisplayed()
-        // En large, l'écran reste utilisable à côté du panneau.
+        // En large, l'écran reste utilisable à côté du panneau. Le Journal, affiché après, a lui aussi un retour possible.
         tab("Journal", "Journal").performClick()
         onNodeWithText("Tummy time").assertIsDisplayed()
         back()
         onNodeWithText("Tummy time").assertDoesNotExist()
-        tab("Journal", "Journal").assertIsSelected()
+        onNodeWithText("Apparence").assertIsDisplayed()
     }
 
     @Test
     fun un_aidant_n_a_ni_onglets_ni_parents_mais_garde_les_reglages() = onLargeWindow {
         show(Phone)
-        onNode(hasContentDescription("Léa", substring = true) and hasClickAction()).performClick()
-        onNodeWithText("Réglages").performClick()
+        openSettings()
         onNodeWithText("Aidant").performClick()
         tab("Journal", "Journal").assertDoesNotExist()
         log().assertDoesNotExist()
@@ -192,13 +203,14 @@ class MainShellTest {
     @Test
     fun le_rappel_du_minuteur_suit_partout_sauf_dans_aujourd_hui() = onLargeWindow {
         show(Phone)
-        onNode(hasContentDescription("Léa", substring = true) and hasClickAction()).performClick()
-        onNodeWithText("Réglages").performClick()
+        openSettings()
         onNodeWithText("Un").performClick()
         listOf(Phone, Tablet, Computer).forEach {
             resize(it)
             onNodeWithText("Tétée · gauche").assertIsDisplayed()
         }
+        // Les Réglages sont restés ouverts dans Aujourd'hui : le rappel mène quand même à son premier écran.
+        tab("Journal", "Journal").performClick()
         onNodeWithText("Tétée · gauche").performClick()
         onNodeWithText("Tétée · gauche").assertDoesNotExist()
         onNodeWithText("Tétée · gauche (minuteur d’exemple)").assertIsDisplayed()

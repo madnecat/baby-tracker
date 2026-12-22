@@ -61,7 +61,7 @@ internal fun Sidebar(
     Column(
         modifier.fillMaxHeight().barSurface(Edge.End)
             .windowInsetsPadding(barInsets.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical))
-            .width(SidebarWidth)
+            .width(NavigationKind.Sidebar.width)
             .padding(horizontal = Space.l),
     ) {
         // Sur un écran bas, tout défile sauf la personne, qui reste sous le pouce.

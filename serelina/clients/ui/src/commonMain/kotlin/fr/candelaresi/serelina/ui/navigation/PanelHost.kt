@@ -2,15 +2,21 @@ package fr.candelaresi.serelina.ui.navigation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
@@ -23,8 +29,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import fr.candelaresi.serelina.ui.components.Sheet
 import fr.candelaresi.serelina.ui.components.SidePanel
+import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 
 /** Ce qu'affiche chaque [Panel], sans savoir s'il est dans une feuille ou dans le panneau de droite. */
@@ -55,16 +69,7 @@ internal fun PanelHost(panel: Panel?, layout: AppLayout, contents: PanelContents
     if (panel != null) last = panel
     val shown = last ?: return
 
-    val currentContents by rememberUpdatedState(contents)
-    // Plier un téléphone Android recrée tout l'écran : seul ce qui est sauvegardé ici survit au passage de l'un à l'autre.
-    val saved = rememberSaveableStateHolder()
-    LaunchedEffect(panel) { Panel.entries.filter { it != panel }.forEach { saved.removeState(it.name) } }
-    // Un contenu qui change d'endroit avec son état, de la feuille au panneau.
-    val movable = remember {
-        movableContentOf<ColumnScope, Panel, () -> Unit> { scope, which, close ->
-            saved.SaveableStateProvider(which.name) { with(currentContents) { scope.Content(which, close) } }
-        }
-    }
+    val movable = rememberMovableContent(panel, contents)
     val title = contents.title(shown)
     val person = contents.person(shown)
     val compact = layout.window == WindowClass.Compact
@@ -94,3 +99,53 @@ internal fun PanelHost(panel: Panel?, layout: AppLayout, contents: PanelContents
         }
     }
 }
+
+/** Le contenu des panneaux, qui garde ce qui est saisi en passant de la feuille au panneau de droite. */
+@Composable
+private fun rememberMovableContent(
+    panel: Panel?,
+    contents: PanelContents,
+): @Composable (ColumnScope, Panel, close: () -> Unit) -> Unit {
+    val currentContents by rememberUpdatedState(contents)
+    // Plier un téléphone Android recrée tout l'écran : seul ce qui est sauvegardé ici survit au passage de l'un à l'autre.
+    val saved = rememberSaveableStateHolder()
+    LaunchedEffect(panel) { Panel.entries.filter { it != panel }.forEach { saved.removeState(it.name) } }
+    // Un contenu qui change d'endroit avec son état, de la feuille au panneau.
+    return remember {
+        movableContentOf<ColumnScope, Panel, () -> Unit> { scope, which, close ->
+            saved.SaveableStateProvider(which.name) { with(currentContents) { scope.Content(which, close) } }
+        }
+    }
+}
+
+/** Le retour d'Android et la touche Échap ferment le panneau. La feuille du téléphone le fait d'elle-même. */
+@Composable
+internal fun PanelBackHandler(navigator: Navigator, enabled: Boolean) {
+    NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), isBackEnabled = enabled) {
+        navigator.closePanel()
+    }
+}
+
+/** Ce qui assombrit l'écran derrière le panneau, en largeur moyenne. Le toucher ferme le panneau. */
+@Composable
+internal fun PanelScrim(visible: Boolean, onClick: () -> Unit) {
+    AnimatedVisibility(visible, enter = fadeIn(tween(PANEL_MILLIS)), exit = fadeOut(tween(PANEL_MILLIS))) {
+        Box(
+            Modifier.fillMaxSize().background(Serelina.colors.scrim)
+                .pointerInput(Unit) { detectTapGestures { onClick() } },
+        )
+    }
+}
+
+/**
+ * La place du panneau posé à côté de l'écran. Sa largeur est lue pendant la mise en page seulement : l'écran n'est pas
+ * recalculé à chaque image du glissement.
+ */
+@Composable
+internal fun PanelSpace(width: State<Dp>) = Spacer(
+    Modifier.layout { measurable, _ ->
+        val taken = width.value.roundToPx()
+        val space = measurable.measure(Constraints.fixedWidth(taken))
+        layout(taken, 0) { space.place(0, 0) }
+    },
+)

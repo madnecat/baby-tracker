@@ -25,8 +25,6 @@ internal enum class WindowClass(val margin: Dp) {
     }
 }
 
-internal val RailWidth = 92.dp
-internal val SidebarWidth = 264.dp
 internal val PanelWidth = 400.dp
 
 /** Sous cette largeur, une liste et son détail ne tiennent pas côte à côte. Atteinte dès 600, une fois le rail ôté. */
@@ -34,6 +32,9 @@ private val TwoPanesMinWidth = 500.dp
 
 /** Ce qui doit rester à l'écran à côté du panneau : la largeur d'un petit téléphone. */
 private val BesidePanelMinWidth = 360.dp
+
+/** Ce qui sert à changer d'onglet. Un aidant n'a rien : [None]. */
+internal enum class NavigationKind(val width: Dp = 0.dp) { None, TabBar, Rail(92.dp), Sidebar(264.dp) }
 
 /**
  * La mise en page pour une largeur de fenêtre. Aucun état : la même largeur donne toujours la même réponse.
@@ -43,18 +44,19 @@ private val BesidePanelMinWidth = 360.dp
 internal data class AppLayout(val width: Dp, val tabs: Boolean) {
     val window = WindowClass.of(width)
 
-    private val navigationWidth = when {
-        !tabs || window == WindowClass.Compact -> 0.dp
-        window == WindowClass.Medium -> RailWidth
-        else -> SidebarWidth
+    val navigation = when {
+        !tabs -> NavigationKind.None
+        window == WindowClass.Compact -> NavigationKind.TabBar
+        window == WindowClass.Medium -> NavigationKind.Rail
+        else -> NavigationKind.Sidebar
     }
 
     /**
      * Le panneau se pose à côté de l'écran, sans l'assombrir. En large seulement, et s'il reste assez de place : entre
      * 840 et 1024, il passe par-dessus, comme en moyen. Les planches ne montrent que 1200 et plus.
      */
-    val panelBeside = window == WindowClass.Large && width - navigationWidth - PanelWidth >= BesidePanelMinWidth
+    val panelBeside = window == WindowClass.Large && width - navigation.width - PanelWidth >= BesidePanelMinWidth
 
     /** La liste et le détail côte à côte. [panelWidth] : la place prise en ce moment par le panneau posé à côté. */
-    fun twoPanes(panelWidth: Dp) = width - navigationWidth - panelWidth >= TwoPanesMinWidth
+    fun twoPanes(panelWidth: Dp) = width - navigation.width - panelWidth >= TwoPanesMinWidth
 }

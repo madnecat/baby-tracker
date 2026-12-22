@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -40,6 +41,7 @@ internal fun SidePanel(
     Column(
         modifier.fillMaxHeight()
             .semantics { paneTitle = title }
+            // 8 sous la barre du système, et au moins 21 : le titre du panneau s'aligne sur l'en-tête de l'écran.
             .windowInsetsPadding(
                 WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Vertical)
                     .add(WindowInsets(top = 8.dp)).union(WindowInsets(top = 21.dp)),
@@ -47,8 +49,10 @@ internal fun SidePanel(
             .ignoreTouches(closing),
     ) {
         PaneHeader(title, person, close, margin = Space.xl, personBelow = true)
+        // Un autre contenu dans le même panneau repart du haut.
+        val scroll = key(title) { rememberScrollState() }
         Column(
-            Modifier.verticalScroll(rememberScrollState())
+            Modifier.verticalScroll(scroll)
                 .padding(start = Space.xl, end = Space.xl, top = Space.l, bottom = Space.xl),
             Arrangement.spacedBy(Space.l),
         ) { content(close) }

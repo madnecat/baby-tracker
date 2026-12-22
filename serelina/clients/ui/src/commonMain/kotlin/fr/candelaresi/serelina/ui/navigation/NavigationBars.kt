@@ -75,7 +75,7 @@ internal fun NavRail(selected: Tab, onSelect: (Tab) -> Unit, onLog: () -> Unit, 
     Column(
         modifier.fillMaxHeight().barSurface(Edge.End)
             .windowInsetsPadding(barInsets.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical))
-            .width(RailWidth)
+            .width(NavigationKind.Rail.width)
             .verticalScroll(rememberScrollState())
             .padding(vertical = Space.xl),
         horizontalAlignment = Alignment.CenterHorizontally,

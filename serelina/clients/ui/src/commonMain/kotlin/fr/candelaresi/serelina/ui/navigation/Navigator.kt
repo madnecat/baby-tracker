@@ -43,6 +43,12 @@ internal class Navigator(
         this.tab = tab
     }
 
+    /** Affiche Aujourd'hui à son premier écran, même si l'onglet en avait un autre d'ouvert. */
+    fun showToday() {
+        stacks.getValue(Tab.Today).run { removeRange(1, size) }
+        tab = Tab.Today
+    }
+
     /** Ouvre un écran dans l'onglet affiché. Un détail remplace celui déjà ouvert : choisir une autre ligne n'empile rien. */
     fun open(screen: Screen) {
         val stack = stacks.getValue(tab)
