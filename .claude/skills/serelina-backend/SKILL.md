@@ -16,6 +16,7 @@ d'en-tête en français qui dit à quoi il sert et renvoie au doc de `docs/v1/` 
 | Un format de requête ou de réponse, un code d'erreur, un chemin | `shared/api-contract` : classes de données, énumérations, constantes | — (aucune fonction, aucun calcul) |
 | SQL, tables, migrations, dépôts | `backend/persistence` | `domain`, `app` |
 | Route, plugin Ktor, options, e-mails | `backend/app` | — |
+| Un écran des apps | `clients/ui`, un paquet par écran ; appels HTTP dans `ui/api`, couleurs et styles dans `ui/theme` ; `internal` par défaut | `clients/android`, `ios`, `web` (des coquilles). Aucune règle métier |
 
 `architecture-tests` fait échouer la CI si une dépendance interdite apparaît.
 
@@ -64,11 +65,11 @@ d'en-tête en français qui dit à quoi il sert et renvoie au doc de `docs/v1/` 
 
 ## Tests (docs/v1/tests.md)
 
-- `./gradlew check`, la même commande en local et en CI. Docker doit tourner (Testcontainers).
+- `./gradlew check -Pserelina.clients=false`, la même commande en local et en CI (sans l'option, il faut le SDK Android ; les apps ont leur CI). Docker doit tourner (Testcontainers).
 - Données fictives seulement : prénoms d'une liste fixe, e-mails en `@example.test`, dates fixes, hasard à graine fixe. Jamais de copie de la prod.
 - Pas de `sleep` : une attente a toujours une limite (`withTimeout`).
 - La base des tests est un vrai PostgreSQL (`TestPostgres`), avec le compte applicatif `serelina_app`, jamais le superutilisateur (sauf pour les relectures de contrôle).
 
 ## Versions
 
-Toutes dans `serelina/gradle/libs.versions.toml`. L'image PostgreSQL y est aussi, et doit être la même que dans `serelina/compose.yaml` (la CI le vérifie). La version de l'app est dans `serelina/gradle.properties` ; elle ne monte que quand le code de `serelina/` change, jamais pour de la doc.
+Toutes dans `serelina/gradle/libs.versions.toml`. L'image PostgreSQL y est aussi, et doit être la même que dans `serelina/compose.yaml` (la CI le vérifie). La version de l'app est dans `serelina/gradle.properties` ; elle ne monte que quand le code de `serelina/` change, jamais pour de la doc. La répéter dans `serelina/clients/ios/Config/Serelina.xcconfig` (`MARKETING_VERSION`), sinon la CI des apps échoue.

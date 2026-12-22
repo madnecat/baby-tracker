@@ -1,0 +1,2 @@
+// Copier ce fichier en « Signature.local.xcconfig » (ignoré par git), puis mettre l'identifiant de son équipe Apple.
+DEVELOPMENT_TEAM = XXXXXXXXXX

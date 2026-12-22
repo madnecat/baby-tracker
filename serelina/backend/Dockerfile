@@ -13,7 +13,7 @@ COPY backend backend
 COPY architecture-tests architecture-tests
 # Les tests tournent dans la CI (./gradlew check), pas ici.
 RUN --mount=type=cache,target=/root/.gradle \
-    ./gradlew --no-daemon :backend:app:installDist :backend:import-0-20:installDist
+    ./gradlew --no-daemon -Pserelina.clients=false :backend:app:installDist :backend:import-0-20:installDist
 
 FROM eclipse-temurin:25.0.5.1_2-jre-resolute
 # Un utilisateur sans droits, jamais root.

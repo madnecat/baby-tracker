@@ -27,6 +27,10 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
 - (B-114) compte bloqué : en plus de H7.9, H7.13 « Nouveau mot de passe » reçoit aussi `ACCOUNT_BLOCKED`. Le message donne une adresse de contact : un compte bloqué ne peut plus exporter ni supprimer ses données dans l'app.
 - (B-119) H7.6 et H7.8 : « Aujourd'hui et le + seulement » oublie le congélateur ; reprendre le texte de H5.5 (« le congélateur s'il y a des poches »).
 
+- (C-201) contraste du Crème sur le bas du dégradé, à trancher avant de coder : sur H7.1, « Gratuit · open source… », « Se connecter », « Scanner le QR code » et « Français » sont entre 2,6 et 3,8 pour 1, sous le minimum de 4,5. Même défaut en paysage sur l'écran provisoire de C-201 (« Réessayer » descend à 3,5). Pistes : texte Indigo en bas, ou dégradé décalé.
+- (C-201) phrase de marque en anglais, à valider par Thomas : « Log everything one-handed, understand it all at a glance. »
+- (C-201) deux tailles pour le mot-symbole de l'écran de bienvenue : H7.1 (22 px, retenue dans l'app) et `serelina-logo-vertical-sur-fond-sombre.svg` (bien plus grand). Le SVG du mot-symbole rogne aussi le S de quelques dixièmes : agrandir son cadre.
+
 **C-205 (Aujourd'hui)**
 
 - (B-119) carte Congélateur de l'aidant à 0 poche (il vient de prendre la dernière et peut encore annuler) : ne pas écrire « 0 poche · 0 ml · décongeler du lait », mais par exemple « Aucune poche · annuler la décongélation ». L'app la retire d'elle-même à `undoableUntil` : aucun avis n'arrive à ce moment-là.

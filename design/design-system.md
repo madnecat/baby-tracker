@@ -19,7 +19,7 @@ Exceptions autorisées :
 
 - **Transparences des couleurs de texte** : texte-2 et texte-3 (Crème 65 % / 40 % en sombre, Indigo 40 % en clair), voile d'appui et de sélection (8–12 %), fond assombri derrière une feuille (Indigo 40 % en clair, Nuit 60 % en sombre).
 - **Rouge d'alerte `#B3261E`**, usage restreint : actions définitives (supprimer le compte, les données d'un foyer, retirer définitivement un membre, quitter le foyer, supprimer le profil d'un enfant, supprimer un compte en admin) et erreurs bloquantes de saisie (contour et icône du champ ; message rouge en clair, Crème en sombre). Jamais pour un avertissement, une fièvre, une donnée, une décoration, ni pour supprimer une saisie ou jeter une poche.
-- **Dégradé de marque** 165° : indigo → ardoise à 58 % → sable. Réservé à l'identité (icône d'app, favicon, bienvenue, site).
+- **Dégradé de marque** 165° : indigo → ardoise à 58 % → sable. Réservé à l'identité (icône d'app, favicon, bienvenue, site). L'écran de lancement des apps est en Indigo uni : iOS n'y sait pas afficher un dégradé.
 
 ### Thèmes
 

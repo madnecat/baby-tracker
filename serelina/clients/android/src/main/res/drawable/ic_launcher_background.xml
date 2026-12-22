@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Converti depuis design/assets/svg/serelina-android-arriere-plan.svg (VectorDrawable, 108dp). Ne pas editer a la main. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:endX="71.1" android:endY="117.9" android:startX="36.9" android:startY="-9.9" android:type="linear">
+                <item android:color="#FF1A1D3A" android:offset="0"/>
+                <item android:color="#FF3B5A7A" android:offset="0.58"/>
+                <item android:color="#FFC9A46C" android:offset="1"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

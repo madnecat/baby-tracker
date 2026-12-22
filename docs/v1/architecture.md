@@ -28,7 +28,7 @@ baby-tracker/
     ├── build-logic/                   conventions de build partagées (Kotlin, tests, qualité)
     ├── shared/
     │   └── api-contract/              contrat d'API : requêtes, réponses, codes d'erreur, routes
-    │                                  (Kotlin Multiplatform : JVM, Android, iOS, Wasm)
+    │                                  (Kotlin Multiplatform : JVM, lue aussi par Android ; iOS ; Wasm)
     ├── backend/
     │   ├── domain/                    règles métier, Kotlin pur, sans base ni HTTP
     │   ├── persistence/               base, migrations, dépôts
@@ -71,7 +71,7 @@ DDD léger pendant la v1.0, DDD complet après (décision du 2026-12-15) : voir 
 
 - **Gradle (Kotlin DSL)** avec le wrapper versionné, un *version catalog* (`libs.versions.toml`) et un dossier `build-logic` pour ne pas répéter la configuration dans chaque module.
 - **JDK** : la version LTS courante, la même en local, en CI et dans l'image (B-005 fixe les versions et leur suivi).
-- **iOS** : compilé sur le Mac de Thomas (Xcode). La CI ne compile pas iOS (décision déjà prise).
+- **iOS** : la CI compile l'app sans signature, au merge et à la demande, sur un Mac de GitHub (gratuit pour un dépôt public ; décision changée le 2026-12-22 avec C-201, avant, elle ne la compilait pas). L'installation sur un iPhone se fait depuis le Mac de Thomas (Xcode).
 - **Web** : la cible Wasm produit des fichiers statiques, servis par une petite image (serveur HTTP statique non root).
 - La 0.20 garde npm, `node --test` et son `Dockerfile`.
 
@@ -119,7 +119,7 @@ flowchart LR
 3. Le déploiement en test, puis en prod, met à jour l'image dans les manifestes `serelina/deploy/k3s/`. k3s remplace les pods : le nouveau ne reçoit du trafic que lorsque `/health/ready` répond, et l'ancien s'arrête proprement. Choisi en B-116 : Thomas lance `serelina/deploy/k3s/scripts/deploy.sh <commit>` en SSH (sauvegarde, Job de migration, puis les pods). Aucune clé du VPS dans GitHub ; un outil qui suit le dépôt pourra venir après la v1.0 (`operations.md`).
 4. La 0.20 garde ses workflows actuels (`server-image.yml`, `version-bump.yml`), qui ne regardent que ses propres dossiers.
 
-**Versions** : la v1.0 a sa propre version dans `serelina/gradle.properties`, indépendante de celle de l'add-on 0.20 (`config.yaml`). Elle ne monte que quand le code de la v1.0 change, jamais pour de la doc.
+**Versions** : la v1.0 a sa propre version dans `serelina/gradle.properties`, indépendante de celle de l'add-on 0.20 (`config.yaml`). Elle ne monte que quand le code de la v1.0 change, jamais pour de la doc. L'app iPhone la répète dans `serelina/clients/ios/Config/Serelina.xcconfig` (`MARKETING_VERSION`) : changer les deux, la CI des apps le vérifie.
 
 ## Dépôt public : ne rien donner contre la vraie instance
 

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Converti depuis design/assets/svg/serelina-android-monochrome.svg (VectorDrawable, 108dp). Ne pas editer a la main. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="24" android:translateY="24" android:scaleX="0.6" android:scaleY="0.6">
+        <path android:fillColor="#000000" android:pathData="M47.8,15 A2.2,2.2 0,1,0 52.2,15 A2.2,2.2 0,1,0 47.8,15 Z" android:fillAlpha="0.3"/>
+        <path android:fillColor="#000000" android:pathData="M64.85,19.69 A2.65,2.65 0,1,0 70.15,19.69 A2.65,2.65 0,1,0 64.85,19.69 Z" android:fillAlpha="0.36"/>
+        <path android:fillColor="#000000" android:pathData="M77.2,32.5 A3.11,3.11 0,1,0 83.42,32.5 A3.11,3.11 0,1,0 77.2,32.5 Z" android:fillAlpha="0.43"/>
+        <path android:fillColor="#000000" android:pathData="M81.44,50 A3.56,3.56 0,1,0 88.56,50 A3.56,3.56 0,1,0 81.44,50 Z" android:fillAlpha="0.49"/>
+        <path android:fillColor="#000000" android:pathData="M76.29,67.5 A4.02,4.02 0,1,0 84.33,67.5 A4.02,4.02 0,1,0 76.29,67.5 Z" android:fillAlpha="0.55"/>
+        <path android:fillColor="#000000" android:pathData="M63.03,80.31 A4.47,4.47 0,1,0 71.97,80.31 A4.47,4.47 0,1,0 63.03,80.31 Z" android:fillAlpha="0.62"/>
+        <path android:fillColor="#000000" android:pathData="M45.07,85 A4.93,4.93 0,1,0 54.93,85 A4.93,4.93 0,1,0 45.07,85 Z" android:fillAlpha="0.68"/>
+        <path android:fillColor="#000000" android:pathData="M27.12,80.31 A5.38,5.38 0,1,0 37.88,80.31 A5.38,5.38 0,1,0 27.12,80.31 Z" android:fillAlpha="0.75"/>
+        <path android:fillColor="#000000" android:pathData="M13.85,67.5 A5.84,5.84 0,1,0 25.53,67.5 A5.84,5.84 0,1,0 13.85,67.5 Z" android:fillAlpha="0.81"/>
+        <path android:fillColor="#000000" android:pathData="M8.71,50 A6.29,6.29 0,1,0 21.29,50 A6.29,6.29 0,1,0 8.71,50 Z" android:fillAlpha="0.87"/>
+        <path android:fillColor="#000000" android:pathData="M12.94,32.5 A6.75,6.75 0,1,0 26.44,32.5 A6.75,6.75 0,1,0 12.94,32.5 Z" android:fillAlpha="0.94"/>
+        <path android:fillColor="#000000" android:pathData="M25.3,19.69 A7.2,7.2 0,1,0 39.7,19.69 A7.2,7.2 0,1,0 25.3,19.69 Z" android:fillAlpha="1"/>
+        <group android:pivotX="50" android:pivotY="40" android:rotation="0">
+            <path android:fillColor="#000000" android:pathData="M42.6,40 A7.4,9.5 0,1,0 57.4,40 A7.4,9.5 0,1,0 42.6,40 Z" android:fillAlpha="1"/>
+        </group>
+        <group android:pivotX="59.51" android:pivotY="46.91" android:rotation="72">
+            <path android:fillColor="#000000" android:pathData="M52.11,46.91 A7.4,9.5 0,1,0 66.91,46.91 A7.4,9.5 0,1,0 52.11,46.91 Z" android:fillAlpha="1"/>
+        </group>
+        <group android:pivotX="55.88" android:pivotY="58.09" android:rotation="144">
+            <path android:fillColor="#000000" android:pathData="M48.48,58.09 A7.4,9.5 0,1,0 63.28,58.09 A7.4,9.5 0,1,0 48.48,58.09 Z" android:fillAlpha="1"/>
+        </group>
+        <group android:pivotX="44.12" android:pivotY="58.09" android:rotation="216">
+            <path android:fillColor="#000000" android:pathData="M36.72,58.09 A7.4,9.5 0,1,0 51.52,58.09 A7.4,9.5 0,1,0 36.72,58.09 Z" android:fillAlpha="1"/>
+        </group>
+        <group android:pivotX="40.49" android:pivotY="46.91" android:rotation="288">
+            <path android:fillColor="#000000" android:pathData="M33.09,46.91 A7.4,9.5 0,1,0 47.89,46.91 A7.4,9.5 0,1,0 33.09,46.91 Z" android:fillAlpha="1"/>
+        </group>
+    </group>
+</vector>

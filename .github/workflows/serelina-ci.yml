@@ -1,12 +1,12 @@
-# CI de la v1.0 (docs/v1/tests.md). Ne tourne que si serelina/ ou les scénarios Postman changent ; la CI de la 0.20 ne change pas.
+# CI de la v1.0 (docs/v1/tests.md). Ne tourne que si serelina/ (hors apps : serelina-clients-ci.yml) ou les scénarios Postman changent ; la CI de la 0.20 ne change pas.
 name: serelina-ci
 on:
   pull_request:
     branches: [main]
-    paths: ["serelina/**", "docs/v1/postman/*.json", ".github/workflows/serelina-ci.yml"]
+    paths: ["serelina/**", "!serelina/clients/**", "docs/v1/postman/*.json", ".github/workflows/serelina-ci.yml"]
   push:
     branches: [main]
-    paths: ["serelina/**", "docs/v1/postman/*.json", ".github/workflows/serelina-ci.yml"]
+    paths: ["serelina/**", "!serelina/clients/**", "docs/v1/postman/*.json", ".github/workflows/serelina-ci.yml"]
   workflow_dispatch:
 
 permissions:
@@ -69,7 +69,7 @@ jobs:
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v6
       - name: Tests, test d'architecture, rapport de couverture
-        run: ./gradlew check koverHtmlReport --no-daemon
+        run: ./gradlew check koverHtmlReport --no-daemon -Pserelina.clients=false
       - name: Rapports en cas d'échec
         if: failure()
         uses: actions/upload-artifact@v7

@@ -1,6 +1,6 @@
 # Serelina v1.0
 
-Le backend et (bientôt) les apps de la v1.0. La 0.20 est à la racine du dépôt et n'est pas touchée.
+Le backend et les apps de la v1.0. La 0.20 est à la racine du dépôt et n'est pas touchée.
 Les décisions sont dans [`docs/v1/`](../docs/v1/) : techno ([ADR-001](../docs/v1/adr-001-backend.md)), [architecture](../docs/v1/architecture.md), [logs](../docs/v1/logs.md), [tests](../docs/v1/tests.md), [contrat d'API](../docs/v1/api.md).
 
 ## Lancer la v1 en local
@@ -63,13 +63,31 @@ Le schéma est décrit dans [`docs/v1/base-de-donnees.md`](../docs/v1/base-de-do
 ## Tests
 
 ```sh
-./gradlew check          # macOS, Linux
-gradlew.bat check        # Windows
+./gradlew check -Pserelina.clients=false      # macOS, Linux
+gradlew.bat check -Pserelina.clients=false    # Windows
 ```
 
 Il faut Docker qui tourne (les tests lancent un vrai PostgreSQL avec Testcontainers). Le JDK 25 est téléchargé tout seul par Gradle s'il n'est pas installé. Rapport de couverture : `./gradlew koverHtmlReport`, puis `build/reports/kover/html/index.html` dans chaque module.
 
 La CI (`.github/workflows/serelina-ci.yml`) lance la même commande à chaque PR qui touche `serelina/`, puis construit l'image, la lance avec `docker compose` et joue les scénarios Postman. Au merge dans `main`, elle publie aussi l'image dans GHCR (`ghcr.io/madnecat/serelina-backend`).
+
+## Les apps
+
+Le code commun (écrans, appels à l'API) est dans `clients/ui`. Chaque app n'est qu'une coquille qui l'affiche. En termes .NET : `clients/ui` est la bibliothèque de classes, les trois apps sont les projets exécutables qui la référencent.
+
+| App | Lancer | Il faut |
+|---|---|---|
+| iPhone | ouvrir `clients/ios/Serelina.xcodeproj` dans Xcode, choisir un simulateur, ▶ | un Mac Apple Silicon, Xcode 27, un JDK 17 ou plus |
+| Android | `./gradlew :clients:android:installDebug`, émulateur ouvert | le SDK Android (Android Studio) |
+| Web | `./gradlew :clients:web:wasmJsBrowserDevelopmentRun`, puis http://localhost:8092 | l'API de `docker compose up` (l'API en ligne refuse les appels venus de localhost) |
+
+Les apps Android et iPhone parlent à l'API en ligne (`https://api-serelina.candelaresi.fr`). En debug, leur identifiant finit par `.dev`.
+
+**Sur un vrai iPhone** : copier `clients/ios/Config/Signature.local.xcconfig.exemple` en `Signature.local.xcconfig` et y mettre l'identifiant de son équipe Apple. Ce fichier est ignoré par git. Avec un compte Apple gratuit, l'app cesse de s'ouvrir au bout de 7 jours : il suffit de la relancer depuis Xcode.
+
+**Sans SDK Android** : `-Pserelina.clients=false` retire les apps du build. `./gradlew check` a alors les mêmes besoins qu'avant.
+
+La CI des apps (`.github/workflows/serelina-clients-ci.yml`) compile Android et le web, et joue les tests de `clients/ui`. L'app iPhone n'y est compilée qu'au merge et à la demande, sans signature. La CI ne lance pas les apps : avant de merger un changement, ouvrir l'app sur un vrai iPhone depuis le Mac.
 
 ## Le déploiement (VPS, k3s)
 
@@ -84,6 +102,9 @@ Manifestes dans [`deploy/k3s/`](deploy/k3s/), image de la sauvegarde dans [`depl
 | `backend/persistence` | PostgreSQL : pool de connexions, comptes, migrations (Flyway), foyer déclaré par transaction ; builders de données fictives et foyer de démo (`testFixtures`) | `domain` |
 | `backend/app` | Ktor : routes, options, logs, santé, erreurs, OpenAPI ; point d'entrée | tout le backend |
 | `backend/import-0-20` | L'import des foyers de la 0.20 (B-117), une commande à part, lancée à la main sur le VPS ; à supprimer après la bascule de toutes les familles | `domain`, `persistence` |
+| `clients/ui` | Le code commun des apps : écrans en Compose Multiplatform, client HTTP, textes | `api-contract` |
+| `clients/android`, `clients/web` | Les apps Android et web (Wasm, bêta) | `clients/ui` |
+| `clients/ios` | Le projet Xcode de l'app iPhone et iPad (pas un module Gradle) | `clients/ui`, en framework |
 | `architecture-tests` | Vérifie les règles de dépendance ci-dessus (Konsist) | — |
 | `build-logic` | Réglages Gradle communs (JDK, tests en fuseau `Asia/Kolkata`, couverture) | — |
 

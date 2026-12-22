@@ -74,6 +74,21 @@ class ArchitectureTest {
     }
 
     @Test
+    fun `les apps ne connaissent que le contrat d'API et clients-ui`() {
+        mapOf(
+            "clients/ui" to listOf("contract", "ui"),
+            "clients/android" to listOf("contract", "ui", "android"),
+            "clients/web" to listOf("contract", "ui", "web"),
+        ).forEach { (module, packages) ->
+            val allowed = packages.map { "fr.candelaresi.serelina.$it." }
+            val bad = importsOf(module).filter { (_, name) ->
+                name.startsWith("fr.candelaresi.serelina.") && allowed.none(name::startsWith)
+            }
+            check(bad.isEmpty()) { "$module importe : $bad" }
+        }
+    }
+
+    @Test
     fun `chaque module garde son paquet`() {
         mapOf(
             "shared/api-contract" to "fr.candelaresi.serelina.contract",
@@ -81,6 +96,9 @@ class ArchitectureTest {
             "backend/persistence" to "fr.candelaresi.serelina.persistence",
             "backend/app" to "fr.candelaresi.serelina.app",
             "backend/import-0-20" to "fr.candelaresi.serelina.legacy",
+            "clients/ui" to "fr.candelaresi.serelina.ui",
+            "clients/android" to "fr.candelaresi.serelina.android",
+            "clients/web" to "fr.candelaresi.serelina.web",
         ).forEach { (module, pkg) ->
             filesOf(module).assertTrue(testName = "paquet de $module") { (it.packagee?.name ?: "").startsWith(pkg) }
         }

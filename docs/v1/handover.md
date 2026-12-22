@@ -1,4 +1,4 @@
-# Handover — où on en est (2026-12-22, B-119 faite)
+# Handover — où on en est (2026-12-22, C-201 en PR)
 
 ## Où on en est
 
@@ -87,13 +87,23 @@
 - **Reste de B-119** :
   - supprimer la colonne `households.freezer_enabled` par une migration, dans une version livrée **après** la mise en ligne de la 0.17.0 (la 0.16.0 lit encore cette colonne). Pas de carte pour l'instant ;
   - à régler avant C-209 (Écran Foyer et congélateur) : une personne retirée qui a noté quelque chose dans son nouveau foyer ne peut plus être réinvitée (`ALREADY_IN_HOUSEHOLD`).
-- **Prochaine carte** : C-201 (projet Kotlin Multiplatform), sur feu vert de Thomas (une carte à la fois). Voir `plan.md`.
+- **C-201 (projet Kotlin Multiplatform) : en PR** (0.18.0, 2026-12-22). Le squelette des trois apps, dans `serelina/clients/` : `ui` (code commun : écrans, client HTTP, textes en français et en anglais), `android`, `web` (Wasm) et `ios` (projet Xcode). Un premier écran affiche la marque et la version du serveur (`GET /v1/version`). Mode d'emploi : `serelina/README.md`, « Les apps ».
+  - **Deux CI séparées** : `serelina-ci.yml` (backend, avec `-Pserelina.clients=false`) et `serelina-clients-ci.yml` (Android et web ; au merge et à la demande seulement, l'app iPhone sans signature sur un Mac de GitHub, pour ne jamais bloquer une PR). Avant de merger un changement des apps, l'ouvrir sur l'iPhone depuis le Mac.
+  - **Android lit la version JVM de `api-contract`** (compilée pour Java 17) : le backend et son image n'ont pas besoin du SDK Android.
+  - **Onde Material retirée sur iOS** (`platformHasRipple`). L'atténuation à l'appui → **C-202** (Design system en Compose).
+  - **Signature iOS** : l'équipe Apple est dans `clients/ios/Config/Signature.local.xcconfig`, jamais commité. Les versions debug ont un identifiant en `.dev`, pour ne pas réserver l'identifiant final.
+  - **À savoir** : Android et iPhone parlent à l'API **en ligne**, même en debug. À régler au début de **C-216** (Accès à l'API côté app), avant tout essai d'inscription.
+  - **Version** : elle s'écrit dans `serelina/gradle.properties` **et** `clients/ios/Config/Serelina.xcconfig`, sinon la CI des apps échoue.
+  - **À faire avant de mettre l'app web en ligne** : commiter le fichier qui fige les versions npm de son build (`kotlin-js-store/`).
+  - **Trois relectures faites** ; ce qui reste pour le design (contraste en paysage et sur la maquette H7.1, phrase anglaise à valider) est dans `design/todo.md`, C-204.
+  - **Reporté de C-201** : identifiant d'app définitif (`fr.candelaresi.serelina` en attendant) → **HB-002** (Identifiant d'app, nom sur les stores, recherche de marque) ; connexion, erreurs par code, temps réel → **C-216** (accès à l'API côté app) ; police Inter, thèmes, composants → **C-202** ; image et mise en ligne de l'app web (`plan.md`, « Cartes à ajouter ») → pas de carte, le web vient après Android et iOS.
+- **Prochaine carte** : C-202 (Design system en Compose), sur feu vert de Thomas (une carte à la fois). Voir `plan.md`.
 - **Mise en ligne de la 0.7.0** : sur le VPS, dans `~/serelina` : `git pull` puis `serelina/deploy/k3s/scripts/deploy.sh c5b3da83bb5e9bfbd7d9d339707ea51f629452c7` (commit de merge de la PR #54 ; la migration `V005` passe avant les pods).
 - La 0.20 tourne sur le **VPS** (Docker Compose), pas sur le Pi : le skill `deploy` du dépôt est à mettre à jour (il vise encore le Pi ; la v1 se déploie avec `operations.md`).
 
 ## L'environnement de Thomas
 
-- **Mac** : le dépôt est dans `~/Documents/workspace/baby-tracker`, ouvert dans VS Code ; Docker Desktop installé. Pour lancer la v1 : `cd serelina && docker compose up --build`, puis http://localhost:8090/docs.
+- **Mac** : le dépôt est dans `~/workspace/baby-tracker` (plus dans Documents : iCloud abîmait le dépôt), ouvert dans VS Code ; Docker Desktop installé. Pour lancer la v1 : `cd serelina && docker compose up --build`, puis http://localhost:8090/docs.
 - **PC Windows** : IntelliJ prévu pour le Kotlin ; Docker Desktop (WSL 2) pour les tests.
 - **Pour Claude** : le shell qui travaille dans le dossier local de Thomas n'atteint pas GitHub (refusé par le proxy). On code dans un clone cloud, on pousse une branche et on ouvre la PR ; Thomas fait `git pull` de son côté.
 - Le build Docker complet ne passe pas dans le conteneur cloud de Claude (réseau) : il est vérifié par la CI au merge.
