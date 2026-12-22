@@ -76,5 +76,23 @@ services:
     ports:
       - "127.0.0.1:8025:8025"
 
+  # Les scénarios Postman (docs/v1/postman/), joués par newman, le Postman en ligne de commande.
+  # Pas lancé par `docker compose up` (profil à part) : `docker compose run --rm scenarios`. La CI fait pareil.
+  scenarios:
+    image: postman/newman:6.1.3-alpine
+    profiles: ["scenarios"]
+    command:
+      - run
+      - serelina-e2e.postman_collection.json
+      - --environment=serelina-local.postman_environment.json
+      # Dans le réseau Docker, les services se joignent par leur nom, pas par localhost.
+      - --env-var=baseUrl=http://api:8080
+      - --env-var=mailpitUrl=http://mailpit:8025
+    volumes:
+      - ../docs/v1/postman:/etc/newman:ro
+    depends_on:
+      api:
+        condition: service_healthy
+
 volumes:
   db:
