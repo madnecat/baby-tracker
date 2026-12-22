@@ -1,0 +1,218 @@
+package fr.candelaresi.serelina.ui.navigation
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import fr.candelaresi.serelina.ui.provisional.ProvisionalMain
+import fr.candelaresi.serelina.ui.theme.ThemeMode
+import kotlin.test.Test
+
+private val Phone = 390.dp
+private val Tablet = 768.dp
+private val Computer = 1440.dp
+
+/** La navigation, avec ses écrans provisoires. Les tests s'affichent en français ou en anglais selon la machine. */
+@OptIn(ExperimentalTestApi::class)
+class MainShellTest {
+    private var width by mutableStateOf(Phone)
+    private val systemBack = DirectNavigationEventInput()
+
+    private fun ComposeUiTest.show(from: Dp) {
+        width = from
+        setContent {
+            LocalNavigationEventDispatcherOwner.current!!.navigationEventDispatcher.addInput(systemBack)
+            Box(Modifier.requiredSize(width, 900.dp)) { ProvisionalMain(ThemeMode.Light, {}, {}) }
+        }
+    }
+
+    /** Une fenêtre qui contient la plus grande taille testée : au-delà du bord, un clic serait refusé. */
+    private fun onLargeWindow(test: suspend ComposeUiTest.() -> Unit) =
+        runDesktopComposeUiTest(width = 1440, height = 900) { test() }
+
+    private fun ComposeUiTest.resize(to: Dp) {
+        width = to
+        waitForIdle()
+    }
+
+    private fun ComposeUiTest.back() {
+        runOnIdle { systemBack.backCompleted() }
+        waitForIdle()
+    }
+
+    private fun ComposeUiTest.tab(french: String, english: String): SemanticsNodeInteraction =
+        onNode(isSelectable() and (hasText(french) or hasText(english)))
+
+    private fun ComposeUiTest.log() = onNode(
+        hasClickAction() and (hasContentDescription("Noter") or hasContentDescription("Log") or hasText("Noter") or hasText("Log")),
+    )
+
+    private fun ComposeUiTest.openJournalEntry() {
+        tab("Journal", "Journal").performClick()
+        onNodeWithText("Vitamine D").performClick()
+    }
+
+    private fun ComposeUiTest.openBottle() {
+        log().performClick()
+        onNodeWithText("Biberon").performClick()
+    }
+
+    /** Par l'avatar : à appeler en largeur de téléphone ou de tablette. */
+    private fun ComposeUiTest.openSettings() {
+        onNode(hasContentDescription("Léa", substring = true) and hasClickAction()).performClick()
+        onNodeWithText("Réglages").performClick()
+    }
+
+    @Test
+    fun un_detail_prend_tout_l_ecran_du_telephone_et_le_retour_ramene_a_la_liste() = onLargeWindow {
+        show(Phone)
+        openJournalEntry()
+        onNodeWithText("notée par Thomas").assertIsDisplayed()
+        onNodeWithText("09:30").assertDoesNotExist()
+        back()
+        onNodeWithText("notée par Thomas").assertDoesNotExist()
+        onNodeWithText("09:30").assertIsDisplayed()
+    }
+
+    @Test
+    fun chaque_onglet_garde_son_ecran_et_le_toucher_deux_fois_ramene_au_premier() = onLargeWindow {
+        show(Phone)
+        openJournalEntry()
+        tab("Tendances", "Trends").performClick()
+        onNodeWithText("Graphique d’exemple 1").assertIsDisplayed()
+        tab("Journal", "Journal").performClick()
+        onNodeWithText("notée par Thomas").assertIsDisplayed()
+        tab("Journal", "Journal").performClick()
+        onNodeWithText("notée par Thomas").assertDoesNotExist()
+    }
+
+    @Test
+    fun ouvrir_un_pliant_met_le_detail_a_cote_de_la_liste_sans_rien_perdre() = onLargeWindow {
+        show(Phone)
+        openJournalEntry()
+        onNodeWithText("Rassasiée").performClick()
+        resize(Tablet)
+        tab("Journal", "Journal").assertIsSelected()
+        onNodeWithText("notée par Thomas").assertIsDisplayed()
+        onNodeWithText("09:30").assertIsDisplayed()
+        onNodeWithText("Rassasiée").assertIsSelected()
+        resize(Phone)
+        onNodeWithText("09:30").assertDoesNotExist()
+        onNodeWithText("Rassasiée").assertIsSelected()
+    }
+
+    @Test
+    fun la_saisie_en_cours_passe_de_la_feuille_au_panneau_et_revient() = onLargeWindow {
+        show(Phone)
+        openBottle()
+        onNodeWithText("+10").performClick()
+        onNodeWithText("130", substring = true).assertIsDisplayed()
+        listOf(Tablet, Computer, Phone).forEach {
+            resize(it)
+            onNodeWithText("130", substring = true).assertIsDisplayed()
+        }
+    }
+
+    /** Sur Android, plier ou déplier recrée tout l'écran : il ne reste que ce qui a été sauvegardé. */
+    @Test
+    fun la_saisie_en_cours_survit_a_un_ecran_recree() = onLargeWindow {
+        var saved by mutableStateOf<SaveableStateRegistry?>(SaveableStateRegistry(restoredValues = null) { true })
+        setContent {
+            saved?.let {
+                CompositionLocalProvider(LocalSaveableStateRegistry provides it) {
+                    Box(Modifier.requiredSize(width, 900.dp)) { ProvisionalMain(ThemeMode.Light, {}, {}) }
+                }
+            }
+        }
+        openBottle()
+        onNodeWithText("+10").performClick()
+        val values = runOnIdle { saved!!.performSave() }
+        saved = null
+        waitForIdle()
+        width = Tablet
+        saved = SaveableStateRegistry(restoredValues = values) { true }
+        onNodeWithText("130", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun une_saisie_fermee_ne_revient_pas_a_la_suivante() = onLargeWindow {
+        show(Tablet)
+        repeat(2) {
+            openBottle()
+            onNodeWithText("120", substring = true).assertIsDisplayed()
+            onNodeWithText("+10").performClick()
+            back()
+        }
+    }
+
+    @Test
+    fun le_retour_ferme_le_panneau_avant_l_ecran() = onLargeWindow {
+        show(Phone)
+        tab("Journal", "Journal").performClick()
+        openSettings()
+        resize(Computer)
+        tab("Foyer", "Household").performClick()
+        log().performClick()
+        // En large, l'écran reste utilisable à côté du panneau. Le Journal, affiché après, a lui aussi un retour possible.
+        tab("Journal", "Journal").performClick()
+        onNodeWithText("Tummy time").assertIsDisplayed()
+        back()
+        onNodeWithText("Tummy time").assertDoesNotExist()
+        onNodeWithText("Apparence").assertIsDisplayed()
+    }
+
+    @Test
+    fun un_aidant_n_a_ni_onglets_ni_parents_mais_garde_les_reglages() = onLargeWindow {
+        show(Phone)
+        openSettings()
+        onNodeWithText("Aidant").performClick()
+        tab("Journal", "Journal").assertDoesNotExist()
+        log().assertDoesNotExist()
+        back()
+        listOf(Phone, Tablet, Computer).forEach {
+            resize(it)
+            log().assertIsDisplayed()
+        }
+        onNode(hasContentDescription("Nounou", substring = true) and hasClickAction()).performClick()
+        onNodeWithText("Tom").assertIsDisplayed()
+        onNodeWithText("Maman").assertDoesNotExist()
+        onNodeWithText("Réglages").assertIsDisplayed()
+    }
+
+    @Test
+    fun le_rappel_du_minuteur_suit_partout_sauf_dans_aujourd_hui() = onLargeWindow {
+        show(Phone)
+        openSettings()
+        onNodeWithText("Un").performClick()
+        listOf(Phone, Tablet, Computer).forEach {
+            resize(it)
+            onNodeWithText("Tétée · gauche").assertIsDisplayed()
+        }
+        // Les Réglages sont restés ouverts dans Aujourd'hui : le rappel mène quand même à son premier écran.
+        tab("Journal", "Journal").performClick()
+        onNodeWithText("Tétée · gauche").performClick()
+        onNodeWithText("Tétée · gauche").assertDoesNotExist()
+        onNodeWithText("Tétée · gauche (minuteur d’exemple)").assertIsDisplayed()
+    }
+}

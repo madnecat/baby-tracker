@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -51,7 +52,7 @@ internal fun ListCard(modifier: Modifier = Modifier, content: @Composable Column
  * Une ligne de liste, à poser dans une [ListCard]. Un seul arrêt du lecteur d'écran.
  *
  * [destructive] : en rouge, sans chevron. [divider] : un filet en bas, à mettre sur toutes les lignes sauf la
- * dernière.
+ * dernière. [selected] : la ligne dont le détail est affiché à côté (tablette, ordinateur).
  */
 @Composable
 internal fun ListRow(
@@ -62,6 +63,7 @@ internal fun ListRow(
     icon: DrawableResource? = null,
     destructive: Boolean = false,
     divider: Boolean = false,
+    selected: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
     val colors = Serelina.colors
@@ -74,7 +76,10 @@ internal fun ListRow(
             .then(
                 // Sans clic, `mergeDescendants` regroupe les textes, comme `clickable` le fait de lui-même.
                 if (onClick == null) Modifier.semantics(mergeDescendants = true) {}
-                else Modifier.pressArea(Modifier.clickable(role = Role.Button, onClick = onClick)),
+                else Modifier.pressArea(
+                    Modifier.clickable(role = Role.Button, onClick = onClick)
+                        .then(if (selected) Modifier.background(colors.selected).semantics { this.selected = true } else Modifier),
+                ),
             )
             .drawBehind {
                 if (divider) {

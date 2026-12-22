@@ -31,21 +31,6 @@ import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
 import org.jetbrains.compose.resources.DrawableResource
 
-/** La hauteur d'un bouton. C'est un minimum : il grandit avec la taille de texte du téléphone. */
-internal enum class ButtonSize(val minHeight: Dp) {
-    /** Dans une carte. */
-    Card(44.dp),
-
-    /** Les − et + d'un réglage. */
-    Step(Sizes.touch),
-
-    /** En bas d'une feuille ou d'un écran. */
-    Sheet(52.dp),
-
-    /** La plage de nuit : une seule main, dans le noir (planche H1.15). */
-    Night(64.dp),
-}
-
 /** Le bouton principal, plein. Un seul par écran ou par carte. */
 @Composable
 internal fun PrimaryButton(
@@ -161,17 +146,17 @@ private fun PillButton(
         modifier.heightIn(min = size.minHeight),
         if (enabled) look else disabledLook(),
         enabled = enabled,
-        padding = PaddingValues(horizontal = Space.l, vertical = Space.s),
-    ) { ButtonLabel(text, icon, large = size == ButtonSize.Night) }
+        padding = PaddingValues(horizontal = size.sidePadding, vertical = Space.s),
+    ) { ButtonLabel(text, icon, size.iconSize, size.large) }
 }
 
-/** Le libellé, avec son icône devant s'il y en a une. [large] : la plage de nuit. */
+/** Le libellé, avec son icône devant s'il y en a une. [large] : voir [ButtonSize]. */
 @Composable
-private fun ButtonLabel(text: String, icon: DrawableResource?, large: Boolean = false) = Row(
+private fun ButtonLabel(text: String, icon: DrawableResource?, iconSize: Dp = 18.dp, large: Boolean = false) = Row(
     horizontalArrangement = Arrangement.spacedBy(if (large) 10.dp else Space.s),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    if (icon != null) Icon(icon, label = null, size = if (large) 22.dp else 18.dp)
+    if (icon != null) Icon(icon, label = null, size = iconSize)
     Text(text, style = if (large) Serelina.type.title else Serelina.type.button, textAlign = TextAlign.Center)
 }
 

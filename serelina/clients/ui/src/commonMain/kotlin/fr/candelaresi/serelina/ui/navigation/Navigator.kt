@@ -1,0 +1,91 @@
+package fr.candelaresi.serelina.ui.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSerializable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.savedstate.compose.serialization.serializers.SnapshotStateListSerializer
+
+/**
+ * Où en est l'app : l'onglet affiché, les écrans ouverts dans chaque onglet, et le panneau.
+ *
+ * Chaque onglet garde sa pile : on y revient là où on l'avait laissé. Les écrans appellent ces fonctions, et l'affichage
+ * suit.
+ */
+@Stable
+internal class Navigator(
+    tab: MutableState<Tab>,
+    panel: MutableState<Panel?>,
+    private val stacks: Map<Tab, SnapshotStateList<Screen>>,
+) {
+    // `by` délègue à l'état observé : lire `tab` dans un écran l'abonne à ses changements.
+    var tab by tab
+        private set
+
+    var panel by panel
+        private set
+
+    val current: Screen get() = stack(tab).last()
+
+    fun stack(tab: Tab): List<Screen> = stacks.getValue(tab)
+
+    /** Affiche un onglet. Toucher celui déjà affiché ramène à son premier écran, l'usage sur iPhone et Android. */
+    fun select(tab: Tab) {
+        if (tab == this.tab) stacks.getValue(tab).run { removeRange(1, size) }
+        this.tab = tab
+    }
+
+    /** Affiche Aujourd'hui à son premier écran, même si l'onglet en avait un autre d'ouvert. */
+    fun showToday() {
+        stacks.getValue(Tab.Today).run { removeRange(1, size) }
+        tab = Tab.Today
+    }
+
+    /** Ouvre un écran dans l'onglet affiché. Un détail remplace celui déjà ouvert : choisir une autre ligne n'empile rien. */
+    fun open(screen: Screen) {
+        val stack = stacks.getValue(tab)
+        when {
+            // Un double appui n'ouvre pas deux fois le même écran.
+            stack.last() == screen -> Unit
+            screen.isDetail && stack.last().isDetail -> stack[stack.lastIndex] = screen
+            else -> stack.add(screen)
+        }
+    }
+
+    /** Ferme [from]. Un double appui n'en ferme pas deux : pendant qu'il sort, l'écran n'est déjà plus le dernier. */
+    fun back(from: Screen = current) {
+        val stack = stacks.getValue(tab)
+        if (stack.size > 1 && stack.last() == from) stack.removeAt(stack.lastIndex)
+    }
+
+    fun openPanel(panel: Panel) {
+        this.panel = panel
+    }
+
+    fun closePanel() {
+        panel = null
+    }
+}
+
+/** L'état survit à une rotation, à un pliant qu'on ouvre, et à l'arrêt de l'app en arrière-plan par Android. */
+@Composable
+internal fun rememberNavigator(): Navigator {
+    val tab = rememberSaveable { mutableStateOf(Tab.Today) }
+    val panel = rememberSaveable { mutableStateOf<Panel?>(null) }
+    val stacks = Tab.entries.associateWith { root ->
+        key(root) {
+            rememberSerializable(serializer = SnapshotStateListSerializer(Screen.serializer())) {
+                mutableStateListOf(Screen.Root(root))
+            }
+        }
+    }
+    return remember { Navigator(tab, panel, stacks) }
+}

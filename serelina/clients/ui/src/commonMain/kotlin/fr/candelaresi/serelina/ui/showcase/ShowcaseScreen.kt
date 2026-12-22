@@ -14,18 +14,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import fr.candelaresi.serelina.ui.SystemBars
 import fr.candelaresi.serelina.ui.components.IconAction
+import fr.candelaresi.serelina.ui.components.ListCard
+import fr.candelaresi.serelina.ui.components.ListRow
 import fr.candelaresi.serelina.ui.components.SegmentedControl
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.action_close
@@ -40,15 +36,17 @@ import org.jetbrains.compose.resources.stringResource
  * La page de démonstration du design system, dans les versions de test : tous les composants, à comparer aux planches
  * (design/canvas, Ref-* et HF-*). Un composant neuf s'ajoute ici en même temps.
  *
+ * Elle mène aussi à la navigation, avec des écrans provisoires.
+ *
  * Ses textes sont des exemples, en français seulement : ils ne passent pas par les traductions.
  */
 @Composable
-internal fun ShowcaseScreen(onClose: () -> Unit, onSystemBars: (SystemBars) -> Unit) {
-    var mode by rememberSaveable { mutableStateOf(ThemeMode.Light) }
-    LaunchedEffect(mode) {
-        val dark = mode != ThemeMode.Light
-        onSystemBars(SystemBars(lightTopIcons = dark, lightBottomIcons = dark))
-    }
+internal fun ShowcaseScreen(
+    mode: ThemeMode,
+    onMode: (ThemeMode) -> Unit,
+    onClose: () -> Unit,
+    onOpenNavigation: () -> Unit,
+) {
     SerelinaTheme(mode) {
         Column(
             Modifier.fillMaxSize().background(Serelina.surface.background).safeDrawingPadding(),
@@ -56,11 +54,14 @@ internal fun ShowcaseScreen(onClose: () -> Unit, onSystemBars: (SystemBars) -> U
         ) {
             // Une colonne de téléphone, même sur une tablette ou sur le web.
             val column = Modifier.widthIn(max = 420.dp).padding(horizontal = Space.l)
-            Header(mode, { mode = it }, onClose, column)
+            Header(mode, onMode, onClose, column)
             Column(
                 Modifier.verticalScroll(rememberScrollState()).then(column).padding(vertical = Space.xl),
                 Arrangement.spacedBy(Space.xxl),
             ) {
+                Section("Navigation") {
+                    ListCard { ListRow("Onglets, retour et panneau", onClick = onOpenNavigation) }
+                }
                 SheetsSection()
                 ButtonsSection()
                 ChoicesSection()

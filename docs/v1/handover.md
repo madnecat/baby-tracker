@@ -1,4 +1,4 @@
-# Handover — où on en est (2026-12-22, C-202 en PR)
+# Handover — où on en est (2026-12-22, C-203 en PR)
 
 ## Où on en est
 
@@ -97,7 +97,7 @@
   - **À faire avant de mettre l'app web en ligne** : commiter le fichier qui fige les versions npm de son build (`kotlin-js-store/`).
   - **Trois relectures faites** ; ce qui reste pour le design (contraste en paysage et sur la maquette H7.1, phrase anglaise à valider) est dans `design/todo.md`, C-204.
   - **Reporté de C-201** : identifiant d'app définitif (`fr.candelaresi.serelina` en attendant) → **HB-002** (Identifiant d'app, nom sur les stores, recherche de marque) ; connexion, erreurs par code, temps réel → **C-216** (accès à l'API côté app) ; police Inter, thèmes, composants → **C-202** ; image et mise en ligne de l'app web (`plan.md`, « Cartes à ajouter ») → pas de carte, le web vient après Android et iOS.
-- **C-202 (Design system en Compose) : en PR** (0.19.0, 2026-12-22). Dans `serelina/clients/ui` : `theme` (couleurs, thèmes clair, sombre et nuit, police Inter, espacements), `components` (les composants) et `showcase` (la page de démonstration).
+- **C-202 (Design system en Compose) : fait**, PR #82 mergée le 2026-12-22 (0.19.0). Dans `serelina/clients/ui` : `theme` (couleurs, thèmes clair, sombre et nuit, police Inter, espacements), `components` (les composants) et `showcase` (la page de démonstration).
   - **Ouvrir la page de démonstration** : version de test (debug), appui long sur le logo de l'écran de bienvenue. L'app publiée ne l'ouvre pas.
   - **Écrire un écran** : prendre les composants de `components`, les couleurs par `Serelina.colors` et `Serelina.surface`, jamais un composant Material nu ni une couleur en dur. Un composant neuf s'ajoute à la page de démonstration.
   - **Effet d'appui de l'iPhone** : `FadeIndication.kt`, posé une fois par le thème. `clickable` s'écrit avant `background`, sinon l'effet ne se voit pas.
@@ -107,8 +107,16 @@
   - **Comparée par Thomas aux planches sur son iPhone**, et regardée sur le web du petit téléphone à l'ordinateur. Android n'a pas été essayé sur un téléphone.
   - **Un téléphone reste en portrait** (iPhone et Android), une tablette tourne librement.
   - **VoiceOver, TalkBack et grand texte** : codés et testés sur la JVM, mais pas essayés sur un téléphone → **P-19** (Accessibilité : lecteur d'écran et grand texte), après la v1.0.
-  - **Reporté de C-202** : frises et graphiques, avec l'écran qui fournit leurs données → **C-205** (Aujourd'hui), **C-207** (Journal), **C-208** (Tendances) ; thème « Auto » qui suit le téléphone → **C-210** (Réglages) : sur l'iPhone, `SerelinaApp.swift` impose le thème pour colorer l'heure et la batterie, donc Compose ne voit pas le réglage du téléphone ; en-tête de feuille sur tablette et retour d'Android depuis la page de démonstration → **C-203** (Navigation et tailles d'écran).
-- **Prochaine carte** : C-203 (Navigation et tailles d'écran), sur feu vert de Thomas (une carte à la fois). Voir `plan.md`.
+  - **Reporté de C-202** : frises et graphiques, avec l'écran qui fournit leurs données → **C-205** (Aujourd'hui), **C-207** (Journal), **C-208** (Tendances) ; thème « Auto » qui suit le téléphone → **C-210** (Réglages) : sur l'iPhone, `SerelinaApp.swift` impose le thème pour colorer l'heure et la batterie, donc Compose ne voit pas le réglage du téléphone ; en-tête de feuille sur tablette et retour d'Android depuis la page de démonstration → **faits en C-203**.
+- **C-203 (Navigation et tailles d'écran) : en PR** (0.20.0, 2026-12-22). Dans `serelina/clients/ui`, paquet `navigation` : barre d'onglets, rail, barre latérale, panneau de saisie, liste et détail côte à côte.
+  - **L'essayer** : page de démonstration, puis « Onglets, retour et panneau ». Les écrans sont provisoires (paquet `provisional`, versions de test seulement) : chaque carte d'écran remplace le sien, et le paquet disparaît avec le dernier. Ses Réglages permettent de passer en aidant et de lancer un ou deux minuteurs d'exemple.
+  - **Bibliothèque** : Navigation 3 de JetBrains. Elle fournit le geste de retour de l'iPhone (glisser depuis le bord gauche), le retour d'Android et la touche Échap.
+  - **Écrire un écran** : ajouter sa route à `Screen` (`Destinations.kt`), le dessiner dans `AppScreen` (titre, retour, avatar, marges) avec `ScrollingColumn` ou `ListDetail`, l'ouvrir par `navigator.open(…)`. Un écran ne regarde jamais la largeur de la fenêtre.
+  - **Écrire une saisie** : ajouter son entrée à `Panel` et son contenu à `PanelContents`. Le même contenu s'affiche dans une feuille ou dans le panneau de droite.
+  - **Garder l'état** : `rememberSaveable` pour ce que la personne a tapé ou choisi, jamais `remember` seul, sinon ouvrir un pliant ou changer d'onglet l'efface.
+  - **Vérifié dans un navigateur** à 320, 390, 768, 1024 et 1440 de large, en clair et en sombre.
+  - **Reporté de C-203** : sur le web, une adresse par écran, le bouton retour du navigateur et les raccourcis clavier (Navigation 3 ne les fournit pas encore ; pas de carte, à créer avec la mise en ligne du web) ; pliant à moitié ouvert pendant un minuteur → **C-206** (Saisie) ; menu « Changer de personne » en bulle sur grand écran et barre d'onglets effacée la nuit → **C-205** (Aujourd'hui) ; la place du clavier sous un champ de `ScrollingColumn` → première carte qui met un champ dans un écran, **C-209** (Écran Foyer et congélateur) ou **C-210** (Réglages). `MainShellTest` s'appuie sur les écrans provisoires : lui donner ses propres écrans quand ils disparaîtront.
+- **Prochaine carte** : C-216 (Accès à l'API côté app), dont tous les écrans ont besoin, sur feu vert de Thomas (une carte à la fois). Voir `plan.md`.
 - **Mise en ligne de la 0.7.0** : sur le VPS, dans `~/serelina` : `git pull` puis `serelina/deploy/k3s/scripts/deploy.sh c5b3da83bb5e9bfbd7d9d339707ea51f629452c7` (commit de merge de la PR #54 ; la migration `V005` passe avant les pods).
 - La 0.20 tourne sur le **VPS** (Docker Compose), pas sur le Pi : le skill `deploy` du dépôt est à mettre à jour (il vise encore le Pi ; la v1 se déploie avec `operations.md`).
 

@@ -38,8 +38,12 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
 - (B-119) carte Congélateur de l'aidant à 0 poche (il vient de prendre la dernière et peut encore annuler) : ne pas écrire « 0 poche · 0 ml · décongeler du lait », mais par exemple « Aucune poche · annuler la décongélation ». L'app la retire d'elle-même à `undoableUntil` : aucun avis n'arrive à ce moment-là.
 - (B-107) une carte de minuteur s'affiche même si sa fonction a été désactivée entre-temps (contraction en cours au jour J), pour pouvoir l'arrêter : l'API accepte toujours l'arrêt.
 
+- (C-203) « Changer de personne » en large : H10.8 dessine une bulle qui part du bloc en bas de la barre latérale ; le contenu provisoire s'ouvre dans le panneau de droite. H6.2 montre encore « Soutenir Serelina », retiré de la v1.0.
+- (C-203) la nuit, la barre d'onglets s'efface (H1.15 à H1.17 : icônes seules, + en contour) et le « + Noter » d'un aidant est en Indigo (H1.21). Aujourd'hui, les deux gardent leur dessin habituel : à faire avec l'écran de nuit, et décider si cela vaut pour les autres onglets.
+
 **C-206 (Saisie)**
 
+- (C-203) pliant à moitié ouvert pendant un minuteur (chrono en haut, boutons en bas) : pas encore géré.
 - (C-202) règle du 22 déc. : une feuille de saisie se remplit, puis « Enregistrer » la ferme. **H2.13 Médicaments** ne la suit pas (« Donner » note la dose habituelle sans autre étape) : à trancher avec Thomas.
 - (C-202) composants à ajouter avec leur écran : bouton principal à deux lignes (« Dort maintenant », « démarre le minuteur »), ligne de liste avec un bouton à droite (« Donner », de 44 et non 40 : minimum de la charte).
 - (C-202) contraste à trancher : en sombre, l'icône rouge d'une ligne destructive (`#B3261E`, voulue par la charte) est à 2,5 à 2,8 pour 1 sur le fond, sous les 3 pour 1 conseillés pour une icône. Le texte à côté, en Crème, se lit bien.
@@ -52,6 +56,7 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
 
 **C-207 (Journal)**
 
+- (C-203) Tendances en grand écran (C-208, H10.2) : liste à gauche et graphique à droite, en large seulement. Le Journal et le Foyer se séparent dès 500 de large. Réglages en grand écran (C-210, H10.9) : liste et réglage côte à côte, sans retour ni onglet allumé.
 - (C-202) petite taille du sélecteur segmenté (13/600, marge 7), aussi pour C-208 (Tendances).
 - (B-107) le lieu d'une sortie (repris de la 0.20) n'est ni saisi ni affiché : l'afficher en lecture dans le détail d'une sortie du Journal, sans champ de saisie (zéro clavier).
 - (B-112) H3.4 Mois : seul le résumé du sommeil est dessiné. Pour « Repas » et « Couches », l'API donne la moyenne par jour et celle du mois d'avant, pas de « plus longue nuit » : dessiner ces deux résumés (« 8 repas par jour · + 1 par rapport à octobre »).

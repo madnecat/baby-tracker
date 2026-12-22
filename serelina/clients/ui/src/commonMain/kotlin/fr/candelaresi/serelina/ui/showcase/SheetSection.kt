@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -46,6 +47,8 @@ private enum class DemoSheet(val row: String) {
     Temperature("Température (Ref-Feuilles)"),
 }
 
+internal const val BOTTLE = "Biberon"
+
 /** Le seul choix sans consistance. */
 private const val PEE = "Pipi"
 
@@ -70,12 +73,16 @@ internal fun SheetsSection() = Section("Feuilles") {
 }
 
 @Composable
-private fun EntrySheet(onDismiss: () -> Unit) = Sheet("Noter", onDismiss) { close ->
-    var person by remember { mutableIntStateOf(0) }
-    PersonPicker(DemoPeople, person, { person = it })
+private fun EntrySheet(onDismiss: () -> Unit) = Sheet("Noter", onDismiss) { close -> EntryTiles { close() } }
+
+/** Le contenu de « Noter », aussi montré par les écrans provisoires. [onTile] reçoit le nom de la tuile touchée. */
+@Composable
+internal fun EntryTiles(people: List<String> = DemoPeople, onTile: (String) -> Unit) {
+    var person by rememberSaveable { mutableIntStateOf(0) }
+    PersonPicker(people, person, { person = it })
     val tiles = listOf(
         Triple(Res.drawable.ic_tetee, "Tétée", "gauche suggéré"),
-        Triple(Res.drawable.ic_biberon, "Biberon", "120 ml, comme le dernier"),
+        Triple(Res.drawable.ic_biberon, BOTTLE, "120 ml, comme le dernier"),
         Triple(Res.drawable.ic_couche, "Couche", null),
         Triple(Res.drawable.ic_moon, "Sommeil", "éveillée depuis 1\u00A0h\u00A035"),
         Triple(Res.drawable.ic_pill, "Médicament", "vit. D à donner"),
@@ -86,7 +93,7 @@ private fun EntrySheet(onDismiss: () -> Unit) = Sheet("Noter", onDismiss) { clos
         Triple(Res.drawable.ic_ellipsis, "Plus…", null),
     )
     EntryTileGrid {
-        tiles.forEach { (icon, title, detail) -> EntryTile(icon, title, close, detail = detail) }
+        tiles.forEach { (icon, title, detail) -> EntryTile(icon, title, { onTile(title) }, detail = detail) }
     }
 }
 
@@ -116,10 +123,14 @@ private fun DiaperSheet(onDismiss: () -> Unit) = Sheet("Couche", onDismiss, pers
 }
 
 @Composable
-private fun BottleSheet(onDismiss: () -> Unit) = Sheet("Biberon", onDismiss, person = "Léa") { close ->
-    var volume by remember { mutableIntStateOf(120) }
-    var content by remember { mutableIntStateOf(1) }
-    var time by remember { mutableIntStateOf(0) }
+private fun BottleSheet(onDismiss: () -> Unit) = Sheet(BOTTLE, onDismiss, person = "Léa") { close -> BottleForm(close) }
+
+/** Le contenu de la feuille Biberon, aussi montré par les écrans provisoires. */
+@Composable
+internal fun BottleForm(close: () -> Unit) {
+    var volume by rememberSaveable { mutableIntStateOf(120) }
+    var content by rememberSaveable { mutableIntStateOf(1) }
+    var time by rememberSaveable { mutableIntStateOf(0) }
     GroupLabel("Volume")
     Stepper("$volume", "ml", "10", "Volume", { volume -= 10 }, { volume += 10 }, canDecrease = volume > 10)
     InfoNote(DEMO_NOTE)
