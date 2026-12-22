@@ -163,7 +163,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 - **Dépend de** : B-103.
 
 ### B-117 · Migration réelle 0.20 → v1.0 — L
-- Écrire et tester l'outil de migration décrit en B-007 sur des copies de la prod ; répétition à blanc ; procédure de bascule.
+- Écrire et tester l'outil de migration décrit en B-007 (données fictives), les scripts du VPS, la répétition à blanc et la procédure de bascule (`operations.md`, « Migrer une famille depuis la 0.20 »). La bascule des familles elle-même se fait aux jalons J4 et J5 (`plan.md`), quand les apps sont prêtes.
 - **Dépend de** : B-105 à B-113.
 
 ---

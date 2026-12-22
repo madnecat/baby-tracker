@@ -1,8 +1,8 @@
 # Migration des données 0.20 → v1.0
 
 - **Statut** : décidé (réponses de Thomas du 2026-12-14)
-- **Date** : 2026-12-09, mis à jour le 2026-12-14
-- **Carte** : B-007 (l'outil et la bascule réelle : B-117)
+- **Date** : 2026-12-09, mis à jour le 2026-12-14, puis le 2026-12-22 (outil et scripts écrits, B-117)
+- **Carte** : B-007 (l'outil, les scripts et la procédure : B-117 ; la bascule des familles se fait plus tard, quand les apps sont prêtes)
 - **S'appuie sur** : `docs/v1/base-de-donnees.md` (schéma v1, section « Depuis la 0.20 »), `docs/v1/api.md` (comptes, connexion, saisies), `docs/v1/architecture.md` (coexistence sur le VPS, dépôt public), `docs/v1/logs.md` (rien de personnel dans les logs), et le code de la 0.20 : `server/schema.sql`, `server/src/migrations.js` (version 8), `server/src/households.js`, `web/src/lib/medications.js`, `web/src/lib/sleep.js`, `server/src/fixtures/productionData.js`
 
 ## En bref
@@ -75,7 +75,7 @@ Lu dans le code (`server/schema.sql`, version 8 de `migrations.js`) :
 
 | 0.20 | v1.0 | Transformation |
 |---|---|---|
-| `child` | `persons` (`kind` = `child`) | `name` → `display_name`, `date_of_birth` → `birth_date`, `sex` copié (`female` ou `male`), `growth_reference` vide, première couleur de la palette. Pas de ligne `child` mais des saisies : l'import s'arrête. Un `child` sans date de naissance, ou sans prénom, arrête aussi l'import (contraintes de `V005`, B-106 : un enfant né a un prénom, un enfant a toujours une date). |
+| `child` | `persons` (`kind` = `child`) | `name` → `display_name`, `date_of_birth` → `birth_date`, `sex` copié (`female` ou `male`), `growth_reference` vide. Une date de naissance dans le futur est une date prévue : l'enfant est « à venir » (`due_date`), sauf s'il a déjà des saisies ou des mesures (l'import s'arrête). Pas de ligne `child` mais des saisies d'enfant ou des mesures : l'import s'arrête ; des données « Maman » seules passent. Un `child` sans date de naissance, ou sans prénom, arrête aussi l'import (contraintes de `V005`, B-106 : un enfant né a un prénom, un enfant a toujours une date). |
 | chaque parent repris | `persons` (`kind` = `adult`) | Une fiche par parent repris, avec son prénom et les fonctions d'un parent créé par inscription en v1.0 (même code, B-106 « enfants et fonctions ») ; en B-106, une fiche adulte naît avec `medication_temperature` activée (`insertAdultPerson`). **Pas de fiche adulte sans compte** en v1.0 : un parent non repris n'a pas de fiche. |
 | `settings.mom_user_id` (« Maman ») | la fiche adulte de ce parent | Elle reçoit les saisies de l'onglet « Maman » (voir « Saisies ») et les fonctions `contractions` et `medication_temperature`. **L'import s'arrête** si le foyer a des données « Maman » et que `mom_user_id` est vide, **ou** que ce parent n'est pas repris (pas d'adresse). Thomas demande à la famille quel parent reprend ces données (option de la commande), ou que ce parent donne une adresse. |
 | `settings.hide_contractions` = 1 | `contractions` désactivée sur cette fiche | Les contractions restent, cachées, comme dans la 0.20. C'est aussi ce que fait la v1.0 au jour J. |
@@ -83,34 +83,34 @@ Lu dans le code (`server/schema.sql`, version 8 de `migrations.js`) :
 
 ### Saisies
 
-Toutes les saisies vont dans `events`. `created_by` → `entered_by` (le compte du parent, ou vide si ce parent n'est pas repris). `created_at` et `updated_at` sont copiés. Chaque saisie reçoit un nouvel UUID v4. Chaque `details` est vérifié par les classes de `backend/domain`, comme une saisie faite dans l'app ; les seules tolérances sont celles écrites ici.
+Toutes les saisies vont dans `events`. `created_by` → `entered_by` (le compte du parent, ou vide si ce parent n'est pas repris). `created_at` et `updated_at` sont copiés. Chaque saisie reçoit un nouvel UUID v4. Chaque `details` est vérifié par les classes de `backend/domain`, comme une saisie faite dans l'app (`Event.imported`) ; les seules tolérances sont celles écrites ici.
 
 | Type 0.20 | Personne en v1.0 | `details` 0.20 → v1.0 |
 |---|---|---|
-| `breastfeeding` | enfant | `side` + `firstSide` → `firstSide` et `sides` (temps à gauche et à droite) : `left` ou `right` → tout le temps actif (durée moins les pauses) sur ce côté. **`both` : la 0.20 ne sait pas combien de temps de chaque côté** → `sides` vide, `firstSide` gardé (pas de 50/50 inventé). `pauses` (`from`, `to`) → `pauses`, même contenu. `tags` → `quality` (une seule valeur en v1.0, maquette H2.6) : un seul tag est repris tel quel ; plusieurs tags gardent le plus parlant, dans cet ordre : `hard_latch`, `dozed`, `searching`, `efficient` (B-107) ; `afterFeed` → `afterFeed`. |
+| `breastfeeding` | enfant | `side` + `firstSide` → `firstSide` et `sides` (temps à gauche et à droite) : `left` ou `right` → tout le temps actif (durée moins les pauses) sur ce côté. **`both` : la 0.20 ne sait pas combien de temps de chaque côté** → `sides` vide, `firstSide` gardé (pas de 50/50 inventé). `pauses` (`from`, `to`) → `pauses`, même contenu. `tags` → `quality` (une seule valeur en v1.0, maquette H2.6) : un seul tag est repris tel quel ; plusieurs tags gardent le plus parlant, dans cet ordre : `hard_latch`, `dozed`, `searching`, `efficient` (B-107) ; `afterFeed` → `afterFeed`. Comme dans la 0.20 : une pause illisible est ignorée, une pause restée ouverte dure jusqu'à la fin de la tétée, une pause qui déborde est tenue dans ses heures, une étiquette inconnue est ignorée. |
 | `bottle` | enfant | `volumeMl`, `contents` (`breast_milk`, `formula`, `mixed`) : copiés. Bornes de la v1.0 (B-107) : volume entier de 1 à 1 000 ml (un volume décimal est arrondi), lieu d'une sortie de 100 caractères au plus (coupé), température de 30,0 à 45,0 °C (hors bornes : ligne signalée à la famille). |
-| `diaper` | enfant | `wet`, `dirty`, `consistency` : copiés. |
+| `diaper` | enfant | `wet`, `dirty` : copiés ; `consistency` seulement avec des selles (la 0.20 la garde quand on décoche « selles »). Ni pipi ni selles : l'import s'arrête. |
 | `sleep` | enfant | rien. |
 | `outing` | enfant | `location` (texte libre) → `location`. `notes` : non repris. |
 | `temperature` | `who` = `mom` → fiche de Maman ; sinon → enfant | `valueC` (37,8) → `tenthsC` (378), arrondi au dixième. `notes` : non repris. |
-| `medication` | `who` = `baby` → enfant ; **sinon (`mom` ou absent) → fiche de Maman** | `doseAmount`, `doseUnit` copiés, **vides acceptés** (la 0.20 en a). `name` et `intervalHours` servent à trouver la fiche `medications` (ci-dessous) → `medication_id`. |
+| `medication` | `who` = `baby` → enfant ; **sinon (`mom` ou absent) → fiche de Maman** | `doseAmount`, `doseUnit` copiés, **vides acceptés** (la 0.20 en a) ; une dose de 0 devient vide, trois décimales au plus. `name` et `intervalHours` servent à trouver la fiche `medications` (ci-dessous) → `medication_id`. |
 | `contraction` | fiche de Maman | `intensity` copiée. |
 
-**Aucun minuteur en cours.** Une saisie sans fin (`ended_at` vide) arrête l'import : on ne peut calculer ni les côtés d'une tétée ni la fin d'une pause ouverte. La famille arrête ses minuteurs dans la 0.20 avant la bascule (c'est dans le message), puis Thomas relance.
+**Aucun minuteur en cours.** Une tétée, un sommeil, une sortie ou une contraction sans fin (`ended_at` vide) arrête l'import : on ne peut calculer ni les côtés d'une tétée ni la fin d'une pause ouverte. La famille arrête ses minuteurs dans la 0.20 avant la bascule (c'est dans le message), puis Thomas relance.
 
 **Instants** : lus comme UTC. Une valeur qui n'est ni un ISO avec `Z` ni le format de SQLite arrête l'import (on ne devine pas).
 
 ### Médicaments
 
-La 0.20 n'a pas de fiches ; la v1.0 en a. L'import en crée **une par personne et par nom distinct** :
+La 0.20 n'a pas de fiches ; la v1.0 en a. L'import en crée **une par personne et par nom distinct**, sans tenir compte des majuscules (« paracetamol » et « Paracetamol » : une seule fiche, comme la v1.0 l'exige depuis B-108) :
 
 | `medications` v1.0 | Valeur |
 |---|---|
 | `person_id` | l'enfant ou la fiche de Maman, selon la règle de `who` ci-dessus |
 | `name` | le nom stocké dans la 0.20 (« Paracetamol », ou le texte tapé pour « Autre ») |
-| `preset_key` | `paracetamol` ou `ibuprofen` si le nom est l'un des noms suggérés de la v1.0, sinon vide (« Autre »), pour un enfant comme pour un adulte : un nom suggéré ne porte ni dose ni délai (21 déc.), la fiche garde les valeurs de la dernière prise. Diclofenac, Dihydrocodeine et Co-codamol n'ont pas de nom suggéré. |
+| `preset_key` | rempli si le nom est l'un des noms suggérés de la v1.0 (paracétamol, ibuprofène, vitamine D, fer, sans tenir compte des majuscules), sinon vide (« Autre »), pour un enfant comme pour un adulte : un nom suggéré ne porte ni dose ni délai (21 déc.), la fiche garde les valeurs de la dernière prise. Diclofenac, Dihydrocodeine et Co-codamol n'ont pas de nom suggéré. |
 | `dose_amount`, `dose_unit` | ceux de la prise la plus récente de ce nom ; **vides si la 0.20 n'en a pas** (B-108 « médicaments » accepte une fiche sans dose) |
-| `interval_minutes` | `intervalHours` × 60 de la prise la plus récente ; vide si absent ou 0 (« à la demande ») |
+| `interval_minutes` | `intervalHours` × 60 de la prise la plus récente ; vide si absent ou 0 (« à la demande »), ou hors des bornes de la v1.0 (15 min à 92 jours ; le compte rendu en donne le nombre) |
 | `max_doses_per_24h` | vide (la 0.20 n'a pas de maximum) |
 | `daily` | faux |
 | `archived_at` | rempli (à l'heure de l'import) si la dernière prise date de plus de 30 jours : la fiche est retirée, son historique reste. Sinon, fiche active. |
@@ -128,7 +128,7 @@ Les prises gardent leur propre dose et leur unité dans `details`, comme en v1.0
 | `notes` | `notes` (la v1.0 a ce champ) |
 | `created_by` | `entered_by` |
 
-Une mesure de la 0.20 hors des plages de la v1.0 (poids 200 g à 60 kg, taille 15 cm à 1,80 m, tour de tête 15 à 70 cm, B-109) est copiée telle quelle (la base accepte plus large) ; pour la corriger dans l'app, il faudra changer la valeur fautive.
+Une mesure de la 0.20 hors des plages de la v1.0 (poids 200 g à 60 kg, taille 15 cm à 1,80 m, tour de tête 15 à 70 cm, B-109) est copiée telle quelle (la base accepte plus large) ; pour la corriger dans l'app, il faudra changer la valeur fautive. Une mesure vide, ou que la base refuserait, arrête l'import.
 
 ### Congélateur
 
@@ -183,16 +183,15 @@ Une poche encore `frozen` dont la date est passée reste `frozen` : la v1.0 calc
 ### Où elle vit et comment elle tourne
 
 - **Le code** : un petit module Kotlin, `serelina/backend/import-0-20/`, qui dépend de `backend/domain` et `backend/persistence`. Il lit SQLite avec le pilote JDBC `sqlite-jdbc`. Il est livré dans l'image du backend, avec son propre point d'entrée. On le supprime quand toutes les familles ont migré.
-- **Le lancement** : une commande ponctuelle, sur le VPS, par Thomas :
-  1. `kubectl port-forward` vers PostgreSQL, sur `127.0.0.1` du VPS : c'est l'accès que Thomas a déjà pour interroger la base (B-003, base de données et migrations). Aucune règle réseau en plus, aucun port ouvert.
-  2. `docker run --rm -i --network host` de l'image du backend, avec le point d'entrée de l'import, la copie du fichier montée en lecture seule, et les correspondances d'adresses collées sur l'entrée standard (terminées par Ctrl-D). Docker est déjà sur le VPS pour la 0.20 ; ce conteneur jetable ne touche pas à ceux de la 0.20.
-- **Le compte PostgreSQL** : le compte applicatif, soumis aux règles par ligne. La commande déclare le nouveau foyer dans sa transaction, comme le backend (B-003). Pas besoin du compte propriétaire ni de `BYPASSRLS`. Son mot de passe est lu dans le secret Kubernetes existant au moment de la commande, jamais écrit dans un fichier.
+- **Le lancement** : les scripts `migrate-020.sh` et `archives-020.sh` (`serelina/deploy/k3s/scripts/`), lancés par Thomas sur le VPS. Ils démarrent un pod temporaire (`jobs/import-020.yaml`), y envoient la copie du foyer (`kubectl exec`), y lancent la commande, puis suppriment le pod. La copie n'est qu'en mémoire dans ce pod. Le pas à pas : `operations.md`, « Migrer une famille depuis la 0.20 ».
+- **Pourquoi pas `docker run` et un `port-forward`**, comme prévu d'abord ici : depuis, la v1.0 tourne dans k3s. Un pod utilise l'image et les secrets déjà en place : aucun mot de passe à sortir de k3s, aucun port ouvert, et l'outil a toujours la version de la base.
+- **Le compte PostgreSQL** : le compte applicatif, soumis aux règles par ligne. La commande déclare le nouveau foyer dans sa transaction, comme le backend (B-003). Pas besoin du compte propriétaire ni de `BYPASSRLS`.
 
 ### La copie du fichier
 
-- **Depuis le VPS, pas depuis l'app** : `sqlite3 <dossier de la 0.20>/data/households/<slug>/data.db ".backup /root/bascule/<n>.db"`. La commande `.backup` de SQLite fait une copie cohérente pendant que la 0.20 tourne (mode WAL). `backups.js` fait la même chose, mais depuis l'intérieur de l'app ; on ne peut pas s'en servir de l'extérieur. Installer `sqlite3` sur le VPS s'il manque (`apt install sqlite3`).
+- **Depuis le VPS, pas depuis l'app** : `sqlite3 -readonly <dossier de la 0.20>/data/households/<slug>/data.db ".backup /root/bascule/<n>.db"`, lancée par le script. La commande `.backup` de SQLite fait une copie cohérente pendant que la 0.20 tourne (mode WAL). `backups.js` fait la même chose, mais depuis l'intérieur de l'app ; on ne peut pas s'en servir de l'extérieur. Installer `sqlite3` sur le VPS s'il manque (`apt install sqlite3`).
 - **Où elle va** : un dossier `/root/bascule/`, créé en `700`, la copie en `600`, propriété de root. Le nom du fichier est un numéro (`1.db`, `2.db`), jamais le `slug`.
-- **Après l'import** : la copie est mise dans l'archive de bascule (sauvegarde chiffrée, voir plus bas), puis effacée du dossier. Le dossier est vide à la fin de chaque soir.
+- **Après l'import** : la copie est mise dans l'archive de bascule (sauvegarde chiffrée, voir plus bas), puis effacée. Le script l'efface en sortant, même après une erreur ou un Ctrl-C : le dossier n'existe plus à la fin.
 
 ### Ce qu'elle fait
 
@@ -203,11 +202,13 @@ Une poche encore `frozen` dont la date est passée reste `frozen` : la v1.0 calc
    - des données « Maman » sans parent désigné, ou avec un parent non repris ;
    - une saisie sans fin (minuteur en cours) ;
    - une saisie invalide pour la v1.0, ou un instant illisible ;
-   - un foyer sans enfant mais avec des saisies.
+   - un foyer sans enfant mais avec des saisies d'enfant.
+
+   Elle continue après un refus, pour donner toutes les lignes à corriger en une fois.
 
    Pour chaque cas, elle affiche **seulement le type, le numéro de ligne SQLite et la raison**. Jamais d'identifiant de connexion, de prénom ni de contenu.
-3. Ouvre **une transaction** PostgreSQL, écrit tout dans l'ordre des tableaux ci-dessus, et vérifie les comptages (saisies par type, poches, mesures, fiches de médicament) entre la 0.20 et ce qu'elle vient d'écrire.
-4. **En mode essai**, elle annule la transaction. Sinon, elle la valide.
+3. Ouvre **une transaction** PostgreSQL, écrit tout dans l'ordre des tableaux ci-dessus, et vérifie les comptages (saisies par type, poches, mesures) entre la 0.20 et ce qu'elle vient d'écrire : un écart annule tout.
+4. **En mode essai**, elle annule la transaction. Sinon, elle la valide. Un troisième mode, **répétition**, est un essai sans aucune adresse à donner : elles sont fictives, et si « Maman » n'est pas désignée, le premier parent en tient lieu et le compte rendu le signale.
 5. Affiche un compte rendu : l'UUID du nouveau foyer et des comptages. Aucun prénom, aucune adresse, aucun identifiant 0.20, aucun nom de médicament, aucun `slug`.
 
 ### Rejouable sans risque
@@ -216,9 +217,11 @@ Une poche encore `frozen` dont la date est passée reste `frozen` : la v1.0 calc
 - **Une relance après un succès s'arrête d'elle-même** : les adresses ont déjà un compte (étape 2).
 - **Pour refaire un import** (une erreur trouvée après coup), Thomas supprime les comptes importés depuis l'administration (`POST /admin/accounts/{id}/delete`, B-114, mergée avant le pilote) : avec le dernier parent, le foyer entier part (B-003). Puis il relance. Aucune table en plus pour suivre les imports.
 
-### Logs
+### Ce qu'elle affiche
 
-Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l'UUID du foyer, les comptages, la durée et le résultat ; pour un cas bloquant, le type, le numéro de ligne et la raison. Ni prénom, ni adresse, ni identifiant 0.20, ni nom de dossier, ni contenu de saisie, ni message d'exception brut.
+Un compte rendu en français, lu par Thomas à l'écran. Pas de lignes JSON `import.legacy.*` comme prévu d'abord : personne ne les ramasserait. Seulement l'UUID du foyer, des comptages et, pour un cas bloquant, la table, le numéro de ligne et la raison. Ni prénom, ni adresse, ni identifiant 0.20, ni nom de dossier, ni contenu de saisie, ni message d'exception (seulement sa classe et le code SQL) : un test le vérifie.
+
+Le script, lui, montre à Thomas les noms de dossiers (`list`) et les identifiants des parents (`migrate`), puisqu'il doit les associer aux adresses : cette partie ne se colle nulle part.
 
 ### Tests (dépôt public : rien de réel)
 
@@ -245,8 +248,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 
 **Décidé : la 0.20 n'est pas touchée**, même pour le foyer migré. Les sessions de la 0.20 durent 90 jours et l'app reste installée sur les téléphones : un parent pourrait encore y noter une prise de médicament que l'autre, sur Serelina, ne verrait pas.
 
-**La parade** : le message demande de ne plus rien noter dans la 0.20 et de la désinstaller. Thomas vérifie **le lendemain (J + 1)**, sur une nouvelle copie :
-`SELECT type, count(*) FROM events WHERE created_at > 'AAAA-MM-JJ HH:MM:SS' GROUP BY type;` (l'heure de bascule, en UTC, au format de SQLite). S'il y a des lignes, il prévient la famille, qui les note dans Serelina.
+**La parade** : le message demande de ne plus rien noter dans la 0.20 et de la désinstaller. Thomas vérifie **le lendemain (J + 1)** avec `scripts/migrate-020.sh check <n> <instant>` (la commande exacte est affichée à la fin de la bascule). Il compte ce qui a été ajouté **ou modifié** depuis la copie : saisies, mesures, poches. S'il y en a, il prévient la famille, qui le note dans Serelina. Une saisie supprimée dans la 0.20 ne se voit pas.
 
 ## Calendrier de bascule
 
@@ -261,14 +263,14 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 **Le jour J d'une famille** (une heure convenue, le soir, une vingtaine de minutes) :
 
 1. La famille arrête de noter dans la 0.20 et arrête ses minuteurs.
-2. Thomas fait la copie (`.backup`), lance l'import en mode essai, lit le compte rendu.
-3. Il lance l'import pour de bon.
-4. Il range la copie dans l'archive de bascule, puis l'efface de `/root/bascule/`.
+2. Thomas lance `scripts/migrate-020.sh migrate <n>` : copie, adresses collées, essai, et son compte rendu.
+3. Il tape « importer » : l'import se fait pour de bon.
+4. Le script range la copie dans l'archive de bascule, puis l'efface de `/root/bascule/`.
 5. Il écrit à la famille : « C'est prêt. »
 6. Chaque parent se connecte à Serelina avec son e-mail et son mot de passe habituel.
 7. Le lendemain, Thomas vérifie qu'aucune saisie n'a été faite dans la 0.20 (voir « Pas de verrou dans la 0.20 »).
 
-**L'archive de bascule** : la copie du fichier SQLite du foyer, prise juste avant l'import, rangée dans les sauvegardes chiffrées (restic) avec une étiquette par famille. Elle garde les premières fois et les notes (pour P-03). Elle suit la durée de conservation que la 0.20 annonce déjà pour ses sauvegardes, environ 13 mois (`backups.js`). Si la famille supprime son compte Serelina, Thomas supprime aussi son archive (`restic forget` de son étiquette).
+**L'archive de bascule** : la copie du fichier SQLite du foyer, prise juste avant l'import, rangée dans les sauvegardes chiffrées (restic) avec une étiquette par foyer : son UUID v1.0, jamais un nom. Le ménage des sauvegardes de la nuit n'y touche pas. Elle garde les premières fois et les notes (pour P-03). **Gardée un an au plus**, comme toutes les sauvegardes (carte P-14, politique de confidentialité ; ce document disait environ 13 mois). Rien ne l'efface tout seul : `scripts/archives-020.sh list` signale celles de plus d'un an et celles d'un foyer qui n'existe plus dans la v1.0 (compte supprimé), et `forget` les efface.
 
 ## Retour arrière
 
@@ -321,7 +323,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 | Une saisie notée dans la 0.20 après la bascule (double dose de médicament) | Le message demande de désinstaller la 0.20 ; vérification à J + 1. |
 | Données « Maman » mal rattachées | Les règles de `who` sont celles du code de la 0.20, testées ; l'import s'arrête si « Maman » n'est pas désigné ou pas repris. |
 | Une saisie 0.20 refusée par les règles de la v1.0 | Mode essai et répétition à blanc ; liste précise des cas ; correction dans la 0.20 par la famille, ou tolérance écrite dans ce document. |
-| Une copie de la prod qui fuit | Copies seulement dans `/root/bascule/` (700), effacées le soir même ; archive chiffrée ; tests sur données fictives ; rien dans le dépôt ni dans les logs. |
+| Une copie de la prod qui fuit | Copies seulement dans `/root/bascule/` (700) et dans la mémoire du pod, effacées par le script en sortant ; archive chiffrée ; tests sur données fictives ; rien dans le dépôt ni dans les logs. |
 | La 0.20 gênée | Copie par `.backup` (lecture cohérente) ; rien n'est écrit dans la 0.20 ; aucun changement de code ni de conteneur. |
 | Une famille qui ne migre jamais | Un bandeau sur la 0.20 quand Thomas décide de l'arrêter. |
 
@@ -336,7 +338,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 
 ## Conséquences
 
-- **B-117 (import réel des données de la 0.20)** : écrit la commande décrite ici (`serelina/backend/import-0-20/`), ses tests sur données fictives, la répétition à blanc et la procédure du jour J (copie, import, archive, vérification à J + 1) dans `docs/v1/operations.md`, sans détails de notre instance.
+- **B-117 (import réel des données de la 0.20)** : FAIT (outil, scripts, procédure ; la bascule des familles viendra avec les apps). La commande décrite ici (`serelina/backend/import-0-20/`), ses tests sur données fictives, la répétition à blanc et la procédure du jour J (copie, import, archive, vérification à J + 1) dans `docs/v1/operations.md`, sans détails de notre instance.
 - **B-003 (base de données et migrations)** (`base-de-donnees.md`), **corrigé dans la même PR** : la section « Depuis la 0.20 » selon ce document ; la liste des textes libres.
 - **`api.md` et B-103 (comptes et connexion par e-mail)** :
   - un ancien mot de passe de moins de 12 caractères reste accepté à la connexion ; hachages `$2a$` et `$2b$` acceptés et convertis.
@@ -344,7 +346,7 @@ Comme le reste de la v1.0 (`logs.md`) : des lignes JSON `import.legacy.*` avec l
 - **B-107 (saisies et minuteurs)** : FAIT. `tags` → `quality` (ordre ci-dessus) ; `sides` vide accepté pour une tétée reprise ; mêmes valeurs que la 0.20 pour la qualité, « après », la consistance, l'intensité et le contenu d'un biberon.
 - **B-108 (médicaments)** : FAIT. Fiches sans dose, sans intervalle ni maximum, et noms hors suggestions acceptés ; un nom suggéré ne donne que le nom (21 déc.). Bornes de la v1.0 : intervalle de 15 min à 92 jours (un `intervalHours` hors bornes : fiche « à la demande », signalée dans le compte rendu) ; une seule fiche par nom suggéré ou par nom (l'import en crée déjà une par nom distinct), nom de 100 caractères au plus. Les noms `Paracetamol` et `Ibuprofen` de la 0.20 sont ceux des noms suggérés v1.0.
 - **B-011 (adapter le design)** : rien : le parcours réutilise la connexion et le mot de passe oublié.
-- **B-116 (déploiement de la v1 sur le VPS)** : rien de nouveau pour le réseau (la commande passe par le `port-forward` de Thomas) ; une étiquette par famille dans le dépôt restic de la v1.0 pour l'archive de bascule.
+- **B-116 (déploiement de la v1 sur le VPS)** : rien de nouveau pour le réseau (le pod de la bascule porte l'étiquette `serelina/db-client`, comme la migration) ; une étiquette par famille dans le dépôt restic de la v1.0 pour l'archive de bascule.
 - **B-114 (administration)** : rien de nouveau dans la carte, mais elle passe **avant le pilote (J4, `plan.md`)** : la suppression d'un compte par l'admin sert au retour arrière et à la reprise d'un import.
-- **P-03 (premières fois)** : les premières fois se reprendront depuis l'archive de bascule, tant qu'elle existe (environ 13 mois).
+- **P-03 (premières fois)** : les premières fois se reprendront depuis l'archive de bascule, tant qu'elle existe (un an au plus).
 - **La 0.20** : aucun changement de code. La bannière (`announcement_fr`, `announcement_en`) est réglée dans ses options ; rien n'est écrit dans ses fichiers.

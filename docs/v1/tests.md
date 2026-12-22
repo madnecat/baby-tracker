@@ -121,7 +121,7 @@ La sauvegarde avant migration et le retour arrière sont des procédures d'explo
 
 ### 3 · Reprise des données de la 0.20
 
-L'outil de migration (B-007 « plan de migration de la 0.20 », B-117) lit les fichiers SQLite de la 0.20. Ses tests suivent le modèle de `server/src/upgradeFromProduction.test.js`, et reprennent toute la liste « Ce que la CI vérifie » de `migration-0.20.md` (section « Tests ») :
+L'outil de migration (B-007 « plan de migration de la 0.20 », B-117, module `backend/import-0-20`) lit les fichiers SQLite de la 0.20. Ses tests suivent le modèle de `server/src/upgradeFromProduction.test.js`, et reprennent toute la liste « Ce que la CI vérifie » de `migration-0.20.md` (section « Tests ») :
 
 - un fichier SQLite est **créé pendant le test**, à partir du schéma figé de la dernière 0.20 (`schema.sql`, comme `server/src/fixtures/schema-v*.sql`) et de lignes fictives (comme `server/src/fixtures/productionData.js`) ;
 - aucun fichier de base binaire (`.db`, `.sqlite`) n'est commité ;

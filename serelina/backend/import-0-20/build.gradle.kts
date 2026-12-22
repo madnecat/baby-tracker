@@ -1,0 +1,25 @@
+// La commande d'import d'un foyer de la 0.20 (B-117, docs/v1/migration-0.20.md). Un programme à part, livré dans
+// l'image du backend : l'API ne dépend pas de lui. À supprimer quand toutes les familles ont migré.
+plugins {
+    id("serelina.kotlin-jvm")
+    // Un foyer 0.20 fictif, partagé avec le test de connexion de backend/app.
+    `java-test-fixtures`
+    application
+}
+
+application {
+    applicationName = "import-0-20"
+    mainClass = "fr.candelaresi.serelina.legacy.MainKt"
+    // Pas de bibliothèque de logs : Exposed recopierait les valeurs des lignes en cas d'erreur SQL. La commande
+    // n'écrit que son compte rendu. Le premier réglage tait seulement l'avis « pas de logs » de SLF4J.
+    applicationDefaultJvmArgs = listOf("-Dslf4j.internal.verbosity=ERROR", "-Dstdout.encoding=UTF-8")
+}
+
+dependencies {
+    implementation(project(":backend:domain"))
+    implementation(project(":backend:persistence"))
+    implementation(libs.sqlite.jdbc)
+
+    testFixturesImplementation(libs.sqlite.jdbc)
+    testImplementation(testFixtures(project(":backend:persistence")))
+}

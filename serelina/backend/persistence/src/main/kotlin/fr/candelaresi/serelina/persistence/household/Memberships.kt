@@ -99,10 +99,17 @@ fun JdbcTransaction.listMembers(householdId: HouseholdId): List<MemberRow> {
 
 /**
  * Fait entrer [accountId] dans le foyer déclaré avec [role]. Un parent reçoit sa fiche adulte
- * (prénom du compte) ; un aidant n'en a pas.
+ * (prénom du compte), d'identifiant [adultPerson] ; un aidant n'en a pas.
  */
-fun JdbcTransaction.insertMembership(householdId: HouseholdId, accountId: AccountId, role: Role, displayName: String, now: Instant) {
-    val person = if (role.hasAdultProfile) insertAdultPerson(householdId, accountId, displayName, now) else null
+fun JdbcTransaction.insertMembership(
+    householdId: HouseholdId,
+    accountId: AccountId,
+    role: Role,
+    displayName: String,
+    now: Instant,
+    adultPerson: PersonId = PersonId.random(),
+) {
+    val person = if (role.hasAdultProfile) insertAdultPerson(householdId, accountId, displayName, now, adultPerson) else null
     MembershipsTable.insert {
         it[MembershipsTable.householdId] = householdId
         it[MembershipsTable.accountId] = accountId

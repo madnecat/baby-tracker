@@ -90,9 +90,15 @@ private fun JdbcTransaction.personsQuery(householdId: HouseholdId, filter: () ->
  * avec ses fonctions d'office ([Feature.ADULT_DEFAULTS], B-106). Sert à l'inscription, à un parent qui rejoint
  * un foyer ou qui le redevient, et à l'import de la 0.20. Elle reste liée à [accountId] pour toujours : supprimer
  * ce compte l'efface avec ses données de santé, même dans un foyer quitté (V007, décision du 2026-12-21).
+ * [person] : tiré ici, sauf par l'import, qui rattache d'avance des saisies à cette fiche (B-117).
  */
-fun JdbcTransaction.insertAdultPerson(householdId: HouseholdId, accountId: AccountId, displayName: String, now: Instant): PersonId {
-    val person = PersonId.random()
+fun JdbcTransaction.insertAdultPerson(
+    householdId: HouseholdId,
+    accountId: AccountId,
+    displayName: String,
+    now: Instant,
+    person: PersonId = PersonId.random(),
+): PersonId {
     PersonsTable.insert {
         it[PersonsTable.householdId] = householdId
         it[id] = person

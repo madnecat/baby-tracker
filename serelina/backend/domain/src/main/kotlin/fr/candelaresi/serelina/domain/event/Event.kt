@@ -141,6 +141,19 @@ data class Event(
             Event(draft.id, draft.personId, type, draft.startedAt, endedAt, draft.medicationId, details, enteredBy)
         }
 
+        /**
+         * Une saisie terminée reprise de la 0.20 (B-117, `migration-0.20.md`) : les mêmes vérifications qu'une saisie
+         * de l'app, mais les pauses d'une tétée sont reprises telles quelles (tenues dans ses heures), et l'auteur
+         * peut manquer (un parent qui n'a pas de compte v1.0).
+         */
+        fun imported(draft: EventDraft, endedAt: Instant, enteredBy: AccountId?, now: Instant): EventOutcome<Event> = checked {
+            checkNotAhead("startedAt", draft.startedAt, now)
+            checkTimes(draft.startedAt, endedAt, now)
+            val read = EventDetails.read(draft.type, draft.details)
+            val details = (read as? BreastfeedingDetails)?.fittedTo(draft.startedAt, endedAt) ?: read
+            Event(draft.id, draft.personId, draft.type, draft.startedAt, endedAt, draft.medicationId, details, enteredBy)
+        }
+
         internal fun checkNotAhead(field: String, at: Instant, now: Instant) {
             if (at > now.plus(MAX_AHEAD)) refuse(EventProblem.TIMES_INVALID, field, "At most 5 minutes in the future")
         }

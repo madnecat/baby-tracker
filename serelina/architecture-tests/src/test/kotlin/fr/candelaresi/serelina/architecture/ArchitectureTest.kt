@@ -63,12 +63,24 @@ class ArchitectureTest {
     }
 
     @Test
+    fun `l'import de la 0_20 ne depend pas de l'app, et rien ne depend de lui`() {
+        val bad = importsOf("backend/import-0-20").filter { (_, name) ->
+            name.startsWith("io.ktor.") || name.startsWith("fr.candelaresi.serelina.app.") || name.startsWith("fr.candelaresi.serelina.contract.")
+        }
+        check(bad.isEmpty()) { "import-0-20 importe : $bad" }
+        val users = listOf("backend/domain", "backend/persistence", "backend/app").flatMap(::importsOf)
+            .filter { (_, name) -> name.startsWith("fr.candelaresi.serelina.legacy.") }
+        check(users.isEmpty()) { "dépend de import-0-20, qui sera supprimé après la bascule : $users" }
+    }
+
+    @Test
     fun `chaque module garde son paquet`() {
         mapOf(
             "shared/api-contract" to "fr.candelaresi.serelina.contract",
             "backend/domain" to "fr.candelaresi.serelina.domain",
             "backend/persistence" to "fr.candelaresi.serelina.persistence",
             "backend/app" to "fr.candelaresi.serelina.app",
+            "backend/import-0-20" to "fr.candelaresi.serelina.legacy",
         ).forEach { (module, pkg) ->
             filesOf(module).assertTrue(testName = "paquet de $module") { (it.packagee?.name ?: "").startsWith(pkg) }
         }

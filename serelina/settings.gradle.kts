@@ -26,5 +26,6 @@ include(
     ":backend:domain",
     ":backend:persistence",
     ":backend:app",
+    ":backend:import-0-20",
     ":architecture-tests",
 )

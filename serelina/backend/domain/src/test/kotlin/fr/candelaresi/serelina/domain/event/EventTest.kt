@@ -139,4 +139,18 @@ class EventTest {
         assertEquals("details.sides", refused.field)
         feed.correct(EventChanges(null, null, json("""{"sides":{"left":1200,"right":600}}""")), NOW).ok()
     }
+
+    @Test
+    fun `une saisie reprise de la 0_20 passe les memes verifications, sans auteur si besoin`() {
+        fun imported(draft: EventDraft, end: String) = Event.imported(draft, at(end), enteredBy = null, now = NOW)
+        val feed = draft(EventType.BREASTFEEDING, details = """{"firstSide":"left","pauses":[{"from":"2026-12-20T12:50:00Z","to":"2026-12-20T13:05:00Z"}]}""")
+        val event = imported(feed, "13:20:00").ok()
+        assertNull(event.enteredBy)
+        assertEquals(at("13:20:00"), event.endedAt)
+        // Une pause qui déborde est tenue dans les heures de la tétée.
+        assertEquals(at("13:00:00"), event.feed.pauses.single().from)
+        assertEquals(EventProblem.TIMES_INVALID, imported(draft(EventType.SLEEP), "12:00:00").refusal().problem)
+        assertEquals(EventProblem.TIMES_INVALID, imported(draft(EventType.SLEEP), "15:00:00").refusal().problem)
+        assertEquals("details.wet", imported(draft(EventType.DIAPER), "13:00:00").refusal().field)
+    }
 }

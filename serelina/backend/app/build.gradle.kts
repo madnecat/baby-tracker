@@ -31,6 +31,9 @@ dependencies {
     implementation(libs.bouncycastle)
 
     testImplementation(testFixtures(project(":backend:persistence")))
+    // Seulement pour vérifier que l'API sert bien un foyer importé de la 0.20 (B-117) : l'app ne dépend pas de l'import.
+    testImplementation(project(":backend:import-0-20"))
+    testImplementation(testFixtures(project(":backend:import-0-20")))
     testImplementation(libs.ktor.server.test.host)
     testImplementation(libs.ktor.client.content.negotiation)
     testImplementation(libs.greenmail) {

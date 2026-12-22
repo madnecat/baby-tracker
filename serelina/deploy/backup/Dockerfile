@@ -27,7 +27,7 @@ FROM postgres:18.7
 # curl : l'e-mail « la sauvegarde a échoué » (SMTP), comme backups.js dans la 0.20.
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && rm -rf /var/lib/apt/lists/*
 COPY --from=tools /usr/local/bin/restic /usr/local/bin/rclone /usr/local/bin/
-COPY --chmod=0755 lib.sh backup.sh restore.sh snapshots.sh /usr/local/bin/
+COPY --chmod=0755 lib.sh backup.sh restore.sh snapshots.sh archive-020.sh /usr/local/bin/
 # L'utilisateur « postgres » de l'image (999), jamais root.
 USER 999:999
 ENV HOME=/tmp

@@ -417,9 +417,9 @@ Le modèle reprend tout ce que la 0.20 stocke. Le détail, ligne par ligne, est 
 | `settings.hide_contractions` = 1 | fonction `contractions` désactivée sur la fiche de Maman |
 | `settings.hide_baby_medication` | non repris : il ne fait que replier une section du Journal |
 | `settings.feed_prompt` | non repris |
-| `events` | Médicament : `who` = `baby` → l'enfant ; `mom` ou pas de `who` → Maman. Température : `who` = `mom` → Maman, sinon l'enfant. Contraction → Maman. Tout le reste → l'enfant. Aucun minuteur en cours (un `ended_at` vide arrête l'import). Tétée : `side` et `tags` → `firstSide`, `sides`, `quality` (`both` = répartition vide). `valueC` → `tenthsC`. |
+| `events` | Médicament : `who` = `baby` → l'enfant ; `mom` ou pas de `who` → Maman. Température : `who` = `mom` → Maman, sinon l'enfant. Contraction → Maman. Tout le reste → l'enfant. Aucun minuteur en cours (une tétée, un sommeil, une sortie ou une contraction sans `ended_at` arrête l'import). Tétée : `side` et `tags` → `firstSide`, `sides`, `quality` (`both` = répartition vide). `valueC` → `tenthsC`. |
 | notes des températures et des sorties | non reprises : gardées dans l'archive de bascule |
-| médicaments saisis librement | une fiche `medications` par personne et par nom distinct. Dose, unité et intervalle de la prise la plus récente, chacun peut être vide. `preset_key` rempli si le nom est un nom suggéré (enfant ou adulte). Archivée si la dernière prise date de plus de 30 jours |
+| médicaments saisis librement | une fiche `medications` par personne et par nom distinct (sans tenir compte des majuscules). Dose, unité et intervalle de la prise la plus récente, chacun peut être vide. `preset_key` rempli si le nom est un nom suggéré (enfant ou adulte). Archivée si la dernière prise date de plus de 30 jours |
 | `growth_measurements` (kg, cm) | `growth_measurements` (g, mm) |
 | `milestone_completions` | pas de table en v1.0 : exportées et gardées avec les sauvegardes de la bascule, pour être reprises quand les premières fois reviendront (carte P-03) |
 | `freezer_bags` | `freezer_bags` (le statut `expired` reste `expired` ; `used_at` → `status_at` pour une poche utilisée ; `created_by` → `entered_by`). La 0.20 range déjà le congélateur par foyer |

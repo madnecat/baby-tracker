@@ -99,6 +99,8 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8091/health/ready)" = 200
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/health/ready)" = 404
           test "$(docker compose exec -T api id -u)" = 10001
+          # L'import de la 0.20 est dans l'image et démarre (sans fichier, il affiche son usage et sort avec 2).
+          code=0; docker compose exec -T api /opt/serelina-import/bin/import-0-20 || code=$?; test "$code" = 2
       - name: S'arrête proprement
         run: |
           docker compose stop api
