@@ -12,7 +12,6 @@ Les planches HF font foi. Les planches basse fidélité (`Foyer`, `Tailles-Foyer
 
 - (B-107) H3.5 ne permet pas de retirer une pause de tétée (la 0.20 le permettait) : soit dessiner « Retirer » sur chaque pause (l'API acceptera alors `pauses` en `PATCH` d'une tétée terminée), soit accepter la perte.
 
-- (B-119) la nuit (19 h à 7 h par défaut), Aujourd'hui ne montre que le bloc de nuit : l'aidant n'a plus de carte Congélateur, sa seule entrée. Une personne qui garde l'enfant le soir ne peut donc pas décongeler une poche.
 - (B-119) une personne retirée qui note quelque chose dans son nouveau foyer vide ne peut plus être réinvitée (`ALREADY_IN_HOUSEHOLD`), même si elle efface tout : une poche jetée ou un médicament retiré compte encore.
 
 ### Consignes pour les cartes d'écran

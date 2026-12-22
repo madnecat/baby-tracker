@@ -29,11 +29,12 @@ object TodayLayout {
     /**
      * Les cartes [present] (celles qui ont quelque chose à montrer), dans l'ordre à afficher. Avec le bloc de nuit
      * ([nightBlock], H1.5 : un enfant né, pendant la plage de nuit), l'écran reste sombre et calme : le bloc seul et
-     * les minuteurs en cours, aucune autre carte (décision de Thomas du 21 déc.) ; seul l'état « premier jour »
-     * reste, pour ne pas montrer un écran vide à la première ouverture.
+     * les minuteurs en cours (décision de Thomas du 21 déc.). Deux exceptions : l'état « premier jour », pour ne pas
+     * montrer un écran vide à la première ouverture, et la carte Congélateur, que seul l'aidant a : c'est sa seule
+     * entrée, et il décongèle nuit et jour (décision de Thomas du 22 déc.).
      */
     fun order(present: Set<TodayCard>, moment: DayMoment, preference: TodayCardsPreference, nightBlock: Boolean = false): List<TodayCard> {
-        if (nightBlock) return listOf(TodayCard.TIMERS, TodayCard.FIRST_DAY).filter { it in present }
+        if (nightBlock) return listOf(TodayCard.TIMERS, TodayCard.FIRST_DAY, TodayCard.FREEZER).filter { it in present }
         val automatic = BY_MOMENT.getValue(moment)
         val body = if (preference.fixed) {
             // Les rappels (congélateur, contractions, médicaments) gardent leur place en tête du corps ; l'ordre

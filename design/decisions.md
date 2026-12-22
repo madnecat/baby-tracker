@@ -76,10 +76,10 @@
 
 - Repris de la 0.20 sans rien ajouter : poches numérotées (numéro à écrire sur la poche), date limite calculée à 4 mois et modifiable, note facultative, quantité de 1 à 500 ml ; la date limite est le dernier jour où la poche se donne (« à donner jusqu'au », « dernier jour ») ; liste triée par date limite, historique (décongelée, périmée, jetée) ; modifier, décongeler, jeter ; « Décongeler du lait » propose jusqu'à 3 options de poches entières en privilégiant celles qui périment ; annulation possible pendant une heure.
 - **Le congélateur appartient au foyer** : vue « Congélateur » dans l'onglet Foyer, à côté de « Personnes ».
-- **Toujours actif, sans interrupteur (22 déc.)** (remplace l'interrupteur du 14 déc.) : la vue Congélateur du Foyer et la tuile « Congeler une poche » du + (parents) sont toujours là. La carte « poches qui périment » et la carte Congélateur de l'aidant n'apparaissent que s'il y a des poches (celle de l'aidant reste aussi tant qu'il peut annuler sa décongélation ; comme les autres cartes, elle n'est pas là la nuit). Rien à activer à l'inscription. La ligne « Tire-lait et congélateur » disparaît des fonctions de l'enfant.
+- **Toujours actif, sans interrupteur (22 déc.)** (remplace l'interrupteur du 14 déc.) : la vue Congélateur du Foyer et la tuile « Congeler une poche » du + (parents) sont toujours là. La carte « poches qui périment » et la carte Congélateur de l'aidant n'apparaissent que s'il y a des poches (celle de l'aidant reste aussi tant qu'il peut annuler sa décongélation ; elle est là aussi la nuit, H1.21). Rien à activer à l'inscription. La ligne « Tire-lait et congélateur » disparaît des fonctions de l'enfant.
 - La tuile « Congeler une poche » est dans le +, quelle que soit la personne choisie.
 - Carte de rappel « poches qui périment » dans Aujourd'hui, calculée à l'ouverture (pas d'e-mail).
-- L'aidant y accède par une carte Congélateur dans son Aujourd'hui.
+- L'aidant y accède par une carte Congélateur dans son Aujourd'hui, **de jour comme de nuit** (Thomas, 22 déc.) : c'est sa seule entrée, et il peut décongeler tout le temps. La nuit, c'est la seule carte ajoutée au bloc de nuit (H1.21).
 - **Droits de l'aidant (21 déc.)** : un aidant ne tire pas de lait, il n'a pas de stock à gérer. Il voit le congélateur, décongèle des poches et annule **sa propre** décongélation. Congeler, modifier, jeter, et annuler la décongélation d'un autre sont réservés aux parents.
 - Jeter une poche : couleur normale avec confirmation.
 - Pas de séances de tire-lait (absentes de la 0.20).

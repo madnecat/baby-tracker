@@ -1,4 +1,4 @@
-# Handover — où on en est (2026-12-22, B-011 faite)
+# Handover — où on en est (2026-12-22, B-119 faite)
 
 ## Où on en est
 
@@ -80,8 +80,14 @@
 - **Mise en ligne de la 0.16.0** : sur le VPS, commit de merge `44c6d440193cda99f997baedb6a2ab5e113705dd` (`operations.md`, « Mettre à jour »).
 - **B-011 (adapter le design aux décisions prises) : fait**, PR #75 mergée le 2026-12-22 (design seulement, rien à déployer). Les planches `design/canvas/HF-*` suivent les décisions et l'API : foyer et personnes, congélateur et médicaments, Aujourd'hui et croissance, et les corrections simples.
 - **Décisions de B-011 (Thomas, 22 déc.)**, dans `design/decisions.md` : le rôle d'un membre ne change plus ; un aidant ne quitte pas un foyer seul ; congélateur toujours actif, sans interrupteur ; médicaments : ne pas bloquer, mais éviter absolument la double prise ; la nuit, arrêter le sommeil puis lancer la tétée (deux appuis).
-- **Reporté de B-011** : les cas d'erreur, plusieurs états vides et les Réglages d'un aidant, rangés par carte d'écran dans `design/todo.md` (**C-204 à C-211, C-217**) : chaque carte lit sa liste au démarrage ; retirer de l'API le changement de rôle et l'interrupteur du congélateur → **B-119** ; e-mails → **B-118** (e-mails aux couleurs de Serelina). Question ouverte pour Thomas : accepter ou non qu'on ne puisse plus retirer une pause d'une tétée terminée.
-- **Prochaine carte** : à choisir par Thomas (une carte à la fois). B-119 (retirer de l'API le changement de rôle et l'interrupteur du congélateur), à faire avant C-209 (Foyer et congélateur), ou C-201 (projet Kotlin Multiplatform). Voir `plan.md`.
+- **Reporté de B-011** : les cas d'erreur, plusieurs états vides et les Réglages d'un aidant, rangés par carte d'écran dans `design/todo.md` (**C-204 à C-211, C-217**) : chaque carte lit sa liste au démarrage ; retirer de l'API le changement de rôle et l'interrupteur du congélateur → **fait en B-119** ; e-mails → **B-118** (e-mails aux couleurs de Serelina). Question ouverte pour Thomas : accepter ou non qu'on ne puisse plus retirer une pause d'une tétée terminée.
+- **B-119 (Retirer de l'API le changement de rôle et l'interrupteur du congélateur) : fait**, PR #77 mergée le 2026-12-22, version 0.17.0, sans migration. Les routes `PATCH …/members/{accountId}` et `PUT …/freezer/enabled` n'existent plus, ni le champ `freezerEnabled`. Un rôle se corrige en retirant puis en réinvitant la personne. Le congélateur est toujours actif ; l'aidant ne voit sa carte que s'il y a une poche, ou une décongélation qu'il peut encore annuler.
+- **La nuit, l'aidant garde sa carte Congélateur (0.17.1, sans migration)** : décision de Thomas du 22 déc., il décongèle nuit et jour. La route le permettait déjà, mais Aujourd'hui n'envoyait pas la carte pendant la plage de nuit. Planche H1.21.
+- **Mise en ligne** : la 0.17.0 et la 0.17.1 ensemble, en un seul déploiement, avec la commande de `operations.md`, « Mettre à jour ».
+- **Reste de B-119** :
+  - supprimer la colonne `households.freezer_enabled` par une migration, dans une version livrée **après** la mise en ligne de la 0.17.0 (la 0.16.0 lit encore cette colonne). Pas de carte pour l'instant ;
+  - à régler avant C-209 (Écran Foyer et congélateur) : une personne retirée qui a noté quelque chose dans son nouveau foyer ne peut plus être réinvitée (`ALREADY_IN_HOUSEHOLD`).
+- **Prochaine carte** : C-201 (projet Kotlin Multiplatform), sur feu vert de Thomas (une carte à la fois). Voir `plan.md`.
 - **Mise en ligne de la 0.7.0** : sur le VPS, dans `~/serelina` : `git pull` puis `serelina/deploy/k3s/scripts/deploy.sh c5b3da83bb5e9bfbd7d9d339707ea51f629452c7` (commit de merge de la PR #54 ; la migration `V005` passe avant les pods).
 - La 0.20 tourne sur le **VPS** (Docker Compose), pas sur le Pi : le skill `deploy` du dépôt est à mettre à jour (il vise encore le Pi ; la v1 se déploie avec `operations.md`).
 
