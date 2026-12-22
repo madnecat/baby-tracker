@@ -177,6 +177,30 @@ class TodayTest {
     }
 
     @Test
+    fun `la nuit - l'aidant garde sa carte congelateur et peut decongeler, le parent n'a que le bloc de nuit`() {
+        val mailbox = InMemoryEmailSender()
+        val clock = TestClock(Instant.parse("2026-03-29T01:30:00Z")) // 03:30 à Paris : la nuit
+        serelinaTest(testDeps(mailbox = mailbox, clock = clock)) {
+            val client = authClient()
+            val parent = client.someone(mailbox)
+            val lea = client.newChild(parent).id
+            client.newEvent(parent, putRequest(lea, "diaper", "2026-03-29T01:05:00Z", details = """{"dirty":true}"""))
+            val bag = client.frozen(parent, 120)
+            val nanny = client.join(parent, client.someone(mailbox, "Sam"), "caregiver")
+
+            val before = client.todayOf(nanny, lea)
+            assertEquals("night" to listOf("freezer"), before.mode to before.cards)
+            assertNotNull(before.night)
+            assertEquals(1 to 120, before.freezer?.bagCount to before.freezer?.totalMl)
+            assertEquals(emptyList(), client.todayOf(parent, lea).cards)
+
+            // Il décongèle la dernière poche : la carte reste, pour « Annuler ».
+            assertEquals(200, client.thaw(nanny, bag.id).status.value)
+            assertEquals(0, client.todayOf(nanny, lea).freezer?.bagCount)
+        }
+    }
+
+    @Test
     fun `carte congelateur de l'aidant - une poche, ou une decongelation a lui encore annulable, sinon rien`() {
         val mailbox = InMemoryEmailSender()
         val clock = TestClock(Instant.parse("2026-03-29T10:00:00Z"))
