@@ -25,6 +25,10 @@ kotlin {
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs { browser() }
 
+    // Pas une app : la JVM de la machine affiche et touche les composants dans les tests (jvmTest), sans téléphone ni
+    // émulateur, avec le même moteur de dessin que l'iPhone (Skia).
+    jvm()
+
     sourceSets {
         commonMain.dependencies {
             implementation(projects.shared.apiContract)
@@ -47,6 +51,9 @@ kotlin {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.ktor.client.mock)
+        }
+        jvmTest.dependencies {
+            implementation(libs.compose.ui.test)
         }
     }
 }
