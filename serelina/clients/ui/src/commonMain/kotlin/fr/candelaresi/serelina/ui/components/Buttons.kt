@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -69,17 +70,15 @@ internal fun SecondaryButton(
     PillButton(text, onClick, modifier, size, enabled, secondaryLook(), icon)
 }
 
-/** Un des grands boutons d'un choix en un appui (la couche). Mêmes couleurs que [SecondaryButton]. */
+/** Un des grands boutons d'un choix unique (la couche). Choisi, il se remplit, comme une pastille. */
 @Composable
-internal fun ChoiceTile(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
-    PressableBox(
-        onClick,
-        modifier.heightIn(min = 72.dp),
-        if (enabled) secondaryLook() else disabledLook(),
-        enabled = enabled,
-        shape = Shapes.card,
-        padding = PaddingValues(Space.s),
-    ) { Text(text, style = Serelina.type.title, textAlign = TextAlign.Center) }
+internal fun ChoiceTile(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) = PressableBox(
+    modifier.heightIn(min = 72.dp),
+    if (selected) ButtonLook(Serelina.colors.onPrimary, fill = Serelina.colors.primary) else secondaryLook(),
+    press = Modifier.selectable(selected, role = Role.RadioButton, onClick = onClick),
+    shape = Shapes.card,
+    padding = PaddingValues(Space.s),
+) { Text(text, style = Serelina.type.title, textAlign = TextAlign.Center) }
 
 /** Le bouton rouge : seulement pour une action définitive (la liste est dans design-system.md, § 1). */
 @Composable
@@ -176,7 +175,7 @@ private fun ButtonLabel(text: String, icon: DrawableResource?, large: Boolean = 
     Text(text, style = if (large) Serelina.type.title else Serelina.type.button, textAlign = TextAlign.Center)
 }
 
-/** La base de tous les boutons : la forme, l'appui, puis le fond (dans cet ordre, voir FadeIndication). */
+/** La base des boutons : un appui, une action. */
 @Composable
 private fun PressableBox(
     onClick: () -> Unit,
@@ -186,12 +185,30 @@ private fun PressableBox(
     shape: Shape = Shapes.pill,
     padding: PaddingValues = PaddingValues(),
     content: @Composable () -> Unit,
+) = PressableBox(
+    modifier,
+    look,
+    press = Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+    shape = shape,
+    padding = padding,
+    content = content,
+)
+
+/** La forme, l'appui ([press]), puis le fond : dans cet ordre, voir FadeIndication. */
+@Composable
+private fun PressableBox(
+    modifier: Modifier,
+    look: ButtonLook,
+    press: Modifier,
+    shape: Shape,
+    padding: PaddingValues,
+    content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(LocalContentColor provides look.content) {
         Box(
             modifier
                 .clip(shape)
-                .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                .then(press)
                 .then(if (look.fill == null) Modifier else Modifier.background(look.fill))
                 .then(if (look.line == null) Modifier else Modifier.border(Sizes.buttonLine, look.line, shape))
                 .padding(padding),

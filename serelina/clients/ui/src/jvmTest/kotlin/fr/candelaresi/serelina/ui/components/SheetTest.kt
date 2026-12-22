@@ -53,7 +53,7 @@ class SheetTest {
             SerelinaTheme {
                 if (open) {
                     Sheet("Couche", { open = false }) { close ->
-                        ChoiceTile("Selles", {
+                        PrimaryButton("Enregistrer", {
                             saved++
                             close()
                         })
@@ -63,9 +63,9 @@ class SheetTest {
         }
         waitForIdle()
         mainClock.autoAdvance = false
-        onNodeWithText("Selles").performClick()
+        onNodeWithText("Enregistrer").performClick()
         mainClock.advanceTimeBy(50)
-        onNodeWithText("Selles").performClick()
+        onNodeWithText("Enregistrer").performClick()
         mainClock.advanceTimeBy(100)
         // Encore à l'écran : elle descend, elle ne disparaît pas d'un coup.
         assertTrue(open)

@@ -1,11 +1,16 @@
 package fr.candelaresi.serelina.ui.components
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -30,10 +35,13 @@ class EntryTileTest {
     }
 
     @Test
-    fun un_grand_choix_desactive_ne_fait_rien() = runComposeUiTest {
-        var taps = 0
-        setContent { SerelinaTheme { ChoiceTile("Pipi", { taps++ }, enabled = false) } }
-        onNodeWithText("Pipi").assertIsNotEnabled().performClick()
-        assertEquals(0, taps)
+    fun un_grand_choix_reste_selectionne() = runComposeUiTest {
+        var kind by mutableStateOf<String?>(null)
+        setContent {
+            SerelinaTheme { Row { listOf("Pipi", "Selles").forEach { ChoiceTile(it, it == kind, { kind = it }) } } }
+        }
+        onNodeWithText("Pipi").assertIsNotSelected()
+        onNodeWithText("Selles").performClick().assertIsSelected()
+        onNodeWithText("Pipi").assertIsNotSelected()
     }
 }

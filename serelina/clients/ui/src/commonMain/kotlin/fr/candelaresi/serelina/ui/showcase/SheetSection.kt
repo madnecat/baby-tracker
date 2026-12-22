@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.ui.showcase
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -7,7 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Text
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,7 +39,7 @@ import fr.candelaresi.serelina.ui.resources.ic_sortie
 import fr.candelaresi.serelina.ui.resources.ic_tetee
 import fr.candelaresi.serelina.ui.resources.ic_thermometer
 import fr.candelaresi.serelina.ui.resources.ic_tummy_time
-import fr.candelaresi.serelina.ui.theme.Serelina
+import fr.candelaresi.serelina.ui.theme.Space
 
 private enum class DemoSheet(val row: String) {
     Entry("Noter (H2.1)"),
@@ -46,6 +47,9 @@ private enum class DemoSheet(val row: String) {
     Bottle("Biberon (H2.8)"),
     Temperature("Température (Ref-Feuilles)"),
 }
+
+/** Le seul choix sans consistance. */
+private const val PEE = "Pipi"
 
 private val When = listOf("Maintenant", "−10 min", "−30 min", "Autre…")
 
@@ -97,27 +101,27 @@ private fun EntrySheet(onDismiss: () -> Unit) = Sheet("Noter", onDismiss) { clos
 
 @Composable
 private fun DiaperSheet(onDismiss: () -> Unit) = Sheet("Couche", onDismiss, person = "Léa") { close ->
+    var kind by remember { mutableStateOf<String?>(null) }
     var texture by remember { mutableStateOf<Int?>(null) }
     var time by remember { mutableIntStateOf(0) }
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        // Une consistance choisie désactive « Pipi ».
-        ChoiceTile("Pipi", close, Modifier.weight(1f), enabled = texture == null)
-        ChoiceTile("Selles", close, Modifier.weight(1f))
-        ChoiceTile("Les deux", close, Modifier.weight(1f))
+    Row(Modifier.selectableGroup(), Arrangement.spacedBy(10.dp)) {
+        listOf(PEE, "Selles", "Les deux").forEach {
+            ChoiceTile(it, it == kind, { kind = it }, Modifier.weight(1f))
+        }
     }
-    Text(
-        "Un appui enregistre, à l’heure choisie dessous. Détails facultatifs :",
-        color = Serelina.colors.text2,
-        style = Serelina.type.label,
-    )
-    GroupLabel("Consistance")
-    SingleChoiceChips(
-        listOf("Liquide", "Molle", "Normale", "Dure"),
-        texture,
-        { texture = if (texture == it) null else it },
-    )
+    AnimatedVisibility(kind != null && kind != PEE) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.l)) {
+            GroupLabel("Consistance (facultatif)")
+            SingleChoiceChips(
+                listOf("Liquide", "Molle", "Normale", "Dure"),
+                texture,
+                { texture = if (texture == it) null else it },
+            )
+        }
+    }
     GroupLabel("Quand")
     SingleChoiceChips(When, time, { time = it })
+    PrimaryButton("Enregistrer", close, Modifier.fillMaxWidth(), enabled = kind != null)
 }
 
 @Composable

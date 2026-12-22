@@ -62,7 +62,7 @@ internal fun SerelinaTheme(
     val colors = mode.colors
     val type = rememberSerelinaType()
     val selection = remember(colors) { TextSelectionColors(colors.text, colors.text.copy(alpha = 0.12f)) }
-    MaterialTheme(colorScheme = remember(colors) { materialColors(colors) }) {
+    MaterialTheme(colorScheme = remember(colors) { materialColors(colors) }, motionScheme = SerelinaMotion) {
         CompositionLocalProvider(
             LocalColors provides colors,
             LocalSurface provides colors.page,
