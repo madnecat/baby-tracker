@@ -1,5 +1,5 @@
-# CI des apps de la v1.0 (C-201, docs/v1/tests.md) : compile Android, le web et l'iPhone, joue les tests du code commun.
-# L'app iPhone est compilée sans signature : l'installer sur un téléphone reste à faire sur un Mac (serelina/README.md).
+# CI des apps de la v1.0 (C-201, docs/v1/tests.md) : compile Android et le web, joue les tests du code commun.
+# L'app iPhone est compilée au merge et à la demande, sans signature : l'installer sur un téléphone reste à faire sur un Mac (serelina/README.md).
 name: serelina-clients-ci
 on:
   pull_request:
@@ -68,8 +68,11 @@ jobs:
 
   # Un Mac de GitHub (Apple Silicon), gratuit pour un dépôt public. Xcode 26 et pas 27 comme sur le Mac de Thomas :
   # les machines `xcode-27` manquent chez GitHub (décembre 2026). À repasser en Xcode 27 quand elles arrivent vite.
+  # Jamais sur une PR : une machine peut se faire attendre longtemps, et ne doit pas bloquer un merge (décision du
+  # 2026-12-22). L'app iPhone se vérifie avant sur le Mac de Thomas.
   ios:
     name: App iPhone
+    if: github.event_name != 'pull_request'
     runs-on: macos-26
     timeout-minutes: 45
     steps:

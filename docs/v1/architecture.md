@@ -71,7 +71,7 @@ DDD léger pendant la v1.0, DDD complet après (décision du 2026-12-15) : voir 
 
 - **Gradle (Kotlin DSL)** avec le wrapper versionné, un *version catalog* (`libs.versions.toml`) et un dossier `build-logic` pour ne pas répéter la configuration dans chaque module.
 - **JDK** : la version LTS courante, la même en local, en CI et dans l'image (B-005 fixe les versions et leur suivi).
-- **iOS** : la CI compile l'app sans signature, sur un Mac de GitHub (gratuit pour un dépôt public ; décision changée le 2026-12-22 avec C-201, avant, elle ne la compilait pas). L'installation sur un iPhone se fait depuis le Mac de Thomas (Xcode).
+- **iOS** : la CI compile l'app sans signature, au merge et à la demande, sur un Mac de GitHub (gratuit pour un dépôt public ; décision changée le 2026-12-22 avec C-201, avant, elle ne la compilait pas). L'installation sur un iPhone se fait depuis le Mac de Thomas (Xcode).
 - **Web** : la cible Wasm produit des fichiers statiques, servis par une petite image (serveur HTTP statique non root).
 - La 0.20 garde npm, `node --test` et son `Dockerfile`.
 
@@ -113,7 +113,7 @@ flowchart LR
 1. Une PR vers `main` lance la CI v1.0, mais seulement si elle touche `serelina/**` :
    - tests ;
    - test d'architecture ;
-   - build Android, web et iPhone ;
+   - build Android et web ;
    - image du backend.
 2. Au merge, GitHub Actions publie les images dans GHCR (`ghcr.io/madnecat/serelina-backend`, `ghcr.io/madnecat/serelina-web`), étiquetées avec le commit.
 3. Le déploiement en test, puis en prod, met à jour l'image dans les manifestes `serelina/deploy/k3s/`. k3s remplace les pods : le nouveau ne reçoit du trafic que lorsque `/health/ready` répond, et l'ancien s'arrête proprement. Choisi en B-116 : Thomas lance `serelina/deploy/k3s/scripts/deploy.sh <commit>` en SSH (sauvegarde, Job de migration, puis les pods). Aucune clé du VPS dans GitHub ; un outil qui suit le dépôt pourra venir après la v1.0 (`operations.md`).
