@@ -2,7 +2,7 @@
 #   docker build -f backend/Dockerfile -t serelina-backend .
 # Versions figées, mises à jour par Dependabot (docs/v1/veille.md).
 
-FROM eclipse-temurin:25.0.5.1_2-jdk-resolute AS build
+FROM eclipse-temurin:27.0.1.1_4-jdk-resolute AS build
 WORKDIR /src
 # D'abord le wrapper et les fichiers de build : leur couche reste en cache tant qu'ils ne changent pas.
 COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
@@ -15,7 +15,7 @@ COPY architecture-tests architecture-tests
 RUN --mount=type=cache,target=/root/.gradle \
     ./gradlew --no-daemon :backend:app:installDist :backend:import-0-20:installDist
 
-FROM eclipse-temurin:25.0.5.1_2-jre-resolute
+FROM eclipse-temurin:27.0.1.1_4-jre-resolute
 # Un utilisateur sans droits, jamais root.
 RUN groupadd --system --gid 10001 serelina \
  && useradd --system --uid 10001 --gid serelina --no-create-home --shell /usr/sbin/nologin serelina
