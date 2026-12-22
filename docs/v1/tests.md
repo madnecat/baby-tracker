@@ -104,7 +104,7 @@ Avec `testApplication` de Ktor : l'app tourne en mémoire, avec ses vrais plugin
 
 - **Origine vérifiée** : la connexion s'ouvre par un `GET` avec le cookie, donc `X-Requested-With` ne la protège pas, et `baby.candelaresi.fr` est sur le même site. Avec un cookie, le serveur refuse toute origine autre que `https://serelina.candelaresi.fr`, et une connexion sans en-tête `Origin`. Les apps, qui utilisent le jeton `Bearer`, ne sont pas concernées. Tests : origine exacte acceptée ; `https://baby.candelaresi.fr`, une autre origine et l'absence d'origine refusées avec un cookie.
 - **Avis reçus et non reçus** : un client branché reçoit l'avis quand un autre membre note une saisie ; un aidant ne reçoit pas les avis sur une fiche adulte ; un membre du foyer 2 ne reçoit rien du foyer 1.
-- **Connexion fermée** à la déconnexion, au blocage du compte, quand le membre est retiré du foyer et quand son rôle change (l'app se reconnecte alors avec ses nouveaux droits).
+- **Connexion fermée** à la déconnexion, au blocage du compte et quand le membre est retiré du foyer (l'app se reconnecte alors avec ses nouveaux droits).
 - **`LISTEN` / `NOTIFY`** : l'écoute utilise une connexion dédiée, hors du pool (une connexion du pool peut être rendue et réutilisée par une autre requête). Les attentes sont bornées par `withTimeout`. Pour prouver qu'un avis **n'arrive pas**, le test envoie ensuite un avis témoin, qui lui doit arriver : s'il arrive seul, l'avis interdit n'a pas été envoyé.
 - **MVP** : une seule instance de l'app et son écoute. Le test à deux instances sur la même base (le cas des deux pods) vient après la v1.0.
 
@@ -315,7 +315,7 @@ Un nouveau workflow, `serelina-ci.yml`. Tous ses jobs tournent sur `ubuntu-lates
 - **Taille** : la carte B-008 (plan de tests) était notée S ; le plan qui en sort ressemble plutôt à un M, réparti sur les cartes ci-dessous.
 - **B-101 (squelette)** : JUnit 5, Kover (rapport), Testcontainers figé à une version récente, le script d'amorçage des comptes PostgreSQL et le test « ni superutilisateur ni `BYPASSRLS` », le fuseau `Asia/Kolkata` dans `build-logic`, les builders (`testFixtures`), la table des routes et son test, la vérification de l'origine du WebSocket, le test des codes d'erreur, le test d'architecture, les deux tests de logs, le workflow `serelina-ci.yml`.
 - **B-102 (migrations)** : l'unicité par paire (`household_id`, `id`) pour les identifiants choisis par le client, le test « tables d'un foyer protégées », les tests de droits des comptes, le script « migrations jamais modifiées », le test d'upgrade (vide jusqu'à la sortie de la v1.0).
-- **B-103 à B-105** : les tests d'authentification, de liens à usage unique, d'isolation, et la fermeture du WebSocket (déconnexion, blocage, retrait, changement de rôle).
+- **B-103 à B-105** : les tests d'authentification, de liens à usage unique, d'isolation, et la fermeture du WebSocket (déconnexion, blocage, retrait).
 - **B-107 à B-112** : les cas obligatoires de chaque règle ; B-110 (congélateur) porte les tests du congélateur, B-112 ceux du sommeil (export JSON depuis la 0.20) et la liste des dates pièges.
 - **B-116 (déploiement)** : le même script d'amorçage des comptes en prod, la publication des images dans GHCR, la règle de montée de version de la v1.0, la répétition à la main de la sauvegarde, de la migration et de la restauration avant J1 (B-116).
 - **B-117 (reprise de la 0.20)** : les tests d'import sur un foyer 0.20 fictif, la date mal formée et le mode essai ; la répétition sur les vraies données reste sur le VPS.

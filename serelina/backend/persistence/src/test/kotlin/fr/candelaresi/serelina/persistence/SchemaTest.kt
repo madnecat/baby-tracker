@@ -62,9 +62,6 @@ class SchemaTest {
                     assertTrue(rs.next())
                     assertFalse(rs.getString(1).contains("freezer"))
                 }
-                st.executeQuery(
-                    "SELECT 1 FROM information_schema.columns WHERE table_schema = 'serelina' AND table_name = 'households' AND column_name = 'freezer_enabled'",
-                ).use { assertTrue(it.next()) }
             }
         }
     }

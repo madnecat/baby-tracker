@@ -63,7 +63,7 @@ class IsolationTest {
     @Test
     fun `sans foyer declare, les tables d'un foyer paraissent vides`() {
         TestData().use { data ->
-            val f = data.unFoyer(congelateur = true)
+            val f = data.unFoyer()
             val enfant = data.unEnfant(f)
             data.uneCouche(f, enfant)
             data.unePoche(f, numero = 1)

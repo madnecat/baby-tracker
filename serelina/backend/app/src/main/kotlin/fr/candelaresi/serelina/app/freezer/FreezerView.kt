@@ -9,18 +9,24 @@ import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.FreezerBagId
 import fr.candelaresi.serelina.domain.freezer.Freezer
 import fr.candelaresi.serelina.domain.freezer.FreezerBag
+import fr.candelaresi.serelina.domain.freezer.FreezerRights
 import fr.candelaresi.serelina.domain.freezer.ThawPlan
 import fr.candelaresi.serelina.persistence.household.FreezerBagRow
 
 // Le congélateur dans le format de l'API (B-110, H5.9 à H5.12) : toute la vue en une réponse, et les poches
 // telles que l'app les affiche. Les calculs (périmée, jours restants, annulation possible) viennent de `Freezer`.
 
-/** Ce qu'il faut pour écrire une poche : l'objet métier (le jour, l'annulation) et qui a congelé chaque poche. */
+/** Ce qu'il faut pour écrire une poche : l'objet métier (le jour, l'annulation), et qui a congelé et décongelé chaque poche. */
 internal class FreezerSnapshot(val freezer: Freezer, rows: List<FreezerBagRow>) {
     private val enteredBy: Map<FreezerBagId, AccountId?> = rows.associate { it.bag.id to it.enteredBy }
 
+    private val thawedBy: Map<FreezerBagId, AccountId?> = rows.associate { it.bag.id to it.statusBy }
+
     /** La dernière poche congelée (pour pré-remplir sa quantité) ; à la même heure, le plus grand numéro. */
     val lastFrozen: FreezerBag? = rows.maxWithOrNull(compareBy({ it.createdAt }, { it.bag.reference }))?.bag
+
+    /** L'aidant [caregiver] a quelque chose à faire au congélateur : sa carte d'Aujourd'hui (B-119). */
+    fun usefulTo(caregiver: AccountId): Boolean = FreezerRights.caregiverHasAction(freezer, caregiver, thawedBy)
 
     fun bag(bag: FreezerBag) = FreezerBagResponse(
         id = bag.id.toString(),
@@ -37,10 +43,9 @@ internal class FreezerSnapshot(val freezer: Freezer, rows: List<FreezerBagRow>) 
     )
 
     /** `GET …/freezer`. */
-    fun view(enabled: Boolean): FreezerResponse {
+    fun view(): FreezerResponse {
         val inFreezer = freezer.inFreezer()
         return FreezerResponse(
-            enabled = enabled,
             today = freezer.today.toString(),
             summary = FreezerSummary(
                 bagCount = inFreezer.size,

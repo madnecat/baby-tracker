@@ -26,7 +26,6 @@ internal val ROUTE_TABLE: Map<String, Access> = mapOf(
     "POST /v1/me/password" to Access.SIGNED_IN,
     // B-105 (foyers, membres, rôles, invitations).
     "GET /v1/households/{householdId}" to Access.PARENT,
-    "PATCH /v1/households/{householdId}/members/{accountId}" to Access.PARENT,
     "DELETE /v1/households/{householdId}/members/{accountId}" to Access.PARENT,
     "POST /v1/households/{householdId}/invitations" to Access.PARENT,
     "DELETE /v1/households/{householdId}/invitations/{invitationId}" to Access.PARENT,
@@ -59,7 +58,6 @@ internal val ROUTE_TABLE: Map<String, Access> = mapOf(
     "GET /v1/households/{householdId}/persons/{personId}/contractions" to Access.PARENT,
     // B-110 : congélateur du foyer.
     "GET /v1/households/{householdId}/freezer" to Access.PARENT_OR_CAREGIVER,
-    "PUT /v1/households/{householdId}/freezer/enabled" to Access.PARENT,
     "POST /v1/households/{householdId}/freezer/bags" to Access.PARENT,
     "PATCH /v1/households/{householdId}/freezer/bags/{bagId}" to Access.PARENT,
     "POST /v1/households/{householdId}/freezer/bags/{bagId}/discard" to Access.PARENT,

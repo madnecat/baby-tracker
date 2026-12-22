@@ -50,15 +50,15 @@ class HouseholdAccess(private val database: Database) {
     /**
      * Une transaction dans le foyer d'un **parent** (routes P qui lisent ou écrivent). L'adhésion est
      * vérifiée avant de déclarer le foyer ([parent]), puis **revérifiée dans la transaction**, sous un verrou partagé du foyer : un parent
-     * retiré ou passé aidant entre-temps ne peut plus rien lire ni écrire.
+     * retiré entre-temps ne peut plus rien lire ni écrire.
      */
     fun <T> inParentHousehold(accountId: AccountId, rawHouseholdId: String?, block: JdbcTransaction.(HouseholdId) -> T): T =
         inCheckedHousehold(accountId, parent(accountId, rawHouseholdId).householdId, parentsOnly = true) { block(it.householdId) }
 
     /**
      * Comme [inParentHousehold], mais la ligne du foyer est verrouillée **en exclusif** (`FOR UPDATE`) au lieu du
-     * verrou partagé : pour une route qui modifie la ligne `households` elle-même (l'interrupteur du congélateur,
-     * B-110). Deux transactions qui tiennent le verrou partagé et veulent toutes deux modifier la ligne
+     * verrou partagé : pour une route qui modifie la ligne `households` elle-même (les réglages du foyer,
+     * B-113). Deux transactions qui tiennent le verrou partagé et veulent toutes deux modifier la ligne
      * s'attendraient l'une l'autre (interblocage) ; ici la seconde attend simplement la fin de la première.
      */
     fun <T> inParentHouseholdLocked(accountId: AccountId, rawHouseholdId: String?, block: JdbcTransaction.(HouseholdId) -> T): T =
@@ -79,8 +79,8 @@ class HouseholdAccess(private val database: Database) {
         exclusive: Boolean = false,
         block: JdbcTransaction.(MembershipRow) -> T,
     ): T = database.inHousehold(id) {
-        // Verrou partagé d'abord : un changement de rôle ou un retrait en cours finit avant la
-        // revérification, et aucun ne peut commencer avant la fin de ce bloc.
+        // Verrou partagé d'abord : un retrait en cours finit avant la revérification, et aucun ne peut
+        // commencer avant la fin de ce bloc.
         val locked = if (exclusive) lockHousehold(id) else shareLockHousehold(id)
         if (!locked) {
             denied(id)

@@ -45,7 +45,7 @@ data class PersonRow(
 
 /**
  * Les personnes du foyer déclaré, enfants d'abord, puis par date de création. [childrenOnly] : la vue d'un aidant.
- * Une fiche adulte porte le compte du parent qui l'a (adhésion) ; celle d'un membre retiré ou devenu aidant
+ * Une fiche adulte porte le compte du parent qui l'a (adhésion) ; celle d'un membre retiré
  * reste dans le foyer avec ses saisies, sans compte (B-105). Chacune vient avec ses fonctions activées.
  */
 fun JdbcTransaction.listPersons(householdId: HouseholdId, childrenOnly: Boolean): List<PersonRow> {

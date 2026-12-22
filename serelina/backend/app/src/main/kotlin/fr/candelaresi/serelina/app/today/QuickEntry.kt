@@ -11,7 +11,7 @@ import fr.candelaresi.serelina.domain.today.FeedSides
 /**
  * Le + pré-rempli (H2.1, H2.2, H2.20 ; design : « biberon pré-rempli avec le dernier volume ») : les types de
  * saisies activés pour la personne, et leurs valeurs probables. Le numéro et la quantité de la prochaine poche :
- * seulement pour un parent (l'aidant ne congèle pas, décision de Thomas du 2026-12-21) et congélateur activé.
+ * seulement pour un parent (l'aidant ne congèle pas, décision de Thomas du 2026-12-21), sur la page d'un enfant.
  */
 internal class QuickEntry(private val d: TodayData, private val lastFinishedFeed: Event?, private val nextSleep: NextSleep?) {
     fun response(): QuickEntryResponse {

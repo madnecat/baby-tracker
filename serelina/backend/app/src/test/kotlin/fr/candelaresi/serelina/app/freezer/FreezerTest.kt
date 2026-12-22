@@ -2,9 +2,7 @@ package fr.candelaresi.serelina.app.freezer
 
 import fr.candelaresi.serelina.app.auth.authClient
 import fr.candelaresi.serelina.app.auth.errorCode
-import fr.candelaresi.serelina.app.household.householdOf
 import fr.candelaresi.serelina.app.household.join
-import fr.candelaresi.serelina.app.household.me
 import fr.candelaresi.serelina.app.household.someone
 import fr.candelaresi.serelina.app.mail.InMemoryEmailSender
 import fr.candelaresi.serelina.app.serelinaTest
@@ -12,7 +10,6 @@ import fr.candelaresi.serelina.app.testDeps
 import fr.candelaresi.serelina.contract.CreateFreezerBagRequest
 import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.contract.FreezerBagResponse
-import fr.candelaresi.serelina.contract.FreezerResponse
 import fr.candelaresi.serelina.contract.UpdateFreezerBagRequest
 import io.ktor.client.call.body
 import java.util.UUID
@@ -22,35 +19,14 @@ import kotlin.test.assertNull
 
 class FreezerTest {
     @Test
-    fun `l'interrupteur du foyer - coupe par defaut, parents seulement, porte par me et le foyer`() {
+    fun `le congelateur est la des la creation du foyer, sans rien activer`() {
         val mailbox = InMemoryEmailSender()
         serelinaTest(testDeps(mailbox = mailbox)) {
             val client = authClient()
             val parent = client.someone(mailbox, "Alix")
-            val aidant = client.join(parent, client.someone(mailbox, "Sacha"), "caregiver")
-
-            val off = client.freezerOf(parent)
-            assertEquals(false to 0, off.enabled to off.bags.size)
-            assertEquals(ErrorCode.FEATURE_DISABLED, client.freeze(parent, CreateFreezerBagRequest(quantityMl = 120)).errorCode())
-            assertEquals(ErrorCode.FORBIDDEN_ROLE, client.setFreezer(aidant, true).errorCode())
-
-            val on = client.setFreezer(parent, true)
-            assertEquals(200, on.status.value)
-            assertEquals(true, on.body<FreezerResponse>().enabled)
-            assertEquals(true, client.me(aidant).household?.freezerEnabled)
-            assertEquals(true, client.householdOf(parent).freezerEnabled)
-            // Recouper l'interrupteur garde les poches ; la vue se lit encore.
-            client.frozen(parent, 120)
-            val kept = client.frozen(parent, 90)
-            client.thaw(parent, kept.id)
-            assertEquals(200, client.setFreezer(parent, false).status.value)
-            assertEquals(false to 1, client.freezerOf(aidant).let { it.enabled to it.bags.size })
-            // Coupé : toute écriture est refusée.
-            val bag = client.freezerOf(parent).bags.single()
-            assertEquals(ErrorCode.FEATURE_DISABLED, client.editBag(parent, bag.id, UpdateFreezerBagRequest(quantityMl = 10)).errorCode())
-            assertEquals(ErrorCode.FEATURE_DISABLED, client.discard(aidant, bag.id).errorCode())
-            assertEquals(ErrorCode.FEATURE_DISABLED, client.thaw(aidant, bag.id).errorCode())
-            assertEquals(ErrorCode.FEATURE_DISABLED, client.unthaw(parent, kept.id).errorCode())
+            val empty = client.freezerOf(parent)
+            assertEquals(Triple(0, 1, null), Triple(empty.summary.bagCount, empty.nextReference, empty.lastQuantityMl))
+            assertEquals(1, client.frozen(parent, 120).reference)
         }
     }
 
@@ -61,7 +37,6 @@ class FreezerTest {
             val client = authClient()
             val parent = client.someone(mailbox, "Alix")
             val aidant = client.join(parent, client.someone(mailbox, "Sacha"), "caregiver")
-            client.setFreezer(parent, true)
 
             val first = client.frozen(parent, 120)
             assertEquals(1, first.reference)
@@ -115,8 +90,6 @@ class FreezerTest {
             val client = authClient()
             val alix = client.someone(mailbox, "Alix")
             val noa = client.someone(mailbox, "Noa")
-            client.setFreezer(alix, true)
-            client.setFreezer(noa, true)
             val bag = client.frozen(alix, 120)
             assertEquals(ErrorCode.NOT_FOUND, client.freezer(noa, householdId = alix.householdId).errorCode())
             assertEquals(ErrorCode.NOT_FOUND, client.freeze(noa, CreateFreezerBagRequest(quantityMl = 1), householdId = alix.householdId).errorCode())

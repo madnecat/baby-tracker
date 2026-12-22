@@ -16,8 +16,7 @@ import org.jetbrains.exposed.v1.jdbc.update
 import java.time.Instant
 
 // Les poches du congélateur du foyer (B-110 ; base-de-donnees.md, `freezer_bags`), en DSL Exposed. Chaque requête
-// filtre aussi le foyer, en plus de la règle par ligne de la base. L'interrupteur `households.freezer_enabled` est
-// dans `Households.kt`, avec le reste de la table `households`.
+// filtre aussi le foyer, en plus de la règle par ligne de la base.
 
 /**
  * Une poche telle qu'elle est en base : l'objet métier, qui l'a congelée (`null` : compte supprimé) et quand, et

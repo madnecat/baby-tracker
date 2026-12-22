@@ -6,8 +6,8 @@ import fr.candelaresi.serelina.domain.HouseholdId
 /**
  * Un foyer et ses membres : l'objet métier `Household` (B-105 ; docs/v1/audit-ddd.md, « DDD léger »).
  *
- * Il garde la règle qui doit toujours tenir : **un foyer a toujours au moins un parent**. Changer un
- * rôle ou retirer un membre passe par ici ; le service charge le foyer (verrouillé, pour que deux parents
+ * Il garde la règle qui doit toujours tenir : **un foyer a toujours au moins un parent**. Retirer
+ * un membre passe par ici ; le service charge le foyer (verrouillé, pour que deux parents
  * qui se retirent l'un l'autre en même temps ne laissent pas un foyer sans parent), appelle ces
  * fonctions, puis enregistre. Ni base ni HTTP ici.
  */
@@ -17,14 +17,6 @@ data class Household(val id: HouseholdId, val members: List<Member>) {
     fun roleOf(accountId: AccountId): Role? = members.firstOrNull { it.accountId == accountId }?.role
 
     fun isMember(accountId: AccountId): Boolean = roleOf(accountId) != null
-
-    /** `PATCH …/members/{accountId}` : le nouveau rôle de [target], si le foyer garde un parent. */
-    fun changeRole(target: AccountId, role: Role): MemberChange {
-        val current = roleOf(target) ?: return MemberChange.NotMember
-        if (current == role) return MemberChange.Unchanged
-        val after = members.map { if (it.accountId == target) it.copy(role = role) else it }
-        return if (after.none { it.role == Role.PARENT }) MemberChange.LastParent else MemberChange.Done(copy(members = after))
-    }
 
     /** `DELETE …/members/{accountId}` : [target] quitte le foyer, s'il n'en est pas le dernier parent. */
     fun remove(target: AccountId): MemberChange {
@@ -50,16 +42,14 @@ data class Household(val id: HouseholdId, val members: List<Member>) {
 
     /**
      * Seul un parent gère les membres et les invitations. Revérifié sous le verrou du foyer : un parent
-     * passé aidant entre-temps ne peut plus rien changer.
+     * retiré entre-temps ne peut plus rien changer.
      */
     fun canManage(accountId: AccountId): Boolean = roleOf(accountId)?.managesHousehold == true
 }
 
-/** Le résultat d'un changement de membre. */
+/** Le résultat du retrait d'un membre ([Household.remove]). */
 sealed interface MemberChange {
     data class Done(val household: Household) : MemberChange
-    /** Le rôle demandé est déjà le sien : rien à faire. */
-    data object Unchanged : MemberChange
     data object NotMember : MemberChange
     /** Le foyer n'aurait plus de parent (`LAST_PARENT`). */
     data object LastParent : MemberChange

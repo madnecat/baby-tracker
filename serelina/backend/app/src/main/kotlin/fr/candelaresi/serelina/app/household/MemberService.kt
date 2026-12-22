@@ -4,12 +4,10 @@ import fr.candelaresi.serelina.app.live.householdChanged
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.app.logging.LogField
-import fr.candelaresi.serelina.contract.ChangeRoleRequest
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.domain.household.Household
 import fr.candelaresi.serelina.domain.household.MemberChange
-import fr.candelaresi.serelina.domain.household.Role
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.household.createHouseholdForParent
@@ -18,7 +16,6 @@ import fr.candelaresi.serelina.persistence.household.findHousehold
 import fr.candelaresi.serelina.persistence.household.loadHousehold
 import fr.candelaresi.serelina.persistence.household.lockHousehold
 import fr.candelaresi.serelina.persistence.household.revokeInvitationsBy
-import fr.candelaresi.serelina.persistence.household.updateMemberRole
 import fr.candelaresi.serelina.persistence.live.LiveSignal
 import fr.candelaresi.serelina.persistence.live.publishLive
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
@@ -26,40 +23,15 @@ import java.time.Clock
 import java.time.Instant
 
 /**
- * Changer le rôle d'un membre, le retirer du foyer (B-105 ; écrans H5.5, H5.6). La règle « au moins un
- * parent » est dans l'objet métier [Household] ; ici, la transaction, le verrou et l'enregistrement.
+ * Retirer un membre du foyer (B-105 ; écran H5.6). La règle « au moins un parent » est dans l'objet métier
+ * [Household] ; ici, la transaction, le verrou et l'enregistrement. Le rôle d'un membre ne change jamais : il se
+ * choisit à l'invitation, et une erreur se corrige en retirant puis en réinvitant (décision de Thomas du 2026-12-22).
  */
 class MemberService(
     private val database: Database,
     private val access: HouseholdAccess,
     private val clock: Clock,
 ) {
-    /** `PATCH /households/{h}/members/{accountId}`. `LAST_PARENT` s'il ne resterait aucun parent. */
-    fun changeRole(accountId: AccountId, rawHouseholdId: String?, rawTarget: String?, request: ChangeRoleRequest) {
-        val role = requestedRole(request.role)
-        val id = access.parent(accountId, rawHouseholdId).householdId
-        // Lu après le contrôle d'accès : un aidant reçoit 403, même avec un identifiant mal formé.
-        val target = memberIdOf(rawTarget)
-        val now = Instant.now(clock)
-        val changed = database.inHousehold(id) {
-            when (load(id, accountId).changeRole(target, role)) {
-                MemberChange.NotMember -> throw notFound()
-                MemberChange.LastParent -> throw lastParent()
-                MemberChange.Unchanged -> false
-                is MemberChange.Done -> {
-                    updateMemberRole(id, target, role, displayNameOf(target), now)
-                    // Un parent passé aidant ne peut plus inviter : ses liens en attente ne marchent plus.
-                    if (!role.managesHousehold) revokeInvitationsBy(id, target, now)
-                    // Ses connexions du temps réel se ferment : l'app se reconnecte avec ses nouveaux droits.
-                    publishLive(LiveSignal.Access(target))
-                    householdChanged(id, parentsOnly = true)
-                    true
-                }
-            }
-        }
-        if (changed) log(LogEvent.HOUSEHOLD_MEMBER_ROLE_CHANGED, id, target, role)
-    }
-
     /**
      * `DELETE /households/{h}/members/{accountId}`. Ses saisies et sa fiche adulte restent dans ce foyer.
      * La personne retirée retrouve un foyer vide à elle, au fuseau de celui qu'elle quitte (décision de
@@ -74,7 +46,6 @@ class MemberService(
             when (household.remove(target)) {
                 MemberChange.NotMember -> throw notFound()
                 MemberChange.LastParent -> throw lastParent()
-                MemberChange.Unchanged -> Unit
                 is MemberChange.Done -> {
                     val timezone = checkNotNull(findHousehold(id)).timezone
                     deleteMembership(id, target)
@@ -87,7 +58,7 @@ class MemberService(
                 }
             }
         }
-        log(LogEvent.HOUSEHOLD_MEMBER_REMOVED, id, target, role = null)
+        AppLog.info(LogEvent.HOUSEHOLD_MEMBER_REMOVED, LogField.HOUSEHOLD_ID to id.value, LogField.TARGET_ACCOUNT_ID to target.value)
     }
 
     /** Le foyer verrouillé et ses membres ; l'auteur doit en être encore parent (revérifié sous le verrou). */
@@ -106,8 +77,4 @@ class MemberService(
     }
 
     private fun JdbcTransaction.displayNameOf(account: AccountId): String = checkNotNull(findAccount(account)).displayName
-
-    private fun log(event: LogEvent, household: HouseholdId, target: AccountId, role: Role?) {
-        AppLog.info(event, LogField.HOUSEHOLD_ID to household.value, LogField.TARGET_ACCOUNT_ID to target.value, LogField.ROLE to role?.code)
-    }
 }

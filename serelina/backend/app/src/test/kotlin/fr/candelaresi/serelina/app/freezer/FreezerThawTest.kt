@@ -27,7 +27,6 @@ class FreezerThawTest {
             val client = authClient()
             val parent = client.someone(mailbox, "Alix")
             val aidant = client.join(parent, client.someone(mailbox, "Sacha"), "caregiver")
-            client.setFreezer(parent, true)
             val a = client.frozen(parent, 50)
             val b = client.frozen(parent, 60)
             client.frozen(parent, 30)

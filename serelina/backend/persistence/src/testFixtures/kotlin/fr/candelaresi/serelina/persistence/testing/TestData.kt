@@ -63,14 +63,13 @@ class TestData(settings: DatabaseSettings = TestPostgres.appSettings, seed: Int 
     /** Un foyer, avec un parent (compte, fiche adulte, adhésion). */
     fun unFoyer(
         fuseau: String = "Europe/London",
-        congelateur: Boolean = false,
         parent: AccountId = unCompte(),
     ): Foyer {
         val id = HouseholdId.random()
         val personne = PersonId.random()
         inHousehold(id) {
-            conn.prepareStatement("INSERT INTO households (id, timezone, freezer_enabled) VALUES (?, ?, ?)").use {
-                it.setObject(1, id.value); it.setString(2, fuseau); it.setBoolean(3, congelateur); it.executeUpdate()
+            conn.prepareStatement("INSERT INTO households (id, timezone) VALUES (?, ?)").use {
+                it.setObject(1, id.value); it.setString(2, fuseau); it.executeUpdate()
             }
             insertPerson(id, personne, kind = "adult", nom = prenomDe(parent))
             conn.prepareStatement("INSERT INTO memberships (household_id, account_id, role, person_id) VALUES (?, ?, 'parent', ?)").use {

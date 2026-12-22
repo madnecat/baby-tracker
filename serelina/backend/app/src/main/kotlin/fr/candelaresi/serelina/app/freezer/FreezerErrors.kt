@@ -21,6 +21,3 @@ private fun FreezerProblem.errorCode(): ErrorCode = when (this) {
     FreezerProblem.UNDO_UNAVAILABLE -> ErrorCode.FREEZER_UNDO_UNAVAILABLE
     FreezerProblem.UNKNOWN_BAG -> ErrorCode.NOT_FOUND
 }
-
-/** L'interrupteur « Congélateur » du foyer est coupé (`FEATURE_DISABLED`). */
-internal fun freezerDisabled() = ApiException(ErrorCode.FEATURE_DISABLED, "The freezer is turned off for this household")

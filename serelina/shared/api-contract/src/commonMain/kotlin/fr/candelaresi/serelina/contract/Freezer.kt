@@ -6,12 +6,6 @@ import kotlinx.serialization.Serializable
 // Au niveau du foyer, parents et aidants. Dates en `AAAA-MM-JJ` (jour du fuseau du foyer), instants ISO 8601 UTC,
 // quantités en ml.
 
-/** `PUT …/freezer/enabled` (parents) : l'interrupteur « Congélateur » du foyer, dans Foyer → Congélateur. */
-@Serializable
-data class SetFreezerEnabledRequest(
-    val enabled: Boolean,
-)
-
 /**
  * `POST …/freezer/bags` (« Congeler une poche »). Seule la quantité est obligatoire : sans [frozenOn], aujourd'hui ;
  * sans [expiresOn], 4 mois après la congélation ; sans [reference], le numéro suivant (`nextReference`).
@@ -82,8 +76,6 @@ data class FreezerSummary(
 /** `GET …/freezer` : toute la vue Congélateur en une réponse. */
 @Serializable
 data class FreezerResponse(
-    /** L'interrupteur du foyer. Coupé : la vue se lit encore, mais congeler, modifier, jeter, décongeler répondent `FEATURE_DISABLED`. */
-    val enabled: Boolean,
     /** Le jour du foyer, qui sert aux jours restants. */
     val today: String,
     val summary: FreezerSummary,

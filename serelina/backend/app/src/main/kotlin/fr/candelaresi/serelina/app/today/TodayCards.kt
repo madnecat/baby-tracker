@@ -70,7 +70,7 @@ internal class TodayCards(private val d: TodayData) {
             if (contractionsCard() != null) put(TodayCard.CONTRACTIONS_LAST_HOUR, Unit)
             if (!d.isChild && d.medications.isNotEmpty()) put(TodayCard.MEDICATIONS, Unit)
             if (d.parent && d.freezer?.freezer?.expiringSoon()?.isNotEmpty() == true) put(TodayCard.FREEZER_EXPIRING, Unit)
-            if (!d.parent && d.freezer != null) put(TodayCard.FREEZER, Unit)
+            if (!d.parent && d.freezer?.usefulTo(d.viewer) == true) put(TodayCard.FREEZER, Unit)
             // L'aidant a aussi la frise (H5.8 fait foi sur H1.11, audit-design.md).
             if (!d.isExpectedChild) put(TodayCard.LAST_24H, Unit)
             if (d.isChild && !d.isExpectedChild && lastTimes() != null) put(TodayCard.LAST_TIMES, Unit)
@@ -95,7 +95,7 @@ internal class TodayCards(private val d: TodayData) {
             contractionsLastHour = contractionsCard()?.takeIf { shown(TodayCard.CONTRACTIONS_LAST_HOUR) },
             medications = d.medications.takeIf { shown(TodayCard.MEDICATIONS) },
             freezerExpiring = snapshot?.takeIf { shown(TodayCard.FREEZER_EXPIRING) }?.let { s -> s.freezer.expiringSoon().map(s::bag) },
-            freezer = snapshot?.takeIf { shown(TodayCard.FREEZER) }?.view(enabled = true)?.summary,
+            freezer = snapshot?.takeIf { shown(TodayCard.FREEZER) }?.view()?.summary,
             last24h = if (shown(TodayCard.LAST_24H)) Last24h.of(events, sleeps, now, if (d.isChild) 2 else 3).toCard(d.history) else null,
             lastTimes = lastTimes()?.takeIf { shown(TodayCard.LAST_TIMES) },
             upcoming = upcoming().takeIf { shown(TodayCard.UPCOMING) },

@@ -64,21 +64,17 @@ class HouseholdsTest {
     }
 
     @Test
-    fun `membres, changement de role et retrait`() {
+    fun `membres et retrait`() {
         TestData().use { data ->
             val foyer = data.unFoyer()
             val aidant = data.unMembre(foyer, role = "caregiver")
+            val autre = data.unMembre(foyer, role = "parent")
             Database(TestPostgres.appSettings).use { db ->
                 db.inHousehold(foyer.id) {
                     assertTrue(lockHousehold(foyer.id))
-                    assertEquals(listOf(Role.PARENT, Role.CAREGIVER), listMembers(foyer.id).map { it.role })
-                    updateMemberRole(foyer.id, aidant, Role.PARENT, "Camille", now)
-                    assertEquals(2, loadHousehold(foyer.id).members.count { it.role == Role.PARENT })
-                    // Devenu parent : une fiche adulte à son prénom.
-                    assertTrue("Camille" in listPersons(foyer.id, childrenOnly = false).map { it.displayName })
-                    updateMemberRole(foyer.id, foyer.parent, Role.CAREGIVER, "inutilisé", now)
+                    assertEquals(listOf(Role.PARENT, Role.PARENT, Role.CAREGIVER), listMembers(foyer.id).map { it.role })
                     deleteMembership(foyer.id, foyer.parent)
-                    assertEquals(listOf(aidant), loadHousehold(foyer.id).members.map { it.accountId })
+                    assertEquals(setOf(autre, aidant), loadHousehold(foyer.id).members.map { it.accountId }.toSet())
                     // La fiche de l'ancien parent reste, avec ses saisies.
                     assertTrue(listPersons(foyer.id, childrenOnly = false).any { it.id == foyer.parentPerson })
                 }

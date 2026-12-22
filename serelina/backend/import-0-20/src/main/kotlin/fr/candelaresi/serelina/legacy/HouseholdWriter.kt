@@ -12,7 +12,6 @@ import fr.candelaresi.serelina.persistence.household.enableUnsetFeatures
 import fr.candelaresi.serelina.persistence.household.insertChild
 import fr.candelaresi.serelina.persistence.household.insertMembership
 import fr.candelaresi.serelina.persistence.household.setFeature
-import fr.candelaresi.serelina.persistence.household.setFreezerEnabled
 import fr.candelaresi.serelina.persistence.schema.EventsTable
 import fr.candelaresi.serelina.persistence.schema.FreezerBagsTable
 import fr.candelaresi.serelina.persistence.schema.GrowthMeasurementsTable
@@ -40,7 +39,6 @@ internal fun JdbcTransaction.writeHousehold(converted: ConvertedHousehold, now: 
     insertEvents(household, converted.events)
     insertGrowth(household, converted.growth)
     insertBags(household, converted.bags)
-    if (converted.bags.isNotEmpty()) setFreezerEnabled(household, enabled = true, now)
     return household
 }
 

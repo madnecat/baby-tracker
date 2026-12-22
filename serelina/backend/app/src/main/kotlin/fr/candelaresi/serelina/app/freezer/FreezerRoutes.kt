@@ -12,7 +12,6 @@ import fr.candelaresi.serelina.contract.FreezerBagIdsRequest
 import fr.candelaresi.serelina.contract.FreezerBagResponse
 import fr.candelaresi.serelina.contract.FreezerBagsResponse
 import fr.candelaresi.serelina.contract.FreezerResponse
-import fr.candelaresi.serelina.contract.SetFreezerEnabledRequest
 import fr.candelaresi.serelina.contract.ThawPlanResponse
 import fr.candelaresi.serelina.contract.UpdateFreezerBagRequest
 import io.ktor.http.HttpStatusCode
@@ -26,7 +25,6 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.openapi.describe
 import io.ktor.server.routing.patch
 import io.ktor.server.routing.post
-import io.ktor.server.routing.put
 import io.ktor.utils.io.ExperimentalKtorApi
 
 /**
@@ -43,7 +41,7 @@ fun Route.freezerRoutes(sessions: SessionService, freezer: FreezerService) {
         summary = "The household freezer"
         description = "Parents and caregiver. Summary, bags in the freezer (soonest to expire first, with days left), " +
             "history (thawed, expired, thrown away; latest first, 30 at most), next bag number, last quantity. " +
-            "\"Expired\" is computed when read. Readable even when the freezer is turned off (enabled: false)."
+            "\"Expired\" is computed when read."
         tag("freezer")
         responses {
             HttpStatusCode.OK {
@@ -52,19 +50,6 @@ fun Route.freezerRoutes(sessions: SessionService, freezer: FreezerService) {
             }
             errors(ErrorCode.UNAUTHENTICATED, ErrorCode.ACCOUNT_BLOCKED, ErrorCode.NOT_FOUND)
         }
-    }
-
-    put(ApiPaths.HOUSEHOLD_FREEZER_ENABLED) {
-        val session = call.session(sessions)
-        val request = call.receive<SetFreezerEnabledRequest>()
-        call.respond(blocking { freezer.setEnabled(session.accountId, call.parameters["householdId"], request) })
-    }.describe {
-        summary = "Turn the household freezer on or off"
-        description = "Parents only. One switch for the whole household (Household → Freezer). Turning it off keeps the bags."
-        tag("freezer")
-        requiresClientHeader()
-        requestBody { schema = jsonSchema<SetFreezerEnabledRequest>() }
-        freezerResponse(HttpStatusCode.OK, "The freezer", jsonSchema<FreezerResponse>(), ErrorCode.FORBIDDEN_ROLE)
     }
 
     post(ApiPaths.HOUSEHOLD_FREEZER_BAGS) {
@@ -78,7 +63,7 @@ fun Route.freezerRoutes(sessions: SessionService, freezer: FreezerService) {
         tag("freezer")
         requiresClientHeader()
         requestBody { schema = jsonSchema<CreateFreezerBagRequest>() }
-        freezerResponse(HttpStatusCode.Created, "The new bag", jsonSchema<FreezerBagResponse>(), ErrorCode.FORBIDDEN_ROLE, ErrorCode.FEATURE_DISABLED, ErrorCode.FREEZER_REFERENCE_TAKEN)
+        freezerResponse(HttpStatusCode.Created, "The new bag", jsonSchema<FreezerBagResponse>(), ErrorCode.FORBIDDEN_ROLE, ErrorCode.FREEZER_REFERENCE_TAKEN)
     }
 
     patch(ApiPaths.HOUSEHOLD_FREEZER_BAG) {
@@ -96,7 +81,6 @@ fun Route.freezerRoutes(sessions: SessionService, freezer: FreezerService) {
             "The bag",
             jsonSchema<FreezerBagResponse>(),
             ErrorCode.FORBIDDEN_ROLE,
-            ErrorCode.FEATURE_DISABLED,
             ErrorCode.FREEZER_REFERENCE_TAKEN,
             ErrorCode.FREEZER_BAG_NOT_FROZEN,
         )
@@ -110,7 +94,7 @@ fun Route.freezerRoutes(sessions: SessionService, freezer: FreezerService) {
         description = "Parents only. The bag goes to the history as thrown away (discarded)."
         tag("freezer")
         requiresClientHeader()
-        freezerResponse(HttpStatusCode.OK, "The bag", jsonSchema<FreezerBagResponse>(), ErrorCode.FORBIDDEN_ROLE, ErrorCode.FEATURE_DISABLED, ErrorCode.FREEZER_BAG_NOT_FROZEN)
+        freezerResponse(HttpStatusCode.OK, "The bag", jsonSchema<FreezerBagResponse>(), ErrorCode.FORBIDDEN_ROLE, ErrorCode.FREEZER_BAG_NOT_FROZEN)
     }
 
     get(ApiPaths.HOUSEHOLD_FREEZER_THAW_PLAN) {
@@ -142,7 +126,7 @@ fun Route.freezerRoutes(sessions: SessionService, freezer: FreezerService) {
         tag("freezer")
         requiresClientHeader()
         requestBody { schema = jsonSchema<FreezerBagIdsRequest>() }
-        freezerResponse(HttpStatusCode.OK, "The thawed bags", jsonSchema<FreezerBagsResponse>(), ErrorCode.FEATURE_DISABLED, ErrorCode.FREEZER_BAG_NOT_FROZEN)
+        freezerResponse(HttpStatusCode.OK, "The thawed bags", jsonSchema<FreezerBagsResponse>(), ErrorCode.FREEZER_BAG_NOT_FROZEN)
     }
 
     post(ApiPaths.HOUSEHOLD_FREEZER_UNTHAW) {
@@ -161,7 +145,6 @@ fun Route.freezerRoutes(sessions: SessionService, freezer: FreezerService) {
             "The bags back in the freezer",
             jsonSchema<FreezerBagsResponse>(),
             ErrorCode.FORBIDDEN_ROLE,
-            ErrorCode.FEATURE_DISABLED,
             ErrorCode.FREEZER_UNDO_UNAVAILABLE,
             ErrorCode.FREEZER_REFERENCE_TAKEN,
         )

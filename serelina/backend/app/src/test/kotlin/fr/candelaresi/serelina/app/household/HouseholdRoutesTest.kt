@@ -12,6 +12,7 @@ import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 
 /** Le foyer, ses membres et leurs rôles, et qui y a accès (B-105 ; api.md « Rôles et accès », tests.md). */
 class HouseholdRoutesTest {
@@ -50,7 +51,6 @@ class HouseholdRoutesTest {
 
             assertEquals(ErrorCode.FORBIDDEN_ROLE, client.household(nounou).errorCode())
             assertEquals(ErrorCode.FORBIDDEN_ROLE, client.invite(nounou, "parent").errorCode())
-            assertEquals(ErrorCode.FORBIDDEN_ROLE, client.changeRole(nounou, nounou.accountId, "parent").errorCode())
             assertEquals(ErrorCode.FORBIDDEN_ROLE, client.removeMember(nounou, parent.accountId).errorCode())
         }
     }
@@ -61,28 +61,32 @@ class HouseholdRoutesTest {
         serelinaTest(testDeps(mailbox = mailbox)) {
             val client = authClient()
             val alix = client.someone(mailbox, "Alix")
-            val sacha = client.join(alix, client.someone(mailbox, "Sacha"), "caregiver")
-
-            assertEquals(ErrorCode.LAST_PARENT, client.changeRole(alix, alix.accountId, "caregiver").errorCode())
+            client.join(alix, client.someone(mailbox, "Sacha"), "caregiver")
             assertEquals(ErrorCode.LAST_PARENT, client.removeMember(alix, alix.accountId).errorCode())
-            assertEquals(ErrorCode.VALIDATION_FAILED, client.changeRole(alix, sacha.accountId, "admin").errorCode())
-            assertEquals(ErrorCode.NOT_FOUND, client.changeRole(alix, UUID.randomUUID().toString(), "parent").errorCode())
+            assertEquals(ErrorCode.NOT_FOUND, client.removeMember(alix, UUID.randomUUID().toString()).errorCode())
+        }
+    }
 
-            // Sacha devient parent (avec une fiche adulte), puis Alix peut devenir aidant.
-            assertEquals(204, client.changeRole(alix, sacha.accountId, "parent").status.value)
-            assertEquals(204, client.changeRole(alix, alix.accountId, "caregiver").status.value)
+    @Test
+    fun `corriger un role - retirer puis reinviter, un aidant devient parent et un parent devient aidant`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(testDeps(mailbox = mailbox)) {
+            val client = authClient()
+            val alix = client.someone(mailbox, "Alix")
+            val sacha = client.reinvite(alix, client.join(alix, client.someone(mailbox, "Sacha"), "caregiver"), "parent")
+            // Sacha a maintenant sa fiche adulte ; Alix peut être retirée à son tour, et revenir aidante.
+            assertTrue(sacha.accountId in client.householdOf(alix).persons.mapNotNull { it.accountId })
+            val alixAidante = client.reinvite(sacha, alix, "caregiver")
+
             val household = client.householdOf(sacha)
             assertEquals(listOf("Sacha" to "parent", "Alix" to "caregiver"), household.members.map { it.displayName to it.role })
-            // La fiche d'Alix reste dans le foyer, avec ses saisies ; Sacha a la sienne.
-            assertEquals(listOf("Alix", "Sacha"), household.persons.mapNotNull { it.displayName }.sorted())
-            // Seule la fiche de Sacha porte un compte : celle d'Alix, devenu aidant, ne sort plus dans H5.7.
+            // La fiche d'Alix reste dans le foyer, avec ses saisies, sans compte : elle ne sort plus dans H5.7.
             assertEquals(
                 listOf("Alix" to null, "Sacha" to sacha.accountId),
                 household.persons.map { it.displayName to it.accountId }.sortedBy { it.first },
             )
-            assertEquals(listOf(sacha.accountId), client.me(sacha).household?.persons?.mapNotNull { it.accountId })
-            // Devenu aidant, Alix n'a plus accès à l'écran Foyer.
-            assertEquals(ErrorCode.FORBIDDEN_ROLE, client.household(alix.copy(householdId = sacha.householdId)).errorCode())
+            assertEquals("caregiver", client.me(alixAidante).household?.role)
+            assertEquals(ErrorCode.FORBIDDEN_ROLE, client.household(alixAidante).errorCode())
         }
     }
 

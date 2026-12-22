@@ -67,7 +67,6 @@ private fun HouseholdRow.toExport() = ExportedHousehold(
     timezone = timezone.value,
     nightStart = nightStart.toString(),
     nightEnd = nightEnd.toString(),
-    freezerEnabled = freezerEnabled,
 )
 
 private fun MedicationRow.toExport() = ExportedMedication(

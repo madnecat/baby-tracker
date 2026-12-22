@@ -9,7 +9,6 @@ import fr.candelaresi.serelina.app.event.newEvent
 import fr.candelaresi.serelina.app.event.putRequest
 import fr.candelaresi.serelina.app.freezer.discard
 import fr.candelaresi.serelina.app.freezer.frozen
-import fr.candelaresi.serelina.app.freezer.setFreezer
 import fr.candelaresi.serelina.app.household.Someone
 import fr.candelaresi.serelina.app.household.join
 import fr.candelaresi.serelina.app.household.me
@@ -55,9 +54,7 @@ class ExportTest {
         post(growth) { withBearer(parent.token); setBody(GrowthMeasurementRequest(measuredOn = "2026-03-01", weightG = 4_850)) }
         setFeature(parent, lea.id, "growth", false)
 
-        setFreezer(parent, true)
         discard(parent, frozen(parent, 120).id)
-        setFreezer(parent, false)
     }
 
     @Test

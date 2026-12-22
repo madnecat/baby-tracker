@@ -22,7 +22,6 @@ internal fun JdbcTransaction.householdView(id: HouseholdId, now: Instant): House
         timezone = household.timezone.value,
         nightStart = household.nightStart.toString(),
         nightEnd = household.nightEnd.toString(),
-        freezerEnabled = household.freezerEnabled,
         persons = listPersons(id, childrenOnly = false).map { it.toMePerson() },
         members = listMembers(id).map { it.toResponse() },
         invitations = listPendingInvitations(id, now).map {

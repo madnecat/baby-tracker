@@ -38,8 +38,6 @@ data class HouseholdRow(
     val timezone: HouseholdTimezone,
     val nightStart: LocalTime,
     val nightEnd: LocalTime,
-    /** Le congélateur est activé pour tout le foyer (B-110). */
-    val freezerEnabled: Boolean,
 )
 
 /** Le foyer déclaré par la transaction (`Database.inHousehold`). */
@@ -50,7 +48,6 @@ fun JdbcTransaction.findHousehold(householdId: HouseholdId): HouseholdRow? =
             timezone = HouseholdTimezone.trusted(it[HouseholdsTable.timezone]),
             nightStart = it[HouseholdsTable.nightStart],
             nightEnd = it[HouseholdsTable.nightEnd],
-            freezerEnabled = it[HouseholdsTable.freezerEnabled],
         )
     }
 
@@ -68,7 +65,7 @@ fun JdbcTransaction.lockHousehold(householdId: HouseholdId): Boolean =
 /**
  * Verrou partagé sur la ligne du foyer (`FOR SHARE`) : plusieurs lectures et créations d'invitation
  * passent ensemble, mais attendent un changement de membres en cours ([lockHousehold]), et le
- * bloquent jusqu'à leur fin. Un parent passé aidant ne peut donc plus créer d'invitation « au même
+ * bloquent jusqu'à leur fin. Un parent retiré ne peut donc plus créer d'invitation « au même
  * moment ». Vrai si le foyer existe.
  */
 fun JdbcTransaction.shareLockHousehold(householdId: HouseholdId): Boolean =
@@ -104,13 +101,6 @@ fun JdbcTransaction.createHouseholdForParent(
     insertMembership(household, accountId, Role.PARENT, displayName, now, adultPerson)
     return household
 }
-
-/** Active ou coupe le congélateur du foyer. Vrai si l'interrupteur a changé. */
-fun JdbcTransaction.setFreezerEnabled(householdId: HouseholdId, enabled: Boolean, now: Instant): Boolean =
-    HouseholdsTable.update({ (HouseholdsTable.id eq householdId) and (HouseholdsTable.freezerEnabled neq enabled) }) {
-        it[freezerEnabled] = enabled
-        it[updatedAt] = now
-    } > 0
 
 /** Les réglages du foyer (B-113) : le fuseau et la plage de nuit. */
 fun JdbcTransaction.updateHouseholdSettings(householdId: HouseholdId, timezone: HouseholdTimezone, night: NightHours, now: Instant) {

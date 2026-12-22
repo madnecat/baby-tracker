@@ -26,7 +26,6 @@ class MeService(private val database: Database) {
                     timezone = h.timezone.value,
                     role = m.role.code,
                     persons = persons.map { it.toMePerson() },
-                    freezerEnabled = h.freezerEnabled,
                 )
             }
         }

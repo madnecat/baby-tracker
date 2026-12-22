@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.app.today
 
 import fr.candelaresi.serelina.contract.MedicationResponse
+import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.contraction.ContractionSeries
 import fr.candelaresi.serelina.domain.day.NightRange
 import fr.candelaresi.serelina.domain.display.DisplayPreferences
@@ -19,8 +20,10 @@ import java.time.Instant
  */
 internal data class TodayData(
     val now: Instant,
+    /** Le compte qui regarde. */
+    val viewer: AccountId,
     val person: PersonRow,
-    /** Le compte qui regarde est un parent (sinon un aidant : enfants seulement, cartes de son mode). */
+    /** [viewer] est un parent (sinon un aidant : enfants seulement, cartes de son mode). */
     val parent: Boolean,
     val nightRange: NightRange,
     val history: List<EventRow>,
@@ -31,7 +34,7 @@ internal data class TodayData(
     /** Le nom des fiches, même retirées, pour la dernière prise de la carte Fièvre. */
     val doseMedication: MedicationResponse?,
     val contractions: List<ContractionSeries>,
-    /** Le congélateur du foyer, s'il est activé. */
+    /** Le congélateur du foyer, sur la page d'un enfant ; `null` sur une fiche adulte. */
     val freezer: FreezerSnapshot?,
     val preferences: DisplayPreferences,
 ) {
