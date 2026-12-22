@@ -1,5 +1,5 @@
-# CI des apps de la v1.0 (C-201, docs/v1/tests.md) : compile Android et le web, joue les tests du code commun.
-# L'app iOS se compile sur un Mac, à la main (serelina/README.md).
+# CI des apps de la v1.0 (C-201, docs/v1/tests.md) : compile Android, le web et l'iPhone, joue les tests du code commun.
+# L'app iPhone est compilée sans signature : l'installer sur un téléphone reste à faire sur un Mac (serelina/README.md).
 name: serelina-clients-ci
 on:
   pull_request:
@@ -62,3 +62,24 @@ jobs:
           name: rapports-de-tests-apps
           path: serelina/**/build/reports/
           retention-days: 7
+
+  # Un Mac de GitHub (Apple Silicon), gratuit pour un dépôt public. `xcode-27` : macos-latest n'a que Xcode 26.
+  ios:
+    name: App iPhone
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Compile pour un vrai iPhone, sans signature
+        run: >
+          xcodebuild build
+          -project clients/ios/Serelina.xcodeproj
+          -scheme Serelina
+          -configuration Debug
+          -destination 'generic/platform=iOS'
+          CODE_SIGNING_ALLOWED=NO
