@@ -1,12 +1,20 @@
-# CI de la v1.0 (docs/v1/tests.md). Ne tourne que si serelina/ (hors apps : serelina-clients-ci.yml) ou les scénarios Postman changent ; la CI de la 0.20 ne change pas.
+# CI de la v1.0 (docs/v1/tests.md). Ne tourne que si serelina/ (hors apps : serelina-clients-ci.yml) ou les scénarios Postman changent.
+# Une PR qui ne fait que monter la version (carte d'app) s'arrête au job « Backend modifié ? ».
 name: serelina-ci
 on:
   pull_request:
     branches: [main]
-    paths: ["serelina/**", "!serelina/clients/**", "docs/v1/postman/*.json", ".github/workflows/serelina-ci.yml"]
+    paths: &paths
+      - "serelina/**"
+      - "!serelina/clients/**"
+      - "!serelina/tools/**"
+      - "!serelina/**/*.md"
+      - "docs/v1/postman/*.json"
+      - ".github/workflows/serelina-ci.yml"
+      - ".github/scripts/ci-utile.sh"
   push:
     branches: [main]
-    paths: ["serelina/**", "!serelina/clients/**", "docs/v1/postman/*.json", ".github/workflows/serelina-ci.yml"]
+    paths: *paths
   workflow_dispatch:
 
 permissions:
@@ -22,8 +30,31 @@ defaults:
     working-directory: serelina
 
 jobs:
+  changes:
+    name: Backend modifié ?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      utile: ${{ steps.utile.outputs.utile }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Le commit de fusion de la PR et ses parents, pour comparer avec main.
+          fetch-depth: 2
+      - id: utile
+        name: Autre chose que la version a-t-il changé ?
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/ci-utile.sh .github/workflows/serelina-ci.yml
+
   check:
     name: ./gradlew check
+    needs: changes
+    if: needs.changes.outputs.utile == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
