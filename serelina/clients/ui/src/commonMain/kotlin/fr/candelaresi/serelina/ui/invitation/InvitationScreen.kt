@@ -8,6 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.ui.api.ApiResult
 import fr.candelaresi.serelina.ui.api.problem
@@ -44,6 +47,8 @@ private enum class Step { Loading, Failed, Offer, Expired, AlreadyMember, OtherH
 @Composable
 internal fun InvitationScreen(model: InvitationModel, signedIn: Boolean, exits: InvitationExits) {
     OnDone(model) { exits.onJoined() }
+    // Revenir couperait l'appel, alors que le serveur a peut-être déjà accepté.
+    NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), isBackEnabled = model.sending) {}
     val step = when {
         model.expired -> Step.Expired
         model.refusal == ErrorCode.ALREADY_MEMBER -> Step.AlreadyMember

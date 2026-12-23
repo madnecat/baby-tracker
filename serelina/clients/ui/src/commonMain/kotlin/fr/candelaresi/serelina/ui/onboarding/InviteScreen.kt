@@ -27,6 +27,8 @@ import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.flow_finish
 import fr.candelaresi.serelina.ui.resources.flow_retry
 import fr.candelaresi.serelina.ui.resources.flow_skip
+import fr.candelaresi.serelina.ui.resources.ic_check
+import fr.candelaresi.serelina.ui.resources.ic_copy
 import fr.candelaresi.serelina.ui.resources.ic_share
 import fr.candelaresi.serelina.ui.resources.invite_copied
 import fr.candelaresi.serelina.ui.resources.invite_copy
@@ -77,7 +79,11 @@ internal fun InviteScreen(model: InviteModel, device: Device, firstSteps: Boolea
                 },
                 Modifier.fillMaxWidth(),
                 enabled = model.problem == null,
-                icon = Res.drawable.ic_share,
+                icon = when {
+                    device.canShare -> Res.drawable.ic_share
+                    url != null && url == shared -> Res.drawable.ic_check
+                    else -> Res.drawable.ic_copy
+                },
                 // Pas désactivé pendant l'attente : il clignoterait à chaque changement de rôle.
                 busy = url == null && model.problem == null,
             )

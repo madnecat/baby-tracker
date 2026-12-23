@@ -65,4 +65,6 @@
     <string name="nochild_journal_text">The Journal fills up as you log: day, week, month.</string>
     <string name="nochild_trends_title">No trends yet</string>
     <string name="nochild_trends_text">Charts appear after a few days of entries.</string>
+    <string name="nochild_caregiver_text">A parent in the household can add one. It will show up here.</string>
+    <string name="child_name_hint">optional before the birth</string>
 </resources>

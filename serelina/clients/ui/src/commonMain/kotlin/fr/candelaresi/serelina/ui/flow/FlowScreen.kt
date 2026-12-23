@@ -34,6 +34,7 @@ import fr.candelaresi.serelina.ui.components.TextAction
 import fr.candelaresi.serelina.ui.navigation.BackLine
 import fr.candelaresi.serelina.ui.navigation.BackLink
 import fr.candelaresi.serelina.ui.navigation.WindowClass
+import fr.candelaresi.serelina.ui.navigation.overflowVertically
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.flow_back
 import fr.candelaresi.serelina.ui.theme.Serelina
@@ -132,6 +133,9 @@ private fun FlowButtons(footer: @Composable ColumnScope.() -> Unit) = Column(
     content = footer,
 )
 
+/** Une ligne de titre. L'action à côté déborde : elle ne doit pas la décaler. */
+private val TitleHeight = 40.dp
+
 @Composable
 private fun FlowHeader(title: String, onBack: (() -> Unit)?, action: FlowAction?) = Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
     if (onBack != null) BackLine(BackLink(stringResource(Res.string.flow_back), onBack))
@@ -139,7 +143,7 @@ private fun FlowHeader(title: String, onBack: (() -> Unit)?, action: FlowAction?
         Text(title, Modifier.weight(1f).semantics { heading() }, style = Serelina.type.screenTitle)
         if (action != null) {
             // Décalée de sa marge : le mot s'aligne sur le bord, la cible garde ses 48.
-            TextAction(action.label, action.onClick, Modifier.offset(x = Space.s, y = 5.dp))
+            TextAction(action.label, action.onClick, Modifier.overflowVertically(TitleHeight).offset(x = Space.s, y = 2.dp))
         }
     }
 }

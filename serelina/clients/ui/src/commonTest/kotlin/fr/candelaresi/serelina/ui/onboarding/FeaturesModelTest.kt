@@ -25,8 +25,9 @@ import kotlinx.serialization.encodeToString
 private val parent = MePerson("parent-1", "adult", "Camille", accountId = "compte-1")
 private val household = MeHousehold("foyer-1", "Europe/Paris", "parent", listOf(parent))
 private val account = me()
-private val born = ChildDraft("Léa", ChildSex.Female, birthDate = LocalDate(2026, 9, 1))
-private val expected = ChildDraft("", ChildSex.Unspecified, dueDate = LocalDate(2026, 11, 1))
+private val born = ChildDraft("Léa", ChildSex.Female, birthDate = LocalDate(2026, 9, 1), known = listOf("parent-1"))
+private val lea = MePerson("enfant-1", "child", "Léa", birthDate = "2026-09-01", features = EssentialFeatures)
+private val expected = ChildDraft("", ChildSex.Unspecified, dueDate = LocalDate(2026, 11, 1), known = listOf("parent-1"))
 
 class FeaturesModelTest : ModelTest() {
     /** Ce qui est parti au serveur, hors « qui suis-je ». */
@@ -85,18 +86,27 @@ class FeaturesModelTest : ModelTest() {
     }
 
     @Test
-    fun un_enfant_cree_sans_reponse_n_est_pas_recree() = runTest {
-        val model = model(born)
+    fun un_enfant_cree_sans_reponse_n_est_pas_recree_meme_en_repassant_par_l_ecran() = runTest {
+        val first = model(born)
         lost = "POST "
-        model.confirm(EssentialFeatures)
-        await { !model.sending }
+        first.confirm(EssentialFeatures)
+        await { !first.sending }
         lost = null
         sent.clear()
-        val lea = MePerson("enfant-1", "child", "Léa", birthDate = "2026-09-01", features = EssentialFeatures)
         onServer = household.copy(persons = listOf(parent, lea))
+        val second = model(born)
+        second.confirm(EssentialFeatures)
+        await { second.done != null }
+        assertEquals(emptyList(), sent)
+    }
+
+    @Test
+    fun un_jumeau_aux_memes_reponses_est_bien_cree() = runTest {
+        onServer = household.copy(persons = listOf(parent, lea))
+        val model = model(born.copy(known = listOf("parent-1", "enfant-1")))
         model.confirm(EssentialFeatures)
         await { model.done != null }
-        assertEquals(emptyList(), sent)
+        assertEquals(listOf("POST "), sent)
     }
 
     @Test

@@ -8,6 +8,7 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -59,14 +60,18 @@ internal fun JoinScreen(device: Device, onBack: () -> Unit, onLink: (AppLink) ->
         note = null
         if (filled) refused = link.text.toString().takeUnless(::follow)
     }
+    // Un second appui présenterait un second appareil photo par-dessus le premier.
+    var scanning by remember { mutableStateOf(false) }
     val scan: () -> Unit = {
         note = null
-        scope.launch {
+        if (!scanning) scope.launch {
+            scanning = true
             when (val result = device.scanQrCode()) {
                 is ScanResult.Found -> if (!follow(result.text)) note = ScanNote.NotSerelina
                 ScanResult.Unavailable -> note = ScanNote.CameraUnavailable
                 ScanResult.Cancelled -> Unit
             }
+            scanning = false
         }
     }
 

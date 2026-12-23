@@ -36,8 +36,8 @@ internal class IosDevice : Device {
     override val canScan = true
 
     override suspend fun scanQrCode(): ScanResult {
-        val screen = topScreen()
-        if (screen == null || !cameraAllowed()) return ScanResult.Unavailable
+        if (!cameraAllowed()) return ScanResult.Unavailable
+        val screen = topScreen() ?: return ScanResult.Unavailable
         return suspendCancellableCoroutine { continuation ->
             val scanner = QrScannerController { continuation.resume(it) }
             scanner.modalPresentationStyle = UIModalPresentationFullScreen

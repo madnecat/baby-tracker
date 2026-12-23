@@ -65,7 +65,7 @@ internal fun EmptyMessage(
     icon: DrawableResource,
     title: String,
     text: String,
-    buttons: @Composable ColumnScope.() -> Unit,
+    buttons: @Composable ColumnScope.() -> Unit = {},
 ) = Column(
     Modifier.widthIn(max = FormWidth).fillMaxWidth().padding(horizontal = Space.m),
     Arrangement.spacedBy(14.dp),
@@ -96,17 +96,26 @@ internal fun NoChildCards(actions: NoChildActions) = Row(horizontalArrangement =
         stringResource(Res.string.nochild_invite_text_short),
         actions.onInvite,
         Modifier.weight(1f, fill = false).widthIn(max = CardMaxWidth),
+        wide = true,
     )
 }
 
-/** « Le foyer » : toute la carte mène à l'invitation. */
+/** « Le foyer » : toute la carte mène à l'invitation. [wide] : « Inviter » prend toute la ligne (H10.14). */
 @Composable
-internal fun HouseholdCard(text: String, onInvite: () -> Unit, modifier: Modifier = Modifier) =
+internal fun HouseholdCard(text: String, onInvite: () -> Unit, modifier: Modifier = Modifier, wide: Boolean = false) =
     Card(modifier.fillMaxWidth(), onInvite) {
         Text(stringResource(Res.string.nochild_household), color = Serelina.colors.text2, style = Serelina.type.label)
         Text(text, style = Serelina.type.body)
-        Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.nochild_invite), style = Serelina.type.button)
-            Icon(Res.drawable.ic_chevron_right, label = null, size = Sizes.iconSmall)
+        val invite = stringResource(Res.string.nochild_invite)
+        if (wide) {
+            Row(Modifier.fillMaxWidth().padding(top = Space.m), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                Text(invite, style = Serelina.type.body)
+                Icon(Res.drawable.ic_chevron_right, label = null, size = Sizes.iconSmall, color = Serelina.colors.text3)
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(invite, style = Serelina.type.button)
+                Icon(Res.drawable.ic_chevron_right, label = null, size = Sizes.iconSmall)
+            }
         }
     }

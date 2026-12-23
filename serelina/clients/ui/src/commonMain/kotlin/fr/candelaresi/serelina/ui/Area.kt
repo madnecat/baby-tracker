@@ -8,7 +8,8 @@ import kotlinx.serialization.Serializable
  * Une étape de l'app en dehors des onglets, et ses paramètres : une route typée, comme `Screen` dans les onglets.
  *
  * Gardées dans l'état sauvegardé : Android peut fermer l'app en arrière-plan et la rouvrir au même endroit. Jamais de
- * mot de passe ici.
+ * mot de passe ici. Les jetons des liens y sont : ils ne servent qu'une fois, expirent vite, et l'app est exclue des
+ * sauvegardes d'Android.
  */
 @Serializable
 internal sealed interface Area {
@@ -23,8 +24,9 @@ internal sealed interface Area {
     @Serializable
     data class Signup(val email: String = "", val invitation: String? = null) : Area
 
+    /** `sent` : faux si aucun e-mail ne vient de partir. */
     @Serializable
-    data class ConfirmEmail(val email: String, val invitation: String? = null) : Area
+    data class ConfirmEmail(val email: String, val invitation: String? = null, val sent: Boolean = true) : Area
 
     /** Le lien de confirmation vient d'être ouvert. */
     @Serializable
@@ -35,10 +37,10 @@ internal sealed interface Area {
 
     // Mot de passe oublié.
     @Serializable
-    data class ForgotPassword(val email: String = "") : Area
+    data class ForgotPassword(val email: String = "", val invitation: String? = null) : Area
 
     @Serializable
-    data class ResetLinkSent(val email: String) : Area
+    data class ResetLinkSent(val email: String, val invitation: String? = null) : Area
 
     @Serializable
     data class NewPassword(val token: String) : Area

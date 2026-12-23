@@ -19,6 +19,7 @@ import platform.UIKit.UIButton
 import platform.UIKit.UIButtonTypeClose
 import platform.UIKit.UIColor
 import platform.UIKit.UIControlEventTouchUpInside
+import platform.UIKit.UIInterfaceOrientationUnknown
 import platform.UIKit.UIViewController
 import platform.UIKit.heightAnchor
 import platform.UIKit.safeAreaLayoutGuide
@@ -27,9 +28,8 @@ import platform.UIKit.trailingAnchor
 import platform.UIKit.translatesAutoresizingMaskIntoConstraints
 import platform.UIKit.widthAnchor
 import platform.darwin.dispatch_async
-import platform.darwin.dispatch_get_global_queue
 import platform.darwin.dispatch_get_main_queue
-import platform.posix.QOS_CLASS_USER_INITIATED
+import platform.darwin.dispatch_queue_create
 
 /**
  * L'appareil photo en plein écran, jusqu'au premier QR code lu ou à la croix. Compose n'a pas d'appareil photo : cet écran
@@ -44,6 +44,9 @@ internal class QrScannerController(private val onResult: (ScanResult) -> Unit) :
     private val preview = AVCaptureVideoPreviewLayer(session = session)
     private var finished = false
 
+    /** `startRunning` et `stopRunning` bloquent un instant : jamais sur le fil de l'affichage, et toujours dans l'ordre. */
+    private val queue = dispatch_queue_create("serelina.scanner", null)
+
     override fun viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = UIColor.blackColor
@@ -55,13 +58,20 @@ internal class QrScannerController(private val onResult: (ScanResult) -> Unit) :
     override fun viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         preview.frame = view.bounds
+        turnPreview()
     }
 
     override fun viewDidAppear(animated: Boolean) {
         super.viewDidAppear(animated)
         if (!connectCamera()) return finish(ScanResult.Unavailable)
-        // `startRunning` bloque un instant : jamais sur le fil de l'affichage.
-        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED.toLong(), 0u)) { session.startRunning() }
+        turnPreview()
+        dispatch_async(queue) { session.startRunning() }
+    }
+
+    /** L'iPad se tourne, pas l'image de l'appareil photo. Les deux énumérations d'iOS ont les mêmes valeurs. */
+    private fun turnPreview() {
+        val orientation = view.window?.windowScene?.interfaceOrientation ?: return
+        if (orientation != UIInterfaceOrientationUnknown) preview.connection?.videoOrientation = orientation
     }
 
     private fun connectCamera(): Boolean {
@@ -102,7 +112,7 @@ internal class QrScannerController(private val onResult: (ScanResult) -> Unit) :
     private fun finish(result: ScanResult) {
         if (finished) return
         finished = true
-        if (session.running) session.stopRunning()
+        dispatch_async(queue) { session.stopRunning() }
         dismissViewControllerAnimated(true) { onResult(result) }
     }
 }

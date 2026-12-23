@@ -117,7 +117,7 @@ private fun ScreenHeader(title: String, overline: String?, back: BackLink?, cont
 private val BackLineHeight = 28.dp
 
 /** N'occupe que [height] dans la page, et déborde d'autant au-dessus et au-dessous. */
-private fun Modifier.overflowVertically(height: Dp) = layout { measurable, constraints ->
+internal fun Modifier.overflowVertically(height: Dp) = layout { measurable, constraints ->
     val content = measurable.measure(constraints)
     val taken = height.roundToPx()
     layout(content.width, taken) { content.place(0, (taken - content.height) / 2) }

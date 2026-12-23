@@ -65,4 +65,6 @@
     <string name="nochild_journal_text">Le Journal se remplit avec les saisies : jour, semaine, mois.</string>
     <string name="nochild_trends_title">Pas encore de tendances</string>
     <string name="nochild_trends_text">Les graphiques apparaissent après quelques jours de saisies.</string>
+    <string name="nochild_caregiver_text">Un parent du foyer pourra en ajouter un. Il apparaîtra ici.</string>
+    <string name="child_name_hint">facultatif si à venir</string>
 </resources>

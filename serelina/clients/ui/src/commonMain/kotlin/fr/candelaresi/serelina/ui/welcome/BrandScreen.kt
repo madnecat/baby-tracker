@@ -2,6 +2,7 @@ package fr.candelaresi.serelina.ui.welcome
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -17,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.theme.BRAND_SLATE_UNTIL
 import fr.candelaresi.serelina.ui.theme.BrandColors
 import fr.candelaresi.serelina.ui.theme.BrandColors.Cream
@@ -42,6 +44,43 @@ internal fun BrandScreen(slateUntil: Float = BRAND_SLATE_UNTIL, content: @Compos
             )
         }
     }
+
+/** Sur le Sable du bas, l'Indigo se lit ; le Crème de la planche, non. Le Sable commence plus haut pour ça. */
+private const val PHONE_SLATE_UNTIL = 0.5f
+
+/**
+ * La marque sur un téléphone : [mark] au milieu de la place libre, [bottom] sous le pouce, et [top] pour une annonce.
+ * L'ouverture et Bienvenue le partagent : la marque ne bouge pas de l'une à l'autre.
+ */
+@Composable
+internal fun PhoneBrandScreen(
+    top: @Composable () -> Unit = {},
+    mark: @Composable ColumnScope.() -> Unit,
+    bottom: @Composable ColumnScope.() -> Unit,
+) = BoxWithConstraints(Modifier.fillMaxSize().background(brandGradient(PHONE_SLATE_UNTIL)).safeDrawingPadding()) {
+    val visible = maxHeight
+    CompositionLocalProvider(LocalContentColor provides BrandColors.Cream) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = visible)
+                .padding(horizontal = Space.l, vertical = Space.m),
+            Arrangement.SpaceBetween,
+            Alignment.CenterHorizontally,
+        ) {
+            // Toujours là, même vide : c'est ce qui garde la marque au milieu.
+            Box { top() }
+            Column(Modifier.padding(vertical = Space.xl), Arrangement.spacedBy(Space.xl), Alignment.CenterHorizontally, mark)
+            Column(
+                Modifier.fillMaxWidth().heightIn(min = DoorsHeight),
+                Arrangement.spacedBy(10.dp),
+                Alignment.CenterHorizontally,
+                bottom,
+            )
+        }
+    }
+}
+
+/** La hauteur des portes de Bienvenue. */
+private val DoorsHeight = 230.dp
 
 /**
  * Les boutons posés sur le dégradé. Ils ne suivent pas le thème, comme lui : [BrandColors] directement.

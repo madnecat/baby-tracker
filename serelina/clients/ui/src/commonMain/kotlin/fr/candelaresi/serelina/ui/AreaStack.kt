@@ -18,6 +18,9 @@ import fr.candelaresi.serelina.ui.api.SessionState
 internal class AreaStack(val areas: SnapshotStateList<Area>) {
     val current get() = areas.last()
 
+    /** Le bas de la pile : Bienvenue sans compte, les onglets avec. */
+    private var home: Area = Area.Welcome
+
     fun open(area: Area) {
         // Deux appuis rapides ouvriraient deux fois le même écran.
         if (area != current) areas.add(area)
@@ -28,11 +31,14 @@ internal class AreaStack(val areas: SnapshotStateList<Area>) {
         if (from == current && areas.size > 1) areas.removeAt(areas.lastIndex)
     }
 
-    /** Remplace tout : un retour ne doit pas ramener avant [newAreas]. */
+    /** Remplace tout : un retour ne doit pas ramener avant [newAreas]. Une fois connecté, Bienvenue devient les onglets. */
     fun restart(vararg newAreas: Area) {
-        areas.addAll(newAreas)
+        areas.addAll(newAreas.map { if (it == Area.Welcome) home else it })
         repeat(areas.size - newAreas.size) { areas.removeAt(0) }
     }
+
+    /** Repart de la connexion ; des onglets si on est déjà connecté (un vieux lien ouvert dans le navigateur). */
+    fun login(login: Area.Login = Area.Login()) = if (home == Area.Main) restart(Area.Main) else restart(Area.Welcome, login)
 
     /** Ferme les écrans ouverts par-dessus [area] ; repart de lui s'il n'est pas dans la pile. */
     fun returnTo(area: Area) {
@@ -46,8 +52,15 @@ internal class AreaStack(val areas: SnapshotStateList<Area>) {
      */
     fun follow(session: SessionState) {
         when (session) {
-            is SessionState.SignedIn -> if (current == Area.Welcome) restart(Area.Main)
-            SessionState.SignedOut -> if (areas.any { it is Area.NeedsAccount }) restart(Area.Welcome)
+            is SessionState.SignedIn -> {
+                home = Area.Main
+                // Même sous un autre écran : revenir d'une invitation ne doit pas proposer de se connecter.
+                if (areas.first() == Area.Welcome) areas[0] = Area.Main
+            }
+            SessionState.SignedOut -> {
+                home = Area.Welcome
+                if (areas.any { it is Area.NeedsAccount }) restart(Area.Welcome)
+            }
             SessionState.Starting, is SessionState.Unavailable -> Unit
         }
     }

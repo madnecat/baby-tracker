@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,6 +18,7 @@ import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_baby
 import fr.candelaresi.serelina.ui.resources.ic_calendar
 import fr.candelaresi.serelina.ui.resources.ic_chart_line
+import fr.candelaresi.serelina.ui.resources.nochild_caregiver_text
 import fr.candelaresi.serelina.ui.resources.nochild_invite_text
 import fr.candelaresi.serelina.ui.resources.nochild_journal_text
 import fr.candelaresi.serelina.ui.resources.nochild_journal_title
@@ -28,13 +30,14 @@ import fr.candelaresi.serelina.ui.resources.nochild_trends_title
 import fr.candelaresi.serelina.ui.resources.tab_journal
 import fr.candelaresi.serelina.ui.resources.tab_today
 import fr.candelaresi.serelina.ui.resources.tab_trends
+import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.time.longDate
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Ce que proposent les onglets d'un foyer sans enfant. */
-internal class NoChildActions(val onAddChild: () -> Unit, val onJoin: () -> Unit, val onInvite: () -> Unit)
+/** Ce que proposent les onglets d'un foyer sans enfant. [canManage] : faux pour un aidant, qui ne peut ni ajouter ni inviter. */
+internal class NoChildActions(val canManage: Boolean, val onAddChild: () -> Unit, val onJoin: () -> Unit, val onInvite: () -> Unit)
 
 /** Au-delà, les deux cartes d'Aujourd'hui tiennent côte à côte (planche H10.14). */
 private val SideBySide = 600.dp
@@ -46,7 +49,15 @@ internal fun NoChildToday(date: LocalDate, actions: NoChildActions) = AppScreen(
     overline = longDate(date),
 ) {
     FullHeight { visible ->
-        if (visible.width > SideBySide) {
+        if (!actions.canManage) {
+            Column(Modifier.fillMaxWidth().heightIn(min = visible.height), Arrangement.Center, Alignment.CenterHorizontally) {
+                EmptyMessage(
+                    Res.drawable.ic_baby,
+                    stringResource(Res.string.nochild_title),
+                    stringResource(Res.string.nochild_caregiver_text),
+                )
+            }
+        } else if (visible.width > SideBySide) {
             NoChildCards(actions)
         } else {
             // Le vide en tête centre le message dans la place que laisse la carte.
@@ -64,7 +75,7 @@ internal fun NoChildToday(date: LocalDate, actions: NoChildActions) = AppScreen(
                     AddChildButton(actions)
                     SecondaryButton(stringResource(Res.string.nochild_scan), actions.onJoin, Modifier.fillMaxWidth())
                 }
-                HouseholdCard(stringResource(Res.string.nochild_invite_text), actions.onInvite)
+                HouseholdCard(stringResource(Res.string.nochild_invite_text), actions.onInvite, Modifier.padding(top = Space.m))
             }
         }
     }

@@ -36,6 +36,8 @@ class AreaStackTest {
         val byLink = stack(Area.Welcome, invitation)
         byLink.follow(SessionState.SignedIn(me()))
         assertEquals<Area>(invitation, byLink.current)
+        byLink.back()
+        assertEquals(listOf<Area>(Area.Main), byLink.areas)
     }
 
     @Test
@@ -47,5 +49,15 @@ class AreaStackTest {
         val outside = stack(Area.Welcome, Area.Join)
         outside.follow(SessionState.SignedOut)
         assertEquals<Area>(Area.Join, outside.current)
+    }
+
+    @Test
+    fun un_vieux_lien_ouvert_une_fois_connecte_ne_ramene_pas_a_la_connexion() {
+        val stack = stack(Area.Welcome, Area.VerifyEmail("jeton"))
+        stack.follow(SessionState.SignedIn(me()))
+        stack.login()
+        assertEquals(listOf<Area>(Area.Main), stack.areas)
+        stack.restart(Area.Welcome, Area.ForgotPassword())
+        assertEquals(listOf(Area.Main, Area.ForgotPassword()), stack.areas)
     }
 }

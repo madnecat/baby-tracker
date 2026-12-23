@@ -10,7 +10,6 @@ import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.api.ApiResult
 import fr.candelaresi.serelina.ui.api.SerelinaApi
 import fr.candelaresi.serelina.ui.api.SessionState
-import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.flow.FormModel
 
 // Les codes des fonctions à la carte (api.md).
@@ -42,7 +41,6 @@ internal class FeaturesModel(
     val initialChoices: List<String> = EssentialFeatures + tracking
 
     private var created by mutableStateOf<MePerson?>(null)
-    private var unanswered = false
 
     /** L'enfant existe mais un réglage a échoué : revenir en arrière en créerait un second. */
     var noWayBack by mutableStateOf(false)
@@ -67,18 +65,13 @@ internal class FeaturesModel(
     }
 
     private suspend fun create(): ApiResult<MePerson> {
-        val result = createdUnseen()?.let { ApiResult.Success(it) } ?: api.createChild(household.id, child.toRequest())
-        unanswered = result.problem is ApiProblem.Unreachable
+        // Un envoi resté sans réponse, ou coupé par la fermeture de l'app, a pu créer l'enfant quand même.
+        if (!session.refresh()) return ApiResult.Failure(ApiProblem.Unreachable)
+        val persons = (session.state.value as? SessionState.SignedIn)?.me?.household?.persons.orEmpty()
+        val result = persons.find(child::describes)?.let { ApiResult.Success(it) }
+            ?: api.createChild(household.id, child.toRequest())
         if (result is ApiResult.Success) created = result.value
         return result
-    }
-
-    /** L'enfant d'un envoi resté sans réponse : le serveur l'a peut-être créé quand même. */
-    private suspend fun createdUnseen(): MePerson? {
-        if (!unanswered || !session.refresh()) return null
-        val known = household.persons.map { it.id }
-        val persons = (session.state.value as? SessionState.SignedIn)?.me?.household?.persons.orEmpty()
-        return persons.find { it.id !in known && child.describes(it) }
     }
 
     private suspend fun createThenSet(chosen: Collection<String>): ApiResult<Unit> {

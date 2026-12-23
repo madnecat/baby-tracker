@@ -50,7 +50,7 @@ internal fun InvitationOffer(
     exits: InvitationExits,
 ) = FlowScreen(
     stringResource(Res.string.invitation_title),
-    exits.onBack.takeUnless { model.sending },
+    { if (!model.sending) exits.onBack() },
     footer = {
         if (signedIn) {
             PrimaryButton(stringResource(Res.string.invitation_accept), { model.accept() }, Modifier.fillMaxWidth(), busy = model.sending)

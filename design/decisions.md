@@ -112,12 +112,17 @@
 - Compte : prénom, e-mail, mot de passe (**12 caractères minimum**, règle du backend), consentement santé explicite non pré-coché. Vérification de l'e-mail obligatoire.
 - Onboarding en trois étapes passables : enfant (pastille « À venir », pas de choix né / à venir), fonctions, inviter. Le même écran sert dans Foyer → Ajouter un enfant. Le jour J : la date de naissance seule, pas d'heure.
 - **Mot de passe oublié (6 déc.)** : adresse → « Vérifiez vos e-mails » (même message que le compte existe ou non) → nouveau mot de passe, **un seul champ avec « afficher »** → connecté, autres appareils déconnectés ; lien valable 1 heure, usage unique.
-- (C-204) Bienvenue, contraste : en bas du dégradé, le texte est en Indigo et « Se connecter » devient un bouton Indigo plein ; le milieu du dégradé (ardoise) descend plus bas. Tout est à 4,5 pour 1 au moins.
+- (C-204) Bienvenue, contraste : en bas du dégradé, le texte est en Indigo et « Se connecter » devient un bouton Indigo plein ; le milieu du dégradé (ardoise) descend plus bas. Tout est à 4,5 pour 1 au moins dès 375 de large (4,2 pour le début du lien d'invitation à 320).
 - (C-204) L'enfant n'est créé qu'à la fin de « Ce qui sera suivi » : revenir en arrière ne laisse ni doublon ni enfant à moitié rempli. « Passer » sur cette étape crée l'enfant avec les réglages par défaut ; « Passer » sur « L'enfant » mène à « L'autre parent ».
 - (C-204) Date de naissance : aucune pastille choisie au départ, une date fausse passerait inaperçue.
 - (C-204) L'invitation se scanne ou se colle : le champ « Lien d'invitation » est toujours là, pour qui a reçu un message. Il accepte aussi les liens des e-mails.
 - (C-204) Changer de rôle refait l'invitation et annule la précédente, sauf si elle a déjà été partagée. « Passer » devient « Terminer » après un partage.
 - (C-204) États ajoutés sur le modèle des planches : ouverture, serveur injoignable, lien de confirmation expiré, invitation expirée ou annulée, déjà membre du foyer, déjà dans un autre foyer, compte bloqué, trop d'essais.
+- (C-204) Mot de passe affiché : l'icône devient un œil barré, « Masquer le mot de passe » (absent des planches, accord de Thomas du 23 déc.).
+- (C-204) La marque est à la même place à l'ouverture et sur Bienvenue : elle ne saute pas de l'une à l'autre.
+- (C-204) Un message d'erreur arrive et repart en douceur, en poussant la suite.
+- (C-204) Un aidant dans un foyer sans enfant voit seulement qu'un parent doit en ajouter un.
+- (C-204) Copier un lien a l'icône « copier », puis une coche ; l'icône de partage reste au partage.
 - (C-204) Un bouton qui envoie garde sa couleur et montre un indicateur d'attente, sans se désactiver : il clignoterait.
 - **Changer de mot de passe (14 déc.)** : deux champs, le mot de passe actuel et le nouveau avec « Afficher », comme le mot de passe oublié.
 - Réglages par l'avatar : enfant affiché, plage de nuit, langue, unités (une seule préférence : métrique ou impérial), apparence (clair, sombre, auto par défaut), compte (mot de passe, « Me déconnecter de mes autres appareils », qui existe déjà dans le backend), données (hébergement UK, export CSV / JSON, consentement retirable), aide (e-mail pré-rempli), à propos (pas un dispositif médical, open source, source OMS).

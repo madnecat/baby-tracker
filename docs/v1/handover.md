@@ -63,7 +63,7 @@ Le code commun est dans `serelina/clients/ui`. Lancer les apps, choisir l'API, f
 - **Fermer une feuille depuis un de ses boutons** : appeler le `close` reçu par son contenu, jamais `onDismiss`, sinon elle disparaît d'un coup.
 - **Un écran à onglets** : ajouter sa route à `Screen` (`Destinations.kt`), le dessiner dans `AppScreen` avec `ScrollingColumn` ou `ListDetail`, l'ouvrir par `navigator.open(…)`. Il ne regarde jamais la largeur de la fenêtre. Il remplace son écran provisoire (paquet `provisional`), qui disparaît avec le dernier ; `MainShellTest` s'appuie dessus et devra alors avoir ses propres écrans.
 - **Un écran hors des onglets** (compte, premiers pas) : une route dans `Area`, son branchement dans `EntranceAreas` ou `AccountAreas`, et le gabarit `FlowScreen`, qui gère les trois tailles, le retour et le clavier. `AppScreen` et `ScrollingColumn` plantent hors de `MainShell`.
-- **Un formulaire** : un modèle qui hérite de `FormModel` (envoi, échec, réussite), et `OnDone` pour passer à la suite. Modèle à copier : `account/LoginScreen.kt`.
+- **Un formulaire** : un modèle qui hérite de `FormModel` (envoi, échec, réussite), et `OnDone` pour passer à la suite. Modèles à copier : `account/LoginModel.kt` et `LoginScreen.kt`. Échec commun : `flowProblemText` dans un `ProblemNote`.
 - **Dates** : `HouseholdTime.kt` (aujourd'hui dans le fuseau du foyer, dates écrites dans la langue).
 - **Une saisie** : ajouter son entrée à `Panel` et son contenu à `PanelContents`. Le même contenu s'affiche dans une feuille ou dans le panneau de droite.
 - **État** : `rememberSaveable` pour ce que la personne a tapé ou choisi (sauf un mot de passe), jamais `remember` seul, sinon ouvrir un pliant ou changer d'onglet l'efface.

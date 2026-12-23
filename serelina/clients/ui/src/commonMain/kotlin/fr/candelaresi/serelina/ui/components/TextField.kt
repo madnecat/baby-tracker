@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.InteractionSource
@@ -23,7 +24,9 @@ import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
@@ -115,7 +118,10 @@ internal fun TextField(
                 decorator = frame,
             )
         }
-        if (error != null) FieldError(error)
+        // Garde le texte pendant que l'erreur s'en va.
+        var lastError by remember { mutableStateOf("") }
+        if (error != null) lastError = error
+        AnimatedVisibility(error != null, enter = Appear, exit = Disappear) { FieldError(lastError) }
     }
 }
 

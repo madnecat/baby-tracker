@@ -34,6 +34,7 @@ internal fun AccountAreas(area: Area.NeedsAccount, scope: AreaScope, me: MeRespo
         )
         is Area.Child -> ChildScreen(
             householdToday(household.timezone),
+            known = household.persons.map { it.id },
             area.firstSteps,
             back,
             onSkip = { stack.open(Area.Invite(firstSteps = true)) },
@@ -66,6 +67,7 @@ private fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseho
         scope.onMode,
         ProvisionalHousehold.of(me, household),
         NoChildActions(
+            canManage = household.role == "parent",
             onAddChild = { scope.stack.open(Area.Child(firstSteps = false)) },
             onJoin = { scope.stack.open(Area.Join) },
             onInvite = { scope.stack.open(Area.Invite(firstSteps = false)) },

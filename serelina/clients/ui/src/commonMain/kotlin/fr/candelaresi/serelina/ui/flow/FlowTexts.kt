@@ -1,5 +1,7 @@
 package fr.candelaresi.serelina.ui.flow
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -21,6 +24,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.candelaresi.serelina.ui.components.Appear
+import fr.candelaresi.serelina.ui.components.Disappear
 import fr.candelaresi.serelina.ui.components.Icon
 import fr.candelaresi.serelina.ui.components.InfoNote
 import fr.candelaresi.serelina.ui.resources.Res
@@ -42,7 +47,7 @@ internal fun FlowIntro(text: String) = Text(text, color = Serelina.colors.text2,
  */
 @Composable
 internal fun FlowMessage(icon: DrawableResource, text: AnnotatedString, detail: String? = null) = Column(
-    Modifier.fillMaxWidth().padding(top = 30.dp),
+    Modifier.fillMaxWidth().padding(top = 30.dp, bottom = Space.m),
     Arrangement.spacedBy(Space.m),
     Alignment.CenterHorizontally,
 ) {
@@ -62,7 +67,9 @@ internal fun emphasized(text: String, vararg strong: String): AnnotatedString = 
     }
 }
 
-/** L'échec d'un envoi qui ne concerne pas un champ. Le lecteur d'écran l'annonce. */
+/** L'échec d'un envoi qui ne concerne pas un champ. Il pousse la suite en douceur, et le lecteur d'écran l'annonce. */
 @Composable
 internal fun ProblemNote(text: String, modifier: Modifier = Modifier) =
-    InfoNote(text, modifier.semantics { liveRegion = LiveRegionMode.Polite }, icon = Res.drawable.ic_circle_alert)
+    AnimatedVisibility(remember { MutableTransitionState(false) }.apply { targetState = true }, modifier, Appear, Disappear) {
+        InfoNote(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, icon = Res.drawable.ic_circle_alert)
+    }

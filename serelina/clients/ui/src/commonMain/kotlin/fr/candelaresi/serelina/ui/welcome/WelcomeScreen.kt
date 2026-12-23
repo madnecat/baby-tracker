@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
@@ -67,7 +66,13 @@ internal fun WelcomeScreen(
 ) = BoxWithConstraints {
     val mark = @Composable { BrandMark(Modifier.onLongPress(onLogoLongPress)) }
     when (WindowClass.of(maxWidth)) {
-        WindowClass.Compact -> PhoneWelcome(doors, announcement, language, mark)
+        WindowClass.Compact -> PhoneBrandScreen(
+            top = { AnnouncementBanner(announcement) },
+            mark = {
+                mark()
+                Promise()
+            },
+        ) { DoorsOnGradient(doors, language, linkColor = BrandColors.Indigo) }
         // L'Ardoise descend plus bas : ici, les portes sont au milieu de l'écran, et leur texte Crème doit s'y lire.
         WindowClass.Medium -> BrandScreen(slateUntil = 0.8f) {
             Column(Modifier.widthIn(max = FormWidth), Arrangement.spacedBy(Space.xl), Alignment.CenterHorizontally) {
@@ -98,36 +103,10 @@ internal fun WelcomeScreen(
     }
 }
 
-/** Sur téléphone, la marque au milieu et les portes en bas, sous le pouce. */
+/** Les deux phrases sous la marque. */
 @Composable
-private fun PhoneWelcome(
-    doors: WelcomeDoors,
-    announcement: AnnouncementModel,
-    language: LanguageChoice,
-    mark: @Composable () -> Unit,
-) = BoxWithConstraints(Modifier.fillMaxSize().background(brandGradient(slateUntil = 0.5f)).safeDrawingPadding()) {
-    val visible = maxHeight
-    CompositionLocalProvider(LocalContentColor provides BrandColors.Cream) {
-        Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = visible)
-                .padding(horizontal = Space.l, vertical = Space.m),
-            Arrangement.SpaceBetween,
-            Alignment.CenterHorizontally,
-        ) {
-            AnnouncementBanner(announcement)
-            Column(Modifier.padding(vertical = Space.xl), Arrangement.spacedBy(Space.xl), Alignment.CenterHorizontally) {
-                mark()
-                Promise()
-            }
-            // Sur le Sable du bas, l'Indigo se lit ; le Crème de la planche, non. Le Sable commence plus haut pour ça.
-            DoorsOnGradient(doors, language, linkColor = BrandColors.Indigo)
-        }
-    }
-}
-
-@Composable
-private fun Promise() = Column(
-    Modifier.widthIn(max = 300.dp),
+internal fun Promise(modifier: Modifier = Modifier) = Column(
+    modifier.widthIn(max = 300.dp),
     Arrangement.spacedBy(Space.xl),
     Alignment.CenterHorizontally,
 ) {

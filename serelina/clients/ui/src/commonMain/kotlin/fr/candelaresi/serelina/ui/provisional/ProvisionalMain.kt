@@ -68,7 +68,8 @@ internal fun ProvisionalMain(
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
     // Un enfant ajouté prend la place du parent, affiché faute de mieux.
     val person = chosen?.takeIf { it in people } ?: people.firstOrNull().orEmpty()
-    var caregiver by rememberSaveable { mutableStateOf(household.caregiver != null) }
+    // Rejoindre un foyer peut changer de rôle.
+    var caregiver by rememberSaveable(household.caregiver) { mutableStateOf(household.caregiver != null) }
     var timerCount by rememberSaveable { mutableIntStateOf(0) }
     val settings = DemoSettings(mode, onMode, caregiver, { caregiver = it }, timerCount, { timerCount = it }, onQuit)
     val timers = Timers.take(timerCount)

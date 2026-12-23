@@ -31,6 +31,9 @@ internal class AccountSession(private val client: ApiClient) {
     /** Un `StateFlow` est une valeur qu'on peut observer, comme un `BehaviorSubject` : l'affichage suit chaque changement. */
     val state: StateFlow<SessionState> = current.asStateFlow()
 
+    /** Change quand un appel a donné un compte plus récent que ce qu'une demande déjà partie peut rapporter. */
+    private var revision = 0
+
     init {
         client.onSessionLost = ::forget
     }
@@ -41,8 +44,9 @@ internal class AccountSession(private val client: ApiClient) {
      */
     suspend fun refresh(): Boolean {
         val askedIn = client.sessionNumber
+        val asked = revision
         val result = client.get<MeResponse>(ApiPaths.ME)
-        if (askedIn != client.sessionNumber) return result is ApiResult.Success
+        if (askedIn != client.sessionNumber || asked != revision) return result is ApiResult.Success
         val known = current.value
         when (result) {
             is ApiResult.Success -> current.value = SessionState.SignedIn(result.value)
@@ -81,7 +85,10 @@ internal class AccountSession(private val client: ApiClient) {
     /** Le compte change de foyer : la réponse dit lequel, sans attendre le temps réel. */
     suspend fun acceptInvitation(token: String): ApiResult<MeResponse> {
         val result = client.post<_, MeResponse>(ApiPaths.INVITATIONS_ACCEPT, InvitationTokenRequest(token))
-        if (result is ApiResult.Success) current.value = SessionState.SignedIn(result.value)
+        if (result is ApiResult.Success) {
+            revision++
+            current.value = SessionState.SignedIn(result.value)
+        }
         return result
     }
 

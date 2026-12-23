@@ -39,23 +39,24 @@ internal fun EntranceAreas(area: Area, scope: AreaScope) {
         )
         is Area.ConfirmEmail -> ConfirmEmailScreen(
             area.email,
-            viewModel { ConfirmEmailModel(app.api, area.email) },
+            viewModel { ConfirmEmailModel(app.api, area.email, area.sent) },
             scope.platform.device,
             back,
             onChangeEmail = { stack.restart(Area.Welcome, Area.Signup(area.email, area.invitation)) },
+            sent = area.sent,
         )
         is Area.VerifyEmail -> VerifyEmailScreen(
             viewModel { VerifyEmailModel(app.session, app.api, area.token) },
             onVerified = { stack.restart(if (it.hasOwnEmptyHousehold) Area.NowWhat else Area.Main) },
             onResent = { stack.restart(Area.Welcome, Area.ConfirmEmail(it)) },
-            onLogin = { stack.restart(Area.Welcome, Area.Login()) },
+            onLogin = { stack.login() },
         )
         is Area.Login -> LoginScreen(
             area.email,
             viewModel { LoginModel(app.session) },
             back,
-            onForgot = { stack.open(Area.ForgotPassword(it)) },
-            onConfirmEmail = { stack.open(Area.ConfirmEmail(it)) },
+            onForgot = { stack.open(Area.ForgotPassword(it, area.invitation)) },
+            onConfirmEmail = { stack.open(Area.ConfirmEmail(it, area.invitation, sent = false)) },
             // L'invitation se confirme une fois connecté : on voit alors si ce compte peut rejoindre le foyer.
             onLoggedIn = {
                 if (area.invitation == null) stack.restart(Area.Main) else stack.restart(Area.Main, Area.Invitation(area.invitation))
@@ -65,13 +66,13 @@ internal fun EntranceAreas(area: Area, scope: AreaScope) {
             area.email,
             viewModel { ForgotPasswordModel(app.api) },
             back,
-            onSent = { stack.open(Area.ResetLinkSent(it)) },
+            onSent = { stack.open(Area.ResetLinkSent(it, area.invitation)) },
         )
         is Area.ResetLinkSent -> ResetLinkSentScreen(
             area.email,
             viewModel { ResetLinkSentModel(app.api, area.email) },
             back,
-            onLogin = { stack.restart(Area.Welcome, Area.Login(area.email)) },
+            onLogin = { stack.login(Area.Login(area.email, area.invitation)) },
         )
         is Area.NewPassword -> NewPasswordScreen(
             viewModel { NewPasswordModel(app.session, app.api, area.token) },
