@@ -4,9 +4,6 @@
     <string name="child_title">L’enfant</string>
     <string name="features_title">Ce qui sera suivi</string>
     <string name="invite_title">L’autre parent</string>
-    <string name="onboarding_skip">Passer</string>
-    <string name="onboarding_continue">Continuer</string>
-    <string name="onboarding_finish">Terminer</string>
     <string name="now_what_title">Et maintenant ?</string>
     <string name="now_what_account_created">Compte créé</string>
     <string name="now_what_intro">Tout peut se faire plus tard.</string>

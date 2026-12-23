@@ -14,29 +14,18 @@ Les planches HF font foi. Les planches basse fidélité (`Foyer`, `Tailles-Foyer
 
 - (B-119) une personne retirée qui note quelque chose dans son nouveau foyer vide ne peut plus être réinvitée (`ALREADY_IN_HOUSEHOLD`), même si elle efface tout : une poche jetée ou un médicament retiré compte encore.
 
+- (C-204) compte bloqué : l'app dit que le compte est bloqué, sans adresse où écrire, alors qu'un compte bloqué ne peut plus exporter ni supprimer ses données dans l'app. Choisir l'adresse à afficher (H7.9 et H7.13).
+
+- (C-204) phrase de marque en anglais, à valider par Thomas : « Log everything one-handed, understand it all at a glance. »
+
 ### Consignes pour les cartes d'écran
 
 Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et « À trancher » juste au-dessus. Un report vers une carte d'écran s'écrit ici, dans sa liste.
 
-#### C-204 (Bienvenue, compte, onboarding)
-
-- (C-216) états que l'app sait distinguer, pas encore dessinés : l'ouverture, avant de savoir qui est connecté ; serveur injoignable à l'ouverture, avec « Réessayer » et sans proposer de se reconnecter ; panne pendant la connexion (H7.9).
-- (C-216) choisir Bienvenue ou Aujourd'hui d'après l'état de la session ; retirer l'écran d'essai « Connexion et temps réel ».
-- (C-203) clavier sous un champ : pas encore géré, ni dans `ScrollingColumn` (réservée aux écrans à onglets) ni dans le gabarit à écrire ici ; cette carte est la première à mettre des champs dans un écran.
-- (C-202) champs : déclarer leur contenu (e-mail, nouveau mot de passe) pour le remplissage automatique ; ne pas garder le mot de passe dans l'état sauvegardé d'Android ; liens dans le texte des cases de consentement (le lecteur d'écran, qui doit lire le libellé puis le texte saisi, se vérifie dans P-19 « Accessibilité : lecteur d'écran et grand texte », après la v1.0).
-- (B-105) H7.8 « Invitation reçue » n'a pas d'état pour `INVITATION_INVALID` (lien expiré, annulé ou déjà utilisé) ni pour `ALREADY_MEMBER` (`ALREADY_IN_HOUSEHOLD` est déjà dans `audit-design.md`) ; ni de texte quand `inviterName` manque (compte de qui invite supprimé) : « Invitation à rejoindre le foyer de Léa ». Le texte « Aujourd'hui et le + seulement » vaut pour un aidant : écrire celui d'un parent.
-- (B-106) roues de date bornées comme l'API (fuseau du foyer) dans H7.4 (naissance jamais après aujourd'hui) et H7.4 bis (date prévue de 6 semaines avant à 300 jours après aujourd'hui).
-- messages d'erreur du compte, codes déjà renvoyés par l'API (B-103) mais sans état dessiné. H7.9 « Connexion » : `INVALID_CREDENTIALS` (e-mail ou mot de passe faux, sans dire lequel), `TOO_MANY_ATTEMPTS` (trop d’essais depuis ce réseau, réessayer plus tard), `EMAIL_NOT_VERIFIED` (proposer d'aller sur H7.2 bis « Confirmer l'adresse » avec l'adresse tapée, pour renvoyer le lien) et `ACCOUNT_BLOCKED` (déjà listé dans `audit-design.md`). H7.2 « Le compte » : `CONSENT_REQUIRED` en filet de sécurité (le bouton reste inactif sans les deux cases) et `TOO_MANY_ATTEMPTS` (un e-mail de confirmation est déjà parti il y a moins d'une minute : aller sur H7.2 bis). H6.7 « Mot de passe » : `CURRENT_PASSWORD_WRONG` et `TOO_MANY_ATTEMPTS` (5 essais en 15 minutes).
-- lien de confirmation d'adresse expiré ou déjà utilisé (`TOKEN_INVALID` sur `POST /auth/verify-email`, lien valable 24 h) : aucun écran. H7.15 « Lien expiré » ne parle que du mot de passe oublié (« plus d'une heure »). Ajouter une variante « Lien de confirmation expiré » qui mène à « Renvoyer l'e-mail » (adresse à retaper si l'appareil ne la connaît pas) ou à la connexion.
-- (B-114) compte bloqué : en plus de H7.9, H7.13 « Nouveau mot de passe » reçoit aussi `ACCOUNT_BLOCKED`. Le message donne une adresse de contact : un compte bloqué ne peut plus exporter ni supprimer ses données dans l'app.
-- (B-119) H7.6 et H7.8 : « Aujourd'hui et le + seulement » oublie le congélateur ; reprendre le texte de H5.5 (« le congélateur s'il y a des poches »).
-
-- (C-201) contraste du Crème sur le bas du dégradé, à trancher avant de coder : sur H7.1, « Gratuit · open source… », « Se connecter », « Scanner le QR code » et « Français » sont entre 2,6 et 3,8 pour 1, sous le minimum de 4,5. Même défaut en paysage sur l'écran provisoire de C-201 (« Réessayer » descend à 3,5). Pistes : texte Indigo en bas, ou dégradé décalé.
-- (C-201) phrase de marque en anglais, à valider par Thomas : « Log everything one-handed, understand it all at a glance. »
-- (C-201) deux tailles pour le mot-symbole de l'écran de bienvenue : H7.1 (22 px, retenue dans l'app) et `serelina-logo-vertical-sur-fond-sombre.svg` (bien plus grand). Le SVG du mot-symbole rogne aussi le S de quelques dixièmes : agrandir son cadre.
-
 #### C-205 (Aujourd'hui)
 
+- (C-204) H7.10 « Le jour J » (l'enfant est né : sa date de naissance) et H7.7 (Aujourd'hui juste après l'inscription) : à faire avec cet écran. Un enfant à venir s'affiche déjà dans l'app, avec les écrans provisoires.
+- (C-204) la date de naissance se choisit avec `BirthDateFields` (paquet `onboarding`), déjà bornée comme l'API.
 - (C-216) états que l'app sait distinguer, pas encore dessinés ; cet écran sert de modèle aux autres : premier chargement ; échec sans rien à montrer ; dernière réponse gardée, avec la mention qu'elle n'est pas à jour.
 - (C-216) chronos calés sur l'heure du serveur (`serverNow`).
 - (C-202) frise des 24 h : à écrire avec cet écran, qui fournit ses données.
@@ -50,6 +39,7 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et 
 
 #### C-206 (Saisie)
 
+- (C-204) H7.3 sexies « Le + sans enfant » : à faire ici ; sans enfant, le + ouvre pour l'instant la feuille provisoire.
 - feuilles **Sortie** et **Temps sur le ventre** : pas dessinées. Même modèle que Sommeil (H2.9 ; `docs/v1/audit-design.md`). Temps sur le ventre : selon l'avancement (`decisions.md`).
 - (C-216) états que l'app sait distinguer, pas encore dessinés : saisie non enregistrée faute de réseau. Elle a pu passer quand même : renvoyer avec le même identifiant, l'API ne crée alors pas de doublon.
 - (C-203) pliant à moitié ouvert pendant un minuteur (chrono en haut, boutons en bas) : pas encore géré.
@@ -82,16 +72,19 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et 
 
 #### C-209 (Foyer et congélateur)
 
+- (C-204) H7.3 quinquies « Le Foyer sans enfant » : à faire ici. « Inviter » et « Ajouter un enfant » existent déjà : `Area.Invite` et `Area.Child`, avec `firstSteps = false`.
 - (B-119) à régler avant de coder : la personne retirée qu'on ne peut plus réinviter (« À trancher », plus haut).
-- (C-203) le Foyer se sépare en liste et détail dès 500 de large. Clavier sous un champ : voir C-204.
+- (C-203) le Foyer se sépare en liste et détail dès 500 de large. Champs et clavier : `FlowScreen` gère déjà le clavier.
 - (B-119) H5.22 (aidant) avec un congélateur vide : l'historique et « Annuler », sans « Décongeler du lait » ni « Congeler une poche ». H5.2 et H10.5 disent ce que voit un aidant : reprendre le texte de H5.5.
 - (B-105) `Tailles-Foyer` 40.1 montre « l'invitation à droite » quand on la choisit dans la liste : le lien et le QR code ne se remontrent pas (le jeton n'est donné qu'à la création, seul son hachage est gardé). Le détail d'une invitation en attente : son rôle, « expire dans 5 j » et « Annuler », comme H5.1 ; pour un nouveau QR code, « Inviter ».
 
 #### C-210 (Réglages)
 
+- (C-204) la langue choisie sur Bienvenue reste sur l'appareil ; à la connexion, celle du compte n'est pas appliquée. À régler avec le choix de la langue dans les Réglages.
 - (C-216) états que l'app sait distinguer, pas encore dessinés : déconnexion impossible sans réseau, la personne reste connectée.
 - (C-202) thème « Auto » qui suit le téléphone : sur l'iPhone, `SerelinaApp.swift` impose le thème pour colorer l'heure et la batterie, donc Compose ne voit pas le réglage du téléphone.
-- (C-203) grand écran (H10.9) : liste et réglage côte à côte, sans retour ni onglet allumé. Clavier sous un champ : voir C-204.
+- (C-203) grand écran (H10.9) : liste et réglage côte à côte, sans retour ni onglet allumé. Champs et clavier : `FlowScreen` gère déjà le clavier.
+- (B-103) H6.7 « Mot de passe » : `CURRENT_PASSWORD_WRONG` et `TOO_MANY_ATTEMPTS` (5 essais en 15 minutes) ne sont pas dessinés.
 - (B-113) les Réglages d'un **aidant** ne sont pas dessinés (H6.1 à H6.11 sont ceux d'un parent). Sans « Fiche de Léa », « Fonctions à la carte », « Plage de nuit » ni « Exporter » (réservés aux parents) ; avec langue, unités, apparence, compte, consentement, aide, à propos et suppression (H6.11 sans « Exporter d'abord »).
 - (B-113) H6.11 : ajouter « Mot de passe oublié ? » comme en H6.7 (sinon un parent qui l'a oublié ne peut pas supprimer son compte ici), le mot de passe faux, « trop d'essais » (compteur commun avec H6.7) ; après la suppression, retour à Bienvenue (H7.1). L'aidant d'un foyer supprimé arrive sur un foyer vide sans explication, comme le membre retiré (note de B-105).
 - (B-113) H6.8 : l'export ouvre un choix de format, puis la feuille de partage. « CSV » : un ZIP, un tableau par sujet, pour un tableur ; « JSON » : un seul fichier, complet. Dire que les titres de colonnes sont en anglais et les valeurs en métrique. Dessiner l'attente et l'échec (hors ligne), aussi pour « Exporter d'abord » de H6.11.
@@ -99,6 +92,16 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et 
 #### P-14 (Politique de confidentialité)
 
 - (B-113) Y écrire aussi que les sauvegardes chiffrées gardent une copie des données supprimées, un an au plus.
+
+- (C-204) les pages `/confidentialite` et `/conditions`, ouvertes depuis « Le compte », n'existent pas encore.
+
+#### C-214 (Stores)
+
+- (C-204) badges App Store et Google Play, et liens légaux, au pied de la connexion en grand écran (H10.16) : pas affichés.
+
+#### C-215 (Liens d'app)
+
+- (C-204) `AppLink.parse` et `AppLink.area()` savent déjà quel écran ouvrir ; il reste à recevoir le lien sur iPhone et Android (`AppPlatform.openedLink`, lu à l'ouverture seulement) et à servir l'app web à ces adresses. En attendant, un lien d'e-mail se colle dans « Une invitation ? ».
 
 #### C-211 (Contractions)
 
@@ -131,6 +134,7 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et 
 
 ## Assets
 
+- (C-201) le SVG du mot-symbole rogne le S de quelques dixièmes : agrandir son cadre.
 - PNG aux tailles exigées par les stores : à générer depuis `assets/svg/` au moment du développement
 - Badges officiels App Store et Google Play : à prendre chez Apple et Google (non redessinés)
 

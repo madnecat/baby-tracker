@@ -6,11 +6,12 @@ import androidx.compose.runtime.setValue
 import fr.candelaresi.serelina.contract.MeHousehold
 import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.ui.api.AccountSession
+import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.api.ApiResult
 import fr.candelaresi.serelina.ui.api.SerelinaApi
-import fr.candelaresi.serelina.ui.api.map
+import fr.candelaresi.serelina.ui.api.SessionState
+import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.flow.FormModel
-import kotlinx.coroutines.flow.filter
 
 // Les codes des fonctions à la carte (api.md).
 internal val EssentialFeatures = listOf("breastfeeding", "bottle", "diapers", "sleep", "medication_temperature")
@@ -41,6 +42,7 @@ internal class FeaturesModel(
     val initialChoices: List<String> = EssentialFeatures + tracking
 
     private var created by mutableStateOf<MePerson?>(null)
+    private var unanswered = false
 
     /** L'enfant existe mais un réglage a échoué : revenir en arrière en créerait un second. */
     var noWayBack by mutableStateOf(false)
@@ -64,8 +66,19 @@ internal class FeaturesModel(
         finish()
     }
 
-    private suspend fun create() = api.createChild(household.id, child.toRequest()).also {
-        if (it is ApiResult.Success) created = it.value
+    private suspend fun create(): ApiResult<MePerson> {
+        val result = createdUnseen()?.let { ApiResult.Success(it) } ?: api.createChild(household.id, child.toRequest())
+        unanswered = result.problem is ApiProblem.Unreachable
+        if (result is ApiResult.Success) created = result.value
+        return result
+    }
+
+    /** L'enfant d'un envoi resté sans réponse : le serveur l'a peut-être créé quand même. */
+    private suspend fun createdUnseen(): MePerson? {
+        if (!unanswered || !session.refresh()) return null
+        val known = household.persons.map { it.id }
+        val persons = (session.state.value as? SessionState.SignedIn)?.me?.household?.persons.orEmpty()
+        return persons.find { it.id !in known && child.describes(it) }
     }
 
     private suspend fun createThenSet(chosen: Collection<String>): ApiResult<Unit> {

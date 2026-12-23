@@ -1,13 +1,11 @@
 package fr.candelaresi.serelina.ui.onboarding
 
-import androidx.compose.foundation.layout.size
 import fr.candelaresi.serelina.contract.ApiJson
 import fr.candelaresi.serelina.contract.CreateInvitationResponse
 import fr.candelaresi.serelina.ui.api.FakeServer
 import fr.candelaresi.serelina.ui.api.SerelinaApi
 import fr.candelaresi.serelina.ui.api.error
 import fr.candelaresi.serelina.ui.api.json
-import fr.candelaresi.serelina.ui.api.problem
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
@@ -47,6 +45,16 @@ class InviteModelTest : ModelTest() {
         model.choose(InviteRole.Caregiver)
         await { model.invitation != null }
         assertEquals(listOf("crée inv-1", "annule inv-1", "crée inv-2"), sent)
+    }
+
+    @Test
+    fun une_invitation_partagee_n_est_plus_annulee() = runTest {
+        val model = model()
+        await { model.invitation != null }
+        model.keepShared()
+        model.choose(InviteRole.Caregiver)
+        await { model.invitation != null }
+        assertEquals(listOf("crée inv-1", "crée inv-2"), sent)
     }
 
     @Test

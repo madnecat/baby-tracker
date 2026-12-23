@@ -20,7 +20,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.api.ApiProblem
-import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.api.problemText
 import fr.candelaresi.serelina.ui.components.Spinner
 import fr.candelaresi.serelina.ui.flow.BrandMark

@@ -18,10 +18,12 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import kotlinx.io.IOException
 import kotlinx.serialization.encodeToString
 
 private val parent = MePerson("parent-1", "adult", "Camille", accountId = "compte-1")
 private val household = MeHousehold("foyer-1", "Europe/Paris", "parent", listOf(parent))
+private val account = me()
 private val born = ChildDraft("Léa", ChildSex.Female, birthDate = LocalDate(2026, 9, 1))
 private val expected = ChildDraft("", ChildSex.Unspecified, dueDate = LocalDate(2026, 11, 1))
 
@@ -29,12 +31,15 @@ class FeaturesModelTest : ModelTest() {
     /** Ce qui est parti au serveur, hors « qui suis-je ». */
     private val sent = mutableListOf<String>()
     private var failing: String? = null
+    private var lost: String? = null
+    private var onServer = household
 
     private val server = FakeServer { request ->
         val path = request.url.encodedPath
-        if (path.endsWith("/me")) return@FakeServer me()
+        if (path.endsWith("/me")) return@FakeServer json(ApiJson.encodeToString(account.copy(household = onServer)))
         val call = "${request.method.value} ${path.substringAfter("/persons").trimStart('/')}"
         sent += call
+        if (call == lost) throw IOException("réponse perdue")
         if (call == failing) return@FakeServer error(HttpStatusCode.ServiceUnavailable, "SERVICE_UNAVAILABLE")
         val status = if (request.method == HttpMethod.Post) HttpStatusCode.Created else HttpStatusCode.OK
         json(ApiJson.encodeToString(MePerson("enfant-1", "child", features = EssentialFeatures)), status)
@@ -76,6 +81,21 @@ class FeaturesModelTest : ModelTest() {
         await { !model.sending }
         assertFalse(model.noWayBack)
         assertFalse(model.locked)
+    }
+
+    @Test
+    fun un_enfant_cree_sans_reponse_n_est_pas_recree() = runTest {
+        val model = model(born)
+        lost = "POST "
+        model.confirm(EssentialFeatures)
+        await { !model.sending }
+        lost = null
+        sent.clear()
+        val lea = MePerson("enfant-1", "child", "Léa", birthDate = "2026-09-01", features = EssentialFeatures)
+        onServer = household.copy(persons = listOf(parent, lea))
+        model.confirm(EssentialFeatures)
+        await { model.done != null }
+        assertEquals(emptyList(), sent)
     }
 
     @Test

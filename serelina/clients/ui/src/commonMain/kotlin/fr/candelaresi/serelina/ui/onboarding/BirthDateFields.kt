@@ -10,7 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import fr.candelaresi.serelina.ui.api.map
+import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.components.SingleChoiceChips
 import fr.candelaresi.serelina.ui.components.Wheel
 import fr.candelaresi.serelina.ui.resources.Res
@@ -24,7 +24,6 @@ import fr.candelaresi.serelina.ui.resources.child_yesterday
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.time.shortDateFormat
-import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -78,8 +77,7 @@ private fun DateWheel(choice: BirthChoice, date: String?, today: LocalDate, modi
         date?.let { dates.first().daysUntil(LocalDate.parse(it)) }?.coerceIn(dates.indices) ?: dates.lastIndex,
         { onPick(dates[it]) },
         stringResource(if (choice == BirthChoice.Expected) Res.string.child_due_date else Res.string.child_birth_date),
-        modifier,
-        large = true,
+        modifier.padding(horizontal = 30.dp),
     )
 }
 

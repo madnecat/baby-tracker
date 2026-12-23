@@ -1,7 +1,6 @@
 package fr.candelaresi.serelina.ui
 
 import androidx.compose.foundation.layout.add
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember

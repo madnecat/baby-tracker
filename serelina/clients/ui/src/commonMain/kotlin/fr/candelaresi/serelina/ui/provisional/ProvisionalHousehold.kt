@@ -2,9 +2,7 @@ package fr.candelaresi.serelina.ui.provisional
 
 import fr.candelaresi.serelina.contract.MeHousehold
 import fr.candelaresi.serelina.contract.MeResponse
-import fr.candelaresi.serelina.ui.api.map
 import fr.candelaresi.serelina.ui.time.householdToday
-import kotlinx.coroutines.flow.filter
 import kotlinx.datetime.LocalDate
 
 /**

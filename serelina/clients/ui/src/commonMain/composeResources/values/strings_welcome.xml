@@ -10,6 +10,7 @@
     <string name="flow_back">Back</string>
     <string name="flow_skip">Skip</string>
     <string name="flow_continue">Continue</string>
+    <string name="flow_finish">Done</string>
     <string name="step_account">Account</string>
     <string name="step_progress">Step %1$d of %2$d · %3$s</string>
 </resources>

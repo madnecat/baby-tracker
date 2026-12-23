@@ -30,7 +30,6 @@ import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
 import io.ktor.client.call.body
-import kotlinx.coroutines.flow.filter
 import org.jetbrains.compose.resources.DrawableResource
 
 /** La phrase sous le titre d'un écran. */

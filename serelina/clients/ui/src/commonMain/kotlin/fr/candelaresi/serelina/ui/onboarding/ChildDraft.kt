@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.ui.onboarding
 
 import fr.candelaresi.serelina.contract.CreateChildRequest
+import fr.candelaresi.serelina.contract.MePerson
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 
@@ -18,6 +19,10 @@ internal data class ChildDraft(
     val dueDate: LocalDate? = null,
 ) {
     val expected get() = dueDate != null
+
+    /** Cette fiche du serveur est celle de cet enfant. */
+    fun describes(person: MePerson) =
+        person.displayName.orEmpty() == name && person.birthDate == birthDate?.toString() && person.dueDate == dueDate?.toString()
 
     fun toRequest() = CreateChildRequest(name.ifBlank { null }, birthDate?.toString(), dueDate?.toString(), sex.code)
 }

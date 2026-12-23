@@ -19,7 +19,7 @@ import fr.candelaresi.serelina.ui.flow.FlowScreen
 import fr.candelaresi.serelina.ui.flow.OnDone
 import fr.candelaresi.serelina.ui.flow.ProblemNote
 import fr.candelaresi.serelina.ui.resources.Res
-import fr.candelaresi.serelina.ui.resources.ic_unlink
+import fr.candelaresi.serelina.ui.resources.ic_link_2_off
 import fr.candelaresi.serelina.ui.resources.ic_users
 import fr.candelaresi.serelina.ui.resources.invitation_already_member
 import fr.candelaresi.serelina.ui.resources.invitation_back
@@ -54,7 +54,7 @@ internal fun InvitationScreen(model: InvitationModel, signedIn: Boolean, exits: 
     }
     Crossfade(step) {
         when (it) {
-            Step.Loading -> FlowScreen(stringResource(Res.string.invitation_title)) {
+            Step.Loading -> FlowScreen(stringResource(Res.string.invitation_title), exits.onBack) {
                 Box(Modifier.fillMaxWidth().padding(top = Space.xl), Alignment.Center) { Spinner() }
             }
             Step.Failed -> FlowScreen(
@@ -66,7 +66,7 @@ internal fun InvitationScreen(model: InvitationModel, signedIn: Boolean, exits: 
                 InvitationOffer(found.value, model, signedIn, exits)
             }
             Step.Expired -> InvitationEnd(
-                Res.string.invitation_expired_title, Res.drawable.ic_unlink, Res.string.invitation_expired,
+                Res.string.invitation_expired_title, Res.drawable.ic_link_2_off, Res.string.invitation_expired,
                 Res.string.invitation_back, exits.onBack,
             )
             Step.AlreadyMember -> InvitationEnd(

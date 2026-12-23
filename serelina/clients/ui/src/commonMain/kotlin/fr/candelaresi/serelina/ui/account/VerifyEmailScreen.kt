@@ -20,8 +20,8 @@ import fr.candelaresi.serelina.ui.flow.ProblemNote
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.confirm_resend
 import fr.candelaresi.serelina.ui.resources.confirm_title
+import fr.candelaresi.serelina.ui.resources.ic_link_2_off
 import fr.candelaresi.serelina.ui.resources.ic_mail
-import fr.candelaresi.serelina.ui.resources.ic_unlink
 import fr.candelaresi.serelina.ui.resources.retry_action
 import fr.candelaresi.serelina.ui.resources.signup_email_wrong
 import fr.candelaresi.serelina.ui.resources.verify_expired
@@ -55,6 +55,7 @@ internal fun VerifyEmailScreen(model: VerifyEmailModel, onVerified: (MeResponse)
                 stringResource(Res.string.confirm_title),
                 footer = {
                     PrimaryButton(stringResource(Res.string.retry_action), { model.verify() }, Modifier.fillMaxWidth())
+                    TextAction(stringResource(Res.string.verify_login), onLogin)
                 },
             ) { model.problem?.let { problem -> ProblemNote(accountProblemText(problem)) } }
         }
@@ -78,7 +79,7 @@ private fun ExpiredConfirmation(model: ResendVerificationModel, onResent: (Strin
             TextAction(stringResource(Res.string.verify_login), onLogin)
         },
     ) {
-        FlowMessage(Res.drawable.ic_unlink, AnnotatedString(stringResource(Res.string.verify_expired)))
+        FlowMessage(Res.drawable.ic_link_2_off, AnnotatedString(stringResource(Res.string.verify_expired)))
         EmailField(
             email,
             ImeAction.Send,

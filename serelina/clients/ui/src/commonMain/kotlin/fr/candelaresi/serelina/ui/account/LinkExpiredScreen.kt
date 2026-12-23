@@ -11,7 +11,7 @@ import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.expired_message
 import fr.candelaresi.serelina.ui.resources.expired_new_link
 import fr.candelaresi.serelina.ui.resources.expired_title
-import fr.candelaresi.serelina.ui.resources.ic_unlink
+import fr.candelaresi.serelina.ui.resources.ic_link_2_off
 import org.jetbrains.compose.resources.stringResource
 
 /** « Lien expiré » (planche H7.15) : le lien d'un nouveau mot de passe. */
@@ -20,5 +20,5 @@ internal fun LinkExpiredScreen(onNewLink: () -> Unit) = FlowScreen(
     stringResource(Res.string.expired_title),
     footer = { PrimaryButton(stringResource(Res.string.expired_new_link), onNewLink, Modifier.fillMaxWidth()) },
 ) {
-    FlowMessage(Res.drawable.ic_unlink, AnnotatedString(stringResource(Res.string.expired_message)))
+    FlowMessage(Res.drawable.ic_link_2_off, AnnotatedString(stringResource(Res.string.expired_message)))
 }

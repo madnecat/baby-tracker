@@ -19,7 +19,7 @@ internal enum class InviteRole(val code: String) { Parent("parent"), Caregiver("
  * L'invitation affichée : créée à l'ouverture, refaite à chaque changement de rôle.
  *
  * Une seule boucle parle au serveur, et un appel parti n'est jamais abandonné : deux changements rapides ne laissent
- * donc pas deux invitations en attente.
+ * donc pas deux invitations en attente. Une invitation déjà partagée reste valable.
  */
 internal class InviteModel(private val api: SerelinaApi, private val householdId: String) : ViewModel() {
     var role by mutableStateOf(InviteRole.Parent)
@@ -33,6 +33,12 @@ internal class InviteModel(private val api: SerelinaApi, private val householdId
 
     /** Celle qui est en attente sur le serveur. */
     private var pending: String? = null
+
+    /** Quelqu'un a reçu le lien affiché : changer de rôle ne doit plus l'annuler. */
+    fun keepShared() {
+        pending = null
+    }
+
     private var working = false
 
     init {

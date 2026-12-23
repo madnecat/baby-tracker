@@ -16,8 +16,6 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import fr.candelaresi.serelina.ui.account.accountProblemText
-import fr.candelaresi.serelina.ui.api.map
-import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.ListDivider
 import fr.candelaresi.serelina.ui.components.PrimaryButton
@@ -43,8 +41,8 @@ import fr.candelaresi.serelina.ui.resources.features_intro
 import fr.candelaresi.serelina.ui.resources.features_optional
 import fr.candelaresi.serelina.ui.resources.features_pregnancy
 import fr.candelaresi.serelina.ui.resources.features_title
-import fr.candelaresi.serelina.ui.resources.onboarding_continue
-import fr.candelaresi.serelina.ui.resources.onboarding_skip
+import fr.candelaresi.serelina.ui.resources.flow_continue
+import fr.candelaresi.serelina.ui.resources.flow_skip
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 import org.jetbrains.compose.resources.stringResource
@@ -67,13 +65,14 @@ internal fun FeaturesScreen(model: FeaturesModel, firstSteps: Boolean, onBack: (
     FlowScreen(
         stringResource(Res.string.features_title),
         onBack = onBack.takeUnless { model.noWayBack },
-        action = if (firstSteps) FlowAction(stringResource(Res.string.onboarding_skip), model::skip) else null,
+        // L'enfant existe mais un réglage échoue : sans « Retour » ni « Passer », on resterait coincé.
+        action = if (firstSteps || model.noWayBack) FlowAction(stringResource(Res.string.flow_skip), model::skip) else null,
         step = FlowStep.Features.takeIf { firstSteps },
         footer = {
             // Au-dessus du bouton : sous les interrupteurs, l'échec serait hors de l'écran.
             model.problem?.let { ProblemNote(accountProblemText(it)) }
             PrimaryButton(
-                stringResource(Res.string.onboarding_continue),
+                stringResource(Res.string.flow_continue),
                 { model.confirm(chosen) },
                 Modifier.fillMaxWidth(),
                 busy = model.sending,

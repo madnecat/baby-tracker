@@ -11,13 +11,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.semantics.error
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.ui.api.ApiProblem
-import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.api.problemText
 import fr.candelaresi.serelina.ui.components.TextField
 import fr.candelaresi.serelina.ui.resources.Res

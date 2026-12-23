@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.candelaresi.serelina.contract.InvitationInspectResponse
 import fr.candelaresi.serelina.ui.account.accountProblemText
-import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.components.Avatar
 import fr.candelaresi.serelina.ui.components.AvatarSize
 import fr.candelaresi.serelina.ui.components.Card
@@ -51,6 +50,7 @@ internal fun InvitationOffer(
     exits: InvitationExits,
 ) = FlowScreen(
     stringResource(Res.string.invitation_title),
+    exits.onBack.takeUnless { model.sending },
     footer = {
         if (signedIn) {
             PrimaryButton(stringResource(Res.string.invitation_accept), { model.accept() }, Modifier.fillMaxWidth(), busy = model.sending)

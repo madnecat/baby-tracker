@@ -73,14 +73,14 @@ internal fun FlowScreen(
             if (step != null) StepProgress(step)
             FlowHeader(title, onBack = null, action)
             content()
-            footer()
+            FlowButtons(footer)
         }
         WindowClass.Large -> Row {
             BrandPanel(Modifier.weight(BRAND_SHARE).fillMaxHeight()) { if (step != null) StepList(step) }
             CenteredFlow(onBack, Modifier.weight(1 - BRAND_SHARE).windowInsetsPadding(WindowInsets.safeDrawing.exclude(WindowInsets.safeDrawing.only(WindowInsetsSides.Start)))) {
                 FlowHeader(title, onBack = null, action)
                 content()
-                footer()
+                FlowButtons(footer)
             }
         }
     }

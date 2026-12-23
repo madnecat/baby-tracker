@@ -7,7 +7,7 @@
     <string name="account_blocked">Ce compte est bloqué. La connexion n’est plus possible.</string>
     <string name="login_title">Connexion</string>
     <string name="login_submit">Se connecter</string>
-    <string name="login_forgot">Mot de passe oublié ?</string>
+    <string name="login_forgot">Mot de passe oublié ?</string>
     <string name="login_wrong">E-mail ou mot de passe incorrect</string>
     <string name="login_not_verified">L’adresse n’est pas encore confirmée.</string>
     <string name="login_confirm_email">Confirmer l’adresse</string>

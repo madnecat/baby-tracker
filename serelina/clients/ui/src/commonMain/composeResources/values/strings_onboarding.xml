@@ -4,9 +4,6 @@
     <string name="child_title">The child</string>
     <string name="features_title">What to track</string>
     <string name="invite_title">The other parent</string>
-    <string name="onboarding_skip">Skip</string>
-    <string name="onboarding_continue">Continue</string>
-    <string name="onboarding_finish">Done</string>
     <string name="now_what_title">What now?</string>
     <string name="now_what_account_created">Account created</string>
     <string name="now_what_intro">Everything can wait until later.</string>

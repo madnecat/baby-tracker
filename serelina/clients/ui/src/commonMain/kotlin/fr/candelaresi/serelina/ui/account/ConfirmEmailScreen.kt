@@ -3,7 +3,6 @@ package fr.candelaresi.serelina.ui.account
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.components.PrimaryButton
 import fr.candelaresi.serelina.ui.components.TextAction
 import fr.candelaresi.serelina.ui.flow.FlowMessage

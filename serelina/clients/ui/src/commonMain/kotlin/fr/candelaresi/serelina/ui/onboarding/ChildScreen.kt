@@ -30,8 +30,8 @@ import fr.candelaresi.serelina.ui.resources.child_sex
 import fr.candelaresi.serelina.ui.resources.child_sex_hint
 import fr.candelaresi.serelina.ui.resources.child_title
 import fr.candelaresi.serelina.ui.resources.child_unspecified
-import fr.candelaresi.serelina.ui.resources.onboarding_continue
-import fr.candelaresi.serelina.ui.resources.onboarding_skip
+import fr.candelaresi.serelina.ui.resources.flow_continue
+import fr.candelaresi.serelina.ui.resources.flow_skip
 import fr.candelaresi.serelina.ui.theme.Serelina
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
@@ -49,11 +49,11 @@ internal fun ChildScreen(today: LocalDate, firstSteps: Boolean, onBack: () -> Un
     FlowScreen(
         stringResource(Res.string.child_title),
         onBack,
-        action = if (firstSteps) FlowAction(stringResource(Res.string.onboarding_skip), onSkip) else null,
+        action = if (firstSteps) FlowAction(stringResource(Res.string.flow_skip), onSkip) else null,
         step = FlowStep.Child.takeIf { firstSteps },
         footer = {
             PrimaryButton(
-                stringResource(Res.string.onboarding_continue),
+                stringResource(Res.string.flow_continue),
                 { draft?.let(onContinue) },
                 Modifier.fillMaxWidth(),
                 enabled = draft != null,

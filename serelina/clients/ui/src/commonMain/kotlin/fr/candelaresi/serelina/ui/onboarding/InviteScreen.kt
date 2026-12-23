@@ -24,6 +24,8 @@ import fr.candelaresi.serelina.ui.flow.FlowStep
 import fr.candelaresi.serelina.ui.flow.ProblemNote
 import fr.candelaresi.serelina.ui.platform.Device
 import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.flow_finish
+import fr.candelaresi.serelina.ui.resources.flow_skip
 import fr.candelaresi.serelina.ui.resources.ic_share
 import fr.candelaresi.serelina.ui.resources.invite_copied
 import fr.candelaresi.serelina.ui.resources.invite_copy
@@ -36,8 +38,6 @@ import fr.candelaresi.serelina.ui.resources.invite_role_parent
 import fr.candelaresi.serelina.ui.resources.invite_scan_hint
 import fr.candelaresi.serelina.ui.resources.invite_share
 import fr.candelaresi.serelina.ui.resources.invite_title
-import fr.candelaresi.serelina.ui.resources.onboarding_finish
-import fr.candelaresi.serelina.ui.resources.onboarding_skip
 import fr.candelaresi.serelina.ui.resources.server_retry
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
@@ -52,7 +52,7 @@ internal fun InviteScreen(model: InviteModel, device: Device, firstSteps: Boolea
     // Le lien partagé ou copié. Un changement de rôle en fait un autre, qui reste à partager.
     var shared by rememberSaveable { mutableStateOf<String?>(null) }
     val url = model.invitation?.url
-    val action = stringResource(if (shared == null) Res.string.onboarding_skip else Res.string.onboarding_finish)
+    val action = stringResource(if (shared == null) Res.string.flow_skip else Res.string.flow_finish)
 
     FlowScreen(
         stringResource(Res.string.invite_title),
@@ -72,6 +72,7 @@ internal fun InviteScreen(model: InviteModel, device: Device, firstSteps: Boolea
                     if (url != null) {
                         device.share(url)
                         shared = url
+                        model.keepShared()
                     }
                 },
                 Modifier.fillMaxWidth(),
