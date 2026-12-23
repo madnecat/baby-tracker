@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -39,6 +40,7 @@ import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.resources.Res
@@ -56,6 +58,9 @@ import fr.candelaresi.serelina.ui.theme.Sizes
  * « Afficher », passer [revealed] à vrai : le champ garde le focus et le clavier reste ouvert.
  * [content] : ce que contient le champ (`ContentType.EmailAddress`…), pour que le téléphone propose de le remplir.
  * [trailing] : au bout du champ, par exemple « Afficher ».
+ *
+ * La touche de validation du clavier le ferme toujours, puis appelle [onKeyboardAction] : même si l'envoi n'est pas encore
+ * possible, on voit ce qu'il reste à remplir. « Suivant » passe au champ d'après.
  */
 @Composable
 internal fun TextField(
@@ -79,6 +84,11 @@ internal fun TextField(
         if (error != null) error(error)
         if (content != null) contentType = content
     }
+    val focus = LocalFocusManager.current
+    val validate = KeyboardActionHandler { default ->
+        if (keyboardOptions.imeAction != ImeAction.Next) focus.clearFocus()
+        if (onKeyboardAction != null) onKeyboardAction.onKeyboardAction(default) else default()
+    }
     val style = Serelina.type.body.copy(color = if (enabled) colors.text else colors.text3)
     val cursor = SolidColor(colors.text)
     val frame = TextFieldDecorator { input ->
@@ -98,7 +108,7 @@ internal fun TextField(
                 textStyle = style,
                 keyboardOptions = keyboardOptions.copy(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
                 textObfuscationMode = if (revealed) TextObfuscationMode.Visible else TextObfuscationMode.System,
-                onKeyboardAction = onKeyboardAction,
+                onKeyboardAction = validate,
                 interactionSource = interactions,
                 cursorBrush = cursor,
                 decorator = frame,
@@ -110,7 +120,7 @@ internal fun TextField(
                 enabled = enabled,
                 textStyle = style,
                 keyboardOptions = keyboardOptions,
-                onKeyboardAction = onKeyboardAction,
+                onKeyboardAction = validate,
                 lineLimits = TextFieldLineLimits.SingleLine,
                 interactionSource = interactions,
                 cursorBrush = cursor,

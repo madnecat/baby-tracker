@@ -80,8 +80,8 @@ internal fun SignupScreen(initialEmail: String, model: SignupModel, onBack: () -
             model.password.state,
             stringResource(Res.string.field_password),
             refused = model.password.triedTooShort || model.refusal == ErrorCode.PASSWORD_TOO_SHORT,
-            imeAction = ImeAction.Go,
-            onKeyboardAction = { submit() },
+            // Pas d'envoi ici : les cases à cocher viennent après.
+            imeAction = ImeAction.Done,
         )
         Consents(health, { health = it }, terms, { terms = it })
         SignupProblem(model, onConfirmEmail = { onSent(email.text.toString().trim()) })

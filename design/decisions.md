@@ -123,6 +123,7 @@
 - (C-204) Un message d'erreur arrive et repart en douceur, en poussant la suite.
 - (C-204) Un aidant dans un foyer sans enfant voit seulement qu'un parent doit en ajouter un.
 - (C-204) Copier un lien a l'icône « copier », puis une coche ; l'icône de partage reste au partage.
+- (C-204) La touche de validation du clavier le ferme toujours, dans tous les champs. À l'inscription, elle n'envoie pas : elle laisse voir les cases à cocher (essai de Thomas du 23 déc.).
 - (C-204) Un bouton qui envoie garde sa couleur et montre un indicateur d'attente, sans se désactiver : il clignoterait.
 - **Changer de mot de passe (14 déc.)** : deux champs, le mot de passe actuel et le nouveau avec « Afficher », comme le mot de passe oublié.
 - Réglages par l'avatar : enfant affiché, plage de nuit, langue, unités (une seule préférence : métrique ou impérial), apparence (clair, sombre, auto par défaut), compte (mot de passe, « Me déconnecter de mes autres appareils », qui existe déjà dans le backend), données (hébergement UK, export CSV / JSON, consentement retirable), aide (e-mail pré-rempli), à propos (pas un dispositif médical, open source, source OMS).
