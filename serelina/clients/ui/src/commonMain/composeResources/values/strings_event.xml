@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Les saisies : leur nom, leur précision, leurs minuteurs (paquet event). -->
+<resources>
+    <string name="event_breastfeeding">Breastfeed</string>
+    <string name="event_bottle">Bottle</string>
+    <string name="event_diaper">Nappy</string>
+    <string name="event_sleep">Sleep</string>
+    <string name="event_outing">Outing</string>
+    <string name="event_tummy_time">Tummy time</string>
+    <string name="event_medication">Medicine</string>
+    <string name="event_temperature">Temperature</string>
+    <string name="event_contraction">Contraction</string>
+    <string name="event_running">in progress</string>
+    <string name="side_left">left</string>
+    <string name="side_right">right</string>
+    <string name="diaper_wet">wet</string>
+    <string name="diaper_dirty">dirty</string>
+    <string name="diaper_both">both</string>
+    <!-- Les noms suggérés de médicament (MedicationPresets). -->
+    <string name="preset_paracetamol">Paracetamol</string>
+    <string name="preset_ibuprofen">Ibuprofen</string>
+    <string name="preset_vitamin_d">Vitamin\u00A0D</string>
+    <string name="preset_iron">Iron</string>
+    <!-- Les minuteurs. -->
+    <string name="timer_breastfeeding">Breastfeeding</string>
+    <string name="timer_breastfeeding_paused">Breastfeed paused</string>
+    <string name="timer_sleep">Sleeping</string>
+    <string name="timer_contraction">Contraction</string>
+    <string name="timer_pause">Pause</string>
+    <string name="timer_resume">Resume</string>
+    <string name="timer_switch">Switch</string>
+    <string name="timer_wake">Wake up</string>
+    <string name="timer_finish">Finish</string>
+    <!-- Le temps de chaque côté : court dans une carte, entier la nuit. -->
+    <string name="timer_sides">L\u00A0%1$d · R\u00A0%2$d\u00A0min</string>
+    <string name="timer_sides_long">left %1$d\u00A0min · right %2$d\u00A0min</string>
+</resources>

@@ -2,6 +2,7 @@ package fr.candelaresi.serelina.ui.time
 
 import androidx.compose.runtime.Composable
 import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.days_in_sentence
 import fr.candelaresi.serelina.ui.resources.days_long
 import fr.candelaresi.serelina.ui.resources.months_long
 import fr.candelaresi.serelina.ui.resources.months_short
@@ -31,12 +32,24 @@ internal fun shortDateFormat(): (LocalDate) -> String {
     return { "${it.day} ${months.getOrElse(it.month.ordinal) { "" }} ${it.year}" }
 }
 
-/** « Mercredi 2 septembre », au-dessus du titre d'Aujourd'hui. */
+/**
+ * « Mercredi 2 septembre », au-dessus du titre d'un écran. [short] : « Mercredi 2 sept. » (téléphone). [inSentence] :
+ * sans majuscule, après un prénom.
+ */
 @Composable
-internal fun longDate(date: LocalDate): String {
-    val days = stringArrayResource(Res.array.days_long)
-    val months = stringArrayResource(Res.array.months_long)
+internal fun longDate(date: LocalDate, short: Boolean = false, inSentence: Boolean = false): String {
+    val days = stringArrayResource(if (inSentence) Res.array.days_in_sentence else Res.array.days_long)
+    val months = stringArrayResource(if (short) Res.array.months_short else Res.array.months_long)
     // Les tableaux se chargent : le temps d'une image, ils sont vides.
     val day = days.getOrNull(date.dayOfWeek.ordinal) ?: return ""
     return "$day ${date.day} ${months.getOrElse(date.month.ordinal) { "" }}"
 }
+
+/** « 15 juil. », sans le jour ni l'année. */
+@Composable
+internal fun dayAndMonth(date: LocalDate): String =
+    "${date.day} ${stringArrayResource(Res.array.months_short).getOrElse(date.month.ordinal) { "" }}"
+
+/** « jeudi », pour un jour de la semaine qui vient. */
+@Composable
+internal fun weekday(date: LocalDate): String = stringArrayResource(Res.array.days_in_sentence).getOrElse(date.dayOfWeek.ordinal) { "" }

@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.theme.Serelina
@@ -63,15 +64,15 @@ internal fun PersonPicker(
     }
 }
 
-/** Pour qui l'on note, dans l'en-tête d'une feuille. */
+/** Pour qui l'on note, dans l'en-tête d'une feuille. [text] : ce qui est écrit à côté du rond. */
 @Composable
-internal fun PersonTag(name: String, modifier: Modifier = Modifier) {
+internal fun PersonTag(name: String, modifier: Modifier = Modifier, text: String = name) {
     Row(
         modifier.insetSurface(Shapes.pill).padding(start = 3.dp, top = 3.dp, end = 10.dp, bottom = 3.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Avatar(name, size = AvatarSize.Tiny)
-        Text(name, style = Serelina.type.labelStrong)
+        Text(text, style = Serelina.type.labelStrong)
     }
 }

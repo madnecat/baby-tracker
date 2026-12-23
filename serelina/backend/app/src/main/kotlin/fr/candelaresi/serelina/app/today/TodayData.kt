@@ -1,14 +1,15 @@
 package fr.candelaresi.serelina.app.today
 
+import fr.candelaresi.serelina.app.freezer.FreezerSnapshot
 import fr.candelaresi.serelina.contract.MedicationResponse
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.contraction.ContractionSeries
 import fr.candelaresi.serelina.domain.day.NightRange
 import fr.candelaresi.serelina.domain.display.DisplayPreferences
 import fr.candelaresi.serelina.domain.event.EventType
+import fr.candelaresi.serelina.domain.medication.Medication
 import fr.candelaresi.serelina.domain.person.Feature
 import fr.candelaresi.serelina.domain.person.PersonKind
-import fr.candelaresi.serelina.app.freezer.FreezerSnapshot
 import fr.candelaresi.serelina.persistence.household.EventRow
 import fr.candelaresi.serelina.persistence.household.PersonRow
 import java.time.Instant
@@ -31,8 +32,8 @@ internal data class TodayData(
     val hasEverEntered: Boolean,
     val householdHasChild: Boolean,
     val medications: List<MedicationResponse>,
-    /** Le nom des fiches, même retirées, pour la dernière prise de la carte Fièvre. */
-    val doseMedication: MedicationResponse?,
+    /** Les fiches des prises des dernières 24 h et de la dernière prise, même retirées : pour leur nom. */
+    val dosed: List<Medication>,
     val contractions: List<ContractionSeries>,
     /** Le congélateur du foyer, le même quelle que soit la personne affichée. */
     val freezer: FreezerSnapshot,

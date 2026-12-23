@@ -1,6 +1,6 @@
 # Décisions — Serelina v1.0
 
-État au 22 décembre 2026. Les options écartées restent visibles sur le canvas (planches marquées « écarté »).
+État au 23 décembre 2026. Les options écartées restent visibles sur le canvas (planches marquées « écarté »).
 
 **Les maquettes haute fidélité suivent ces décisions** depuis le 22 déc. (carte B-011 « Adapter le design aux décisions prises »). Les cas d'erreur et états vides laissés aux cartes d'écran sont dans `todo.md`.
 
@@ -46,6 +46,16 @@
 - « Il y a… » se compte depuis la fin, pour une tétée, un sommeil ou une contraction. Contractions : seulement des faits (« écart 11 → 5 min »), ni « plus rapprochées », ni « irrégulières ».
 - La nuit, un geste par appui (Thomas, 22 déc.) : pendant un sommeil, le seul bouton est « Réveil » ; la tétée se lance ensuite. Une tétée n'arrête jamais un sommeil toute seule. Pendant une tétée, le chrono remplace « Dernière tétée », sans question sur la qualité à l'arrêt.
 - L'annonce s'affiche en haut d'Aujourd'hui pour tous les membres et sur l'accueil sans connexion ; cachée la nuit. La carte s'appelle « Température », jamais « Fièvre ».
+- (C-205) Une carte sans détail (« Prochain sommeil ») ne réagit pas à l'appui (Thomas, 22 déc.).
+- (C-205) Trois états, modèle des autres écrans : premier chargement ; échec sans rien à montrer, avec « Réessayer » ; dernière réponse gardée, avec l'heure à laquelle elle a été reçue.
+- (C-205) Grands écrans : les cartes se rangent en colonnes, chacune dans la colonne la plus courte ; la frise prend toute la largeur.
+- (C-205) La frise place ses heures à leur vraie position (les planches les espacent également).
+- (C-205) Nuit : le thème de nuit vaut pour tous les onglets, la barre s'efface et le + passe en contour. Avant la première réponse du serveur, l'app suppose la nuit entre 21 h et 6 h. Un adulte et un enfant à venir gardent leur écran de jour.
+- (C-205) Pas de « Pause » sur un sommeil : seule une tétée a une pause.
+- (C-205) Température élevée : le numéro d'appel suit le fuseau du foyer (15 en France, 111 au Royaume-Uni) ; ailleurs, aucun numéro.
+- (C-205) « Modifier les cartes » : réservé aux parents, pour un enfant né. Déplacer une carte passe l'ordre à « Fixe ».
+- (C-205) Congélateur vidé à l'instant par un aidant : « Aucune poche », avec « Annuler » tant que c'est possible.
+- (C-205) L'app rouvre sur la dernière personne affichée sur cet appareil.
 
 ## Journal
 
@@ -114,6 +124,8 @@
 - **Mot de passe oublié (6 déc.)** : adresse → « Vérifiez vos e-mails » (même message que le compte existe ou non) → nouveau mot de passe, **un seul champ avec « afficher »** → connecté, autres appareils déconnectés ; lien valable 1 heure, usage unique.
 - (C-204) Bienvenue, contraste : en bas du dégradé, le texte est en Indigo et « Se connecter » devient un bouton Indigo plein ; le milieu du dégradé (ardoise) descend plus bas. Tout est à 4,5 pour 1 au moins dès 375 de large (4,2 pour le début du lien d'invitation à 320).
 - (C-204) L'enfant n'est créé qu'à la fin de « Ce qui sera suivi » : revenir en arrière ne laisse ni doublon ni enfant à moitié rempli. « Passer » sur cette étape crée l'enfant avec les réglages par défaut ; « Passer » sur « L'enfant » mène à « L'autre parent ».
+- (C-205) Après l'inscription, « Retour » sur « Confirmer l'adresse » (H7.2 bis) mène à Bienvenue, pas au formulaire : le compte existe déjà (Thomas, 23 déc.). « Modifier l'adresse » ramène au formulaire.
+- (C-205) Un compte bloqué voit où écrire : serelina@candelaresi.fr (H7.9, H7.13).
 - (C-204) Date de naissance : aucune pastille choisie au départ, une date fausse passerait inaperçue.
 - (C-204) L'invitation se scanne ou se colle : le champ « Lien d'invitation » est toujours là, pour qui a reçu un message. Il accepte aussi les liens des e-mails.
 - (C-204) Changer de rôle refait l'invitation et annule la précédente, sauf si elle a déjà été partagée. « Passer » devient « Terminer » après un partage.
@@ -146,6 +158,8 @@
 - (C-203) Panneau à côté seulement s'il reste au moins 360 à l'écran, donc à partir de 1024 ; entre 840 et 1024, il passe par-dessus. Liste et détail côte à côte dès que l'écran a 500 de large, panneau et barre déduits.
 - (C-203) Chaque onglet garde ses écrans ouverts ; toucher l'onglet déjà affiché ramène à son premier écran. Android : le retour depuis un autre onglet mène d'abord à Aujourd'hui.
 - (C-203) Le rappel d'un minuteur ne s'affiche pas sur Aujourd'hui, qui a déjà sa carte. En moyen, il est en haut du contenu (H9.9), pas en bas.
+- (C-205) En large, « Changer de personne » est un menu au-dessus du bloc en bas de la barre latérale (H10.8), pas un panneau.
+- (C-205) En large, le rappel d'un minuteur dans la barre latérale a un bouton « Arrêter » (absent des planches ; à juger par Thomas dans l'app).
 - (C-203) Un aidant garde l'avatar en haut à droite à toutes les tailles, même en large (absent de H10.10) : c'est son seul accès aux Réglages.
 - (C-203) Le retour en haut d'un écran (« ‹ Foyer ») est en 17 normal avec un chevron de 24, au lieu de 15 et 20 sur les planches : la taille habituelle sur iPhone (essai de Thomas du 22 déc.).
 - (C-203) Une feuille tirée vers le bas se ferme si on la lâche au-delà de la moitié de sa hauteur, ou d'un geste rapide même court ; sinon elle remonte (demande de Thomas du 22 déc.).

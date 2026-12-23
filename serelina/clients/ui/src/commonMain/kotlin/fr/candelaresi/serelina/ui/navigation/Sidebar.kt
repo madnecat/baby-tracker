@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon as MaterialIcon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -31,6 +32,8 @@ import fr.candelaresi.serelina.ui.components.ButtonSize
 import fr.candelaresi.serelina.ui.components.Icon
 import fr.candelaresi.serelina.ui.components.ListDivider
 import fr.candelaresi.serelina.ui.components.PrimaryButton
+import fr.candelaresi.serelina.ui.components.SecondaryButton
+import fr.candelaresi.serelina.ui.components.ShownPerson
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.action_log
 import fr.candelaresi.serelina.ui.resources.app_name
@@ -45,16 +48,21 @@ import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Space
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.material3.Icon as MaterialIcon
 
-/** Tablette en paysage, ordinateur : « + Noter », les onglets, le minuteur, puis la personne affichée en bas. */
+/**
+ * Tablette en paysage, ordinateur : « + Noter », les onglets, le minuteur, puis la personne affichée en bas.
+ *
+ * [people] : le menu « Changer de personne », ouvert au-dessus de la personne ; `null` tant qu'il est fermé.
+ */
 @Composable
 internal fun Sidebar(
     selected: Tab,
     onSelect: (Tab) -> Unit,
     onLog: () -> Unit,
-    person: String,
+    person: ShownPerson,
     onPerson: () -> Unit,
+    night: Boolean,
+    people: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
     timers: @Composable () -> Unit,
 ) = OnCard {
@@ -77,26 +85,25 @@ internal fun Sidebar(
                     tint = Serelina.colors.text,
                 )
             }
-            PrimaryButton(
-                stringResource(Res.string.action_log),
-                onLog,
-                Modifier.fillMaxWidth(),
-                size = ButtonSize.Step,
-                icon = Res.drawable.ic_plus,
-            )
+            val log = stringResource(Res.string.action_log)
+            if (night) SecondaryButton(log, onLog, Modifier.fillMaxWidth(), size = ButtonSize.Step, icon = Res.drawable.ic_plus)
+            else PrimaryButton(log, onLog, Modifier.fillMaxWidth(), size = ButtonSize.Step, icon = Res.drawable.ic_plus)
             Column(Modifier.selectableGroup(), Arrangement.spacedBy(Space.xs)) {
                 Tab.entries.forEach { tab -> RowTab(tab, selected == tab, { onSelect(tab) }) }
             }
             timers()
         }
-        PersonBlock(person, onPerson)
+        Box {
+            PersonBlock(person, onPerson)
+            people?.invoke()
+        }
     }
 }
 
 /** La personne affichée, en bas de la barre latérale : elle remplace l'avatar en haut des écrans. */
 @Composable
-private fun PersonBlock(name: String, onClick: () -> Unit) {
-    val label = stringResource(Res.string.person_switch, name)
+private fun PersonBlock(person: ShownPerson, onClick: () -> Unit) = Column {
+    val label = stringResource(Res.string.person_switch, person.name)
     ListDivider()
     Row(
         Modifier.fillMaxWidth().padding(vertical = Space.s).clip(Shapes.field)
@@ -105,9 +112,9 @@ private fun PersonBlock(name: String, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Avatar(name, size = AvatarSize.Row)
+        Avatar(person, size = AvatarSize.Row)
         Column(Modifier.weight(1f)) {
-            Text(name, style = Serelina.type.button, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(person.name, style = Serelina.type.button, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(stringResource(Res.string.person_block_hint), color = Serelina.colors.text2, style = Serelina.type.caption)
         }
         Icon(Res.drawable.ic_chevrons_up_down, label = null, size = 18.dp, color = Serelina.colors.text2)

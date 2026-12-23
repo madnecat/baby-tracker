@@ -2,9 +2,12 @@ package fr.candelaresi.serelina.ui.api
 
 import fr.candelaresi.serelina.contract.AnnouncementResponse
 import fr.candelaresi.serelina.contract.ApiPaths
+import fr.candelaresi.serelina.contract.BirthRequest
 import fr.candelaresi.serelina.contract.CreateChildRequest
 import fr.candelaresi.serelina.contract.CreateInvitationRequest
 import fr.candelaresi.serelina.contract.CreateInvitationResponse
+import fr.candelaresi.serelina.contract.DisplayPreferencesBody
+import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.contract.HouseholdResponse
 import fr.candelaresi.serelina.contract.InvitationInspectResponse
 import fr.candelaresi.serelina.contract.InvitationTokenRequest
@@ -12,10 +15,15 @@ import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.PasswordResetInspectRequest
 import fr.candelaresi.serelina.contract.PasswordResetInspectResponse
 import fr.candelaresi.serelina.contract.PasswordResetRequest
+import fr.candelaresi.serelina.contract.PatchDisplayPreferencesRequest
+import fr.candelaresi.serelina.contract.PutEventRequest
 import fr.candelaresi.serelina.contract.ResendVerificationRequest
 import fr.candelaresi.serelina.contract.SetFeatureRequest
 import fr.candelaresi.serelina.contract.SignupRequest
+import fr.candelaresi.serelina.contract.TimerActionRequest
+import fr.candelaresi.serelina.contract.TodayResponse
 import fr.candelaresi.serelina.contract.VersionResponse
+import kotlinx.serialization.json.put
 
 /**
  * Les appels à l'API, un par route du contrat (docs/v1/api.md). Chaque carte d'écran ajoute les siens : une ligne chacun.
@@ -55,9 +63,30 @@ internal class SerelinaApi(private val client: ApiClient) {
     suspend fun setFeature(householdId: String, personId: String, feature: String, enabled: Boolean): ApiResult<MePerson> =
         client.put(ApiPaths.HOUSEHOLD_PERSON_FEATURE.with(householdId, personId, feature), SetFeatureRequest(enabled))
 
+    /** Le jour J : l'enfant à venir est né. */
+    suspend fun recordBirth(householdId: String, personId: String, birth: BirthRequest): ApiResult<MePerson> =
+        client.post(ApiPaths.HOUSEHOLD_PERSON_BIRTH.with(householdId, personId), birth)
+
     suspend fun createInvitation(householdId: String, role: String): ApiResult<CreateInvitationResponse> =
         client.post(ApiPaths.HOUSEHOLD_INVITATIONS.with(householdId), CreateInvitationRequest(role))
 
     suspend fun cancelInvitation(householdId: String, invitationId: String): ApiResult<Unit> =
         client.delete(ApiPaths.HOUSEHOLD_INVITATION.with(householdId, invitationId))
+
+    // Aujourd'hui, et ce que ce compte choisit d'y voir.
+    suspend fun today(householdId: String, personId: String): ApiResult<TodayResponse> =
+        client.get(ApiPaths.HOUSEHOLD_PERSON_TODAY.with(householdId, personId))
+
+    suspend fun displayPreferences(householdId: String): ApiResult<DisplayPreferencesBody> =
+        client.get(ApiPaths.HOUSEHOLD_DISPLAY_PREFERENCES.with(householdId))
+
+    suspend fun changeDisplayPreferences(householdId: String, changes: PatchDisplayPreferencesRequest): ApiResult<DisplayPreferencesBody> =
+        client.patch(ApiPaths.HOUSEHOLD_DISPLAY_PREFERENCES.with(householdId), changes)
+
+    // Les saisies. L'identifiant vient de l'app : renvoyer la même ne crée pas de doublon.
+    suspend fun putEvent(householdId: String, eventId: String, event: PutEventRequest): ApiResult<EventResponse> =
+        client.put(ApiPaths.HOUSEHOLD_EVENT.with(householdId, eventId), event)
+
+    suspend fun timer(householdId: String, eventId: String, action: TimerActionRequest): ApiResult<EventResponse> =
+        client.post(ApiPaths.HOUSEHOLD_EVENT_TIMER.with(householdId, eventId), action)
 }

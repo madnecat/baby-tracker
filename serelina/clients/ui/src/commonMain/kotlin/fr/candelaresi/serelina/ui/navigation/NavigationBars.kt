@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.ui.navigation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,14 +39,19 @@ import fr.candelaresi.serelina.ui.resources.ic_plus
 import fr.candelaresi.serelina.ui.theme.OnCard
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
+import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
 import org.jetbrains.compose.resources.stringResource
 
-/** Téléphone : quatre onglets et le + au centre, cinq colonnes égales (Ref-Navigation, § 1). */
+/**
+ * Téléphone : quatre onglets et le + au centre, cinq colonnes égales (Ref-Navigation, § 1).
+ *
+ * [faded] : la nuit, elle s'efface sous l'écran d'Aujourd'hui, sans filet ni libellés, mais reste là (planche H1.5).
+ */
 @Composable
-internal fun TabBar(selected: Tab, onSelect: (Tab) -> Unit, onLog: () -> Unit, modifier: Modifier = Modifier) = OnCard {
+internal fun TabBar(selected: Tab, onSelect: (Tab) -> Unit, onLog: () -> Unit, faded: Boolean = false, modifier: Modifier = Modifier) = OnCard {
     Row(
-        modifier.fillMaxWidth().barSurface(Edge.Top)
+        modifier.fillMaxWidth().then(if (faded) Modifier.background(Serelina.colors.page.background) else Modifier.barSurface(Edge.Top))
             // Au moins 14 sous les onglets, même sans barre du système.
             .windowInsetsPadding(
                 barInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom).union(WindowInsets(bottom = 14.dp)),
@@ -56,7 +62,7 @@ internal fun TabBar(selected: Tab, onSelect: (Tab) -> Unit, onLog: () -> Unit, m
     ) {
         Tab.entries.forEach { tab ->
             if (tab == Tab.Trends) {
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { LogButton(onLog, 50.dp, iconSize = 22.dp) }
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { LogButton(onLog, 50.dp, iconSize = 22.dp, faded) }
             }
             StackedTab(
                 tab,
@@ -64,14 +70,15 @@ internal fun TabBar(selected: Tab, onSelect: (Tab) -> Unit, onLog: () -> Unit, m
                 { onSelect(tab) },
                 idle = Serelina.colors.text3,
                 Modifier.weight(1f).heightIn(min = 64.dp),
+                faded = faded,
             )
         }
     }
 }
 
-/** Pliant ouvert, tablette en portrait : le + en haut, les onglets dessous (Ref-Navigation, § 2). */
+/** Pliant ouvert, tablette en portrait : le + en haut, les onglets dessous (Ref-Navigation, § 2). [night] : le + n'est qu'un contour. */
 @Composable
-internal fun NavRail(selected: Tab, onSelect: (Tab) -> Unit, onLog: () -> Unit, modifier: Modifier = Modifier) = OnCard {
+internal fun NavRail(selected: Tab, onSelect: (Tab) -> Unit, onLog: () -> Unit, night: Boolean = false, modifier: Modifier = Modifier) = OnCard {
     Column(
         modifier.fillMaxHeight().barSurface(Edge.End)
             .windowInsetsPadding(barInsets.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical))
@@ -82,7 +89,7 @@ internal fun NavRail(selected: Tab, onSelect: (Tab) -> Unit, onLog: () -> Unit, 
         // Avec les 4 au-dessus de l'icône, 32 entre le + et le premier onglet.
         verticalArrangement = Arrangement.spacedBy(28.dp),
     ) {
-        LogButton(onLog, 56.dp, iconSize = 24.dp)
+        LogButton(onLog, 56.dp, iconSize = 24.dp, night)
         Column(Modifier.selectableGroup(), Arrangement.spacedBy(10.dp)) {
             Tab.entries.forEach { tab ->
                 StackedTab(
@@ -98,15 +105,16 @@ internal fun NavRail(selected: Tab, onSelect: (Tab) -> Unit, onLog: () -> Unit, 
     }
 }
 
-/** Le + rond de la barre d'onglets et du rail. */
+/** Le + rond de la barre d'onglets et du rail. [outlined] : la nuit, un disque Crème éblouirait. */
 @Composable
-private fun LogButton(onClick: () -> Unit, size: Dp, iconSize: Dp) {
+private fun LogButton(onClick: () -> Unit, size: Dp, iconSize: Dp, outlined: Boolean) {
     val label = stringResource(Res.string.action_log)
-    CompositionLocalProvider(LocalContentColor provides Serelina.colors.onPrimary) {
+    val color = if (outlined) Serelina.colors.text2 else Serelina.colors.onPrimary
+    CompositionLocalProvider(LocalContentColor provides color) {
         Box(
             Modifier.size(size).clip(Shapes.pill)
                 .clickable(role = Role.Button, onClick = onClick)
-                .background(Serelina.colors.primary)
+                .then(if (outlined) Modifier.border(Sizes.buttonLine, Serelina.colors.text3, Shapes.pill) else Modifier.background(Serelina.colors.primary))
                 .semantics { contentDescription = label },
             contentAlignment = Alignment.Center,
         ) { Icon(Res.drawable.ic_plus, label = null, size = iconSize) }

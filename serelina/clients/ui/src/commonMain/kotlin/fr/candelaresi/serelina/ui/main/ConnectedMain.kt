@@ -1,0 +1,84 @@
+package fr.candelaresi.serelina.ui.main
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import fr.candelaresi.serelina.contract.MeHousehold
+import fr.candelaresi.serelina.contract.MeResponse
+import fr.candelaresi.serelina.ui.Area
+import fr.candelaresi.serelina.ui.AreaScope
+import fr.candelaresi.serelina.ui.api.problem
+import fr.candelaresi.serelina.ui.nochild.NoChildActions
+import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
+import fr.candelaresi.serelina.ui.time.timeZones
+import fr.candelaresi.serelina.ui.today.BirthModel
+import fr.candelaresi.serelina.ui.today.BirthSending
+import fr.candelaresi.serelina.ui.today.PersonKey
+import fr.candelaresi.serelina.ui.today.TodayModel
+import fr.candelaresi.serelina.ui.today.TodayState
+import fr.candelaresi.serelina.ui.units.Units
+import fr.candelaresi.serelina.ui.welcome.AnnouncementBanner
+import fr.candelaresi.serelina.ui.welcome.AnnouncementModel
+import kotlinx.coroutines.launch
+
+/** Les onglets du compte connecté : les modèles, et ce qu'ils donnent à [MainScreen]. */
+@Composable
+internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHousehold) {
+    val app = scope.app
+    // Changer de compte ou de foyer repart de zéro.
+    val account = "${me.id}/${household.id}"
+    val people = remember(me, household) { People.of(me, household) }
+    val display = viewModel(key = "display/$account") { DisplayModel(app.api, scope.platform.settings, household.id) }
+    val person = people.shown(display.personId) ?: return
+    val key = PersonKey(household.id, person.id)
+    val today = viewModel(key = "today/$account/${person.id}/${household.timezone}") { TodayModel(app.api, app.live, key, timeZones.get(household.timezone)) }
+    val birth = viewModel(key = "birth/$account/${person.id}") { BirthModel(app.api, app.session, key) }
+    val announcement = viewModel(key = "announcement/${scope.language.current.code}") {
+        AnnouncementModel(app.api, scope.platform.settings, scope.language.current)
+    }
+    val answer by today.today.collectAsStateWithLifecycle()
+    val coroutines = rememberCoroutineScope()
+
+    RefreshWhileVisible(today)
+    MainScreen(
+        MainData(
+            people,
+            person,
+            TodayState(answer.value, answer.problem, today.refused),
+            today.clock,
+            Units.of(me.units),
+            display.cards,
+            display.problem,
+            BirthSending(birth.sending, birth.problem),
+        ),
+        MainActions(
+            today,
+            onPerson = display::show,
+            onCards = { display.change(it, onSaved = today::retry) },
+            onRetryCards = display::load,
+            onBirth = birth::save,
+            NoChildActions(
+                canManage = household.role == "parent",
+                onAddChild = { scope.stack.open(Area.Child(firstSteps = false)) },
+                onJoin = { scope.stack.open(Area.Join) },
+                onInvite = { scope.stack.open(Area.Invite(firstSteps = false)) },
+            ),
+        ),
+        scope.mode,
+        ProvisionalSettings(scope.mode, scope.onMode, onQuit = { coroutines.launch { app.session.logout() } }),
+        scope.onNight,
+    ) { AnnouncementBanner(announcement.announcement, announcement::close) }
+}
+
+@Composable
+private fun RefreshWhileVisible(today: TodayModel) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle, today) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { today.refreshWhileVisible() } }
+}

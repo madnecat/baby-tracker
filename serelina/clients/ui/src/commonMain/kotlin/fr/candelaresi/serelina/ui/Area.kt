@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.ui
 
+import fr.candelaresi.serelina.ui.account.NewPassword
 import fr.candelaresi.serelina.ui.links.AppLink
 import fr.candelaresi.serelina.ui.onboarding.ChildDraft
 import kotlinx.serialization.Serializable
@@ -72,13 +73,19 @@ internal sealed interface Area {
     @Serializable
     data object Main : NeedsAccount
 
-    // Dans les versions de test seulement.
+    /** Dans les versions de test seulement. S'affiche même sans réponse du serveur. */
     @Serializable
-    data object Showcase : Area
+    sealed interface Demo : Area
 
     @Serializable
-    data object ShowcaseNavigation : Area
+    data object Showcase : Demo
+
+    @Serializable
+    data object ShowcaseNavigation : Demo
 }
+
+/** Les onglets, ceux du compte ou ceux de la démonstration. */
+internal val Area.hasTabs get() = this == Area.Main || this == Area.ShowcaseNavigation
 
 /** L'écran qu'ouvre un lien. */
 internal fun AppLink.area(): Area = when (this) {

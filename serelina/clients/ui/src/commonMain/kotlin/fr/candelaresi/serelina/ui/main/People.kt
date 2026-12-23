@@ -1,0 +1,47 @@
+package fr.candelaresi.serelina.ui.main
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import fr.candelaresi.serelina.contract.MeHousehold
+import fr.candelaresi.serelina.contract.MePerson
+import fr.candelaresi.serelina.contract.MeResponse
+import fr.candelaresi.serelina.ui.components.ShownPerson
+import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.people_expected
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * Les personnes du foyer qu'on peut afficher : les enfants, puis les parents qui ont un compte. Un aidant n'a que les
+ * enfants.
+ *
+ * [caregiver] : le nom de l'aidant, quand c'est lui qui est connecté.
+ */
+@Immutable
+internal data class People(val children: List<MePerson>, val parents: List<MePerson>, val accountId: String, val caregiver: String? = null) {
+    val all get() = children + parents
+
+    /** La personne choisie ; sinon le premier enfant, ou le premier parent d'un foyer sans enfant. */
+    fun shown(chosenId: String?): MePerson? = all.find { it.id == chosenId } ?: all.firstOrNull()
+
+    fun isMe(person: MePerson) = person.accountId == accountId
+
+    companion object {
+        fun of(me: MeResponse, household: MeHousehold): People {
+            val (children, adults) = household.persons.partition { it.isChild }
+            return People(children, adults.filter { it.accountId != null }, me.id, me.displayName.takeIf { household.role == "caregiver" })
+        }
+    }
+}
+
+internal val MePerson.isChild get() = kind == "child"
+
+/** Un enfant à venir : sans date de naissance, et peut-être sans prénom. */
+internal val MePerson.isExpected get() = isChild && birthDate == null
+
+/** Son prénom, ou « À venir » pour un enfant qui n'en a pas encore. */
+@Composable
+internal fun nameOf(person: MePerson): String = person.displayName ?: stringResource(Res.string.people_expected)
+
+/** Son nom et son rond. */
+@Composable
+internal fun shownPerson(person: MePerson) = ShownPerson(nameOf(person), unnamed = person.displayName == null)

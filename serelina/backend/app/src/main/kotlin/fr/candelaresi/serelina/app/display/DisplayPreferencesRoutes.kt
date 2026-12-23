@@ -8,6 +8,7 @@ import fr.candelaresi.serelina.app.http.requiresClientHeader
 import fr.candelaresi.serelina.contract.ApiPaths
 import fr.candelaresi.serelina.contract.DisplayPreferencesBody
 import fr.candelaresi.serelina.contract.ErrorCode
+import fr.candelaresi.serelina.contract.PatchDisplayPreferencesRequest
 import io.ktor.http.HttpStatusCode
 import io.ktor.openapi.jsonSchema
 import io.ktor.server.request.receive
@@ -15,7 +16,7 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.get
 import io.ktor.server.routing.openapi.describe
-import io.ktor.server.routing.put
+import io.ktor.server.routing.patch
 import io.ktor.utils.io.ExperimentalKtorApi
 
 /** Les préférences d'affichage du compte (B-112). Minces : lire la requête, appeler le service, répondre. */
@@ -38,17 +39,17 @@ fun Route.displayPreferencesRoutes(sessions: SessionService, preferences: Displa
         }
     }
 
-    put(ApiPaths.HOUSEHOLD_DISPLAY_PREFERENCES) {
+    patch(ApiPaths.HOUSEHOLD_DISPLAY_PREFERENCES) {
         val session = call.session(sessions)
-        val body = call.receive<DisplayPreferencesBody>()
-        call.respond(blocking { preferences.replace(session.accountId, call.parameters["householdId"], body) })
+        val body = call.receive<PatchDisplayPreferencesRequest>()
+        call.respond(blocking { preferences.change(session.accountId, call.parameters["householdId"], body) })
     }.describe {
-        summary = "Replace what this account shows"
-        description = "The whole form. Only nightSummary, nextSleep, last24h, lastTimes and upcoming can be ordered or hidden. " +
+        summary = "Change what this account shows"
+        description = "An absent field does not change; a present one replaces its previous value. Only nightSummary, nextSleep, last24h, lastTimes and upcoming can be ordered or hidden. " +
             "The displayed person must be of this household (a child for a caregiver)."
         tag("display-preferences")
         requiresClientHeader()
-        requestBody { schema = jsonSchema<DisplayPreferencesBody>() }
+        requestBody { schema = jsonSchema<PatchDisplayPreferencesRequest>() }
         responses {
             HttpStatusCode.OK {
                 description = "The saved preferences"

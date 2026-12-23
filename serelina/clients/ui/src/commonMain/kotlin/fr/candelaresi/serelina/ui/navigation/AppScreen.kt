@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.components.Avatar
 import fr.candelaresi.serelina.ui.components.AvatarSize
 import fr.candelaresi.serelina.ui.components.Icon
+import fr.candelaresi.serelina.ui.components.ShownPerson
 import fr.candelaresi.serelina.ui.components.pressArea
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_chevron_left
@@ -57,7 +58,7 @@ import org.jetbrains.compose.resources.stringResource
 internal class ScreenContext(
     val window: WindowClass,
     val bottomSpace: Dp,
-    val person: String?,
+    val person: ShownPerson?,
     val onPerson: () -> Unit,
     val timers: @Composable () -> Unit,
 )
@@ -140,8 +141,8 @@ internal fun BackLine(back: BackLink) = Row(
 
 /** L'avatar en haut à droite : changer de personne, ouvrir les Réglages. Une cible de 48 autour d'un rond de 34. */
 @Composable
-private fun AvatarButton(person: String, onClick: () -> Unit) {
-    val label = stringResource(Res.string.person_switch, person)
+private fun AvatarButton(person: ShownPerson, onClick: () -> Unit) {
+    val label = stringResource(Res.string.person_switch, person.name)
     Box(
         Modifier.offset(x = 7.dp, y = 3.dp).size(Sizes.touch).clip(Shapes.pill)
             .clickable(role = Role.Button, onClick = onClick)

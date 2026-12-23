@@ -6,8 +6,8 @@ Ce fichier dit où on en est, quoi lire et quels pièges éviter. **Il doit rest
 
 - **0.20** : en service sur le VPS (Docker Compose). Ne jamais y toucher.
 - **API de la v1.0** : finie (lots 0, 1 et 2) et en ligne en k3s à côté de la 0.20. Aucune famille n'est migrée.
-- **Apps** (`serelina/clients/`, version 0.22.0) : faits, le projet (C-201), le design system (C-202), la navigation (C-203), l'accès à l'API (C-216), les données de démonstration (C-218), et les écrans d'avant les onglets (C-204 : bienvenue, compte, premiers pas, invitation, foyer sans enfant). Les onglets sont encore provisoires. Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
-- **Prochaine carte** : C-205 (Écran Aujourd'hui), sur feu vert de Thomas. Une carte à la fois.
+- **Apps** (`serelina/clients/`, version 0.23.0) : faits, le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204) et l'onglet Aujourd'hui (C-205), avec le changement de personne et les minuteurs. Les autres onglets, les Réglages et les feuilles du + sont encore provisoires. Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
+- **Prochaine carte** : C-206 (Saisie), sur feu vert de Thomas. Une carte à la fois.
 
 ## Quoi lire
 
@@ -20,7 +20,7 @@ section docs/v1/api.md "Compte et connexion"
 
 **Toute carte** : ce fichier, et la description de la carte sur le board.
 
-**Une carte d'écran** (C-205 à C-211, C-217) :
+**Une carte d'écran** (C-206 à C-211, C-217) :
 
 1. `design/todo.md` : la section de la carte, et « À trancher ».
 2. `docs/v1/api.md` : « Format », « Rôles et accès », « Erreurs », et les sections du tableau. Pour savoir quel écran appelle quoi : `grep '^|.*H7\.' docs/v1/api.md` ; pour un code d'erreur : `grep` son nom.
@@ -29,7 +29,6 @@ section docs/v1/api.md "Compte et connexion"
 
 | Carte | Écrans | `api.md` | `decisions.md` |
 |---|---|---|---|
-| C-205 (Aujourd'hui) | H1, H7.7, H7.10 | Aujourd'hui ; Saisies et minuteurs ; Personnes et fonctions (préférences d'affichage) ; Temps réel | Aujourd'hui ; Minuteurs |
 | C-206 (Saisie) | H2, H7.3 sexies | Saisies et minuteurs ; Médicaments ; Congélateur ; Aujourd'hui (`quickEntry`) ; Tendances et croissance (H2.19) | Saisies ; Minuteurs ; Congélateur |
 | C-207 (Journal) | H3 | Journal ; Saisies et minuteurs | Journal |
 | C-208 (Tendances) | H4 | Tendances et croissance ; Personnes et fonctions (préférences d'affichage) | Tendances |
@@ -56,15 +55,15 @@ section docs/v1/api.md "Compte et connexion"
 
 ## Écrire un écran
 
-Le code commun est dans `serelina/clients/ui`. Lancer les apps, choisir l'API, foyer de démo : `serelina/README.md`, « Les apps » et « Le foyer de démo ».
+Le code commun est dans `serelina/clients/ui`. Lancer les apps, foyer de démo : `serelina/README.md`.
 
 - **Apparence** : les composants de `components`, les couleurs par `Serelina.colors` et `Serelina.surface`. Jamais un composant Material nu ni une couleur en dur. Un composant neuf s'ajoute à la page de démonstration (`showcase`).
 - **Effet d'appui** : `clickable` s'écrit avant `background`, sinon l'effet ne se voit pas.
 - **Fermer une feuille depuis un de ses boutons** : appeler le `close` reçu par son contenu, jamais `onDismiss`, sinon elle disparaît d'un coup.
-- **Un écran à onglets** : ajouter sa route à `Screen` (`Destinations.kt`), le dessiner dans `AppScreen` avec `ScrollingColumn` ou `ListDetail`, l'ouvrir par `navigator.open(…)`. Il ne regarde jamais la largeur de la fenêtre. Il remplace son écran provisoire (paquet `provisional`), qui disparaît avec le dernier ; `MainShellTest` s'appuie dessus et devra alors avoir ses propres écrans.
+- **Un écran à onglets** : ajouter sa route à `Screen` (`Destinations.kt`), le dessiner dans `AppScreen` avec `ScrollingColumn` ou `ListDetail`, l'ouvrir par `navigator.open(…)`. Il ne regarde jamais la largeur de la fenêtre. Il remplace son écran provisoire (paquet `provisional`). `MainScreen` sert à la fois le vrai foyer (`ConnectedMain`) et la page de démonstration (`SampleMain`) : donner aussi au nouvel écran des données d'exemple. Modèle à copier : le paquet `today` (premier chargement, échec, réponse plus à jour).
 - **Un écran hors des onglets** (compte, premiers pas) : une route dans `Area`, son branchement dans `EntranceAreas` ou `AccountAreas`, et le gabarit `FlowScreen`, qui gère les trois tailles, le retour et le clavier. `AppScreen` et `ScrollingColumn` plantent hors de `MainShell`.
 - **Un formulaire** : un modèle qui hérite de `FormModel` (envoi, échec, réussite), et `OnDone` pour passer à la suite. Modèles à copier : `account/LoginModel.kt` et `LoginScreen.kt`. Échec commun : `flowProblemText` dans un `ProblemNote`.
-- **Dates** : `HouseholdTime.kt` (aujourd'hui dans le fuseau du foyer, dates écrites dans la langue).
+- **Dates, heures, unités** : les paquets `time` (fuseau du foyer, heure du serveur, chronos) et `units`. Noms, couleurs et phrases des saisies : `event`.
 - **Une saisie** : ajouter son entrée à `Panel` et son contenu à `PanelContents`. Le même contenu s'affiche dans une feuille ou dans le panneau de droite.
 - **État** : `rememberSaveable` pour ce que la personne a tapé ou choisi (sauf un mot de passe), jamais `remember` seul, sinon ouvrir un pliant ou changer d'onglet l'efface.
 - **Appeler l'API** : une ligne dans `SerelinaApi`. Un appel ne lève jamais d'exception, il rend un `ApiResult`. L'écran traite les codes de son appel, puis `problemText` donne le texte des échecs communs.
@@ -91,5 +90,5 @@ Les reports d'une carte d'écran sont dans `design/todo.md`. Ceux-ci n'ont pas d
 - **PostgreSQL 19** : avant la première bascule d'une famille, si la 19.1 est sortie (`operations.md`, « Ce qui n'est pas fait ici »).
 - **Répétition à blanc de la migration** (`scripts/migrate-020.sh rehearse`) : jamais lancée sur le vrai VPS ; à refaire juste avant la première bascule.
 - **Avant d'arrêter la 0.20** : retirer `check_020` des scripts, sinon `deploy.sh` refuse de tourner (`operations.md`, « Arrêter la 0.20 »).
-- **Avant de mettre l'app web en ligne** : commiter `kotlin-js-store/` (versions npm figées), construire son image, et ajouter une adresse par écran, le bouton retour du navigateur et les raccourcis clavier, que Navigation 3 ne fournit pas encore.
+- **Avant de mettre l'app web en ligne** : construire son image, et ajouter une adresse par écran, le bouton retour du navigateur et les raccourcis clavier, que Navigation 3 ne fournit pas encore.
 - **Version minimale des apps** : rien ne prévoit d'obliger une app trop ancienne à se mettre à jour. À décider avant la sortie.

@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.components.SingleChoiceChips
 import fr.candelaresi.serelina.ui.components.Wheel
+import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.child_birth
 import fr.candelaresi.serelina.ui.resources.child_birth_date
@@ -30,20 +31,23 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import org.jetbrains.compose.resources.stringResource
 
-/** « Naissance » ou « Date prévue » : les quatre pastilles, et la roue qu'ouvrent les deux dernières. */
+/**
+ * « Naissance » ou « Date prévue » : les pastilles, et la roue qu'ouvrent les deux dernières. [born] : l'enfant est né,
+ * « À venir » n'est plus une réponse (planche H7.10).
+ */
 @Composable
-internal fun BirthDateFields(form: ChildForm, today: LocalDate, onChange: (ChildForm) -> Unit) = Column(
+internal fun BirthDateFields(form: ChildForm, today: LocalDate, born: Boolean = false, onChange: (ChildForm) -> Unit) = Column(
     verticalArrangement = Arrangement.spacedBy(Space.m),
 ) {
     GroupName(stringResource(if (form.expected) Res.string.child_due_date else Res.string.child_birth))
     // Sans écart entre les pastilles et la roue : fermée, elle ne doit rien ajouter.
     Column {
         SingleChoiceChips(
-            listOf(
+            listOfNotNull(
                 stringResource(Res.string.child_today),
                 stringResource(Res.string.child_yesterday),
                 stringResource(Res.string.child_other_date),
-                stringResource(Res.string.child_expected),
+                if (born) null else stringResource(Res.string.child_expected),
             ),
             form.choice?.ordinal,
             { onChange(form.choose(BirthChoice.entries[it], today)) },

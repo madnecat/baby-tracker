@@ -36,7 +36,13 @@ import org.jetbrains.compose.resources.stringResource
  */
 private const val MAX_LABEL_SCALE = 1.1f
 
-/** Un onglet, icône au-dessus du libellé : dans la barre du téléphone, et dans le rail avec son voile ([veil]). */
+/** Ce qu'il reste d'un onglet la nuit : « toujours là, presque invisible » (planche H1.5). */
+private const val FADED = 0.55f
+
+/**
+ * Un onglet, icône au-dessus du libellé : dans la barre du téléphone, et dans le rail avec son voile ([veil]).
+ * [faded] : l'icône seule, pâle ; le libellé reste pour le lecteur d'écran.
+ */
 @Composable
 internal fun StackedTab(
     tab: Tab,
@@ -45,8 +51,10 @@ internal fun StackedTab(
     idle: Color,
     modifier: Modifier = Modifier,
     veil: Boolean = false,
+    faded: Boolean = false,
 ) {
-    val color = if (selected) Serelina.colors.text else idle
+    val color = if (faded) idle.copy(alpha = idle.alpha * FADED) else if (selected) Serelina.colors.text else idle
+    val label = stringResource(tab.label)
     Column(
         modifier.clip(Shapes.field).selectable(selected, role = Role.Tab, onClick = onClick).padding(vertical = Space.xs),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -59,14 +67,15 @@ internal fun StackedTab(
                 contentAlignment = Alignment.Center,
             ) { Icon(tab.icon, label = null, color = color) }
         } else {
-            Icon(tab.icon, label = null, color = color)
+            Icon(tab.icon, label = label.takeIf { faded }, color = color)
         }
+        if (faded) return@Column
         val density = LocalDensity.current
         CompositionLocalProvider(
             LocalDensity provides Density(density.density, density.fontScale.coerceAtMost(MAX_LABEL_SCALE)),
         ) {
             Text(
-                stringResource(tab.label),
+                label,
                 color = color,
                 style = Serelina.type.caption.copy(fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium),
                 // À 320 de large, « Aujourd'hui » dépasse sa colonne d'un rien : il rétrécit au lieu d'être coupé.

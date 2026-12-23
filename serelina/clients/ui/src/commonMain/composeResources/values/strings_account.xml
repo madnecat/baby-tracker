@@ -4,7 +4,7 @@
     <string name="field_email">Email</string>
     <string name="field_password">Password</string>
     <string name="password_too_short">At least %1$d characters</string>
-    <string name="account_blocked">This account is blocked. You can no longer log in.</string>
+    <string name="account_blocked">This account is blocked. For any question, write to serelina@candelaresi.fr.</string>
     <string name="login_title">Log in</string>
     <string name="login_submit">Log in</string>
     <string name="login_forgot">Forgot your password?</string>

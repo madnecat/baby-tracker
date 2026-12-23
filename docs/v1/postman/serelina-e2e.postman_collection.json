@@ -20630,7 +20630,7 @@
             }
           ],
           "request": {
-            "method": "PUT",
+            "method": "PATCH",
             "header": [
               {
                 "key": "Content-Type",
@@ -20678,6 +20678,79 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"displayedPersonId\": \"{{childId}}\",\n  \"todayCards\": {\n    \"mode\": \"fixed\",\n    \"order\": [\n      \"lastTimes\",\n      \"last24h\"\n    ],\n    \"hidden\": [\n      \"upcoming\"\n    ]\n  },\n  \"trendCharts\": [\n    \"diapers\",\n    \"sleep\"\n  ],\n  \"dismissedSuggestions\": [\n    \"night_and_naps\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Un champ absent ne change pas (PATCH)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const p = pm.response.json();",
+                  "pm.test('graphiques changés', () => pm.expect(p.trendCharts).to.eql(['sleep']));",
+                  "pm.test('le reste est gardé', () => pm.expect([p.todayCards.mode, p.todayCards.hidden, p.displayedPersonId]).to.eql(['fixed', ['upcoming'], pm.collectionVariables.get('childId')]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Requested-With",
+                "value": "serelina",
+                "description": "Obligatoire sur toute écriture (protection contre les requêtes forgées)."
+              },
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/display-preferences",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "display-preferences"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trendCharts\": [\n    \"sleep\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -20755,7 +20828,7 @@
             }
           ],
           "request": {
-            "method": "PUT",
+            "method": "PATCH",
             "header": [
               {
                 "key": "Content-Type",
@@ -20878,7 +20951,7 @@
             }
           ],
           "request": {
-            "method": "PUT",
+            "method": "PATCH",
             "header": [
               {
                 "key": "Content-Type",

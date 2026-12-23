@@ -61,8 +61,9 @@ internal fun MiniTimerBar(
     }
 }
 
+/** Le bouton rond qui arrête un minuteur, sans mener à Aujourd'hui. */
 @Composable
-private fun StopButton(onClick: () -> Unit) {
+internal fun StopButton(onClick: () -> Unit) {
     val label = stringResource(Res.string.timer_stop)
     // La couleur du contenu donne aussi celle de l'onde.
     CompositionLocalProvider(LocalContentColor provides Serelina.colors.onPrimary) {

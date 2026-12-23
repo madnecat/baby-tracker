@@ -14,7 +14,7 @@ import fr.candelaresi.serelina.app.person.newChild
 import fr.candelaresi.serelina.app.person.setFeature
 import fr.candelaresi.serelina.app.serelinaTest
 import fr.candelaresi.serelina.app.testDeps
-import fr.candelaresi.serelina.contract.DisplayPreferencesBody
+import fr.candelaresi.serelina.contract.PatchDisplayPreferencesRequest
 import fr.candelaresi.serelina.contract.MedicationRequest
 import fr.candelaresi.serelina.contract.TodayCardsPreferences
 import io.ktor.client.HttpClient
@@ -118,7 +118,7 @@ class TodayTest {
             assertNull(today.fever) // 38,1 °C mesuré il y a 6 h 30
             assertEquals("2026-03-29T05:00:00Z", today.lastTimes?.wokeAt)
 
-            val prefs = DisplayPreferencesBody(todayCards = TodayCardsPreferences("fixed", order = listOf("lastTimes", "nextSleep"), hidden = listOf("last24h")))
+            val prefs = PatchDisplayPreferencesRequest(todayCards = TodayCardsPreferences("fixed", order = listOf("lastTimes", "nextSleep"), hidden = listOf("last24h")))
             assertEquals(200, client.savePreferences(parent, prefs).status.value)
             assertEquals(listOf("lastTimes", "nextSleep", "nightSummary"), client.todayOf(parent, lea).cards)
         }
@@ -147,6 +147,7 @@ class TodayTest {
             // « possible à 07:00 » est dans la carte Médicaments (H1.14) : pas d'« À venir » en double.
             assertEquals(listOf("contractionsLastHour", "medications", "last24h"), mine.cards)
             assertEquals("2026-03-29T07:00:00Z", mine.medications?.single()?.state?.nextPossibleAt)
+            assertEquals(listOf(pills.id to pills.name), mine.last24h?.medicationNames?.map { it.id to it.name })
             assertEquals(1 to 1, mine.contractionsLastHour?.lastHour?.count to mine.contractionsLastHour?.seriesCount)
             assertEquals(listOf("medication", "temperature", "contraction"), mine.quickEntry.types)
         }

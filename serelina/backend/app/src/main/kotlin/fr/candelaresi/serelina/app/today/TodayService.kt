@@ -6,7 +6,6 @@ import fr.candelaresi.serelina.app.history.SLEEP_HISTORY
 import fr.candelaresi.serelina.app.history.ofEnabled
 import fr.candelaresi.serelina.app.household.HouseholdAccess
 import fr.candelaresi.serelina.app.household.notFound
-import fr.candelaresi.serelina.app.medication.medicationView
 import fr.candelaresi.serelina.app.medication.medicationViews
 import fr.candelaresi.serelina.app.person.personIdOf
 import fr.candelaresi.serelina.contract.TodayResponse
@@ -16,10 +15,12 @@ import fr.candelaresi.serelina.domain.day.NightRange
 import fr.candelaresi.serelina.domain.event.EventType
 import fr.candelaresi.serelina.domain.person.Feature
 import fr.candelaresi.serelina.domain.person.PersonKind
+import fr.candelaresi.serelina.domain.today.Last24h
 import fr.candelaresi.serelina.persistence.household.activeMedications
 import fr.candelaresi.serelina.persistence.household.contractions
 import fr.candelaresi.serelina.persistence.household.displayPreferences
 import fr.candelaresi.serelina.persistence.household.findHousehold
+import fr.candelaresi.serelina.persistence.household.findMedication
 import fr.candelaresi.serelina.persistence.household.findPerson
 import fr.candelaresi.serelina.persistence.household.firstEventStart
 import fr.candelaresi.serelina.persistence.household.freezerBags
@@ -45,6 +46,7 @@ class TodayService(private val access: HouseholdAccess, private val clock: Clock
             val parent = member.role.managesHousehold
             if (member.role.seesChildrenOnly && person.kind != PersonKind.CHILD) throw notFound()
             val row = checkNotNull(findHousehold(household))
+            val history = personEvents(household, personId, now.minus(SLEEP_HISTORY), now.plus(ENTRY_AHEAD)).ofEnabled(person.features)
             val latest = latestEvents(household, personId, LATEST_TYPES).ofEnabled(person.features)
             TodayData(
                 now = now,
@@ -52,7 +54,7 @@ class TodayService(private val access: HouseholdAccess, private val clock: Clock
                 person = person,
                 parent = parent,
                 nightRange = NightRange(row.nightStart, row.nightEnd, ZoneId.of(row.timezone.value)),
-                history = personEvents(household, personId, now.minus(SLEEP_HISTORY), now.plus(ENTRY_AHEAD)).ofEnabled(person.features),
+                history = history,
                 latest = latest,
                 hasEverEntered = firstEventStart(household, personId) != null,
                 householdHasChild = listPersons(household, childrenOnly = true).isNotEmpty(),
@@ -61,7 +63,8 @@ class TodayService(private val access: HouseholdAccess, private val clock: Clock
                 } else {
                     emptyList()
                 },
-                doseMedication = latest[EventType.MEDICATION]?.event?.medicationId?.let { medicationView(household, it, now) },
+                dosed = (history.filter { it.event.startedAt >= now.minus(Last24h.LENGTH) } + listOfNotNull(latest[EventType.MEDICATION]))
+                    .mapNotNull { it.event.medicationId }.distinct().mapNotNull { findMedication(household, it)?.medication },
                 contractions = if (Feature.CONTRACTIONS in person.features) ContractionSeries.group(contractions(household, personId)) else emptyList(),
                 freezer = FreezerSnapshot(freezerBags(household), row.timezone, now),
                 preferences = displayPreferences(household, accountId),

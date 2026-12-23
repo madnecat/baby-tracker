@@ -126,7 +126,13 @@ data class Last24hCard(
     val medications: Int,
     val temperatures: Int,
     val latest: List<EventResponse>,
+    /** Le nom des médicaments donnés dans [latest], même retirés de la liste depuis. */
+    val medicationNames: List<MedicationNameResponse> = emptyList(),
 )
+
+/** Le nom d'une fiche de médicament ; l'app traduit un nom suggéré d'après `presetKey`. */
+@Serializable
+data class MedicationNameResponse(val id: String, val name: String, val presetKey: String? = null)
 
 /** « Dernières fois » (H1.1, H1.11) : seulement pour les fonctions activées. */
 @Serializable

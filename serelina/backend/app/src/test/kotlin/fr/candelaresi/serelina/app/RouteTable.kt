@@ -70,7 +70,7 @@ internal val ROUTE_TABLE: Map<String, Access> = mapOf(
     "GET /v1/households/{householdId}/persons/{personId}/journal/day" to Access.PARENT,
     "GET /v1/households/{householdId}/persons/{personId}/journal/period" to Access.PARENT,
     "GET /v1/households/{householdId}/display-preferences" to Access.PARENT_OR_CAREGIVER,
-    "PUT /v1/households/{householdId}/display-preferences" to Access.PARENT_OR_CAREGIVER,
+    "PATCH /v1/households/{householdId}/display-preferences" to Access.PARENT_OR_CAREGIVER,
     // B-113 : réglages, export, suppression du compte.
     "PATCH /v1/me" to Access.SIGNED_IN,
     "POST /v1/me/delete" to Access.SIGNED_IN,

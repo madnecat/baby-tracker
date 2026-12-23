@@ -44,13 +44,20 @@ private const val WAIT_VISIBLE_MILLIS = 1_500L
  *
  * [problem] : le serveur n'a pas répondu. On propose de réessayer, jamais de se reconnecter : la session existe
  * peut-être encore. L'app réessaie aussi d'elle-même.
+ *
+ * [onLogoLongPress] : comme sur l'écran de bienvenue, qu'on ne voit jamais quand le serveur ne répond pas.
  */
 @Composable
-internal fun OpeningScreen(problem: ApiProblem?, onRetry: suspend () -> Unit) = BoxWithConstraints {
+internal fun OpeningScreen(
+    problem: ApiProblem?,
+    onRetry: suspend () -> Unit,
+    onLogoLongPress: (() -> Unit)? = null,
+) = BoxWithConstraints {
+    val mark = @Composable { BrandMark(Modifier.onLongPress(onLogoLongPress)) }
     if (WindowClass.of(maxWidth) == WindowClass.Compact) {
         PhoneBrandScreen(
             mark = {
-                BrandMark()
+                mark()
                 Box(contentAlignment = Alignment.TopCenter) {
                     // Invisibles, les phrases de Bienvenue tiennent leur place. L'échec s'y lit : le Sable du bas est trop clair.
                     Promise(Modifier.alpha(0f).clearAndSetSemantics {})
@@ -60,7 +67,7 @@ internal fun OpeningScreen(problem: ApiProblem?, onRetry: suspend () -> Unit) = 
         ) { if (problem != null) Retry(onRetry) else LateSpinner() }
     } else {
         BrandScreen {
-            BrandMark()
+            mark()
             Column(Modifier.heightIn(min = 120.dp), Arrangement.spacedBy(Space.l), Alignment.CenterHorizontally) {
                 if (problem != null) {
                     Problem(problem)

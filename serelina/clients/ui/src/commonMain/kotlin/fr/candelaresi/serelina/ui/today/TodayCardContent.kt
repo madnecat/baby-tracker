@@ -1,0 +1,46 @@
+package fr.candelaresi.serelina.ui.today
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Modifier
+import fr.candelaresi.serelina.ui.today.cards.BirthCard
+import fr.candelaresi.serelina.ui.today.cards.ContractionsCard
+import fr.candelaresi.serelina.ui.today.cards.FirstDayCard
+import fr.candelaresi.serelina.ui.today.cards.FreezerExpiringCard
+import fr.candelaresi.serelina.ui.today.cards.FreezerStockCard
+import fr.candelaresi.serelina.ui.today.cards.Last24hCard
+import fr.candelaresi.serelina.ui.today.cards.LastTimesCard
+import fr.candelaresi.serelina.ui.today.cards.MedicationsCard
+import fr.candelaresi.serelina.ui.today.cards.NextSleepCard
+import fr.candelaresi.serelina.ui.today.cards.NightSummaryCard
+import fr.candelaresi.serelina.ui.today.cards.SuggestionCard
+import fr.candelaresi.serelina.ui.today.cards.TemperatureCard
+import fr.candelaresi.serelina.ui.today.cards.TimersCard
+import fr.candelaresi.serelina.ui.today.cards.UpcomingCard
+import kotlin.time.Instant
+
+/** Pour qui, et à quel titre, les cartes sont affichées. [name] : le prénom, dans les phrases. */
+@Immutable
+internal class CardReader(val name: String, val adult: Boolean, val caregiver: Boolean)
+
+/** Le contenu de chaque carte. Ses données sont là : [TodayCard.isIn] l'a vérifié. */
+@Composable
+internal fun TodayCardContent(shown: ShownCard, reader: CardReader, now: Instant, actions: TodayActions, doors: TodayDoors, modifier: Modifier = Modifier) {
+    val today = shown.today
+    when (shown.card) {
+        TodayCard.Timers -> TimersCard(today.timers.orEmpty(), now, actions, modifier)
+        TodayCard.Temperature -> today.fever?.let { TemperatureCard(it, now, doors.onTrends, modifier) }
+        TodayCard.Birth -> today.birth?.let { BirthCard(it, doors.onBirth, modifier) }
+        TodayCard.FirstDay -> FirstDayCard(reader.caregiver, doors.onLog, modifier)
+        TodayCard.Suggestion -> today.suggestion?.let { SuggestionCard(it, reader.name, actions::answerSuggestion, modifier) }
+        TodayCard.NightSummary -> today.nightSummary?.let { NightSummaryCard(it, now, modifier) }
+        TodayCard.NextSleep -> today.nextSleep?.let { NextSleepCard(it, now, modifier) }
+        TodayCard.Contractions -> today.contractionsLastHour?.let { ContractionsCard(it, modifier) }
+        TodayCard.Medications -> MedicationsCard(today.medications.orEmpty(), now, modifier)
+        TodayCard.FreezerExpiring -> FreezerExpiringCard(today.freezerExpiring.orEmpty(), now, doors.onFreezer, modifier)
+        TodayCard.Freezer -> today.freezer?.let { FreezerStockCard(it, doors.onFreezer, modifier) }
+        TodayCard.Last24h -> today.last24h?.let { Last24hCard(it, now, reader.adult, doors.onJournal, modifier) }
+        TodayCard.LastTimes -> today.lastTimes?.let { LastTimesCard(it, now, modifier) }
+        TodayCard.Upcoming -> UpcomingCard(today.upcoming.orEmpty(), now, modifier)
+    }
+}

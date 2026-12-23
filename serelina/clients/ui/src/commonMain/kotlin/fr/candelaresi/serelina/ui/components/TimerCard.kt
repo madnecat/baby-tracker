@@ -35,6 +35,7 @@ internal fun TimerCard(
     info: String? = null,
     paused: Boolean = false,
     second: (@Composable () -> Unit)? = null,
+    actionsModifier: Modifier = Modifier,
     actions: @Composable () -> Unit,
 ) = Card(modifier) {
     SplitRow(
@@ -42,7 +43,7 @@ internal fun TimerCard(
         end = info?.let { { Text(info, color = Serelina.colors.text2, style = Serelina.type.label) } },
     )
     TimerText(time, Serelina.type.timer, if (paused) Serelina.colors.text3 else Serelina.colors.text)
-    EqualRow(Modifier.padding(top = 6.dp), content = actions)
+    EqualRow(actionsModifier.padding(top = 6.dp), content = actions)
     if (second != null) {
         Column(Modifier.padding(top = Space.xs), verticalArrangement = Arrangement.spacedBy(Space.m)) {
             ListDivider()

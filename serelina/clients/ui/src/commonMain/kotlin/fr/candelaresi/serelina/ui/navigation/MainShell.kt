@@ -31,6 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import fr.candelaresi.serelina.ui.components.ShownPerson
+import fr.candelaresi.serelina.ui.main.People
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 
@@ -40,16 +42,17 @@ import fr.candelaresi.serelina.ui.theme.Space
  * Elle suit la largeur en direct. Ses morceaux gardent leur place dans le code, ce qui suffit à Compose pour garder leur
  * état : tourner la tablette ou redimensionner la fenêtre ne perd ni le défilement, ni la saisie en cours.
  *
- * [person] : la personne affichée, ou l'aidant lui-même. [tabs] : faux pour un aidant.
+ * [person] : la personne affichée. [tabs] : faux pour un aidant. [night] : la plage de nuit, où les barres s'effacent.
  */
 @Composable
 internal fun MainShell(
     navigator: Navigator,
-    person: String,
+    person: ShownPerson,
     panels: PanelContents,
     tabs: Boolean = true,
     timers: List<RunningTimer> = emptyList(),
     onStopTimer: (RunningTimer) -> Unit = {},
+    night: Boolean = false,
     screen: @Composable (Screen) -> Unit,
 ) = BoxWithConstraints(Modifier.fillMaxSize().background(Serelina.surface.background)) {
     val layout = AppLayout(maxWidth, tabs)
@@ -63,8 +66,11 @@ internal fun MainShell(
     val currentOnStop by rememberUpdatedState(onStopTimer)
     val onTimer = navigator::showToday
 
-    val panelOpenBeside = layout.panelBeside && navigator.panel != null
-    val panelOpenOver = layout.window != WindowClass.Compact && !layout.panelBeside && navigator.panel != null
+    // En large, « Changer de personne » est un menu de la barre latérale (planche H10.8), pas le panneau de droite.
+    val peopleMenu = layout.navigation == NavigationKind.Sidebar && navigator.panel == Panel.People
+    val panel = navigator.panel.takeUnless { peopleMenu }
+    val panelOpenBeside = layout.panelBeside && panel != null
+    val panelOpenOver = layout.window != WindowClass.Compact && !layout.panelBeside && panel != null
     // Sans `by` : lire la valeur ici recalculerait l'écran à chaque image du glissement.
     val besideWidth = animateDpAsState(if (panelOpenBeside) PanelWidth else 0.dp, tween(PANEL_MILLIS))
     val twoPanes by remember(layout) { derivedStateOf { layout.twoPanes(besideWidth.value) } }
@@ -73,11 +79,17 @@ internal fun MainShell(
     Row(
         Modifier.fillMaxSize().then(if (panelOpenOver) Modifier.unreachable() else Modifier),
     ) {
-        if (layout.navigation == NavigationKind.Rail) NavRail(navigator.tab, navigator::select, onLog)
+        if (layout.navigation == NavigationKind.Rail) NavRail(navigator.tab, navigator::select, onLog, night)
         if (layout.navigation == NavigationKind.Sidebar) {
-            Sidebar(navigator.tab, navigator::select, onLog, person, onPerson) {
-                TimerReminders(reminders, onTimer)
-            }
+            Sidebar(
+                navigator.tab,
+                navigator::select,
+                onLog,
+                person,
+                onPerson,
+                night,
+                people = if (peopleMenu) ({ PeoplePopup(panels, navigator::closePanel) }) else null,
+            ) { TimerReminders(reminders, onTimer, onStopTimer) }
         }
         Column(Modifier.weight(1f)) {
             Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().contentInsets(layout.navigation, panelOpenBeside)) {
@@ -97,11 +109,11 @@ internal fun MainShell(
                 CompositionLocalProvider(LocalScreenContext provides context) {
                     TabScreens(navigator, twoPanes, screen)
                 }
-                if (floatingLog) FloatingLogButton(layout.window, onLog)
+                if (floatingLog) FloatingLogButton(layout.window, night, onLog)
             }
             if (layout.navigation == NavigationKind.TabBar) {
                 MiniTimers(reminders, onTimer, onStopTimer, Modifier.padding(horizontal = Space.l).padding(bottom = Space.s))
-                TabBar(navigator.tab, navigator::select, onLog)
+                TabBar(navigator.tab, navigator::select, onLog, faded = night && navigator.current == Screen.Root(Tab.Today))
             }
         }
         PanelSpace(besideWidth)
@@ -109,7 +121,7 @@ internal fun MainShell(
     PanelScrim(panelOpenOver, navigator::closePanel)
     // Sous `key`, il passe toujours après le retour de l'onglet affiché : le panneau se ferme d'abord.
     key(navigator.tab) { PanelBackHandler(navigator, enabled = panelOpenOver || (panelOpenBeside && !backIsAlwaysSwipe)) }
-    PanelHost(navigator.panel, layout, panels, navigator::closePanel)
+    PanelHost(panel, layout, panels, navigator::closePanel)
 }
 
 /**
