@@ -20,6 +20,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.Dispatchers
 
 /** Un serveur joué par `MockEngine`, comme un `HttpMessageHandler` de test en .NET. [answer] se change en cours de test. */
 internal class FakeServer(
@@ -31,12 +32,16 @@ internal class FakeServer(
     val tokens = MemoryTokenStore(storedToken)
     val client = ApiClient(
         AppPlatform("https://api.example.test", testBuild = true, clientName, tokens, MemorySettings(), FakeDevice()) {
-            HttpClient(
-                MockEngine { request ->
-                    requests += request
-                    answer(request)
-                },
-            )
+            HttpClient(MockEngine) {
+                engine {
+                    // Sur le fil de l'appelant : un test ne laisse rien tourner derrière lui, ce qui ferait échouer le suivant.
+                    dispatcher = Dispatchers.Unconfined
+                    addHandler { request ->
+                        requests += request
+                        answer(request)
+                    }
+                }
+            }
         },
     )
 }

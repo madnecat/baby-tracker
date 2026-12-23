@@ -49,19 +49,11 @@ class InviteScreenTest {
     fun le_message_partage_est_dans_la_langue_de_l_app() {
         val french = FakeDevice()
         touch("Partager le lien", "fr", french) { french.shared.isNotEmpty() }
-        assertEquals(
-            "Camille propose de rejoindre son foyer sur Serelina, l’app pour suivre bébé à plusieurs. " +
-                "Le lien est valable 7 jours et ne sert qu’une fois\u00A0:\n$LINK",
-            french.shared.single(),
-        )
+        assertEquals("Camille propose de rejoindre son foyer sur Serelina\u00A0:\n$LINK", french.shared.single())
 
         val english = FakeDevice()
         touch("Share the link", "en", english) { english.shared.isNotEmpty() }
-        assertEquals(
-            "Camille invites you to join their household on Serelina, the app for keeping track of a baby together. " +
-                "The link is valid for 7 days and works only once:\n$LINK",
-            english.shared.single(),
-        )
+        assertEquals("Camille invites you to join their household on Serelina:\n$LINK", english.shared.single())
     }
 
     @Test

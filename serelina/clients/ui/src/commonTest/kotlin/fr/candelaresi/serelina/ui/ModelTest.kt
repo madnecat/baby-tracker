@@ -19,7 +19,7 @@ abstract class ModelTest {
     @AfterTest
     fun removeMain() = Dispatchers.resetMain()
 
-    /** `MockEngine` répond sur un autre fil : on attend pour de vrai. */
+    /** Ktor peut finir une réponse sur un autre fil : on attend pour de vrai. */
     protected suspend fun await(condition: () -> Boolean) = withContext(Dispatchers.Default) {
         var left = 500
         while (!condition()) {
