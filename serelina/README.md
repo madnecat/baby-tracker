@@ -104,6 +104,8 @@ En debug, l'identifiant des apps finit par `.dev`.
 
 **Sans SDK Android** : `-Pserelina.clients=false` retire les apps du build. `./gradlew check` a alors les mêmes besoins qu'avant.
 
+**Dans une session cloud de Claude** : `bash serelina/tools/prepare-cloud.sh` installe de quoi compiler Android, le web et le Kotlin de l'iPhone. Sans effet ailleurs.
+
 La CI des apps (`.github/workflows/serelina-clients-ci.yml`) compile Android, le web et le code Kotlin de l'iPhone, et joue les tests de `clients/ui`. L'app iPhone entière (Xcode et Swift) n'y est compilée qu'à la demande (onglet Actions, `serelina-clients-ci`, « Run workflow »), sans signature. La CI ne lance pas les apps : avant de merger un changement, ouvrir l'app sur un vrai iPhone depuis le Mac.
 
 ## Le déploiement (VPS, k3s)
