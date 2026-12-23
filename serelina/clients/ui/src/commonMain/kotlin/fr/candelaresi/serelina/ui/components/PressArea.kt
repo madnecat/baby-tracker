@@ -23,3 +23,9 @@ internal fun Modifier.pressArea(press: Modifier) = this
     .clip(Shapes.field)
     .then(press)
     .padding(horizontal = Space.s)
+
+/** L'écart entre le bord d'un menu et le voile de ses lignes : leurs coins, 12, suivent alors ceux du menu, 20. */
+internal val MenuInset = Space.s
+
+/** Une ligne d'un menu, posé avec [MenuInset] de marge : le voile ne déborde pas, il tomberait sur le bord du menu. */
+internal fun Modifier.menuPressArea(press: Modifier) = clip(Shapes.field).then(press).padding(horizontal = Space.m)

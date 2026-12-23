@@ -31,6 +31,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import fr.candelaresi.serelina.ui.api.with
+import fr.candelaresi.serelina.ui.components.MenuInset
 import fr.candelaresi.serelina.ui.main.People
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
@@ -64,7 +65,7 @@ internal fun PeoplePopup(open: Boolean, contents: PanelContents, onClose: () -> 
                     Modifier.semantics { paneTitle = title }.padding(bottom = Space.s).width(PopupWidth)
                         .clip(Shapes.card).background(Serelina.colors.page.background)
                         .border(Sizes.hairline, Serelina.colors.line, Shapes.card)
-                        .verticalScroll(rememberScrollState()).padding(10.dp),
+                        .verticalScroll(rememberScrollState()).padding(MenuInset),
                 ) { with(contents) { PeopleMenu(onClose) } }
             }
         }

@@ -103,7 +103,7 @@ Une icône seulement si elle distingue (pas d'icône répétée sur trois bouton
 ## 5. Composants
 
 - **Boutons** : pilule. Principal plein ; secondaire en contour (ou plein Indigo dans une carte Nuit) ; désactivé : contour et texte-3, jamais de fond grisé ; texte ; alerte (rouge, restreint) ; géant 120.
-- **Retour d'appui (K2)** : celui de la plateforme. iPhone : l'élément passe à 50 % d'opacité à l'appui, puis revient en 250 ms ; Compose ne le fournit pas, l'effet est écrit une fois dans `FadeIndication.kt`. Android et web : fourni par Compose (Material 3 : onde de la couleur du texte, voile de 8 % au survol et 10 % à l'appui).
+- **Retour d'appui (K2)** : celui de la plateforme. iPhone : l'élément passe à 50 % d'opacité à l'appui, puis revient en 250 ms ; Compose ne le fournit pas, l'effet est écrit une fois dans `FadeIndication.kt`. Android et web : fourni par Compose (Material 3 : onde de la couleur du texte, voile de 8 % au survol et 10 % à l'appui, donc toujours plus pâle qu'une sélection, à 12 %).
 - **Pastilles, sélecteur segmenté** : sélection remplie de la couleur du texte (jamais le Sable).
 - **Champs** : rayon 12 ; focus contour 2 px texte ; erreur bloquante en rouge (K1).
 - **Case à cocher** (rayon 8), **interrupteur** (piste couleur du texte quand actif).
@@ -114,7 +114,7 @@ Une icône seulement si elle distingue (pas d'icône répétée sur trois bouton
 - **Graphiques** : barres fines, extrémité arrondie de 4, quadrillage discret, moyenne en pointillé texte-2, bulle à l'appui ; un seul axe ; textes en couleur de texte.
 - **Feuilles** (téléphone) : montent du bas, rayon 28, poignée, fond assombri ; en sombre, la feuille est Nuit et son contenu suit la règle des cartes. Panneau à droite en tablette et web.
 - **Valeur pré-remplie** : toujours dire d'où elle vient.
-- **Navigation** : barre d'onglets (5 colonnes, 12 de marge, actif en couleur de texte Semibold, inactifs texte-3), rail, barre latérale (actif : voile de la couleur du texte 8 % / 10 %). Un libellé d'onglet trop long pour sa colonne rétrécit un peu, il n'est jamais coupé (« Aujourd'hui » à 320 de large).
+- **Navigation** : barre d'onglets (5 colonnes, 12 de marge, actif en couleur de texte Semibold, inactifs texte-3), rail, barre latérale (actif : voile de la couleur du texte à 12 %). Un libellé d'onglet trop long pour sa colonne rétrécit un peu, il n'est jamais coupé (« Aujourd'hui » à 320 de large).
 
 **Dans le code** : tout est dans `serelina/clients/ui`, paquets `theme` (jetons) et `components`. La page de démonstration (`showcase`) les montre tous : dans une version de test, appui long sur le logo de l'écran de bienvenue. Les icônes se régénèrent avec `serelina/clients/ui/tools/icones.py`.
 

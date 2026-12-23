@@ -1,6 +1,5 @@
 package fr.candelaresi.serelina.ui.main
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +23,7 @@ import fr.candelaresi.serelina.ui.components.Avatar
 import fr.candelaresi.serelina.ui.components.AvatarSize
 import fr.candelaresi.serelina.ui.components.Icon
 import fr.candelaresi.serelina.ui.components.ListDivider
+import fr.candelaresi.serelina.ui.components.menuPressArea
 import fr.candelaresi.serelina.ui.components.pressArea
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.SEPARATOR
@@ -65,8 +65,7 @@ internal fun PeopleList(data: MainData, menu: Boolean, onPerson: (MePerson) -> U
     Group(Res.string.people_parents, data.people.parents, data, menu, onPerson)
     Box(Modifier.padding(top = Space.xs)) { ListDivider() }
     Row(
-        Modifier.fillMaxWidth().heightIn(min = Sizes.touch).padding(top = Space.xs)
-            .pressArea(Modifier.clickable(role = Role.Button, onClick = onSettings)).padding(horizontal = Space.xs),
+        Modifier.fillMaxWidth().padding(top = Space.xs).heightIn(min = Sizes.touch).rowPress(menu, Modifier.clickable(role = Role.Button, onClick = onSettings)),
         Arrangement.spacedBy(Space.m),
         Alignment.CenterVertically,
     ) {
@@ -76,6 +75,9 @@ internal fun PeopleList(data: MainData, menu: Boolean, onPerson: (MePerson) -> U
     }
 }
 
+/** Le voile d'une ligne, et la marge de son contenu, la même que celle des titres de groupe. */
+private fun Modifier.rowPress(menu: Boolean, press: Modifier) = if (menu) menuPressArea(press) else pressArea(press).padding(horizontal = Space.xs)
+
 private fun avatarSize(menu: Boolean) = if (menu) AvatarSize.Small else AvatarSize.Medium
 
 @Composable
@@ -83,7 +85,7 @@ private fun Group(label: StringResource, persons: List<MePerson>, data: MainData
     if (persons.isEmpty()) return
     Text(
         stringResource(label),
-        Modifier.padding(horizontal = Space.xs, vertical = 6.dp).semantics { heading() },
+        Modifier.padding(horizontal = if (menu) Space.m else Space.xs, vertical = 6.dp).semantics { heading() },
         color = Serelina.colors.text2,
         style = if (menu) Serelina.type.label else Serelina.type.labelStrong,
     )
@@ -98,11 +100,9 @@ private fun PersonRow(person: MePerson, selected: Boolean, detail: String, menu:
     val shown = shownPerson(person)
     Row(
         Modifier.fillMaxWidth().heightIn(min = Sizes.row)
-            .pressArea(
-                Modifier.clickable(role = Role.Button, onClick = onClick).semantics { this.selected = selected }
-                    .then(if (selected && menu) Modifier.background(Serelina.colors.selected) else Modifier),
-            )
-            .padding(horizontal = Space.xs, vertical = 6.dp),
+            // La coche et le gras disent qui est affiché. Un fond gris passerait pour le survol d'une autre ligne.
+            .rowPress(menu, Modifier.clickable(role = Role.Button, onClick = onClick).semantics { this.selected = selected })
+            .padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(Space.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {

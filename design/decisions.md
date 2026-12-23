@@ -168,6 +168,7 @@
 - (C-203) Le rappel d'un minuteur ne s'affiche pas sur Aujourd'hui, qui a déjà sa carte. En moyen, il est en haut du contenu (H9.9), pas en bas.
 - (C-205) « Changer de personne » n'écrit pas « médicaments » à côté d'un parent (H1.12) : la fonction est ouverte à tous, le mot n'apprendrait rien. Sans anneau autour de l'avatar choisi, comme en H5.7 : la coche suffit.
 - (C-205) Au survol et à l'appui, le fond du retour fait 32 de haut, pour ne pas toucher le titre (essai de Thomas du 23 déc.) ; le doigt garde 48.
+- (C-205) Dans un menu, le voile d'une ligne reste à 8 du bord et ses coins suivent ceux du menu. La personne affichée se reconnaît à la coche et au gras, sans fond gris (H10.8 en avait un) : au survol d'une autre ligne, on aurait cru deux choix (essai de Thomas du 23 déc.).
 - (C-205) Un sélecteur segmenté qui prend toute la largeur la partage à parts égales : « Automatique / Fixe » et « Parent / Aidant » compris.
 - (C-205) En large, « Changer de personne » est un menu au-dessus du bloc en bas de la barre latérale (H10.8), pas un panneau.
 - (C-205) En large, le rappel d'un minuteur dans la barre latérale a un bouton « Arrêter » (absent des planches ; à juger par Thomas dans l'app).

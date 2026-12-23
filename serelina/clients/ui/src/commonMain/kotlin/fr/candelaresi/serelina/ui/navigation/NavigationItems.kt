@@ -1,6 +1,9 @@
 package fr.candelaresi.serelina.ui.navigation
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +17,7 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,14 +59,18 @@ internal fun StackedTab(
 ) {
     val color = if (faded) idle.copy(alpha = idle.alpha * FADED) else if (selected) Serelina.colors.text else idle
     val label = stringResource(tab.label)
+    val touches = remember { MutableInteractionSource() }
     Column(
-        modifier.clip(Shapes.field).selectable(selected, role = Role.Tab, onClick = onClick).padding(vertical = Space.xs),
+        modifier.clip(Shapes.field)
+            .selectable(selected, touches, if (veil) null else LocalIndication.current, role = Role.Tab, onClick = onClick)
+            .padding(vertical = Space.xs),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(if (veil) Space.xs else 3.dp, Alignment.CenterVertically),
     ) {
         if (veil) {
             Box(
-                Modifier.size(56.dp, 32.dp)
+                // Le survol et l'appui prennent la forme du voile de l'onglet choisi.
+                Modifier.size(56.dp, 32.dp).clip(Shapes.pill).indication(touches, LocalIndication.current)
                     .then(if (selected) Modifier.background(Serelina.colors.selected, Shapes.pill) else Modifier),
                 contentAlignment = Alignment.Center,
             ) { Icon(tab.icon, label = null, color = color) }
