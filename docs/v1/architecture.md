@@ -71,7 +71,7 @@ DDD léger pendant la v1.0, DDD complet après (décision du 2026-12-15) : voir 
 
 - **Gradle (Kotlin DSL)** avec le wrapper versionné, un *version catalog* (`libs.versions.toml`) et un dossier `build-logic` pour ne pas répéter la configuration dans chaque module.
 - **JDK** : la version LTS courante, la même en local, en CI et dans l'image (B-005 fixe les versions et leur suivi).
-- **iOS** : la CI compile l'app sans signature, au merge et à la demande, sur un Mac de GitHub (gratuit pour un dépôt public ; décision changée le 2026-12-22 avec C-201, avant, elle ne la compilait pas). L'installation sur un iPhone se fait depuis le Mac de Thomas (Xcode).
+- **iOS** : la CI compile l'app sans signature, à la demande seulement, sur un Mac de GitHub (gratuit pour un dépôt public, mais souvent indisponible : à chaque merge, `main` passait au rouge sans rapport avec le code, d'où le changement du 2026-12-23). L'installation sur un iPhone se fait depuis le Mac de Thomas (Xcode).
 - **Web** : la cible Wasm produit des fichiers statiques, servis par une petite image (serveur HTTP statique non root).
 - La 0.20 garde npm, `node --test` et son `Dockerfile`.
 

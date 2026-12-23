@@ -171,7 +171,7 @@ Les cartes du lot 0 produisent des documents dans `docs/v1/` que Thomas relit et
 ## Lot 3 — Les clients (Kotlin, Compose Multiplatform)
 
 ### C-201 · Projet Kotlin Multiplatform — M
-- Projets Android, iOS (compilé sur le Mac de Thomas), web (Wasm, bêta assumée), bibliothèque commune ; CI qui compile Android et web, et l'iPhone au merge ; retrait de l'onde Material sur iOS (une ligne de réglage). Un premier écran affiche la version du serveur (`GET /v1/version`, jalon J1).
+- Projets Android, iOS (compilé sur le Mac de Thomas), web (Wasm, bêta assumée), bibliothèque commune ; CI qui compile Android et web, et l'iPhone à la demande ; retrait de l'onde Material sur iOS (une ligne de réglage). Un premier écran affiche la version du serveur (`GET /v1/version`, jalon J1).
 - **Dépend de** : B-101 (il s'ajoute au build Gradle de `serelina/` créé par le squelette).
 
 ### C-202 · Design system en Compose — L
