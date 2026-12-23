@@ -40,22 +40,24 @@ class DisplayPreferencesService(private val access: HouseholdAccess, private val
         return access.inMemberHousehold(accountId, rawHouseholdId) { member ->
             lockDisplayPreferences(member.householdId, accountId)
             val current = displayPreferences(member.householdId, accountId)
-            val cards = request.todayCards ?: current.toBody().todayCards
-            val raw = current.toBody().let { kept ->
-                RawDisplayPreferences(
-                    todayMode = cards.mode,
-                    todayOrder = cards.order,
-                    todayHidden = cards.hidden,
-                    trendCharts = request.trendCharts ?: kept.trendCharts,
-                    dismissedSuggestions = request.dismissedSuggestions ?: kept.dismissedSuggestions,
-                )
-            }
+            val raw = merged(current.toBody(), request)
             DisplayPreferences.problemWith(raw)?.let { (field, message) -> invalid(field, message) }
             val displayed = request.displayedPersonId?.let { displayablePerson(member, it) } ?: current.displayedPersonId
             val prefs = DisplayPreferences.trusted(raw, displayed)
             saveDisplayPreferences(member.householdId, accountId, prefs, now)
             prefs.toBody()
         }
+    }
+
+    private fun merged(kept: DisplayPreferencesBody, request: PatchDisplayPreferencesRequest): RawDisplayPreferences {
+        val cards = request.todayCards ?: kept.todayCards
+        return RawDisplayPreferences(
+            todayMode = cards.mode,
+            todayOrder = cards.order,
+            todayHidden = cards.hidden,
+            trendCharts = request.trendCharts ?: kept.trendCharts,
+            dismissedSuggestions = request.dismissedSuggestions ?: kept.dismissedSuggestions,
+        )
     }
 
     private fun JdbcTransaction.displayablePerson(member: MembershipRow, rawId: String): PersonId {

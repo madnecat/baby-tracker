@@ -22,6 +22,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import fr.candelaresi.serelina.ui.components.Appearing
 import fr.candelaresi.serelina.ui.theme.Space
 
 /** Le nombre de colonnes, d'après la place qu'il reste à l'écran : le panneau de droite en prend (planches H9.2 à H9.5). */

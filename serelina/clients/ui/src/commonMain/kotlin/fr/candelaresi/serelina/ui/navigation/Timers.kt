@@ -27,9 +27,9 @@ import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.time.Chrono
 import fr.candelaresi.serelina.ui.time.chronoText
 
-/** Un minuteur en cours, à rappeler hors d'Aujourd'hui. Deux au plus en même temps. [id] : sa saisie. */
+/** Un minuteur en cours, à rappeler hors d'Aujourd'hui. Deux au plus en même temps. [id] : sa saisie. [stopping] : son arrêt est parti. */
 @Immutable
-internal data class RunningTimer(val id: String, val kind: TimerKind, val title: String, val chrono: Chrono)
+internal data class RunningTimer(val id: String, val kind: TimerKind, val title: String, val chrono: Chrono, val stopping: Boolean = false)
 
 private val ReminderShape = RoundedCornerShape(16.dp)
 
@@ -49,7 +49,7 @@ internal fun MiniTimers(
 
 @Composable
 private fun MiniTimer(timer: RunningTimer, onOpen: () -> Unit, onStop: () -> Unit) =
-    MiniTimerBar(timer.kind, timer.title, chronoText(timer.chrono), onOpen, onStop)
+    MiniTimerBar(timer.kind, timer.title, chronoText(timer.chrono), onOpen, onStop, stopping = timer.stopping)
 
 /** Large : le rappel dans la barre latérale. Il mène à Aujourd'hui (Ref-Navigation, § 2) ; son bouton arrête, comme au téléphone. */
 @Composable
@@ -70,5 +70,5 @@ private fun TimerReminder(timer: RunningTimer, onOpen: () -> Unit, onStop: () ->
         }
         Text(chronoText(timer.chrono), style = Serelina.type.figure)
     }
-    StopButton(onStop)
+    StopButton(onStop, timer.stopping)
 }

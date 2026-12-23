@@ -7,6 +7,7 @@ import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.ui.ModelTest
 import fr.candelaresi.serelina.ui.api.AccountSession
 import fr.candelaresi.serelina.ui.api.FakeServer
+import fr.candelaresi.serelina.ui.api.PersonKey
 import fr.candelaresi.serelina.ui.api.SerelinaApi
 import fr.candelaresi.serelina.ui.api.error
 import fr.candelaresi.serelina.ui.api.json

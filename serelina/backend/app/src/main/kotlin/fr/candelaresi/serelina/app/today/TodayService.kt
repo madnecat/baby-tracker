@@ -10,12 +10,15 @@ import fr.candelaresi.serelina.app.medication.medicationViews
 import fr.candelaresi.serelina.app.person.personIdOf
 import fr.candelaresi.serelina.contract.TodayResponse
 import fr.candelaresi.serelina.domain.AccountId
+import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.domain.contraction.ContractionSeries
 import fr.candelaresi.serelina.domain.day.NightRange
 import fr.candelaresi.serelina.domain.event.EventType
+import fr.candelaresi.serelina.domain.medication.Medication
 import fr.candelaresi.serelina.domain.person.Feature
 import fr.candelaresi.serelina.domain.person.PersonKind
 import fr.candelaresi.serelina.domain.today.Last24h
+import fr.candelaresi.serelina.persistence.household.EventRow
 import fr.candelaresi.serelina.persistence.household.activeMedications
 import fr.candelaresi.serelina.persistence.household.contractions
 import fr.candelaresi.serelina.persistence.household.displayPreferences
@@ -30,6 +33,7 @@ import fr.candelaresi.serelina.persistence.household.personEvents
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
+import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 
 /**
  * L'écran Aujourd'hui (B-112 ; api.md « Aujourd'hui », H1.1 à H1.14) : lire en une transaction, puis mettre en cartes
@@ -63,8 +67,7 @@ class TodayService(private val access: HouseholdAccess, private val clock: Clock
                 } else {
                     emptyList()
                 },
-                dosed = (history.filter { it.event.startedAt >= now.minus(Last24h.LENGTH) } + listOfNotNull(latest[EventType.MEDICATION]))
-                    .mapNotNull { it.event.medicationId }.distinct().mapNotNull { findMedication(household, it)?.medication },
+                dosed = dosedMedications(household, history, latest, now),
                 contractions = if (Feature.CONTRACTIONS in person.features) ContractionSeries.group(contractions(household, personId)) else emptyList(),
                 freezer = FreezerSnapshot(freezerBags(household), row.timezone, now),
                 preferences = displayPreferences(household, accountId),
@@ -72,6 +75,15 @@ class TodayService(private val access: HouseholdAccess, private val clock: Clock
         }
         return TodayCards(data).response()
     }
+
+    /** Les médicaments donnés dans ce que l'écran montre, même retirés depuis : leur nom est sur la frise et la température. */
+    private fun JdbcTransaction.dosedMedications(
+        household: HouseholdId,
+        history: List<EventRow>,
+        latest: Map<EventType, EventRow>,
+        now: Instant,
+    ): List<Medication> = (history.filter { it.event.startedAt >= now.minus(Last24h.LENGTH) } + listOfNotNull(latest[EventType.MEDICATION]))
+        .mapNotNull { it.event.medicationId }.distinct().mapNotNull { findMedication(household, it)?.medication }
 
     private companion object {
         val LATEST_TYPES = listOf(

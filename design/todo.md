@@ -22,6 +22,9 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et 
 
 #### C-206 (Saisie)
 
+- (C-205) les cartes « À venir » et « Médicaments » d'Aujourd'hui n'ouvrent rien (H1.14 dessine un « › ») : les brancher sur la liste des médicaments.
+- (C-205) `EntryTiles` et `BottleForm` viennent encore de la page de démonstration : les remplacer par les vraies feuilles.
+- (C-205) `ChildSex`, `BirthDateFields` et `SexChoice` sont dans `onboarding` alors que d'autres écrans s'en servent : les sortir dans un paquet à eux.
 - (C-205) feuille de fin de tétée (H2.6) : à faire ici. « Arrêter » enregistre déjà la tétée et sa carte disparaît d'Aujourd'hui ; la feuille doit s'ouvrir à ce moment-là.
 - (C-205) les boutons « Biberon » et « Couche » de l'écran de nuit ouvrent encore une feuille provisoire (`MainPanels.kt`).
 - (C-204) H7.3 sexies « Le + sans enfant » : à faire ici ; sans enfant, le + ouvre pour l'instant la feuille provisoire.
@@ -40,6 +43,7 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et 
 
 #### C-207 (Journal)
 
+- (C-205) les cartes « Résumé de la nuit » et « Dernières fois » d'Aujourd'hui n'ouvrent rien : dire si elles mènent au Journal, filtré ou non.
 - (C-202) frises du Journal : à écrire avec cet écran, qui fournit leurs données.
 - (C-203) le Journal se sépare en liste et détail dès 500 de large.
 - (C-202) petite taille du sélecteur segmenté (13/600, marge 7), aussi pour C-208 (Tendances).

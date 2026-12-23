@@ -1,6 +1,6 @@
-package fr.candelaresi.serelina.ui.today
+package fr.candelaresi.serelina.ui.components
 
-import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,6 +26,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import fr.candelaresi.serelina.ui.event.start
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /** Le temps que met une ligne à prendre sa nouvelle place. */
@@ -76,7 +78,7 @@ internal fun <T : Any> ReorderableColumn(items: List<T>, onReorder: (List<T>) ->
             order.forEach { item ->
                 val element = placed.getValue(item)
                 val y = when {
-                    item == state.dragged -> state.dragTop.value.roundToInt()
+                    item == state.dragged -> state.dragTop.roundToInt()
                     state.dragged == null -> natural
                     else -> tops.getValue(item).value
                 }
@@ -96,7 +98,11 @@ private class ReorderState<T : Any>(private val coroutines: CoroutineScope) {
     var dragged by mutableStateOf<T?>(null)
         private set
     val heights = mutableStateMapOf<T, Int>()
-    val dragTop = Animatable(0f)
+
+    /** Écrit tout de suite : le premier déplacement arrive dans le même événement que le début du geste. */
+    var dragTop by mutableFloatStateOf(0f)
+        private set
+    private var settling: Job? = null
 
     private var given = emptyList<T>()
 
@@ -111,16 +117,16 @@ private class ReorderState<T : Any>(private val coroutines: CoroutineScope) {
     fun topOf(item: T): Int = order.takeWhile { it != item }.sumOf { heights[it] ?: 0 }
 
     fun start(item: T) {
-        val top = topOf(item).toFloat()
+        settling?.cancel()
+        dragTop = topOf(item).toFloat()
         dragged = item
-        coroutines.launch { dragTop.snapTo(top) }
     }
 
     fun dragBy(amount: Float) {
         val item = dragged ?: return
         val height = heights[item] ?: return
-        val top = (dragTop.targetValue + amount).coerceIn(0f, (heights.values.sum() - height).toFloat())
-        coroutines.launch { dragTop.snapTo(top) }
+        val top = (dragTop + amount).coerceIn(0f, (heights.values.sum() - height).toFloat())
+        dragTop = top
         // Elle prend la place d'une voisine dès qu'elle en a passé le milieu.
         val index = order.indexOf(item)
         val next = order.getOrNull(index + 1)
@@ -133,10 +139,10 @@ private class ReorderState<T : Any>(private val coroutines: CoroutineScope) {
 
     fun drop(onReorder: (List<T>) -> Unit) {
         val item = dragged ?: return
-        coroutines.launch {
-            dragTop.animateTo(topOf(item).toFloat(), tween(MOVE_MILLIS))
+        if (order != given) onReorder(order)
+        settling = coroutines.launch {
+            animate(dragTop, topOf(item).toFloat(), animationSpec = tween(MOVE_MILLIS)) { value, _ -> dragTop = value }
             dragged = null
-            if (order != given) onReorder(order)
         }
     }
 

@@ -90,7 +90,7 @@ private class SampleDay(private val personId: String, private val now: Instant) 
         val editable = (order + listOf("nightSummary", "nextSleep", "last24h", "lastTimes", "upcoming")).distinct() - case.cards.hidden.toSet()
         val fever = listOf("fever").takeIf { case.fever }.orEmpty()
         val freezer = listOf(if (case.caregiver) "freezer" else "freezerExpiring")
-        return response(fever + editable + freezer, case.timers).copy(
+        return response(fever + (if (case.caregiver) editable - "nightSummary" - "upcoming" else editable) + freezer, case.timers).copy(
             fever = FeverCard(384, ago(1), DoseResponse(name = "Paracétamol", presetKey = "paracetamol", givenAt = ago(0, 15))).takeIf { case.fever },
             nightSummary = summary.takeIf { case.moment == SampleMoment.Morning },
             nextSleep = NextSleepCard(

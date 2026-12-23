@@ -1,25 +1,46 @@
 package fr.candelaresi.serelina.ui.today
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.contract.TodayResponse
 import fr.candelaresi.serelina.ui.api.problem
+import fr.candelaresi.serelina.ui.components.Appearing
+import fr.candelaresi.serelina.ui.components.Fading
+import fr.candelaresi.serelina.ui.components.Icon
 import fr.candelaresi.serelina.ui.components.ShownPerson
-import fr.candelaresi.serelina.ui.components.TextAction
+import fr.candelaresi.serelina.ui.components.cardSurface
+import fr.candelaresi.serelina.ui.loading.NothingYet
+import fr.candelaresi.serelina.ui.loading.RefusedNote
+import fr.candelaresi.serelina.ui.loading.StaleNote
 import fr.candelaresi.serelina.ui.navigation.AppScreen
+import fr.candelaresi.serelina.ui.navigation.LocalScreenContext
 import fr.candelaresi.serelina.ui.navigation.ScrollingColumn
+import fr.candelaresi.serelina.ui.navigation.WindowClass
 import fr.candelaresi.serelina.ui.onboarding.ChildSex
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.cards_edit
+import fr.candelaresi.serelina.ui.resources.first_day_title
+import fr.candelaresi.serelina.ui.resources.ic_arrow_down
 import fr.candelaresi.serelina.ui.resources.ic_sliders_horizontal
 import fr.candelaresi.serelina.ui.resources.tab_today
+import fr.candelaresi.serelina.ui.theme.OnCard
+import fr.candelaresi.serelina.ui.theme.Serelina
+import fr.candelaresi.serelina.ui.theme.Shapes
+import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.time.currentMinute
 import fr.candelaresi.serelina.ui.today.cards.LocalChildSex
 import kotlin.time.Instant
@@ -33,32 +54,52 @@ internal class TodayPerson(val shown: ShownPerson, val adult: Boolean, val sex: 
 
 /**
  * « Aujourd'hui » (planches H1.1 à H1.21, H9.2 à H9.4, H10.10) : les cartes dans l'ordre du serveur, ou l'écran de nuit.
- * Sans état ni appel : [state] vient de [TodayModel], ou de la page de démonstration. [banner] : l'annonce
- * en cours, qui attend le matin pour s'afficher.
+ * Sans état ni appel : [state] vient de [TodayModel], ou de la page de démonstration. [night] : le thème Nuit est posé,
+ * peut-être avant la première réponse. [banner] : l'annonce en cours, qui attend le matin pour s'afficher.
  */
 @Composable
-internal fun TodayScreen(person: TodayPerson, state: TodayState, actions: TodayActions, doors: TodayDoors, banner: @Composable () -> Unit = {}) =
-    CompositionLocalProvider(LocalChildSex provides person.sex) {
-        val now = currentMinute()
-        val night = state.today?.night
-        if (night != null) {
-            NightScreen(person, state, night, now, actions, doors)
-        } else {
-            AppScreen(stringResource(Res.string.tab_today), overline = todayOverline(person.reader(), now)) {
-                ScrollingColumn {
-                    if (person.caregiver != null) CaregiverTag(person.caregiver)
-                    banner()
-                    DayContent(person, state, now, actions, doors)
+internal fun TodayScreen(
+    person: TodayPerson,
+    state: TodayState,
+    actions: TodayActions,
+    doors: TodayDoors,
+    night: Boolean = state.night,
+    banner: @Composable () -> Unit = {},
+) = CompositionLocalProvider(LocalChildSex provides person.sex) {
+    val now = currentMinute()
+    val block = state.today?.night
+    when {
+        block != null -> NightScreen(person, state, block, now, actions, doors)
+        night && state.today == null -> NightNotRead(person, state, now, actions)
+        else -> DayScreen(person, state, now, actions, doors, banner)
+    }
+}
+
+@Composable
+private fun DayScreen(person: TodayPerson, state: TodayState, now: Instant, actions: TodayActions, doors: TodayDoors, banner: @Composable () -> Unit) =
+    AppScreen(stringResource(Res.string.tab_today), overline = todayOverline(person.reader(), now)) {
+        Column(Modifier.fillMaxSize()) {
+            ScrollingColumn(Modifier.weight(1f)) {
+                if (person.caregiver != null) CaregiverTag(person.caregiver)
+                banner()
+                RefusedNote(state.refused)
+                state.today?.let { StaleNote(Instant.parse(it.serverNow), state.problem, actions::retry) }
+                Fading(state, key = { it.today != null }) { shown ->
+                    if (shown.today == null) NothingYet(shown.problem, actions::retry) else DayCards(person, shown.today, now, actions, doors)
                 }
+            }
+            val firstDay = state.today?.let { TodayCard.FirstDay in TodayCard.shownIn(it) } ?: false
+            if (LocalScreenContext.current.window == WindowClass.Compact && person.caregiver == null) {
+                Appearing(Unit.takeIf { firstDay }) { ArrowToLog() }
             }
         }
     }
 
 @Composable
-private fun DayContent(person: TodayPerson, state: TodayState, now: Instant, actions: TodayActions, doors: TodayDoors) {
-    RefusedNote(state.refused)
-    val today = state.today ?: return NothingYet(state.problem, actions::retry)
-    if (state.problem != null) StaleNote(today, state.problem, actions::retry)
+private fun DayCards(person: TodayPerson, today: TodayResponse, now: Instant, actions: TodayActions, doors: TodayDoors) = Column(
+    Modifier.fillMaxWidth(),
+    Arrangement.spacedBy(Space.m),
+) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val columns = columnsFor(maxWidth)
         CardGrid(rememberShownCards(today), columns, stripInColumn = person.caregiver != null) {
@@ -82,8 +123,22 @@ private class CardHistory {
     fun update(today: TodayResponse): List<ShownCard> = cards.updatedWith(today).also { cards = it }
 }
 
-/** « Modifier les cartes », sous la dernière (planche H1.1). */
+/** « Modifier les cartes », dans un bloc sous la dernière (planche H1.9). */
 @Composable
-private fun EditCardsButton(onClick: () -> Unit) = Box(Modifier.fillMaxWidth(), Alignment.Center) {
-    TextAction(stringResource(Res.string.cards_edit), onClick, icon = Res.drawable.ic_sliders_horizontal)
+private fun EditCardsButton(onClick: () -> Unit) = OnCard {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).cardSurface(Shapes.pill, onClick).padding(horizontal = Space.l, vertical = Space.s),
+        Arrangement.spacedBy(Space.s, Alignment.CenterHorizontally),
+        Alignment.CenterVertically,
+    ) {
+        Icon(Res.drawable.ic_sliders_horizontal, label = null, size = 18.dp)
+        Text(stringResource(Res.string.cards_edit), style = Serelina.type.button)
+    }
+}
+
+/** « Tout commence avec le + », juste au-dessus de lui, tant que rien n'a jamais été noté (planche H7.7). */
+@Composable
+private fun ArrowToLog() = Column(Modifier.fillMaxWidth().padding(vertical = Space.s), Arrangement.spacedBy(Space.xs), Alignment.CenterHorizontally) {
+    Text(stringResource(Res.string.first_day_title), style = Serelina.type.labelStrong)
+    Icon(Res.drawable.ic_arrow_down, label = null, size = 20.dp)
 }

@@ -46,7 +46,12 @@
 - « Il y a… » se compte depuis la fin, pour une tétée, un sommeil ou une contraction. Contractions : seulement des faits (« écart 11 → 5 min »), ni « plus rapprochées », ni « irrégulières ».
 - La nuit, un geste par appui (Thomas, 22 déc.) : pendant un sommeil, le seul bouton est « Réveil » ; la tétée se lance ensuite. Une tétée n'arrête jamais un sommeil toute seule. Pendant une tétée, le chrono remplace « Dernière tétée », sans question sur la qualité à l'arrêt.
 - L'annonce s'affiche en haut d'Aujourd'hui pour tous les membres et sur l'accueil sans connexion ; cachée la nuit. La carte s'appelle « Température », jamais « Fièvre ».
-- (C-205) Une carte sans détail (« Prochain sommeil ») ne réagit pas à l'appui (Thomas, 22 déc.).
+- (C-205) Une carte sans détail ne réagit pas à l'appui (Thomas, 22 déc.) : « Prochain sommeil », et « Résumé de la nuit », « Dernières fois », « À venir » et « Médicaments », dont le détail n'est pas dessiné.
+- (C-205) Le résumé de la nuit n'apparaît pas tant que rien n'a jamais été noté.
+- (C-205) Les heures d'une liste ont toujours deux chiffres (« 06:30 », « endormie à 01:52 ») : les planches se contredisent.
+- (C-205) Un aidant lit « éveillée depuis 1 h 35 » (H1.11), pas « réveillée à 13:50 » (H5.8) : l'heure se compte sans calcul.
+- (C-205) En large, la carte Température mène à la courbe (« Courbe › ») au lieu de « si besoin » (H9.2, H9.4).
+- (C-205) Un bouton touché montre qu'il attend jusqu'à ce que l'écran soit à jour ; pendant ce temps, les autres boutons attendent aussi.
 - (C-205) Trois états, modèle des autres écrans : premier chargement ; échec sans rien à montrer, avec « Réessayer » ; dernière réponse gardée, avec l'heure à laquelle elle a été reçue.
 - (C-205) Grands écrans : les cartes se rangent en colonnes, chacune dans la colonne la plus courte ; la frise prend toute la largeur.
 - (C-205) La frise place ses heures à leur vraie position (les planches les espacent également).
@@ -158,6 +163,7 @@
 - (C-203) Panneau à côté seulement s'il reste au moins 360 à l'écran, donc à partir de 1024 ; entre 840 et 1024, il passe par-dessus. Liste et détail côte à côte dès que l'écran a 500 de large, panneau et barre déduits.
 - (C-203) Chaque onglet garde ses écrans ouverts ; toucher l'onglet déjà affiché ramène à son premier écran. Android : le retour depuis un autre onglet mène d'abord à Aujourd'hui.
 - (C-203) Le rappel d'un minuteur ne s'affiche pas sur Aujourd'hui, qui a déjà sa carte. En moyen, il est en haut du contenu (H9.9), pas en bas.
+- (C-205) « Changer de personne » n'écrit pas « médicaments » à côté d'un parent (H1.12) : la fonction est ouverte à tous, le mot n'apprendrait rien. Sans anneau autour de l'avatar choisi, comme en H5.7 : la coche suffit.
 - (C-205) En large, « Changer de personne » est un menu au-dessus du bloc en bas de la barre latérale (H10.8), pas un panneau.
 - (C-205) En large, le rappel d'un minuteur dans la barre latérale a un bouton « Arrêter » (absent des planches ; à juger par Thomas dans l'app).
 - (C-203) Un aidant garde l'avatar en haut à droite à toutes les tailles, même en large (absent de H10.10) : c'est son seul accès aux Réglages.

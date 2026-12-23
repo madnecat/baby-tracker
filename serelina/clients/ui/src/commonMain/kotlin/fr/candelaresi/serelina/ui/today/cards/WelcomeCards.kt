@@ -12,6 +12,10 @@ import fr.candelaresi.serelina.contract.BirthCard
 import fr.candelaresi.serelina.contract.SuggestionCard
 import fr.candelaresi.serelina.ui.components.ButtonSize
 import fr.candelaresi.serelina.ui.components.Card
+import fr.candelaresi.serelina.ui.components.CardHeader
+import fr.candelaresi.serelina.ui.components.CardHint
+import fr.candelaresi.serelina.ui.components.CardLabel
+import fr.candelaresi.serelina.ui.components.CardTitle
 import fr.candelaresi.serelina.ui.components.EqualRow
 import fr.candelaresi.serelina.ui.components.Icon
 import fr.candelaresi.serelina.ui.components.PrimaryButton
@@ -35,6 +39,8 @@ import fr.candelaresi.serelina.ui.resources.suggestion_once
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.time.dayAndMonth
 import fr.candelaresi.serelina.ui.time.spokenTime
+import fr.candelaresi.serelina.ui.today.TodayActions
+import fr.candelaresi.serelina.ui.today.TodayButton
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
@@ -63,7 +69,7 @@ internal fun BirthCard(birth: BirthCard, onOpen: (() -> Unit)?, modifier: Modifi
 
 /** « Nuit et siestes », proposée une seule fois (planche H1.6). */
 @Composable
-internal fun SuggestionCard(suggestion: SuggestionCard, child: String, onAnswer: (Boolean) -> Unit, modifier: Modifier = Modifier) = Card(modifier) {
+internal fun SuggestionCard(suggestion: SuggestionCard, child: String, actions: TodayActions, modifier: Modifier = Modifier) = Card(modifier) {
     CardHeader(stringResource(Res.string.suggestion), Res.drawable.ic_sparkles) { CardLabel(stringResource(Res.string.suggestion_once)) }
     Text(stringResource(Res.string.suggestion_night, child), style = Serelina.type.title)
     CardLabel(
@@ -74,7 +80,7 @@ internal fun SuggestionCard(suggestion: SuggestionCard, child: String, onAnswer:
         ),
     )
     EqualRow(Modifier.padding(top = 6.dp)) {
-        SecondaryButton(stringResource(Res.string.suggestion_later), { onAnswer(false) }, size = ButtonSize.Card)
-        PrimaryButton(stringResource(Res.string.suggestion_enable), { onAnswer(true) }, size = ButtonSize.Card)
+        SecondaryButton(stringResource(Res.string.suggestion_later), { actions.answerSuggestion(false) }, size = ButtonSize.Card, busy = actions.busy == TodayButton.Suggestion(false))
+        PrimaryButton(stringResource(Res.string.suggestion_enable), { actions.answerSuggestion(true) }, size = ButtonSize.Card, busy = actions.busy == TodayButton.Suggestion(true))
     }
 }

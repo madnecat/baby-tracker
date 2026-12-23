@@ -5,6 +5,8 @@ import fr.candelaresi.serelina.contract.LiveKind
 import fr.candelaresi.serelina.contract.LiveNotice
 import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.api.ApiResult
+import fr.candelaresi.serelina.ui.api.problem
+import fr.candelaresi.serelina.ui.event.kind
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -13,6 +15,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Ce qu'un écran affiche. Ni [value] ni [problem] : le premier chargement est en cours.
@@ -38,10 +42,13 @@ internal class LiveResource<T>(
     /** Une seule place : dix avis pendant un chargement n'en déclenchent qu'un de plus. */
     private val requests = Channel<Unit>(Channel.CONFLATED)
 
+    /** Une lecture à la fois : une réponse ancienne n'écrase jamais une plus récente. */
+    private val reading = Mutex()
+
     init {
         scope.launch { notices.filter { it.kind == LiveKind.READY || concerns(it) }.collect { reload() } }
         scope.launch {
-            for (request in requests) current.value = current.value.after(load())
+            for (request in requests) refresh()
         }
         reload()
     }
@@ -50,6 +57,9 @@ internal class LiveResource<T>(
     fun reload() {
         requests.trySend(Unit)
     }
+
+    /** Pareil, mais attend la nouvelle réponse : un bouton reste occupé jusqu'à ce que l'écran soit à jour. */
+    suspend fun refresh() = reading.withLock { current.value = current.value.after(load()) }
 }
 
 private fun <T> Resource<T>.after(result: ApiResult<T>): Resource<T> = when (result) {

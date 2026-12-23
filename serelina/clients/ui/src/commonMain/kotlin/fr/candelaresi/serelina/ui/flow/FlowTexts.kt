@@ -58,11 +58,11 @@ internal fun FlowMessage(icon: DrawableResource, text: AnnotatedString, detail: 
 }
 
 /** [text] avec chaque valeur de [strong] en gras : une adresse, un prénom. */
-internal fun emphasized(text: String, vararg strong: String): AnnotatedString = buildAnnotatedString {
+internal fun emphasized(text: String, vararg strong: String, weight: FontWeight = FontWeight.Bold): AnnotatedString = buildAnnotatedString {
     append(text)
     strong.filter { it.isNotEmpty() }.forEach { value ->
         val start = text.indexOf(value)
-        if (start >= 0) addStyle(SpanStyle(fontWeight = FontWeight.Bold), start, start + value.length)
+        if (start >= 0) addStyle(SpanStyle(fontWeight = weight), start, start + value.length)
     }
 }
 

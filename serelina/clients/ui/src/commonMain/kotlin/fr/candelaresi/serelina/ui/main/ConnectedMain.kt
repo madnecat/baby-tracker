@@ -14,13 +14,13 @@ import fr.candelaresi.serelina.contract.MeHousehold
 import fr.candelaresi.serelina.contract.MeResponse
 import fr.candelaresi.serelina.ui.Area
 import fr.candelaresi.serelina.ui.AreaScope
+import fr.candelaresi.serelina.ui.api.PersonKey
 import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
 import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
 import fr.candelaresi.serelina.ui.time.timeZones
 import fr.candelaresi.serelina.ui.today.BirthModel
 import fr.candelaresi.serelina.ui.today.BirthSending
-import fr.candelaresi.serelina.ui.today.PersonKey
 import fr.candelaresi.serelina.ui.today.TodayModel
 import fr.candelaresi.serelina.ui.today.TodayState
 import fr.candelaresi.serelina.ui.units.Units
@@ -35,8 +35,8 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
     // Changer de compte ou de foyer repart de zéro.
     val account = "${me.id}/${household.id}"
     val people = remember(me, household) { People.of(me, household) }
-    val display = viewModel(key = "display/$account") { DisplayModel(app.api, scope.platform.settings, household.id) }
-    val person = people.shown(display.personId) ?: return
+    val display = viewModel(key = "display/$account") { DisplayModel(app.api, scope.platform.settings, me.id, household.id) }
+    val person = people.shown(display.personId)
     val key = PersonKey(household.id, person.id)
     val today = viewModel(key = "today/$account/${person.id}/${household.timezone}") { TodayModel(app.api, app.live, key, timeZones.get(household.timezone)) }
     val birth = viewModel(key = "birth/$account/${person.id}") { BirthModel(app.api, app.session, key) }
@@ -49,22 +49,22 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
     RefreshWhileVisible(today)
     MainScreen(
         MainData(
-            people,
-            person,
-            TodayState(answer.value, answer.problem, today.refused),
-            today.clock,
-            Units.of(me.units),
-            display.cards,
-            display.problem,
-            BirthSending(birth.sending, birth.problem),
+            people = people,
+            person = person,
+            today = TodayState(answer.value, answer.problem, today.refused),
+            clock = today.clock,
+            units = Units.of(me.units),
+            cards = display.cards,
+            cardsProblem = display.problem,
+            birth = BirthSending(birth.sending, birth.problem),
         ),
         MainActions(
-            today,
+            today = today,
             onPerson = display::show,
             onCards = { display.change(it, onSaved = today::retry) },
             onRetryCards = display::load,
             onBirth = birth::save,
-            NoChildActions(
+            noChild = NoChildActions(
                 canManage = household.role == "parent",
                 onAddChild = { scope.stack.open(Area.Child(firstSteps = false)) },
                 onJoin = { scope.stack.open(Area.Join) },

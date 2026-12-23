@@ -2,15 +2,16 @@ package fr.candelaresi.serelina.ui.event
 
 import androidx.compose.runtime.Composable
 import fr.candelaresi.serelina.contract.EventResponse
-import fr.candelaresi.serelina.ui.components.TimerKind
-import fr.candelaresi.serelina.ui.navigation.RunningTimer
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.timer_breastfeeding
 import fr.candelaresi.serelina.ui.resources.timer_breastfeeding_paused
 import fr.candelaresi.serelina.ui.resources.timer_contraction
 import fr.candelaresi.serelina.ui.resources.timer_finish
+import fr.candelaresi.serelina.ui.resources.timer_pause
+import fr.candelaresi.serelina.ui.resources.timer_resume
 import fr.candelaresi.serelina.ui.resources.timer_sleep
 import fr.candelaresi.serelina.ui.resources.timer_stop
+import fr.candelaresi.serelina.ui.resources.timer_switch
 import fr.candelaresi.serelina.ui.resources.timer_wake
 import fr.candelaresi.serelina.ui.time.tickingNow
 import kotlin.time.Duration.Companion.seconds
@@ -19,6 +20,17 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Ce qu'on fait d'un minuteur. [code] : la valeur de l'API (`TimerActionRequest`). */
 internal enum class TimerAction(val code: String) { Pause("pause"), Resume("resume"), SwitchSide("switchSide"), Stop("stop") }
+
+/** Ce qu'on peut faire d'un minuteur, dans l'ordre des planches. Seule une tétée se met en pause et change de côté : l'API n'a rien d'autre. */
+internal val EventResponse.timerActions: List<TimerAction>
+    get() = when {
+        paused -> listOf(TimerAction.Resume, TimerAction.Stop)
+        kind == EventKind.Breastfeeding -> listOf(TimerAction.Pause, TimerAction.SwitchSide, TimerAction.Stop)
+        else -> listOf(TimerAction.Stop)
+    }
+
+/** Celle du bouton plein : reprendre après une pause, sinon arrêter. */
+internal val EventResponse.mainAction: TimerAction get() = if (paused) TimerAction.Resume else TimerAction.Stop
 
 /** Deux minuteurs au plus, dans l'ordre d'[EventKind]. Un type inconnu de cette version passe en dernier. */
 internal fun List<EventResponse>.inTimerOrder() = sortedBy { it.kind?.ordinal ?: Int.MAX_VALUE }
@@ -50,14 +62,18 @@ internal fun stopLabel(event: EventResponse): String = stringResource(
     },
 )
 
-/** Son rappel sur les autres onglets. */
-@Composable
-internal fun reminderOf(event: EventResponse) =
-    RunningTimer(event.id, event.kind?.timer ?: TimerKind.Other, shortTimerTitle(event), event.chrono)
-
 /** « G 12 · D 6 min ». Relu à la seconde, comme le chrono : sinon l'un passe la minute avant l'autre. */
 @Composable
 internal fun sidesText(event: EventResponse, format: StringResource): String {
     val now = tickingNow(1.seconds)
     return stringResource(format, event.timeOn(Side.Left, now).inWholeMinutes, event.timeOn(Side.Right, now).inWholeMinutes)
+}
+
+/** Ce que dit le bouton de cette action. */
+@Composable
+internal fun actionLabel(event: EventResponse, action: TimerAction): String = when (action) {
+    TimerAction.Pause -> stringResource(Res.string.timer_pause)
+    TimerAction.Resume -> stringResource(Res.string.timer_resume)
+    TimerAction.SwitchSide -> stringResource(Res.string.timer_switch)
+    TimerAction.Stop -> stopLabel(event)
 }

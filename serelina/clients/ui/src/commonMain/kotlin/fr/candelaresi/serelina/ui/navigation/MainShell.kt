@@ -88,7 +88,7 @@ internal fun MainShell(
                 person,
                 onPerson,
                 night,
-                people = if (peopleMenu) ({ PeoplePopup(panels, navigator::closePanel) }) else null,
+                people = { PeoplePopup(peopleMenu, panels, navigator::closePanel) },
             ) { TimerReminders(reminders, onTimer, onStopTimer) }
         }
         Column(Modifier.weight(1f)) {

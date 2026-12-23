@@ -3,7 +3,9 @@ package fr.candelaresi.serelina.ui.today
 import fr.candelaresi.serelina.contract.DisplayPreferencesBody
 import fr.candelaresi.serelina.contract.PatchDisplayPreferencesRequest
 import fr.candelaresi.serelina.ui.api.ApiResult
+import fr.candelaresi.serelina.ui.api.PersonKey
 import fr.candelaresi.serelina.ui.api.SerelinaApi
+import kotlinx.datetime.plus
 
 /** La clé de la seule suggestion que cette version sait proposer : c'est aussi le nom de la fonction à activer. */
 internal const val NIGHT_AND_NAPS = "night_and_naps"
@@ -16,20 +18,23 @@ internal class NightAndNapsSuggestion(private val api: SerelinaApi, private val 
     private suspend fun enable(): ApiResult<*> {
         val enabled = api.setFeature(key.householdId, key.personId, NIGHT_AND_NAPS, true)
         if (enabled is ApiResult.Failure) return enabled
-        return changePreferences { known ->
-            known.trendCharts?.takeIf { NIGHT_AND_NAPS !in it }
-                ?.let { PatchDisplayPreferencesRequest(trendCharts = it + NIGHT_AND_NAPS) }
-        }
+        // La fonction est activée : ne pas pouvoir ranger la suggestion n'est pas un échec du bouton.
+        answered { known -> known.trendCharts?.takeIf { it.isNotEmpty() && NIGHT_AND_NAPS !in it }?.plus(NIGHT_AND_NAPS) }
+        return enabled
     }
 
-    private suspend fun dismiss() = changePreferences {
-        PatchDisplayPreferencesRequest(dismissedSuggestions = (it.dismissedSuggestions + NIGHT_AND_NAPS).distinct())
-    }
+    private suspend fun dismiss() = answered { null }
 
-    /** [change] : `null` quand il n'y a rien à changer. */
-    private suspend fun changePreferences(change: (DisplayPreferencesBody) -> PatchDisplayPreferencesRequest?): ApiResult<*> =
+    /** Répondue, elle ne revient pas, même si la fonction est retirée plus tard. [charts] : les Tendances à changer, ou `null`. */
+    private suspend fun answered(charts: (DisplayPreferencesBody) -> List<String>?): ApiResult<*> =
         when (val known = api.displayPreferences(key.householdId)) {
             is ApiResult.Failure -> known
-            is ApiResult.Success -> change(known.value)?.let { api.changeDisplayPreferences(key.householdId, it) } ?: known
+            is ApiResult.Success -> api.changeDisplayPreferences(
+                key.householdId,
+                PatchDisplayPreferencesRequest(
+                    trendCharts = charts(known.value),
+                    dismissedSuggestions = (known.value.dismissedSuggestions + NIGHT_AND_NAPS).distinct(),
+                ),
+            )
         }
 }

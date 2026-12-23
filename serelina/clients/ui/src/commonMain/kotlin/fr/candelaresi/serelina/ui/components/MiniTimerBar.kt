@@ -42,6 +42,7 @@ internal fun MiniTimerBar(
     onClick: () -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
+    stopping: Boolean = false,
 ) {
     OnCard {
         Row(
@@ -56,14 +57,14 @@ internal fun MiniTimerBar(
             DataMark(kind)
             Text(title, Modifier.weight(1f), style = Serelina.type.body, maxLines = 2, overflow = TextOverflow.Ellipsis)
             TimerText(time, Serelina.type.timerBar, Serelina.colors.text)
-            StopButton(onStop)
+            StopButton(onStop, stopping)
         }
     }
 }
 
-/** Le bouton rond qui arrête un minuteur, sans mener à Aujourd'hui. */
+/** Le bouton rond qui arrête un minuteur, sans mener à Aujourd'hui. [busy] : l'arrêt est parti, comme pour [PrimaryButton]. */
 @Composable
-internal fun StopButton(onClick: () -> Unit) {
+internal fun StopButton(onClick: () -> Unit, busy: Boolean = false) {
     val label = stringResource(Res.string.timer_stop)
     // La couleur du contenu donne aussi celle de l'onde.
     CompositionLocalProvider(LocalContentColor provides Serelina.colors.onPrimary) {
@@ -71,12 +72,12 @@ internal fun StopButton(onClick: () -> Unit) {
             Modifier
                 .size(44.dp)
                 .clip(Shapes.pill)
-                .clickable(role = Role.Button, onClick = onClick)
+                .clickable(role = Role.Button) { if (!busy) onClick() }
                 .background(Serelina.colors.primary)
                 .semantics { contentDescription = label },
             contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.size(14.dp).background(LocalContentColor.current, RoundedCornerShape(3.dp)))
+            Waiting(busy) { Box(Modifier.size(14.dp).background(LocalContentColor.current, RoundedCornerShape(3.dp))) }
         }
     }
 }

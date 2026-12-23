@@ -56,7 +56,7 @@ internal fun PrimaryButton(
     busy,
 )
 
-/** Le bouton secondaire : en contour, ou plein Indigo quand il est posé sur une carte Nuit. */
+/** Le bouton secondaire : en contour, ou plein Indigo quand il est posé sur une carte Nuit. [busy] : comme [PrimaryButton]. */
 @Composable
 internal fun SecondaryButton(
     text: String,
@@ -65,8 +65,9 @@ internal fun SecondaryButton(
     size: ButtonSize = ButtonSize.Sheet,
     enabled: Boolean = true,
     icon: DrawableResource? = null,
+    busy: Boolean = false,
 ) {
-    PillButton(text, onClick, modifier, size, enabled, secondaryLook(), icon)
+    PillButton(text, onClick, modifier, size, enabled, secondaryLook(), icon, busy)
 }
 
 /** Un des grands boutons d'un choix unique (la couche). Choisi, il se remplit, comme une pastille. */

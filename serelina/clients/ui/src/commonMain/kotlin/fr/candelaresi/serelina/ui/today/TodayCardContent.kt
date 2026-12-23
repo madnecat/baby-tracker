@@ -32,7 +32,7 @@ internal fun TodayCardContent(shown: ShownCard, reader: CardReader, now: Instant
         TodayCard.Temperature -> today.fever?.let { TemperatureCard(it, now, doors.onTrends, modifier) }
         TodayCard.Birth -> today.birth?.let { BirthCard(it, doors.onBirth, modifier) }
         TodayCard.FirstDay -> FirstDayCard(reader.caregiver, doors.onLog, modifier)
-        TodayCard.Suggestion -> today.suggestion?.let { SuggestionCard(it, reader.name, actions::answerSuggestion, modifier) }
+        TodayCard.Suggestion -> today.suggestion?.let { SuggestionCard(it, reader.name, actions, modifier) }
         TodayCard.NightSummary -> today.nightSummary?.let { NightSummaryCard(it, now, modifier) }
         TodayCard.NextSleep -> today.nextSleep?.let { NextSleepCard(it, now, modifier) }
         TodayCard.Contractions -> today.contractionsLastHour?.let { ContractionsCard(it, modifier) }

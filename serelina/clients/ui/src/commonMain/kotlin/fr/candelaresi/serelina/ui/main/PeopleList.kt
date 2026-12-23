@@ -29,14 +29,16 @@ import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.SEPARATOR
 import fr.candelaresi.serelina.ui.event.inTimerOrder
 import fr.candelaresi.serelina.ui.event.kind
+import fr.candelaresi.serelina.ui.onboarding.CONTRACTIONS
+import fr.candelaresi.serelina.ui.onboarding.ChildSex
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_check
+import fr.candelaresi.serelina.ui.resources.ic_chevron_right
 import fr.candelaresi.serelina.ui.resources.ic_settings
 import fr.candelaresi.serelina.ui.resources.people_children
 import fr.candelaresi.serelina.ui.resources.people_contractions
 import fr.candelaresi.serelina.ui.resources.people_due
 import fr.candelaresi.serelina.ui.resources.people_due_f
-import fr.candelaresi.serelina.ui.resources.people_medications
 import fr.candelaresi.serelina.ui.resources.people_parents
 import fr.candelaresi.serelina.ui.resources.people_running_feed
 import fr.candelaresi.serelina.ui.resources.people_running_outing
@@ -53,11 +55,14 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** « Afficher » (planches H1.12, H5.7 et H10.8) : les enfants, les parents, puis Réglages. Un aidant ne voit que les enfants. */
+/**
+ * « Afficher » : les enfants, les parents, puis Réglages. Un aidant ne voit que les enfants. [menu] : le menu serré de la
+ * barre latérale (planche H10.8) ; sinon le contenu d'une feuille ou du panneau, avec ses filets (planche H5.7).
+ */
 @Composable
-internal fun PeopleList(data: MainData, avatars: AvatarSize, onPerson: (MePerson) -> Unit, onSettings: () -> Unit) = Column(Modifier.fillMaxWidth()) {
-    Group(Res.string.people_children, data.people.children, data, avatars, onPerson)
-    Group(Res.string.people_parents, data.people.parents, data, avatars, onPerson)
+internal fun PeopleList(data: MainData, menu: Boolean, onPerson: (MePerson) -> Unit, onSettings: () -> Unit) = Column(Modifier.fillMaxWidth()) {
+    Group(Res.string.people_children, data.people.children, data, menu, onPerson)
+    Group(Res.string.people_parents, data.people.parents, data, menu, onPerson)
     Box(Modifier.padding(top = Space.xs)) { ListDivider() }
     Row(
         Modifier.fillMaxWidth().heightIn(min = Sizes.touch).padding(top = Space.xs)
@@ -65,37 +70,43 @@ internal fun PeopleList(data: MainData, avatars: AvatarSize, onPerson: (MePerson
         Arrangement.spacedBy(Space.m),
         Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(avatars.diameter), Alignment.Center) { Icon(Res.drawable.ic_settings, label = null, size = 20.dp, color = Serelina.colors.text2) }
-        Text(stringResource(Res.string.people_settings), style = Serelina.type.body)
+        Box(Modifier.width(avatarSize(menu).diameter), Alignment.Center) { Icon(Res.drawable.ic_settings, label = null, size = 20.dp, color = Serelina.colors.text2) }
+        Text(stringResource(Res.string.people_settings), Modifier.weight(1f), style = Serelina.type.body)
+        if (!menu) Icon(Res.drawable.ic_chevron_right, label = null, size = 18.dp, color = Serelina.colors.text2)
     }
 }
 
+private fun avatarSize(menu: Boolean) = if (menu) AvatarSize.Small else AvatarSize.Medium
+
 @Composable
-private fun Group(label: StringResource, persons: List<MePerson>, data: MainData, avatars: AvatarSize, onPerson: (MePerson) -> Unit) {
+private fun Group(label: StringResource, persons: List<MePerson>, data: MainData, menu: Boolean, onPerson: (MePerson) -> Unit) {
     if (persons.isEmpty()) return
     Text(
         stringResource(label),
         Modifier.padding(horizontal = Space.xs, vertical = 6.dp).semantics { heading() },
         color = Serelina.colors.text2,
-        style = Serelina.type.label,
+        style = if (menu) Serelina.type.label else Serelina.type.labelStrong,
     )
-    persons.forEach { PersonRow(it, it.id == data.person.id, detailOf(it, data), avatars) { onPerson(it) } }
+    persons.forEachIndexed { index, person ->
+        if (!menu && index > 0) ListDivider()
+        PersonRow(person, person.id == data.person.id, detailOf(person, data), menu) { onPerson(person) }
+    }
 }
 
 @Composable
-private fun PersonRow(person: MePerson, selected: Boolean, detail: String, avatars: AvatarSize, onClick: () -> Unit) {
+private fun PersonRow(person: MePerson, selected: Boolean, detail: String, menu: Boolean, onClick: () -> Unit) {
     val shown = shownPerson(person)
     Row(
         Modifier.fillMaxWidth().heightIn(min = Sizes.row)
             .pressArea(
                 Modifier.clickable(role = Role.Button, onClick = onClick).semantics { this.selected = selected }
-                    .then(if (selected) Modifier.background(Serelina.colors.selected) else Modifier),
+                    .then(if (selected && menu) Modifier.background(Serelina.colors.selected) else Modifier),
             )
             .padding(horizontal = Space.xs, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(Space.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Avatar(shown, size = avatars)
+        Avatar(shown, size = avatarSize(menu))
         Column(Modifier.weight(1f)) {
             Text(shown.name, style = if (selected) Serelina.type.button else Serelina.type.body)
             if (detail.isNotEmpty()) Text(detail, color = Serelina.colors.text2, style = Serelina.type.label)
@@ -104,19 +115,18 @@ private fun PersonRow(person: MePerson, selected: Boolean, detail: String, avata
     }
 }
 
-/** « 11 semaines · tétée en cours », « prévu le 14 janv. », « vous · médicaments ». */
+/** « 11 semaines · tétée en cours », « prévu le 14 janv. », « vous · contractions ». */
 @Composable
 private fun detailOf(person: MePerson, data: MainData): String {
-    val today = data.clock.local(data.clock.now()).date
+    val today = data.clock.today()
     val birth = person.birthDate?.let(LocalDate::parse)
     val due = person.dueDate?.let(LocalDate::parse)
     val parts = when {
         birth != null -> listOf(ageText(Age.of(birth, today)), runningNow(person, data))
-        person.isChild -> listOf(due?.let { stringResource(if (person.sex == "female") Res.string.people_due_f else Res.string.people_due, dayAndMonth(it)) })
+        person.isChild -> listOf(due?.let { stringResource(if (person.childSex == ChildSex.Female) Res.string.people_due_f else Res.string.people_due, dayAndMonth(it)) })
         else -> listOf(
             stringResource(Res.string.people_you).takeIf { data.people.isMe(person) },
-            stringResource(Res.string.people_medications),
-            stringResource(Res.string.people_contractions).takeIf { "contractions" in person.features },
+            stringResource(Res.string.people_contractions).takeIf { CONTRACTIONS in person.features },
         )
     }
     return parts.filterNotNull().joinToString(SEPARATOR)

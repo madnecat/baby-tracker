@@ -15,6 +15,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.delay
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -30,11 +31,14 @@ internal class HouseholdClock(val timeZone: TimeZone, val offset: Duration = Dur
 
     fun local(instant: Instant): LocalDateTime = instant.toLocalDateTime(timeZone)
 
-    /** La même, calée sur l'heure que vient de donner le serveur. Un écart minime (le temps de la réponse) ne change rien. */
-    fun syncedWith(serverNow: Instant): HouseholdClock {
-        val measured = serverNow - device.now()
-        return if ((measured - offset).absoluteValue < TOLERANCE) this else HouseholdClock(timeZone, measured, device)
-    }
+    /** La même, calée exactement sur l'heure que vient de donner le serveur : jamais en avance sur lui. */
+    fun measuredBy(serverNow: Instant) = HouseholdClock(timeZone, serverNow - device.now(), device)
+
+    /** Pour l'affichage : un écart minime (le temps de la réponse) ne change rien, un chrono ne doit pas sautiller. */
+    fun syncedWith(serverNow: Instant): HouseholdClock =
+        measuredBy(serverNow).let { if ((it.offset - offset).absoluteValue < TOLERANCE) this else it }
+
+    fun today(): LocalDate = local(now()).date
 
     private companion object {
         val TOLERANCE = 2.seconds

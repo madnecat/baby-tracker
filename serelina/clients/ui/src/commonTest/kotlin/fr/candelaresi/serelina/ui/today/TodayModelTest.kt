@@ -6,12 +6,14 @@ import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.contract.LiveNotice
 import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.PatchDisplayPreferencesRequest
+import fr.candelaresi.serelina.contract.PutEventRequest
 import fr.candelaresi.serelina.contract.QuickEntryResponse
 import fr.candelaresi.serelina.contract.TodayResponse
 import fr.candelaresi.serelina.ui.ModelTest
 import fr.candelaresi.serelina.ui.api.AccountSession
 import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.api.FakeServer
+import fr.candelaresi.serelina.ui.api.PersonKey
 import fr.candelaresi.serelina.ui.api.SerelinaApi
 import fr.candelaresi.serelina.ui.api.error
 import fr.candelaresi.serelina.ui.api.json
@@ -29,6 +31,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.TimeZone
@@ -54,13 +58,17 @@ class TodayModelTest : ModelTest() {
     private var lost = false
     private var held: CompletableDeferred<Unit>? = null
 
-    /** Le téléphone retarde de dix minutes. */
+    /** L'avance du serveur : le téléphone retarde de dix minutes. */
+    private var ahead = 10.minutes
+    private var running = emptyList<EventResponse>()
+    private var stored = feed
+
     private val server = FakeServer { request ->
         val path = request.url.encodedPath
         if (path.endsWith("/today")) {
             reads++
-            served = (Clock.System.now() + 10.minutes).toString()
-            val today = TodayResponse(served, "lea", "day", "day", emptyList(), quickEntry = QuickEntryResponse(emptyList()))
+            served = (Clock.System.now() + ahead).toString()
+            val today = TodayResponse(served, "lea", "day", "day", emptyList(), timers = running, quickEntry = QuickEntryResponse(emptyList()))
             return@FakeServer json(ApiJson.encodeToString(today))
         }
         sent += request
@@ -70,7 +78,7 @@ class TodayModelTest : ModelTest() {
         when {
             path.endsWith("/display-preferences") -> json(ApiJson.encodeToString(preferences))
             "/features/" in path -> json(ApiJson.encodeToString(MePerson("lea", "child", features = emptyList())))
-            else -> json(ApiJson.encodeToString(feed))
+            else -> json(ApiJson.encodeToString(stored))
         }
     }
     private val model = TodayModel(
@@ -153,6 +161,70 @@ class TodayModelTest : ModelTest() {
         model.answerSuggestion(accept = true)
         awaitRead(2)
         assertEquals(listOf("PUT night_and_naps", "GET display-preferences", "PATCH display-preferences"), calls())
-        assertEquals(listOf("sleep", NIGHT_AND_NAPS), assertNotNull(ApiJson.decodeFromString<PatchDisplayPreferencesRequest>(body(2)).trendCharts))
+        assertEquals(
+            PatchDisplayPreferencesRequest(trendCharts = listOf("sleep", NIGHT_AND_NAPS), dismissedSuggestions = listOf(NIGHT_AND_NAPS)),
+            ApiJson.decodeFromString(body(2)),
+        )
+    }
+
+    @Test
+    fun activer_garde_les_tendances_par_defaut() = runTest {
+        preferences = DisplayPreferencesBody(trendCharts = emptyList())
+        awaitRead(1)
+        model.answerSuggestion(accept = true)
+        awaitRead(2)
+        assertEquals(PatchDisplayPreferencesRequest(dismissedSuggestions = listOf(NIGHT_AND_NAPS)), ApiJson.decodeFromString(body(2)))
+    }
+
+    @Test
+    fun une_tetee_ne_commence_jamais_dans_le_futur_du_serveur() = runTest {
+        awaitRead(1)
+        // Un téléphone à peine en avance : l'écran ne bouge pas, mais le serveur refuserait son heure.
+        ahead = 10.minutes - 1.seconds
+        model.retry()
+        awaitRead(2)
+        model.startFeed(Side.Left)
+        awaitRead(3)
+        val started = Instant.parse(ApiJson.decodeFromString<PutEventRequest>(body(0)).startedAt)
+        assertTrue(started <= Clock.System.now() + ahead)
+    }
+
+    @Test
+    fun une_tetee_retrouvee_a_l_ecran_libere_son_identifiant() = runTest {
+        awaitRead(1)
+        lost = true
+        model.startFeed(Side.Right)
+        awaitRead(2)
+        lost = false
+        running = listOf(feed.copy(id = sent[0].url.encodedPath.substringAfterLast('/')))
+        model.retry()
+        awaitRead(3)
+        running = emptyList()
+        model.startFeed(Side.Left)
+        awaitRead(4)
+        assertTrue(sent[0].url.encodedPath != sent[1].url.encodedPath)
+    }
+
+    @Test
+    fun une_tetee_deja_finie_en_demarre_une_nouvelle() = runTest {
+        awaitRead(1)
+        stored = feed.copy(endedAt = "2026-12-20T14:10:00Z")
+        model.startFeed(Side.Right)
+        awaitRead(2)
+        assertEquals(2, sent.size)
+        assertTrue(sent[0].url.encodedPath != sent[1].url.encodedPath)
+    }
+
+    @Test
+    fun le_bouton_reste_occupe_jusqu_a_la_nouvelle_lecture_puis_l_echec_s_efface() = runTest {
+        awaitRead(1)
+        lost = true
+        held = CompletableDeferred()
+        model.timer(feed, TimerAction.Stop)
+        assertTrue(model.isBusy(feed, TimerAction.Stop))
+        held!!.complete(Unit)
+        awaitRead(2)
+        assertNull(model.busy)
+        assertEquals(ApiProblem.Unreachable, model.refused)
     }
 }

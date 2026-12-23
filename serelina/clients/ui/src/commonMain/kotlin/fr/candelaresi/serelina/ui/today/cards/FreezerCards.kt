@@ -6,6 +6,10 @@ import androidx.compose.ui.Modifier
 import fr.candelaresi.serelina.contract.FreezerBagResponse
 import fr.candelaresi.serelina.contract.FreezerSummary
 import fr.candelaresi.serelina.ui.components.Card
+import fr.candelaresi.serelina.ui.components.CardHeader
+import fr.candelaresi.serelina.ui.components.CardLabel
+import fr.candelaresi.serelina.ui.components.CardLink
+import fr.candelaresi.serelina.ui.components.CardTitle
 import fr.candelaresi.serelina.ui.event.SEPARATOR
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.freezer

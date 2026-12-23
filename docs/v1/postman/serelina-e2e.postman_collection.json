@@ -20768,7 +20768,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
-                  "pm.test('couches puis sommeil', () => pm.expect(pm.response.json().charts.map(c => c.chart)).to.eql(['diapers', 'sleep']));"
+                  "pm.test('le dernier choix : sommeil seul', () => pm.expect(pm.response.json().charts.map(c => c.chart)).to.eql(['sleep']));"
                 ]
               }
             }

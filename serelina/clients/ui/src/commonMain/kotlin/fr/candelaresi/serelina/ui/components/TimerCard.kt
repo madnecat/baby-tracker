@@ -44,10 +44,10 @@ internal fun TimerCard(
     )
     TimerText(time, Serelina.type.timer, if (paused) Serelina.colors.text3 else Serelina.colors.text)
     EqualRow(actionsModifier.padding(top = 6.dp), content = actions)
-    if (second != null) {
+    Appearing(second) {
         Column(Modifier.padding(top = Space.xs), verticalArrangement = Arrangement.spacedBy(Space.m)) {
             ListDivider()
-            second()
+            it()
         }
     }
 }

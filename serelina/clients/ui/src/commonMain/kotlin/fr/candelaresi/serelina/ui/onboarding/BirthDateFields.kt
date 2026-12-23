@@ -39,7 +39,12 @@ import org.jetbrains.compose.resources.stringResource
 internal fun BirthDateFields(form: ChildForm, today: LocalDate, born: Boolean = false, onChange: (ChildForm) -> Unit) = Column(
     verticalArrangement = Arrangement.spacedBy(Space.m),
 ) {
-    GroupName(stringResource(if (form.expected) Res.string.child_due_date else Res.string.child_birth))
+    val label = when {
+        form.expected -> Res.string.child_due_date
+        born -> Res.string.child_birth_date
+        else -> Res.string.child_birth
+    }
+    GroupName(stringResource(label))
     // Sans écart entre les pastilles et la roue : fermée, elle ne doit rien ajouter.
     Column {
         SingleChoiceChips(

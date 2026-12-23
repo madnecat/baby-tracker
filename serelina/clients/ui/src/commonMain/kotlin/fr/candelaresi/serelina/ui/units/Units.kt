@@ -27,18 +27,22 @@ internal val LocalUnits = staticCompositionLocalOf { Units.Metric }
 
 private const val ML_PER_OUNCE = 29.5735
 
+internal fun ounceTenths(ml: Int): Int = (ml / ML_PER_OUNCE * 10).roundToInt()
+
+internal fun fahrenheitTenths(tenthsC: Int): Int = (tenthsC * 9 / 5.0 + 320).roundToInt()
+
 /** « 120 ml », « 4,1 oz ». */
 @Composable
 internal fun volumeText(ml: Int): String = when (LocalUnits.current) {
     Units.Metric -> stringResource(Res.string.volume_ml, ml)
-    Units.Imperial -> stringResource(Res.string.volume_oz, tenthsText((ml / ML_PER_OUNCE * 10).roundToInt(), trimZero = true))
+    Units.Imperial -> stringResource(Res.string.volume_oz, tenthsText(ounceTenths(ml), trimZero = true))
 }
 
 /** « 38,1 °C », « 100,6 °F ». */
 @Composable
 internal fun temperatureText(tenthsC: Int): String = when (LocalUnits.current) {
     Units.Metric -> stringResource(Res.string.temperature_c, tenthsText(tenthsC))
-    Units.Imperial -> stringResource(Res.string.temperature_f, tenthsText((tenthsC * 9 / 5.0 + 320).roundToInt()))
+    Units.Imperial -> stringResource(Res.string.temperature_f, tenthsText(fahrenheitTenths(tenthsC)))
 }
 
 /** Une dose, sans décimale inutile : « 1 goutte », « 2,5 ml ». L'unité est celle qu'a écrite la famille. */

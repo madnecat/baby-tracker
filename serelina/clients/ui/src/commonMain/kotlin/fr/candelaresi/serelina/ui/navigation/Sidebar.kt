@@ -52,7 +52,7 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * Tablette en paysage, ordinateur : « + Noter », les onglets, le minuteur, puis la personne affichée en bas.
  *
- * [people] : le menu « Changer de personne », ouvert au-dessus de la personne ; `null` tant qu'il est fermé.
+ * [people] : le menu « Changer de personne », qui s'ouvre au-dessus de la personne.
  */
 @Composable
 internal fun Sidebar(
@@ -62,7 +62,7 @@ internal fun Sidebar(
     person: ShownPerson,
     onPerson: () -> Unit,
     night: Boolean,
-    people: (@Composable () -> Unit)?,
+    people: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     timers: @Composable () -> Unit,
 ) = OnCard {
@@ -95,7 +95,7 @@ internal fun Sidebar(
         }
         Box {
             PersonBlock(person, onPerson)
-            people?.invoke()
+            people()
         }
     }
 }

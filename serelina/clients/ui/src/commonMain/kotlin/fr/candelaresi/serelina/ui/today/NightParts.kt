@@ -8,8 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,6 +26,7 @@ import fr.candelaresi.serelina.ui.event.paused
 import fr.candelaresi.serelina.ui.event.sidesText
 import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.event.timerTitle
+import fr.candelaresi.serelina.ui.flow.emphasized
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.night_asleep
 import fr.candelaresi.serelina.ui.resources.night_last_bottle
@@ -95,14 +94,7 @@ internal fun SuggestedSide(side: Side) = Row(horizontalArrangement = Arrangement
     Icon(EventKind.Breastfeeding.icon, label = null, size = 22.dp)
     val name = stringResource(side.label)
     val text = stringResource(Res.string.night_next_side, name)
-    val start = text.indexOf(name)
-    Text(
-        buildAnnotatedString {
-            append(text)
-            addStyle(SpanStyle(fontWeight = FontWeight.SemiBold), start, start + name.length)
-        },
-        style = NightText,
-    )
+    Text(emphasized(text, name, weight = FontWeight.SemiBold), style = NightText)
 }
 
 /** « 2 réveils · 5 h de sommeil ». */

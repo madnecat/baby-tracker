@@ -125,6 +125,19 @@ class TodayTest {
     }
 
     @Test
+    fun `le premier matin - pas de resume d'une nuit que personne n'a notee`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(testDeps(mailbox = mailbox, clock = TestClock(Instant.parse("2026-03-29T06:30:00Z")))) {
+            val client = authClient()
+            val parent = client.someone(mailbox)
+            val today = client.todayOf(parent, client.newChild(parent).id)
+            assertEquals("morning", today.moment)
+            assertEquals(listOf("firstDay", "nextSleep", "last24h"), today.cards)
+            assertNull(today.nightSummary)
+        }
+    }
+
+    @Test
     fun `premier jour, aucun enfant, contractions et medicaments d'un parent`() {
         val mailbox = InMemoryEmailSender()
         serelinaTest(testDeps(mailbox = mailbox)) {

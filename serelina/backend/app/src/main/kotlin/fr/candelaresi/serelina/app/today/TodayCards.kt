@@ -53,7 +53,7 @@ internal class TodayCards(private val d: TodayData) {
     fun response(): TodayResponse {
         val timers = d.history.filter { it.event.isRunning }.map { it.toResponse() }
         val fever = if (d.has(Feature.MEDICATION_TEMPERATURE)) Fever.of(d.latest[EventType.TEMPERATURE]?.event, d.latest[EventType.MEDICATION]?.event, now) else null
-        val summary = if (bornChild && moment == DayMoment.MORNING && d.parent) {
+        val summary = if (bornChild && moment == DayMoment.MORNING && d.parent && d.hasEverEntered) {
             d.nightRange.lastEnded(now).let { NightSummary.of(it, it.to, events, sleeps) }
         } else {
             null

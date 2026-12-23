@@ -19,7 +19,7 @@ class TodayLayoutTest {
     @Test
     fun `ordre automatique selon le moment, minuteurs et fievre toujours en tete`() {
         val auto = TodayCardsPreference.AUTOMATIC
-        assertEquals(listOf(TIMERS, FEVER, NIGHT_SUMMARY, NEXT_SLEEP, FREEZER, LAST_24H, LAST_TIMES, UPCOMING), TodayLayout.order(all, DayMoment.MORNING, auto))
+        assertEquals(listOf(TIMERS, FEVER, NIGHT_SUMMARY, NEXT_SLEEP, LAST_24H, LAST_TIMES, FREEZER, UPCOMING), TodayLayout.order(all, DayMoment.MORNING, auto))
         assertEquals(listOf(TIMERS, FEVER, LAST_TIMES, NEXT_SLEEP, LAST_24H, UPCOMING, FREEZER, NIGHT_SUMMARY), TodayLayout.order(all, DayMoment.NIGHT, auto))
         assertEquals(listOf(NEXT_SLEEP, LAST_TIMES), TodayLayout.order(setOf(LAST_TIMES, NEXT_SLEEP), DayMoment.DAY, auto))
     }

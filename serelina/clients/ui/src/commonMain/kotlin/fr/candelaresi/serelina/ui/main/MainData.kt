@@ -31,8 +31,11 @@ internal class MainData(
      * La plage de nuit, dans tous les onglets. Avant la première réponse, on la devine : à 3 h du matin, une seconde
      * d'écran clair éblouit.
      */
-    val night: Boolean get() = if (today.today != null) today.night else person.isChild && !person.isExpected && clock.local(clock.now()).hour.let { it >= 21 || it < 6 }
+    val night: Boolean get() = if (today.today != null) today.night else person.isChild && !person.isExpected && isUsuallyNight(clock.local(clock.now()).hour)
 }
+
+/** De 21 h à 6 h : une supposition, la plage du foyer vient avec la première réponse. */
+internal fun isUsuallyNight(hour: Int) = hour >= 21 || hour < 6
 
 /** Ce que les onglets changent. */
 internal class MainActions(

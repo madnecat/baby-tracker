@@ -7,6 +7,11 @@ import fr.candelaresi.serelina.contract.LastTimesCard
 import fr.candelaresi.serelina.contract.MedicationResponse
 import fr.candelaresi.serelina.contract.UpcomingDose
 import fr.candelaresi.serelina.ui.components.Card
+import fr.candelaresi.serelina.ui.components.CardHeader
+import fr.candelaresi.serelina.ui.components.CardLabel
+import fr.candelaresi.serelina.ui.components.CardLine
+import fr.candelaresi.serelina.ui.components.CardLines
+import fr.candelaresi.serelina.ui.components.CardTitle
 import fr.candelaresi.serelina.ui.components.ListDivider
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.SEPARATOR

@@ -1,10 +1,23 @@
 package fr.candelaresi.serelina.ui.today.cards
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.contract.Last24hCard
 import fr.candelaresi.serelina.ui.components.Card
+import fr.candelaresi.serelina.ui.components.CardHeader
+import fr.candelaresi.serelina.ui.components.CardHint
+import fr.candelaresi.serelina.ui.components.CardLine
+import fr.candelaresi.serelina.ui.components.CardLines
+import fr.candelaresi.serelina.ui.components.CardLink
+import fr.candelaresi.serelina.ui.components.CardTitle
+import fr.candelaresi.serelina.ui.components.Counter
+import fr.candelaresi.serelina.ui.components.Counters
 import fr.candelaresi.serelina.ui.event.SEPARATOR
 import fr.candelaresi.serelina.ui.event.eventDetail
 import fr.candelaresi.serelina.ui.event.eventName
@@ -17,6 +30,9 @@ import fr.candelaresi.serelina.ui.resources.last_24h_empty
 import fr.candelaresi.serelina.ui.resources.last_24h_medications
 import fr.candelaresi.serelina.ui.resources.last_24h_temperatures
 import fr.candelaresi.serelina.ui.resources.today_link_journal
+import fr.candelaresi.serelina.ui.theme.Serelina
+import fr.candelaresi.serelina.ui.theme.Shapes
+import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.time.durationText
 import fr.candelaresi.serelina.ui.time.listTime
 import kotlin.time.Duration.Companion.minutes
@@ -37,6 +53,10 @@ internal fun Last24hCard(day: Last24hCard, now: Instant, adult: Boolean, onOpen:
     )
     if (adult) {
         CardTitle(adultHeadline(day))
+    } else if (day.segments.isEmpty() && day.latest.isEmpty()) {
+        // Un cadre vide plutôt que des zéros (planches H1.7 et H7.7).
+        Box(Modifier.fillMaxWidth().height(30.dp).border(Sizes.hairline, Serelina.colors.line, Shapes.field))
+        CardHint(stringResource(Res.string.last_24h_empty))
     } else {
         Timeline(day.segments, now)
         Counters(

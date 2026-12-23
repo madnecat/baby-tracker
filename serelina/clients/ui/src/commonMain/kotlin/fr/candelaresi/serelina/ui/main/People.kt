@@ -6,6 +6,7 @@ import fr.candelaresi.serelina.contract.MeHousehold
 import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.MeResponse
 import fr.candelaresi.serelina.ui.components.ShownPerson
+import fr.candelaresi.serelina.ui.onboarding.ChildSex
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.people_expected
 import org.jetbrains.compose.resources.stringResource
@@ -20,8 +21,12 @@ import org.jetbrains.compose.resources.stringResource
 internal data class People(val children: List<MePerson>, val parents: List<MePerson>, val accountId: String, val caregiver: String? = null) {
     val all get() = children + parents
 
-    /** La personne choisie ; sinon le premier enfant, ou le premier parent d'un foyer sans enfant. */
-    fun shown(chosenId: String?): MePerson? = all.find { it.id == chosenId } ?: all.firstOrNull()
+    /**
+     * La personne choisie ; sinon le premier enfant, ou le premier parent d'un foyer sans enfant. Un aidant sans enfant à
+     * voir se voit lui-même : l'écran dit alors qu'il n'y a pas d'enfant, et ses Réglages restent ouverts.
+     */
+    fun shown(chosenId: String?): MePerson =
+        all.find { it.id == chosenId } ?: all.firstOrNull() ?: MePerson(accountId, "adult", caregiver, accountId = accountId, features = emptyList())
 
     fun isMe(person: MePerson) = person.accountId == accountId
 
@@ -37,6 +42,8 @@ internal val MePerson.isChild get() = kind == "child"
 
 /** Un enfant à venir : sans date de naissance, et peut-être sans prénom. */
 internal val MePerson.isExpected get() = isChild && birthDate == null
+
+internal val MePerson.childSex: ChildSex get() = ChildSex.entries.find { it.code == sex } ?: ChildSex.Unspecified
 
 /** Son prénom, ou « À venir » pour un enfant qui n'en a pas encore. */
 @Composable

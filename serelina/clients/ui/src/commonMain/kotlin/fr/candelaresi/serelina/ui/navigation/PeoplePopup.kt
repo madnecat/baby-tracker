@@ -4,7 +4,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
@@ -45,11 +47,17 @@ private object AbovePerson : PopupPositionProvider {
 
 /** « Changer de personne » en large : un menu au-dessus de la personne affichée. Toucher ailleurs, ou Échap, le ferme. */
 @Composable
-internal fun PeoplePopup(contents: PanelContents, onClose: () -> Unit) {
+internal fun PeoplePopup(open: Boolean, contents: PanelContents, onClose: () -> Unit) {
+    val visible = remember { MutableTransitionState(false) }.apply { targetState = open }
+    // Fermé, il reste le temps de s'effacer.
+    if (visible.isIdle && !visible.currentState) return
     val title = contents.title(Panel.People)
-    Popup(AbovePerson, onDismissRequest = onClose, properties = PopupProperties(focusable = true)) {
-        val opened = remember { MutableTransitionState(false) }.apply { targetState = true }
-        AnimatedVisibility(opened, enter = fadeIn(tween(POPUP_MILLIS)) + slideInVertically(tween(POPUP_MILLIS)) { it / 12 }) {
+    Popup(AbovePerson, onDismissRequest = onClose, properties = PopupProperties(focusable = open)) {
+        AnimatedVisibility(
+            visible,
+            enter = fadeIn(tween(POPUP_MILLIS)) + slideInVertically(tween(POPUP_MILLIS)) { it / 12 },
+            exit = fadeOut(tween(POPUP_MILLIS)) + slideOutVertically(tween(POPUP_MILLIS)) { it / 12 },
+        ) {
             // La page, et non une carte : en sombre, la planche le montre en Indigo sur la barre Nuit.
             CompositionLocalProvider(LocalContentColor provides Serelina.colors.text) {
                 Column(

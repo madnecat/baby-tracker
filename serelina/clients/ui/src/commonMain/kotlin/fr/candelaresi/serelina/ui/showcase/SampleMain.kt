@@ -45,7 +45,7 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
     val moment = SampleMoment.entries[momentIndex]
     val clock = remember(moment) { clockAt(moment) }
     val people = People(listOf(Lea, Tom, Expected), if (case.caregiver) emptyList() else listOf(Thomas, Mom), ME, CAREGIVER.takeIf { case.caregiver })
-    val person = people.shown(personId)!!
+    val person = people.shown(personId)
     val today = remember(case, person, clock) { sampleToday(person, case.copy(moment = moment), clock.now()) }
 
     fun setTimers(count: Int) {

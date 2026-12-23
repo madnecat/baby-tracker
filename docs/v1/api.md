@@ -169,7 +169,7 @@ Réponse :
   - `timers` : les minuteurs en cours (deux au plus), avec la saisie et l'heure de début ;
   - `fever` : dernière mesure, son heure, dernière dose de médicament (seulement s'il y a une mesure récente, règle en B-112) ;
   - `birth` : un enfant « à venir » (H7.10) ;
-  - `nightSummary` : sommeil total, réveils, plus long sommeil, compteurs (le matin, après la plage de nuit) ;
+  - `nightSummary` : sommeil total, réveils, plus long sommeil, compteurs (le matin, après la plage de nuit ; absent tant que rien n'a jamais été noté) ;
   - `nextSleep` : heure estimée et temps d'éveil (logique de la 0.20, portée sur le serveur) ; `state` `awake`, `asleep`, `overdue` ou `unknown` (pas assez de sommeils : « Une estimation apparaît après quelques sommeils notés », H1.7) ;
   - `last24h` : les segments de la frise par type, les compteurs, les deux dernières saisies (trois sur une fiche adulte) ;
   - `lastTimes` : dernière tétée (et son côté), dernier biberon, dernière couche, dernier réveil (`wokeAt`), médicaments une fois par jour pas encore donnés (« Vitamine D · à donner ») ;

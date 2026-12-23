@@ -11,6 +11,9 @@ import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.contract.DoseResponse
 import fr.candelaresi.serelina.contract.FeverCard
 import fr.candelaresi.serelina.ui.components.Card
+import fr.candelaresi.serelina.ui.components.CardHeader
+import fr.candelaresi.serelina.ui.components.CardLabel
+import fr.candelaresi.serelina.ui.components.CardLink
 import fr.candelaresi.serelina.ui.components.Icon
 import fr.candelaresi.serelina.ui.components.ListDivider
 import fr.candelaresi.serelina.ui.event.SEPARATOR

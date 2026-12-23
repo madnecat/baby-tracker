@@ -3,7 +3,7 @@
 <resources>
     <string name="today_caregiver_tag">%1$s · caregiver</string>
     <string name="today_night">%1$s · night</string>
-    <string name="today_link_journal">Log</string>
+    <string name="today_link_journal">Journal</string>
     <string name="today_link_curve">Chart</string>
     <!-- Les états : rien reçu, plus à jour, une action refusée. -->
     <string name="stale_unreachable">No connection · up to date at %1$s</string>
@@ -163,7 +163,6 @@
     <string name="people_children">Children</string>
     <string name="people_parents">Parents</string>
     <string name="people_you">you</string>
-    <string name="people_medications">medicines</string>
     <string name="people_contractions">contractions</string>
     <string name="people_settings">Settings</string>
     <string name="people_expected">Expected</string>
