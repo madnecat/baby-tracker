@@ -83,7 +83,7 @@ Règles : formats selon la langue (heure du jour, durées, décimales, unités, 
 - Espacements (grille de 4) : 4, 8, 12, 16, 24, 32, 48.
 - Marges de l'écran : 16 (téléphone), 24 (moyen), 32 (large). Dans une feuille : 20.
 - Rayons : 8 (case, étiquette), 12 (champ), 20 (carte, panneau, tuile du +), 28 (haut des feuilles), pilule (bouton, pastille, avatar).
-- Tailles : cible tactile 48 × 48 ; bouton 44 (dans une carte), 52 (bas de feuille), 64 (plage de nuit), 120 (contraction). Ce sont des minimums : tout grandit avec la taille de texte du téléphone.
+- Tailles : cible tactile 48 × 48 ; bouton 44 (dans une carte), 52 (bas de feuille), 64 (plage de nuit), 92 (côté d'une tétée, la nuit), 120 (contraction). Ce sont des minimums : tout grandit avec la taille de texte du téléphone.
 - Traits : filet 1 px ; contour de bouton 1,5 px. Aucune ombre : les niveaux viennent des fonds.
 - Carte type : intérieur 16, 8 entre les lignes, rayon 20, 12 entre deux cartes.
 

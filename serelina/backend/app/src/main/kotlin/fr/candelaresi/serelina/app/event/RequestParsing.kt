@@ -7,6 +7,7 @@ import fr.candelaresi.serelina.domain.EventId
 import fr.candelaresi.serelina.domain.MedicationId
 import fr.candelaresi.serelina.domain.PersonId
 import fr.candelaresi.serelina.domain.event.EventType
+import fr.candelaresi.serelina.domain.event.Side
 import fr.candelaresi.serelina.domain.event.TimerAction
 import java.time.Instant
 import java.time.OffsetDateTime
@@ -28,6 +29,9 @@ internal fun eventTypeOf(raw: String): EventType =
 
 internal fun timerActionOf(raw: String): TimerAction =
     TimerAction.entries.firstOrNull { it.code == raw } ?: invalid("action", "Must be pause, resume, switchSide or stop")
+
+internal fun sideOf(raw: String?): Side? =
+    raw?.let { code -> Side.entries.firstOrNull { it.code == code } ?: invalid("side", "Must be left or right") }
 
 /** Un instant ISO 8601 (`2026-12-20T14:02:00Z`, ou avec un décalage), ou `null` si absent. */
 internal fun instantOf(field: String, raw: String?): Instant? = raw?.let {

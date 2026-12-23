@@ -34,5 +34,4 @@
     <string name="timer_resume">Reprendre</string>
     <string name="timer_wake">Réveil</string>
     <string name="timer_finish">Terminer</string>
-    <!-- Le temps de chaque côté : court dans une carte, entier la nuit. -->
 </resources>

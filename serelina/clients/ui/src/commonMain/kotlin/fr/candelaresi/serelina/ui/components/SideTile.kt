@@ -13,7 +13,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.LayoutModifier
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
@@ -33,7 +41,7 @@ internal enum class SideTileState {
 
 /**
  * Un des deux gros boutons de côté de l'écran de nuit, pour une seule main. Les deux vont dans un [EqualRow]. [detail] :
- * « 8 min · en cours ». [selected] : `null` avant la tétée, où la tuile la démarre ; ensuite, on y choisit le côté.
+ * « 8 min · en cours ». [clickLabel] : ce que fait l'appui, pour le lecteur d'écran. [selected] : `null` avant la tétée, où la tuile la démarre ; ensuite, on y choisit le côté.
  * [busy] : comme `PrimaryButton`.
  */
 @Composable
@@ -42,6 +50,7 @@ internal fun SideTile(
     detail: String?,
     state: SideTileState,
     onClick: () -> Unit,
+    clickLabel: String? = null,
     selected: Boolean? = null,
     busy: Boolean = false,
 ) {
@@ -49,7 +58,7 @@ internal fun SideTile(
     PressableBox(
         Modifier.heightIn(min = TileHeight),
         tileLook(state),
-        press = if (selected == null) Modifier.clickable(role = Role.Button, onClick = tap)
+        press = if (selected == null) Modifier.clickable(onClickLabel = clickLabel, role = Role.Button, onClick = tap)
         else Modifier.selectable(selected, role = Role.RadioButton, onClick = tap),
         shape = Shapes.card,
         padding = PaddingValues(Space.s),
@@ -57,13 +66,28 @@ internal fun SideTile(
         Waiting(busy) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(text, style = Serelina.type.title)
-                if (detail != null) Text(detail, style = Serelina.type.label)
+                if (detail != null) Text(detail, Modifier.wrapsBeforeStacking(), style = Serelina.type.label, textAlign = TextAlign.Center)
             }
         }
     }
 }
 
 private val TileHeight = 92.dp
+
+/**
+ * En grande taille de texte, la précision passe à la ligne avant que les tuiles ne s'empilent ([EqualRow]). Elle change
+ * quand la tétée démarre : sans ça, les tuiles bougeraient sous le doigt.
+ */
+private fun Modifier.wrapsBeforeStacking() = this then WrapsBeforeStacking
+
+private object WrapsBeforeStacking : LayoutModifier {
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val placed = measurable.measure(constraints)
+        return layout(placed.width, placed.height) { placed.place(0, 0) }
+    }
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int) = measurable.minIntrinsicWidth(height)
+}
 
 /** Le fond passe d'un côté à l'autre en douceur : c'est lui qui dit que l'appui a compté. */
 @Composable

@@ -116,6 +116,22 @@ class TodayModelTest : ModelTest() {
     }
 
     @Test
+    fun se_raviser_de_cote_pendant_l_envoi_envoie_ensuite_le_dernier_touche() = runTest {
+        awaitRead(1)
+        held = CompletableDeferred()
+        model.switchSide(feed, Side.Right)
+        await { sent.isNotEmpty() }
+        model.switchSide(feed, Side.Left)
+        assertEquals(TodayButton.SwitchSide(feed.id, Side.Left), model.busy)
+        held!!.complete(Unit)
+        awaitRead(3)
+        assertEquals(listOf("POST timer", "POST timer"), calls())
+        assertTrue("\"side\":\"right\"" in body(0))
+        assertTrue("\"side\":\"left\"" in body(1))
+        assertNull(model.busy)
+    }
+
+    @Test
     fun un_minuteur_deja_arrete_ailleurs_n_est_pas_un_echec() = runTest {
         awaitRead(1)
         refusal = "TIMER_NOT_RUNNING"

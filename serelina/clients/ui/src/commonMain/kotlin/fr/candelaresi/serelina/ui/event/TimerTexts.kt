@@ -14,8 +14,8 @@ import fr.candelaresi.serelina.ui.resources.timer_stop
 import fr.candelaresi.serelina.ui.resources.timer_wake
 import org.jetbrains.compose.resources.stringResource
 
-/** Ce qu'on fait d'un minuteur. [code] : la valeur de l'API (`TimerActionRequest`). */
-internal enum class TimerAction(val code: String) { Pause("pause"), Resume("resume"), SwitchSide("switchSide"), Stop("stop") }
+/** Les boutons d'un minuteur ; changer de côté se choisit à part. [code] : la valeur de l'API (`TimerActionRequest`). */
+internal enum class TimerAction(val code: String) { Pause("pause"), Resume("resume"), Stop("stop") }
 
 /** Les boutons d'un minuteur, dans l'ordre des planches. Seule une tétée se met en pause ; elle change de côté par ses deux tuiles. */
 internal val EventResponse.timerActions: List<TimerAction>
@@ -55,11 +55,10 @@ internal fun stopLabel(event: EventResponse): String = stringResource(
     },
 )
 
-/** Ce que dit le bouton de cette action. Changer de côté n'en a pas : ce sont les tuiles. */
+/** Ce que dit le bouton de cette action. */
 @Composable
 internal fun actionLabel(event: EventResponse, action: TimerAction): String = when (action) {
     TimerAction.Pause -> stringResource(Res.string.timer_pause)
     TimerAction.Resume -> stringResource(Res.string.timer_resume)
-    TimerAction.SwitchSide -> error("no button for switchSide")
     TimerAction.Stop -> stopLabel(event)
 }

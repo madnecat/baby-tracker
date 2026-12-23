@@ -64,8 +64,8 @@ fun Route.eventRoutes(sessions: SessionService, events: EventService, timers: Ti
     }.describe {
         summary = "Pause, resume, switch side or stop a running timer"
         description = "Parents, and caregivers for children. The server works out pauses and the time on each side. " +
-            "at defaults to now. Pause, resume and switchSide are for breastfeeding only. A pause already done by another " +
-            "phone changes nothing."
+            "at defaults to now. Pause, resume and switchSide are for breastfeeding only. side is the side wanted with switchSide " +
+            "(absent: the other one). A pause or a side already set by another phone changes nothing."
         tag("events")
         requiresClientHeader()
         requestBody { schema = jsonSchema<TimerActionRequest>() }

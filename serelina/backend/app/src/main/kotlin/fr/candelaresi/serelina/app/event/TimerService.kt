@@ -22,11 +22,12 @@ class TimerService(
     fun act(accountId: AccountId, rawHouseholdId: String?, rawEventId: String?, request: TimerActionRequest): EventResponse {
         val eventId = eventIdOf(rawEventId)
         val action = timerActionOf(request.action)
+        val side = sideOf(request.side)
         val now = Instant.now(clock)
         val at = instantOf("at", request.at) ?: now
         return access.inMemberHousehold(accountId, rawHouseholdId) { member ->
             // Une pause déjà faite par l'autre téléphone ne change rien : pas d'écriture, pas d'avis.
-            changeEntry(member, accountId, eventId, now) { Timer.act(it, action, at, now) }.toResponse()
+            changeEntry(member, accountId, eventId, now) { Timer.act(it, action, at, now, side) }.toResponse()
         }
     }
 }

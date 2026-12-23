@@ -26,6 +26,7 @@ internal data class TodayState(
 /** Un bouton d'Aujourd'hui, pour savoir lequel attend sa réponse. */
 internal sealed interface TodayButton {
     data class Timer(val eventId: String, val action: TimerAction) : TodayButton
+    data class SwitchSide(val eventId: String, val side: Side) : TodayButton
     data class StartFeed(val side: Side) : TodayButton
     data class Suggestion(val accept: Boolean) : TodayButton
 }
@@ -36,6 +37,9 @@ internal interface TodayActions {
     val busy: TodayButton? get() = null
 
     fun timer(event: EventResponse, action: TimerAction)
+
+    /** Passe la tétée à [side]. Se raviser avant la réponse compte : le dernier côté touché l'emporte. */
+    fun switchSide(event: EventResponse, side: Side)
 
     /** La nuit, « Gauche » ou « Droite » démarre le minuteur en un appui. */
     fun startFeed(side: Side)

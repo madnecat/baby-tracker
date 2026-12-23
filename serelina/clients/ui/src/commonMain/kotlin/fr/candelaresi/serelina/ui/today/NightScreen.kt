@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.ui.today
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -51,7 +52,7 @@ import org.jetbrains.compose.resources.stringResource
 private val NightWidth = 480.dp
 
 /**
- * La nuit (planches H1.5, H1.15 à H1.17 et H1.21) : une colonne, et un gros bouton en bas. Le thème Nuit est posé par
+ * La nuit (planches H1.5, H1.15 à H1.17 et H1.21) : une colonne, et de gros boutons en bas. Le thème Nuit est posé par
  * les onglets, pour que tous passent en sombre ensemble.
  */
 @Composable
@@ -134,20 +135,19 @@ private fun NightButtons(moment: NightMoment, actions: TodayActions, doors: Toda
         moment.night.lastFeed?.kind == EventKind.Bottle ->
             PrimaryButton(stringResource(EventKind.Bottle.label), doors.onBottle, Modifier.fillMaxWidth(), size = ButtonSize.Night, icon = EventKind.Bottle.icon)
         side != null || moment.night.lastFeed != null -> {
-            Text(
-                stringResource(Res.string.night_start_feed),
-                Modifier.padding(horizontal = Space.xs),
-                color = Serelina.colors.text2,
-                style = Serelina.type.body,
-            )
+            // La place de « Pause » et « Arrêter », qui arrivent ici : les tuiles ne bougent pas,
+            // et un double appui n'arrête rien.
+            Box(Modifier.heightIn(min = ButtonSize.Night.minHeight).padding(horizontal = Space.xs), Alignment.BottomStart) {
+                Text(stringResource(Res.string.night_start_feed), color = Serelina.colors.text2, style = Serelina.type.body)
+            }
             StartFeedTiles(side, actions)
         }
     }
 }
 
 /**
- * Les côtés d'une tétée restent tout en bas, là où on vient de la démarrer : « Arrêter » à cette place, un double appui
- * la couperait. Un seul bouton plein : le côté en cours, « Reprendre » pendant une pause, sinon l'action principale.
+ * Les côtés d'une tétée restent là où on vient de la démarrer : « Arrêter » à cette place, un double appui la
+ * couperait. Un seul bouton plein : le côté en cours, « Reprendre » pendant une pause, sinon l'action principale.
  */
 @Composable
 private fun NightTimerButtons(event: EventResponse, actions: TodayActions) {

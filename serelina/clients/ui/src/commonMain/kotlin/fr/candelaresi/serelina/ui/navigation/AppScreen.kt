@@ -1,7 +1,10 @@
 package fr.candelaresi.serelina.ui.navigation
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,11 +24,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -124,19 +129,31 @@ internal fun Modifier.overflowVertically(height: Dp) = layout { measurable, cons
     layout(content.width, taken) { content.place(0, (taken - content.height) / 2) }
 }
 
+/** Le voile de la ligne de retour : plus bas que la zone à toucher, sinon il collerait au titre. */
+private val BackVeilHeight = 32.dp
+
 /** « ‹ Réglages » : la ligne de retour, au-dessus du titre. */
 @Composable
-internal fun BackLine(back: BackLink) = Row(
-    Modifier.overflowVertically(BackLineHeight).heightIn(min = Sizes.touch)
-        // Le chevron a un vide à sa gauche dans son icône : décalé, il s'aligne sur le titre.
-        .offset(x = (-7).dp)
-        .pressArea(Modifier.clickable(role = Role.Button, onClick = back.onClick)),
-    horizontalArrangement = Arrangement.spacedBy(2.dp),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    Icon(Res.drawable.ic_chevron_left, label = null)
-    // 17, la taille du retour sur iPhone : les 15 de la planche H6.1 paraissaient petits au doigt.
-    Text(back.to, style = Serelina.type.title.copy(fontWeight = FontWeight.Normal))
+internal fun BackLine(back: BackLink) {
+    val touches = remember { MutableInteractionSource() }
+    Row(
+        Modifier.overflowVertically(BackLineHeight).heightIn(min = Sizes.touch)
+            // Le chevron a un vide à sa gauche dans son icône : décalé, il s'aligne sur le titre.
+            .offset(x = (-7).dp)
+            .pressArea(
+                Modifier.clickable(touches, indication = null, role = Role.Button, onClick = back.onClick)
+                    .wrapContentHeight()
+                    .clip(Shapes.field)
+                    .indication(touches, LocalIndication.current)
+                    .heightIn(min = BackVeilHeight),
+            ),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Res.drawable.ic_chevron_left, label = null)
+        // 17, la taille du retour sur iPhone : les 15 de la planche H6.1 paraissaient petits au doigt.
+        Text(back.to, style = Serelina.type.title.copy(fontWeight = FontWeight.Normal))
+    }
 }
 
 /** L'avatar en haut à droite : changer de personne, ouvrir les Réglages. Une cible de 48 autour d'un rond de 34. */

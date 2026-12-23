@@ -87,6 +87,19 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
     override fun timer(event: EventResponse, action: TimerAction) =
         act(TodayButton.Timer(event.id, action)) { api.timer(key.householdId, event.id, TimerActionRequest(action.code)) }
 
+    override fun switchSide(event: EventResponse, side: Side) {
+        val change = TodayButton.SwitchSide(event.id, side)
+        // Ce minuteur change déjà de côté : le dernier côté touché partira juste après (voir [act]).
+        if ((busy as? TodayButton.SwitchSide)?.eventId == event.id) {
+            busy = change
+            return
+        }
+        act(change) {
+            val wanted = (busy as? TodayButton.SwitchSide ?: change).side
+            api.timer(key.householdId, event.id, TimerActionRequest(SWITCH_SIDE, side = wanted.code))
+        }
+    }
+
     override fun startFeed(side: Side) = act(TodayButton.StartFeed(side)) {
         val result = sendFeed(side)
         // Un essai resté sans réponse avait abouti, et cette tétée est déjà finie : en démarrer une vraie.
@@ -114,13 +127,18 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
         if (busy != null) return
         busy = button
         viewModelScope.launch {
-            val problem = call().problem
-            // Un autre téléphone l'a déjà arrêté : ce n'est pas un échec, l'écran était juste en retard.
-            refused = problem.takeUnless { it.refusal in AlreadyDone }
-            answer.refresh()
+            do {
+                val sent = busy
+                val problem = call().problem
+                // Un autre téléphone l'a déjà arrêté : ce n'est pas un échec, l'écran était juste en retard.
+                refused = problem.takeUnless { it.refusal in AlreadyDone }
+                answer.refresh()
+            } while (busy != sent)
             busy = null
         }
     }
 }
+
+private const val SWITCH_SIDE = "switchSide"
 
 private val AlreadyDone = setOf(ErrorCode.NOT_FOUND, ErrorCode.TIMER_NOT_RUNNING)

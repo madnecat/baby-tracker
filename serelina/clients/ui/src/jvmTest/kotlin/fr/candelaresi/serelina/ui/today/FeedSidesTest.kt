@@ -29,9 +29,10 @@ import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalTestApi::class)
 class FeedSidesTest {
-    private class Recorder : TodayActions {
+    private class Recorder(override val busy: TodayButton?) : TodayActions {
         val done = mutableListOf<Any>()
         override fun timer(event: EventResponse, action: TimerAction) { done += action }
+        override fun switchSide(event: EventResponse, side: Side) { done += side }
         override fun startFeed(side: Side) { done += side }
         override fun answerSuggestion(accept: Boolean) = Unit
         override fun retry() = Unit
@@ -49,7 +50,7 @@ class FeedSidesTest {
         left.assertIsSelected().performClick()
         assertEquals(emptyList(), done)
         right.performClick()
-        assertEquals(listOf<Any>(TimerAction.SwitchSide), done)
+        assertEquals(listOf<Any>(Side.Right), done)
     }
 
     @Test
@@ -57,8 +58,17 @@ class FeedSidesTest {
         left.assertIsSelected().performClick()
         assertEquals(emptyList(), done)
         right.performClick()
-        assertEquals(listOf<Any>(TimerAction.SwitchSide), done)
+        assertEquals(listOf<Any>(Side.Right), done)
     }
+
+    @Test
+    fun le_cote_touche_s_affiche_sans_attendre_et_on_peut_se_raviser() =
+        withSides({ FeedSideTiles(leftFeed, it) }, busy = TodayButton.SwitchSide("feed", Side.Right)) { left, right, done ->
+            right.assertIsSelected().performClick()
+            assertEquals(emptyList(), done)
+            left.performClick()
+            assertEquals(listOf<Any>(Side.Left), done)
+        }
 
     @Test
     fun la_nuit_on_demarre_aussi_du_cote_qui_n_est_pas_suggere() = withSides({ StartFeedTiles(Side.Right, it) }) { left, _, done ->
@@ -68,9 +78,10 @@ class FeedSidesTest {
 
     private fun withSides(
         content: @Composable (TodayActions) -> Unit,
+        busy: TodayButton? = null,
         check: (left: SemanticsNodeInteraction, right: SemanticsNodeInteraction, done: List<Any>) -> Unit,
     ) = runComposeUiTest {
-        val actions = Recorder()
+        val actions = Recorder(busy)
         var left = ""
         var right = ""
         setContent {

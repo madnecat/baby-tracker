@@ -84,6 +84,7 @@ internal fun EditCardsScreen(
                         if (cards.mode == FIXED) 1 else 0,
                         { onChange(cards.copy(mode = if (it == 1) FIXED else AUTO)) },
                         Modifier.fillMaxWidth(),
+                        fill = true,
                     )
                     Text(stringResource(Res.string.cards_order_hint), color = Serelina.colors.text2, style = Serelina.type.label)
                 }

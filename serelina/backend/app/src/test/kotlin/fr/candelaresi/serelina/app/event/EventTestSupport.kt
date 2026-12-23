@@ -52,10 +52,10 @@ suspend fun HttpClient.newEvent(who: Someone, request: PutEventRequest, eventId:
     return response.body()
 }
 
-suspend fun HttpClient.timer(who: Someone, eventId: String, action: String, at: String? = null, householdId: String = who.householdId): HttpResponse =
+suspend fun HttpClient.timer(who: Someone, eventId: String, action: String, at: String? = null, householdId: String = who.householdId, side: String? = null): HttpResponse =
     post(ApiPaths.HOUSEHOLD_EVENT_TIMER.replace("{householdId}", householdId).replace("{eventId}", eventId)) {
         withBearer(who.token)
-        setBody(TimerActionRequest(action, at))
+        setBody(TimerActionRequest(action, at, side))
     }
 
 suspend fun HttpClient.patchEvent(who: Someone, eventId: String, request: PatchEventRequest, householdId: String = who.householdId): HttpResponse =

@@ -5,6 +5,8 @@ import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.Side
 import fr.candelaresi.serelina.ui.event.TimerAction
 import fr.candelaresi.serelina.ui.event.currentSide
+import fr.candelaresi.serelina.ui.event.paused
+import fr.candelaresi.serelina.ui.event.pausedSince
 import fr.candelaresi.serelina.ui.event.timeOn
 import fr.candelaresi.serelina.ui.time.HouseholdClock
 import fr.candelaresi.serelina.ui.today.TodayActions
@@ -14,6 +16,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -48,10 +51,18 @@ internal class SampleTimers(
             TimerAction.Stop -> return onTimers(timers().filter { it.id != event.id })
             TimerAction.Pause -> feedDetails(side, null, counted, pausedAt = now)
             TimerAction.Resume -> feedDetails(side, now, counted)
-            TimerAction.SwitchSide -> feedDetails(Side.entries.first { it != side }, now, counted)
         }
-        onTimers(timers().map { if (it.id == event.id) it.copy(details = details) else it })
+        change(event, details)
     }
+
+    override fun switchSide(event: EventResponse, side: Side) {
+        val now = clock.now()
+        val counted = Side.entries.associateWith { event.timeOn(it, now) }
+        change(event, feedDetails(side, now.takeUnless { event.paused }, counted, pausedAt = event.pausedSince.takeIf { event.paused }))
+    }
+
+    private fun change(event: EventResponse, details: JsonObject) =
+        onTimers(timers().map { if (it.id == event.id) it.copy(details = details) else it })
 
     override fun startFeed(side: Side) = onTimers(timers() + feed(personId, clock.now(), side))
     override fun answerSuggestion(accept: Boolean) = Unit
