@@ -1,8 +1,18 @@
 # Builds the image and runs it the way the server does, with throw-away data.
+# Only for PRs that change the 0.20: the image or its compose folder. serelina/ (v1.0) has its own CI.
 name: server-image
 on:
   pull_request:
     branches: [main]
+    paths:
+      - "server/**"
+      - "web/**"
+      - "translations/**"
+      - "deploy/compose/**"
+      - "Dockerfile"
+      - ".dockerignore"
+      - "config.yaml"
+      - ".github/workflows/server-image.yml"
 permissions:
   contents: read
 jobs:

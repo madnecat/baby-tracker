@@ -3,11 +3,18 @@
 # contain conflict markers. Supervisor only updates an add-on when the version changes, and the
 # version on the Pi must always exist on main (see .claude/skills/workflow/SKILL.md).
 # A PR that only touches documentation, design or tooling (docs/, design/, .claude/, .github/, *.md)
-# keeps the version as it is.
+# keeps the version as it is, and does not run this check.
 name: version-bump
 on:
   pull_request:
     branches: [main]
+    paths:
+      - "server/**"
+      - "web/**"
+      - "translations/**"
+      - "Dockerfile"
+      - "config.yaml"
+      - ".github/workflows/version-bump.yml"
 jobs:
   check:
     runs-on: ubuntu-latest

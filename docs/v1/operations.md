@@ -192,10 +192,10 @@ Dans les options, `trustedProxies` vaut `["10.42."]` (le réseau des pods de k3s
 
 ### 6. Le premier déploiement
 
-**Choisir le commit** : le dernier commit de `main` qui touche `serelina/`, dont la CI `serelina-ci` est verte (onglet Actions de GitHub). Seuls ces commits ont leurs images dans GHCR ; `deploy.sh` le vérifie avant de commencer. `--first-parent` donne le commit de merge de la PR : c'est lui que la CI construit et étiquette, pas le dernier commit de la branche.
+**Choisir le commit** : le dernier commit de `main` qui change le backend, dont la CI `serelina-ci` est verte (onglet Actions de GitHub). Un merge qui ne touche que les apps ou la version ne publie pas d'image, d'où les dossiers exclus dans la commande ; `deploy.sh` vérifie que l'image existe avant de commencer. Si elle manque, relancer la CI de ce commit. `--first-parent` donne le commit de merge de la PR : c'est lui que la CI construit et étiquette, pas le dernier commit de la branche.
 
 ```sh
-git pull && git log -1 --first-parent --format=%H origin/main -- serelina/
+git pull && git log -1 --first-parent --format=%H origin/main -- ':(top)serelina' ':(top,exclude)serelina/clients' ':(top,exclude)serelina/tools' ':(top,exclude)serelina/gradle.properties' ':(top,exclude)serelina/*.md'
 scripts/deploy.sh <ce commit>
 ```
 
@@ -243,7 +243,7 @@ Vérifier en s'inscrivant avec une vraie adresse Gmail : l'e-mail de confirmatio
 
 ```sh
 cd <dossier du dépôt> && git pull && cd serelina/deploy/k3s
-scripts/deploy.sh "$(git log -1 --first-parent --format=%H origin/main -- ../../)"
+scripts/deploy.sh "$(git log -1 --first-parent --format=%H origin/main -- ':(top)serelina' ':(top,exclude)serelina/clients' ':(top,exclude)serelina/tools' ':(top,exclude)serelina/gradle.properties' ':(top,exclude)serelina/*.md')"
 ```
 
 | Étape | Ce qui se passe | Si ça échoue |

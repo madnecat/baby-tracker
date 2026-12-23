@@ -275,12 +275,13 @@ Un nouveau workflow, `serelina-ci.yml`. Tous ses jobs tournent sur `ubuntu-lates
 
 | Quand | Ce qui tourne | Durée visée |
 |---|---|---|
-| **Chaque PR vers `main` qui touche `serelina/`** (hors `serelina/clients/`) | `./gradlew check` : les trois niveaux, architecture, contrat, rapport de couverture ; script « migrations jamais modifiées » ; garde-fou des fichiers de base. Puis l'image du backend, démarrée avec un PostgreSQL jetable : `/health/ready` répond, le processus ne tourne pas en root (comme `server-image.yml` pour la 0.20), et **tous les scénarios Postman passent** (`docs/v1/postman/`) Une carte d'app lance aussi cette CI dès qu'elle monte la version (`serelina/gradle.properties`) | `check` : **moins de 10 minutes** (délai maximal du job : 20 minutes) |
+| **Chaque PR vers `main` qui touche `serelina/`** (hors `serelina/clients/`, `serelina/tools/` et les `.md`) | `./gradlew check` : les trois niveaux, architecture, contrat, rapport de couverture ; script « migrations jamais modifiées » ; garde-fou des fichiers de base. Puis l'image du backend, démarrée avec un PostgreSQL jetable : `/health/ready` répond, le processus ne tourne pas en root (comme `server-image.yml` pour la 0.20), et **tous les scénarios Postman passent** (`docs/v1/postman/`). | `check` : **moins de 10 minutes** (délai maximal du job : 20 minutes) |
 | **Chaque PR qui touche les clients** (`serelina-clients-ci.yml`, depuis C-201 « projet Kotlin Multiplatform ») : `serelina/architecture-tests/`, `serelina/clients/`, `serelina/shared/`, `serelina/gradle/libs.versions.toml`, `serelina/build-logic/`, `serelina/settings.gradle.kts`, `serelina/gradle.properties` | compilation Android (debug), web (Wasm) et code Kotlin de l'iPhone, tests de `clients/ui` et de ses composants, règles de dépendance, même version dans l'app iOS | moins de 15 minutes |
 | **Merge dans `main`** | les mêmes vérifications, scénarios Postman compris, puis publication de l'image du backend dans GHCR, avec l'image de la sauvegarde (construite aussi à chaque PR) : B-116 (déploiement de la v1 sur le VPS) | moins de 15 minutes |
 | **La nuit** | rien en v1.0 : tout tourne déjà à chaque PR | — |
 | **À la main** (`workflow_dispatch`) | tout, pour relancer sans nouveau commit | — |
 
+- **Monter la version ne lance pas l'autre CI.** La version est commune (`serelina/gradle.properties`, et `Serelina.xcconfig` pour l'iPhone) : un premier job court (`.github/scripts/ci-utile.sh`) regarde si autre chose que cette ligne a changé, et sinon les gros jobs sont sautés. Une carte d'app ne lance donc pas la CI du backend, ni l'inverse. Le code et les fichiers Gradle communs (`shared/`, `build-logic/`, `libs.versions.toml`, etc.) lancent les deux. Sur `main`, la comparaison part aussi de la dernière CI verte : un merge des apps qui monte la version rattrape une image du backend qui n'a pas pu être publiée.
 - **Les scénarios Postman** (`docs/v1/postman/*.json`) relancent aussi la CI, même modifiés seuls.
 - **Le fichier du workflow lui-même** fait partie des deux filtres : le modifier relance la CI.
 - **Les PR Dependabot** passent par la même CI (`veille.md`).
@@ -291,7 +292,7 @@ Un nouveau workflow, `serelina-ci.yml`. Tous ses jobs tournent sur `ubuntu-lates
 
 ## Ce qui ne change pas pour la 0.20
 
-- `server-image.yml` et `version-bump.yml` restent tels quels. `version-bump.yml` ne regarde que les dossiers de la 0.20 : une PR qui ne touche que `serelina/` ou `.github/` ne demande pas de changer la version de `config.yaml`.
+- `server-image.yml` et `version-bump.yml` ne tournent que si la 0.20 change (`server/`, `web/`, `translations/`, `Dockerfile`, `config.yaml`, et `deploy/compose/` pour l'image) : une PR qui ne touche que `serelina/` ou `.github/` ne demande pas de changer la version de `config.yaml`.
 - Les tests de la 0.20 (`node --test` dans `server/` et `web/`) continuent de tourner en local, comme le demande le skill `workflow`. Ils ne tournent pas en CI aujourd'hui, et ce document ne l'ajoute pas : la 0.20 ne reçoit plus que des corrections.
 
 ## Après la v1.0

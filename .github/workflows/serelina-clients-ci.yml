@@ -1,5 +1,6 @@
 # CI des apps de la v1.0 (C-201, docs/v1/tests.md) : compile Android et le web, joue les tests du code commun.
 # L'app iPhone est compilée à la demande seulement (Actions > serelina-clients-ci > Run workflow), sans signature : l'installer sur un téléphone reste à faire sur un Mac (serelina/README.md).
+# Une PR qui ne fait que monter la version (carte du backend) s'arrête au job « Apps modifiées ? ».
 name: serelina-clients-ci
 on:
   pull_request:
@@ -13,7 +14,9 @@ on:
       - "serelina/build.gradle.kts"
       - "serelina/settings.gradle.kts"
       - "serelina/gradle.properties"
+      - "!serelina/**/*.md"
       - ".github/workflows/serelina-clients-ci.yml"
+      - ".github/scripts/ci-utile.sh"
   push:
     branches: [main]
     paths: *paths
@@ -32,12 +35,20 @@ defaults:
     working-directory: serelina
 
 jobs:
-  clients:
-    name: Apps Android et web
+  changes:
+    name: Apps modifiées ?
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      utile: ${{ steps.utile.outputs.utile }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Le commit de fusion de la PR et ses parents, pour comparer avec main.
+          fetch-depth: 2
       - name: L'app iOS porte la même version que le reste
         run: |
           gradle=$(sed -n 's/^version=//p' gradle.properties)
@@ -47,6 +58,21 @@ jobs:
             echo "::error file=serelina/clients/ios/Config/Serelina.xcconfig::Mettre MARKETING_VERSION à la version de serelina/gradle.properties ($gradle)."
             exit 1
           fi
+      - id: utile
+        name: Autre chose que la version a-t-il changé ?
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/ci-utile.sh .github/workflows/serelina-clients-ci.yml
+
+  clients:
+    name: Apps Android et web
+    needs: changes
+    if: needs.changes.outputs.utile == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
