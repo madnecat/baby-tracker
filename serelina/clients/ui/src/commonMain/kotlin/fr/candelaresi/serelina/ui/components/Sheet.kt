@@ -43,7 +43,7 @@ private const val PRESS_VISIBLE_MILLIS = 100L
  *
  * Bâtie sur celle de Material, habillée, avec son propre geste ([SheetDrag]). Elle se ferme en la tirant, en touchant le
  * fond assombri, avec la croix ou avec le retour d'Android. [onDismiss] est appelé une fois la feuille descendue : c'est
- * là que l'écran la retire. Pendant qu'on tape, la tirer ferme seulement le clavier ([TypingZone]).
+ * là que l'écran la retire. Pendant qu'on tape, la tirer ou toucher le fond ferme seulement le clavier ([TypingZone]).
  *
  * [content] reçoit `close`, à appeler quand un de ses boutons ferme la feuille : l'appui se voit, puis elle descend.
  * Appeler [onDismiss] à la place la ferait disparaître d'un coup.
@@ -56,12 +56,20 @@ internal fun Sheet(
     owner: Owner? = null,
     content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
 ) {
-    val state = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val typing = remember { TypingZone() }
+    val state = rememberBottomSheetState(
+        SheetValue.Hidden,
+        setOf(SheetValue.Hidden, SheetValue.Expanded),
+        // Toucher le fond pendant qu'on tape ferme seulement le clavier.
+        confirmValueChange = { it != SheetValue.Hidden || !typing.end() },
+    )
     val scope = rememberCoroutineScope()
     var closing by remember { mutableStateOf(false) }
     fun hide(delayMillis: Long) {
         if (closing) return
         closing = true
+        // La croix et les boutons ferment pour de bon, même pendant qu'on tape.
+        typing.end()
         scope.launch {
             delay(delayMillis)
             state.hide()
@@ -71,7 +79,6 @@ internal fun Sheet(
         }
     }
     val close = { hide(PRESS_VISIBLE_MILLIS) }
-    val typing = remember { TypingZone() }
     val drag = rememberSheetDrag(typing, onClose = { hide(delayMillis = 0) })
     ModalBottomSheet(
         onDismissRequest = onDismiss,

@@ -61,7 +61,7 @@ internal class SheetDrag(
 
     /** Déplace la feuille avec le doigt, et rend ce qui a servi : elle ne monte pas plus haut que sa place. */
     fun move(delta: Float): Float {
-        if (delta > 0 && typing.end()) held = true
+        if (delta > 0 && typing.pulledDown()) held = true
         if (held) return delta.coerceAtLeast(0f)
         settling?.cancel()
         val before = offset
@@ -91,7 +91,7 @@ internal class SheetDrag(
             if (source != NestedScrollSource.UserInput) return Offset.Zero
             if (available.y < 0) return Offset(0f, move(available.y))
             // Même si le contenu a encore de quoi défiler.
-            if (available.y > 0 && typing.end()) held = true
+            if (available.y > 0 && typing.pulledDown()) held = true
             return Offset.Zero
         }
 

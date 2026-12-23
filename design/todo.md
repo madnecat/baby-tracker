@@ -14,8 +14,6 @@ Les planches HF font foi. Les planches basse fidélité (`Foyer`, `Tailles-Foyer
 
 - (B-119) une personne retirée qui note quelque chose dans son nouveau foyer vide ne peut plus être réinvitée (`ALREADY_IN_HOUSEHOLD`), même si elle efface tout : une poche jetée ou un médicament retiré compte encore.
 
-- (C-206) « Donner » (H2.13) note la dose habituelle en un appui, avec « Annuler » pendant 30 s, alors qu'ailleurs une feuille se remplit puis s'enregistre. Codé ainsi : à garder ou non, après l'essai de Thomas.
-
 - (C-202) en sombre, l'icône rouge d'une ligne destructive (`#B3261E`, voulue par la charte) est à 2,5 à 2,8 pour 1 sur le fond, sous les 3 pour 1 conseillés pour une icône. Le texte à côté, en Crème, se lit bien.
 
 - (C-203) pliant à moitié ouvert pendant un minuteur (chrono en haut, boutons en bas) : pas géré, et aucun pliant pour l'essayer. À faire avant la sortie sur Android, ou à abandonner.
@@ -65,6 +63,12 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et 
 - (B-113) les Réglages d'un **aidant** ne sont pas dessinés (H6.1 à H6.11 sont ceux d'un parent). Sans « Fiche de Léa », « Fonctions à la carte », « Plage de nuit » ni « Exporter » (réservés aux parents) ; avec langue, unités, apparence, compte, consentement, aide, à propos et suppression (H6.11 sans « Exporter d'abord »).
 - (B-113) H6.11 : ajouter « Mot de passe oublié ? » comme en H6.7 (sinon un parent qui l'a oublié ne peut pas supprimer son compte ici), le mot de passe faux, « trop d'essais » (compteur commun avec H6.7) ; après la suppression, retour à Bienvenue (H7.1). L'aidant d'un foyer supprimé arrive sur un foyer vide sans explication, comme le membre retiré (note de B-105).
 - (B-113) H6.8 : l'export ouvre un choix de format, puis la feuille de partage. « CSV » : un ZIP, un tableau par sujet, pour un tableur ; « JSON » : un seul fichier, complet. Dire que les titres de colonnes sont en anglais et les valeurs en métrique. Dessiner l'attente et l'échec (hors ligne), aussi pour « Exporter d'abord » de H6.11.
+
+#### P-20 (Peaufinage des écrans)
+
+Les détails relevés pendant les essais, à reprendre avant la sortie.
+
+- (C-206, essai de Thomas sur iPhone, 23 déc.) la roue de la température : son animation est un peu sèche, à adoucir.
 
 #### P-14 (Politique de confidentialité)
 

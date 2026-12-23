@@ -6,16 +6,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme
@@ -97,5 +106,46 @@ class TypingZoneTest {
             pull(from)
             assertFalse(open, "la feuille part, tirée par $from")
         }
+    }
+
+    @Test
+    fun toucher_le_fond_ferme_d_abord_le_clavier_puis_la_feuille() = runComposeUiTest {
+        typeInSheet()
+        val touchOutside = { onAllNodes(isRoot()).onLast().performTouchInput { click(Offset(20f, 20f)) } }
+        touchOutside().assertExists()
+        waitForIdle()
+        onNode(hasSetTextAction()).assertIsNotFocused()
+        assertTrue(open)
+        assertEquals("90", typed)
+        touchOutside().assertExists()
+        waitForIdle()
+        assertFalse(open)
+    }
+
+    @Test
+    fun la_croix_ferme_la_feuille_meme_pendant_la_frappe() = runComposeUiTest {
+        typeInSheet()
+        onNode(hasClickAction() and (hasContentDescription("Fermer") or hasContentDescription("Close"))).performClick()
+        waitForIdle()
+        assertFalse(open)
+    }
+
+    @Test
+    fun le_contenu_qui_revient_seul_vers_le_champ_garde_le_clavier() = runComposeUiTest {
+        setContent {
+            SerelinaTheme {
+                Sheet("Biberon", {}) {
+                    Stepper(typed, "ml", "10", "Volume", {}, {}, typing = Typing({ true }, {}, { typed = it; true }))
+                    Text("Contenu", Modifier.height(2000.dp))
+                }
+            }
+        }
+        type()
+        onNodeWithText("Contenu").performTouchInput { swipeUp(centerY, centerY - 500f) }
+        waitForIdle()
+        onNode(hasSetTextAction()).performTextInput("5")
+        waitForIdle()
+        onNode(hasSetTextAction()).assertIsDisplayed()
+        onNode(hasSetTextAction()).assertIsFocused()
     }
 }

@@ -29,6 +29,12 @@ internal class TypingZone {
     private var focus: FocusManager? = null
     private var touched = false
 
+    /**
+     * Un doigt est posé. Compose fait aussi défiler le contenu tout seul, pour garder sous les yeux le champ où l'on
+     * tape : ce défilement-là ne ferme pas le clavier.
+     */
+    var fingerDown = false
+
     fun entered(field: Any, focus: FocusManager) {
         this.field = field
         this.focus = focus
@@ -45,6 +51,9 @@ internal class TypingZone {
 
     /** Vrai une seule fois par doigt posé sur un champ. */
     fun takeTouch(): Boolean = touched.also { touched = false }
+
+    /** Le contenu descend : ferme le clavier si c'est un doigt qui le tire. Faux si rien n'a été fermé. */
+    fun pulledDown(): Boolean = fingerDown && end()
 
     /** Ferme le clavier. Faux si personne ne tapait. */
     fun end(): Boolean {
@@ -77,6 +86,15 @@ internal fun Modifier.typingField(): Modifier {
  * aussi. Un bouton touché fait quand même son action.
  */
 internal fun Modifier.endsTyping(zone: TypingZone): Modifier = nestedScroll(PullDown(zone)).pointerInput(zone) {
+    awaitPointerEventScope {
+        try {
+            // `Initial` : avant que le contenu ne défile.
+            while (true) zone.fingerDown = awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed }
+        } finally {
+            zone.fingerDown = false
+        }
+    }
+}.pointerInput(zone) {
     awaitEachGesture {
         // `Final` : après les boutons et les champs, qui ont déjà consommé leur appui.
         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Final)
@@ -87,12 +105,14 @@ internal fun Modifier.endsTyping(zone: TypingZone): Modifier = nestedScroll(Pull
             if (event.changes.any { (it.position - down.position).getDistance() > viewConfiguration.touchSlop }) tap = false
         } while (event.changes.any { it.pressed })
         if (tap && !onField) zone.end()
+        // Un second doigt posé sur un champ pendant ce geste ne compte pas pour le suivant.
+        zone.takeTouch()
     }
 }
 
 private data class PullDown(private val zone: TypingZone) : NestedScrollConnection {
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-        if (available.y > 0 && source == NestedScrollSource.UserInput) zone.end()
+        if (available.y > 0 && source == NestedScrollSource.UserInput) zone.pulledDown()
         return Offset.Zero
     }
 }
