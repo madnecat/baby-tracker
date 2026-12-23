@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import fr.candelaresi.serelina.ui.api.with
 import fr.candelaresi.serelina.ui.components.Sheet
 import fr.candelaresi.serelina.ui.components.SidePanel
 import fr.candelaresi.serelina.ui.theme.Serelina
@@ -52,6 +53,10 @@ internal interface PanelContents {
     /** [close] : à appeler par un bouton qui ferme, comme « Enregistrer ». */
     @Composable
     fun ColumnScope.Content(panel: Panel, close: () -> Unit)
+
+    /** [Panel.People] dans le menu de la barre latérale, plus petit que dans une feuille. */
+    @Composable
+    fun ColumnScope.PeopleMenu(close: () -> Unit)
 }
 
 /** Le temps que met le panneau de droite à entrer ou à sortir, comme une feuille. */

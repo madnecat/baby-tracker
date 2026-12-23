@@ -37,6 +37,8 @@ data class TimerActionRequest(
     val action: String,
     /** Quand l'action a été faite sur le téléphone. Absent : maintenant. */
     val at: String? = null,
+    /** Avec `switchSide`, le côté voulu (`left`, `right`) : s'il est déjà en cours, rien ne change. Absent : l'autre côté. */
+    val side: String? = null,
 )
 
 /**

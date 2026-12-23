@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -16,13 +17,19 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.components.DataMark
 import fr.candelaresi.serelina.ui.components.MiniTimerBar
+import fr.candelaresi.serelina.ui.components.StopButton
 import fr.candelaresi.serelina.ui.components.TimerKind
 import fr.candelaresi.serelina.ui.components.insetSurface
+import fr.candelaresi.serelina.ui.event.chrono
+import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
+import fr.candelaresi.serelina.ui.time.Chrono
+import fr.candelaresi.serelina.ui.time.chronoText
 
-/** Un minuteur en cours, à rappeler hors d'Aujourd'hui. Deux au plus en même temps. */
-internal data class RunningTimer(val kind: TimerKind, val title: String, val time: String)
+/** Un minuteur en cours, à rappeler hors d'Aujourd'hui. Deux au plus en même temps. [id] : sa saisie. [stopping] : son arrêt est parti. */
+@Immutable
+internal data class RunningTimer(val id: String, val kind: TimerKind, val title: String, val chrono: Chrono, val stopping: Boolean = false)
 
 private val ReminderShape = RoundedCornerShape(16.dp)
 
@@ -36,22 +43,32 @@ internal fun MiniTimers(
 ) {
     if (timers.isEmpty()) return
     Column(modifier, Arrangement.spacedBy(Space.s)) {
-        timers.forEach { MiniTimerBar(it.kind, it.title, it.time, onOpen, { onStop(it) }) }
+        timers.forEach { MiniTimer(it, onOpen, { onStop(it) }) }
     }
 }
 
-/** Large : le rappel dans la barre latérale. Il mène à Aujourd'hui, où sont les boutons (Ref-Navigation, § 2). */
 @Composable
-internal fun TimerReminders(timers: List<RunningTimer>, onOpen: () -> Unit) = timers.forEach { timer ->
-    Column(
-        Modifier.fillMaxWidth().clip(ReminderShape).clickable(role = Role.Button, onClick = onOpen)
-            .insetSurface(ReminderShape).padding(horizontal = 14.dp, vertical = Space.m),
-        Arrangement.spacedBy(2.dp),
-    ) {
+private fun MiniTimer(timer: RunningTimer, onOpen: () -> Unit, onStop: () -> Unit) =
+    MiniTimerBar(timer.kind, timer.title, chronoText(timer.chrono), onOpen, onStop, stopping = timer.stopping)
+
+/** Large : le rappel dans la barre latérale. Il mène à Aujourd'hui (Ref-Navigation, § 2) ; son bouton arrête, comme au téléphone. */
+@Composable
+internal fun TimerReminders(timers: List<RunningTimer>, onOpen: () -> Unit, onStop: (RunningTimer) -> Unit) =
+    timers.forEach { TimerReminder(it, onOpen, { onStop(it) }) }
+
+@Composable
+private fun TimerReminder(timer: RunningTimer, onOpen: () -> Unit, onStop: () -> Unit) = Row(
+    Modifier.fillMaxWidth().clip(ReminderShape).clickable(role = Role.Button, onClick = onOpen)
+        .insetSurface(ReminderShape).padding(start = 14.dp, top = Space.m, end = Space.m, bottom = Space.m),
+    Arrangement.spacedBy(Space.s),
+    Alignment.CenterVertically,
+) {
+    Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             DataMark(timer.kind)
             Text(timer.title, color = Serelina.colors.text2, style = Serelina.type.label)
         }
-        Text(timer.time, style = Serelina.type.figure)
+        Text(chronoText(timer.chrono), style = Serelina.type.figure)
     }
+    StopButton(onStop, timer.stopping)
 }

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -31,6 +30,9 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import fr.candelaresi.serelina.ui.components.Appearing
+import fr.candelaresi.serelina.ui.components.ShownPerson
+import fr.candelaresi.serelina.ui.main.People
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 
@@ -40,16 +42,17 @@ import fr.candelaresi.serelina.ui.theme.Space
  * Elle suit la largeur en direct. Ses morceaux gardent leur place dans le code, ce qui suffit à Compose pour garder leur
  * état : tourner la tablette ou redimensionner la fenêtre ne perd ni le défilement, ni la saisie en cours.
  *
- * [person] : la personne affichée, ou l'aidant lui-même. [tabs] : faux pour un aidant.
+ * [person] : la personne affichée. [tabs] : faux pour un aidant. [night] : la plage de nuit, où les barres s'effacent.
  */
 @Composable
 internal fun MainShell(
     navigator: Navigator,
-    person: String,
+    person: ShownPerson,
     panels: PanelContents,
     tabs: Boolean = true,
     timers: List<RunningTimer> = emptyList(),
     onStopTimer: (RunningTimer) -> Unit = {},
+    night: Boolean = false,
     screen: @Composable (Screen) -> Unit,
 ) = BoxWithConstraints(Modifier.fillMaxSize().background(Serelina.surface.background)) {
     val layout = AppLayout(maxWidth, tabs)
@@ -59,12 +62,16 @@ internal fun MainShell(
     val onLog = { navigator.openPanel(Panel.Log) }
     // Aujourd'hui montre les minuteurs dans une carte : leur rappel ne sert qu'ailleurs. Un aidant, qui n'a que cet
     // écran, n'a pas de rappel.
-    val reminders = timers.takeIf { navigator.current != Screen.Root(Tab.Today) }.orEmpty()
+    fun remindersOn(tab: Tab) = timers.takeIf { navigator.stack(tab).last() != Screen.Root(Tab.Today) }.orEmpty()
+    val reminders = remindersOn(navigator.tab)
     val currentOnStop by rememberUpdatedState(onStopTimer)
     val onTimer = navigator::showToday
 
-    val panelOpenBeside = layout.panelBeside && navigator.panel != null
-    val panelOpenOver = layout.window != WindowClass.Compact && !layout.panelBeside && navigator.panel != null
+    // En large, « Changer de personne » est un menu de la barre latérale (planche H10.8), pas le panneau de droite.
+    val peopleMenu = layout.navigation == NavigationKind.Sidebar && navigator.panel == Panel.People
+    val panel = navigator.panel.takeUnless { peopleMenu }
+    val panelOpenBeside = layout.panelBeside && panel != null
+    val panelOpenOver = layout.window != WindowClass.Compact && !layout.panelBeside && panel != null
     // Sans `by` : lire la valeur ici recalculerait l'écran à chaque image du glissement.
     val besideWidth = animateDpAsState(if (panelOpenBeside) PanelWidth else 0.dp, tween(PANEL_MILLIS))
     val twoPanes by remember(layout) { derivedStateOf { layout.twoPanes(besideWidth.value) } }
@@ -73,35 +80,47 @@ internal fun MainShell(
     Row(
         Modifier.fillMaxSize().then(if (panelOpenOver) Modifier.unreachable() else Modifier),
     ) {
-        if (layout.navigation == NavigationKind.Rail) NavRail(navigator.tab, navigator::select, onLog)
+        if (layout.navigation == NavigationKind.Rail) NavRail(navigator.tab, navigator::select, onLog, night)
         if (layout.navigation == NavigationKind.Sidebar) {
-            Sidebar(navigator.tab, navigator::select, onLog, person, onPerson) {
-                TimerReminders(reminders, onTimer)
-            }
+            Sidebar(
+                navigator.tab,
+                navigator::select,
+                onLog,
+                person,
+                onPerson,
+                night,
+                people = { PeoplePopup(peopleMenu, panels, navigator::closePanel) },
+            ) { TimerReminders(reminders, onTimer, onStopTimer) }
         }
         Column(Modifier.weight(1f)) {
             Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().contentInsets(layout.navigation, panelOpenBeside)) {
                 // En large, la personne est en bas de la barre latérale. Un aidant n'en a pas : il garde son avatar.
                 val shownPerson = person.takeIf { layout.navigation != NavigationKind.Sidebar }
-                // Sur téléphone, le rappel est juste au-dessus de la barre d'onglets.
-                val topTimers = reminders.takeIf { layout.navigation == NavigationKind.Rail }.orEmpty()
-                val context = remember(layout.window, shownPerson, topTimers, floatingLog) {
-                    ScreenContext(
-                        layout.window,
-                        bottomSpace = if (floatingLog) floatingLogSpace(layout.window) else 0.dp,
-                        person = shownPerson,
-                        onPerson = onPerson,
-                        timers = { MiniTimers(topTimers, onTimer, { currentOnStop(it) }) },
-                    )
-                }
-                CompositionLocalProvider(LocalScreenContext provides context) {
-                    TabScreens(navigator, twoPanes, screen)
-                }
-                if (floatingLog) FloatingLogButton(layout.window, onLog)
+                TabScreens(
+                    navigator,
+                    twoPanes,
+                    context = { tab ->
+                        // Sur téléphone, le rappel est juste au-dessus de la barre d'onglets.
+                        val topTimers = remindersOn(tab).takeIf { layout.navigation == NavigationKind.Rail }.orEmpty()
+                        remember(layout.window, shownPerson, topTimers, floatingLog) {
+                            ScreenContext(
+                                layout.window,
+                                bottomSpace = if (floatingLog) floatingLogSpace(layout.window) else 0.dp,
+                                person = shownPerson,
+                                onPerson = onPerson,
+                                timers = { MiniTimers(topTimers, onTimer, { currentOnStop(it) }) },
+                            )
+                        }
+                    },
+                    screen,
+                )
+                if (floatingLog) FloatingLogButton(layout.window, night, onLog)
             }
             if (layout.navigation == NavigationKind.TabBar) {
-                MiniTimers(reminders, onTimer, onStopTimer, Modifier.padding(horizontal = Space.l).padding(bottom = Space.s))
-                TabBar(navigator.tab, navigator::select, onLog)
+                Appearing(reminders.ifEmpty { null }) {
+                    MiniTimers(it, onTimer, onStopTimer, Modifier.padding(horizontal = Space.l).padding(bottom = Space.s))
+                }
+                TabBar(navigator.tab, navigator::select, onLog, faded = night && navigator.current == Screen.Root(Tab.Today))
             }
         }
         PanelSpace(besideWidth)
@@ -109,7 +128,7 @@ internal fun MainShell(
     PanelScrim(panelOpenOver, navigator::closePanel)
     // Sous `key`, il passe toujours après le retour de l'onglet affiché : le panneau se ferme d'abord.
     key(navigator.tab) { PanelBackHandler(navigator, enabled = panelOpenOver || (panelOpenBeside && !backIsAlwaysSwipe)) }
-    PanelHost(navigator.panel, layout, panels, navigator::closePanel)
+    PanelHost(panel, layout, panels, navigator::closePanel)
 }
 
 /**

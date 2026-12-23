@@ -107,6 +107,7 @@ internal fun InviteScreen(
             model.role.ordinal,
             { model.choose(InviteRole.entries[it]) },
             Modifier.fillMaxWidth(),
+            fill = true,
         )
         Text(stringResource(Res.string.invite_role_hint), color = Serelina.colors.text2, style = Serelina.type.label)
         InviteResult(model)

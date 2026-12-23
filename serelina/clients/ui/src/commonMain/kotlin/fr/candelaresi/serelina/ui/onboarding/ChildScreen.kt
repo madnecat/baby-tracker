@@ -87,8 +87,9 @@ internal fun ChildScreen(today: LocalDate, known: List<String>, firstSteps: Bool
     }
 }
 
+/** « Fille », « Garçon », « Non précisé ». [phone] : en pastilles ; plus large, un seul contrôle étiré. */
 @Composable
-private fun SexChoice(sex: ChildSex, phone: Boolean, onChange: (ChildSex) -> Unit) {
+internal fun SexChoice(sex: ChildSex, phone: Boolean, onChange: (ChildSex) -> Unit) {
     val labels = listOf(
         stringResource(Res.string.child_girl),
         stringResource(Res.string.child_boy),

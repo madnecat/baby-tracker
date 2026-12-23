@@ -20,7 +20,6 @@ import fr.candelaresi.serelina.ui.navigation.AppScreen
 import fr.candelaresi.serelina.ui.navigation.BackLink
 import fr.candelaresi.serelina.ui.navigation.ListDetail
 import fr.candelaresi.serelina.ui.navigation.Navigator
-import fr.candelaresi.serelina.ui.navigation.RunningTimer
 import fr.candelaresi.serelina.ui.navigation.Screen
 import fr.candelaresi.serelina.ui.navigation.ScrollingColumn
 import fr.candelaresi.serelina.ui.navigation.Tab
@@ -46,18 +45,6 @@ private val Entries = listOf(
 )
 
 private val Members = listOf("Thomas" to "Parent · vous", "Maman" to "Parent", "Nounou" to "Aidant")
-
-@Composable
-internal fun TodayScreen(person: String, caregiver: Boolean, timers: List<RunningTimer>) = AppScreen(
-    title = if (caregiver) person else stringResource(Tab.Today.label),
-    overline = if (caregiver) "Mode aidant · Nounou" else "Mardi 2 décembre · 14 h 05",
-) {
-    ScrollingColumn {
-        timers.forEach { SummaryCard("${it.title} (minuteur d’exemple)", it.time) }
-        SummaryCard("Prochain sommeil", "vers 14 h 20", note = "estimation", detail = "éveillée depuis 1 h 35")
-        repeat(6) { SummaryCard("Carte d’exemple ${it + 1}", "Écran provisoire", detail = "Le vrai : C-205 (Aujourd’hui)") }
-    }
-}
 
 @Composable
 internal fun JournalScreen(navigator: Navigator) =
@@ -133,23 +120,35 @@ internal fun MemberScreen(index: Int, onBack: () -> Unit) {
     }
 }
 
-/** Les Réglages provisoires servent à essayer la navigation : thème, rôle, minuteurs. */
+/** Un réglage de la page de démonstration. [resetsTabs] : il retire peut-être l'onglet affiché. */
+internal class DemoChoice(val label: String, val options: List<String>, val selected: Int, val resetsTabs: Boolean = false, val onSelect: (Int) -> Unit)
+
+/** [choices] : de quoi essayer chaque cas, sur la page de démonstration seulement. [onQuit] : se déconnecter, ou la quitter. */
+internal class ProvisionalSettings(
+    val mode: ThemeMode,
+    val onMode: (ThemeMode) -> Unit,
+    val onQuit: () -> Unit,
+    val choices: List<DemoChoice> = emptyList(),
+)
+
+/** Les Réglages, en attendant C-210 : l'apparence, et sortir. */
 @Composable
-internal fun SettingsScreen(settings: DemoSettings, navigator: Navigator) =
+internal fun SettingsScreen(settings: ProvisionalSettings, navigator: Navigator) =
     AppScreen("Réglages", back = BackLink(stringResource(navigator.tab.label)) { navigator.back(Screen.Settings) }) {
         ScrollingColumn {
             Choice("Apparence", listOf("Clair", "Sombre", "Nuit"), settings.mode.ordinal) {
                 settings.onMode(ThemeMode.entries[it])
             }
-            Choice("Rôle", listOf("Parent", "Aidant"), if (settings.caregiver) 1 else 0) {
-                // Un aidant n'a qu'Aujourd'hui : on y revient avant de lui retirer les onglets.
-                if (navigator.tab != Tab.Today) {
-                    navigator.select(Tab.Today)
-                    navigator.open(Screen.Settings)
+            settings.choices.forEach { choice ->
+                Choice(choice.label, choice.options, choice.selected) {
+                    // Un aidant n'a qu'Aujourd'hui : on y revient avant de lui retirer les onglets.
+                    if (choice.resetsTabs && navigator.tab != Tab.Today) {
+                        navigator.select(Tab.Today)
+                        navigator.open(Screen.Settings)
+                    }
+                    choice.onSelect(it)
                 }
-                settings.onCaregiver(it == 1)
             }
-            Choice("Minuteurs en cours", listOf("Aucun", "Un", "Deux"), settings.timerCount, settings.onTimerCount)
             SecondaryButton("Se déconnecter, ou quitter la démonstration", settings.onQuit, Modifier.fillMaxWidth())
         }
     }

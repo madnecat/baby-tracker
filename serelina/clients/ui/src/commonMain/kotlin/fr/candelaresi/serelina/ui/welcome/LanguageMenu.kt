@@ -7,10 +7,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,6 +28,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.components.Icon
+import fr.candelaresi.serelina.ui.components.MenuInset
+import fr.candelaresi.serelina.ui.components.menuPressArea
 import fr.candelaresi.serelina.ui.platform.AppLanguage
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_check
@@ -61,19 +65,25 @@ internal fun LanguageMenu(choice: LanguageChoice, color: Color) = Box {
     DropdownMenu(
         open,
         onDismissRequest = { open = false },
-        shape = Shapes.field,
+        shape = Shapes.card,
         containerColor = Serelina.colors.card.background,
         border = Serelina.colors.card.outline?.let { BorderStroke(Sizes.hairline, it) },
     ) {
         AppLanguage.entries.forEach { language ->
-            DropdownMenuItem(
-                text = { Text(language.label, color = Serelina.colors.text, style = Serelina.type.body) },
-                trailingIcon = { if (language == choice.current) Icon(Res.drawable.ic_check, label = null, size = 20.dp, color = Serelina.colors.text) },
-                onClick = {
-                    open = false
-                    choice.onChange(language)
-                },
-            )
+            val selected = language == choice.current
+            val pick = {
+                open = false
+                choice.onChange(language)
+            }
+            Row(
+                Modifier.padding(horizontal = MenuInset).widthIn(min = 160.dp).fillMaxWidth().heightIn(min = Sizes.touch)
+                    .menuPressArea(Modifier.selectable(selected, role = Role.RadioButton, onClick = pick)),
+                Arrangement.spacedBy(Space.m),
+                Alignment.CenterVertically,
+            ) {
+                Text(language.label, Modifier.weight(1f), Serelina.colors.text, style = Serelina.type.body)
+                if (selected) Icon(Res.drawable.ic_check, label = null, size = 20.dp, color = Serelina.colors.text)
+            }
         }
     }
 }

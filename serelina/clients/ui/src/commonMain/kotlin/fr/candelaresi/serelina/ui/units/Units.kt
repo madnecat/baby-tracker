@@ -1,0 +1,59 @@
+package fr.candelaresi.serelina.ui.units
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.decimal_separator
+import fr.candelaresi.serelina.ui.resources.temperature_c
+import fr.candelaresi.serelina.ui.resources.temperature_f
+import fr.candelaresi.serelina.ui.resources.volume_ml
+import fr.candelaresi.serelina.ui.resources.volume_oz
+import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.stringResource
+
+/** Les unités choisies par le compte. Le serveur ne connaît que le métrique : la conversion se fait à l'affichage. */
+internal enum class Units {
+    Metric,
+    Imperial,
+    ;
+
+    companion object {
+        /** [code] : `MeResponse.units`. */
+        fun of(code: String) = if (code == "imperial") Imperial else Metric
+    }
+}
+
+internal val LocalUnits = staticCompositionLocalOf { Units.Metric }
+
+private const val ML_PER_OUNCE = 29.5735
+
+internal fun ounceTenths(ml: Int): Int = (ml / ML_PER_OUNCE * 10).roundToInt()
+
+internal fun fahrenheitTenths(tenthsC: Int): Int = (tenthsC * 9 / 5.0 + 320).roundToInt()
+
+/** « 120 ml », « 4,1 oz ». */
+@Composable
+internal fun volumeText(ml: Int): String = when (LocalUnits.current) {
+    Units.Metric -> stringResource(Res.string.volume_ml, ml)
+    Units.Imperial -> stringResource(Res.string.volume_oz, tenthsText(ounceTenths(ml), trimZero = true))
+}
+
+/** « 38,1 °C », « 100,6 °F ». */
+@Composable
+internal fun temperatureText(tenthsC: Int): String = when (LocalUnits.current) {
+    Units.Metric -> stringResource(Res.string.temperature_c, tenthsText(tenthsC))
+    Units.Imperial -> stringResource(Res.string.temperature_f, tenthsText(fahrenheitTenths(tenthsC)))
+}
+
+/** Une dose, sans décimale inutile : « 1 goutte », « 2,5 ml ». L'unité est celle qu'a écrite la famille. */
+@Composable
+internal fun doseText(amount: Double?, unit: String?): String? {
+    if (amount == null) return null
+    val number = amount.toString().removeSuffix(".0").replace(".", stringResource(Res.string.decimal_separator))
+    return listOfNotNull(number, unit).joinToString("\u00A0")
+}
+
+/** 381 → « 38,1 ». [trimZero] : « 4 » et pas « 4,0 ». */
+@Composable
+private fun tenthsText(tenths: Int, trimZero: Boolean = false): String =
+    if (trimZero && tenths % 10 == 0) "${tenths / 10}" else "${tenths / 10}${stringResource(Res.string.decimal_separator)}${tenths % 10}"

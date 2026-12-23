@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
+import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.links.AppLink
 import fr.candelaresi.serelina.ui.live.FollowWhileVisible
 import fr.candelaresi.serelina.ui.navigation.entryDecorators
@@ -45,20 +46,27 @@ fun SerelinaApp(
     val stack = rememberAreaStack(platform.openedLink?.let(AppLink::parse)?.area())
     val known = rememberKnownSession(app.session, stack)
     var mode by rememberSaveable { mutableStateOf(ThemeMode.Light) }
+    // La plage de nuit, dite par les onglets : ils passent alors en Nuit, quel que soit le thème choisi.
+    var night by remember { mutableStateOf(false) }
 
     // D'après l'écran affiché, et pas dans chaque écran : pendant un retour en glissant, deux sont visibles.
-    val onBrand = !known.ready || stack.current == Area.Welcome
-    val bars = if (onBrand) SystemBars.Welcome else SystemBars.of(mode.colors.isDark)
+    val open = known.ready || stack.current is Area.Demo
+    val bars = when {
+        !open || stack.current == Area.Welcome -> SystemBars.Welcome
+        night && stack.current.hasTabs -> SystemBars.of(ThemeMode.Night.colors.isDark)
+        else -> SystemBars.of(mode.colors.isDark)
+    }
     LaunchedEffect(bars) { onSystemBars(bars) }
 
     WithLanguage(platform.settings) { language ->
-        Crossfade(known.ready) { ready ->
-            if (ready) {
+        Crossfade(open) { shown ->
+            if (shown) {
                 NavDisplay(stack.areas, entryDecorators = entryDecorators(), onBack = { stack.back() }) { area ->
-                    NavEntry(area) { AreaContent(it, AreaScope(app, platform, stack, known.me, language, mode, { mode = it })) }
+                    NavEntry(area) { AreaContent(it, AreaScope(app, platform, stack, known.me, language, mode, { mode = it }, { night = it })) }
                 }
             } else {
-                SerelinaTheme { OpeningScreen(known.problem, onRetry = { app.session.refresh() }) }
+                val openShowcase = { stack.open(Area.Showcase) }.takeIf { platform.testBuild }
+                SerelinaTheme { OpeningScreen(known.problem, onRetry = { app.session.refresh() }, onLogoLongPress = openShowcase) }
             }
         }
     }

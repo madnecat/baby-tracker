@@ -1,0 +1,77 @@
+package fr.candelaresi.serelina.ui.today.cards
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import fr.candelaresi.serelina.contract.EventResponse
+import fr.candelaresi.serelina.ui.components.ButtonSize
+import fr.candelaresi.serelina.ui.components.Card
+import fr.candelaresi.serelina.ui.components.Fading
+import fr.candelaresi.serelina.ui.components.SecondTimer
+import fr.candelaresi.serelina.ui.components.SecondaryButton
+import fr.candelaresi.serelina.ui.components.TimerCard
+import fr.candelaresi.serelina.ui.components.TimerKind
+import fr.candelaresi.serelina.ui.event.EventKind
+import fr.candelaresi.serelina.ui.event.TimerAction
+import fr.candelaresi.serelina.ui.event.chrono
+import fr.candelaresi.serelina.ui.event.eventName
+import fr.candelaresi.serelina.ui.event.inTimerOrder
+import fr.candelaresi.serelina.ui.event.kind
+import fr.candelaresi.serelina.ui.event.paused
+import fr.candelaresi.serelina.ui.event.pausedSince
+import fr.candelaresi.serelina.ui.event.start
+import fr.candelaresi.serelina.ui.event.stopLabel
+import fr.candelaresi.serelina.ui.event.timerActions
+import fr.candelaresi.serelina.ui.event.timerTitle
+import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.night_since
+import fr.candelaresi.serelina.ui.time.chronoText
+import fr.candelaresi.serelina.ui.time.durationText
+import fr.candelaresi.serelina.ui.today.FeedSideSelector
+import fr.candelaresi.serelina.ui.today.TimerButton
+import fr.candelaresi.serelina.ui.today.TodayActions
+import fr.candelaresi.serelina.ui.today.isBusy
+import kotlin.time.Duration
+import kotlin.time.Instant
+import org.jetbrains.compose.resources.stringResource
+
+/** Au-delà, les boutons ne s'étirent plus : sur une carte large, ils restent sous le chrono (planches H9.2 et H9.4). */
+private val ButtonsMaxWidth = 480.dp
+
+/** Le minuteur en cours, et un second en plus petit s'il y en a deux (planches H1.3 et H1.4). */
+@Composable
+internal fun TimersCard(timers: List<EventResponse>, now: Instant, actions: TodayActions, modifier: Modifier = Modifier) =
+    Fading(timers.inTimerOrder(), key = { it.firstOrNull()?.id }, modifier) { ordered ->
+        val main = ordered.firstOrNull() ?: return@Fading
+        TimerCard(
+            main.kind?.timer ?: TimerKind.Other,
+            timerTitle(main),
+            chronoText(main.chrono),
+            Modifier.fillMaxWidth(),
+            info = timerInfo(main, now),
+            paused = main.paused,
+            choice = if (main.kind == EventKind.Breastfeeding) ({ FeedSideSelector(main, actions) }) else null,
+            second = ordered.getOrNull(1)?.let { { SecondRunningTimer(it, actions) } },
+            actionsModifier = Modifier.widthIn(max = ButtonsMaxWidth),
+        ) { main.timerActions.forEach { TimerButton(main, it, actions, ButtonSize.Card) } }
+    }
+
+/** « endormie à 15:20 », « depuis 3 min » en pause. */
+@Composable
+private fun timerInfo(event: EventResponse, now: Instant): String? = when (event.kind) {
+    EventKind.Breastfeeding -> event.pausedSince?.takeIf { event.paused }
+        ?.let { stringResource(Res.string.night_since, durationText((now - it).coerceAtLeast(Duration.ZERO))) }
+    EventKind.Sleep -> asleepAt(event.start)
+    else -> null
+}
+
+/** Le second minuteur : son chrono et un seul bouton. */
+@Composable
+internal fun SecondRunningTimer(event: EventResponse, actions: TodayActions) = SecondTimer(
+    event.kind?.timer ?: TimerKind.Other,
+    eventName(event, emptyList()),
+    chronoText(event.chrono),
+    action = { SecondaryButton(stopLabel(event), { actions.timer(event, TimerAction.Stop) }, size = ButtonSize.Card, busy = actions.isBusy(event, TimerAction.Stop)) },
+)

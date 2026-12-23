@@ -5,11 +5,12 @@ import fr.candelaresi.serelina.app.history.toResponse
 import fr.candelaresi.serelina.contract.DoseResponse
 import fr.candelaresi.serelina.contract.FeverCard
 import fr.candelaresi.serelina.contract.Last24hCard
-import fr.candelaresi.serelina.contract.MedicationResponse
+import fr.candelaresi.serelina.contract.MedicationNameResponse
 import fr.candelaresi.serelina.contract.NextSleepCard
 import fr.candelaresi.serelina.contract.NightSummaryCard
 import fr.candelaresi.serelina.domain.event.MedicationDetails
 import fr.candelaresi.serelina.domain.event.TemperatureDetails
+import fr.candelaresi.serelina.domain.medication.Medication
 import fr.candelaresi.serelina.domain.sleep.NextSleep
 import fr.candelaresi.serelina.domain.today.Fever
 import fr.candelaresi.serelina.domain.today.Last24h
@@ -47,8 +48,8 @@ internal fun NextSleep.toCard() = NextSleepCard(
     flags = flags,
 )
 
-/** [rows] : les saisies chargées, pour répondre les dernières avec leurs dates d'écriture. */
-internal fun Last24h.toCard(rows: List<EventRow>): Last24hCard {
+/** [rows] : les saisies chargées, pour répondre les dernières avec leurs dates d'écriture. [medications] : les fiches de leurs prises. */
+internal fun Last24h.toCard(rows: List<EventRow>, medications: List<Medication>): Last24hCard {
     val byId = rows.associateBy { it.event.id }
     return Last24hCard(
         from = from.toString(),
@@ -59,21 +60,24 @@ internal fun Last24h.toCard(rows: List<EventRow>): Last24hCard {
         medications = counts.medications,
         temperatures = counts.temperatures,
         latest = latest.mapNotNull { byId[it.id]?.toResponse() },
+        medicationNames = medications.filter { m -> latest.any { it.medicationId == m.id } }
+            .map { MedicationNameResponse(it.id.toString(), it.name, it.presetKey) },
     )
 }
 
-/** [medication] : la fiche de la dernière prise (même retirée), pour son nom. */
-internal fun feverCard(fever: Fever, medication: MedicationResponse?): FeverCard {
+/** [medications] : les fiches des prises, même retirées, pour le nom de la dernière. */
+internal fun feverCard(fever: Fever, medications: List<Medication>): FeverCard {
     val dose = fever.lastDose
     val details = dose?.details as? MedicationDetails
+    val medication = medications.find { it.id == dose?.medicationId }
     return FeverCard(
         tenthsC = (fever.temperature.details as TemperatureDetails).tenthsC,
         measuredAt = fever.temperature.startedAt.toString(),
         lastDose = dose?.let {
             DoseResponse(
                 medicationId = it.medicationId?.toString(),
-                name = medication?.takeIf { m -> m.id == it.medicationId?.toString() }?.name,
-                presetKey = medication?.takeIf { m -> m.id == it.medicationId?.toString() }?.presetKey,
+                name = medication?.name,
+                presetKey = medication?.presetKey,
                 givenAt = it.startedAt.toString(),
                 doseAmount = details?.doseAmount?.toDouble(),
                 doseUnit = details?.doseUnit,

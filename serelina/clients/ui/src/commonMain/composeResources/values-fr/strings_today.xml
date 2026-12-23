@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aujourd’hui (C-205, planches H1.1 à H1.21, H7.7, H7.10, H9.1 à H9.4). -->
+<resources>
+    <string name="today_caregiver_tag">%1$s · aidant</string>
+    <string name="today_night">Nuit</string>
+    <string name="today_link_journal">Journal</string>
+    <string name="today_link_curve">Courbe</string>
+    <!-- Les états : rien reçu, plus à jour, une action refusée. -->
+    <string name="stale_unreachable">Pas de connexion · à jour à %1$s</string>
+    <string name="stale_other">Mise à jour impossible · à jour à %1$s</string>
+    <!-- Résumé de la nuit. -->
+    <string name="night_summary">Résumé de la nuit</string>
+    <string name="night_range">%1$s → %2$s</string>
+    <string name="night_range_yesterday">hier %1$s → %2$s</string>
+    <string name="night_sleep">%1$s de sommeil</string>
+    <string name="night_no_sleep">Aucun sommeil noté</string>
+    <plurals name="night_wakings">
+        <item quantity="one">%1$d\u00A0réveil</item>
+        <item quantity="other">%1$d\u00A0réveils</item>
+    </plurals>
+    <string name="night_longest">plus long : %1$s</string>
+    <!-- Les compteurs : le chiffre est au-dessus. -->
+    <plurals name="count_feeds">
+        <item quantity="one">repas</item>
+        <item quantity="other">repas</item>
+    </plurals>
+    <plurals name="count_diapers">
+        <item quantity="one">couche</item>
+        <item quantity="other">couches</item>
+    </plurals>
+    <plurals name="count_medications">
+        <item quantity="one">médicament</item>
+        <item quantity="other">médicaments</item>
+    </plurals>
+    <string name="count_sleep">sommeil</string>
+    <!-- Prochain sommeil. Trois textes : une fille, un garçon, sexe non précisé. -->
+    <string name="next_sleep">Prochain sommeil</string>
+    <string name="next_wake">Réveil probable</string>
+    <string name="estimate">estimation</string>
+    <string name="around_time">vers %1$s</string>
+    <string name="next_sleep_overdue">Heure habituelle passée</string>
+    <string name="next_wake_overdue">Plus long que d’habitude</string>
+    <string name="next_sleep_unknown">Une estimation apparaît après quelques sommeils notés.</string>
+    <string name="awake_for_f">éveillée depuis %1$s</string>
+    <string name="awake_for_m">éveillé depuis %1$s</string>
+    <string name="awake_for">éveil depuis %1$s</string>
+    <string name="asleep_at_f">endormie à %1$s</string>
+    <string name="asleep_at_m">endormi à %1$s</string>
+    <string name="asleep_at">sommeil depuis %1$s</string>
+    <string name="woke_at_f">réveillée à %1$s</string>
+    <string name="woke_at_m">réveillé à %1$s</string>
+    <string name="woke_at">réveil à %1$s</string>
+    <!-- Température. -->
+    <string name="temperature_dose">%1$s à %2$s</string>
+    <string name="temperature_advice">En cas de doute, appeler le médecin ou le\u00A0%1$s</string>
+    <string name="temperature_advice_no_number">En cas de doute, appeler le médecin</string>
+    <!-- Dernières 24 h. La frise : une heure ronde (« 22 h »). -->
+    <string name="last_24h">Dernières 24\u00A0h</string>
+    <string name="axis_yesterday">hier %1$s</string>
+    <string name="axis_now">maintenant</string>
+    <string name="legend_sleep">sommeil</string>
+    <string name="legend_breastfeeding">tétée, repas</string>
+    <string name="legend_bottle">biberon</string>
+    <string name="legend_diaper">couche</string>
+    <string name="legend_medication">médicament</string>
+    <string name="legend_outing">sortie</string>
+    <plurals name="last_24h_medications">
+        <item quantity="one">%1$d\u00A0médicament</item>
+        <item quantity="other">%1$d\u00A0médicaments</item>
+    </plurals>
+    <plurals name="last_24h_temperatures">
+        <item quantity="one">%1$d\u00A0température</item>
+        <item quantity="other">%1$d\u00A0températures</item>
+    </plurals>
+    <string name="last_24h_empty">Rien noté pour l’instant.</string>
+    <!-- Dernières fois, À venir, Médicaments. -->
+    <string name="last_times">Dernières fois</string>
+    <string name="to_give">à donner</string>
+    <string name="upcoming">À venir</string>
+    <string name="possible_at">possible à %1$s</string>
+    <string name="possible_tomorrow">possible demain à %1$s</string>
+    <string name="possible_on">possible le %1$s</string>
+    <string name="possible_now">possible maintenant</string>
+    <string name="medications">Médicaments</string>
+    <string name="medication_headline">%1$s %2$s</string>
+    <string name="medication_taken_at">pris à %1$s</string>
+    <string name="medication_taken">pris %1$s</string>
+    <string name="medication_taken_today">pris aujourd’hui</string>
+    <!-- Congélateur. -->
+    <string name="freezer">Congélateur</string>
+    <plurals name="freezer_expiring">
+        <item quantity="one">%1$d\u00A0poche périme cette semaine</item>
+        <item quantity="other">%1$d\u00A0poches périment cette semaine</item>
+    </plurals>
+    <string name="freezer_bag_first">n°%1$d\u00A0(%2$s)\u00A0%3$s</string>
+    <string name="freezer_bag">n°%1$d\u00A0%2$s</string>
+    <string name="freezer_today">aujourd’hui</string>
+    <string name="freezer_tomorrow">demain</string>
+    <plurals name="freezer_more">
+        <item quantity="one">et %1$d\u00A0autre</item>
+        <item quantity="other">et %1$d\u00A0autres</item>
+    </plurals>
+    <plurals name="freezer_stock">
+        <item quantity="one">%1$d\u00A0poche · %2$s</item>
+        <item quantity="other">%1$d\u00A0poches · %2$s</item>
+    </plurals>
+    <string name="freezer_thaw">décongeler du lait</string>
+    <string name="freezer_empty">Aucune poche</string>
+    <string name="freezer_undo">annuler la décongélation</string>
+    <!-- Contractions (H8.1). -->
+    <string name="contractions_last_hour">Dernière heure</string>
+    <plurals name="count_contractions">
+        <item quantity="one">contraction</item>
+        <item quantity="other">contractions</item>
+    </plurals>
+    <string name="contractions_gap">écart moyen</string>
+    <string name="contractions_duration">durée moyenne</string>
+    <plurals name="contractions_series">
+        <item quantity="one">Depuis %2$s · %1$d\u00A0contraction</item>
+        <item quantity="other">Depuis %2$s · %1$d\u00A0contractions</item>
+    </plurals>
+    <!-- Le premier jour (H7.7), une fonction à proposer (H1.6). -->
+    <string name="first_day">Première saisie</string>
+    <string name="first_day_title">Tout commence avec le\u00A0+</string>
+    <string name="first_day_title_caregiver">Tout commence avec «\u00A0Noter\u00A0»</string>
+    <string name="first_day_text">Une tétée, une couche, un sommeil : un appui suffit.</string>
+    <string name="suggestion">Suggestion</string>
+    <string name="suggestion_once">une seule fois</string>
+    <string name="suggestion_night">Le sommeil de %1$s se structure : voir nuit et siestes séparément ?</string>
+    <string name="suggestion_night_detail">Ajoute le graphique « Nuit et siestes » aux Tendances, selon la plage de nuit (%1$s → %2$s).</string>
+    <string name="suggestion_later">Plus tard</string>
+    <string name="suggestion_enable">Activer</string>
+    <!-- La naissance (H7.10). -->
+    <string name="birth">La naissance</string>
+    <string name="birth_save">Enregistrer la naissance</string>
+    <string name="birth_due">prévue le %1$s</string>
+    <string name="birth_note">« Grossesse et contractions » se masque s’il n’y a plus d’enfant à venir. L’historique reste.</string>
+    <!-- La nuit (H1.5, H1.15 à H1.17, H1.21). -->
+    <string name="night_last_breastfeed">Dernière tétée</string>
+    <string name="night_last_bottle">Dernier biberon</string>
+    <string name="night_tonight">Cette nuit</string>
+    <string name="night_asleep">%1$s dort</string>
+    <string name="night_since">depuis %1$s</string>
+    <string name="night_start_feed">Commencer une tétée</string>
+    <!-- Modifier les cartes (H1.10). -->
+    <string name="cards_edit">Modifier les cartes</string>
+    <string name="cards_title">Cartes</string>
+    <string name="cards_order">Ordre des cartes</string>
+    <string name="cards_auto">Automatique</string>
+    <string name="cards_fixed">Fixe</string>
+    <string name="cards_order_hint">Automatique : l’ordre suit le moment de la journée (plage de nuit). Fixe : l’ordre de la liste ci-dessous. Une carte éteinte reste masquée dans les deux cas.</string>
+    <string name="cards_night_detail">le matin, après la plage de nuit</string>
+    <string name="cards_24h_detail">frise et compteurs</string>
+    <string name="cards_last_times_detail">tétée, couche, médicament</string>
+    <string name="cards_upcoming_detail">prochaines doses</string>
+    <string name="cards_always">Minuteur en cours et température récente s’affichent toujours en tête quand ils sont utiles.</string>
+    <string name="cards_move">Déplacer %1$s</string>
+    <string name="cards_move_up">Monter</string>
+    <string name="cards_move_down">Descendre</string>
+    <!-- Changer de personne (H1.12, H10.8). -->
+    <string name="people_title">Afficher</string>
+    <string name="people_children">Enfants</string>
+    <string name="people_parents">Parents</string>
+    <string name="people_you">vous</string>
+    <string name="people_contractions">contractions</string>
+    <string name="people_settings">Réglages</string>
+    <string name="people_expected">À venir</string>
+    <string name="people_due">prévu le %1$s</string>
+    <string name="people_due_f">prévue le %1$s</string>
+    <string name="people_running_feed">tétée en cours</string>
+    <string name="people_running_sleep">sommeil en cours</string>
+    <string name="people_running_outing">sortie en cours</string>
+</resources>

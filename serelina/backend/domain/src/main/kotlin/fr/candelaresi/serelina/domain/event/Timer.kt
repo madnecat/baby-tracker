@@ -16,7 +16,7 @@ enum class TimerAction(override val code: String) : DetailCode {
  * - **Deux au plus** par personne, et jamais deux du même type (une seule tétée en cours) : [checkCanStart].
  * - Le serveur tient les comptes : chaque action dit seulement « quoi » et « quand » ; le temps de chaque
  *   côté et les pauses s'en déduisent. Deux téléphones qui agissent sur le même minuteur ne s'écrasent pas :
- *   une pause déjà faite par l'autre ne fait rien, et une heure plus ancienne que le dernier changement
+ *   une pause ou un côté déjà mis par l'autre ne fait rien, et une heure plus ancienne que le dernier changement
  *   (horloges un peu différentes) compte comme ce changement.
  * - Pause, reprise et changement de côté sont propres à la tétée (H2.4) ; le sommeil, la sortie, le tummy
  *   time et la contraction ne font que s'arrêter (« Réveil », H2.10).
@@ -33,8 +33,8 @@ object Timer {
         if (running.size >= MAX_RUNNING) refuse(EventProblem.TIMER_LIMIT_REACHED, null, "Two timers are already running for this person")
     }
 
-    /** Une action à [at] (déjà au moins le début, au plus 5 minutes dans le futur). */
-    fun act(event: Event, action: TimerAction, at: Instant, now: Instant): EventOutcome<Event> = checked {
+    /** Une action à [at] (déjà au moins le début, au plus 5 minutes dans le futur). [side] : voir [switched]. */
+    fun act(event: Event, action: TimerAction, at: Instant, now: Instant, side: Side? = null): EventOutcome<Event> = checked {
         if (!event.isRunning) refuse(EventProblem.TIMER_NOT_RUNNING, null, "This entry is not a running timer")
         Event.checkNotAhead("at", at, now)
         if (at < event.startedAt) refuse(EventProblem.TIMES_INVALID, "at", "Before the start of the timer")
@@ -45,7 +45,7 @@ object Timer {
             details = when (action) {
                 TimerAction.PAUSE -> feed.paused(time)
                 TimerAction.RESUME -> feed.resumed(time)
-                TimerAction.SWITCH_SIDE -> feed.switched(time)
+                TimerAction.SWITCH_SIDE -> feed.switched(time, side)
                 TimerAction.STOP -> error("handled above")
             },
         )

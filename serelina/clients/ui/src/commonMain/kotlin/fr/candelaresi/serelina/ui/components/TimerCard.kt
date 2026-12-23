@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +22,8 @@ import fr.candelaresi.serelina.ui.theme.Space
 
 /**
  * La carte d'un minuteur qui tourne. [actions] : des boutons `ButtonSize.Card`, côte à côte tant qu'ils tiennent ([EqualRow]).
+ * [choice] : ce qui se choisit pendant qu'il tourne, le côté d'une tétée. Au-dessus du
+ * temps : juste sur les boutons, le choix rempli se confondrait avec « Arrêter ».
  * [second] : un autre minuteur en même temps, d'ordinaire un [SecondTimer].
  *
  * Le temps n'est volontairement pas une `liveRegion` (l'`aria-live` du web) : le lecteur d'écran parlerait à chaque
@@ -34,19 +37,22 @@ internal fun TimerCard(
     modifier: Modifier = Modifier,
     info: String? = null,
     paused: Boolean = false,
+    choice: (@Composable () -> Unit)? = null,
     second: (@Composable () -> Unit)? = null,
+    actionsModifier: Modifier = Modifier,
     actions: @Composable () -> Unit,
 ) = Card(modifier) {
     SplitRow(
         start = { TimerTitle(kind, title, it) },
         end = info?.let { { Text(info, color = Serelina.colors.text2, style = Serelina.type.label) } },
     )
+    if (choice != null) Box(actionsModifier.padding(vertical = Space.xs)) { choice() }
     TimerText(time, Serelina.type.timer, if (paused) Serelina.colors.text3 else Serelina.colors.text)
-    EqualRow(Modifier.padding(top = 6.dp), content = actions)
-    if (second != null) {
+    EqualRow(actionsModifier.padding(top = 6.dp), content = actions)
+    Appearing(second) {
         Column(Modifier.padding(top = Space.xs), verticalArrangement = Arrangement.spacedBy(Space.m)) {
             ListDivider()
-            second()
+            it()
         }
     }
 }

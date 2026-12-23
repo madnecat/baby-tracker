@@ -14,6 +14,7 @@ import fr.candelaresi.serelina.app.person.setFeature
 import fr.candelaresi.serelina.app.serelinaTest
 import fr.candelaresi.serelina.app.testDeps
 import fr.candelaresi.serelina.contract.DisplayPreferencesBody
+import fr.candelaresi.serelina.contract.PatchDisplayPreferencesRequest
 import fr.candelaresi.serelina.contract.JournalDayResponse
 import fr.candelaresi.serelina.contract.JournalPeriodResponse
 import fr.candelaresi.serelina.contract.TodayCardsPreferences
@@ -128,7 +129,7 @@ class InsightsTest {
             val adult = client.householdOf(parent).persons.single { it.kind == "adult" }.id
             assertEquals(listOf("temperature"), client.trends(parent, adult).body<TrendsResponse>().charts.map { it.chart })
 
-            val chosen = DisplayPreferencesBody(trendCharts = listOf("diapers", "sleep"))
+            val chosen = PatchDisplayPreferencesRequest(trendCharts = listOf("diapers", "sleep"))
             assertEquals(200, client.savePreferences(parent, chosen).status.value)
             assertEquals(listOf("diapers", "sleep"), client.trends(parent, lea).body<TrendsResponse>().charts.map { it.chart })
             // Le même choix ne donne rien pour sa fiche adulte : ses graphiques par défaut (la température).
@@ -136,7 +137,7 @@ class InsightsTest {
 
             // La carte « Croissance (OMS) » se place comme les autres (H4.5), sans données ici (`…/growth`).
             client.setFeature(parent, lea, "growth", true)
-            assertEquals(200, client.savePreferences(parent, DisplayPreferencesBody(trendCharts = listOf("growth", "sleep"))).status.value)
+            assertEquals(200, client.savePreferences(parent, PatchDisplayPreferencesRequest(trendCharts = listOf("growth", "sleep"))).status.value)
             val withGrowth = client.trends(parent, lea).body<TrendsResponse>()
             assertEquals(listOf("growth", "sleep"), withGrowth.charts.map { it.chart })
             assertTrue(withGrowth.charts.first().series.isEmpty() && "growth" in withGrowth.available)
@@ -194,24 +195,28 @@ class InsightsTest {
                 todayCards = TodayCardsPreferences(mode = "fixed", order = listOf("lastTimes", "nightSummary"), hidden = listOf("upcoming")),
                 dismissedSuggestions = listOf("night_and_naps"),
             )
-            val saved = client.savePreferences(parent, mine)
+            val saved = client.savePreferences(parent, PatchDisplayPreferencesRequest(mine.displayedPersonId, mine.todayCards, dismissedSuggestions = mine.dismissedSuggestions))
             assertEquals(200, saved.status.value)
             assertEquals(mine, saved.body<DisplayPreferencesBody>())
             assertEquals(mine, client.preferences(parent).body<DisplayPreferencesBody>())
 
+            // Un champ absent ne change pas.
+            val charts = client.savePreferences(parent, PatchDisplayPreferencesRequest(trendCharts = listOf("sleep"))).body<DisplayPreferencesBody>()
+            assertEquals(mine.copy(trendCharts = listOf("sleep")), charts)
+
             // Celles de l'aidant sont à lui ; il n'affiche qu'un enfant.
             assertEquals(DisplayPreferencesBody(), client.preferences(nanny).body<DisplayPreferencesBody>())
-            assertEquals(400, client.savePreferences(nanny, DisplayPreferencesBody(displayedPersonId = adult)).status.value)
-            assertEquals(200, client.savePreferences(nanny, DisplayPreferencesBody(displayedPersonId = lea)).status.value)
+            assertEquals(400, client.savePreferences(nanny, PatchDisplayPreferencesRequest(displayedPersonId = adult)).status.value)
+            assertEquals(200, client.savePreferences(nanny, PatchDisplayPreferencesRequest(displayedPersonId = lea)).status.value)
             assertEquals(lea, assertNotNull(client.preferences(nanny).body<DisplayPreferencesBody>().displayedPersonId))
-            assertEquals(mine, client.preferences(parent).body<DisplayPreferencesBody>())
+            assertEquals(charts, client.preferences(parent).body<DisplayPreferencesBody>())
 
             // Codes inconnus et carte non masquable.
-            val unknownCard = mine.copy(todayCards = TodayCardsPreferences(order = listOf("weather")))
+            val unknownCard = PatchDisplayPreferencesRequest(todayCards = TodayCardsPreferences(order = listOf("weather")))
             assertEquals(400, client.savePreferences(parent, unknownCard).status.value)
-            val fixedFever = mine.copy(todayCards = TodayCardsPreferences(hidden = listOf("fever")))
+            val fixedFever = PatchDisplayPreferencesRequest(todayCards = TodayCardsPreferences(hidden = listOf("fever")))
             assertEquals(400, client.savePreferences(parent, fixedFever).status.value)
-            assertEquals(400, client.savePreferences(parent, mine.copy(trendCharts = listOf("weather"))).status.value)
+            assertEquals(400, client.savePreferences(parent, PatchDisplayPreferencesRequest(trendCharts = listOf("weather"))).status.value)
         }
     }
 }

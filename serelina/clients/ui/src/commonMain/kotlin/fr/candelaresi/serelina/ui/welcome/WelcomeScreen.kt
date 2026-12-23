@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.ui.welcome
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -44,6 +45,8 @@ import fr.candelaresi.serelina.ui.theme.BrandColors
 import fr.candelaresi.serelina.ui.theme.BrandColors.Cream
 import fr.candelaresi.serelina.ui.theme.BrandColors.Indigo
 import fr.candelaresi.serelina.ui.theme.Serelina
+import fr.candelaresi.serelina.ui.theme.Shapes
+import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.theme.brandGradient
 import org.jetbrains.compose.resources.stringResource
@@ -66,7 +69,7 @@ internal fun WelcomeScreen(
     val mark = @Composable { BrandMark(Modifier.onLongPress(onLogoLongPress)) }
     when (WindowClass.of(maxWidth)) {
         WindowClass.Compact -> PhoneBrandScreen(
-            top = { AnnouncementBanner(announcement) },
+            top = { WelcomeAnnouncement(announcement) },
             mark = {
                 mark()
                 Promise()
@@ -75,7 +78,7 @@ internal fun WelcomeScreen(
         // L'Ardoise descend plus bas : ici, les portes sont au milieu de l'écran, et leur texte Crème doit s'y lire.
         WindowClass.Medium -> BrandScreen(slateUntil = 0.8f) {
             Column(Modifier.widthIn(max = FormWidth), Arrangement.spacedBy(Space.xl), Alignment.CenterHorizontally) {
-                AnnouncementBanner(announcement)
+                WelcomeAnnouncement(announcement)
                 mark()
                 Promise()
                 DoorsOnGradient(doors, language, linkColor = BrandColors.Cream)
@@ -136,7 +139,7 @@ private fun DoorsOnPage(doors: WelcomeDoors, announcement: AnnouncementModel, la
     Arrangement.spacedBy(Space.m),
     Alignment.CenterHorizontally,
 ) {
-    AnnouncementBanner(announcement)
+    WelcomeAnnouncement(announcement)
     PrimaryButton(stringResource(Res.string.welcome_signup), doors.onSignup, Modifier.fillMaxWidth())
     SecondaryButton(stringResource(Res.string.welcome_login), doors.onLogin, Modifier.fillMaxWidth())
     TextAction(stringResource(Res.string.welcome_invitation), doors.onInvitation, icon = Res.drawable.ic_qr_code)
@@ -144,6 +147,13 @@ private fun DoorsOnPage(doors: WelcomeDoors, announcement: AnnouncementModel, la
     LanguageMenu(language, Serelina.colors.text)
 }
 
-private fun Modifier.onLongPress(action: (() -> Unit)?) = if (action == null) this else pointerInput(action) {
+internal fun Modifier.onLongPress(action: (() -> Unit)?) = if (action == null) this else pointerInput(action) {
     detectTapGestures(onLongPress = { action() })
+}
+
+/** Sur le dégradé : en Crème, le contour plus fin (planche H1.19). */
+@Composable
+private fun WelcomeAnnouncement(model: AnnouncementModel) {
+    val color = LocalContentColor.current
+    AnnouncementBanner(model.announcement, model::close, color = color, line = BorderStroke(Sizes.hairline, color.copy(alpha = 0.65f)), shape = Shapes.field)
 }

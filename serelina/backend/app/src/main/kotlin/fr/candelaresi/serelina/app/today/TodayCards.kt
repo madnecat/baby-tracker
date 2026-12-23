@@ -53,7 +53,7 @@ internal class TodayCards(private val d: TodayData) {
     fun response(): TodayResponse {
         val timers = d.history.filter { it.event.isRunning }.map { it.toResponse() }
         val fever = if (d.has(Feature.MEDICATION_TEMPERATURE)) Fever.of(d.latest[EventType.TEMPERATURE]?.event, d.latest[EventType.MEDICATION]?.event, now) else null
-        val summary = if (bornChild && moment == DayMoment.MORNING && d.parent) {
+        val summary = if (bornChild && moment == DayMoment.MORNING && d.parent && d.hasEverEntered) {
             d.nightRange.lastEnded(now).let { NightSummary.of(it, it.to, events, sleeps) }
         } else {
             null
@@ -86,7 +86,7 @@ internal class TodayCards(private val d: TodayData) {
             moment = moment.code,
             cards = order.map { it.code },
             timers = timers.takeIf { shown(TodayCard.TIMERS) },
-            fever = fever?.takeIf { shown(TodayCard.FEVER) }?.let { feverCard(it, d.doseMedication) },
+            fever = fever?.takeIf { shown(TodayCard.FEVER) }?.let { feverCard(it, d.dosed) },
             birth = if (shown(TodayCard.BIRTH)) BirthCard(d.person.dueDate?.toString()) else null,
             suggestion = suggestion()?.takeIf { shown(TodayCard.SUGGESTION) },
             nightSummary = summary?.takeIf { shown(TodayCard.NIGHT_SUMMARY) }?.toCard(),
@@ -95,7 +95,7 @@ internal class TodayCards(private val d: TodayData) {
             medications = d.medications.takeIf { shown(TodayCard.MEDICATIONS) },
             freezerExpiring = if (shown(TodayCard.FREEZER_EXPIRING)) d.freezer.freezer.expiringSoon().map(d.freezer::bag) else null,
             freezer = if (shown(TodayCard.FREEZER)) d.freezer.view().summary else null,
-            last24h = if (shown(TodayCard.LAST_24H)) Last24h.of(events, sleeps, now, if (d.isChild) 2 else 3).toCard(d.history) else null,
+            last24h = if (shown(TodayCard.LAST_24H)) Last24h.of(events, sleeps, now, if (d.isChild) 2 else 3).toCard(d.history, d.dosed) else null,
             lastTimes = lastTimes()?.takeIf { shown(TodayCard.LAST_TIMES) },
             upcoming = upcoming().takeIf { shown(TodayCard.UPCOMING) },
             night = night?.takeIf { bornChild }?.let { nightMode(NightSummary.of(it, now, events, sleeps)) },

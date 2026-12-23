@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Les saisies : leur nom, leur précision, leurs minuteurs (paquet event). -->
+<resources>
+    <string name="event_breastfeeding">Tétée</string>
+    <string name="event_bottle">Biberon</string>
+    <string name="event_diaper">Couche</string>
+    <string name="event_sleep">Sommeil</string>
+    <string name="event_outing">Sortie</string>
+    <string name="event_tummy_time">Temps sur le ventre</string>
+    <string name="event_medication">Médicament</string>
+    <string name="event_temperature">Température</string>
+    <string name="event_contraction">Contraction</string>
+    <string name="event_running">en cours</string>
+    <string name="side_left">gauche</string>
+    <string name="side_right">droite</string>
+    <!-- Sur les deux tuiles : choisir le côté. -->
+    <string name="side_left_tile">Gauche</string>
+    <string name="side_right_tile">Droite</string>
+    <string name="side_suggested">suggérée</string>
+    <string name="diaper_wet">pipi</string>
+    <string name="diaper_dirty">selles</string>
+    <string name="diaper_both">les deux</string>
+    <!-- Les noms suggérés de médicament (MedicationPresets). -->
+    <string name="preset_paracetamol">Paracétamol</string>
+    <string name="preset_ibuprofen">Ibuprofène</string>
+    <string name="preset_vitamin_d">Vitamine\u00A0D</string>
+    <string name="preset_iron">Fer</string>
+    <!-- Les minuteurs. -->
+    <string name="timer_breastfeeding">Tétée en cours</string>
+    <string name="timer_breastfeeding_paused">Tétée en pause</string>
+    <string name="timer_sleep">Sommeil en cours</string>
+    <string name="timer_contraction">Contraction en cours</string>
+    <string name="timer_pause">Pause</string>
+    <string name="timer_resume">Reprendre</string>
+    <string name="timer_wake">Réveil</string>
+    <string name="timer_finish">Terminer</string>
+</resources>

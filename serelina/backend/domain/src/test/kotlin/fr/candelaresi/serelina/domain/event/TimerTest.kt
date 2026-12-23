@@ -55,6 +55,13 @@ class TimerTest {
     }
 
     @Test
+    fun `un cote voulu deja en cours ne change rien, sinon il prend la suite`() {
+        val right = Timer.act(feed(), TimerAction.SWITCH_SIDE, at("13:05:00"), NOW, Side.RIGHT).ok()
+        assertEquals(Side.RIGHT, right.feed.currentSide)
+        assertEquals(right, Timer.act(right, TimerAction.SWITCH_SIDE, at("13:06:00"), NOW, Side.RIGHT).ok())
+    }
+
+    @Test
     fun `arreter en pause ferme la pause, changer de cote en pause garde la pause`() {
         val done = feed()
             .then(TimerAction.PAUSE, "13:10:00")

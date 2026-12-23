@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.ui.navigation
 
+import fr.candelaresi.serelina.ui.main.People
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_calendar
 import fr.candelaresi.serelina.ui.resources.ic_chart_line
@@ -35,6 +36,10 @@ internal sealed interface Screen {
     @Serializable
     data object Settings : Screen
 
+    /** « Modifier les cartes » d'Aujourd'hui. */
+    @Serializable
+    data object EditCards : Screen
+
     // Provisoires : les vrais viennent avec C-207 (Journal) et C-209 (Foyer et congélateur).
     @Serializable
     data class JournalEntry(val index: Int) : Screen
@@ -58,6 +63,9 @@ internal enum class Panel {
     /** « Noter » : le choix de ce qu'on note. */
     Log,
     Bottle,
+
+    /** « La naissance » d'un enfant à venir. */
+    Birth,
 
     /** Changer de personne et ouvrir les Réglages, par l'avatar. */
     People,

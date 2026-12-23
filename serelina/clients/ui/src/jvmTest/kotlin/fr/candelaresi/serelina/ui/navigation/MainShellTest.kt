@@ -18,6 +18,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasTextExactly
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -26,7 +27,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
-import fr.candelaresi.serelina.ui.provisional.ProvisionalMain
+import fr.candelaresi.serelina.ui.showcase.SampleMain
 import fr.candelaresi.serelina.ui.theme.ThemeMode
 import kotlin.test.Test
 
@@ -34,7 +35,7 @@ private val Phone = 390.dp
 private val Tablet = 768.dp
 private val Computer = 1440.dp
 
-/** La navigation, avec ses écrans provisoires. Les tests s'affichent en français ou en anglais selon la machine. */
+/** La navigation, avec les données d'exemple de la page de démonstration. Les tests s'affichent en français ou en anglais selon la machine. */
 @OptIn(ExperimentalTestApi::class)
 class MainShellTest {
     private var width by mutableStateOf(Phone)
@@ -44,7 +45,7 @@ class MainShellTest {
         width = from
         setContent {
             LocalNavigationEventDispatcherOwner.current!!.navigationEventDispatcher.addInput(systemBack)
-            Box(Modifier.requiredSize(width, 900.dp)) { ProvisionalMain(ThemeMode.Light, {}, onQuit = {}) }
+            Box(Modifier.requiredSize(width, 900.dp)) { SampleMain(ThemeMode.Light, {}, onQuit = {}) }
         }
     }
 
@@ -65,9 +66,13 @@ class MainShellTest {
     private fun ComposeUiTest.tab(french: String, english: String): SemanticsNodeInteraction =
         onNode(isSelectable() and (hasText(french) or hasText(english)))
 
+    /** Le + ou « Noter ». En anglais, « Log » est aussi le Journal, écrit sur la carte des dernières 24 h : d'où le texte exact. */
     private fun ComposeUiTest.log() = onNode(
-        hasClickAction() and (hasContentDescription("Noter") or hasContentDescription("Log") or hasText("Noter") or hasText("Log")),
+        hasClickAction() and (hasContentDescription("Noter") or hasContentDescription("Log") or hasTextExactly("Noter") or hasTextExactly("Log")),
     )
+
+    /** Le rappel d'une tétée en cours, hors d'Aujourd'hui. */
+    private fun ComposeUiTest.reminder() = onNode(hasText("Tétée · gauche") or hasText("Breastfeed · left"))
 
     private fun ComposeUiTest.openJournalEntry() {
         tab("Journal", "Journal").performClick()
@@ -82,7 +87,9 @@ class MainShellTest {
     /** Par l'avatar : à appeler en largeur de téléphone ou de tablette. */
     private fun ComposeUiTest.openSettings() {
         onNode(hasContentDescription("Léa", substring = true) and hasClickAction()).performClick()
-        onNodeWithText("Réglages").performClick()
+        onNode(hasText("Réglages") or hasText("Settings")).performClick()
+        // La feuille descend avant de laisser la place.
+        waitForIdle()
     }
 
     @Test
@@ -142,7 +149,7 @@ class MainShellTest {
         setContent {
             saved?.let {
                 CompositionLocalProvider(LocalSaveableStateRegistry provides it) {
-                    Box(Modifier.requiredSize(width, 900.dp)) { ProvisionalMain(ThemeMode.Light, {}, onQuit = {}) }
+                    Box(Modifier.requiredSize(width, 900.dp)) { SampleMain(ThemeMode.Light, {}, onQuit = {}) }
                 }
             }
         }
@@ -195,10 +202,10 @@ class MainShellTest {
             resize(it)
             log().assertIsDisplayed()
         }
-        onNode(hasContentDescription("Nounou", substring = true) and hasClickAction()).performClick()
+        onNode(hasContentDescription("Léa", substring = true) and hasClickAction()).performClick()
         onNodeWithText("Tom").assertIsDisplayed()
         onNodeWithText("Maman").assertDoesNotExist()
-        onNodeWithText("Réglages").assertIsDisplayed()
+        onNode(hasText("Réglages") or hasText("Settings")).assertIsDisplayed()
     }
 
     @Test
@@ -208,12 +215,12 @@ class MainShellTest {
         onNodeWithText("Un").performClick()
         listOf(Phone, Tablet, Computer).forEach {
             resize(it)
-            onNodeWithText("Tétée · gauche").assertIsDisplayed()
+            reminder().assertIsDisplayed()
         }
         // Les Réglages sont restés ouverts dans Aujourd'hui : le rappel mène quand même à son premier écran.
         tab("Journal", "Journal").performClick()
-        onNodeWithText("Tétée · gauche").performClick()
-        onNodeWithText("Tétée · gauche").assertDoesNotExist()
-        onNodeWithText("Tétée · gauche (minuteur d’exemple)").assertIsDisplayed()
+        reminder().performClick()
+        reminder().assertDoesNotExist()
+        onNode(hasTextExactly("Tétée en cours") or hasTextExactly("Breastfeeding")).assertIsDisplayed()
     }
 }

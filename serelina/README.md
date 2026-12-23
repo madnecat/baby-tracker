@@ -100,7 +100,9 @@ En debug, l'identifiant des apps finit par `.dev`.
 
 **Sur un vrai iPhone** : copier `clients/ios/Config/Signature.local.xcconfig.exemple` en `Signature.local.xcconfig` et y mettre l'identifiant de son équipe Apple et l'adresse de l'API de test. Ce fichier est ignoré par git. Avec un compte Apple gratuit, l'app cesse de s'ouvrir au bout de 7 jours : il suffit de la relancer depuis Xcode.
 
-**La page de démonstration du design system** : dans une version de test (debug, ou le web sur localhost), appui long sur le logo de l'écran de bienvenue. Sa première ligne, « Onglets, retour et panneau », ouvre la navigation avec des écrans provisoires ; « Clair », « Sombre » et « Nuit » s'appliquent aussi aux vrais écrans une fois la page fermée. Pour ouvrir le foyer de démo, passer par « Se connecter ».
+**La page de démonstration du design system** : dans une version de test (debug, ou le web sur localhost), appui long sur le logo de l'écran de bienvenue. Sa première ligne, « Onglets, retour et panneau », ouvre les onglets avec des données d'exemple (parent ou aidant, jour, matin ou nuit, minuteurs) ; « Clair », « Sombre » et « Nuit » s'appliquent aussi aux vrais écrans une fois la page fermée. Pour ouvrir le foyer de démo, passer par « Se connecter ».
+
+**Le build du web échoue sur `kotlinWasmStoreYarnLock`** : les versions des paquets npm ont changé. `./gradlew kotlinWasmUpgradeYarnLock` réécrit `kotlin-js-store/wasm/yarn.lock`, à commiter avec le changement qui en est la cause.
 
 **Sans SDK Android** : `-Pserelina.clients=false` retire les apps du build. `./gradlew check` a alors les mêmes besoins qu'avant.
 

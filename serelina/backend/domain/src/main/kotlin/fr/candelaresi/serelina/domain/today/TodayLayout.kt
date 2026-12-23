@@ -14,7 +14,7 @@ object TodayLayout {
     private val BY_MOMENT = mapOf(
         DayMoment.MORNING to listOf(
             TodayCard.NIGHT_SUMMARY, TodayCard.NEXT_SLEEP, TodayCard.CONTRACTIONS_LAST_HOUR, TodayCard.MEDICATIONS,
-            TodayCard.FREEZER_EXPIRING, TodayCard.FREEZER, TodayCard.LAST_24H, TodayCard.LAST_TIMES, TodayCard.UPCOMING,
+            TodayCard.FREEZER_EXPIRING, TodayCard.LAST_24H, TodayCard.LAST_TIMES, TodayCard.FREEZER, TodayCard.UPCOMING,
         ),
         DayMoment.DAY to listOf(
             TodayCard.NEXT_SLEEP, TodayCard.CONTRACTIONS_LAST_HOUR, TodayCard.MEDICATIONS, TodayCard.FREEZER_EXPIRING,

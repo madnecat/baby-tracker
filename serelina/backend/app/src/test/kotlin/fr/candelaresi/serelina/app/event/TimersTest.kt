@@ -34,6 +34,9 @@ class TimersTest {
             client.timer(parent, feed.id, "pause", "2026-03-29T01:05:00Z")
             client.timer(parent, feed.id, "resume", "2026-03-29T01:07:00Z")
             client.timer(parent, feed.id, "switchSide", "2026-03-29T01:15:00Z")
+            // Un autre téléphone, en retard, demande le côté déjà en cours : rien ne change.
+            client.timer(parent, feed.id, "switchSide", "2026-03-29T01:20:00Z", side = "right")
+            assertEquals(ErrorCode.VALIDATION_FAILED, client.timer(parent, feed.id, "switchSide", side = "up").errorCode())
             val stopped = client.timer(parent, feed.id, "stop", "2026-03-29T01:27:00Z").body<EventResponse>()
             assertEquals("2026-03-29T01:27:00Z", stopped.endedAt)
             assertEquals(

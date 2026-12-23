@@ -4,6 +4,7 @@ import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.domain.display.DisplayPreferences
 import fr.candelaresi.serelina.domain.display.RawDisplayPreferences
+import fr.candelaresi.serelina.persistence.lockUntilCommit
 import fr.candelaresi.serelina.persistence.schema.DisplayPreferencesTable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -43,6 +44,10 @@ fun JdbcTransaction.displayPreferences(householdId: HouseholdId, accountId: Acco
             )
         }
         ?: DisplayPreferences.DEFAULT
+
+/** Un changement à la fois pour ce compte, jusqu'à la fin de la transaction. Un verrou de ligne ne suffirait pas : la ligne n'existe pas la première fois. */
+fun JdbcTransaction.lockDisplayPreferences(householdId: HouseholdId, accountId: AccountId) =
+    lockUntilCommit("display-preferences:$householdId:$accountId")
 
 /** Enregistre (remplace) les préférences de [accountId] dans le foyer déclaré. */
 fun JdbcTransaction.saveDisplayPreferences(householdId: HouseholdId, accountId: AccountId, prefs: DisplayPreferences, now: Instant) {

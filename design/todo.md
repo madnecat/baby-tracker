@@ -14,31 +14,20 @@ Les planches HF font foi. Les planches basse fidélité (`Foyer`, `Tailles-Foyer
 
 - (B-119) une personne retirée qui note quelque chose dans son nouveau foyer vide ne peut plus être réinvitée (`ALREADY_IN_HOUSEHOLD`), même si elle efface tout : une poche jetée ou un médicament retiré compte encore.
 
-- (C-204) compte bloqué : l'app dit que le compte est bloqué, sans adresse où écrire, alors qu'un compte bloqué ne peut plus exporter ni supprimer ses données dans l'app. Volontaire dans C-204 : l'adresse à afficher (H7.9 et H7.13) reste à choisir par Thomas, qui n'a pour l'instant que son adresse personnelle ; une redirection lui est proposée. À régler avant la sortie.
-
 - (C-204) phrase de marque en anglais, à valider par Thomas : « Log everything one-handed, understand it all at a glance. »
 
 ### Consignes pour les cartes d'écran
 
 Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et « À trancher » juste au-dessus. Un report vers une carte d'écran s'écrit ici, dans sa liste.
 
-#### C-205 (Aujourd'hui)
-
-- (C-204) H7.10 « Le jour J » (l'enfant est né : sa date de naissance) et H7.7 (Aujourd'hui juste après l'inscription) : à faire avec cet écran. Un enfant à venir s'affiche déjà dans l'app, avec les écrans provisoires.
-- (C-204) la date de naissance se choisit avec `BirthDateFields` (paquet `onboarding`), déjà bornée comme l'API.
-- (C-216) états que l'app sait distinguer, pas encore dessinés ; cet écran sert de modèle aux autres : premier chargement ; échec sans rien à montrer ; dernière réponse gardée, avec la mention qu'elle n'est pas à jour.
-- (C-216) chronos calés sur l'heure du serveur (`serverNow`).
-- (C-202) frise des 24 h : à écrire avec cet écran, qui fournit ses données.
-- (B-112) `PUT …/display-preferences` doit devenir un `PATCH` avant la sortie des apps (`docs/v1/api.md`).
-- (C-202) à trancher : les planches disent qu'un appui sur une carte ouvre son détail, mais aucun détail n'est dessiné pour « Prochain sommeil ». Sans destination, une carte ne réagit pas à l'appui (retour de Thomas du 22 déc.).
-- (B-119) carte Congélateur de l'aidant à 0 poche (il vient de prendre la dernière et peut encore annuler) : ne pas écrire « 0 poche · 0 ml · décongeler du lait », mais par exemple « Aucune poche · annuler la décongélation ». L'app la retire d'elle-même à `undoableUntil` : aucun avis n'arrive à ce moment-là.
-- (B-107) une carte de minuteur s'affiche même si sa fonction a été désactivée entre-temps (contraction en cours au jour J), pour pouvoir l'arrêter : l'API accepte toujours l'arrêt.
-
-- (C-203) « Changer de personne » en large : H10.8 dessine une bulle qui part du bloc en bas de la barre latérale ; le contenu provisoire s'ouvre dans le panneau de droite. H6.2 montre encore « Soutenir Serelina », retiré de la v1.0.
-- (C-203) la nuit, la barre d'onglets s'efface (H1.15 à H1.17 : icônes seules, + en contour) et le « + Noter » d'un aidant est en Indigo (H1.21). Aujourd'hui, les deux gardent leur dessin habituel : à faire avec l'écran de nuit, et décider si cela vaut pour les autres onglets.
-
 #### C-206 (Saisie)
 
+- « Noter », puis Tétée : choisir Gauche ou Droite avant de lancer, le côté suggéré mis en avant ; la planche la lance d'office du côté suggéré (Thomas, 23 déc.). Même duo que le minuteur d'Aujourd'hui.
+- (C-205) les cartes « À venir » et « Médicaments » d'Aujourd'hui n'ouvrent rien (H1.14 dessine un « › ») : les brancher sur la liste des médicaments.
+- (C-205) `EntryTiles` et `BottleForm` viennent encore de la page de démonstration : les remplacer par les vraies feuilles.
+- (C-205) `ChildSex`, `BirthDateFields` et `SexChoice` sont dans `onboarding` alors que d'autres écrans s'en servent : les sortir dans un paquet à eux.
+- (C-205) feuille de fin de tétée (H2.6) : à faire ici. « Arrêter » enregistre déjà la tétée et sa carte disparaît d'Aujourd'hui ; la feuille doit s'ouvrir à ce moment-là.
+- (C-205) les boutons « Biberon » et « Couche » de l'écran de nuit ouvrent encore une feuille provisoire (`MainPanels.kt`).
 - (C-204) H7.3 sexies « Le + sans enfant » : à faire ici ; sans enfant, le + ouvre pour l'instant la feuille provisoire.
 - feuilles **Sortie** et **Temps sur le ventre** : pas dessinées. Même modèle que Sommeil (H2.9 ; `docs/v1/audit-design.md`). Temps sur le ventre : selon l'avancement (`decisions.md`).
 - (C-216) états que l'app sait distinguer, pas encore dessinés : saisie non enregistrée faute de réseau. Elle a pu passer quand même : renvoyer avec le même identifiant, l'API ne crée alors pas de doublon.
@@ -55,6 +44,7 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et 
 
 #### C-207 (Journal)
 
+- (C-205) les cartes « Résumé de la nuit » et « Dernières fois » d'Aujourd'hui n'ouvrent rien : dire si elles mènent au Journal, filtré ou non.
 - (C-202) frises du Journal : à écrire avec cet écran, qui fournit leurs données.
 - (C-203) le Journal se sépare en liste et détail dès 500 de large.
 - (C-202) petite taille du sélecteur segmenté (13/600, marge 7), aussi pour C-208 (Tendances).
@@ -66,12 +56,13 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et 
 #### C-208 (Tendances)
 
 - (C-202) graphiques : à écrire avec cet écran, qui fournit leurs données. Petite taille du sélecteur segmenté : voir C-207 (Journal).
-- (B-112) `display-preferences` en `PATCH` : voir C-205 (Aujourd'hui).
 - (C-203) grand écran (H10.2) : liste à gauche et graphique à droite, en large seulement.
 - (B-112) H4.1 montre trois graphiques par défaut ; l'API en ajoute un quatrième, « Nuit et siestes », dès que la fonction est activée (suggestion H4.3, « Activer »). Dessiner la liste par défaut avec « Nuit et siestes » sous « Sommeil par jour ». Une fiche adulte n'a que la température : la dessiner (Tendances d'un parent, aujourd'hui non dessinées).
 
 #### C-209 (Foyer et congélateur)
 
+- (C-205) la carte Congélateur d'Aujourd'hui ne réagit pas à l'appui : l'ouvrir sur le congélateur (`TodayDoors`), aussi pour un aidant.
+- (C-203) H6.2 montre encore « Soutenir Serelina », retiré de la v1.0 (vaut pour C-210, Réglages).
 - (C-204) H7.3 quinquies « Le Foyer sans enfant » : à faire ici. « Inviter » et « Ajouter un enfant » existent déjà : `Area.Invite` et `Area.Child`, avec `firstSteps = false`.
 - (B-119) à régler avant de coder : la personne retirée qu'on ne peut plus réinviter (« À trancher », plus haut).
 - (C-203) le Foyer se sépare en liste et détail dès 500 de large. Champs et clavier : `FlowScreen` gère déjà le clavier.
@@ -107,6 +98,7 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et 
 
 #### C-211 (Contractions)
 
+- (C-205) la carte Contractions d'Aujourd'hui montre les chiffres, sans destination ni bouton de démarrage : les brancher ici (`TodayDoors`).
 - (C-202) H8.3 « Après » se ferme seule (« 7 s » sur le dessin, « 10 s » dans le texte), alors que Thomas a retiré cette fermeture à l'arrêt d'une tétée le 22 déc. À trancher avec lui.
 - (B-111) H8.4 onglets « 1 h / 2 h / Depuis 02:15 » : les onglets 1 h et 2 h comptent les contractions de la série la plus récente **commencées** dans la fenêtre (une fenêtre de 2 h qui touche la fin d'une série précédente ne la compte pas) ; « Depuis 02:15 » est la série ouverte. Préciser dans la légende ; dessiner ce que montrent les onglets 1 h et 2 h quand on ouvre une série passée depuis H8.6 (ils parlent de maintenant).
 - (B-111) états vides et cas limites des contractions, aucun dessiné : carte « Dernière heure » (H8.1, H8.7) sans contraction dans l'heure ou avec une seule (pas d'écart moyen), aucune contraction du tout (H8.1, H8.4, H8.6), ligne « Depuis 02:15 · 18 contractions » quand aucune série n'est en cours (à masquer ?), une série passée ouverte depuis H8.6 (« un appui ouvre la série dans la vue 4 / 5 ») : les onglets 1 h et 2 h parlent de maintenant, pas de cette série (n'afficher que la série ?).

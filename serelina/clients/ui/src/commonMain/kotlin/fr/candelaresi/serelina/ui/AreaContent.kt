@@ -3,9 +3,9 @@ package fr.candelaresi.serelina.ui
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.candelaresi.serelina.contract.MeResponse
+import fr.candelaresi.serelina.ui.api.with
 import fr.candelaresi.serelina.ui.platform.AppPlatform
-import fr.candelaresi.serelina.ui.provisional.ProvisionalMain
-import fr.candelaresi.serelina.ui.provisional.SampleHousehold
+import fr.candelaresi.serelina.ui.showcase.SampleMain
 import fr.candelaresi.serelina.ui.showcase.ShowcaseScreen
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme
 import fr.candelaresi.serelina.ui.theme.ThemeMode
@@ -23,6 +23,7 @@ internal class AreaScope(
     val language: LanguageChoice,
     val mode: ThemeMode,
     val onMode: (ThemeMode) -> Unit,
+    val onNight: (Boolean) -> Unit,
 )
 
 /** Le plan de l'app hors des onglets : quel écran pour chaque étape, et où il mène. Aucune mise en page ici. */
@@ -33,7 +34,7 @@ internal fun AreaContent(area: Area, scope: AreaScope) = when (area) {
         ShowcaseScreen(mode, onMode, onClose = { stack.back() }, onOpenNavigation = { stack.restart(Area.ShowcaseNavigation) })
     }
     Area.ShowcaseNavigation -> with(scope) {
-        ProvisionalMain(mode, onMode, SampleHousehold, onQuit = { stack.restart(Area.Welcome, Area.Showcase) })
+        SampleMain(mode, onMode, onNight, onQuit = { stack.restart(Area.Welcome, Area.Showcase) })
     }
     // Le dégradé est hors des thèmes ; sur une grande fenêtre, la page à côté est claire.
     Area.Welcome -> SerelinaTheme { Welcome(scope) }

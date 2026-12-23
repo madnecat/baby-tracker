@@ -3,7 +3,7 @@ package fr.candelaresi.serelina.app.today
 import fr.candelaresi.serelina.app.auth.withBearer
 import fr.candelaresi.serelina.app.household.Someone
 import fr.candelaresi.serelina.contract.ApiPaths
-import fr.candelaresi.serelina.contract.DisplayPreferencesBody
+import fr.candelaresi.serelina.contract.PatchDisplayPreferencesRequest
 import fr.candelaresi.serelina.contract.MedicationRequest
 import fr.candelaresi.serelina.contract.MedicationResponse
 import fr.candelaresi.serelina.contract.TodayResponse
@@ -11,8 +11,8 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
+import io.ktor.client.request.patch
 import io.ktor.client.request.post
-import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import kotlin.test.assertEquals
@@ -58,8 +58,8 @@ private fun preferencesPath(who: Someone) = ApiPaths.HOUSEHOLD_DISPLAY_PREFERENC
 
 suspend fun HttpClient.preferences(who: Someone): HttpResponse = get(preferencesPath(who)) { withBearer(who.token) }
 
-suspend fun HttpClient.savePreferences(who: Someone, body: DisplayPreferencesBody): HttpResponse =
-    put(preferencesPath(who)) { withBearer(who.token); setBody(body) }
+suspend fun HttpClient.savePreferences(who: Someone, body: PatchDisplayPreferencesRequest): HttpResponse =
+    patch(preferencesPath(who)) { withBearer(who.token); setBody(body) }
 
 /** Une fiche de médicament ajoutée (`201`). */
 suspend fun HttpClient.newMedication(who: Someone, personId: String, request: MedicationRequest): MedicationResponse {

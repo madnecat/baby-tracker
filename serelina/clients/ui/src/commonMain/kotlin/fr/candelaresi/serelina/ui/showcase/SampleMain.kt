@@ -1,0 +1,86 @@
+package fr.candelaresi.serelina.ui.showcase
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import fr.candelaresi.serelina.contract.MePerson
+import fr.candelaresi.serelina.ui.main.MainActions
+import fr.candelaresi.serelina.ui.main.MainData
+import fr.candelaresi.serelina.ui.main.MainScreen
+import fr.candelaresi.serelina.ui.main.People
+import fr.candelaresi.serelina.ui.nochild.NoChildActions
+import fr.candelaresi.serelina.ui.provisional.DemoChoice
+import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
+import fr.candelaresi.serelina.ui.theme.ThemeMode
+import fr.candelaresi.serelina.ui.time.HouseholdClock
+import fr.candelaresi.serelina.ui.time.timeZones
+import fr.candelaresi.serelina.ui.today.TodayState
+import fr.candelaresi.serelina.ui.units.Units
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+/** Ce compte : Thomas, dans un foyer d'exemple. */
+private const val ME = "thomas"
+private const val CAREGIVER = "Nounou"
+
+private val Lea = MePerson("lea", "child", "Léa", "female", birthDate = "2025-09-14", features = emptyList())
+private val Tom = MePerson("tom", "child", "Tom", "male", birthDate = "2023-03-02", features = emptyList())
+private val Expected = MePerson("expected", "child", dueDate = "2026-01-14", features = emptyList())
+private val Thomas = MePerson(ME, "adult", "Thomas", accountId = ME, features = emptyList())
+private val Mom = MePerson("mom", "adult", "Maman", accountId = "mom", features = listOf("contractions"))
+
+/**
+ * Les onglets avec des données d'exemple, depuis la page de démonstration : chaque cas des planches se choisit dans les
+ * Réglages. Rien ne part au serveur, mais les minuteurs répondent.
+ */
+@Composable
+internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (Boolean) -> Unit = {}, onQuit: () -> Unit) {
+    var case by remember { mutableStateOf(SampleCase()) }
+    var momentIndex by rememberSaveable { mutableIntStateOf(0) }
+    var personId by rememberSaveable { mutableStateOf(Lea.id) }
+    val moment = SampleMoment.entries[momentIndex]
+    val clock = remember(moment) { clockAt(moment) }
+    val people = People(listOf(Lea, Tom, Expected), if (case.caregiver) emptyList() else listOf(Thomas, Mom), ME, CAREGIVER.takeIf { case.caregiver })
+    val person = people.shown(personId)
+    val today = remember(case, person, clock) { sampleToday(person, case.copy(moment = moment), clock.now()) }
+
+    fun setTimers(count: Int) {
+        case = case.copy(timers = sampleTimers(person.id, clock.now()).take(count))
+    }
+    MainScreen(
+        MainData(people, person, TodayState(today), clock, Units.Metric, case.cards),
+        MainActions(
+            SampleTimers({ case.timers }, { case = case.copy(timers = it) }, person.id, clock),
+            onPerson = { personId = it.id },
+            onCards = { case = case.copy(cards = it) },
+            onRetryCards = {},
+            onBirth = { _, _ -> },
+            NoChildActions(canManage = !case.caregiver, onAddChild = {}, onJoin = {}, onInvite = {}),
+        ),
+        mode,
+        ProvisionalSettings(
+            mode,
+            onMode,
+            onQuit,
+            listOf(
+                DemoChoice("Rôle", listOf("Parent", "Aidant"), if (case.caregiver) 1 else 0, resetsTabs = true) { case = case.copy(caregiver = it == 1) },
+                DemoChoice("Moment", SampleMoment.entries.map { it.label }, momentIndex) {
+                    momentIndex = it
+                    case = case.copy(timers = emptyList())
+                },
+                DemoChoice("Minuteurs en cours", listOf("Aucun", "Un", "Deux"), case.timers.size, onSelect = ::setTimers),
+                DemoChoice("Température récente", listOf("Non", "Oui"), if (case.fever) 1 else 0) { case = case.copy(fever = it == 1) },
+            ),
+        ),
+        onNight,
+    )
+}
+
+private fun clockAt(moment: SampleMoment): HouseholdClock {
+    val zone = timeZones.get("Europe/Paris")
+    return HouseholdClock(zone, Instant.parse(moment.time) - Clock.System.now())
+}

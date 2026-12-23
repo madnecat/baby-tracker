@@ -10,6 +10,7 @@ import fr.candelaresi.serelina.ui.account.ForgotPasswordModel
 import fr.candelaresi.serelina.ui.account.ForgotPasswordScreen
 import fr.candelaresi.serelina.ui.account.LoginModel
 import fr.candelaresi.serelina.ui.account.LoginScreen
+import fr.candelaresi.serelina.ui.account.NewPassword
 import fr.candelaresi.serelina.ui.account.NewPasswordModel
 import fr.candelaresi.serelina.ui.account.NewPasswordScreen
 import fr.candelaresi.serelina.ui.account.ResetLinkSentModel
@@ -35,7 +36,8 @@ internal fun EntranceAreas(area: Area, scope: AreaScope) {
             area.email,
             viewModel { SignupModel(app.api, area.invitation) },
             back,
-            onSent = { stack.open(Area.ConfirmEmail(it, area.invitation)) },
+            // Le compte est créé : revenir en arrière mène à Bienvenue, où l'on se connecte, et pas au formulaire.
+            onSent = { stack.restart(Area.Welcome, Area.ConfirmEmail(it, area.invitation)) },
         )
         is Area.ConfirmEmail -> ConfirmEmailScreen(
             area.email,
@@ -90,7 +92,7 @@ internal fun EntranceAreas(area: Area, scope: AreaScope) {
                 onJoined = { stack.restart(Area.Main) },
             ),
         )
-        Area.Welcome, Area.Showcase, Area.ShowcaseNavigation, is Area.NeedsAccount -> error("$area s'affiche ailleurs")
+        Area.Welcome, is Area.Demo, is Area.NeedsAccount -> error("$area s'affiche ailleurs")
     }
 }
 

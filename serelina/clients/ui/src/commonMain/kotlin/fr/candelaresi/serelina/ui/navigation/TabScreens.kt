@@ -5,6 +5,7 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -18,15 +19,23 @@ import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.defaultPopTransitionSpec
 import androidx.navigation3.ui.defaultTransitionSpec
+import fr.candelaresi.serelina.ui.components.Fading
 
 /**
  * L'écran ouvert dans l'onglet affiché.
  *
  * Navigation 3 anime l'ouverture et le retour comme le fait chaque plateforme, et fournit le geste : sur iPhone, glisser
  * depuis le bord gauche tire l'écran précédent sous le doigt ; sur Android, c'est le geste du téléphone.
+ *
+ * [context] : par onglet, pour que celui qui s'efface garde son en-tête.
  */
 @Composable
-internal fun TabScreens(navigator: Navigator, twoPanes: Boolean, screen: @Composable (Screen) -> Unit) {
+internal fun TabScreens(
+    navigator: Navigator,
+    twoPanes: Boolean,
+    context: @Composable (Tab) -> ScreenContext,
+    screen: @Composable (Screen) -> Unit,
+) {
     val currentScreen by rememberUpdatedState(screen)
     // Les quatre piles restent là, même hors de l'écran : chaque onglet garde son défilement et ses saisies.
     val entries = Tab.entries.associateWith { tab ->
@@ -41,15 +50,19 @@ internal fun TabScreens(navigator: Navigator, twoPanes: Boolean, screen: @Compos
         }
     }
     val strategies = remember(twoPanes) { listOf(ListDetailStrategy(twoPanes)) }
-    // Un affichage par onglet : changer d'onglet est immédiat, sans glissement, comme sur iPhone.
-    key(navigator.tab) {
-        NavDisplay(
-            entries.getValue(navigator.tab),
-            sceneStrategies = strategies,
-            transitionSpec = unlessResized(defaultTransitionSpec()),
-            popTransitionSpec = unlessResized(defaultPopTransitionSpec()),
-            onBack = { navigator.back() },
-        )
+    // Un affichage par onglet. Il change en fondu, d'où qu'on vienne (barre, carte, rappel d'un minuteur) : un
+    // glissement dirait qu'on peut revenir, et gêne qui a réduit les animations.
+    Fading(navigator.tab, key = { it }) { tab ->
+        CompositionLocalProvider(LocalScreenContext provides context(tab)) {
+            NavDisplay(
+                entries.getValue(tab),
+                sceneStrategies = strategies,
+                transitionSpec = unlessResized(defaultTransitionSpec()),
+                popTransitionSpec = unlessResized(defaultPopTransitionSpec()),
+                // Pendant le fondu, le geste atteint encore l'onglet qui s'efface : il ramène alors à lui.
+                onBack = { if (tab == navigator.tab) navigator.back() else navigator.select(tab) },
+            )
+        }
     }
 }
 

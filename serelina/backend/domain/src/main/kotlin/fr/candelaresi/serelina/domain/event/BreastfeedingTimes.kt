@@ -32,9 +32,14 @@ internal fun BreastfeedingDetails.resumed(at: Instant): BreastfeedingDetails {
     return copy(pauses = pauses.dropLast(1) + pauses.last().copy(to = at), sideSince = at)
 }
 
-/** « Changer » (H2.4) : l'autre côté compte à partir de [at]. En pause, la tétée reste en pause. */
-internal fun BreastfeedingDetails.switched(at: Instant): BreastfeedingDetails {
-    val next = (currentSide ?: firstSide ?: Side.LEFT).other()
+/**
+ * Changer de côté (H2.4) à [at] : [to] compte à partir de là, ou l'autre côté s'il est absent. Déjà de ce côté : rien ne
+ * change, le téléphone était en retard. En pause, la tétée reste en pause.
+ */
+internal fun BreastfeedingDetails.switched(at: Instant, to: Side?): BreastfeedingDetails {
+    val current = currentSide ?: firstSide ?: Side.LEFT
+    val next = to ?: current.other()
+    if (next == current) return this
     if (isPaused) return copy(currentSide = next)
     return copy(sides = counted(at), currentSide = next, sideSince = at)
 }

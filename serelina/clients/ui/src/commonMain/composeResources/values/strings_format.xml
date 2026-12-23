@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Heures, durées, unités : la mise en forme de toute l’app (paquets time et units). %1$s peut lui-même être mis en forme. -->
+<resources>
+    <!-- Une durée : « 1 h 35 », « 5 h », « 40 min ». -->
+    <string name="duration_hours_minutes">%1$d\u00A0h\u00A0%2$s</string>
+    <string name="duration_hours">%1$d\u00A0h</string>
+    <string name="duration_minutes">%1$d\u00A0min</string>
+    <string name="duration_minutes_seconds">%1$d\u00A0min\u00A0%2$s</string>
+    <string name="duration_seconds">%1$d\u00A0s</string>
+    <!-- Une heure dans une phrase (« vers 14 h 20 ») ; ronde (« 19 h »). -->
+    <string name="spoken_time">%1$d:%2$s</string>
+    <string name="spoken_hour">%1$d:00</string>
+    <string name="ago">%1$s ago</string>
+    <string name="ago_now">just now</string>
+    <plurals name="ago_days">
+        <item quantity="one">%1$d\u00A0day ago</item>
+        <item quantity="other">%1$d\u00A0days ago</item>
+    </plurals>
+    <!-- Un âge. -->
+    <plurals name="age_days">
+        <item quantity="one">%1$d\u00A0day</item>
+        <item quantity="other">%1$d\u00A0days</item>
+    </plurals>
+    <plurals name="age_weeks">
+        <item quantity="one">%1$d\u00A0week</item>
+        <item quantity="other">%1$d\u00A0weeks</item>
+    </plurals>
+    <plurals name="age_months">
+        <item quantity="one">%1$d\u00A0month</item>
+        <item quantity="other">%1$d\u00A0months</item>
+    </plurals>
+    <plurals name="age_years">
+        <item quantity="one">%1$d\u00A0year</item>
+        <item quantity="other">%1$d\u00A0years</item>
+    </plurals>
+    <!-- Les jours, au milieu d’une phrase. -->
+    <string-array name="days_in_sentence">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
+    </string-array>
+    <string name="decimal_separator">.</string>
+    <string name="volume_ml">%1$s\u00A0ml</string>
+    <string name="volume_oz">%1$s\u00A0oz</string>
+    <string name="temperature_c">%1$s\u00A0°C</string>
+    <string name="temperature_f">%1$s\u00A0°F</string>
+</resources>

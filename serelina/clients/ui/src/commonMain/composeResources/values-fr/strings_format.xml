@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Heures, durées, unités : la mise en forme de toute l’app (paquets time et units). %1$s peut lui-même être mis en forme. -->
+<resources>
+    <!-- Une durée : « 1 h 35 », « 5 h », « 40 min ». -->
+    <string name="duration_hours_minutes">%1$d\u00A0h\u00A0%2$s</string>
+    <string name="duration_hours">%1$d\u00A0h</string>
+    <string name="duration_minutes">%1$d\u00A0min</string>
+    <string name="duration_minutes_seconds">%1$d\u00A0min\u00A0%2$s</string>
+    <string name="duration_seconds">%1$d\u00A0s</string>
+    <!-- Une heure dans une phrase (« vers 14 h 20 ») ; ronde (« 19 h »). -->
+    <string name="spoken_time">%1$d\u00A0h\u00A0%2$s</string>
+    <string name="spoken_hour">%1$d\u00A0h</string>
+    <string name="ago">il y a %1$s</string>
+    <string name="ago_now">à l’instant</string>
+    <plurals name="ago_days">
+        <item quantity="one">il y a %1$d\u00A0jour</item>
+        <item quantity="other">il y a %1$d\u00A0jours</item>
+    </plurals>
+    <!-- Un âge. -->
+    <plurals name="age_days">
+        <item quantity="one">%1$d\u00A0jour</item>
+        <item quantity="other">%1$d\u00A0jours</item>
+    </plurals>
+    <plurals name="age_weeks">
+        <item quantity="one">%1$d\u00A0semaine</item>
+        <item quantity="other">%1$d\u00A0semaines</item>
+    </plurals>
+    <plurals name="age_months">
+        <item quantity="one">%1$d\u00A0mois</item>
+        <item quantity="other">%1$d\u00A0mois</item>
+    </plurals>
+    <plurals name="age_years">
+        <item quantity="one">%1$d\u00A0an</item>
+        <item quantity="other">%1$d\u00A0ans</item>
+    </plurals>
+    <!-- Les jours, au milieu d’une phrase. -->
+    <string-array name="days_in_sentence">
+        <item>lundi</item>
+        <item>mardi</item>
+        <item>mercredi</item>
+        <item>jeudi</item>
+        <item>vendredi</item>
+        <item>samedi</item>
+        <item>dimanche</item>
+    </string-array>
+    <string name="decimal_separator">,</string>
+    <string name="volume_ml">%1$s\u00A0ml</string>
+    <string name="volume_oz">%1$s\u00A0oz</string>
+    <string name="temperature_c">%1$s\u00A0°C</string>
+    <string name="temperature_f">%1$s\u00A0°F</string>
+</resources>

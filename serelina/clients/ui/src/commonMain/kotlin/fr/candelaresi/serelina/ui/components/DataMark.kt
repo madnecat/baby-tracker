@@ -9,6 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
@@ -31,13 +35,17 @@ internal fun DataMark(kind: TimerKind) {
         Box(Modifier.size(8.dp).background(color, Shapes.pill))
         return
     }
-    Canvas(Modifier.size(width = 14.dp, height = 8.dp).clip(RoundedCornerShape(2.dp))) {
+    Canvas(Modifier.size(width = 14.dp, height = 8.dp).clip(RoundedCornerShape(2.dp))) { hatch(color, Offset.Zero, size) }
+}
+
+/** La bande hachurée d'une sortie, dans le rectangle donné. */
+internal fun DrawScope.hatch(color: Color, topLeft: Offset, size: Size) =
+    clipRect(topLeft.x, topLeft.y, topLeft.x + size.width, topLeft.y + size.height) {
         // Des traits de 2 tous les 6, mesurés en travers : à 45°, cela fait 6 × √2 à l'horizontale.
         val step = 6.dp.toPx() * sqrt(2f)
-        var x = -size.height
-        while (x < size.width) {
-            drawLine(color, Offset(x, size.height), Offset(x + size.height, 0f), strokeWidth = 2.dp.toPx())
+        var x = topLeft.x - size.height
+        while (x < topLeft.x + size.width) {
+            drawLine(color, Offset(x, topLeft.y + size.height), Offset(x + size.height, topLeft.y), strokeWidth = 2.dp.toPx())
             x += step
         }
     }
-}

@@ -56,7 +56,7 @@ internal fun PrimaryButton(
     busy,
 )
 
-/** Le bouton secondaire : en contour, ou plein Indigo quand il est posé sur une carte Nuit. */
+/** Le bouton secondaire : en contour, ou plein Indigo quand il est posé sur une carte Nuit. [busy] : comme [PrimaryButton]. */
 @Composable
 internal fun SecondaryButton(
     text: String,
@@ -65,8 +65,9 @@ internal fun SecondaryButton(
     size: ButtonSize = ButtonSize.Sheet,
     enabled: Boolean = true,
     icon: DrawableResource? = null,
+    busy: Boolean = false,
 ) {
-    PillButton(text, onClick, modifier, size, enabled, secondaryLook(), icon)
+    PillButton(text, onClick, modifier, size, enabled, secondaryLook(), icon, busy)
 }
 
 /** Un des grands boutons d'un choix unique (la couche). Choisi, il se remplit, comme une pastille. */
@@ -132,7 +133,7 @@ internal fun GiantButton(text: String, hint: String, onClick: () -> Unit, modifi
 }
 
 /** L'aspect d'un bouton : couleur du texte, fond et contour, tous deux facultatifs. */
-private data class ButtonLook(val content: Color, val fill: Color? = null, val line: Color? = null)
+internal data class ButtonLook(val content: Color, val fill: Color? = null, val line: Color? = null)
 
 @Composable
 private fun secondaryLook(): ButtonLook {
@@ -177,7 +178,7 @@ private fun ButtonLabel(text: String, icon: DrawableResource?, iconSize: Dp = 18
 
 /** La base des boutons : un appui, une action. */
 @Composable
-private fun PressableBox(
+internal fun PressableBox(
     onClick: () -> Unit,
     modifier: Modifier,
     look: ButtonLook,
@@ -196,7 +197,7 @@ private fun PressableBox(
 
 /** La forme, l'appui ([press]), puis le fond : dans cet ordre, voir FadeIndication. */
 @Composable
-private fun PressableBox(
+internal fun PressableBox(
     modifier: Modifier,
     look: ButtonLook,
     press: Modifier,
