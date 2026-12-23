@@ -78,7 +78,7 @@ Le code commun est dans `serelina/clients/ui`. Lancer les apps, choisir l'API, f
 - **Une version de test ne parle jamais à l'API en ligne** : un essai d'inscription y créerait un vrai compte.
 - **La CI joue tous les scénarios Postman à chaque PR du backend** : en local, lancer au plus les dossiers concernés.
 - **Migration de base** : elle doit rester compatible avec la version d'avant (`operations.md`, « Mettre à jour »).
-- **Où on travaille** : Claude code dans un clone cloud, pousse une branche et ouvre la PR. Le dépôt de Thomas est sur son Mac, dans `~/workspace/baby-tracker` (jamais dans Documents : iCloud l'abîmait) ; il fait `git pull`. Pour compiler les apps dans le cloud : `source serelina/tools/prepare-cloud.sh`. L'image Docker de l'API ne s'y construit pas : la CI la vérifie.
+- **Où on travaille** : Claude code dans un clone cloud, pousse une branche et ouvre la PR. Le dépôt de Thomas est sur son Mac, dans `~/workspace/baby-tracker` (jamais dans Documents : iCloud l'abîmait) ; il fait `git pull`. Pour compiler les apps dans le cloud : `bash serelina/tools/prepare-cloud.sh`. L'image Docker de l'API ne s'y construit pas : la CI la vérifie.
 - **Dépôt public** : ni secret, ni adresse du serveur, ni faille non corrigée, ni donnée réelle.
 - **Le skill `deploy` du dépôt est périmé** : il vise encore le Pi. La v1.0 se déploie avec `operations.md`.
 
