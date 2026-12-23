@@ -39,7 +39,7 @@ docker compose up -d
 ./gradlew :backend:persistence:loadDemoHousehold
 ```
 
-Pour remettre tout à zéro et recharger ce foyer d'un coup : `sh local/demo-reset.sh` (depuis ce dossier ; efface la base locale).
+Pour remettre tout à zéro et recharger ce foyer d'un coup : `sh local/demo-reset.sh` (depuis ce dossier ; efface la base locale). Pour s'en servir depuis un vrai iPhone : `SERELINA_LISTEN=0.0.0.0 sh local/demo-reset.sh`, sinon l'API n'écoute que sur l'ordinateur et l'iPhone ne la joint pas.
 
 Pour voir une saisie arriver en direct sur une app connectée à ce foyer : `./gradlew :backend:persistence:saisieDemo` note une couche pipi pour Ilona, au nom de Dany, par l'API de cette machine (localhost seulement).
 

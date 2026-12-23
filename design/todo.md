@@ -1,6 +1,6 @@
 # Ouvert et à faire — Serelina v1.0
 
-État au 22 décembre 2026.
+État au 23 décembre 2026.
 
 ## Design
 
@@ -16,10 +16,13 @@ Les planches HF font foi. Les planches basse fidélité (`Foyer`, `Tailles-Foyer
 
 ### Consignes pour les cartes d'écran
 
-Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
+Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et « À trancher » juste au-dessus. Un report vers une carte d'écran s'écrit ici, dans sa liste.
 
-**C-204 (Bienvenue, compte, onboarding)**
+#### C-204 (Bienvenue, compte, onboarding)
 
+- (C-216) états que l'app sait distinguer, pas encore dessinés : l'ouverture, avant de savoir qui est connecté ; serveur injoignable à l'ouverture, avec « Réessayer » et sans proposer de se reconnecter ; panne pendant la connexion (H7.9).
+- (C-216) choisir Bienvenue ou Aujourd'hui d'après l'état de la session ; retirer l'écran d'essai « Connexion et temps réel ».
+- (C-203) clavier sous un champ : pas encore géré, ni dans `ScrollingColumn` (réservée aux écrans à onglets) ni dans le gabarit à écrire ici ; cette carte est la première à mettre des champs dans un écran.
 - (C-202) champs : déclarer leur contenu (e-mail, nouveau mot de passe) pour le remplissage automatique ; ne pas garder le mot de passe dans l'état sauvegardé d'Android ; liens dans le texte des cases de consentement (le lecteur d'écran, qui doit lire le libellé puis le texte saisi, se vérifie dans P-19 « Accessibilité : lecteur d'écran et grand texte », après la v1.0).
 - (B-105) H7.8 « Invitation reçue » n'a pas d'état pour `INVITATION_INVALID` (lien expiré, annulé ou déjà utilisé) ni pour `ALREADY_MEMBER` (`ALREADY_IN_HOUSEHOLD` est déjà dans `audit-design.md`) ; ni de texte quand `inviterName` manque (compte de qui invite supprimé) : « Invitation à rejoindre le foyer de Léa ». Le texte « Aujourd'hui et le + seulement » vaut pour un aidant : écrire celui d'un parent.
 - (B-106) roues de date bornées comme l'API (fuseau du foyer) dans H7.4 (naissance jamais après aujourd'hui) et H7.4 bis (date prévue de 6 semaines avant à 300 jours après aujourd'hui).
@@ -32,8 +35,12 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
 - (C-201) phrase de marque en anglais, à valider par Thomas : « Log everything one-handed, understand it all at a glance. »
 - (C-201) deux tailles pour le mot-symbole de l'écran de bienvenue : H7.1 (22 px, retenue dans l'app) et `serelina-logo-vertical-sur-fond-sombre.svg` (bien plus grand). Le SVG du mot-symbole rogne aussi le S de quelques dixièmes : agrandir son cadre.
 
-**C-205 (Aujourd'hui)**
+#### C-205 (Aujourd'hui)
 
+- (C-216) états que l'app sait distinguer, pas encore dessinés ; cet écran sert de modèle aux autres : premier chargement ; échec sans rien à montrer ; dernière réponse gardée, avec la mention qu'elle n'est pas à jour.
+- (C-216) chronos calés sur l'heure du serveur (`serverNow`).
+- (C-202) frise des 24 h : à écrire avec cet écran, qui fournit ses données.
+- (B-112) `PUT …/display-preferences` doit devenir un `PATCH` avant la sortie des apps (`docs/v1/api.md`).
 - (C-202) à trancher : les planches disent qu'un appui sur une carte ouvre son détail, mais aucun détail n'est dessiné pour « Prochain sommeil ». Sans destination, une carte ne réagit pas à l'appui (retour de Thomas du 22 déc.).
 - (B-119) carte Congélateur de l'aidant à 0 poche (il vient de prendre la dernière et peut encore annuler) : ne pas écrire « 0 poche · 0 ml · décongeler du lait », mais par exemple « Aucune poche · annuler la décongélation ». L'app la retire d'elle-même à `undoableUntil` : aucun avis n'arrive à ce moment-là.
 - (B-107) une carte de minuteur s'affiche même si sa fonction a été désactivée entre-temps (contraction en cours au jour J), pour pouvoir l'arrêter : l'API accepte toujours l'arrêt.
@@ -41,8 +48,10 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
 - (C-203) « Changer de personne » en large : H10.8 dessine une bulle qui part du bloc en bas de la barre latérale ; le contenu provisoire s'ouvre dans le panneau de droite. H6.2 montre encore « Soutenir Serelina », retiré de la v1.0.
 - (C-203) la nuit, la barre d'onglets s'efface (H1.15 à H1.17 : icônes seules, + en contour) et le « + Noter » d'un aidant est en Indigo (H1.21). Aujourd'hui, les deux gardent leur dessin habituel : à faire avec l'écran de nuit, et décider si cela vaut pour les autres onglets.
 
-**C-206 (Saisie)**
+#### C-206 (Saisie)
 
+- feuilles **Sortie** et **Temps sur le ventre** : pas dessinées. Même modèle que Sommeil (H2.9 ; `docs/v1/audit-design.md`). Temps sur le ventre : selon l'avancement (`decisions.md`).
+- (C-216) états que l'app sait distinguer, pas encore dessinés : saisie non enregistrée faute de réseau. Elle a pu passer quand même : renvoyer avec le même identifiant, l'API ne crée alors pas de doublon.
 - (C-203) pliant à moitié ouvert pendant un minuteur (chrono en haut, boutons en bas) : pas encore géré.
 - (C-202) règle du 22 déc. : une feuille de saisie se remplit, puis « Enregistrer » la ferme. **H2.13 Médicaments** ne la suit pas (« Donner » note la dose habituelle sans autre étape) : à trancher avec Thomas.
 - (C-202) composants à ajouter avec leur écran : bouton principal à deux lignes (« Dort maintenant », « démarre le minuteur »), ligne de liste avec un bouton à droite (« Donner », de 44 et non 40 : minimum de la charte).
@@ -54,41 +63,50 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
 - (B-107) le refus « cette saisie est désactivée » (`FEATURE_DISABLED`, fonction retirée sur un autre téléphone pendant que la feuille était ouverte) n'a pas de message.
 - (B-107) en impérial, la roue de H2.18 montre les dixièmes de °C convertis (pas d'environ 0,2 °F), bornée de 86 à 113 °F (30,0–45,0 °C, bornes de l'API).
 
-**C-207 (Journal)**
+#### C-207 (Journal)
 
-- (C-203) Tendances en grand écran (C-208, H10.2) : liste à gauche et graphique à droite, en large seulement. Le Journal et le Foyer se séparent dès 500 de large. Réglages en grand écran (C-210, H10.9) : liste et réglage côte à côte, sans retour ni onglet allumé.
+- (C-202) frises du Journal : à écrire avec cet écran, qui fournit leurs données.
+- (C-203) le Journal se sépare en liste et détail dès 500 de large.
 - (C-202) petite taille du sélecteur segmenté (13/600, marge 7), aussi pour C-208 (Tendances).
 - (B-107) le lieu d'une sortie (repris de la 0.20) n'est ni saisi ni affiché : l'afficher en lecture dans le détail d'une sortie du Journal, sans champ de saisie (zéro clavier).
 - (B-112) H3.4 Mois : seul le résumé du sommeil est dessiné. Pour « Repas » et « Couches », l'API donne la moyenne par jour et celle du mois d'avant, pas de « plus longue nuit » : dessiner ces deux résumés (« 8 repas par jour · + 1 par rapport à octobre »).
 - (B-117) tétée « des deux côtés » reprise de la 0.20, sans temps par côté : dans H3.1 et H3.5, afficher la durée moins les pauses (pas la somme des côtés) et « commencée à gauche · répartition non notée » ; dans H1.1, « Tétée » sans dernier côté ; dans « Côtés de tétée » (Tendances), une ligne « N tétées sans répartition ».
 - (B-117) une saisie sans auteur peut venir d'un parent qui n'a pas de compte Serelina : un texte neutre plutôt que « ancien membre ».
 
-**C-208 (Tendances)**
+#### C-208 (Tendances)
 
+- (C-202) graphiques : à écrire avec cet écran, qui fournit leurs données. Petite taille du sélecteur segmenté : voir C-207 (Journal).
+- (B-112) `display-preferences` en `PATCH` : voir C-205 (Aujourd'hui).
+- (C-203) grand écran (H10.2) : liste à gauche et graphique à droite, en large seulement.
 - (B-112) H4.1 montre trois graphiques par défaut ; l'API en ajoute un quatrième, « Nuit et siestes », dès que la fonction est activée (suggestion H4.3, « Activer »). Dessiner la liste par défaut avec « Nuit et siestes » sous « Sommeil par jour ». Une fiche adulte n'a que la température : la dessiner (Tendances d'un parent, aujourd'hui non dessinées).
 
-**C-209 (Foyer et congélateur)**
+#### C-209 (Foyer et congélateur)
 
+- (B-119) à régler avant de coder : la personne retirée qu'on ne peut plus réinviter (« À trancher », plus haut).
+- (C-203) le Foyer se sépare en liste et détail dès 500 de large. Clavier sous un champ : voir C-204.
 - (B-119) H5.22 (aidant) avec un congélateur vide : l'historique et « Annuler », sans « Décongeler du lait » ni « Congeler une poche ». H5.2 et H10.5 disent ce que voit un aidant : reprendre le texte de H5.5.
 - (B-105) `Tailles-Foyer` 40.1 montre « l'invitation à droite » quand on la choisit dans la liste : le lien et le QR code ne se remontrent pas (le jeton n'est donné qu'à la création, seul son hachage est gardé). Le détail d'une invitation en attente : son rôle, « expire dans 5 j » et « Annuler », comme H5.1 ; pour un nouveau QR code, « Inviter ».
 
-**C-210 (Réglages)**
+#### C-210 (Réglages)
 
+- (C-216) états que l'app sait distinguer, pas encore dessinés : déconnexion impossible sans réseau, la personne reste connectée.
+- (C-202) thème « Auto » qui suit le téléphone : sur l'iPhone, `SerelinaApp.swift` impose le thème pour colorer l'heure et la batterie, donc Compose ne voit pas le réglage du téléphone.
+- (C-203) grand écran (H10.9) : liste et réglage côte à côte, sans retour ni onglet allumé. Clavier sous un champ : voir C-204.
 - (B-113) les Réglages d'un **aidant** ne sont pas dessinés (H6.1 à H6.11 sont ceux d'un parent). Sans « Fiche de Léa », « Fonctions à la carte », « Plage de nuit » ni « Exporter » (réservés aux parents) ; avec langue, unités, apparence, compte, consentement, aide, à propos et suppression (H6.11 sans « Exporter d'abord »).
 - (B-113) H6.11 : ajouter « Mot de passe oublié ? » comme en H6.7 (sinon un parent qui l'a oublié ne peut pas supprimer son compte ici), le mot de passe faux, « trop d'essais » (compteur commun avec H6.7) ; après la suppression, retour à Bienvenue (H7.1). L'aidant d'un foyer supprimé arrive sur un foyer vide sans explication, comme le membre retiré (note de B-105).
 - (B-113) H6.8 : l'export ouvre un choix de format, puis la feuille de partage. « CSV » : un ZIP, un tableau par sujet, pour un tableur ; « JSON » : un seul fichier, complet. Dire que les titres de colonnes sont en anglais et les valeurs en métrique. Dessiner l'attente et l'échec (hors ligne), aussi pour « Exporter d'abord » de H6.11.
 
-**P-14 (Politique de confidentialité)**
+#### P-14 (Politique de confidentialité)
 
 - (B-113) Y écrire aussi que les sauvegardes chiffrées gardent une copie des données supprimées, un an au plus.
 
-**C-211 (Contractions)**
+#### C-211 (Contractions)
 
 - (C-202) H8.3 « Après » se ferme seule (« 7 s » sur le dessin, « 10 s » dans le texte), alors que Thomas a retiré cette fermeture à l'arrêt d'une tétée le 22 déc. À trancher avec lui.
 - (B-111) H8.4 onglets « 1 h / 2 h / Depuis 02:15 » : les onglets 1 h et 2 h comptent les contractions de la série la plus récente **commencées** dans la fenêtre (une fenêtre de 2 h qui touche la fin d'une série précédente ne la compte pas) ; « Depuis 02:15 » est la série ouverte. Préciser dans la légende ; dessiner ce que montrent les onglets 1 h et 2 h quand on ouvre une série passée depuis H8.6 (ils parlent de maintenant).
 - (B-111) états vides et cas limites des contractions, aucun dessiné : carte « Dernière heure » (H8.1, H8.7) sans contraction dans l'heure ou avec une seule (pas d'écart moyen), aucune contraction du tout (H8.1, H8.4, H8.6), ligne « Depuis 02:15 · 18 contractions » quand aucune série n'est en cours (à masquer ?), une série passée ouverte depuis H8.6 (« un appui ouvre la série dans la vue 4 / 5 ») : les onglets 1 h et 2 h parlent de maintenant, pas de cette série (n'afficher que la série ?).
 
-**C-217 (Écrans d'administration)**
+#### C-217 (Écrans d'administration)
 
 - écran « Serveur » (H10.18, `Tailles-Web` 42.4), au-delà de « cron sur la machine » déjà listé dans `audit-design.md` : « Taille des sauvegardes 2,4 Go · 30 jours » ne correspond pas à ce qui est gardé (7 sauvegardes de nuit quotidiennes, 4 hebdomadaires, 12 mensuelles, et les 10 dernières d'avant migration, `docs/v1/operations.md`) : retirer « 30 jours » ou dire ce qui est gardé ; la taille est celle de toutes les sauvegardes gardées dans Google Drive (B-116). L'exemple « cette nuit 03:00 » : la sauvegarde part à 4 h 15, heure de Paris. Aucun état dessiné pour une sauvegarde échouée (`backup_runs.status = failed`, sans taille) ni pour « aucune sauvegarde encore ».
 - (B-114) H10.18 « Serveur », en plus de la ligne sur les sauvegardes plus haut : après un échec, montrer aussi la date et la taille de la dernière réussie. Une sauvegarde « OK » vieille de plus d'un jour doit se voir. « Espace disque libre » est relevé pendant la sauvegarde : le dire.
@@ -121,12 +139,3 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
 - Identifiant d'app
 - Réserver « Serelina » sur l'App Store et Google Play
 - Recherche de marque (TMview)
-
-### États de connexion (C-216, Accès à l'API côté app)
-
-L'app sait maintenant distinguer ces états, aucun n'est dessiné :
-
-- **C-204 (Écran Bienvenue, compte, onboarding, mot de passe oublié)** : l'ouverture, avant de savoir qui est connecté ; serveur injoignable à l'ouverture, avec « Réessayer » et sans proposer de se reconnecter ; panne pendant la connexion (H7.9).
-- **C-205 (Écran Aujourd'hui)**, qui sert de modèle aux autres : premier chargement ; échec sans rien à montrer ; dernière réponse gardée, avec la mention qu'elle n'est pas à jour.
-- **C-206 (Écran Saisie)** : saisie non enregistrée faute de réseau. Elle a pu passer quand même : renvoyer avec le même identifiant, l'API ne crée alors pas de doublon.
-- **C-210 (Écran Réglages)** : déconnexion impossible sans réseau, la personne reste connectée.
