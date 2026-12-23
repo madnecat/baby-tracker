@@ -5,6 +5,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 
+# Reconstruit l'image avant d'effacer la base : après un git pull, on ne rejoue pas l'ancienne API.
+docker compose build migrate api
 docker compose down -v
 docker compose up -d --wait db
 docker compose run --rm migrate
