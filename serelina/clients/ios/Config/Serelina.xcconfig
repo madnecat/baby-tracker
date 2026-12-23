@@ -1,11 +1,16 @@
 // Réglages de l'app iOS qui peuvent changer. Le reste est dans le projet Xcode.
 
 // La même version que serelina/gradle.properties (vérifié par la CI des apps).
-MARKETING_VERSION = 0.20.0
+MARKETING_VERSION = 0.21.0
 CURRENT_PROJECT_VERSION = 1
 
 // À confirmer avant la première publication (HB-002, identifiant d'app).
 SERELINA_BUNDLE_ID = fr.candelaresi.serelina
 
-// Ton équipe de signature Apple, propre à chaque Mac et jamais commitée : voir Signature.local.xcconfig.exemple.
+// L'API des versions Debug, jamais celle en ligne : un essai d'inscription y créerait un vrai compte. localhost marche
+// dans le simulateur ; pour un vrai iPhone, voir Signature.local.xcconfig.exemple. `$()` coupe le `//`, qui serait un
+// commentaire.
+SERELINA_TEST_API_URL[config=Debug] = http:/$()/localhost:8090
+
+// Les réglages propres à chaque Mac, jamais commités. Ton équipe de signature Apple, propre à chaque Mac et jamais commitée : voir Signature.local.xcconfig.exemple.
 #include? "Signature.local.xcconfig"

@@ -1,4 +1,4 @@
-# Handover — où on en est (2026-12-23, C-203 mergée)
+# Handover — où on en est (2026-12-23, C-216 en PR)
 
 ## Où on en est
 
@@ -92,7 +92,6 @@
   - **Android lit la version JVM de `api-contract`** (compilée pour Java 17) : le backend et son image n'ont pas besoin du SDK Android.
   - **Onde Material retirée sur iOS** ; l'atténuation à l'appui est faite en C-202.
   - **Signature iOS** : l'équipe Apple est dans `clients/ios/Config/Signature.local.xcconfig`, jamais commité. Les versions debug ont un identifiant en `.dev`, pour ne pas réserver l'identifiant final.
-  - **À savoir** : Android et iPhone parlent à l'API **en ligne**, même en debug. À régler au début de **C-216** (Accès à l'API côté app), avant tout essai d'inscription.
   - **Version** : elle s'écrit dans `serelina/gradle.properties` **et** `clients/ios/Config/Serelina.xcconfig`, sinon la CI des apps échoue.
   - **À faire avant de mettre l'app web en ligne** : commiter le fichier qui fige les versions npm de son build (`kotlin-js-store/`).
   - **Trois relectures faites** ; ce qui reste pour le design (contraste en paysage et sur la maquette H7.1, phrase anglaise à valider) est dans `design/todo.md`, C-204.
@@ -116,7 +115,14 @@
   - **Garder l'état** : `rememberSaveable` pour ce que la personne a tapé ou choisi, jamais `remember` seul, sinon ouvrir un pliant ou changer d'onglet l'efface.
   - **Vérifié dans un navigateur** à 320, 390, 768, 1024 et 1440 de large, en clair et en sombre.
   - **Reporté de C-203** : sur le web, une adresse par écran, le bouton retour du navigateur et les raccourcis clavier (Navigation 3 ne les fournit pas encore ; pas de carte, à créer avec la mise en ligne du web) ; pliant à moitié ouvert pendant un minuteur → **C-206** (Saisie) ; menu « Changer de personne » en bulle sur grand écran et barre d'onglets effacée la nuit → **C-205** (Aujourd'hui) ; la place du clavier sous un champ de `ScrollingColumn` → première carte qui met un champ dans un écran, **C-209** (Écran Foyer et congélateur) ou **C-210** (Réglages). `MainShellTest` s'appuie sur les écrans provisoires : lui donner ses propres écrans quand ils disparaîtront.
-- **Prochaine carte** : C-216 (Accès à l'API côté app), dont tous les écrans ont besoin, sur feu vert de Thomas (une carte à la fois). Voir `plan.md`.
+- **C-216 (Accès à l'API côté app) : en PR** (0.21.0). Dans `serelina/clients/ui`, paquets `platform` (ce qui change d'une app à l'autre), `api` (client HTTP, erreurs, session) et `live` (temps réel).
+  - **Une version de test ne parle jamais à l'API en ligne** : `AppPlatform` le refuse au démarrage. Adresses : `serelina/README.md`, « Les apps ».
+  - **Session** (`AccountSession`, une seule pour l'app) : son état dit quoi afficher (`Starting`, `SignedOut`, `Unavailable`, `SignedIn`). Une panne ne déconnecte jamais. Le jeton est dans le trousseau de l'iPhone ou chiffré par le coffre d'Android ; sur le web, c'est le cookie.
+  - **Ajouter un appel** : une ligne dans `SerelinaApi`. Un appel ne lève jamais d'exception, il rend un `ApiResult`. L'écran traite les codes de son appel, puis `problemText` donne le texte des échecs communs.
+  - **Charger un écran** : un `ViewModel` avec un `LiveResource` (exemple : `HouseholdModel`, dans `provisional/ConnectionScreen.kt`). Il recharge aux avis du temps réel et à chaque reconnexion, et garde la dernière réponse en cas d'échec. Le `ViewModel` vit tant que l'écran est dans la pile de navigation ; ce que la personne tape reste en `rememberSaveable`.
+  - **L'essayer** : page de démonstration, puis « Connexion et temps réel », avec le foyer de démo. L'écran disparaît avec C-204 (Écran Bienvenue, compte, onboarding, mot de passe oublié).
+  - **Reporté de C-216** : les autres appels, avec l'écran qui s'en sert ; choisir Bienvenue ou Aujourd'hui d'après la session → **C-204** ; chronos calés sur l'heure du serveur (`serverNow`) → **C-205** (Écran Aujourd'hui) ; écrire sans réseau → **P-12** (Mode hors ligne).
+- **Prochaine carte** : C-204 (Écran Bienvenue, compte, onboarding, mot de passe oublié), sur feu vert de Thomas (une carte à la fois).
 - **Mise en ligne de la 0.7.0** : sur le VPS, dans `~/serelina` : `git pull` puis `serelina/deploy/k3s/scripts/deploy.sh c5b3da83bb5e9bfbd7d9d339707ea51f629452c7` (commit de merge de la PR #54 ; la migration `V005` passe avant les pods).
 - La 0.20 tourne sur le **VPS** (Docker Compose), pas sur le Pi : le skill `deploy` du dépôt est à mettre à jour (il vise encore le Pi ; la v1 se déploie avec `operations.md`).
 

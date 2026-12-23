@@ -11,6 +11,15 @@
 		<string>en</string>
 		<string>fr</string>
 	</array>
+	<!-- L'API des versions Debug (Serelina.xcconfig). Vide dans l'app publiée, qui ne connaît que l'API en ligne. -->
+	<key>SerelinaTestApiUrl</key>
+	<string>$(SERELINA_TEST_API_URL)</string>
+	<!-- http vers une machine du réseau local seulement, pour l'API de test. Ailleurs, iOS exige toujours https. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<!-- Heure et batterie claires pendant le lancement ; ensuite, SerelinaApp.swift décide. -->
 	<key>UIStatusBarStyle</key>
 	<string>UIStatusBarStyleLightContent</string>

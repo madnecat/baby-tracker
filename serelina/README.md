@@ -81,11 +81,22 @@ Le code commun (écrans, appels à l'API) est dans `clients/ui`. Chaque app n'es
 | Android | `./gradlew :clients:android:installDebug`, émulateur ouvert | le SDK Android (Android Studio) |
 | Web | `./gradlew :clients:web:wasmJsBrowserDevelopmentRun`, puis http://localhost:8092 | l'API de `docker compose up` (l'API en ligne refuse les appels venus de localhost) |
 
-Les apps Android et iPhone parlent à l'API en ligne (`https://api-serelina.candelaresi.fr`). En debug, leur identifiant finit par `.dev`.
+**Quelle API ?** L'app publiée parle à l'API en ligne (`https://api-serelina.candelaresi.fr`). Une version de test (debug) ne lui parle jamais : un essai d'inscription y créerait un vrai compte. Elle prend l'API de `docker compose up`, sur l'ordinateur :
 
-**Sur un vrai iPhone** : copier `clients/ios/Config/Signature.local.xcconfig.exemple` en `Signature.local.xcconfig` et y mettre l'identifiant de son équipe Apple. Ce fichier est ignoré par git. Avec un compte Apple gratuit, l'app cesse de s'ouvrir au bout de 7 jours : il suffit de la relancer depuis Xcode.
+| Version de test sur | Adresse de l'API | À régler |
+|---|---|---|
+| le web, le simulateur iPhone | `http://localhost:8090` | rien |
+| l'émulateur Android | `http://10.0.2.2:8090` (l'ordinateur, vu de l'émulateur) | rien |
+| un vrai iPhone | `http://nom-du-mac.local:8090`, par le Wi-Fi | l'adresse dans `Signature.local.xcconfig` (plus bas) |
+| un vrai téléphone Android | `http://adresse-de-l-ordinateur:8090`, par le Wi-Fi | `serelina.testApiUrl=…` dans `~/.gradle/gradle.properties` |
 
-**La page de démonstration du design system** : dans une version de test (debug, ou le web sur localhost), appui long sur le logo de l'écran de bienvenue. Sa première ligne, « Onglets, retour et panneau », ouvre la navigation avec des écrans provisoires.
+Pour un vrai téléphone, lancer l'API avec `SERELINA_LISTEN=0.0.0.0 docker compose up` : elle s'ouvre alors aux appareils du même Wi-Fi (données fictives seulement ; sans cette option, elle n'écoute que sur l'ordinateur). Au premier lancement, l'iPhone demande l'accès au réseau local : accepter.
+
+En debug, l'identifiant des apps finit par `.dev`.
+
+**Sur un vrai iPhone** : copier `clients/ios/Config/Signature.local.xcconfig.exemple` en `Signature.local.xcconfig` et y mettre l'identifiant de son équipe Apple et l'adresse de l'API de test. Ce fichier est ignoré par git. Avec un compte Apple gratuit, l'app cesse de s'ouvrir au bout de 7 jours : il suffit de la relancer depuis Xcode.
+
+**La page de démonstration du design system** : dans une version de test (debug, ou le web sur localhost), appui long sur le logo de l'écran de bienvenue. Sa première ligne, « Onglets, retour et panneau », ouvre la navigation avec des écrans provisoires ; la deuxième, « Connexion et temps réel », se connecte au foyer de démo et montre les avis reçus.
 
 **Sans SDK Android** : `-Pserelina.clients=false` retire les apps du build. `./gradlew check` a alors les mêmes besoins qu'avant.
 

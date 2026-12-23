@@ -21,4 +21,11 @@
     <string name="person_block_hint">switch · settings</string>
     <!-- Lu par le lecteur d'écran, sur l'avatar : la personne affichée. -->
     <string name="person_switch">%1$s, switch person or open settings</string>
+    <!-- Les échecs qui peuvent arriver sur n'importe quel écran (ProblemText.kt). -->
+    <string name="problem_unreachable">Can’t connect. Check your network, then try again.</string>
+    <string name="problem_unavailable">Serelina is briefly unavailable. Try again in a moment.</string>
+    <string name="problem_too_many">Too many attempts. Try again a little later.</string>
+    <string name="problem_forbidden">Your role in this household doesn’t allow this.</string>
+    <string name="problem_not_found">Not found. It may have been deleted.</string>
+    <string name="problem_other">Something went wrong. Try again.</string>
 </resources>
