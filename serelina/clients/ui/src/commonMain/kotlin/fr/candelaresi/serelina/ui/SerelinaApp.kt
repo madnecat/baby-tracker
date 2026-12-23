@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.ui
 
 import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -10,10 +11,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import fr.candelaresi.serelina.ui.api.problem
+import fr.candelaresi.serelina.ui.components.LocalTypingZone
+import fr.candelaresi.serelina.ui.components.TypingZone
+import fr.candelaresi.serelina.ui.components.endsTyping
 import fr.candelaresi.serelina.ui.links.AppLink
 import fr.candelaresi.serelina.ui.live.FollowWhileVisible
 import fr.candelaresi.serelina.ui.navigation.entryDecorators
@@ -81,7 +86,12 @@ private fun WithLanguage(settings: LocalSettings, content: @Composable (Language
         chosen = language
     }
     val language = chosen
-    val inLanguage = @Composable { content(LanguageChoice(AppLanguage.of(currentLanguage()), choose)) }
+    val typing = remember { TypingZone() }
+    val inLanguage = @Composable {
+        CompositionLocalProvider(LocalTypingZone provides typing) {
+            Box(Modifier.endsTyping(typing)) { content(LanguageChoice(AppLanguage.of(currentLanguage()), choose)) }
+        }
+    }
     // `key` : Compose relit tous ses textes, y compris ceux déjà affichés.
     if (language == null) inLanguage() else key(language) { CompositionLocalProvider(provideLanguage(language.code)) { inLanguage() } }
 }

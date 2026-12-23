@@ -3,7 +3,10 @@ package fr.candelaresi.serelina.app.person
 import fr.candelaresi.serelina.app.auth.authClient
 import fr.candelaresi.serelina.app.auth.errorCode
 import fr.candelaresi.serelina.app.household.householdOf
+import fr.candelaresi.serelina.app.household.join
+import fr.candelaresi.serelina.app.household.newInvitation
 import fr.candelaresi.serelina.app.household.someone
+import fr.candelaresi.serelina.app.household.token
 import fr.candelaresi.serelina.app.mail.InMemoryEmailSender
 import fr.candelaresi.serelina.app.serelinaTest
 import fr.candelaresi.serelina.app.testDeps
@@ -61,6 +64,21 @@ class FeaturesTest {
             assertEquals(listOf("medication_temperature"), featuresOf(client.householdOf(parent).persons, adult.id))
             // Elle se réactive à la main (une nouvelle grossesse).
             assertEquals(listOf("medication_temperature", "contractions"), client.setFeature(parent, adult.id, "contractions", true).body<MePerson>().features)
+        }
+    }
+
+    @Test
+    fun `un parent invite a medicaments et temperature des son arrivee, avec un compte deja la ou cree par l'invitation`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(testDeps(mailbox = mailbox)) {
+            val client = authClient()
+            val alix = client.someone(mailbox, "Alix")
+            val dany = client.join(alix, client.someone(mailbox, "Dany"), "parent")
+            val sacha = client.someone(mailbox, "Sacha", invitationToken = client.newInvitation(alix, "parent").token)
+
+            val adults = client.householdOf(alix).persons.filter { it.kind == "adult" }
+            assertEquals(setOf(alix.accountId, dany.accountId, sacha.accountId), adults.map { it.accountId }.toSet())
+            adults.forEach { assertEquals(listOf("medication_temperature"), it.features, it.displayName) }
         }
     }
 

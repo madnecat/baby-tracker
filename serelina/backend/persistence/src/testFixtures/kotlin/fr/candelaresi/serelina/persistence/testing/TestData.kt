@@ -3,6 +3,7 @@ package fr.candelaresi.serelina.persistence.testing
 import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.HouseholdId
 import fr.candelaresi.serelina.domain.PersonId
+import fr.candelaresi.serelina.domain.person.Feature
 import fr.candelaresi.serelina.persistence.DatabaseSettings
 import java.sql.Connection
 import java.sql.Timestamp
@@ -64,6 +65,8 @@ class TestData(settings: DatabaseSettings = TestPostgres.appSettings, seed: Int 
     fun unFoyer(
         fuseau: String = "Europe/London",
         parent: AccountId = unCompte(),
+        /** Celles de sa fiche. Un vrai parent a [FONCTIONS_PARENT] dès l'inscription ; ici, aucune par défaut. */
+        fonctions: List<String> = emptyList(),
     ): Foyer {
         val id = HouseholdId.random()
         val personne = PersonId.random()
@@ -72,6 +75,7 @@ class TestData(settings: DatabaseSettings = TestPostgres.appSettings, seed: Int 
                 it.setObject(1, id.value); it.setString(2, fuseau); it.executeUpdate()
             }
             insertPerson(id, personne, kind = "adult", nom = prenomDe(parent))
+            insertFeatures(id, personne, fonctions)
             conn.prepareStatement("INSERT INTO memberships (household_id, account_id, role, person_id) VALUES (?, ?, 'parent', ?)").use {
                 it.setObject(1, id.value); it.setObject(2, parent.value); it.setObject(3, personne.value); it.executeUpdate()
             }
@@ -80,9 +84,19 @@ class TestData(settings: DatabaseSettings = TestPostgres.appSettings, seed: Int 
     }
 
     /** Un autre membre du foyer : un second parent (avec sa fiche) ou un aidant (sans fiche). */
-    fun unMembre(foyer: Foyer, role: String = "caregiver", compte: AccountId = unCompte()): AccountId {
+    fun unMembre(
+        foyer: Foyer,
+        role: String = "caregiver",
+        compte: AccountId = unCompte(),
+        /** Celles de sa fiche, comme dans [unFoyer] ; sans effet pour un aidant, qui n'a pas de fiche. */
+        fonctions: List<String> = emptyList(),
+    ): AccountId {
         inHousehold(foyer.id) {
-            val personne = if (role == "parent") PersonId.random().also { insertPerson(foyer.id, it, "adult", prenomDe(compte)) } else null
+            val personne = if (role == "parent") PersonId.random() else null
+            if (personne != null) {
+                insertPerson(foyer.id, personne, "adult", prenomDe(compte))
+                insertFeatures(foyer.id, personne, fonctions)
+            }
             conn.prepareStatement("INSERT INTO memberships (household_id, account_id, role, person_id) VALUES (?, ?, ?, ?)").use {
                 it.setObject(1, foyer.id.value); it.setObject(2, compte.value); it.setString(3, role); it.setObject(4, personne?.value); it.executeUpdate()
             }
@@ -103,12 +117,7 @@ class TestData(settings: DatabaseSettings = TestPostgres.appSettings, seed: Int 
         val id = PersonId.random()
         inHousehold(foyer.id) {
             insertPerson(foyer.id, id, "child", prenom, sexe = sexe, naissance = naissance, prevue = prevue)
-            conn.prepareStatement("INSERT INTO person_features (household_id, person_id, feature, enabled) VALUES (?, ?, ?, true)").use {
-                for (f in fonctions) {
-                    it.setObject(1, foyer.id.value); it.setObject(2, id.value); it.setString(3, f); it.addBatch()
-                }
-                it.executeBatch()
-            }
+            insertFeatures(foyer.id, id, fonctions)
         }
         return id
     }
@@ -240,6 +249,15 @@ class TestData(settings: DatabaseSettings = TestPostgres.appSettings, seed: Int 
         }
     }
 
+    private fun insertFeatures(household: HouseholdId, person: PersonId, features: List<String>) {
+        conn.prepareStatement("INSERT INTO person_features (household_id, person_id, feature, enabled) VALUES (?, ?, ?, true)").use {
+            for (f in features) {
+                it.setObject(1, household.value); it.setObject(2, person.value); it.setString(3, f); it.addBatch()
+            }
+            it.executeBatch()
+        }
+    }
+
     private fun prenomDe(compte: AccountId): String =
         conn.prepareStatement("SELECT display_name FROM accounts WHERE id = ?").use {
             it.setObject(1, compte.value)
@@ -256,5 +274,8 @@ class TestData(settings: DatabaseSettings = TestPostgres.appSettings, seed: Int 
         val PRENOMS = listOf("Alix", "Basile", "Camille", "Dany", "Eden", "Flore", "Gaby", "Hugo", "Ilona", "Jules")
 
         val FONCTIONS_ENFANT = listOf("breastfeeding", "bottle", "diapers", "sleep", "night_and_naps", "growth", "medication_temperature")
+
+        /** Les fonctions d'office d'un parent, comme à l'inscription (`Feature.ADULT_DEFAULTS`). */
+        val FONCTIONS_PARENT = Feature.ADULT_DEFAULTS.map { it.code }
     }
 }

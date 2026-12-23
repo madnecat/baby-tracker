@@ -6,7 +6,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.api.map
-import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.time.shortDateFormat
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit

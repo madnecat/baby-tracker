@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -33,12 +32,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.theme.Serelina
-import io.ktor.client.call.body
 import kotlinx.coroutines.flow.drop
 
 /** Les chiffres et une seule virgule : 9 caractères suffisent à toutes les quantités. */
@@ -78,14 +74,14 @@ internal fun TypedAmount(value: String, unit: String, label: String, typing: Typ
     Row(modifier, Arrangement.spacedBy(6.dp)) {
         BasicTextField(
             field,
-            Modifier.alignByBaseline().width(IntrinsicSize.Min).widthIn(min = 28.dp).semantics { contentDescription = "$label, $unit" }.drawBehind {
+            Modifier.alignByBaseline().width(IntrinsicSize.Min).widthIn(min = 28.dp).typingField().semantics { contentDescription = "$label, $unit" }.drawBehind {
                 val y = size.height - 1.dp.toPx()
                 val dots = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())).takeIf { !focused }
                 drawLine(line, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx(), pathEffect = dots)
             },
             inputTransformation = remember { Digits { currentTyping.fits(it) } },
             textStyle = Serelina.type.wheelValue.copy(color = colors.text, textAlign = TextAlign.Center),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+            keyboardOptions = numberKeyboard { focus.clearFocus() },
             onKeyboardAction = { focus.clearFocus() },
             lineLimits = TextFieldLineLimits.SingleLine,
             interactionSource = interactions,

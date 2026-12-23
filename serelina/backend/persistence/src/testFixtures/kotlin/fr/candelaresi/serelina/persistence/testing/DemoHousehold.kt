@@ -19,6 +19,7 @@ import kotlin.random.Random
  *
  * Contenu : deux parents et un aidant, un bébé de 7 semaines, 7 jours de tétées, couches,
  * sommeils et biberons, une fiche de vitamine D, 6 poches au congélateur, 3 mesures.
+ * Les fiches des deux parents sont vides, comme juste après une inscription.
  * Les heures sont relatives à maintenant, pour que l'écran Aujourd'hui ait de quoi afficher.
  *
  * Les trois comptes se connectent avec le mot de passe de démo [DEMO_PASSWORD] (B-103, comptes et
@@ -52,8 +53,8 @@ fun main() {
 
         val zone = ZoneId.of("Europe/Paris")
         val today = LocalDate.now(zone)
-        val foyer = data.unFoyer(fuseau = zone.id, parent = data.unCompte(prenom = "Camille", email = DEMO_EMAIL, motDePasseHachage = DEMO_PASSWORD_HASH))
-        data.unMembre(foyer, role = "parent", compte = data.unCompte(prenom = "Dany", email = "dany.demo@example.test", motDePasseHachage = DEMO_PASSWORD_HASH))
+        val foyer = data.unFoyer(fuseau = zone.id, parent = data.unCompte(prenom = "Camille", email = DEMO_EMAIL, motDePasseHachage = DEMO_PASSWORD_HASH), fonctions = TestData.FONCTIONS_PARENT)
+        data.unMembre(foyer, role = "parent", compte = data.unCompte(prenom = "Dany", email = "dany.demo@example.test", motDePasseHachage = DEMO_PASSWORD_HASH), fonctions = TestData.FONCTIONS_PARENT)
         data.unMembre(foyer, role = "caregiver", compte = data.unCompte(prenom = "Gaby", email = "gaby.demo@example.test", motDePasseHachage = DEMO_PASSWORD_HASH))
         val bebe = data.unEnfant(foyer, prenom = "Ilona", naissance = today.minusWeeks(7))
 

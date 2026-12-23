@@ -25,7 +25,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
-import fr.candelaresi.serelina.ui.api.with
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
@@ -46,6 +45,7 @@ private val FlickSpeed = 500.dp
 internal class SheetDrag(
     private val scope: CoroutineScope,
     private val flickSpeed: Float,
+    private val typing: TypingZone,
     private val onClose: () -> Unit,
 ) {
     /** De combien la feuille est descendue, en pixels. */
@@ -56,8 +56,13 @@ internal class SheetDrag(
 
     private var settling: Job? = null
 
+    /** Ce geste a fermé le clavier : la feuille ne bouge plus jusqu'au prochain, et la saisie en cours reste. */
+    private var held = false
+
     /** Déplace la feuille avec le doigt, et rend ce qui a servi : elle ne monte pas plus haut que sa place. */
     fun move(delta: Float): Float {
+        if (delta > 0 && typing.end()) held = true
+        if (held) return delta.coerceAtLeast(0f)
         settling?.cancel()
         val before = offset
         offset = (before + delta).coerceAtLeast(0f)
@@ -65,6 +70,7 @@ internal class SheetDrag(
     }
 
     fun release(velocity: Float) {
+        held = false
         if (offset == 0f) return
         val closes = if (abs(velocity) >= flickSpeed) velocity > 0 else offset > height / 2f
         if (closes) onClose()
@@ -81,13 +87,19 @@ internal class SheetDrag(
 
     /** Un contenu qui défile passe avant : la feuille ne descend qu'une fois ce contenu revenu en haut. */
     val nestedScroll = object : NestedScrollConnection {
-        override fun onPreScroll(available: Offset, source: NestedScrollSource) =
-            if (available.y < 0 && source == NestedScrollSource.UserInput) Offset(0f, move(available.y)) else Offset.Zero
+        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+            if (source != NestedScrollSource.UserInput) return Offset.Zero
+            if (available.y < 0) return Offset(0f, move(available.y))
+            // Même si le contenu a encore de quoi défiler.
+            if (available.y > 0 && typing.end()) held = true
+            return Offset.Zero
+        }
 
         override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) =
             if (available.y > 0 && source == NestedScrollSource.UserInput) Offset(0f, move(available.y)) else Offset.Zero
 
         override suspend fun onPreFling(available: Velocity): Velocity {
+            held = false
             if (offset == 0f) return Velocity.Zero
             release(available.y)
             return available
@@ -96,11 +108,11 @@ internal class SheetDrag(
 }
 
 @Composable
-internal fun rememberSheetDrag(onClose: () -> Unit): SheetDrag {
+internal fun rememberSheetDrag(typing: TypingZone, onClose: () -> Unit): SheetDrag {
     val scope = rememberCoroutineScope()
     val flickSpeed = with(LocalDensity.current) { FlickSpeed.toPx() }
     val currentOnClose by rememberUpdatedState(onClose)
-    return remember(scope, flickSpeed) { SheetDrag(scope, flickSpeed) { currentOnClose() } }
+    return remember(scope, flickSpeed, typing) { SheetDrag(scope, flickSpeed, typing) { currentOnClose() } }
 }
 
 /** À poser sur la feuille entière : elle suit le doigt, y compris quand il tire son contenu. */

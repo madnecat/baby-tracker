@@ -14,6 +14,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -42,7 +43,7 @@ private const val PRESS_VISIBLE_MILLIS = 100L
  *
  * Bâtie sur celle de Material, habillée, avec son propre geste ([SheetDrag]). Elle se ferme en la tirant, en touchant le
  * fond assombri, avec la croix ou avec le retour d'Android. [onDismiss] est appelé une fois la feuille descendue : c'est
- * là que l'écran la retire.
+ * là que l'écran la retire. Pendant qu'on tape, la tirer ferme seulement le clavier ([TypingZone]).
  *
  * [content] reçoit `close`, à appeler quand un de ses boutons ferme la feuille : l'appui se voit, puis elle descend.
  * Appeler [onDismiss] à la place la ferait disparaître d'un coup.
@@ -70,7 +71,8 @@ internal fun Sheet(
         }
     }
     val close = { hide(PRESS_VISIBLE_MILLIS) }
-    val drag = rememberSheetDrag(onClose = { hide(delayMillis = 0) })
+    val typing = remember { TypingZone() }
+    val drag = rememberSheetDrag(typing, onClose = { hide(delayMillis = 0) })
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         Modifier.movedBy(drag),
@@ -82,18 +84,22 @@ internal fun Sheet(
         scrimColor = Serelina.colors.scrim,
         dragHandle = null,
     ) {
-        OnCard {
-            Column(Modifier.ignoreTouches(closing).drags(drag), horizontalAlignment = Alignment.CenterHorizontally) {
-                Handle()
-                PaneHeader(title, owner, close, SheetMargin)
+        CompositionLocalProvider(LocalTypingZone provides typing) {
+            OnCard {
+                Column(Modifier.endsTyping(typing)) {
+                    Column(Modifier.ignoreTouches(closing).drags(drag), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Handle()
+                        PaneHeader(title, owner, close, SheetMargin)
+                    }
+                    // Un autre contenu dans la même feuille repart du haut.
+                    val scroll = key(title) { rememberScrollState() }
+                    Column(
+                        Modifier.ignoreTouches(closing).verticalScroll(scroll)
+                            .padding(start = SheetMargin, end = SheetMargin, top = Space.s, bottom = Space.xl),
+                        Arrangement.spacedBy(Space.l),
+                    ) { content(close) }
+                }
             }
-            // Un autre contenu dans la même feuille repart du haut.
-            val scroll = key(title) { rememberScrollState() }
-            Column(
-                Modifier.ignoreTouches(closing).verticalScroll(scroll)
-                    .padding(start = SheetMargin, end = SheetMargin, top = Space.s, bottom = Space.xl),
-                Arrangement.spacedBy(Space.l),
-            ) { content(close) }
         }
     }
 }
