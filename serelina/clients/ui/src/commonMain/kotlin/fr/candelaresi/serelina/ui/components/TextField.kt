@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.InteractionSource
@@ -23,17 +24,23 @@ import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.resources.Res
@@ -49,7 +56,11 @@ import fr.candelaresi.serelina.ui.theme.Sizes
  * [error] : seulement pour une erreur qui bloque la saisie (design-system.md, § 1).
  * [password] : cache le texte et prend le clavier des mots de passe, qui ne suggère ni ne retient rien. Pour
  * « Afficher », passer [revealed] à vrai : le champ garde le focus et le clavier reste ouvert.
+ * [content] : ce que contient le champ (`ContentType.EmailAddress`…), pour que le téléphone propose de le remplir.
  * [trailing] : au bout du champ, par exemple « Afficher ».
+ *
+ * La touche de validation du clavier le ferme toujours, puis appelle [onKeyboardAction] : même si l'envoi n'est pas encore
+ * possible, on voit ce qu'il reste à remplir. « Suivant » passe au champ d'après.
  */
 @Composable
 internal fun TextField(
@@ -61,6 +72,7 @@ internal fun TextField(
     enabled: Boolean = true,
     password: Boolean = false,
     revealed: Boolean = false,
+    content: ContentType? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onKeyboardAction: KeyboardActionHandler? = null,
     trailing: (@Composable () -> Unit)? = null,
@@ -70,6 +82,12 @@ internal fun TextField(
     val field = Modifier.fillMaxWidth().semantics {
         if (fieldNamedByDescription) contentDescription = label
         if (error != null) error(error)
+        if (content != null) contentType = content
+    }
+    val focus = LocalFocusManager.current
+    val validate = KeyboardActionHandler { default ->
+        if (keyboardOptions.imeAction != ImeAction.Next) focus.clearFocus()
+        if (onKeyboardAction != null) onKeyboardAction.onKeyboardAction(default) else default()
     }
     val style = Serelina.type.body.copy(color = if (enabled) colors.text else colors.text3)
     val cursor = SolidColor(colors.text)
@@ -90,7 +108,7 @@ internal fun TextField(
                 textStyle = style,
                 keyboardOptions = keyboardOptions.copy(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
                 textObfuscationMode = if (revealed) TextObfuscationMode.Visible else TextObfuscationMode.System,
-                onKeyboardAction = onKeyboardAction,
+                onKeyboardAction = validate,
                 interactionSource = interactions,
                 cursorBrush = cursor,
                 decorator = frame,
@@ -102,14 +120,17 @@ internal fun TextField(
                 enabled = enabled,
                 textStyle = style,
                 keyboardOptions = keyboardOptions,
-                onKeyboardAction = onKeyboardAction,
+                onKeyboardAction = validate,
                 lineLimits = TextFieldLineLimits.SingleLine,
                 interactionSource = interactions,
                 cursorBrush = cursor,
                 decorator = frame,
             )
         }
-        if (error != null) FieldError(error)
+        // Garde le texte pendant que l'erreur s'en va.
+        var lastError by remember { mutableStateOf("") }
+        if (error != null) lastError = error
+        AnimatedVisibility(error != null, enter = Appear, exit = Disappear) { FieldError(lastError) }
     }
 }
 

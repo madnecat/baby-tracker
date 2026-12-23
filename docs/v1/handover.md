@@ -6,8 +6,8 @@ Ce fichier dit où on en est, quoi lire et quels pièges éviter. **Il doit rest
 
 - **0.20** : en service sur le VPS (Docker Compose). Ne jamais y toucher.
 - **API de la v1.0** : finie (lots 0, 1 et 2) et en ligne en k3s à côté de la 0.20. Aucune famille n'est migrée.
-- **Apps** (`serelina/clients/`, version 0.21.0) : faits, le projet (C-201), le design system (C-202), la navigation (C-203), l'accès à l'API (C-216) et les données de démonstration (C-218). Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
-- **Prochaine carte** : C-204 (Écran Bienvenue, compte, onboarding, mot de passe oublié), sur feu vert de Thomas. Une carte à la fois.
+- **Apps** (`serelina/clients/`, version 0.22.0) : faits, le projet (C-201), le design system (C-202), la navigation (C-203), l'accès à l'API (C-216), les données de démonstration (C-218), et les écrans d'avant les onglets (C-204 : bienvenue, compte, premiers pas, invitation, foyer sans enfant). Les onglets sont encore provisoires. Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
+- **Prochaine carte** : C-205 (Écran Aujourd'hui), sur feu vert de Thomas. Une carte à la fois.
 
 ## Quoi lire
 
@@ -20,7 +20,7 @@ section docs/v1/api.md "Compte et connexion"
 
 **Toute carte** : ce fichier, et la description de la carte sur le board.
 
-**Une carte d'écran** (C-204 à C-211, C-217) :
+**Une carte d'écran** (C-205 à C-211, C-217) :
 
 1. `design/todo.md` : la section de la carte, et « À trancher ».
 2. `docs/v1/api.md` : « Format », « Rôles et accès », « Erreurs », et les sections du tableau. Pour savoir quel écran appelle quoi : `grep '^|.*H7\.' docs/v1/api.md` ; pour un code d'erreur : `grep` son nom.
@@ -29,12 +29,11 @@ section docs/v1/api.md "Compte et connexion"
 
 | Carte | Écrans | `api.md` | `decisions.md` |
 |---|---|---|---|
-| C-204 (Bienvenue, compte, onboarding, mot de passe oublié) | H7 | Authentification ; Compte et connexion ; Foyer, membres, invitations ; Personnes et fonctions ; Annonce | Compte, onboarding, réglages |
-| C-205 (Aujourd'hui) | H1 | Aujourd'hui ; Saisies et minuteurs ; Personnes et fonctions (préférences d'affichage) ; Temps réel | Aujourd'hui ; Minuteurs |
-| C-206 (Saisie) | H2 | Saisies et minuteurs ; Médicaments ; Congélateur ; Aujourd'hui (`quickEntry`) ; Tendances et croissance (H2.19) | Saisies ; Minuteurs ; Congélateur |
+| C-205 (Aujourd'hui) | H1, H7.7, H7.10 | Aujourd'hui ; Saisies et minuteurs ; Personnes et fonctions (préférences d'affichage) ; Temps réel | Aujourd'hui ; Minuteurs |
+| C-206 (Saisie) | H2, H7.3 sexies | Saisies et minuteurs ; Médicaments ; Congélateur ; Aujourd'hui (`quickEntry`) ; Tendances et croissance (H2.19) | Saisies ; Minuteurs ; Congélateur |
 | C-207 (Journal) | H3 | Journal ; Saisies et minuteurs | Journal |
 | C-208 (Tendances) | H4 | Tendances et croissance ; Personnes et fonctions (préférences d'affichage) | Tendances |
-| C-209 (Foyer et congélateur) | H5 | Foyer, membres, invitations ; Personnes et fonctions ; Congélateur | Foyer et partage ; Congélateur |
+| C-209 (Foyer et congélateur) | H5, H7.3 quinquies | Foyer, membres, invitations ; Personnes et fonctions ; Congélateur | Foyer et partage ; Congélateur |
 | C-210 (Réglages) | H6 | Compte et connexion ; Données ; Personnes et fonctions ; Foyer, membres, invitations (plage de nuit) | Compte, onboarding, réglages |
 | C-211 (Contractions) | H8 | Journal (« Fait en B-111 ») ; Saisies et minuteurs ; Aujourd'hui | Contractions |
 | C-217 (Écrans d'administration) | H10.17 à H10.19 | Administration ; Annonce | (aucune) |
@@ -63,7 +62,9 @@ Le code commun est dans `serelina/clients/ui`. Lancer les apps, choisir l'API, f
 - **Effet d'appui** : `clickable` s'écrit avant `background`, sinon l'effet ne se voit pas.
 - **Fermer une feuille depuis un de ses boutons** : appeler le `close` reçu par son contenu, jamais `onDismiss`, sinon elle disparaît d'un coup.
 - **Un écran à onglets** : ajouter sa route à `Screen` (`Destinations.kt`), le dessiner dans `AppScreen` avec `ScrollingColumn` ou `ListDetail`, l'ouvrir par `navigator.open(…)`. Il ne regarde jamais la largeur de la fenêtre. Il remplace son écran provisoire (paquet `provisional`), qui disparaît avec le dernier ; `MainShellTest` s'appuie dessus et devra alors avoir ses propres écrans.
-- **Avant les onglets** (C-204 : bienvenue, compte, onboarding) : `AppScreen` et `ScrollingColumn` plantent hors de `MainShell`. Ces écrans partent de `Area`, dans `SerelinaApp.kt`, avec leur propre gabarit.
+- **Un écran hors des onglets** (compte, premiers pas) : une route dans `Area`, son branchement dans `EntranceAreas` ou `AccountAreas`, et le gabarit `FlowScreen`, qui gère les trois tailles, le retour et le clavier. `AppScreen` et `ScrollingColumn` plantent hors de `MainShell`.
+- **Un formulaire** : un modèle qui hérite de `FormModel` (envoi, échec, réussite), et `OnDone` pour passer à la suite. Modèles à copier : `account/LoginModel.kt` et `LoginScreen.kt`. Échec commun : `flowProblemText` dans un `ProblemNote`.
+- **Dates** : `HouseholdTime.kt` (aujourd'hui dans le fuseau du foyer, dates écrites dans la langue).
 - **Une saisie** : ajouter son entrée à `Panel` et son contenu à `PanelContents`. Le même contenu s'affiche dans une feuille ou dans le panneau de droite.
 - **État** : `rememberSaveable` pour ce que la personne a tapé ou choisi (sauf un mot de passe), jamais `remember` seul, sinon ouvrir un pliant ou changer d'onglet l'efface.
 - **Appeler l'API** : une ligne dans `SerelinaApi`. Un appel ne lève jamais d'exception, il rend un `ApiResult`. L'écran traite les codes de son appel, puis `problemText` donne le texte des échecs communs.

@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Serelina</string>
-    <string name="welcome_tagline">Tout noter d’une main, tout comprendre d’un coup d’œil.</string>
-    <string name="server_checking">Connexion au serveur…</string>
-    <string name="server_reachable">Connecté au serveur · version %1$s</string>
-    <string name="server_unreachable">Serveur injoignable</string>
-    <string name="server_retry">Réessayer</string>
     <!-- Lus par le lecteur d'écran, dans les composants. -->
     <string name="action_close">Fermer</string>
     <string name="action_increase">Augmenter</string>
@@ -27,4 +22,45 @@
     <string name="problem_forbidden">Votre rôle dans ce foyer ne permet pas cette action.</string>
     <string name="problem_not_found">Cet élément n’existe plus.</string>
     <string name="problem_other">Une erreur est survenue. Réessayez.</string>
+    <!-- Lu par le lecteur d'écran, sur le rond d'attente. -->
+    <string name="waiting">En cours</string>
+    <!-- Pour « 2 sept. 2026 » (HouseholdTime.kt). -->
+    <string-array name="months_short">
+        <item>janv.</item>
+        <item>févr.</item>
+        <item>mars</item>
+        <item>avr.</item>
+        <item>mai</item>
+        <item>juin</item>
+        <item>juil.</item>
+        <item>août</item>
+        <item>sept.</item>
+        <item>oct.</item>
+        <item>nov.</item>
+        <item>déc.</item>
+    </string-array>
+    <!-- Pour « Mercredi 2 septembre » (HouseholdTime.kt). -->
+    <string-array name="days_long">
+        <item>Lundi</item>
+        <item>Mardi</item>
+        <item>Mercredi</item>
+        <item>Jeudi</item>
+        <item>Vendredi</item>
+        <item>Samedi</item>
+        <item>Dimanche</item>
+    </string-array>
+    <string-array name="months_long">
+        <item>janvier</item>
+        <item>février</item>
+        <item>mars</item>
+        <item>avril</item>
+        <item>mai</item>
+        <item>juin</item>
+        <item>juillet</item>
+        <item>août</item>
+        <item>septembre</item>
+        <item>octobre</item>
+        <item>novembre</item>
+        <item>décembre</item>
+    </string-array>
 </resources>

@@ -15,10 +15,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
 import fr.candelaresi.serelina.ui.components.AlertButton
 import fr.candelaresi.serelina.ui.components.ButtonSize
 import fr.candelaresi.serelina.ui.components.Card
 import fr.candelaresi.serelina.ui.components.Checkbox
+import fr.candelaresi.serelina.ui.components.ChoiceCard
 import fr.candelaresi.serelina.ui.components.ChoiceChip
 import fr.candelaresi.serelina.ui.components.EqualRow
 import fr.candelaresi.serelina.ui.components.GiantButton
@@ -31,10 +33,13 @@ import fr.candelaresi.serelina.ui.components.SwitchRow
 import fr.candelaresi.serelina.ui.components.TextAction
 import fr.candelaresi.serelina.ui.components.TextField
 import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.ic_baby
 import fr.candelaresi.serelina.ui.resources.ic_biberon
 import fr.candelaresi.serelina.ui.resources.ic_plus
 import fr.candelaresi.serelina.ui.resources.ic_settings
 import fr.candelaresi.serelina.ui.resources.ic_users
+import fr.candelaresi.serelina.ui.theme.BrandColors.Night
+import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 
 @Composable
@@ -60,6 +65,7 @@ internal fun ButtonsSection() = Section("Boutons") {
     GiantButton("Contraction", "un appui au début", {}, Modifier.fillMaxWidth())
     SecondaryButton("Partager le lien", {}, Modifier.fillMaxWidth(), icon = Res.drawable.ic_users)
     PrimaryButton("Biberon", {}, Modifier.fillMaxWidth(), ButtonSize.Night, icon = Res.drawable.ic_biberon)
+    ChoiceCard(Res.drawable.ic_baby, "Ajouter un enfant", "né ou à venir", {})
 }
 
 @Composable

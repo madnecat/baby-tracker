@@ -36,7 +36,7 @@ import org.jetbrains.compose.resources.stringResource
  * La page de démonstration du design system, dans les versions de test : tous les composants, à comparer aux planches
  * (design/canvas, Ref-* et HF-*). Un composant neuf s'ajoute ici en même temps.
  *
- * Elle mène aussi à la navigation, avec des écrans provisoires, et à un essai de connexion.
+ * Elle mène aussi à la navigation, avec des écrans provisoires.
  *
  * Ses textes sont des exemples, en français seulement : ils ne passent pas par les traductions.
  */
@@ -46,7 +46,6 @@ internal fun ShowcaseScreen(
     onMode: (ThemeMode) -> Unit,
     onClose: () -> Unit,
     onOpenNavigation: () -> Unit,
-    onOpenConnection: () -> Unit,
 ) {
     SerelinaTheme(mode) {
         Column(
@@ -62,8 +61,7 @@ internal fun ShowcaseScreen(
             ) {
                 Section("Navigation") {
                     ListCard {
-                        ListRow("Onglets, retour et panneau", divider = true, onClick = onOpenNavigation)
-                        ListRow("Connexion et temps réel", onClick = onOpenConnection)
+                        ListRow("Onglets, retour et panneau", onClick = onOpenNavigation)
                     }
                 }
                 SheetsSection()

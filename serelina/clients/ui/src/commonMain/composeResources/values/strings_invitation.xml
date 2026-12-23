@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rejoindre un foyer et l’invitation reçue (C-204, planche H7.8). -->
+<resources>
+    <string name="join_title">Join a household</string>
+    <string name="join_intro">With the QR code or the link you got from a parent in the household.</string>
+    <string name="join_scan">Scan the QR code</string>
+    <string name="join_camera_unavailable">The camera isn’t available. Allow it in your phone settings, or paste the link.</string>
+    <string name="join_link">Invitation link</string>
+    <string name="join_not_serelina">This isn’t a Serelina link.</string>
+    <string name="invitation_title">Invitation</string>
+    <string name="invitation_from_children">%1$s invites you to join %2$s’s household.</string>
+    <string name="invitation_from">%1$s invites you to join their household.</string>
+    <string name="invitation_children">Invitation to join %1$s’s household.</string>
+    <string name="invitation_plain">Invitation to join a household.</string>
+    <string name="invitation_names_and">%1$s and %2$s</string>
+    <string name="invitation_role">Role</string>
+    <string name="invitation_role_parent">Parent</string>
+    <string name="invitation_role_parent_detail">See everything and log everything, as equals.</string>
+    <string name="invitation_role_caregiver">Caregiver</string>
+    <string name="invitation_role_caregiver_detail">Today and the + button; the freezer when it holds milk bags.</string>
+    <string name="invitation_signup">Create an account</string>
+    <string name="invitation_login">I already have an account</string>
+    <string name="invitation_accept">Join the household</string>
+    <string name="invitation_expired_title">Invitation expired</string>
+    <string name="invitation_expired">This invitation no longer works: it has already been used, was cancelled or is more than 7 days old. Ask for a new link.</string>
+    <string name="invitation_already_member">This account is already part of this household.</string>
+    <string name="invitation_other_household">This account already has a household with data. An account has only one household: to join this one, create an account with another address.</string>
+    <plurals name="invitation_days_left">
+        <item quantity="one">Link valid for %1$d more day</item>
+        <item quantity="other">Link valid for %1$d more days</item>
+    </plurals>
+</resources>

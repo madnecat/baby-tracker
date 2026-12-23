@@ -12,12 +12,14 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.add
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -115,14 +117,15 @@ private fun ScreenHeader(title: String, overline: String?, back: BackLink?, cont
 private val BackLineHeight = 28.dp
 
 /** N'occupe que [height] dans la page, et déborde d'autant au-dessus et au-dessous. */
-private fun Modifier.overflowVertically(height: Dp) = layout { measurable, constraints ->
+internal fun Modifier.overflowVertically(height: Dp) = layout { measurable, constraints ->
     val content = measurable.measure(constraints)
     val taken = height.roundToPx()
     layout(content.width, taken) { content.place(0, (taken - content.height) / 2) }
 }
 
+/** « ‹ Réglages » : la ligne de retour, au-dessus du titre. */
 @Composable
-private fun BackLine(back: BackLink) = Row(
+internal fun BackLine(back: BackLink) = Row(
     Modifier.overflowVertically(BackLineHeight).heightIn(min = Sizes.touch)
         // Le chevron a un vide à sa gauche dans son icône : décalé, il s'aligne sur le titre.
         .offset(x = (-7).dp)

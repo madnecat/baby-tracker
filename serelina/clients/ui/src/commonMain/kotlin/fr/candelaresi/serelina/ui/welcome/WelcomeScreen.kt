@@ -1,130 +1,149 @@
 package fr.candelaresi.serelina.ui.welcome
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import fr.candelaresi.serelina.contract.VersionResponse
-import fr.candelaresi.serelina.ui.api.ApiResult
+import fr.candelaresi.serelina.ui.components.ListDivider
+import fr.candelaresi.serelina.ui.components.PrimaryButton
+import fr.candelaresi.serelina.ui.components.SecondaryButton
 import fr.candelaresi.serelina.ui.components.TextAction
+import fr.candelaresi.serelina.ui.flow.BRAND_SHARE
+import fr.candelaresi.serelina.ui.flow.BrandMark
+import fr.candelaresi.serelina.ui.flow.FormWidth
+import fr.candelaresi.serelina.ui.navigation.WindowClass
 import fr.candelaresi.serelina.ui.resources.Res
-import fr.candelaresi.serelina.ui.resources.app_name
-import fr.candelaresi.serelina.ui.resources.server_checking
-import fr.candelaresi.serelina.ui.resources.server_reachable
-import fr.candelaresi.serelina.ui.resources.server_retry
-import fr.candelaresi.serelina.ui.resources.server_unreachable
-import fr.candelaresi.serelina.ui.resources.symbol_on_dark
+import fr.candelaresi.serelina.ui.resources.ic_qr_code
+import fr.candelaresi.serelina.ui.resources.welcome_invitation
+import fr.candelaresi.serelina.ui.resources.welcome_login
+import fr.candelaresi.serelina.ui.resources.welcome_promise
+import fr.candelaresi.serelina.ui.resources.welcome_signup
 import fr.candelaresi.serelina.ui.resources.welcome_tagline
-import fr.candelaresi.serelina.ui.resources.wordmark_cream
 import fr.candelaresi.serelina.ui.theme.BrandColors
+import fr.candelaresi.serelina.ui.theme.BrandColors.Cream
+import fr.candelaresi.serelina.ui.theme.BrandColors.Indigo
 import fr.candelaresi.serelina.ui.theme.Serelina
+import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.theme.brandGradient
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+/** Où mène chaque porte de l'écran de bienvenue. */
+internal class WelcomeDoors(val onSignup: () -> Unit, val onLogin: () -> Unit, val onInvitation: () -> Unit)
+
 /**
- * Le premier écran : la marque et la version du serveur, qui prouve que l'app parle à l'API (plan.md, J1).
- *
- * Inspiré de H7.1 (HF-Onboarding). Les boutons « Créer un compte » et « Se connecter » viennent avec C-204
- * (écrans de bienvenue et de compte), qui remplacera la ligne du serveur.
+ * « Bienvenue » : le premier écran sans compte (planches H7.1, H10.16 et H10.20), et l'annonce en cours (H1.19).
  *
  * [onLogoLongPress] : l'entrée de la page de démonstration, dans les versions de test seulement.
  */
 @Composable
-internal fun WelcomeScreen(loadServerVersion: suspend () -> ApiResult<VersionResponse>, onLogoLongPress: (() -> Unit)? = null) {
-    // Un état observé par Compose : le changer redessine l'écran (comme `INotifyPropertyChanged`, sans l'écrire).
-    var status by remember { mutableStateOf<ServerStatus>(ServerStatus.Checking) }
-    var attempt by remember { mutableIntStateOf(0) }
-    // Lancé à l'ouverture, puis à chaque changement de `attempt` ; annulé si l'écran se ferme.
-    LaunchedEffect(attempt) {
-        status = ServerStatus.Checking
-        status = ServerStatus.of(loadServerVersion())
-    }
-
-    WelcomeContent(status, onRetry = { attempt++ }, onLogoLongPress)
-}
-
-@Composable
-private fun WelcomeContent(status: ServerStatus, onRetry: () -> Unit, onLogoLongPress: (() -> Unit)?) {
-    Column(
-        // L'ordre compte : le dégradé couvre tout l'écran, puis le contenu évite l'encoche et les barres du système.
-        modifier = Modifier
-            .fillMaxSize()
-            .background(brandGradient())
-            .safeDrawingPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Image(
-            painterResource(Res.drawable.symbol_on_dark),
-            contentDescription = null,
-            Modifier.size(132.dp).pointerInput(onLogoLongPress) {
-                if (onLogoLongPress != null) detectTapGestures(onLongPress = { onLogoLongPress() })
+internal fun WelcomeScreen(
+    doors: WelcomeDoors,
+    announcement: AnnouncementModel,
+    language: LanguageChoice,
+    onLogoLongPress: (() -> Unit)? = null,
+) = BoxWithConstraints {
+    val mark = @Composable { BrandMark(Modifier.onLongPress(onLogoLongPress)) }
+    when (WindowClass.of(maxWidth)) {
+        WindowClass.Compact -> PhoneBrandScreen(
+            top = { AnnouncementBanner(announcement) },
+            mark = {
+                mark()
+                Promise()
             },
-        )
-        Spacer(Modifier.height(24.dp))
-        Image(painterResource(Res.drawable.wordmark_cream), stringResource(Res.string.app_name), Modifier.height(16.dp))
-        Spacer(Modifier.height(24.dp))
-        Text(
-            stringResource(Res.string.welcome_tagline),
-            Modifier.widthIn(max = 280.dp),
-            color = BrandColors.Cream,
-            textAlign = TextAlign.Center,
-            style = Serelina.type.body.copy(fontSize = 17.sp, lineHeight = 24.sp),
-        )
-        Spacer(Modifier.height(32.dp))
-        ServerLine(status, onRetry)
-    }
-}
-
-@Composable
-private fun ServerLine(status: ServerStatus, onRetry: () -> Unit) {
-    val text = when (status) {
-        ServerStatus.Checking -> stringResource(Res.string.server_checking)
-        is ServerStatus.Reachable -> stringResource(Res.string.server_reachable, status.version)
-        ServerStatus.Unreachable -> stringResource(Res.string.server_unreachable)
-    }
-    Column(Modifier.heightIn(min = 72.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text,
-            // Le lecteur d'écran annonce le nouveau texte quand il change.
-            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            color = BrandColors.Cream,
-            textAlign = TextAlign.Center,
-            style = Serelina.type.label,
-        )
-        if (status == ServerStatus.Unreachable) {
-            TextAction(stringResource(Res.string.server_retry), onRetry, color = BrandColors.Cream)
+        ) { DoorsOnGradient(doors, language, linkColor = BrandColors.Indigo) }
+        // L'Ardoise descend plus bas : ici, les portes sont au milieu de l'écran, et leur texte Crème doit s'y lire.
+        WindowClass.Medium -> BrandScreen(slateUntil = 0.8f) {
+            Column(Modifier.widthIn(max = FormWidth), Arrangement.spacedBy(Space.xl), Alignment.CenterHorizontally) {
+                AnnouncementBanner(announcement)
+                mark()
+                Promise()
+                DoorsOnGradient(doors, language, linkColor = BrandColors.Cream)
+            }
+        }
+        WindowClass.Large -> Row(Modifier.fillMaxSize().background(Serelina.surface.background)) {
+            Column(
+                Modifier.weight(BRAND_SHARE).fillMaxHeight().background(brandGradient()).safeDrawingPadding()
+                    .verticalScroll(rememberScrollState()).padding(Space.xxl),
+                Arrangement.spacedBy(Space.xl, Alignment.CenterVertically),
+                Alignment.CenterHorizontally,
+            ) {
+                CompositionLocalProvider(LocalContentColor provides BrandColors.Cream) {
+                    mark()
+                    Promise()
+                }
+            }
+            Column(
+                Modifier.weight(1 - BRAND_SHARE).fillMaxHeight().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(Space.xxl),
+                Arrangement.Center,
+                Alignment.CenterHorizontally,
+            ) { DoorsOnPage(doors, announcement, language) }
         }
     }
+}
+
+/** Les deux phrases sous la marque. */
+@Composable
+internal fun Promise(modifier: Modifier = Modifier) = Column(
+    modifier.widthIn(max = 300.dp),
+    Arrangement.spacedBy(Space.xl),
+    Alignment.CenterHorizontally,
+) {
+    Text(
+        stringResource(Res.string.welcome_tagline),
+        textAlign = TextAlign.Center,
+        style = Serelina.type.body.copy(fontSize = 17.sp, lineHeight = 24.sp),
+    )
+    Text(stringResource(Res.string.welcome_promise), textAlign = TextAlign.Center, style = Serelina.type.label)
+}
+
+@Composable
+private fun DoorsOnGradient(doors: WelcomeDoors, language: LanguageChoice, linkColor: Color) = Column(
+    Modifier.fillMaxWidth(),
+    Arrangement.spacedBy(10.dp),
+    Alignment.CenterHorizontally,
+) {
+    WelcomePrimaryButton(stringResource(Res.string.welcome_signup), onClick = doors.onSignup)
+    WelcomeSecondaryButton(stringResource(Res.string.welcome_login), onClick = doors.onLogin)
+    TextAction(stringResource(Res.string.welcome_invitation), doors.onInvitation, color = linkColor, icon = Res.drawable.ic_qr_code)
+    LanguageMenu(language, linkColor)
+}
+
+/** Sur une grande fenêtre, les portes sont sur la page, à côté de la marque : les boutons ordinaires. */
+@Composable
+private fun DoorsOnPage(doors: WelcomeDoors, announcement: AnnouncementModel, language: LanguageChoice) = Column(
+    Modifier.widthIn(max = FormWidth).fillMaxWidth(),
+    Arrangement.spacedBy(Space.m),
+    Alignment.CenterHorizontally,
+) {
+    AnnouncementBanner(announcement)
+    PrimaryButton(stringResource(Res.string.welcome_signup), doors.onSignup, Modifier.fillMaxWidth())
+    SecondaryButton(stringResource(Res.string.welcome_login), doors.onLogin, Modifier.fillMaxWidth())
+    TextAction(stringResource(Res.string.welcome_invitation), doors.onInvitation, icon = Res.drawable.ic_qr_code)
+    ListDivider()
+    LanguageMenu(language, Serelina.colors.text)
+}
+
+private fun Modifier.onLongPress(action: (() -> Unit)?) = if (action == null) this else pointerInput(action) {
+    detectTapGestures(onLongPress = { action() })
 }

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rejoindre un foyer et l’invitation reçue (C-204, planche H7.8). -->
+<resources>
+    <string name="join_title">Rejoindre un foyer</string>
+    <string name="join_intro">Avec le QR code ou le lien reçu d’un parent du foyer.</string>
+    <string name="join_scan">Scanner le QR code</string>
+    <string name="join_camera_unavailable">L’appareil photo n’est pas accessible. L’autoriser dans les réglages du téléphone, ou coller le lien.</string>
+    <string name="join_link">Lien d’invitation</string>
+    <string name="join_not_serelina">Ce n’est pas un lien Serelina.</string>
+    <string name="invitation_title">Invitation</string>
+    <string name="invitation_from_children">%1$s invite à rejoindre le foyer %2$s.</string>
+    <string name="invitation_from">%1$s invite à rejoindre son foyer.</string>
+    <string name="invitation_children">Invitation à rejoindre le foyer %1$s.</string>
+    <string name="invitation_plain">Invitation à rejoindre un foyer.</string>
+    <string name="invitation_names_and">%1$s et %2$s</string>
+    <string name="invitation_role">Rôle</string>
+    <string name="invitation_role_parent">Parent</string>
+    <string name="invitation_role_parent_detail">Tout voir et tout noter, à égalité.</string>
+    <string name="invitation_role_caregiver">Aidant</string>
+    <string name="invitation_role_caregiver_detail">Aujourd’hui et le + ; le congélateur s’il y a des poches.</string>
+    <string name="invitation_signup">Créer un compte</string>
+    <string name="invitation_login">J’ai déjà un compte</string>
+    <string name="invitation_accept">Rejoindre le foyer</string>
+    <string name="invitation_expired_title">Invitation expirée</string>
+    <string name="invitation_expired">Cette invitation n’est plus valable : elle a déjà servi, a été annulée ou date de plus de 7 jours. Demander un nouveau lien.</string>
+    <string name="invitation_already_member">Ce compte fait déjà partie de ce foyer.</string>
+    <string name="invitation_other_household">Ce compte a déjà un foyer avec des données. Un compte n’a qu’un seul foyer : pour rejoindre celui-ci, créer un compte avec une autre adresse.</string>
+    <plurals name="invitation_days_left">
+        <item quantity="one">Lien valable encore %1$d jour</item>
+        <item quantity="other">Lien valable encore %1$d jours</item>
+    </plurals>
+</resources>

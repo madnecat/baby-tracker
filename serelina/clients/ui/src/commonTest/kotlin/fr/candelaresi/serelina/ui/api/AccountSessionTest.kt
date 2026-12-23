@@ -4,14 +4,14 @@ import fr.candelaresi.serelina.contract.ErrorCode
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.yield
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 
 class AccountSessionTest {
     @Test
@@ -137,5 +137,25 @@ class AccountSessionTest {
         val session = AccountSession(server.client)
         assertEquals(ApiResult.Success(Unit), session.logout())
         assertEquals(SessionState.SignedOut, session.state.value)
+    }
+
+    @Test
+    fun une_reponse_en_retard_ne_ramene_pas_l_ancien_foyer() = runTest {
+        val late = CompletableDeferred<Unit>()
+        val server = FakeServer(storedToken = "jeton") { request ->
+            if (request.url.encodedPath.endsWith("/me")) {
+                late.await()
+                me("foyer-1")
+            } else {
+                me("foyer-2")
+            }
+        }
+        val session = AccountSession(server.client)
+        val refresh = launch { session.refresh() }
+        while (server.requests.isEmpty()) yield()
+        session.acceptInvitation("invitation")
+        late.complete(Unit)
+        refresh.join()
+        assertEquals(SessionState.SignedIn(me("foyer-2")), session.state.value)
     }
 }

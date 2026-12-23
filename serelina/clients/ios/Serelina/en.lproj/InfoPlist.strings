@@ -1,0 +1,2 @@
+/* La question posée au premier QR code à lire. */
+"NSCameraUsageDescription" = "To scan the QR code of an invitation.";

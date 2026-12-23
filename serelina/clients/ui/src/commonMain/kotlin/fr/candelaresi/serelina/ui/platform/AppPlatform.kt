@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.ui.platform
 
+import fr.candelaresi.serelina.ui.theme.Serelina
 import io.ktor.client.HttpClient
 import io.ktor.http.Url
 
@@ -14,6 +15,10 @@ const val PRODUCTION_API = "https://api-serelina.candelaresi.fr"
  * @property testBuild une version de test (debug, ou le web sur localhost).
  * @property clientName ce que l'app dit être (`ApiHeaders.CLIENT`) ; `null` sur le web, dont la session est un cookie.
  * @property tokens où ranger le jeton de session.
+ * @property settings les petits réglages gardés sur l'appareil.
+ * @property device ce que l'app demande à l'appareil : messagerie, partage, appareil photo.
+ * @property openedLink l'adresse par laquelle l'app s'est ouverte, si c'est un lien reçu par e-mail. Le web seulement,
+ *   en attendant C-215 (Liens d'app et page de secours).
  * @property httpClient fabrique le client HTTP, avec les réglages propres à la plateforme.
  */
 class AppPlatform internal constructor(
@@ -21,6 +26,9 @@ class AppPlatform internal constructor(
     val testBuild: Boolean,
     internal val clientName: String?,
     internal val tokens: TokenStore,
+    internal val settings: LocalSettings,
+    internal val device: Device,
+    internal val openedLink: String? = null,
     internal val httpClient: () -> HttpClient,
 ) {
     init {

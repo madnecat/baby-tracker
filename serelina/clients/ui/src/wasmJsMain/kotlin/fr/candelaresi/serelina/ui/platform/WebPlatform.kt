@@ -11,5 +11,8 @@ fun webPlatform(apiBaseUrl: String, testBuild: Boolean) = AppPlatform(
     testBuild,
     clientName = null,
     tokens = NoTokenStore,
+    settings = WebSettings,
+    device = WebDevice,
+    openedLink = openedAddress(),
     httpClient = { HttpClient(Js) { engine { configureRequest { credentials = "include".toJsString() } } } },
 )

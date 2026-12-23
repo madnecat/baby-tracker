@@ -31,6 +31,9 @@ internal sealed interface ApiProblem {
 
 internal val ApiResult<*>.problem: ApiProblem? get() = (this as? ApiResult.Failure)?.problem
 
+/** Le code d'un refus du serveur ; `null` pour les autres échecs et les codes inconnus de cette version. */
+internal val ApiProblem?.refusal: ErrorCode? get() = (this as? ApiProblem.Refused)?.code
+
 /** Transforme la valeur d'un succès, comme `Select` en LINQ. */
 internal inline fun <T, R> ApiResult<T>.map(transform: (T) -> R): ApiResult<R> = when (this) {
     is ApiResult.Success -> ApiResult.Success(transform(value))

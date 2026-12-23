@@ -1,7 +1,20 @@
 package fr.candelaresi.serelina.ui.api
 
+import fr.candelaresi.serelina.contract.AnnouncementResponse
 import fr.candelaresi.serelina.contract.ApiPaths
+import fr.candelaresi.serelina.contract.CreateChildRequest
+import fr.candelaresi.serelina.contract.CreateInvitationRequest
+import fr.candelaresi.serelina.contract.CreateInvitationResponse
 import fr.candelaresi.serelina.contract.HouseholdResponse
+import fr.candelaresi.serelina.contract.InvitationInspectResponse
+import fr.candelaresi.serelina.contract.InvitationTokenRequest
+import fr.candelaresi.serelina.contract.MePerson
+import fr.candelaresi.serelina.contract.PasswordResetInspectRequest
+import fr.candelaresi.serelina.contract.PasswordResetInspectResponse
+import fr.candelaresi.serelina.contract.PasswordResetRequest
+import fr.candelaresi.serelina.contract.ResendVerificationRequest
+import fr.candelaresi.serelina.contract.SetFeatureRequest
+import fr.candelaresi.serelina.contract.SignupRequest
 import fr.candelaresi.serelina.contract.VersionResponse
 
 /**
@@ -13,6 +26,38 @@ internal class SerelinaApi(private val client: ApiClient) {
     /** Sans connexion. `suspend` se lit comme `async` en C#. */
     suspend fun version(): ApiResult<VersionResponse> = client.get(ApiPaths.VERSION)
 
-    /** Parents seulement. */
+    /** L'annonce en cours, ou `null`. Sans connexion. */
+    suspend fun announcement(language: String): ApiResult<AnnouncementResponse> =
+        client.get("${ApiPaths.ANNOUNCEMENT}?language=$language")
+
+    // Le compte, sans connexion. Le serveur répond pareil que l'adresse soit inscrite ou non.
+    suspend fun signup(request: SignupRequest): ApiResult<Unit> = client.post(ApiPaths.AUTH_SIGNUP, request)
+
+    suspend fun resendVerification(email: String): ApiResult<Unit> =
+        client.post(ApiPaths.AUTH_VERIFY_EMAIL_RESEND, ResendVerificationRequest(email))
+
+    suspend fun requestPasswordReset(email: String): ApiResult<Unit> =
+        client.post(ApiPaths.AUTH_PASSWORD_RESET, PasswordResetRequest(email))
+
+    /** L'adresse à qui appartient le lien, sans l'utiliser. */
+    suspend fun inspectPasswordReset(token: String): ApiResult<PasswordResetInspectResponse> =
+        client.post(ApiPaths.AUTH_PASSWORD_RESET_INSPECT, PasswordResetInspectRequest(token))
+
+    suspend fun inspectInvitation(token: String): ApiResult<InvitationInspectResponse> =
+        client.post(ApiPaths.INVITATIONS_INSPECT, InvitationTokenRequest(token))
+
+    // Le foyer. Parents seulement.
     suspend fun household(householdId: String): ApiResult<HouseholdResponse> = client.get(ApiPaths.HOUSEHOLD.with(householdId))
+
+    suspend fun createChild(householdId: String, child: CreateChildRequest): ApiResult<MePerson> =
+        client.post(ApiPaths.HOUSEHOLD_PERSONS.with(householdId), child)
+
+    suspend fun setFeature(householdId: String, personId: String, feature: String, enabled: Boolean): ApiResult<MePerson> =
+        client.put(ApiPaths.HOUSEHOLD_PERSON_FEATURE.with(householdId, personId, feature), SetFeatureRequest(enabled))
+
+    suspend fun createInvitation(householdId: String, role: String): ApiResult<CreateInvitationResponse> =
+        client.post(ApiPaths.HOUSEHOLD_INVITATIONS.with(householdId), CreateInvitationRequest(role))
+
+    suspend fun cancelInvitation(householdId: String, invitationId: String): ApiResult<Unit> =
+        client.delete(ApiPaths.HOUSEHOLD_INVITATION.with(householdId, invitationId))
 }

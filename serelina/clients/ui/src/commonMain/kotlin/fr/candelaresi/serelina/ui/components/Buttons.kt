@@ -31,7 +31,11 @@ import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
 import org.jetbrains.compose.resources.DrawableResource
 
-/** Le bouton principal, plein. Un seul par écran ou par carte. */
+/**
+ * Le bouton principal, plein. Un seul par écran ou par carte.
+ *
+ * [busy] : son action est en cours. Il garde sa couleur, ne réagit plus, et montre l'attente si elle dure.
+ */
 @Composable
 internal fun PrimaryButton(
     text: String,
@@ -40,7 +44,17 @@ internal fun PrimaryButton(
     size: ButtonSize = ButtonSize.Sheet,
     enabled: Boolean = true,
     icon: DrawableResource? = null,
-) = PillButton(text, onClick, modifier, size, enabled, ButtonLook(Serelina.colors.onPrimary, fill = Serelina.colors.primary), icon)
+    busy: Boolean = false,
+) = PillButton(
+    text,
+    onClick,
+    modifier,
+    size,
+    enabled,
+    ButtonLook(Serelina.colors.onPrimary, fill = Serelina.colors.primary),
+    icon,
+    busy,
+)
 
 /** Le bouton secondaire : en contour, ou plein Indigo quand il est posé sur une carte Nuit. */
 @Composable
@@ -140,14 +154,15 @@ private fun PillButton(
     enabled: Boolean,
     look: ButtonLook,
     icon: DrawableResource? = null,
+    busy: Boolean = false,
 ) {
     PressableBox(
-        onClick,
+        { if (!busy) onClick() },
         modifier.heightIn(min = size.minHeight),
         if (enabled) look else disabledLook(),
         enabled = enabled,
         padding = PaddingValues(horizontal = size.sidePadding, vertical = Space.s),
-    ) { ButtonLabel(text, icon, size.iconSize, size.large) }
+    ) { Waiting(busy) { ButtonLabel(text, icon, size.iconSize, size.large) } }
 }
 
 /** Le libellé, avec son icône devant s'il y en a une. [large] : voir [ButtonSize]. */

@@ -14,15 +14,16 @@ import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
+import org.jetbrains.compose.resources.DrawableResource
 
-/** Un encart qui explique d'où vient une valeur pré-remplie. */
+/** Un encart : d'où vient une valeur pré-remplie, ou une précision ([icon] dit de quel genre). */
 @Composable
-internal fun InfoNote(text: String, modifier: Modifier = Modifier) {
+internal fun InfoNote(text: String, modifier: Modifier = Modifier, icon: DrawableResource = Res.drawable.ic_history) {
     Row(
         modifier.fillMaxWidth().insetSurface(Shapes.field).padding(horizontal = Space.m, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(Space.s),
     ) {
-        Icon(Res.drawable.ic_history, label = null, size = Sizes.iconSmall, color = Serelina.colors.text2)
+        Icon(icon, label = null, size = Sizes.iconSmall, color = Serelina.colors.text2)
         Text(text, color = Serelina.colors.text2, style = Serelina.type.label)
     }
 }
