@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Serelina</string>
-    <string name="server_retry">Réessayer</string>
     <!-- Lus par le lecteur d'écran, dans les composants. -->
     <string name="action_close">Fermer</string>
     <string name="action_increase">Augmenter</string>

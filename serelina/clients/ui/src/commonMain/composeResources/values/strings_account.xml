@@ -12,7 +12,7 @@
     <string name="login_not_verified">This address isn’t confirmed yet.</string>
     <string name="login_confirm_email">Confirm the address</string>
     <string name="signup_title">Your account</string>
-    <string name="signup_intro">One account per parent: the log shows who noted what.</string>
+    <string name="signup_intro">One account per parent: the Journal shows who logged what.</string>
     <string name="signup_name">First name</string>
     <string name="signup_name_wrong">Invalid first name</string>
     <string name="signup_email_wrong">Invalid email address</string>
@@ -26,6 +26,8 @@
     <string name="confirm_title">Confirm your address</string>
     <string name="confirm_sent">A confirmation link has just been sent to %1$s</string>
     <string name="confirm_detail">The link opens Serelina and finishes creating your account. Valid for 24 hours.</string>
+    <string name="confirm_unverified">%1$s isn’t confirmed yet.</string>
+    <string name="confirm_unverified_detail">Send the email again to get a new link, valid for 24 hours.</string>
     <string name="confirm_open_mail">Open your mail app</string>
     <string name="confirm_resend">Send the email again</string>
     <string name="confirm_resent">Email sent again.</string>
@@ -35,7 +37,6 @@
     <string name="verify_expired_title">Confirmation link expired</string>
     <string name="verify_expired">This link no longer works: it has already been used or is more than 24 hours old.</string>
     <string name="verify_login">Log in</string>
-    <string name="retry_action">Try again</string>
     <string name="forgot_title">Forgot password</string>
     <string name="forgot_intro">A link to choose a new password will be sent to this address.</string>
     <string name="forgot_from_login">Taken from the login screen.</string>
@@ -54,7 +55,6 @@
     <string name="changed_title">Password changed</string>
     <string name="changed_message">You are logged in on this device.</string>
     <string name="changed_detail">For your security, your other devices have been logged out.</string>
-    <string name="changed_continue">Continue</string>
     <string name="expired_title">Link expired</string>
     <string name="expired_message">This link no longer works: it has already been used or is more than an hour old.</string>
     <string name="expired_new_link">Get a new link</string>

@@ -7,13 +7,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
-import fr.candelaresi.serelina.contract.ErrorCode
-import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.components.PrimaryButton
 import fr.candelaresi.serelina.ui.flow.FlowIntro
 import fr.candelaresi.serelina.ui.flow.FlowScreen
 import fr.candelaresi.serelina.ui.flow.OnDone
 import fr.candelaresi.serelina.ui.flow.ProblemNote
+import fr.candelaresi.serelina.ui.flow.flowProblemText
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.forgot_from_login
 import fr.candelaresi.serelina.ui.resources.forgot_intro
@@ -30,7 +29,7 @@ internal fun ForgotPasswordScreen(initialEmail: String, model: ForgotPasswordMod
     val filled = email.text.isNotBlank()
     val submit = { if (filled) model.request(email.text.toString()) }
     val problem = model.problem
-    val wrongEmail = model.refusal == ErrorCode.VALIDATION_FAILED && (problem as? ApiProblem.Refused)?.field == "email"
+    val wrongEmail = model.refusedField == "email"
     OnDone(model, onSent)
 
     FlowScreen(
@@ -50,6 +49,6 @@ internal fun ForgotPasswordScreen(initialEmail: String, model: ForgotPasswordMod
         AnimatedVisibility(initialEmail.isNotEmpty() && email.text.toString() == initialEmail) {
             Text(stringResource(Res.string.forgot_from_login), color = Serelina.colors.text2, style = Serelina.type.label)
         }
-        if (problem != null && !wrongEmail) ProblemNote(accountProblemText(problem))
+        if (problem != null && !wrongEmail) ProblemNote(flowProblemText(problem))
     }
 }

@@ -2,6 +2,7 @@ package fr.candelaresi.serelina.ui.onboarding
 
 import fr.candelaresi.serelina.contract.ApiJson
 import fr.candelaresi.serelina.contract.CreateInvitationResponse
+import fr.candelaresi.serelina.ui.ModelTest
 import fr.candelaresi.serelina.ui.api.FakeServer
 import fr.candelaresi.serelina.ui.api.SerelinaApi
 import fr.candelaresi.serelina.ui.api.error

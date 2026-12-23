@@ -1,4 +1,4 @@
-package fr.candelaresi.serelina.ui.onboarding
+package fr.candelaresi.serelina.ui
 
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest

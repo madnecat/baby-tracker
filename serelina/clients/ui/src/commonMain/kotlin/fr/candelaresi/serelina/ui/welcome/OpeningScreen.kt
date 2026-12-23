@@ -24,7 +24,7 @@ import fr.candelaresi.serelina.ui.api.problemText
 import fr.candelaresi.serelina.ui.components.Spinner
 import fr.candelaresi.serelina.ui.flow.BrandMark
 import fr.candelaresi.serelina.ui.resources.Res
-import fr.candelaresi.serelina.ui.resources.server_retry
+import fr.candelaresi.serelina.ui.resources.flow_retry
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 import io.ktor.client.call.body
@@ -68,7 +68,7 @@ internal fun OpeningScreen(problem: ApiProblem?, onRetry: suspend () -> Unit) = 
 private fun Retry(onRetry: suspend () -> Unit) {
     val scope = rememberCoroutineScope()
     var trying by remember { mutableStateOf(false) }
-    WelcomePrimaryButton(stringResource(Res.string.server_retry), busy = trying) {
+    WelcomePrimaryButton(stringResource(Res.string.flow_retry), busy = trying) {
         scope.launch {
             trying = true
             onRetry()

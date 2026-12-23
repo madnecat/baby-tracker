@@ -8,10 +8,10 @@ import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.contract.InvitationInspectResponse
 import fr.candelaresi.serelina.contract.MeResponse
 import fr.candelaresi.serelina.ui.api.AccountSession
-import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.api.ApiResult
 import fr.candelaresi.serelina.ui.api.SerelinaApi
 import fr.candelaresi.serelina.ui.api.problem
+import fr.candelaresi.serelina.ui.api.refusal
 import fr.candelaresi.serelina.ui.flow.FormModel
 import kotlinx.coroutines.launch
 
@@ -36,5 +36,5 @@ internal class InvitationModel(private val session: AccountSession, private val 
     /** Plus valable, qu'on l'apprenne à l'ouverture ou en acceptant. */
     val expired: Boolean
         get() = refusal == ErrorCode.INVITATION_INVALID ||
-            (invitation?.problem as? ApiProblem.Refused)?.code == ErrorCode.INVITATION_INVALID
+            invitation?.problem.refusal == ErrorCode.INVITATION_INVALID
 }

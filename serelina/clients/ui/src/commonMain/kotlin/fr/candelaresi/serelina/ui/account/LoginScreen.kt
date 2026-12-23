@@ -3,7 +3,6 @@ package fr.candelaresi.serelina.ui.account
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -11,15 +10,14 @@ import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.text.input.ImeAction
 import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.contract.MeResponse
-import fr.candelaresi.serelina.ui.api.AccountSession
 import fr.candelaresi.serelina.ui.components.PrimaryButton
 import fr.candelaresi.serelina.ui.components.SecondaryButton
 import fr.candelaresi.serelina.ui.components.TextAction
 import fr.candelaresi.serelina.ui.components.TextField
 import fr.candelaresi.serelina.ui.flow.FlowScreen
-import fr.candelaresi.serelina.ui.flow.FormModel
 import fr.candelaresi.serelina.ui.flow.OnDone
 import fr.candelaresi.serelina.ui.flow.ProblemNote
+import fr.candelaresi.serelina.ui.flow.flowProblemText
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.field_password
 import fr.candelaresi.serelina.ui.resources.login_confirm_email
@@ -30,13 +28,6 @@ import fr.candelaresi.serelina.ui.resources.login_title
 import fr.candelaresi.serelina.ui.resources.login_wrong
 import fr.candelaresi.serelina.ui.theme.Space
 import org.jetbrains.compose.resources.stringResource
-
-/** Le mot de passe est ici et pas dans `rememberSaveable` : Android écrirait l'état sauvegardé hors de l'app. */
-internal class LoginModel(private val session: AccountSession) : FormModel<MeResponse>() {
-    val password = TextFieldState()
-
-    fun login(email: String) = send { session.login(email.trim(), password.text.toString()) }
-}
 
 /**
  * « Connexion » (planche H7.9). L'écran modèle des formulaires : un `FormModel` pour l'envoi, `FlowScreen` pour la mise
@@ -92,6 +83,6 @@ private fun LoginProblem(model: LoginModel, onConfirmEmail: () -> Unit) {
             ProblemNote(stringResource(Res.string.login_not_verified))
             SecondaryButton(stringResource(Res.string.login_confirm_email), onConfirmEmail, Modifier.fillMaxWidth())
         }
-        else -> ProblemNote(accountProblemText(problem))
+        else -> ProblemNote(flowProblemText(problem))
     }
 }

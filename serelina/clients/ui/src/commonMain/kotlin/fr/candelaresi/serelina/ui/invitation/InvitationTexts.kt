@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.AnnotatedString
 import fr.candelaresi.serelina.contract.InvitationInspectResponse
 import fr.candelaresi.serelina.ui.flow.emphasized
+import fr.candelaresi.serelina.ui.platform.AppLanguage
 import fr.candelaresi.serelina.ui.platform.currentLanguage
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.invitation_children
@@ -11,7 +12,6 @@ import fr.candelaresi.serelina.ui.resources.invitation_from
 import fr.candelaresi.serelina.ui.resources.invitation_from_children
 import fr.candelaresi.serelina.ui.resources.invitation_names_and
 import fr.candelaresi.serelina.ui.resources.invitation_plain
-import fr.candelaresi.serelina.ui.welcome.AppLanguage
 import kotlin.math.ceil
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant

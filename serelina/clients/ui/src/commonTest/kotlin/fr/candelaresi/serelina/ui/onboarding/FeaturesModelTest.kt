@@ -3,6 +3,7 @@ package fr.candelaresi.serelina.ui.onboarding
 import fr.candelaresi.serelina.contract.ApiJson
 import fr.candelaresi.serelina.contract.MeHousehold
 import fr.candelaresi.serelina.contract.MePerson
+import fr.candelaresi.serelina.ui.ModelTest
 import fr.candelaresi.serelina.ui.api.AccountSession
 import fr.candelaresi.serelina.ui.api.FakeServer
 import fr.candelaresi.serelina.ui.api.SerelinaApi

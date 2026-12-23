@@ -7,7 +7,6 @@
     <string name="join_camera_unavailable">L’appareil photo n’est pas accessible. L’autoriser dans les réglages du téléphone, ou coller le lien.</string>
     <string name="join_link">Lien d’invitation</string>
     <string name="join_not_serelina">Ce n’est pas un lien Serelina.</string>
-    <string name="join_continue">Continuer</string>
     <string name="invitation_title">Invitation</string>
     <string name="invitation_from_children">%1$s invite à rejoindre le foyer %2$s.</string>
     <string name="invitation_from">%1$s invite à rejoindre son foyer.</string>
@@ -24,11 +23,8 @@
     <string name="invitation_accept">Rejoindre le foyer</string>
     <string name="invitation_expired_title">Invitation expirée</string>
     <string name="invitation_expired">Cette invitation n’est plus valable : elle a déjà servi, a été annulée ou date de plus de 7 jours. Demander un nouveau lien.</string>
-    <string name="invitation_back">Retour</string>
     <string name="invitation_already_member">Ce compte fait déjà partie de ce foyer.</string>
-    <string name="invitation_continue">Continuer</string>
     <string name="invitation_other_household">Ce compte a déjà un foyer avec des données. Un compte n’a qu’un seul foyer : pour rejoindre celui-ci, créer un compte avec une autre adresse.</string>
-    <string name="invitation_retry">Réessayer</string>
     <plurals name="invitation_days_left">
         <item quantity="one">Lien valable encore %1$d jour</item>
         <item quantity="other">Lien valable encore %1$d jours</item>

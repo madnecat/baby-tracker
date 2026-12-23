@@ -11,6 +11,7 @@ import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.api.ApiResult
 import fr.candelaresi.serelina.ui.api.problem
+import fr.candelaresi.serelina.ui.api.refusal
 import kotlinx.coroutines.launch
 
 /**
@@ -28,7 +29,11 @@ internal abstract class FormModel<T> : ViewModel() {
         private set
 
     /** Le code du refus, s'il y en a un que l'app connaît. */
-    val refusal: ErrorCode? get() = (problem as? ApiProblem.Refused)?.code
+    val refusal: ErrorCode? get() = problem.refusal
+
+    /** Le champ que le serveur juge invalide : son erreur s'écrit sous lui. */
+    val refusedField: String?
+        get() = (problem as? ApiProblem.Refused)?.takeIf { it.code == ErrorCode.VALIDATION_FAILED }?.field
 
     /** Un second appui pendant l'envoi ne fait rien. */
     protected fun send(call: suspend () -> ApiResult<T>) {
@@ -40,10 +45,6 @@ internal abstract class FormModel<T> : ViewModel() {
             if (result is ApiResult.Success) done = result.value
             sending = false
         }
-    }
-
-    fun forgetProblem() {
-        problem = null
     }
 
     /** L'écran est passé à la suite : y revenir ne doit pas y repasser. */

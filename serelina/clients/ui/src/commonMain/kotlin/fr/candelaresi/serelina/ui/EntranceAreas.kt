@@ -12,6 +12,7 @@ import fr.candelaresi.serelina.ui.account.LoginModel
 import fr.candelaresi.serelina.ui.account.LoginScreen
 import fr.candelaresi.serelina.ui.account.NewPasswordModel
 import fr.candelaresi.serelina.ui.account.NewPasswordScreen
+import fr.candelaresi.serelina.ui.account.ResetLinkSentModel
 import fr.candelaresi.serelina.ui.account.ResetLinkSentScreen
 import fr.candelaresi.serelina.ui.account.SignupModel
 import fr.candelaresi.serelina.ui.account.SignupScreen
@@ -68,7 +69,7 @@ internal fun EntranceAreas(area: Area, scope: AreaScope) {
         )
         is Area.ResetLinkSent -> ResetLinkSentScreen(
             area.email,
-            viewModel { ForgotPasswordModel(app.api) },
+            viewModel { ResetLinkSentModel(app.api, area.email) },
             back,
             onLogin = { stack.restart(Area.Welcome, Area.Login(area.email)) },
         )

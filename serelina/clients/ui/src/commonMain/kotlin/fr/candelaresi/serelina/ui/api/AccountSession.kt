@@ -64,7 +64,7 @@ internal class AccountSession(private val client: ApiClient) {
      */
     suspend fun logout(): ApiResult<Unit> {
         val result = client.post<Unit>(ApiPaths.AUTH_LOGOUT)
-        val alreadyClosed = (result.problem as? ApiProblem.Refused)?.code == ErrorCode.UNAUTHENTICATED
+        val alreadyClosed = result.problem.refusal == ErrorCode.UNAUTHENTICATED
         if (result is ApiResult.Failure && !alreadyClosed) return result
         forget()
         return ApiResult.Success(Unit)

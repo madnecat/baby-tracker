@@ -16,7 +16,6 @@ import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import fr.candelaresi.serelina.contract.ErrorCode
-import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.components.Checkbox
 import fr.candelaresi.serelina.ui.components.PrimaryButton
 import fr.candelaresi.serelina.ui.components.SecondaryButton
@@ -25,6 +24,8 @@ import fr.candelaresi.serelina.ui.flow.FlowIntro
 import fr.candelaresi.serelina.ui.flow.FlowScreen
 import fr.candelaresi.serelina.ui.flow.OnDone
 import fr.candelaresi.serelina.ui.flow.ProblemNote
+import fr.candelaresi.serelina.ui.flow.flowProblemText
+import fr.candelaresi.serelina.ui.platform.AppLanguage
 import fr.candelaresi.serelina.ui.platform.currentLanguage
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.confirm_title
@@ -42,7 +43,6 @@ import fr.candelaresi.serelina.ui.resources.signup_terms_link
 import fr.candelaresi.serelina.ui.resources.signup_title
 import fr.candelaresi.serelina.ui.resources.signup_too_many
 import fr.candelaresi.serelina.ui.theme.Space
-import fr.candelaresi.serelina.ui.welcome.AppLanguage
 import org.jetbrains.compose.resources.stringResource
 
 /** « Le compte » (planche H7.2). */
@@ -53,11 +53,11 @@ internal fun SignupScreen(initialEmail: String, model: SignupModel, onBack: () -
     var health by rememberSaveable { mutableStateOf(false) }
     var terms by rememberSaveable { mutableStateOf(false) }
     val language = AppLanguage.of(currentLanguage()).code
-    val filled = name.text.isNotBlank() && email.text.isNotBlank() && model.password.text.isNotEmpty() && health && terms
+    val filled = name.text.isNotBlank() && email.text.isNotBlank() && model.password.state.text.isNotEmpty() && health && terms
     val submit = {
         if (filled) model.signup(name.text.toString(), email.text.toString(), language, health, terms)
     }
-    val invalid = (model.problem as? ApiProblem.Refused)?.takeIf { it.code == ErrorCode.VALIDATION_FAILED }?.field
+    val invalid = model.refusedField
     OnDone(model, onSent)
 
     FlowScreen(
@@ -77,9 +77,9 @@ internal fun SignupScreen(initialEmail: String, model: SignupModel, onBack: () -
         )
         EmailField(email, ImeAction.Next, error = stringResource(Res.string.signup_email_wrong).takeIf { invalid == "email" })
         NewPasswordField(
-            model.password,
+            model.password.state,
             stringResource(Res.string.field_password),
-            refused = model.triedTooShort || model.refusal == ErrorCode.PASSWORD_TOO_SHORT,
+            refused = model.password.triedTooShort || model.refusal == ErrorCode.PASSWORD_TOO_SHORT,
             imeAction = ImeAction.Go,
             onKeyboardAction = { submit() },
         )
@@ -116,15 +116,14 @@ private fun SignupProblem(model: SignupModel, onConfirmEmail: () -> Unit) = Colu
     Arrangement.spacedBy(Space.m),
 ) {
     val problem = model.problem ?: return@Column
-    val field = (problem as? ApiProblem.Refused)?.field
     when {
         model.refusal == ErrorCode.PASSWORD_TOO_SHORT -> Unit
-        model.refusal == ErrorCode.VALIDATION_FAILED && (field == "email" || field == "displayName") -> Unit
+        model.refusedField == "email" || model.refusedField == "displayName" -> Unit
         model.refusal == ErrorCode.CONSENT_REQUIRED -> ProblemNote(stringResource(Res.string.signup_consent_required))
         model.refusal == ErrorCode.TOO_MANY_ATTEMPTS -> {
             ProblemNote(stringResource(Res.string.signup_too_many))
             SecondaryButton(stringResource(Res.string.confirm_title), onConfirmEmail, Modifier.fillMaxWidth())
         }
-        else -> ProblemNote(accountProblemText(problem))
+        else -> ProblemNote(flowProblemText(problem))
     }
 }

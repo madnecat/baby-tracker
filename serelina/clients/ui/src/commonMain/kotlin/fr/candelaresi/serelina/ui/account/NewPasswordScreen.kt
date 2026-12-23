@@ -26,7 +26,9 @@ import fr.candelaresi.serelina.ui.flow.FlowIntro
 import fr.candelaresi.serelina.ui.flow.FlowScreen
 import fr.candelaresi.serelina.ui.flow.OnDone
 import fr.candelaresi.serelina.ui.flow.ProblemNote
+import fr.candelaresi.serelina.ui.flow.flowProblemText
 import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.flow_retry
 import fr.candelaresi.serelina.ui.resources.ic_eye
 import fr.candelaresi.serelina.ui.resources.ic_eye_off
 import fr.candelaresi.serelina.ui.resources.new_password_for
@@ -34,7 +36,6 @@ import fr.candelaresi.serelina.ui.resources.new_password_hide
 import fr.candelaresi.serelina.ui.resources.new_password_save
 import fr.candelaresi.serelina.ui.resources.new_password_show
 import fr.candelaresi.serelina.ui.resources.new_password_title
-import fr.candelaresi.serelina.ui.resources.retry_action
 import fr.candelaresi.serelina.ui.theme.Space
 import org.jetbrains.compose.resources.stringResource
 
@@ -51,7 +52,7 @@ internal fun NewPasswordScreen(model: NewPasswordModel, onChanged: () -> Unit, o
 private fun NewPasswordForm(model: NewPasswordModel) {
     val link = model.link
     val email = (link as? ApiResult.Success)?.value?.email
-    val filled = email != null && model.password.text.isNotEmpty()
+    val filled = email != null && model.password.state.text.isNotEmpty()
     val submit = { if (filled) model.save() }
     var revealed by rememberSaveable { mutableStateOf(false) }
 
@@ -62,19 +63,19 @@ private fun NewPasswordForm(model: NewPasswordModel) {
                 email != null -> PrimaryButton(
                     stringResource(Res.string.new_password_save), submit, Modifier.fillMaxWidth(), enabled = filled, busy = model.sending,
                 )
-                link != null -> PrimaryButton(stringResource(Res.string.retry_action), model::inspect, Modifier.fillMaxWidth())
+                link != null -> PrimaryButton(stringResource(Res.string.flow_retry), model::inspect, Modifier.fillMaxWidth())
             }
         },
     ) {
         Column(Modifier.fillMaxWidth().animateContentSize(), Arrangement.spacedBy(Space.m)) {
             if (link == null) Box(Modifier.fillMaxWidth().padding(top = Space.xl), Alignment.Center) { Spinner() }
-            link?.problem?.let { ProblemNote(accountProblemText(it)) }
+            link?.problem?.let { ProblemNote(flowProblemText(it)) }
             if (email != null) {
                 FlowIntro(stringResource(Res.string.new_password_for, email))
                 NewPasswordField(
-                    model.password,
+                    model.password.state,
                     stringResource(Res.string.new_password_title),
-                    refused = model.triedTooShort || model.refusal == ErrorCode.PASSWORD_TOO_SHORT,
+                    refused = model.password.triedTooShort || model.refusal == ErrorCode.PASSWORD_TOO_SHORT,
                     revealed = revealed,
                     imeAction = ImeAction.Go,
                     onKeyboardAction = { submit() },
@@ -86,7 +87,7 @@ private fun NewPasswordForm(model: NewPasswordModel) {
                     Modifier.offset(x = -Space.s),
                     icon = if (revealed) Res.drawable.ic_eye_off else Res.drawable.ic_eye,
                 )
-                model.problem?.takeIf { model.refusal != ErrorCode.PASSWORD_TOO_SHORT }?.let { ProblemNote(accountProblemText(it)) }
+                model.problem?.takeIf { model.refusal != ErrorCode.PASSWORD_TOO_SHORT }?.let { ProblemNote(flowProblemText(it)) }
             }
         }
     }

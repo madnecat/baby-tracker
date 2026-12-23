@@ -4,33 +4,31 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewModelScope
-import fr.candelaresi.serelina.contract.ErrorCode
-import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.api.ApiResult
 import fr.candelaresi.serelina.ui.api.SerelinaApi
-import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.flow.FormModel
 
-/** Le renvoi de l'e-mail de confirmation, une minute au plus tôt après l'ouverture ou le renvoi précédent. */
-internal class ConfirmEmailModel(private val api: SerelinaApi, private val email: String) : FormModel<Unit>() {
-    val wait = ResendWait(viewModelScope)
+/**
+ * Le renvoi de l'e-mail de confirmation, une minute au plus tôt après l'envoi précédent.
+ *
+ * [sent] est faux quand aucun e-mail ne vient de partir (Connexion avec une adresse non confirmée) : rien à attendre.
+ */
+internal class ConfirmEmailModel(private val api: SerelinaApi, private val email: String, sent: Boolean = true) : FormModel<Unit>() {
+    val emailResend = EmailResend(viewModelScope)
 
-    /** Le dernier renvoi a réussi. */
-    var resent by mutableStateOf(false)
+    /** Un renvoi a réussi depuis l'ouverture. Reste vrai si un renvoi suivant échoue : ce lien-là est bien parti. */
+    var resentOnce by mutableStateOf(false)
         private set
 
     init {
-        wait.start()
+        if (sent) emailResend.wait.start()
     }
 
     fun resend() {
-        if (wait.seconds > 0) return
+        if (emailResend.wait.seconds > 0) return
         send {
-            resent = false
-            val result = api.resendVerification(email)
-            resent = result is ApiResult.Success
-            // Trop d'essais : un e-mail vient de partir, on attend aussi.
-            if (resent || (result.problem as? ApiProblem.Refused)?.code == ErrorCode.TOO_MANY_ATTEMPTS) wait.start()
+            val result = emailResend.attempt { api.resendVerification(email) }
+            if (result is ApiResult.Success) resentOnce = true
             result
         }
     }

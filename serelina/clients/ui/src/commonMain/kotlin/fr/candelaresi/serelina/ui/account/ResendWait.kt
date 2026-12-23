@@ -5,11 +5,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import fr.candelaresi.serelina.contract.ErrorCode
+import fr.candelaresi.serelina.ui.api.ApiResult
+import fr.candelaresi.serelina.ui.api.problem
+import fr.candelaresi.serelina.ui.api.refusal
 import fr.candelaresi.serelina.ui.components.InfoNote
 import fr.candelaresi.serelina.ui.components.SecondaryButton
 import fr.candelaresi.serelina.ui.resources.Res
@@ -42,6 +47,27 @@ internal class ResendWait(private val scope: CoroutineScope) {
                 seconds--
             }
         }
+    }
+}
+
+/** Le renvoi d'un e-mail depuis un écran : l'attente, et la confirmation du dernier renvoi. */
+internal class EmailResend(scope: CoroutineScope) {
+    val wait = ResendWait(scope)
+
+    /** Le dernier renvoi a réussi. */
+    var resent by mutableStateOf(false)
+        private set
+
+    /** La confirmation ne reste affichée que le temps de l'attente suivante. */
+    val confirmed get() = resent && wait.seconds > 0
+
+    suspend fun <T> attempt(call: suspend () -> ApiResult<T>): ApiResult<T> {
+        resent = false
+        val result = call()
+        resent = result is ApiResult.Success
+        // Trop d'essais : un e-mail vient de partir, on attend aussi.
+        if (resent || result.problem.refusal == ErrorCode.TOO_MANY_ATTEMPTS) wait.start()
+        return result
     }
 }
 

@@ -16,6 +16,7 @@ import androidx.navigation3.ui.NavDisplay
 import fr.candelaresi.serelina.ui.links.AppLink
 import fr.candelaresi.serelina.ui.live.FollowWhileVisible
 import fr.candelaresi.serelina.ui.navigation.entryDecorators
+import fr.candelaresi.serelina.ui.platform.AppLanguage
 import fr.candelaresi.serelina.ui.platform.AppPlatform
 import fr.candelaresi.serelina.ui.platform.LocalSettings
 import fr.candelaresi.serelina.ui.platform.SettingKeys
@@ -23,7 +24,6 @@ import fr.candelaresi.serelina.ui.platform.currentLanguage
 import fr.candelaresi.serelina.ui.platform.provideLanguage
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme
 import fr.candelaresi.serelina.ui.theme.ThemeMode
-import fr.candelaresi.serelina.ui.welcome.AppLanguage
 import fr.candelaresi.serelina.ui.welcome.LanguageChoice
 import fr.candelaresi.serelina.ui.welcome.OpeningScreen
 

@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import fr.candelaresi.serelina.ui.account.accountProblemText
 import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.ListDivider
 import fr.candelaresi.serelina.ui.components.PrimaryButton
@@ -25,6 +24,7 @@ import fr.candelaresi.serelina.ui.flow.FlowScreen
 import fr.candelaresi.serelina.ui.flow.FlowStep
 import fr.candelaresi.serelina.ui.flow.OnDone
 import fr.candelaresi.serelina.ui.flow.ProblemNote
+import fr.candelaresi.serelina.ui.flow.flowProblemText
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.feature_bottle
 import fr.candelaresi.serelina.ui.resources.feature_breastfeeding
@@ -70,7 +70,7 @@ internal fun FeaturesScreen(model: FeaturesModel, firstSteps: Boolean, onBack: (
         step = FlowStep.Features.takeIf { firstSteps },
         footer = {
             // Au-dessus du bouton : sous les interrupteurs, l'échec serait hors de l'écran.
-            model.problem?.let { ProblemNote(accountProblemText(it)) }
+            model.problem?.let { ProblemNote(flowProblemText(it)) }
             PrimaryButton(
                 stringResource(Res.string.flow_continue),
                 { model.confirm(chosen) },

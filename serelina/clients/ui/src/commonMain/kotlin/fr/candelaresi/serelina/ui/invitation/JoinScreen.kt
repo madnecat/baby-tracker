@@ -25,9 +25,9 @@ import fr.candelaresi.serelina.ui.links.AppLink
 import fr.candelaresi.serelina.ui.platform.Device
 import fr.candelaresi.serelina.ui.platform.ScanResult
 import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.flow_continue
 import fr.candelaresi.serelina.ui.resources.ic_qr_code
 import fr.candelaresi.serelina.ui.resources.join_camera_unavailable
-import fr.candelaresi.serelina.ui.resources.join_continue
 import fr.candelaresi.serelina.ui.resources.join_intro
 import fr.candelaresi.serelina.ui.resources.join_link
 import fr.candelaresi.serelina.ui.resources.join_not_serelina
@@ -75,7 +75,7 @@ internal fun JoinScreen(device: Device, onBack: () -> Unit, onLink: (AppLink) ->
         onBack,
         footer = {
             // Le bouton principal de l'écran est le scanner, quand il existe.
-            val label = stringResource(Res.string.join_continue)
+            val label = stringResource(Res.string.flow_continue)
             if (device.canScan) SecondaryButton(label, submit, Modifier.fillMaxWidth(), enabled = filled)
             else PrimaryButton(label, submit, Modifier.fillMaxWidth(), enabled = filled)
         },

@@ -8,10 +8,10 @@ import fr.candelaresi.serelina.ui.components.PrimaryButton
 import fr.candelaresi.serelina.ui.flow.FlowMessage
 import fr.candelaresi.serelina.ui.flow.FlowScreen
 import fr.candelaresi.serelina.ui.resources.Res
-import fr.candelaresi.serelina.ui.resources.changed_continue
 import fr.candelaresi.serelina.ui.resources.changed_detail
 import fr.candelaresi.serelina.ui.resources.changed_message
 import fr.candelaresi.serelina.ui.resources.changed_title
+import fr.candelaresi.serelina.ui.resources.flow_continue
 import fr.candelaresi.serelina.ui.resources.ic_check
 import org.jetbrains.compose.resources.stringResource
 
@@ -19,7 +19,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun PasswordChangedScreen(onContinue: () -> Unit) = FlowScreen(
     stringResource(Res.string.changed_title),
-    footer = { PrimaryButton(stringResource(Res.string.changed_continue), onContinue, Modifier.fillMaxWidth()) },
+    footer = { PrimaryButton(stringResource(Res.string.flow_continue), onContinue, Modifier.fillMaxWidth()) },
 ) {
     FlowMessage(
         Res.drawable.ic_check,

@@ -21,12 +21,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.components.Icon
+import fr.candelaresi.serelina.ui.platform.AppLanguage
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_check
 import fr.candelaresi.serelina.ui.resources.ic_chevron_down
@@ -36,20 +36,7 @@ import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
-import io.ktor.client.call.body
 import org.jetbrains.compose.resources.stringResource
-
-/** Les langues de l'app, chacune dans la sienne. C-213 (Langues) ajoutera les autres. */
-internal enum class AppLanguage(val code: String, val label: String) {
-    English("en", "English"),
-    French("fr", "Français"),
-    ;
-
-    companion object {
-        /** L'anglais pour une langue que l'app n'a pas : c'est aussi celle de ses textes par défaut. */
-        fun of(code: String) = entries.find { it.code == code } ?: English
-    }
-}
 
 internal class LanguageChoice(val current: AppLanguage, val onChange: (AppLanguage) -> Unit)
 

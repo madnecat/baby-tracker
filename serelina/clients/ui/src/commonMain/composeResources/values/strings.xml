@@ -2,7 +2,6 @@
 <!-- Anglais : la langue par défaut. Le français est dans values-fr. Les autres langues : C-213 (langues). -->
 <resources>
     <string name="app_name">Serelina</string>
-    <string name="server_retry">Try again</string>
     <!-- Lus par le lecteur d'écran, dans les composants. -->
     <string name="action_close">Close</string>
     <string name="action_increase">Increase</string>

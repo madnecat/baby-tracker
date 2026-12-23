@@ -14,17 +14,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import fr.candelaresi.serelina.contract.PublicAnnouncement
-import fr.candelaresi.serelina.ui.api.ApiResult
-import fr.candelaresi.serelina.ui.api.SerelinaApi
 import fr.candelaresi.serelina.ui.components.Icon
 import fr.candelaresi.serelina.ui.components.IconAction
-import fr.candelaresi.serelina.ui.platform.LocalSettings
-import fr.candelaresi.serelina.ui.platform.SettingKeys
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.action_close
 import fr.candelaresi.serelina.ui.resources.ic_info
@@ -33,28 +26,7 @@ import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
-import io.ktor.client.call.body
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-
-/** L'annonce en cours, sauf si on l'a fermée sur cet appareil. Une annonce modifiée change d'`id` : elle revient. */
-internal class AnnouncementModel(private val api: SerelinaApi, private val settings: LocalSettings, language: AppLanguage) : ViewModel() {
-    var announcement by mutableStateOf<PublicAnnouncement?>(null)
-        private set
-
-    init {
-        viewModelScope.launch {
-            // Sans réponse, rien : l'écran de bienvenue marche sans elle.
-            val current = (api.announcement(language.code) as? ApiResult.Success)?.value?.announcement
-            announcement = current?.takeIf { it.id != settings.read(SettingKeys.CLOSED_ANNOUNCEMENT) }
-        }
-    }
-
-    fun close() {
-        announcement?.let { settings.write(SettingKeys.CLOSED_ANNOUNCEMENT, it.id) }
-        announcement = null
-    }
-}
 
 /** La bannière (planche H1.19), de la couleur du texte autour d'elle : Crème sur le dégradé. */
 @Composable

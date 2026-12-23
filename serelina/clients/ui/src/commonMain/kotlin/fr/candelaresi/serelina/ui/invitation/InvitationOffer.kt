@@ -14,7 +14,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.candelaresi.serelina.contract.InvitationInspectResponse
-import fr.candelaresi.serelina.ui.account.accountProblemText
 import fr.candelaresi.serelina.ui.components.Avatar
 import fr.candelaresi.serelina.ui.components.AvatarSize
 import fr.candelaresi.serelina.ui.components.Card
@@ -23,6 +22,7 @@ import fr.candelaresi.serelina.ui.components.SecondaryButton
 import fr.candelaresi.serelina.ui.flow.FlowMessage
 import fr.candelaresi.serelina.ui.flow.FlowScreen
 import fr.candelaresi.serelina.ui.flow.ProblemNote
+import fr.candelaresi.serelina.ui.flow.flowProblemText
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_users
 import fr.candelaresi.serelina.ui.resources.invitation_accept
@@ -82,7 +82,7 @@ internal fun InvitationOffer(
         }
     }
     RoleCard(invitation.role)
-    model.problem?.let { ProblemNote(accountProblemText(it)) }
+    model.problem?.let { ProblemNote(flowProblemText(it)) }
 }
 
 @Composable

@@ -26,6 +26,8 @@
     <string name="confirm_title">Confirmer l’adresse</string>
     <string name="confirm_sent">Un lien de confirmation vient d’être envoyé à %1$s</string>
     <string name="confirm_detail">Le lien ouvre Serelina et termine la création du compte. Valable 24 h.</string>
+    <string name="confirm_unverified">L’adresse %1$s n’est pas encore confirmée.</string>
+    <string name="confirm_unverified_detail">Renvoyer l’e-mail pour recevoir un nouveau lien, valable 24 h.</string>
     <string name="confirm_open_mail">Ouvrir la messagerie</string>
     <string name="confirm_resend">Renvoyer l’e-mail</string>
     <string name="confirm_resent">E-mail renvoyé.</string>
@@ -35,7 +37,6 @@
     <string name="verify_expired_title">Lien de confirmation expiré</string>
     <string name="verify_expired">Ce lien n’est plus valable : il a déjà servi ou date de plus de 24 heures.</string>
     <string name="verify_login">Se connecter</string>
-    <string name="retry_action">Réessayer</string>
     <string name="forgot_title">Mot de passe oublié</string>
     <string name="forgot_intro">Un lien pour choisir un nouveau mot de passe sera envoyé à cette adresse.</string>
     <string name="forgot_from_login">Repris de l’écran de connexion.</string>
@@ -54,7 +55,6 @@
     <string name="changed_title">Mot de passe modifié</string>
     <string name="changed_message">Vous êtes connecté sur cet appareil.</string>
     <string name="changed_detail">Par sécurité, vos autres appareils ont été déconnectés.</string>
-    <string name="changed_continue">Continuer</string>
     <string name="expired_title">Lien expiré</string>
     <string name="expired_message">Ce lien n’est plus valable : il a déjà servi ou date de plus d’une heure.</string>
     <string name="expired_new_link">Recevoir un nouveau lien</string>

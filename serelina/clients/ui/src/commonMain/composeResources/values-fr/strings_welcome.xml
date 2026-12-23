@@ -8,6 +8,7 @@
     <string name="welcome_invitation">Une invitation ? Scanner le QR code</string>
     <string name="language">Langue</string>
     <string name="flow_back">Retour</string>
+    <string name="flow_retry">Réessayer</string>
     <string name="flow_skip">Passer</string>
     <string name="flow_continue">Continuer</string>
     <string name="flow_finish">Terminer</string>
