@@ -59,15 +59,19 @@ fun main() {
 
         val random = Random(2026)
         val now = Instant.now().truncatedTo(ChronoUnit.MINUTES)
-        var t = now.minus(Duration.ofDays(7))
+        // La semaine se déroule à rebours depuis maintenant : la dernière tétée est d'il y a 3 h, donc elle tombe
+        // aujourd'hui (sauf chargement entre minuit et 3 h, où elle tombe la veille) et rien ne dépasse l'heure actuelle. Sans ça, les dernières saisies
+        // pouvaient dater d'hier et l'écran Aujourd'hui serait vide.
+        val debutSemaine = now.minus(Duration.ofDays(7))
+        var t = now.minus(Duration.ofHours(3))
         var cote = "left"
-        while (t.isBefore(now.minus(Duration.ofMinutes(30)))) {
+        while (t.isAfter(debutSemaine)) {
             data.uneTetee(foyer, bebe, debut = t, fin = t.plusSeconds((10 + random.nextInt(15)) * 60L), premierCote = cote)
             cote = if (cote == "left") "right" else "left"
             if (random.nextInt(3) == 0) data.uneCouche(foyer, bebe, debut = t.plusSeconds(25 * 60), sale = random.nextBoolean())
             if (random.nextInt(4) == 0) data.unBiberon(foyer, bebe, debut = t.plusSeconds(60 * 60), volumeMl = 60 + 10 * random.nextInt(6))
             data.unSommeil(foyer, bebe, debut = t.plusSeconds(35 * 60), fin = t.plusSeconds((35 + 40 + random.nextInt(80)) * 60L))
-            t = t.plus(Duration.ofMinutes(150L + random.nextInt(60)))
+            t = t.minus(Duration.ofMinutes(150L + random.nextInt(60)))
         }
 
         val vitamineD = data.unMedicament(foyer, bebe, nom = "Vitamine D", intervalleMinutes = null, max24h = 1, quotidien = true)
