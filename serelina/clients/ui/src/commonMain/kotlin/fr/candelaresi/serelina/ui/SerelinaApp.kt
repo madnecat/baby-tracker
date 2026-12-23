@@ -12,6 +12,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.compose.serialization.serializers.SnapshotStateListSerializer
+import fr.candelaresi.serelina.ui.live.FollowWhileVisible
 import fr.candelaresi.serelina.ui.navigation.entryDecorators
 import fr.candelaresi.serelina.ui.platform.AppPlatform
 import fr.candelaresi.serelina.ui.provisional.ConnectionScreen

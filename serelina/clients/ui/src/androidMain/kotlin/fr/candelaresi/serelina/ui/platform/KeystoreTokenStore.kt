@@ -28,8 +28,8 @@ internal class KeystoreTokenStore(context: Context) : TokenStore {
 
     override fun read(): String? {
         val stored = preferences.getString(PREFERENCE, null) ?: return null
-        // Une clé perdue ou un fichier abîmé ne se répare pas : la personne se reconnecte.
-        return vault { decrypt(Base64.decode(stored, Base64.NO_WRAP)) }.also { if (it == null) clear() }
+        // Illisible, on le laisse : le coffre répond parfois au lancement suivant. Une nouvelle connexion l'écrase.
+        return vault { decrypt(Base64.decode(stored, Base64.NO_WRAP)) }
     }
 
     override fun write(token: String) {

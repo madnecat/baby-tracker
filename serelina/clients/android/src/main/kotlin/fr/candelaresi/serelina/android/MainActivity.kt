@@ -26,7 +26,7 @@ class MainActivity : ComponentActivity() {
             else SCREEN_ORIENTATION_UNSPECIFIED
         // Avant le premier affichage : les icônes de l'écran de bienvenue.
         drawUnderBars(SystemBars.Welcome)
-        val platform = androidPlatform(this, BuildConfig.API_URL, testBuild = BuildConfig.DEBUG)
+        val platform = androidPlatform(this, BuildConfig.TEST_API_URL)
         setContent { SerelinaApp(platform, onSystemBars = ::drawUnderBars) }
     }
 

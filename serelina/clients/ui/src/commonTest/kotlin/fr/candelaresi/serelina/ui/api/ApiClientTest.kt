@@ -15,7 +15,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
@@ -84,12 +83,5 @@ class ApiClientTest {
         while (server.requests.isEmpty()) yield()
         screen.cancelAndJoin()
         assertFalse(answered)
-    }
-
-    @Test
-    fun un_chemin_se_remplit_dans_l_ordre_et_encode_ses_valeurs() {
-        assertEquals("/v1/households/h/persons/a%2Fb", ApiPaths.HOUSEHOLD_PERSON.with("h", "a/b"))
-        assertFailsWith<NoSuchElementException> { ApiPaths.HOUSEHOLD_PERSON.with("h") }
-        assertFailsWith<IllegalArgumentException> { ApiPaths.HOUSEHOLD.with("h", "p") }
     }
 }

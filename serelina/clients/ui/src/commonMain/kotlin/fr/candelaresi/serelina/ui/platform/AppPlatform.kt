@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.ui.platform
 
 import io.ktor.client.HttpClient
+import io.ktor.http.Url
 
 /** L'API en ligne (docs/v1/architecture.md). Une version de test ne lui parle jamais : elle y créerait de vrais comptes. */
 const val PRODUCTION_API = "https://api-serelina.candelaresi.fr"
@@ -23,13 +24,19 @@ class AppPlatform internal constructor(
     internal val httpClient: () -> HttpClient,
 ) {
     init {
-        require(!testBuild || apiBaseUrl != PRODUCTION_API) { "Une version de test ne doit pas parler à l'API en ligne." }
+        require(!testBuild || Url(apiBaseUrl).host != Url(PRODUCTION_API).host) { "Une version de test ne doit pas parler à l'API en ligne." }
+    }
+
+    /** Dans une version de test, laisse une trace d'un échec avalé : une erreur de code ressemble sinon à une panne de réseau. */
+    internal fun trace(failure: Throwable) {
+        // Le nom seulement : le message peut citer la réponse du serveur, donc des données de santé.
+        if (testBuild) println("Serelina, appel échoué : ${failure::class.simpleName}")
     }
 }
 
 /** Le jeton de session, gardé d'un lancement à l'autre dans le stockage sécurisé du téléphone. */
 internal interface TokenStore {
-    /** `null` s'il n'y en a pas, ou s'il n'est plus lisible : la personne se reconnecte. */
+    /** `null` s'il n'y en a pas, ou s'il n'est pas lisible cette fois-ci. */
     fun read(): String?
     fun write(token: String)
     fun clear()

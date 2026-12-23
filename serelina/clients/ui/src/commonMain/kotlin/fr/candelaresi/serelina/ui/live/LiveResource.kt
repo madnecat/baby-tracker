@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.ui.live
 
+import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.contract.LiveKind
 import fr.candelaresi.serelina.contract.LiveNotice
 import fr.candelaresi.serelina.ui.api.ApiProblem
@@ -21,8 +22,7 @@ import kotlinx.coroutines.launch
 internal data class Resource<out T>(val value: T? = null, val problem: ApiProblem? = null)
 
 /**
- * La réponse d'un appel, tenue à jour par le temps réel. À créer dans le `ViewModel` de l'écran, avec son
- * `viewModelScope`.
+ * La réponse d'un appel, tenue à jour par le temps réel. Se crée par [LiveUpdates.resource].
  *
  * @param concerns les avis qui changent cette réponse. `ready` compte toujours : pendant une coupure, on a pu en manquer.
  */
@@ -54,5 +54,9 @@ internal class LiveResource<T>(
 
 private fun <T> Resource<T>.after(result: ApiResult<T>): Resource<T> = when (result) {
     is ApiResult.Success -> Resource(result.value)
-    is ApiResult.Failure -> copy(problem = result.problem)
+    // Plus le droit de la voir, ou plus rien à voir : ne pas la garder à l'écran.
+    is ApiResult.Failure -> if (result.problem.endsAccess) Resource(problem = result.problem) else copy(problem = result.problem)
 }
+
+private val ApiProblem.endsAccess: Boolean
+    get() = this is ApiProblem.Refused && code in setOf(ErrorCode.UNAUTHENTICATED, ErrorCode.FORBIDDEN_ROLE, ErrorCode.NOT_FOUND)

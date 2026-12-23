@@ -4,14 +4,12 @@ import fr.candelaresi.serelina.contract.ApiJson
 import fr.candelaresi.serelina.contract.ApiPaths
 import fr.candelaresi.serelina.contract.LiveNotice
 import fr.candelaresi.serelina.ui.api.ApiClient
+import fr.candelaresi.serelina.ui.api.catchingFailures
 import fr.candelaresi.serelina.ui.api.with
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.serialization.SerializationException
 
@@ -23,27 +21,24 @@ internal fun interface LiveSocket {
 }
 
 /** La vraie : `GET /v1/households/{h}/live`. */
-internal class ApiLiveSocket(private val client: ApiClient) : LiveSocket {
-    override suspend fun listen(householdId: String, onNotice: suspend (LiveNotice) -> Unit) = try {
-        coroutineScope {
-            // Le serveur parle le premier : sans message, la connexion ne s'est pas ouverte.
-            val giveUp = launch {
-                delay(READY_TIMEOUT_MILLIS)
-                error("Pas de premier message")
-            }
-            client.webSocket(ApiPaths.HOUSEHOLD_LIVE.with(householdId)) {
-                for (frame in incoming) {
-                    giveUp.cancel()
-                    (frame as? Frame.Text)?.let { readNotice(it.readText()) }?.let { onNotice(it) }
-                }
-            }
-            giveUp.cancel()
+internal class ApiLiveSocket(private val client: ApiClient, private val trace: (Throwable) -> Unit) : LiveSocket {
+    override suspend fun listen(householdId: String, onNotice: suspend (LiveNotice) -> Unit) =
+        // Un refus ou une coupure : le navigateur n'en dit pas la raison, `LiveUpdates` la demande par un autre appel.
+        catchingFailures({ listenUntilClosed(householdId, onNotice) }, trace)
+
+    private suspend fun listenUntilClosed(householdId: String, onNotice: suspend (LiveNotice) -> Unit) = coroutineScope {
+        // Le serveur parle le premier : sans message, la connexion ne s'est pas ouverte.
+        val giveUp = launch {
+            delay(READY_TIMEOUT_MILLIS)
+            error("Pas de premier message")
         }
-    } catch (_: CancellationException) {
-        // Annulés, nous laissons passer ; sinon, c'est la connexion qui est tombée.
-        currentCoroutineContext().ensureActive()
-    } catch (_: Throwable) {
-        // Le refus ou la coupure : le navigateur n'en dit pas la raison, `LiveUpdates` la demande donc par un autre appel.
+        client.webSocket(ApiPaths.HOUSEHOLD_LIVE.with(householdId)) {
+            for (frame in incoming) {
+                giveUp.cancel()
+                (frame as? Frame.Text)?.let { readNotice(it.readText()) }?.let { onNotice(it) }
+            }
+        }
+        giveUp.cancel()
     }
 }
 

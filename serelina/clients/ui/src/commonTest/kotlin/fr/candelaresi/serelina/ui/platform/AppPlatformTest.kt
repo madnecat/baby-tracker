@@ -13,6 +13,7 @@ class AppPlatformTest {
     @Test
     fun une_version_de_test_refuse_l_api_en_ligne() {
         assertFailsWith<IllegalArgumentException> { platform(PRODUCTION_API, testBuild = true) }
+        assertFailsWith<IllegalArgumentException> { platform("$PRODUCTION_API/", testBuild = true) }
         platform(PRODUCTION_API, testBuild = false)
         platform("http://localhost:8090", testBuild = true)
     }

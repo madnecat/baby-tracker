@@ -86,6 +86,36 @@ class AccountSessionTest {
     }
 
     @Test
+    fun sur_le_web_non_plus_ou_il_n_y_a_pas_de_jeton_a_comparer() = runTest {
+        val late = CompletableDeferred<Unit>()
+        val server = FakeServer(clientName = null) { request ->
+            if (request.url.encodedPath.endsWith("/me")) {
+                late.await()
+                unauthenticated()
+            } else {
+                session(token = null)
+            }
+        }
+        val session = AccountSession(server.client)
+        val refresh = launch { session.refresh() }
+        while (server.requests.isEmpty()) yield()
+        session.login("camille@example.test", "secret")
+        late.complete(Unit)
+        refresh.join()
+        assertEquals(SessionState.SignedIn(me()), session.state.value)
+    }
+
+    @Test
+    fun deconnecte_une_panne_garde_le_formulaire_de_connexion() = runTest {
+        val server = FakeServer { unauthenticated() }
+        val session = AccountSession(server.client)
+        session.refresh()
+        server.answer = { throw Error("hors ligne") }
+        session.refresh()
+        assertEquals(SessionState.SignedOut, session.state.value)
+    }
+
+    @Test
     fun se_deconnecter_efface_le_jeton_sauf_en_cas_de_panne() = runTest {
         val server = FakeServer { session("jeton") }
         val session = AccountSession(server.client)

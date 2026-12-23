@@ -61,6 +61,7 @@ Chaque code renvoie à une carte du backlog (`backlog.md`). B = backend et cadra
 | C-214 | stores : assets et publication |
 | C-216 | accès à l'API côté app |
 | C-217 | administration web (proposée) |
+| C-218 | données de démonstration pour les apps |
 | P-01 | rendez-vous |
 | P-08 | CodeQL |
 

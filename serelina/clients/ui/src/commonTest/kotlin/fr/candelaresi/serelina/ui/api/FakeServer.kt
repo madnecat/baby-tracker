@@ -18,11 +18,15 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 
 /** Un serveur joué par `MockEngine`, comme un `HttpMessageHandler` de test en .NET. [answer] se change en cours de test. */
-internal class FakeServer(storedToken: String? = null, var answer: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData) {
+internal class FakeServer(
+    storedToken: String? = null,
+    clientName: String? = ApiHeaders.CLIENT_IOS,
+    var answer: suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData,
+) {
     val requests = mutableListOf<HttpRequestData>()
     val tokens = MemoryTokenStore(storedToken)
     val client = ApiClient(
-        AppPlatform("https://api.example.test", testBuild = true, ApiHeaders.CLIENT_IOS, tokens) {
+        AppPlatform("https://api.example.test", testBuild = true, clientName, tokens) {
             HttpClient(
                 MockEngine { request ->
                     requests += request
@@ -64,5 +68,5 @@ internal fun me(householdId: String = "foyer-1") = MeResponse(
 internal fun MockRequestHandleScope.me(householdId: String = "foyer-1") =
     json(ApiJson.encodeToString(fr.candelaresi.serelina.ui.api.me(householdId)))
 
-internal fun MockRequestHandleScope.session(token: String) =
+internal fun MockRequestHandleScope.session(token: String?) =
     json(ApiJson.encodeToString(SessionResponse(token, fr.candelaresi.serelina.ui.api.me())))

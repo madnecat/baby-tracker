@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.ui.live
 
+import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.contract.LiveKind
 import fr.candelaresi.serelina.contract.LiveNotice
 import fr.candelaresi.serelina.ui.api.ApiProblem
@@ -62,5 +63,16 @@ class LiveResourceTest {
         resource.reload()
         runCurrent()
         assertEquals(Resource(7, ApiProblem.Unreachable), resource.state.value)
+    }
+
+    @Test
+    fun un_droit_perdu_efface_la_derniere_reponse() = runTest {
+        val forbidden = ApiProblem.Refused(ErrorCode.FORBIDDEN_ROLE, 403)
+        var allowed = true
+        val resource = resource { if (allowed) ApiResult.Success(7) else ApiResult.Failure(forbidden) }
+        allowed = false
+        resource.reload()
+        runCurrent()
+        assertEquals(Resource(problem = forbidden), resource.state.value)
     }
 }

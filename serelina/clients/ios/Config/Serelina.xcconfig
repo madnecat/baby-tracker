@@ -12,5 +12,5 @@ SERELINA_BUNDLE_ID = fr.candelaresi.serelina
 // commentaire.
 SERELINA_TEST_API_URL[config=Debug] = http:/$()/localhost:8090
 
-// Les réglages propres à chaque Mac, jamais commités. Ton équipe de signature Apple, propre à chaque Mac et jamais commitée : voir Signature.local.xcconfig.exemple.
+// Les réglages propres à chaque Mac, jamais commités : voir Signature.local.xcconfig.exemple.
 #include? "Signature.local.xcconfig"

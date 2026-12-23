@@ -23,27 +23,23 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 
 private const val TIMEOUT_MILLIS = 10_000L
 
-/** Une connexion temps réel muette depuis deux fois ce délai est fermée. Sans effet sur le web, qui ne le permet pas. */
-private const val PING_MILLIS = 20_000L
+/** Vérifie à ce rythme que la connexion temps réel vit encore. Android le règle à part ; le web ne le permet pas. */
+internal const val LIVE_PING_MILLIS = 20_000L
 
 /**
  * Le transport commun à tous les appels : adresse, en-têtes, jeton, JSON, et l'échec traduit en [ApiProblem].
  *
- * `HttpClient` est celui de Ktor, l'équivalent de `HttpClient` en .NET ; ce fichier joue le rôle d'un `DelegatingHandler`.
+ * `HttpClient` est celui de Ktor, l'équivalent de `HttpClient` en .NET ; cette classe est un client typé (`AddHttpClient<T>`).
  */
 internal class ApiClient(private val platform: AppPlatform) : AutoCloseable {
     private val engine = platform.httpClient()
 
-    @PublishedApi
-    internal val http = engine.config {
+    private val http = engine.config {
         // Un refus est une réponse à lire, pas une exception.
         expectSuccess = false
         install(ContentNegotiation) { json(ApiJson) }
@@ -51,7 +47,7 @@ internal class ApiClient(private val platform: AppPlatform) : AutoCloseable {
             requestTimeoutMillis = TIMEOUT_MILLIS
             connectTimeoutMillis = TIMEOUT_MILLIS
         }
-        install(WebSockets) { pingIntervalMillis = PING_MILLIS }
+        install(WebSockets) { pingIntervalMillis = LIVE_PING_MILLIS }
         defaultRequest {
             url(platform.apiBaseUrl)
             // Exigé sur les écritures ; sur une lecture, il ne change rien (api.md, « Authentification »).
@@ -67,9 +63,18 @@ internal class ApiClient(private val platform: AppPlatform) : AutoCloseable {
     /** Prévenu quand le serveur ne reconnaît plus la session. */
     var onSessionLost: () -> Unit = {}
 
+    /** Change à chaque connexion et déconnexion : une réponse demandée avant ne compte plus. Le jeton n'y suffit pas, le web n'en a pas. */
+    var sessionNumber = 0
+        private set
+
     fun keepToken(token: String?) {
+        sessionNumber++
+        when {
+            token != null -> platform.tokens.write(token)
+            // Sans jeton en main, celui du coffre n'a peut-être pas pu être lu cette fois-ci : ne pas le perdre.
+            this.token != null -> platform.tokens.clear()
+        }
         this.token = token
-        if (token == null) platform.tokens.clear() else platform.tokens.write(token)
     }
 
     suspend inline fun <reified R> get(path: String): ApiResult<R> = call(HttpMethod.Get, path)
@@ -106,37 +111,36 @@ internal class ApiClient(private val platform: AppPlatform) : AutoCloseable {
         http.webSocket(platform.apiBaseUrl.replaceFirst("http", "ws") + path, request = { authorize() }, block = use)
     }
 
-    fun HttpRequestBuilder.authorize() {
+    private fun HttpRequestBuilder.authorize() {
         token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
     }
 
-    inline fun <reified B> HttpRequestBuilder.json(body: B) {
+    private inline fun <reified B> HttpRequestBuilder.json(body: B) {
         contentType(ContentType.Application.Json)
         setBody(body)
     }
 
-    suspend fun <R> send(request: suspend () -> HttpResponse, read: suspend (HttpResponse) -> R): ApiResult<R> {
-        val sentToken = token
-        val response = attempt(ApiProblem.Unreachable, request).also { if (it is ApiResult.Failure) return it } as ApiResult.Success
-        if (response.value.status.isSuccess()) return attempt(ApiProblem.Unreadable) { read(response.value) }
+    private suspend fun <R> send(request: suspend () -> HttpResponse, read: suspend (HttpResponse) -> R): ApiResult<R> {
+        val askedIn = sessionNumber
+        val response = when (val answer = attempt(ApiProblem.Unreachable, request)) {
+            is ApiResult.Success -> answer.value
+            is ApiResult.Failure -> return answer
+        }
+        if (response.status.isSuccess()) return attempt(ApiProblem.Unreadable) { read(response) }
 
-        val refusal = refusal(response.value)
-        // Une réponse en retard à l'ancien jeton ne doit pas fermer la session qu'on vient d'ouvrir.
-        if (refusal.code == ErrorCode.UNAUTHENTICATED && token == sentToken) onSessionLost()
+        val refusal = when (val body = attempt(ApiProblem.Unreachable) { refusal(response) }) {
+            is ApiResult.Success -> body.value
+            is ApiResult.Failure -> return body
+        }
+        if (refusal.code == ErrorCode.UNAUTHENTICATED && askedIn == sessionNumber) onSessionLost()
         return ApiResult.Failure(refusal)
     }
 
-    private suspend fun <T> attempt(problem: ApiProblem, action: suspend () -> T): ApiResult<T> = try {
-        ApiResult.Success(action())
-    } catch (e: CancellationException) {
-        // L'écran s'est fermé pendant l'appel (`OperationCanceledException` en .NET) : à laisser passer. Mais Ktor
-        // annule aussi l'appel quand le réseau tombe : alors, nous ne sommes pas annulés, et c'est une panne.
-        currentCoroutineContext().ensureActive()
-        ApiResult.Failure(problem)
-    } catch (_: Throwable) {
-        // `Throwable` et pas `Exception` : sur le web, une panne de réseau arrive sous forme de `Error`.
-        ApiResult.Failure(problem)
-    }
+    private suspend fun <T> attempt(problem: ApiProblem, action: suspend () -> T): ApiResult<T> =
+        catchingFailures({ ApiResult.Success(action()) }) {
+            platform.trace(it)
+            ApiResult.Failure(problem)
+        }
 
     override fun close() {
         http.close()

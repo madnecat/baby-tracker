@@ -1,11 +1,6 @@
 package fr.candelaresi.serelina.ui
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
 import fr.candelaresi.serelina.ui.api.AccountSession
 import fr.candelaresi.serelina.ui.api.ApiClient
 import fr.candelaresi.serelina.ui.api.SerelinaApi
@@ -24,16 +19,7 @@ internal class AppModel(platform: AppPlatform) : ViewModel() {
     private val client = ApiClient(platform)
     val api = SerelinaApi(client)
     val session = AccountSession(client)
-    val live = LiveUpdates(session, ApiLiveSocket(client))
+    val live = LiveUpdates(session, ApiLiveSocket(client, platform::trace))
 
     override fun onCleared() = client.close()
-}
-
-/** Temps réel au premier plan seulement : en arrière-plan il s'arrête, et au retour tout se recharge. */
-@Composable
-internal fun FollowWhileVisible(live: LiveUpdates) {
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(lifecycle, live) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { live.run() }
-    }
 }

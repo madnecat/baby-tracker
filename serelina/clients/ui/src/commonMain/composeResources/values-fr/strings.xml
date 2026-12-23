@@ -25,6 +25,6 @@
     <string name="problem_unavailable">Serelina est momentanément indisponible. Réessayez dans un instant.</string>
     <string name="problem_too_many">Trop d’essais. Réessayez un peu plus tard.</string>
     <string name="problem_forbidden">Votre rôle dans ce foyer ne permet pas cette action.</string>
-    <string name="problem_not_found">Introuvable. Peut-être supprimé entre-temps.</string>
-    <string name="problem_other">Quelque chose n’a pas marché. Réessayez.</string>
+    <string name="problem_not_found">Cet élément n’existe plus.</string>
+    <string name="problem_other">Une erreur est survenue. Réessayez.</string>
 </resources>

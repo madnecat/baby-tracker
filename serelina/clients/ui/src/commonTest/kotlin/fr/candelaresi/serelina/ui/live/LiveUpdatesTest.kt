@@ -9,12 +9,12 @@ import fr.candelaresi.serelina.ui.api.me
 import fr.candelaresi.serelina.ui.api.unauthenticated
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -87,13 +87,13 @@ class LiveUpdatesTest {
     }
 
     @Test
-    fun l_attente_double_jusqu_a_trente_secondes() {
-        // Un hasard toujours au plus haut.
-        val highest = object : Random() {
-            override fun nextBits(bitCount: Int) = (1 shl bitCount) - 1
-        }
-        val delays = listOf(0, 1, 2, 3, 4, 5, 50).map { retryDelay(it, highest).inWholeMilliseconds.plus(1) / 1000 }
-        assertEquals(listOf<Long>(1, 2, 4, 8, 16, 30, 30), delays)
-        assertTrue(retryDelay(0) >= 0.5.seconds)
+    fun sans_temps_reel_les_ecrans_se_rechargent_quand_meme() = runTest {
+        val session = AccountSession(FakeServer(storedToken = "jeton") { me() }.client)
+        val updates = LiveUpdates(session, socket)
+        val reload = async { updates.notices.first() }
+        backgroundScope.launch { updates.run() }
+        // Refusée avant son premier message.
+        socket.connections.receive().end.complete(Unit)
+        assertEquals(LiveKind.READY, reload.await().kind)
     }
 }

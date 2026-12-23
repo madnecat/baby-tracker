@@ -121,3 +121,12 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage.
 - Identifiant d'app
 - Réserver « Serelina » sur l'App Store et Google Play
 - Recherche de marque (TMview)
+
+### États de connexion (C-216, Accès à l'API côté app)
+
+L'app sait maintenant distinguer ces états, aucun n'est dessiné :
+
+- **C-204 (Écran Bienvenue, compte, onboarding, mot de passe oublié)** : l'ouverture, avant de savoir qui est connecté ; serveur injoignable à l'ouverture, avec « Réessayer » et sans proposer de se reconnecter ; panne pendant la connexion (H7.9).
+- **C-205 (Écran Aujourd'hui)**, qui sert de modèle aux autres : premier chargement ; échec sans rien à montrer ; dernière réponse gardée, avec la mention qu'elle n'est pas à jour.
+- **C-206 (Écran Saisie)** : saisie non enregistrée faute de réseau. Elle a pu passer quand même : renvoyer avec le même identifiant, l'API ne crée alors pas de doublon.
+- **C-210 (Écran Réglages)** : déconnexion impossible sans réseau, la personne reste connectée.
