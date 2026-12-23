@@ -23,7 +23,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: serelina-clients-ci-${{ github.ref }}
+  # Le type d'événement en plus : un merge n'annule pas une compilation de l'app iPhone lancée à la main.
+  group: serelina-clients-ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 defaults:
