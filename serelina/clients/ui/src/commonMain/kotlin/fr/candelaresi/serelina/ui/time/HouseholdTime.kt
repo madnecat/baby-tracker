@@ -2,6 +2,8 @@ package fr.candelaresi.serelina.ui.time
 
 import androidx.compose.runtime.Composable
 import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.days_long
+import fr.candelaresi.serelina.ui.resources.months_long
 import fr.candelaresi.serelina.ui.resources.months_short
 import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
@@ -27,4 +29,14 @@ internal fun shortDate(date: LocalDate): String = shortDateFormat()(date)
 internal fun shortDateFormat(): (LocalDate) -> String {
     val months = stringArrayResource(Res.array.months_short)
     return { "${it.day} ${months.getOrElse(it.month.ordinal) { "" }} ${it.year}" }
+}
+
+/** « Mercredi 2 septembre », au-dessus du titre d'Aujourd'hui. */
+@Composable
+internal fun longDate(date: LocalDate): String {
+    val days = stringArrayResource(Res.array.days_long)
+    val months = stringArrayResource(Res.array.months_long)
+    // Les tableaux se chargent : le temps d'une image, ils sont vides.
+    val day = days.getOrNull(date.dayOfWeek.ordinal) ?: return ""
+    return "$day ${date.day} ${months.getOrElse(date.month.ordinal) { "" }}"
 }

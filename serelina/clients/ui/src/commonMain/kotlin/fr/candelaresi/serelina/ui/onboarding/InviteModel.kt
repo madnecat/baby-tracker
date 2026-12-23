@@ -1,0 +1,71 @@
+package fr.candelaresi.serelina.ui.onboarding
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import fr.candelaresi.serelina.contract.CreateInvitationResponse
+import fr.candelaresi.serelina.ui.api.ApiProblem
+import fr.candelaresi.serelina.ui.api.ApiResult
+import fr.candelaresi.serelina.ui.api.SerelinaApi
+import fr.candelaresi.serelina.ui.api.problem
+import kotlinx.coroutines.launch
+
+/** L'ordre des deux segments, avec la valeur de l'API. */
+internal enum class InviteRole(val code: String) { Parent("parent"), Caregiver("caregiver") }
+
+/**
+ * L'invitation affichée : créée à l'ouverture, refaite à chaque changement de rôle.
+ *
+ * Une seule boucle parle au serveur, et un appel parti n'est jamais abandonné : deux changements rapides ne laissent
+ * donc pas deux invitations en attente.
+ */
+internal class InviteModel(private val api: SerelinaApi, private val householdId: String) : ViewModel() {
+    var role by mutableStateOf(InviteRole.Parent)
+        private set
+
+    /** `null` pendant la création, et après un échec. */
+    var invitation by mutableStateOf<CreateInvitationResponse?>(null)
+        private set
+    var problem by mutableStateOf<ApiProblem?>(null)
+        private set
+
+    /** Celle qui est en attente sur le serveur. */
+    private var pending: String? = null
+    private var working = false
+
+    init {
+        renew()
+    }
+
+    fun choose(role: InviteRole) {
+        if (role == this.role) return
+        this.role = role
+        renew()
+    }
+
+    /** Aussi « Réessayer ». */
+    fun renew() {
+        invitation = null
+        problem = null
+        if (working) return
+        working = true
+        viewModelScope.launch {
+            do {
+                val asked = role
+                // Un échec est sans conséquence : le lien expire de lui-même, et personne ne l'a vu.
+                pending?.let { api.cancelInvitation(householdId, it) }
+                pending = null
+                val result = api.createInvitation(householdId, asked.code)
+                if (result is ApiResult.Success) pending = result.value.id
+                // Le rôle a changé entre-temps : cette réponse ne sert pas.
+                if (asked == role) {
+                    invitation = (result as? ApiResult.Success)?.value
+                    problem = result.problem
+                }
+            } while (asked != role)
+            working = false
+        }
+    }
+}
