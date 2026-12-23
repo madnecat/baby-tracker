@@ -28,7 +28,7 @@ class AvatarTest {
 
     @Test
     fun l_avatar_n_est_pas_lu_seul_le_prenom_l_est() = runComposeUiTest {
-        setContent { SerelinaTheme { PersonTag("Léa") } }
+        setContent { SerelinaTheme { PersonTag(ShownPerson("Léa")) } }
         onNodeWithText("Léa").assertExists()
         onNodeWithText("L").assertDoesNotExist()
     }
@@ -36,7 +36,7 @@ class AvatarTest {
     @Test
     fun choisir_une_personne_la_selectionne() = runComposeUiTest {
         var selected by mutableIntStateOf(0)
-        setContent { SerelinaTheme { PersonPicker(listOf("Léa", "Maman"), selected, { selected = it }) } }
+        setContent { SerelinaTheme { PersonPicker(listOf("Léa", "Maman").map { ShownPerson(it) }, selected, { selected = it }) } }
         onNodeWithText("Léa").assertIsSelected()
         onNodeWithText("Maman")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton))

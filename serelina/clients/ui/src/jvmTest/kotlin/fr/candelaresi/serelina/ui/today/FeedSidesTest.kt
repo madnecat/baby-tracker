@@ -71,7 +71,7 @@ class FeedSidesTest {
         }
 
     @Test
-    fun la_nuit_on_demarre_aussi_du_cote_qui_n_est_pas_suggere() = withSides({ StartFeedTiles(Side.Right, it) }) { left, _, done ->
+    fun la_nuit_on_demarre_aussi_du_cote_qui_n_est_pas_suggere() = withSides({ StartFeedTiles(Side.Right, starting = null, it::startFeed) }) { left, _, done ->
         left.performClick()
         assertEquals(listOf<Any>(Side.Left), done)
     }

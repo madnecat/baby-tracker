@@ -93,6 +93,17 @@
 - **Éviter une double prise (22 déc.)** : trop tôt, pas de bouton « Donner », ligne atténuée avec « pas avant 12:30 ». Toucher la ligne ouvre un écran « Trop tôt pour une autre dose » ; noter une dose déjà donnée reste possible, en petit, sans heure choisie d'avance. L'app ne bloque jamais une dose vraiment donnée. Sinon, toucher la ligne ouvre la dose (plus d'appui long).
 - Rappel sur chaque écran où une dose se règle ou se note : « Repère indicatif, pas un avis médical. En cas de doute, demander à un médecin. » (attendu par Apple).
 - L'unité vient de la fiche ; elle ne se change pas en notant une dose.
+- (C-206) **« Donner »** : gardé comme sur H2.13. Un appui note la dose habituelle à l'heure de l'appui, puis « Annuler » reste 30 s. Avant de noter, l'app relit les doses : si un autre parent vient d'en donner une, elle ouvre l'avertissement au lieu de noter. À juger à l'essai par Thomas : c'est la seule exception à « Enregistrer ».
+- (C-206) Double prise d'un médicament « à la demande » : une dose notée il y a moins d'une heure ouvre le même avertissement, titré « Une dose vient d'être notée ».
+- (C-206) Fiche d'un médicament : aucune valeur proposée. Les roues de « Autre… » partent du plus prudent (24 h entre deux doses, 1 dose par jour).
+- (C-206) « Noter » : choisir une autre personne dans la feuille ne change pas la personne affichée dessous, sauf si on lance un minuteur pour elle (sa carte est sur son Aujourd'hui). La tuile « Plus… » de H2.1 n'est pas faite : elle ne menait à rien.
+- (C-206) Un minuteur déjà en cours : sa tuile dit « en cours » et y mène. Avec deux minuteurs, la feuille l'explique et propose « Voir les minuteurs », au lieu d'un refus.
+- (C-206) Sortie et Temps sur le ventre : même feuille que Sommeil. La tuile Contraction lance un minuteur simple, en attendant C-211 (Contractions).
+- (C-206) Points de départ sans saisie d'avant : 100 ml pour un biberon, 37,0 °C pour une température. « Quand » : à l'instant, il y a 10 min, il y a 30 min, ou une roue sur 24 h par pas de 5 min.
+- (C-206) La quantité se tape aussi au clavier en touchant le nombre (souligné de points), en plus de − / +.
+- (C-206) La feuille de fin de tétée s'ouvre à l'arrêt, sauf si une autre saisie est en cours : elle ne chasse jamais ce qu'on est en train de remplir.
+- (C-206) Enfant à venir : « Noter » explique que les saisies commencent à la naissance, avec « Noter la naissance » et « Congeler une poche ».
+- (C-206) Réseau coupé pendant « Enregistrer » : la feuille reste remplie et réessayer n'enregistre jamais deux fois.
 
 ## Congélateur (6 déc.)
 
@@ -105,6 +116,7 @@
 - **Droits de l'aidant (21 déc.)** : un aidant ne tire pas de lait, il n'a pas de stock à gérer. Il voit le congélateur, décongèle des poches et annule **sa propre** décongélation. Congeler, modifier, jeter, et annuler la décongélation d'un autre sont réservés aux parents.
 - Jeter une poche : couleur normale avec confirmation.
 - Pas de séances de tire-lait (absentes de la 0.20).
+- (C-206) La date limite d'une poche se règle jusqu'à 12 mois après le jour de congélation.
 
 ## Tendances
 

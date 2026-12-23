@@ -14,6 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import fr.candelaresi.serelina.ui.api.map
+import fr.candelaresi.serelina.ui.components.ActionRow
 import fr.candelaresi.serelina.ui.components.Avatar
 import fr.candelaresi.serelina.ui.components.AvatarSize
 import fr.candelaresi.serelina.ui.components.ButtonSize
@@ -22,11 +24,14 @@ import fr.candelaresi.serelina.ui.components.InfoNote
 import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.ListRow
 import fr.candelaresi.serelina.ui.components.MiniTimerBar
+import fr.candelaresi.serelina.ui.components.Owner
+import fr.candelaresi.serelina.ui.components.OwnerTag
 import fr.candelaresi.serelina.ui.components.PersonPicker
 import fr.candelaresi.serelina.ui.components.PrimaryButton
 import fr.candelaresi.serelina.ui.components.SecondTimer
 import fr.candelaresi.serelina.ui.components.SecondaryButton
 import fr.candelaresi.serelina.ui.components.SegmentedControl
+import fr.candelaresi.serelina.ui.components.ShownPerson
 import fr.candelaresi.serelina.ui.components.Stepper
 import fr.candelaresi.serelina.ui.components.SummaryCard
 import fr.candelaresi.serelina.ui.components.TimerCard
@@ -34,11 +39,13 @@ import fr.candelaresi.serelina.ui.components.TimerKind
 import fr.candelaresi.serelina.ui.components.Wheel
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_biberon
+import fr.candelaresi.serelina.ui.resources.ic_pill
 import fr.candelaresi.serelina.ui.resources.ic_trash_2
 import fr.candelaresi.serelina.ui.theme.Space
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 
-internal val DemoPeople = listOf("Léa", "Maman", "Papa")
+internal val DemoPeople = listOf("Léa", "Maman", "Papa").map { ShownPerson(it) }
 internal const val DEMO_NOTE = "Pré-rempli avec le volume du dernier biberon (09:30). Modifiable avant d’enregistrer."
 
 /** Toutes les heures d'une journée, de cinq en cinq minutes. */
@@ -70,10 +77,15 @@ internal fun ListsSection() = Section("Cartes, listes et avatars") {
         ListRow("Biberon", detail = "il y a 2 h", value = "120 ml", icon = Res.drawable.ic_biberon, divider = true) {}
         ListRow("Supprimer le compte", icon = Res.drawable.ic_trash_2, destructive = true, onClick = {})
     }
+    ListCard {
+        ActionRow(Res.drawable.ic_pill, "Paracétamol", "possible maintenant · dernière à 2:10", {}, divider = true) { SecondaryButton("Donner", {}, size = ButtonSize.Card) }
+        ActionRow(Res.drawable.ic_pill, "Ibuprofène", "donné à 6:30", {}, note = "pas avant 12:30")
+    }
     PersonPicker(DemoPeople, person, { person = it })
     Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.CenterVertically) {
         AvatarSize.entries.forEach { Avatar("Léa", size = it) }
     }
+    OwnerTag(Owner.Household)
     InfoNote(DEMO_NOTE)
 }
 

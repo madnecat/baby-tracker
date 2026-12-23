@@ -32,6 +32,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import fr.candelaresi.serelina.ui.components.Appearing
 import fr.candelaresi.serelina.ui.components.ShownPerson
+import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.main.People
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
@@ -59,7 +60,7 @@ internal fun MainShell(
     // Un aidant n'a qu'Aujourd'hui : c'est là qu'il note. Ses Réglages n'ont pas ce bouton.
     val floatingLog = !tabs && navigator.current == Screen.Root(Tab.Today)
     val onPerson = { navigator.openPanel(Panel.People) }
-    val onLog = { navigator.openPanel(Panel.Log) }
+    val onLog = { navigator.openPanel(Panel.Log()) }
     // Aujourd'hui montre les minuteurs dans une carte : leur rappel ne sert qu'ailleurs. Un aidant, qui n'a que cet
     // écran, n'a pas de rappel.
     fun remindersOn(tab: Tab) = timers.takeIf { navigator.stack(tab).last() != Screen.Root(Tab.Today) }.orEmpty()

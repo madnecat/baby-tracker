@@ -14,6 +14,8 @@
     <string name="tab_household">Household</string>
     <string name="action_log">Log</string>
     <string name="person_block_hint">switch · settings</string>
+    <!-- L’en-tête d’une feuille qui concerne tout le foyer, et personne en particulier (H2.20). -->
+    <string name="owner_household">Household</string>
     <!-- Lu par le lecteur d'écran, sur l'avatar : la personne affichée. -->
     <string name="person_switch">%1$s, switch person or open settings</string>
     <!-- Les échecs qui peuvent arriver sur n'importe quel écran (ProblemText.kt). -->
@@ -22,6 +24,8 @@
     <string name="problem_too_many">Too many attempts. Try again a little later.</string>
     <string name="problem_forbidden">Your role in this household doesn’t allow this.</string>
     <string name="problem_not_found">This item no longer exists.</string>
+    <string name="problem_feature_disabled">This feature was just turned off for this person.</string>
+    <string name="problem_times">The chosen time is in the future. Choose another one.</string>
     <string name="problem_other">Something went wrong. Try again.</string>
     <!-- Lu par le lecteur d'écran, sur le rond d'attente. -->
     <string name="waiting">In progress</string>

@@ -3,6 +3,11 @@ package fr.candelaresi.serelina.ui.today
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
+import fr.candelaresi.serelina.ui.resources.birth
+import fr.candelaresi.serelina.ui.resources.freezer
+import fr.candelaresi.serelina.ui.resources.medications
+import fr.candelaresi.serelina.ui.resources.suggestion
+import fr.candelaresi.serelina.ui.resources.upcoming
 import fr.candelaresi.serelina.ui.today.cards.BirthCard
 import fr.candelaresi.serelina.ui.today.cards.ContractionsCard
 import fr.candelaresi.serelina.ui.today.cards.FirstDayCard
@@ -36,11 +41,11 @@ internal fun TodayCardContent(shown: ShownCard, reader: CardReader, now: Instant
         TodayCard.NightSummary -> today.nightSummary?.let { NightSummaryCard(it, now, modifier) }
         TodayCard.NextSleep -> today.nextSleep?.let { NextSleepCard(it, now, modifier) }
         TodayCard.Contractions -> today.contractionsLastHour?.let { ContractionsCard(it, modifier) }
-        TodayCard.Medications -> MedicationsCard(today.medications.orEmpty(), now, modifier)
+        TodayCard.Medications -> MedicationsCard(today.medications.orEmpty(), now, doors.onMedications, modifier)
         TodayCard.FreezerExpiring -> FreezerExpiringCard(today.freezerExpiring.orEmpty(), now, doors.onFreezer, modifier)
         TodayCard.Freezer -> today.freezer?.let { FreezerStockCard(it, doors.onFreezer, modifier) }
         TodayCard.Last24h -> today.last24h?.let { Last24hCard(it, now, reader.adult, doors.onJournal, modifier) }
         TodayCard.LastTimes -> today.lastTimes?.let { LastTimesCard(it, now, modifier) }
-        TodayCard.Upcoming -> UpcomingCard(today.upcoming.orEmpty(), now, modifier)
+        TodayCard.Upcoming -> UpcomingCard(today.upcoming.orEmpty(), now, doors.onMedications, modifier)
     }
 }

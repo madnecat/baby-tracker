@@ -36,7 +36,7 @@ import org.jetbrains.compose.resources.stringResource
  * La page de démonstration du design system, dans les versions de test : tous les composants, à comparer aux planches
  * (design/canvas, Ref-* et HF-*). Un composant neuf s'ajoute ici en même temps.
  *
- * Elle mène aussi à la navigation, avec des écrans provisoires.
+ * Elle mène aussi aux onglets avec des données d'exemple : c'est là que se voient les feuilles de saisie.
  *
  * Ses textes sont des exemples, en français seulement : ils ne passent pas par les traductions.
  */
@@ -64,7 +64,6 @@ internal fun ShowcaseScreen(
                         ListRow("Onglets, retour et panneau", onClick = onOpenNavigation)
                     }
                 }
-                SheetsSection()
                 ButtonsSection()
                 ChoicesSection()
                 FieldsSection()

@@ -10,7 +10,9 @@ import fr.candelaresi.serelina.ui.time.Chrono
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.filter
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
@@ -38,6 +40,8 @@ internal val EventResponse.start: Instant get() = Instant.parse(startedAt)
 internal val EventResponse.end: Instant? get() = endedAt?.let(Instant::parse)
 
 internal val EventResponse.volumeMl: Int? get() = field("volumeMl")?.intOrNull
+/** Le code de ce que contient un biberon. */
+internal val EventResponse.contents: String? get() = field("contents")?.content
 internal val EventResponse.tenthsC: Int? get() = field("tenthsC")?.intOrNull
 internal val EventResponse.wet: Boolean get() = field("wet")?.booleanOrNull ?: false
 internal val EventResponse.dirty: Boolean get() = field("dirty")?.booleanOrNull ?: false

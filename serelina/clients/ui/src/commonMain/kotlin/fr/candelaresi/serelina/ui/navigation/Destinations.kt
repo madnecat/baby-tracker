@@ -1,6 +1,5 @@
 package fr.candelaresi.serelina.ui.navigation
 
-import fr.candelaresi.serelina.ui.main.People
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_calendar
 import fr.candelaresi.serelina.ui.resources.ic_chart_line
@@ -53,20 +52,3 @@ internal val Screen.isDetail get() = this is Screen.JournalEntry || this is Scre
 
 /** Un écran dont la liste reste à gauche quand son détail est ouvert. */
 internal val Screen.isList get() = this is Screen.Root && (tab == Tab.Journal || tab == Tab.Household)
-
-/**
- * Ce qui s'ouvre par-dessus l'écran ou à côté : une feuille sur téléphone, un panneau à droite ailleurs.
- *
- * C-206 (Saisie) ajoutera ses feuilles ici.
- */
-internal enum class Panel {
-    /** « Noter » : le choix de ce qu'on note. */
-    Log,
-    Bottle,
-
-    /** « La naissance » d'un enfant à venir. */
-    Birth,
-
-    /** Changer de personne et ouvrir les Réglages, par l'avatar. */
-    People,
-}

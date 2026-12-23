@@ -1,4 +1,4 @@
-package fr.candelaresi.serelina.ui.onboarding
+package fr.candelaresi.serelina.ui.child
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

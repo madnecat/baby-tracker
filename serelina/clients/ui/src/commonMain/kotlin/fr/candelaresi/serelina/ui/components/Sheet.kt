@@ -23,6 +23,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import fr.candelaresi.serelina.ui.event.end
+import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.theme.OnCard
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
@@ -52,7 +54,7 @@ private const val PRESS_VISIBLE_MILLIS = 100L
 internal fun Sheet(
     title: String,
     onDismiss: () -> Unit,
-    person: String? = null,
+    owner: Owner? = null,
     content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
 ) {
     val state = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
@@ -85,7 +87,7 @@ internal fun Sheet(
         OnCard {
             Column(Modifier.ignoreTouches(closing).drags(drag), horizontalAlignment = Alignment.CenterHorizontally) {
                 Handle()
-                PaneHeader(title, person, close, SheetMargin)
+                PaneHeader(title, owner, close, SheetMargin)
             }
             // Un autre contenu dans la même feuille repart du haut.
             val scroll = key(title) { rememberScrollState() }

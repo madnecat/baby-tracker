@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Congeler une poche (paquet freezer ; planches H2.20, H2.21 et H2.27). -->
+<resources>
+    <string name="bag_quantity">Quantité</string>
+    <string name="bag_from_last">Quantité de la dernière poche. De %1$s à %2$s.</string>
+    <string name="bag_first">Valeur de départ, à ajuster. Ensuite, ce sera celle de la dernière poche.</string>
+    <string name="bag_frozen_on">Congelée le</string>
+    <string name="bag_number">Ce sera la poche n°%1$d. Écrire %1$d sur la poche.</string>
+    <string name="bag_until">À donner jusqu’au %1$s.</string>
+    <string name="bag_until_months">À donner jusqu’au %1$s (%2$s).</string>
+    <string name="bag_label">Numéro et date limite</string>
+    <string name="bag_change">modifier</string>
+    <string name="bag_reference">Numéro</string>
+    <string name="bag_expires_on">Date limite</string>
+    <string name="bag_note">Note</string>
+    <string name="bag_optional">facultatif</string>
+    <string name="bag_expired">La date limite est déjà passée. Vérifier le jour, ou changer la date limite.</string>
+    <string name="bag_reference_taken">Ce numéro vient d’être pris par une autre poche. Vérifier le numéro, puis enregistrer.</string>
+    <string name="bag_save">Enregistrer la poche</string>
+    <string name="bag_saved">Poche n°%1$d enregistrée</string>
+    <string name="bag_saved_until">à donner jusqu’au %1$s</string>
+    <string name="bag_write">Écrivez</string>
+    <string name="bag_on">sur la poche</string>
+    <string name="bag_another">Congeler une autre poche</string>
+    <string name="bag_done">Terminé</string>
+</resources>

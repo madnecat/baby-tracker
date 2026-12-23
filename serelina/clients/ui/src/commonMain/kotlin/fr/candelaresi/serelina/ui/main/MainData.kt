@@ -4,8 +4,9 @@ import androidx.compose.runtime.Immutable
 import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.TodayCardsPreferences
 import fr.candelaresi.serelina.ui.api.ApiProblem
+import fr.candelaresi.serelina.ui.child.ChildForm
+import fr.candelaresi.serelina.ui.log.LogSession
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
-import fr.candelaresi.serelina.ui.onboarding.ChildForm
 import fr.candelaresi.serelina.ui.time.HouseholdClock
 import fr.candelaresi.serelina.ui.today.BirthSending
 import fr.candelaresi.serelina.ui.today.TodayActions
@@ -18,6 +19,7 @@ internal class MainData(
     val people: People,
     val person: MePerson,
     val today: TodayState,
+    val log: LogSession,
     val clock: HouseholdClock,
     val units: Units,
     /** « Modifier les cartes » : `null` tant que le serveur n'a pas répondu. */

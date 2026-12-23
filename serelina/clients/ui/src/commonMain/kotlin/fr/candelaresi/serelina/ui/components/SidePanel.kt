@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import fr.candelaresi.serelina.ui.event.end
+import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.theme.OnCard
 import fr.candelaresi.serelina.ui.theme.Space
 
@@ -32,7 +34,7 @@ import fr.candelaresi.serelina.ui.theme.Space
 @Composable
 internal fun SidePanel(
     title: String,
-    person: String?,
+    owner: Owner?,
     closing: Boolean,
     close: () -> Unit,
     modifier: Modifier = Modifier,
@@ -48,7 +50,7 @@ internal fun SidePanel(
             )
             .ignoreTouches(closing),
     ) {
-        PaneHeader(title, person, close, margin = Space.xl, personBelow = true)
+        PaneHeader(title, owner, close, margin = Space.xl, ownerBelow = true)
         // Un autre contenu dans le même panneau repart du haut.
         val scroll = key(title) { rememberScrollState() }
         Column(

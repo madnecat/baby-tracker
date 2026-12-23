@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -27,6 +28,9 @@ import org.jetbrains.compose.resources.stringResource
  *
  * Le composant n'écrit que ce qu'on lui donne : [value] et [step] arrivent déjà mis en forme selon la langue. Le pas
  * est écrit sur les boutons, comme sur toutes les feuilles. [label] nomme la quantité pour le lecteur d'écran.
+ *
+ * [onType] : toucher le nombre ouvre le clavier des chiffres (souligné en pointillés). Reçoit ce qui est tapé, à chaque
+ * touche ; sans lui, seuls les boutons changent la valeur.
  */
 @Composable
 internal fun Stepper(
@@ -39,11 +43,16 @@ internal fun Stepper(
     modifier: Modifier = Modifier,
     canDecrease: Boolean = true,
     canIncrease: Boolean = true,
+    onType: ((String) -> Unit)? = null,
 ) {
-    val decrease = @Composable { StepButton("−$step", Res.string.action_decrease, label, onDecrease, canDecrease) }
-    val increase = @Composable { StepButton("+$step", Res.string.action_increase, label, onIncrease, canIncrease) }
+    // Un appui sur − ou + termine la frappe, s'il y en avait une.
+    val focus = LocalFocusManager.current
+    fun ending(action: () -> Unit) = { focus.clearFocus(); action() }
+    val decrease = @Composable { StepButton("−$step", Res.string.action_decrease, label, ending(onDecrease), canDecrease) }
+    val increase = @Composable { StepButton("+$step", Res.string.action_increase, label, ending(onIncrease), canIncrease) }
     val amount = @Composable {
-        ValueWithUnit(
+        if (onType != null) TypedAmount(value, unit, label, onType)
+        else ValueWithUnit(
             value,
             unit,
             Serelina.type.wheelValue,

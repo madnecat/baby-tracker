@@ -1,5 +1,7 @@
 package fr.candelaresi.serelina.ui.navigation
 
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
@@ -13,6 +15,7 @@ import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.savedstate.compose.serialization.serializers.SnapshotStateListSerializer
+import kotlinx.serialization.builtins.nullable
 
 /**
  * Où en est l'app : l'onglet affiché, les écrans ouverts dans chaque onglet, et le panneau.
@@ -31,6 +34,10 @@ internal class Navigator(
         private set
 
     var panel by panel
+        private set
+
+    /** Pour qui l'on note. Gardé quand le panneau se ferme : il montre encore cette personne en sortant. */
+    var notedPersonId by mutableStateOf(panel.value?.personId)
         private set
 
     val current: Screen get() = stack(tab).last()
@@ -68,6 +75,7 @@ internal class Navigator(
 
     fun openPanel(panel: Panel) {
         this.panel = panel
+        notedPersonId = panel.personId
     }
 
     fun closePanel() {
@@ -79,7 +87,7 @@ internal class Navigator(
 @Composable
 internal fun rememberNavigator(): Navigator {
     val tab = rememberSaveable { mutableStateOf(Tab.Today) }
-    val panel = rememberSaveable { mutableStateOf<Panel?>(null) }
+    val panel = rememberSerializable(stateSerializer = Panel.serializer().nullable) { mutableStateOf(null) }
     val stacks = Tab.entries.associateWith { root ->
         key(root) {
             rememberSerializable(serializer = SnapshotStateListSerializer(Screen.serializer())) {

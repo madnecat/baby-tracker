@@ -1,8 +1,8 @@
 package fr.candelaresi.serelina.ui
 
 import fr.candelaresi.serelina.ui.account.NewPassword
+import fr.candelaresi.serelina.ui.child.ChildDraft
 import fr.candelaresi.serelina.ui.links.AppLink
-import fr.candelaresi.serelina.ui.onboarding.ChildDraft
 import kotlinx.serialization.Serializable
 
 /**

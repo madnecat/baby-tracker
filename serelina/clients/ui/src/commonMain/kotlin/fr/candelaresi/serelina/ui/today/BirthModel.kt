@@ -8,8 +8,8 @@ import fr.candelaresi.serelina.ui.api.PersonKey
 import fr.candelaresi.serelina.ui.api.SerelinaApi
 import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.api.refusal
+import fr.candelaresi.serelina.ui.child.ChildForm
 import fr.candelaresi.serelina.ui.flow.FormModel
-import fr.candelaresi.serelina.ui.onboarding.ChildForm
 
 /** Enregistre la naissance d'un enfant à venir. [done] : l'enfant est né, ici ou sur le téléphone de l'autre parent. */
 internal class BirthModel(private val api: SerelinaApi, private val session: AccountSession, private val key: PersonKey) : FormModel<Unit>() {

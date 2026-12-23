@@ -2,6 +2,8 @@ package fr.candelaresi.serelina.ui.units
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
+import fr.candelaresi.serelina.ui.medication.Dose
+import fr.candelaresi.serelina.ui.medication.unitText
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.decimal_separator
 import fr.candelaresi.serelina.ui.resources.temperature_c
@@ -29,6 +31,8 @@ private const val ML_PER_OUNCE = 29.5735
 
 internal fun ounceTenths(ml: Int): Int = (ml / ML_PER_OUNCE * 10).roundToInt()
 
+internal fun mlOfOunceTenths(tenths: Int): Int = (tenths / 10.0 * ML_PER_OUNCE).roundToInt()
+
 internal fun fahrenheitTenths(tenthsC: Int): Int = (tenthsC * 9 / 5.0 + 320).roundToInt()
 
 /** « 120 ml », « 4,1 oz ». */
@@ -45,15 +49,17 @@ internal fun temperatureText(tenthsC: Int): String = when (LocalUnits.current) {
     Units.Imperial -> stringResource(Res.string.temperature_f, tenthsText(fahrenheitTenths(tenthsC)))
 }
 
-/** Une dose, sans décimale inutile : « 1 goutte », « 2,5 ml ». L'unité est celle qu'a écrite la famille. */
+/** Une dose, sans décimale inutile : « 1 goutte », « 2,5 ml ». Une unité proposée par l'app se traduit ; une autre est celle qu'a écrite la famille. */
 @Composable
 internal fun doseText(amount: Double?, unit: String?): String? {
     if (amount == null) return null
-    val number = amount.toString().removeSuffix(".0").replace(".", stringResource(Res.string.decimal_separator))
-    return listOfNotNull(number, unit).joinToString("\u00A0")
+    val dose = Dose.of(amount)
+    return listOfNotNull(dose?.text(stringResource(Res.string.decimal_separator)), unit?.let { unitText(it, dose) }).joinToString("\u00A0")
 }
 
-/** 381 → « 38,1 ». [trimZero] : « 4 » et pas « 4,0 ». */
 @Composable
-private fun tenthsText(tenths: Int, trimZero: Boolean = false): String =
-    if (trimZero && tenths % 10 == 0) "${tenths / 10}" else "${tenths / 10}${stringResource(Res.string.decimal_separator)}${tenths % 10}"
+private fun tenthsText(tenths: Int, trimZero: Boolean = false): String = tenthsText(tenths, stringResource(Res.string.decimal_separator), trimZero)
+
+/** 381 → « 38,1 ». [trimZero] : « 4 » et pas « 4,0 ». */
+internal fun tenthsText(tenths: Int, separator: String, trimZero: Boolean = false): String =
+    if (trimZero && tenths % 10 == 0) "${tenths / 10}" else "${tenths / 10}$separator${tenths % 10}"

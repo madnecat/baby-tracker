@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Les feuilles de saisie : « Noter », les minuteurs, la couche, le biberon, la température (paquet log ; planches H2). -->
+<resources>
+    <!-- « Noter ». -->
+    <string name="log_left_suggested">left suggested</string>
+    <string name="log_right_suggested">right suggested</string>
+    <string name="log_like_last">%1$s, like the last one</string>
+    <string name="log_medication_due">%1$s to give</string>
+    <string name="log_medications_due">%1$d\u00A0to give</string>
+    <string name="log_medication_possible">%1$s possible</string>
+    <string name="log_freeze">Freeze a bag</string>
+    <string name="log_freeze_detail">milk in the freezer</string>
+    <string name="log_for_parent">For %1$s: based on the features turned on</string>
+    <string name="log_before_birth">Logging starts at birth.</string>
+    <string name="log_born">Log the birth</string>
+    <!-- Quand. -->
+    <string name="log_when">When</string>
+    <string name="log_now">Now</string>
+    <string name="log_minutes_ago">−%1$d\u00A0min</string>
+    <string name="log_hours_ago">−%1$d\u00A0h</string>
+    <string name="log_other">Other…</string>
+    <string name="log_yesterday">yesterday %1$s</string>
+    <string name="log_save">Save</string>
+    <string name="log_cancel">Cancel</string>
+    <string name="log_unreachable">Not saved yet: the server is not responding. Trying again will not log it twice.</string>
+    <!-- Biberon. -->
+    <string name="log_volume">Amount</string>
+    <string name="bottle_contents">Contents</string>
+    <string name="bottle_breast_milk">Breast milk</string>
+    <string name="bottle_formula">Formula</string>
+    <string name="bottle_mixed">Mixed</string>
+    <string name="bottle_from_last_at">Filled in with the amount of the last bottle (%1$s). You can change it before saving.</string>
+    <string name="bottle_from_last">Filled in with the amount of the last bottle. You can change it before saving.</string>
+    <string name="bottle_first">A starting value, to adjust. Next time, it will be the amount of the last bottle.</string>
+    <!-- Couche. Sur les trois tuiles, puis la consistance. -->
+    <string name="diaper_wet_tile">Wet</string>
+    <string name="diaper_dirty_tile">Dirty</string>
+    <string name="diaper_both_tile">Both</string>
+    <string name="diaper_consistency">Consistency (optional)</string>
+    <string name="consistency_watery">Watery</string>
+    <string name="consistency_soft">Soft</string>
+    <string name="consistency_normal">Normal</string>
+    <string name="consistency_hard">Hard</string>
+    <!-- Température. -->
+    <string name="temperature_measure">Reading</string>
+    <string name="temperature_from_last_at">The wheel starts from the last reading (%1$s, %2$s).</string>
+    <string name="temperature_from_last">The wheel starts from the last reading (%1$s).</string>
+    <string name="temperature_first">No reading logged yet: the wheel starts from %1$s.</string>
+    <!-- Les minuteurs. Trois textes quand on parle de l’enfant : une fille, un garçon, sexe non précisé. -->
+    <string name="feed_start">One tap starts the timer, on that side.</string>
+    <string name="timer_asleep_now">Asleep now</string>
+    <string name="timer_start_now">Starts now</string>
+    <string name="timer_start_detail">starts the timer</string>
+    <string name="timer_asleep_ago_f">Or: fell asleep</string>
+    <string name="timer_asleep_ago_m">Or: fell asleep</string>
+    <string name="timer_asleep_ago">Or: fell asleep</string>
+    <string name="timer_started_ago">Or: started</string>
+    <string name="timer_start_at">Start at %1$s</string>
+    <string name="timer_hint">A chip starts the timer at that time. Forgot something older? “Add afterwards” on the Journal timeline.</string>
+    <string name="timer_hint_caregiver">A chip starts the timer at that time.</string>
+    <string name="timer_same_running">%1$s: a timer is already running, maybe started on another phone.</string>
+    <string name="timer_two_running">Two timers are already running for %1$s. Stop one to start another.</string>
+    <string name="timer_show">Show the timer</string>
+    <string name="timer_show_both">Show the timers</string>
+    <!-- La fin d’une tétée. -->
+    <string name="feed_end">Breastfeed saved</string>
+    <string name="feed_saved">Saved: %1$s · left %2$d, right %3$d</string>
+    <string name="feed_quality">How did it go? (optional)</string>
+    <string name="feed_efficient">Efficient</string>
+    <string name="feed_searching">Playing, searching</string>
+    <string name="feed_dozed_f">Fell asleep</string>
+    <string name="feed_dozed_m">Fell asleep</string>
+    <string name="feed_dozed">Fell asleep</string>
+    <string name="feed_hard_latch">Hard to latch</string>
+    <string name="feed_after">Afterwards</string>
+    <string name="feed_satisfied_f">Satisfied</string>
+    <string name="feed_satisfied_m">Satisfied</string>
+    <string name="feed_satisfied">Satisfied</string>
+    <string name="feed_still_hungry">Still hungry</string>
+</resources>

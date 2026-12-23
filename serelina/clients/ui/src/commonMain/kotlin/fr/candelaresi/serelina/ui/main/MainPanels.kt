@@ -8,37 +8,30 @@ import fr.candelaresi.serelina.ui.navigation.Panel
 import fr.candelaresi.serelina.ui.navigation.PanelContents
 import fr.candelaresi.serelina.ui.navigation.Screen
 import fr.candelaresi.serelina.ui.resources.Res
-import fr.candelaresi.serelina.ui.resources.action_log
 import fr.candelaresi.serelina.ui.resources.birth
-import fr.candelaresi.serelina.ui.resources.event_bottle
 import fr.candelaresi.serelina.ui.resources.people_title
-import fr.candelaresi.serelina.ui.showcase.BOTTLE
-import fr.candelaresi.serelina.ui.showcase.BottleForm
-import fr.candelaresi.serelina.ui.showcase.EntryTiles
 import fr.candelaresi.serelina.ui.today.BirthForm
 import org.jetbrains.compose.resources.stringResource
 
-/** Ce qui s'ouvre par-dessus les onglets. « Noter » et « Biberon » sont provisoires : C-206 (Saisie). */
+/** Ce qui s'ouvre par-dessus les onglets : les feuilles de saisie ([LogPanels]), la naissance, les personnes. */
 internal class MainPanels(private val navigator: Navigator, private val data: MainData, private val actions: MainActions) : PanelContents {
+    private val log = LogPanels(navigator, data, actions)
+
     @Composable
     override fun title(panel: Panel) = when (panel) {
-        Panel.Log -> stringResource(Res.string.action_log)
-        Panel.Bottle -> stringResource(Res.string.event_bottle)
         Panel.Birth -> stringResource(Res.string.birth)
         Panel.People -> stringResource(Res.string.people_title)
+        else -> log.title(panel)
     }
 
-    override fun person(panel: Panel) = data.person.displayName.takeIf { panel == Panel.Bottle }
+    @Composable
+    override fun owner(panel: Panel) = if (panel == Panel.Birth || panel == Panel.People) null else log.owner(panel)
 
     @Composable
     override fun ColumnScope.Content(panel: Panel, close: () -> Unit) = when (panel) {
-        Panel.Log -> {
-            val names = data.people.all.map { nameOf(it) }
-            EntryTiles(names) { if (it == BOTTLE) navigator.openPanel(Panel.Bottle) else close() }
-        }
-        Panel.Bottle -> BottleForm(close)
         Panel.Birth -> Birth(close)
         Panel.People -> Persons(menu = false, close)
+        else -> log.Content(panel, close)
     }
 
     @Composable

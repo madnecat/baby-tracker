@@ -14,18 +14,32 @@ import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.api.refusal
 import kotlinx.coroutines.launch
 
+/** Un envoi : en cours, refusé, ou abouti. Fait par un [FormModel], ou joué par la page de démonstration. */
+internal interface Sending<out T> {
+    val sending: Boolean
+    val problem: ApiProblem?
+
+    /** La réponse attendue, que l'écran observe avec [OnDone] pour passer à la suite. */
+    val done: T?
+
+    /** L'écran est passé à la suite : y revenir ne doit pas y repasser. */
+    fun consumeDone()
+
+    /** La feuille vient de s'ouvrir : ce qui s'est passé dans la précédente ne la concerne pas. */
+    fun forget()
+}
+
 /**
  * Un écran qui envoie quelque chose : l'appel en cours, et son échec.
  *
- * Dans un `ViewModel`, ils survivent à une fenêtre recréée (déplier un téléphone Android). [done] est la réponse
- * attendue ; l'écran l'observe avec [OnDone] pour passer à la suite.
+ * Dans un `ViewModel`, ils survivent à une fenêtre recréée (déplier un téléphone Android).
  */
-internal abstract class FormModel<T> : ViewModel() {
-    var sending by mutableStateOf(false)
+internal abstract class FormModel<T> : ViewModel(), Sending<T> {
+    final override var sending by mutableStateOf(false)
         private set
-    var problem by mutableStateOf<ApiProblem?>(null)
+    final override var problem by mutableStateOf<ApiProblem?>(null)
         private set
-    var done by mutableStateOf<T?>(null)
+    final override var done by mutableStateOf<T?>(null)
         private set
 
     /** Le code du refus, s'il y en a un que l'app connaît. */
@@ -47,15 +61,19 @@ internal abstract class FormModel<T> : ViewModel() {
         }
     }
 
-    /** L'écran est passé à la suite : y revenir ne doit pas y repasser. */
-    fun consumeDone() {
+    override fun consumeDone() {
+        done = null
+    }
+
+    override fun forget() {
+        problem = null
         done = null
     }
 }
 
 /** Appelle [action] une fois, quand [model] a reçu sa réponse. */
 @Composable
-internal fun <T : Any> OnDone(model: FormModel<T>, action: (T) -> Unit) {
+internal fun <T : Any> OnDone(model: Sending<T>, action: (T) -> Unit) {
     val done = model.done
     LaunchedEffect(done) {
         if (done == null) return@LaunchedEffect

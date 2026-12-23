@@ -1,16 +1,23 @@
 package fr.candelaresi.serelina.ui.main
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import fr.candelaresi.serelina.contract.EventResponse
+import fr.candelaresi.serelina.ui.api.map
 import fr.candelaresi.serelina.ui.api.with
 import fr.candelaresi.serelina.ui.components.TimerKind
+import fr.candelaresi.serelina.ui.event.EventKind
+import fr.candelaresi.serelina.ui.event.Side
 import fr.candelaresi.serelina.ui.event.TimerAction
 import fr.candelaresi.serelina.ui.event.chrono
+import fr.candelaresi.serelina.ui.event.end
 import fr.candelaresi.serelina.ui.event.inTimerOrder
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.event.shortTimerTitle
+import fr.candelaresi.serelina.ui.event.start
+import fr.candelaresi.serelina.ui.event.timeOn
 import fr.candelaresi.serelina.ui.hasTabs
 import fr.candelaresi.serelina.ui.navigation.MainShell
 import fr.candelaresi.serelina.ui.navigation.Navigator
@@ -29,6 +36,7 @@ import fr.candelaresi.serelina.ui.provisional.MemberScreen
 import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
 import fr.candelaresi.serelina.ui.provisional.SettingsScreen
 import fr.candelaresi.serelina.ui.provisional.TrendsScreen
+import fr.candelaresi.serelina.ui.theme.BrandColors.Night
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme
 import fr.candelaresi.serelina.ui.theme.ThemeMode
 import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
@@ -39,12 +47,13 @@ import fr.candelaresi.serelina.ui.today.TodayPerson
 import fr.candelaresi.serelina.ui.today.TodayScreen
 import fr.candelaresi.serelina.ui.today.isBusy
 import fr.candelaresi.serelina.ui.units.LocalUnits
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Les onglets, une fois connecté : quel écran pour chaque destination. Sans appel : la page de démonstration l'affiche
  * avec ses exemples, comme [ConnectedMain] avec le serveur.
  *
- * Aujourd'hui est le vrai écran. Le reste (paquet `provisional`) attend C-206 à C-211. [onNight] : les barres du système
+ * Aujourd'hui et la saisie sont vrais. Le reste (paquet `provisional`) attend C-207 à C-211. [onNight] : les barres du système
  * suivent le thème Nuit. [banner] : l'annonce en cours, en tête d'Aujourd'hui.
  */
 @Composable
@@ -64,6 +73,13 @@ internal fun MainScreen(
             val timers = data.today.today?.timers.orEmpty()
             // Un arrêt refusé depuis un autre onglet : Aujourd'hui dit pourquoi.
             LaunchedEffect(data.today.refused) { if (data.today.refused != null) navigator.showToday() }
+            // Une tétée qu'on vient d'arrêter : dire comment elle s'est passée, sauf si une saisie est déjà en cours.
+            val endedFeed = actions.today.endedFeed
+            LaunchedEffect(endedFeed) {
+                if (endedFeed == null) return@LaunchedEffect
+                if (navigator.panel == null || navigator.panel is Panel.Log) navigator.openPanel(feedEndPanel(endedFeed))
+                actions.today.endedFeedShown()
+            }
             MainShell(
                 navigator,
                 shownPerson(data.person),
@@ -109,6 +125,11 @@ private fun todayPerson(data: MainData) = with(data.person) {
     TodayPerson(shownPerson(this), adult = !isChild, childSex, data.people.caregiver, severalChildren = data.people.children.size > 1)
 }
 
+private fun feedEndPanel(feed: EventResponse): Panel {
+    fun seconds(side: Side) = feed.timeOn(side, feed.end ?: feed.start).inWholeSeconds
+    return Panel.FeedEnd(feed.id, feed.personId, seconds(Side.Left), seconds(Side.Right))
+}
+
 /** Le rappel d'un minuteur, hors d'Aujourd'hui. */
 @Composable
 private fun reminderOf(event: EventResponse, actions: TodayActions) =
@@ -119,8 +140,9 @@ private fun todayDoors(navigator: Navigator, data: MainData): TodayDoors {
     fun to(tab: Tab) = if (data.hasTabs) ({ navigator.select(tab) }) else null
     val editable = data.hasTabs && data.person.isChild && !data.person.isExpected
     return TodayDoors(
-        onLog = { navigator.openPanel(Panel.Log) },
-        onBottle = { navigator.openPanel(Panel.Bottle) },
+        onLog = { navigator.openPanel(Panel.Log()) },
+        onBottle = { navigator.openPanel(Panel.Entry(EventKind.Bottle, data.person.id)) },
+        onMedications = { navigator.openPanel(Panel.Medications(data.person.id)) },
         onBirth = if (data.hasTabs) ({ navigator.openPanel(Panel.Birth) }) else null,
         onJournal = to(Tab.Journal),
         onTrends = to(Tab.Trends),

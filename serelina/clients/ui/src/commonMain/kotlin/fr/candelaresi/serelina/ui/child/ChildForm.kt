@@ -1,4 +1,4 @@
-package fr.candelaresi.serelina.ui.onboarding
+package fr.candelaresi.serelina.ui.child
 
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver

@@ -10,7 +10,11 @@ import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.api.ApiResult
 import fr.candelaresi.serelina.ui.api.SerelinaApi
 import fr.candelaresi.serelina.ui.api.SessionState
+import fr.candelaresi.serelina.ui.api.map
+import fr.candelaresi.serelina.ui.child.ChildDraft
+import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.flow.FormModel
+import kotlinx.coroutines.flow.filter
 
 // Les codes des fonctions à la carte (api.md).
 internal val EssentialFeatures = listOf("breastfeeding", "bottle", "diapers", "sleep", "medication_temperature")

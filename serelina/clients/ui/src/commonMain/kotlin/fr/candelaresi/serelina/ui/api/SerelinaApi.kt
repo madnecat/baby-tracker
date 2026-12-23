@@ -4,18 +4,24 @@ import fr.candelaresi.serelina.contract.AnnouncementResponse
 import fr.candelaresi.serelina.contract.ApiPaths
 import fr.candelaresi.serelina.contract.BirthRequest
 import fr.candelaresi.serelina.contract.CreateChildRequest
+import fr.candelaresi.serelina.contract.CreateFreezerBagRequest
 import fr.candelaresi.serelina.contract.CreateInvitationRequest
 import fr.candelaresi.serelina.contract.CreateInvitationResponse
 import fr.candelaresi.serelina.contract.DisplayPreferencesBody
 import fr.candelaresi.serelina.contract.EventResponse
+import fr.candelaresi.serelina.contract.FreezerBagResponse
+import fr.candelaresi.serelina.contract.FreezerResponse
 import fr.candelaresi.serelina.contract.HouseholdResponse
 import fr.candelaresi.serelina.contract.InvitationInspectResponse
 import fr.candelaresi.serelina.contract.InvitationTokenRequest
 import fr.candelaresi.serelina.contract.MePerson
+import fr.candelaresi.serelina.contract.MedicationRequest
+import fr.candelaresi.serelina.contract.MedicationResponse
 import fr.candelaresi.serelina.contract.PasswordResetInspectRequest
 import fr.candelaresi.serelina.contract.PasswordResetInspectResponse
 import fr.candelaresi.serelina.contract.PasswordResetRequest
 import fr.candelaresi.serelina.contract.PatchDisplayPreferencesRequest
+import fr.candelaresi.serelina.contract.PatchEventRequest
 import fr.candelaresi.serelina.contract.PutEventRequest
 import fr.candelaresi.serelina.contract.ResendVerificationRequest
 import fr.candelaresi.serelina.contract.SetFeatureRequest
@@ -87,6 +93,30 @@ internal class SerelinaApi(private val client: ApiClient) {
     suspend fun putEvent(householdId: String, eventId: String, event: PutEventRequest): ApiResult<EventResponse> =
         client.put(ApiPaths.HOUSEHOLD_EVENT.with(householdId, eventId), event)
 
+    suspend fun patchEvent(householdId: String, eventId: String, changes: PatchEventRequest): ApiResult<EventResponse> =
+        client.patch(ApiPaths.HOUSEHOLD_EVENT.with(householdId, eventId), changes)
+
+    suspend fun deleteEvent(householdId: String, eventId: String): ApiResult<Unit> = client.delete(ApiPaths.HOUSEHOLD_EVENT.with(householdId, eventId))
+
     suspend fun timer(householdId: String, eventId: String, action: TimerActionRequest): ApiResult<EventResponse> =
         client.post(ApiPaths.HOUSEHOLD_EVENT_TIMER.with(householdId, eventId), action)
+
+    // Les médicaments d'une personne. Les changer : parents seulement.
+    suspend fun medications(householdId: String, personId: String): ApiResult<List<MedicationResponse>> =
+        client.get(ApiPaths.HOUSEHOLD_PERSON_MEDICATIONS.with(householdId, personId))
+
+    suspend fun addMedication(householdId: String, personId: String, card: MedicationRequest): ApiResult<MedicationResponse> =
+        client.post(ApiPaths.HOUSEHOLD_PERSON_MEDICATIONS.with(householdId, personId), card)
+
+    suspend fun changeMedication(householdId: String, medicationId: String, card: MedicationRequest): ApiResult<MedicationResponse> =
+        client.put(ApiPaths.HOUSEHOLD_MEDICATION.with(householdId, medicationId), card)
+
+    suspend fun removeMedication(householdId: String, medicationId: String): ApiResult<Unit> =
+        client.delete(ApiPaths.HOUSEHOLD_MEDICATION.with(householdId, medicationId))
+
+    // Le congélateur du foyer.
+    suspend fun freezer(householdId: String): ApiResult<FreezerResponse> = client.get(ApiPaths.HOUSEHOLD_FREEZER.with(householdId))
+
+    suspend fun freezeBag(householdId: String, bag: CreateFreezerBagRequest): ApiResult<FreezerBagResponse> =
+        client.post(ApiPaths.HOUSEHOLD_FREEZER_BAGS.with(householdId), bag)
 }

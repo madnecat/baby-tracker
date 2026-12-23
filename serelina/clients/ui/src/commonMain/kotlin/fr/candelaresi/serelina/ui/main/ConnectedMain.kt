@@ -2,6 +2,7 @@ package fr.candelaresi.serelina.ui.main
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -12,12 +13,15 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.candelaresi.serelina.contract.MeHousehold
 import fr.candelaresi.serelina.contract.MeResponse
+import fr.candelaresi.serelina.ui.AppModel
 import fr.candelaresi.serelina.ui.Area
 import fr.candelaresi.serelina.ui.AreaScope
 import fr.candelaresi.serelina.ui.api.PersonKey
 import fr.candelaresi.serelina.ui.api.problem
+import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
 import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
+import fr.candelaresi.serelina.ui.resources.language
 import fr.candelaresi.serelina.ui.time.timeZones
 import fr.candelaresi.serelina.ui.today.BirthModel
 import fr.candelaresi.serelina.ui.today.BirthSending
@@ -38,7 +42,9 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
     val display = viewModel(key = "display/$account") { DisplayModel(app.api, scope.platform.settings, me.id, household.id) }
     val person = people.shown(display.personId)
     val key = PersonKey(household.id, person.id)
-    val today = viewModel(key = "today/$account/${person.id}/${household.timezone}") { TodayModel(app.api, app.live, key, timeZones.get(household.timezone)) }
+    val navigator = rememberNavigator()
+    val today = todayModel(app, account, key, household.timezone)
+    val noted = people.all.find { it.id == navigator.notedPersonId } ?: person
     val birth = viewModel(key = "birth/$account/${person.id}") { BirthModel(app.api, app.session, key) }
     val announcement = viewModel(key = "announcement/${scope.language.current.code}") {
         AnnouncementModel(app.api, scope.platform.settings, scope.language.current)
@@ -52,6 +58,7 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
             people = people,
             person = person,
             today = TodayState(answer.value, answer.problem, today.refused),
+            log = connectedLog(app, account, household, noted),
             clock = today.clock,
             units = Units.of(me.units),
             cards = display.cards,
@@ -74,8 +81,14 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
         scope.mode,
         ProvisionalSettings(scope.mode, scope.onMode, onQuit = { coroutines.launch { app.session.logout() } }),
         scope.onNight,
+        navigator,
     ) { AnnouncementBanner(announcement.announcement, announcement::close) }
 }
+
+/** Un seul modèle par personne, qu'on l'affiche ou qu'on note pour elle. */
+@Composable
+internal fun todayModel(app: AppModel, account: String, key: PersonKey, timeZone: String): TodayModel =
+    viewModel(key = "today/$account/${key.personId}/$timeZone") { TodayModel(app.api, app.live, key, timeZones.get(timeZone)) }
 
 @Composable
 private fun RefreshWhileVisible(today: TodayModel) {

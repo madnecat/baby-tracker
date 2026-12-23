@@ -5,13 +5,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import fr.candelaresi.serelina.contract.MePerson
+import fr.candelaresi.serelina.ui.api.map
 import fr.candelaresi.serelina.ui.main.MainActions
 import fr.candelaresi.serelina.ui.main.MainData
 import fr.candelaresi.serelina.ui.main.MainScreen
 import fr.candelaresi.serelina.ui.main.People
+import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
 import fr.candelaresi.serelina.ui.provisional.DemoChoice
 import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
@@ -46,15 +49,24 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
     val clock = remember(moment) { clockAt(moment) }
     val people = People(listOf(Lea, Tom, Expected), if (case.caregiver) emptyList() else listOf(Thomas, Mom), ME, CAREGIVER.takeIf { case.caregiver })
     val person = people.shown(personId)
+    val navigator = rememberNavigator()
+    val noted = people.all.find { it.id == navigator.notedPersonId } ?: person
     val today = remember(case, person, clock) { sampleToday(person, case.copy(moment = moment), clock.now()) }
+    val notedToday = remember(case, noted, person, clock) {
+        if (noted == person) today else sampleToday(noted, case.copy(moment = moment, timers = emptyList()), clock.now())
+    }
+    val log = rememberSampleLog(noted, TodayState(notedToday), clock) { case = case.copy(timers = case.timers + it) }
+
+    val currentCase by rememberUpdatedState(case)
+    val timers = remember(person.id, clock) { SampleTimers({ currentCase.timers }, { case = currentCase.copy(timers = it) }, person.id, clock) }
 
     fun setTimers(count: Int) {
         case = case.copy(timers = sampleTimers(person.id, clock.now()).take(count))
     }
     MainScreen(
-        MainData(people, person, TodayState(today), clock, Units.Metric, case.cards),
+        MainData(people, person, TodayState(today), log, clock, Units.Metric, case.cards),
         MainActions(
-            SampleTimers({ case.timers }, { case = case.copy(timers = it) }, person.id, clock),
+            timers,
             onPerson = { personId = it.id },
             onCards = { case = case.copy(cards = it) },
             onRetryCards = {},
@@ -77,6 +89,7 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
             ),
         ),
         onNight,
+        navigator,
     )
 }
 

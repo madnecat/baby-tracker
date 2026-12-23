@@ -12,9 +12,9 @@ import fr.candelaresi.serelina.ui.api.SerelinaApi
 import fr.candelaresi.serelina.ui.api.error
 import fr.candelaresi.serelina.ui.api.json
 import fr.candelaresi.serelina.ui.api.me
-import fr.candelaresi.serelina.ui.onboarding.BirthChoice
-import fr.candelaresi.serelina.ui.onboarding.ChildForm
-import fr.candelaresi.serelina.ui.onboarding.ChildSex
+import fr.candelaresi.serelina.ui.child.BirthChoice
+import fr.candelaresi.serelina.ui.child.ChildForm
+import fr.candelaresi.serelina.ui.child.ChildSex
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import kotlin.test.Test

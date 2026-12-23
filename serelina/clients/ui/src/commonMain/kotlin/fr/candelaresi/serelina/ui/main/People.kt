@@ -5,10 +5,12 @@ import androidx.compose.runtime.Immutable
 import fr.candelaresi.serelina.contract.MeHousehold
 import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.MeResponse
+import fr.candelaresi.serelina.ui.child.ChildSex
 import fr.candelaresi.serelina.ui.components.ShownPerson
-import fr.candelaresi.serelina.ui.onboarding.ChildSex
+import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.people_expected
+import kotlinx.coroutines.flow.filter
 import org.jetbrains.compose.resources.stringResource
 
 /**

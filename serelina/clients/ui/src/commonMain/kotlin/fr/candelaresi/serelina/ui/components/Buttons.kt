@@ -34,7 +34,8 @@ import org.jetbrains.compose.resources.DrawableResource
 /**
  * Le bouton principal, plein. Un seul par écran ou par carte.
  *
- * [busy] : son action est en cours. Il garde sa couleur, ne réagit plus, et montre l'attente si elle dure.
+ * [busy] : son action est en cours. Il garde sa couleur, ne réagit plus, et montre l'attente si elle dure. [detail] : ce
+ * que fait l'appui, sur une seconde ligne (« démarre le minuteur »).
  */
 @Composable
 internal fun PrimaryButton(
@@ -45,6 +46,7 @@ internal fun PrimaryButton(
     enabled: Boolean = true,
     icon: DrawableResource? = null,
     busy: Boolean = false,
+    detail: String? = null,
 ) = PillButton(
     text,
     onClick,
@@ -54,6 +56,7 @@ internal fun PrimaryButton(
     ButtonLook(Serelina.colors.onPrimary, fill = Serelina.colors.primary),
     icon,
     busy,
+    detail,
 )
 
 /** Le bouton secondaire : en contour, ou plein Indigo quand il est posé sur une carte Nuit. [busy] : comme [PrimaryButton]. */
@@ -156,6 +159,7 @@ private fun PillButton(
     look: ButtonLook,
     icon: DrawableResource? = null,
     busy: Boolean = false,
+    detail: String? = null,
 ) {
     PressableBox(
         { if (!busy) onClick() },
@@ -163,7 +167,14 @@ private fun PillButton(
         if (enabled) look else disabledLook(),
         enabled = enabled,
         padding = PaddingValues(horizontal = size.sidePadding, vertical = Space.s),
-    ) { Waiting(busy) { ButtonLabel(text, icon, size.iconSize, size.large) } }
+    ) { 
+        Waiting(busy) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                ButtonLabel(text, icon, size.iconSize, size.large)
+                if (detail != null) Text(detail, style = Serelina.type.caption, textAlign = TextAlign.Center)
+            }
+        }
+    }
 }
 
 /** Le libellé, avec son icône devant s'il y en a une. [large] : voir [ButtonSize]. */

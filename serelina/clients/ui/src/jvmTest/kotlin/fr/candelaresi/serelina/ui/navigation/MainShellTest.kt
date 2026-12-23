@@ -81,8 +81,10 @@ class MainShellTest {
 
     private fun ComposeUiTest.openBottle() {
         log().performClick()
-        onNodeWithText("Biberon").performClick()
+        onNode(hasText("Biberon") or hasText("Bottle")).performClick()
     }
+
+    private fun ComposeUiTest.logTile() = onNode(hasText("Temps sur le ventre") or hasText("Tummy time"))
 
     /** Par l'avatar : à appeler en largeur de téléphone ou de tablette. */
     private fun ComposeUiTest.openSettings() {
@@ -184,9 +186,9 @@ class MainShellTest {
         log().performClick()
         // En large, l'écran reste utilisable à côté du panneau. Le Journal, affiché après, a lui aussi un retour possible.
         tab("Journal", "Journal").performClick()
-        onNodeWithText("Tummy time").assertIsDisplayed()
+        logTile().assertIsDisplayed()
         back()
-        onNodeWithText("Tummy time").assertDoesNotExist()
+        logTile().assertDoesNotExist()
         onNodeWithText("Apparence").assertIsDisplayed()
     }
 
