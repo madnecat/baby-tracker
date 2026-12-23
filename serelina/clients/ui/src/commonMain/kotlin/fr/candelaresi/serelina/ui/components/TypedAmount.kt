@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -32,6 +33,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.theme.Serelina
@@ -81,7 +84,7 @@ internal fun TypedAmount(value: String, unit: String, label: String, typing: Typ
             },
             inputTransformation = remember { Digits { currentTyping.fits(it) } },
             textStyle = Serelina.type.wheelValue.copy(color = colors.text, textAlign = TextAlign.Center),
-            keyboardOptions = numberKeyboard { focus.clearFocus() },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
             onKeyboardAction = { focus.clearFocus() },
             lineLimits = TextFieldLineLimits.SingleLine,
             interactionSource = interactions,

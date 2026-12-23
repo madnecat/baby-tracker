@@ -118,7 +118,7 @@
 - Jeter une poche : couleur normale avec confirmation.
 - Pas de séances de tire-lait (absentes de la 0.20).
 - (C-206) La date limite d'une poche se règle jusqu'à 12 mois après le jour de congélation.
-- (C-206, essai de Thomas) Clavier : toucher hors d'un champ ou tirer le contenu vers le bas le ferme, partout dans l'app. Dans une feuille, ce premier geste ne ferme que le clavier, la saisie reste. Sur iPhone, le clavier des chiffres a un « OK » au-dessus, car il n'a pas de touche pour valider.
+- (C-206, essai de Thomas) Clavier : toucher hors d'un champ ou tirer le contenu vers le bas le ferme, partout dans l'app. Dans une feuille, ce premier geste ne ferme que le clavier, la saisie reste. Pas de bouton « OK » au-dessus du clavier des chiffres de l'iPhone, qui n'a pas de touche pour valider : toucher ailleurs suffit (Thomas, 23 déc.).
 
 ## Tendances
 
