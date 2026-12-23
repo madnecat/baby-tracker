@@ -60,7 +60,7 @@ fun main() {
         val random = Random(2026)
         val now = Instant.now().truncatedTo(ChronoUnit.MINUTES)
         // La semaine se déroule à rebours depuis maintenant : la dernière tétée est d'il y a 3 h, donc elle tombe
-        // aujourd'hui (même tôt le matin) et rien ne dépasse l'heure actuelle. Sans ça, les dernières saisies
+        // aujourd'hui (sauf chargement entre minuit et 3 h, où elle tombe la veille) et rien ne dépasse l'heure actuelle. Sans ça, les dernières saisies
         // pouvaient dater d'hier et l'écran Aujourd'hui serait vide.
         val debutSemaine = now.minus(Duration.ofDays(7))
         var t = now.minus(Duration.ofHours(3))
