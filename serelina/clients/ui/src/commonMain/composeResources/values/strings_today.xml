@@ -2,7 +2,7 @@
 <!-- Aujourd’hui (C-205, planches H1.1 à H1.21, H7.7, H7.10, H9.1 à H9.4). -->
 <resources>
     <string name="today_caregiver_tag">%1$s · caregiver</string>
-    <string name="today_night">%1$s · night</string>
+    <string name="today_night">Night</string>
     <string name="today_link_journal">Journal</string>
     <string name="today_link_curve">Chart</string>
     <!-- Les états : rien reçu, plus à jour, une action refusée. -->
@@ -138,18 +138,17 @@
     <!-- La nuit (H1.5, H1.15 à H1.17, H1.21). -->
     <string name="night_last_breastfeed">Last breastfeed</string>
     <string name="night_last_bottle">Last bottle</string>
-    <string name="night_next_side">Next: %1$s suggested</string>
     <string name="night_tonight">Tonight</string>
     <string name="night_asleep">%1$s is asleep</string>
     <string name="night_since">for %1$s</string>
-    <string name="night_feed_side">Breastfeed · %1$s</string>
+    <string name="night_start_feed">Start a breastfeed</string>
     <!-- Modifier les cartes (H1.10). -->
     <string name="cards_edit">Edit cards</string>
     <string name="cards_title">Cards</string>
     <string name="cards_order">Card order</string>
     <string name="cards_auto">Automatic</string>
     <string name="cards_fixed">Fixed</string>
-    <string name="cards_order_hint">Automatic: the order follows the time of day (night range). Fixed: the order of the list below.</string>
+    <string name="cards_order_hint">Automatic: the order follows the time of day (night range). Fixed: the order of the list below. A card switched off stays hidden either way.</string>
     <string name="cards_night_detail">in the morning, after the night range</string>
     <string name="cards_24h_detail">timeline and counters</string>
     <string name="cards_last_times_detail">feed, nappy, medicine</string>

@@ -221,6 +221,6 @@ class MainShellTest {
         tab("Journal", "Journal").performClick()
         reminder().performClick()
         reminder().assertDoesNotExist()
-        onNode(hasText("Tétée en cours", substring = true) or hasText("Breastfeeding ·", substring = true)).assertIsDisplayed()
+        onNode(hasTextExactly("Tétée en cours") or hasTextExactly("Breastfeeding")).assertIsDisplayed()
     }
 }

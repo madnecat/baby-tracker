@@ -48,7 +48,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** La personne affichée, telle que l'écran en a besoin. [caregiver] : le nom de l'aidant, si c'est lui qui est connecté. */
 @Immutable
-internal class TodayPerson(val shown: ShownPerson, val adult: Boolean, val sex: ChildSex, val caregiver: String? = null) {
+internal class TodayPerson(val shown: ShownPerson, val adult: Boolean, val sex: ChildSex, val caregiver: String? = null, val severalChildren: Boolean = false) {
     fun reader() = CardReader(shown.name, adult, caregiver != null)
 }
 
@@ -70,7 +70,7 @@ internal fun TodayScreen(
     val block = state.today?.night
     when {
         block != null -> NightScreen(person, state, block, now, actions, doors)
-        night && state.today == null -> NightNotRead(person, state, now, actions)
+        night && state.today == null -> NightNotRead(person, state, actions)
         else -> DayScreen(person, state, now, actions, doors, banner)
     }
 }

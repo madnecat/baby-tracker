@@ -26,7 +26,7 @@ internal data class TodayState(
 /** Un bouton d'Aujourd'hui, pour savoir lequel attend sa réponse. */
 internal sealed interface TodayButton {
     data class Timer(val eventId: String, val action: TimerAction) : TodayButton
-    data object StartFeed : TodayButton
+    data class StartFeed(val side: Side) : TodayButton
     data class Suggestion(val accept: Boolean) : TodayButton
 }
 
@@ -37,7 +37,7 @@ internal interface TodayActions {
 
     fun timer(event: EventResponse, action: TimerAction)
 
-    /** La nuit, « Tétée · droite » démarre le minuteur en un appui. */
+    /** La nuit, « Gauche » ou « Droite » démarre le minuteur en un appui. */
     fun startFeed(side: Side)
 
     /** La suggestion « Nuit et siestes ». Refusée ou acceptée, elle ne revient pas. */

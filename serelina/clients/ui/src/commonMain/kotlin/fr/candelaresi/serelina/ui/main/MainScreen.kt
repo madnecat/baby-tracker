@@ -106,7 +106,7 @@ private fun NoChildTab(tab: Tab, data: MainData, actions: MainActions) = when (t
 
 @Composable
 private fun todayPerson(data: MainData) = with(data.person) {
-    TodayPerson(shownPerson(this), adult = !isChild, childSex, data.people.caregiver)
+    TodayPerson(shownPerson(this), adult = !isChild, childSex, data.people.caregiver, severalChildren = data.people.children.size > 1)
 }
 
 /** Le rappel d'un minuteur, hors d'Aujourd'hui. */

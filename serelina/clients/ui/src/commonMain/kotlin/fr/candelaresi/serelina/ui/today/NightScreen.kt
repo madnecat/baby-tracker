@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.contract.EventResponse
@@ -35,11 +37,10 @@ import fr.candelaresi.serelina.ui.navigation.ScrollingColumn
 import fr.candelaresi.serelina.ui.navigation.WindowClass
 import fr.candelaresi.serelina.ui.nochild.FullHeight
 import fr.candelaresi.serelina.ui.resources.Res
-import fr.candelaresi.serelina.ui.resources.night_feed_side
+import fr.candelaresi.serelina.ui.resources.night_start_feed
 import fr.candelaresi.serelina.ui.resources.today_night
+import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
-import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
-import fr.candelaresi.serelina.ui.time.spokenTimeWithMinutes
 import fr.candelaresi.serelina.ui.today.cards.FirstDayCard
 import fr.candelaresi.serelina.ui.today.cards.FreezerStockCard
 import fr.candelaresi.serelina.ui.today.cards.SecondRunningTimer
@@ -57,7 +58,7 @@ private val NightWidth = 480.dp
 internal fun NightScreen(person: TodayPerson, state: TodayState, night: NightModeResponse, now: Instant, actions: TodayActions, doors: TodayDoors) {
     val today = state.today ?: return
     val phone = LocalScreenContext.current.window == WindowClass.Compact
-    AppScreen(person.shown.name, nightOverline(now)) {
+    AppScreen(stringResource(Res.string.today_night), nightOverline(person)) {
         FullHeight { visible ->
             Column(
                 Modifier.widthIn(max = NightWidth).fillMaxWidth().heightIn(min = if (phone) visible.height else 0.dp),
@@ -72,20 +73,18 @@ internal fun NightScreen(person: TodayPerson, state: TodayState, night: NightMod
                     today.freezer?.let { FreezerStockCard(it, doors.onFreezer, Modifier.fillMaxWidth()) }
                     if (TodayCard.FirstDay in TodayCard.shownIn(today)) FirstDayCard(person.caregiver != null, doors.onLog)
                 }
-                Fading(NightMoment(today, night), key = { it.timerIds to it.running?.paused }) { NightButtons(it, actions, doors) }
+                Fading(NightMoment(today, night), key = { it.timerIds to it.running?.paused }, alignment = Alignment.BottomStart) { NightButtons(it, actions, doors) }
             }
         }
     }
 }
 
-/** « 03 h 12 · nuit ». */
-@Composable
-private fun nightOverline(now: Instant) =
-    stringResource(Res.string.today_night, spokenTimeWithMinutes(LocalHouseholdClock.current.local(now).time, twoDigitHour = true))
+/** L'avatar dit déjà qui c'est. Le prénom ne s'ajoute que s'il y a plusieurs enfants, pour ne pas noter chez le mauvais. */
+private fun nightOverline(person: TodayPerson) = person.shown.name.takeIf { person.severalChildren }
 
 /** La nuit, d'après l'heure de l'appareil, avant toute réponse : ni titre du jour ni annonce, qui repartiraient aussitôt. */
 @Composable
-internal fun NightNotRead(person: TodayPerson, state: TodayState, now: Instant, actions: TodayActions) = AppScreen(person.shown.name, nightOverline(now)) {
+internal fun NightNotRead(person: TodayPerson, state: TodayState, actions: TodayActions) = AppScreen(stringResource(Res.string.today_night), nightOverline(person)) {
     ScrollingColumn { NothingYet(state.problem, actions::retry) }
 }
 
@@ -116,18 +115,13 @@ private fun NightContent(name: String, moment: NightMoment, now: Instant, action
         ListDivider()
         SmallLastFeed(feed, now)
     }
-    val side = Side.of(night.suggestedSide)
-    if (running == null && side != null && feed?.kind != EventKind.Bottle) {
-        ListDivider()
-        SuggestedSide(side)
-    }
     night.tonight?.let { tonight ->
         if (running != null || feed != null) ListDivider()
         Tonight(tonight)
     }
 }
 
-/** Le gros bouton du bas. Sans minuteur, il suit le dernier repas : la tétée suggérée, ou le biberon. */
+/** Les gros boutons du bas. Sans minuteur, ils suivent le dernier repas : une tétée, d'un côté ou de l'autre, ou le biberon. */
 @Composable
 private fun NightButtons(moment: NightMoment, actions: TodayActions, doors: TodayDoors) = Column(
     Modifier.fillMaxWidth(),
@@ -139,24 +133,29 @@ private fun NightButtons(moment: NightMoment, actions: TodayActions, doors: Toda
         running != null -> NightTimerButtons(running, actions)
         moment.night.lastFeed?.kind == EventKind.Bottle ->
             PrimaryButton(stringResource(EventKind.Bottle.label), doors.onBottle, Modifier.fillMaxWidth(), size = ButtonSize.Night, icon = EventKind.Bottle.icon)
-        side != null -> PrimaryButton(
-            stringResource(Res.string.night_feed_side, stringResource(side.label)),
-            { actions.startFeed(side) },
-            Modifier.fillMaxWidth(),
-            size = ButtonSize.Night,
-            icon = EventKind.Breastfeeding.icon,
-            busy = actions.busy == TodayButton.StartFeed,
-        )
+        side != null || moment.night.lastFeed != null -> {
+            Text(
+                stringResource(Res.string.night_start_feed),
+                Modifier.padding(horizontal = Space.xs),
+                color = Serelina.colors.text2,
+                style = Serelina.type.body,
+            )
+            StartFeedTiles(side, actions)
+        }
     }
 }
 
-/** Le bouton principal prend toute la largeur ; les autres sont côte à côte au-dessus, ou dessous après une pause. */
+/**
+ * Les côtés d'une tétée restent tout en bas, là où on vient de la démarrer : « Arrêter » à cette place, un double appui
+ * la couperait. Un seul bouton plein : le côté en cours, « Reprendre » pendant une pause, sinon l'action principale.
+ */
 @Composable
 private fun NightTimerButtons(event: EventResponse, actions: TodayActions) {
-    val others = event.timerActions - event.mainAction
-    if (event.paused) TimerButton(event, event.mainAction, actions, ButtonSize.Night, Modifier.fillMaxWidth())
-    if (others.isNotEmpty()) {
-        EqualRow(Modifier.fillMaxWidth(), gap = 10.dp) { others.forEach { TimerButton(event, it, actions, ButtonSize.Night) } }
+    val feeding = event.kind == EventKind.Breastfeeding
+    EqualRow(Modifier.fillMaxWidth(), gap = 10.dp) {
+        event.timerActions.forEach {
+            TimerButton(event, it, actions, ButtonSize.Night, primary = it == event.mainAction && (event.paused || !feeding))
+        }
     }
-    if (!event.paused) TimerButton(event, event.mainAction, actions, ButtonSize.Night, Modifier.fillMaxWidth())
+    if (feeding) FeedSideTiles(event, actions)
 }

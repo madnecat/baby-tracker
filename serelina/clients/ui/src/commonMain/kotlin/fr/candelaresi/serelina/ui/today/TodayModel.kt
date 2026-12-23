@@ -87,7 +87,7 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
     override fun timer(event: EventResponse, action: TimerAction) =
         act(TodayButton.Timer(event.id, action)) { api.timer(key.householdId, event.id, TimerActionRequest(action.code)) }
 
-    override fun startFeed(side: Side) = act(TodayButton.StartFeed) {
+    override fun startFeed(side: Side) = act(TodayButton.StartFeed(side)) {
         val result = sendFeed(side)
         // Un essai resté sans réponse avait abouti, et cette tétée est déjà finie : en démarrer une vraie.
         if ((result as? ApiResult.Success)?.value?.endedAt != null) sendFeed(side) else result

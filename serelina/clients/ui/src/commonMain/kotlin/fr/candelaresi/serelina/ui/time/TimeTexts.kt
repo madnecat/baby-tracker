@@ -56,12 +56,8 @@ internal fun agoText(instant: Instant, now: Instant): String {
 /** L'heure dans une phrase : « vers 14 h 20 », « 19 h ». */
 @Composable
 internal fun spokenTime(time: LocalTime): String =
-    if (time.minute == 0) stringResource(Res.string.spoken_hour, time.hour) else spokenTimeWithMinutes(time)
-
-/** L'heure qu'il est, en haut d'un écran : « 14 h 05 », et « 14 h 00 ». [twoDigitHour] : la nuit, « 03 h 12 » (planche H1.5). */
-@Composable
-internal fun spokenTimeWithMinutes(time: LocalTime, twoDigitHour: Boolean = false): String =
-    stringResource(Res.string.spoken_time, if (twoDigitHour) twoDigits(time.hour) else time.hour.toString(), twoDigits(time.minute))
+    if (time.minute == 0) stringResource(Res.string.spoken_hour, time.hour)
+    else stringResource(Res.string.spoken_time, time.hour.toString(), twoDigits(time.minute))
 
 /** L'heure dans une liste ou une précision : « 12:40 ». Deux chiffres, pour que les lignes s'alignent. */
 internal fun listTime(time: LocalTime): String = "${twoDigits(time.hour)}:${twoDigits(time.minute)}"

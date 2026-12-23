@@ -2,7 +2,7 @@
 <!-- Aujourd’hui (C-205, planches H1.1 à H1.21, H7.7, H7.10, H9.1 à H9.4). -->
 <resources>
     <string name="today_caregiver_tag">%1$s · aidant</string>
-    <string name="today_night">%1$s · nuit</string>
+    <string name="today_night">Nuit</string>
     <string name="today_link_journal">Journal</string>
     <string name="today_link_curve">Courbe</string>
     <!-- Les états : rien reçu, plus à jour, une action refusée. -->
@@ -138,18 +138,17 @@
     <!-- La nuit (H1.5, H1.15 à H1.17, H1.21). -->
     <string name="night_last_breastfeed">Dernière tétée</string>
     <string name="night_last_bottle">Dernier biberon</string>
-    <string name="night_next_side">Prochaine : %1$s suggérée</string>
     <string name="night_tonight">Cette nuit</string>
     <string name="night_asleep">%1$s dort</string>
     <string name="night_since">depuis %1$s</string>
-    <string name="night_feed_side">Tétée · %1$s</string>
+    <string name="night_start_feed">Commencer une tétée</string>
     <!-- Modifier les cartes (H1.10). -->
     <string name="cards_edit">Modifier les cartes</string>
     <string name="cards_title">Cartes</string>
     <string name="cards_order">Ordre des cartes</string>
     <string name="cards_auto">Automatique</string>
     <string name="cards_fixed">Fixe</string>
-    <string name="cards_order_hint">Automatique : l’ordre suit le moment de la journée (plage de nuit). Fixe : l’ordre de la liste ci-dessous.</string>
+    <string name="cards_order_hint">Automatique : l’ordre suit le moment de la journée (plage de nuit). Fixe : l’ordre de la liste ci-dessous. Une carte éteinte reste masquée dans les deux cas.</string>
     <string name="cards_night_detail">le matin, après la plage de nuit</string>
     <string name="cards_24h_detail">frise et compteurs</string>
     <string name="cards_last_times_detail">tétée, couche, médicament</string>

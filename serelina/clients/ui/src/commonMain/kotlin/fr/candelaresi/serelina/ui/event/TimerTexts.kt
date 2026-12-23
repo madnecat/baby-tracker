@@ -11,21 +11,17 @@ import fr.candelaresi.serelina.ui.resources.timer_pause
 import fr.candelaresi.serelina.ui.resources.timer_resume
 import fr.candelaresi.serelina.ui.resources.timer_sleep
 import fr.candelaresi.serelina.ui.resources.timer_stop
-import fr.candelaresi.serelina.ui.resources.timer_switch
 import fr.candelaresi.serelina.ui.resources.timer_wake
-import fr.candelaresi.serelina.ui.time.tickingNow
-import kotlin.time.Duration.Companion.seconds
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Ce qu'on fait d'un minuteur. [code] : la valeur de l'API (`TimerActionRequest`). */
 internal enum class TimerAction(val code: String) { Pause("pause"), Resume("resume"), SwitchSide("switchSide"), Stop("stop") }
 
-/** Ce qu'on peut faire d'un minuteur, dans l'ordre des planches. Seule une tétée se met en pause et change de côté : l'API n'a rien d'autre. */
+/** Les boutons d'un minuteur, dans l'ordre des planches. Seule une tétée se met en pause ; elle change de côté par ses deux tuiles. */
 internal val EventResponse.timerActions: List<TimerAction>
     get() = when {
         paused -> listOf(TimerAction.Resume, TimerAction.Stop)
-        kind == EventKind.Breastfeeding -> listOf(TimerAction.Pause, TimerAction.SwitchSide, TimerAction.Stop)
+        kind == EventKind.Breastfeeding -> listOf(TimerAction.Pause, TimerAction.Stop)
         else -> listOf(TimerAction.Stop)
     }
 
@@ -35,13 +31,10 @@ internal val EventResponse.mainAction: TimerAction get() = if (paused) TimerActi
 /** Deux minuteurs au plus, dans l'ordre d'[EventKind]. Un type inconnu de cette version passe en dernier. */
 internal fun List<EventResponse>.inTimerOrder() = sortedBy { it.kind?.ordinal ?: Int.MAX_VALUE }
 
-/** « Tétée en cours · gauche », « Sommeil en cours », « Sortie ». */
+/** « Tétée en cours », « Sommeil en cours », « Sortie ». Le côté d'une tétée est sur ses tuiles. */
 @Composable
 internal fun timerTitle(event: EventResponse): String = when (event.kind) {
-    EventKind.Breastfeeding -> listOfNotNull(
-        stringResource(if (event.paused) Res.string.timer_breastfeeding_paused else Res.string.timer_breastfeeding),
-        event.currentSide?.let { stringResource(it.label) },
-    ).joinToString(SEPARATOR)
+    EventKind.Breastfeeding -> stringResource(if (event.paused) Res.string.timer_breastfeeding_paused else Res.string.timer_breastfeeding)
     EventKind.Sleep -> stringResource(Res.string.timer_sleep)
     EventKind.Contraction -> stringResource(Res.string.timer_contraction)
     else -> eventName(event, emptyList())
@@ -62,18 +55,11 @@ internal fun stopLabel(event: EventResponse): String = stringResource(
     },
 )
 
-/** « G 12 · D 6 min ». Relu à la seconde, comme le chrono : sinon l'un passe la minute avant l'autre. */
-@Composable
-internal fun sidesText(event: EventResponse, format: StringResource): String {
-    val now = tickingNow(1.seconds)
-    return stringResource(format, event.timeOn(Side.Left, now).inWholeMinutes, event.timeOn(Side.Right, now).inWholeMinutes)
-}
-
-/** Ce que dit le bouton de cette action. */
+/** Ce que dit le bouton de cette action. Changer de côté n'en a pas : ce sont les tuiles. */
 @Composable
 internal fun actionLabel(event: EventResponse, action: TimerAction): String = when (action) {
     TimerAction.Pause -> stringResource(Res.string.timer_pause)
     TimerAction.Resume -> stringResource(Res.string.timer_resume)
-    TimerAction.SwitchSide -> stringResource(Res.string.timer_switch)
+    TimerAction.SwitchSide -> error("no button for switchSide")
     TimerAction.Stop -> stopLabel(event)
 }

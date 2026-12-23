@@ -17,27 +17,22 @@ import fr.candelaresi.serelina.ui.components.Icon
 import fr.candelaresi.serelina.ui.components.TimerText
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.SEPARATOR
-import fr.candelaresi.serelina.ui.event.Side
 import fr.candelaresi.serelina.ui.event.chrono
 import fr.candelaresi.serelina.ui.event.end
 import fr.candelaresi.serelina.ui.event.eventDetail
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.event.paused
-import fr.candelaresi.serelina.ui.event.sidesText
 import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.event.timerTitle
-import fr.candelaresi.serelina.ui.flow.emphasized
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.night_asleep
 import fr.candelaresi.serelina.ui.resources.night_last_bottle
 import fr.candelaresi.serelina.ui.resources.night_last_breastfeed
-import fr.candelaresi.serelina.ui.resources.night_next_side
 import fr.candelaresi.serelina.ui.resources.night_no_sleep
 import fr.candelaresi.serelina.ui.resources.night_since
 import fr.candelaresi.serelina.ui.resources.night_sleep
 import fr.candelaresi.serelina.ui.resources.night_tonight
 import fr.candelaresi.serelina.ui.resources.night_wakings
-import fr.candelaresi.serelina.ui.resources.timer_sides_long
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.time.agoText
@@ -71,9 +66,6 @@ internal fun NightTimer(name: String, event: EventResponse, now: Instant) {
             Serelina.type.timer.copy(fontSize = 72.sp),
             if (event.paused) Serelina.colors.text3 else Serelina.colors.text,
         )
-        if (event.kind == EventKind.Breastfeeding) {
-            NightDetail(sidesText(event, Res.string.timer_sides_long))
-        }
     }
 }
 
@@ -86,15 +78,6 @@ internal fun SmallLastFeed(feed: EventResponse, now: Instant) = Row(
 ) {
     feed.kind?.let { Icon(it.icon, label = null, size = 22.dp) }
     SmallBlock(lastFeedLabel(feed), listOfNotNull(agoText(feed.end ?: feed.start, now), eventDetail(feed)).joinToString(SEPARATOR))
-}
-
-/** « Prochaine : **droite** suggérée ». Une ampoule serait un conseil ; l'icône de la tétée dit seulement de quoi on parle. */
-@Composable
-internal fun SuggestedSide(side: Side) = Row(horizontalArrangement = Arrangement.spacedBy(Space.m), verticalAlignment = Alignment.CenterVertically) {
-    Icon(EventKind.Breastfeeding.icon, label = null, size = 22.dp)
-    val name = stringResource(side.label)
-    val text = stringResource(Res.string.night_next_side, name)
-    Text(emphasized(text, name, weight = FontWeight.SemiBold), style = NightText)
 }
 
 /** « 2 réveils · 5 h de sommeil ». */

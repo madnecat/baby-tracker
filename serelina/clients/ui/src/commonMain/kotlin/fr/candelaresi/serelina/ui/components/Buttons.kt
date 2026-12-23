@@ -133,7 +133,7 @@ internal fun GiantButton(text: String, hint: String, onClick: () -> Unit, modifi
 }
 
 /** L'aspect d'un bouton : couleur du texte, fond et contour, tous deux facultatifs. */
-private data class ButtonLook(val content: Color, val fill: Color? = null, val line: Color? = null)
+internal data class ButtonLook(val content: Color, val fill: Color? = null, val line: Color? = null)
 
 @Composable
 private fun secondaryLook(): ButtonLook {
@@ -178,7 +178,7 @@ private fun ButtonLabel(text: String, icon: DrawableResource?, iconSize: Dp = 18
 
 /** La base des boutons : un appui, une action. */
 @Composable
-private fun PressableBox(
+internal fun PressableBox(
     onClick: () -> Unit,
     modifier: Modifier,
     look: ButtonLook,
@@ -197,7 +197,7 @@ private fun PressableBox(
 
 /** La forme, l'appui ([press]), puis le fond : dans cet ordre, voir FadeIndication. */
 @Composable
-private fun PressableBox(
+internal fun PressableBox(
     modifier: Modifier,
     look: ButtonLook,
     press: Modifier,

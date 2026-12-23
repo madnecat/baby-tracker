@@ -3,7 +3,9 @@ package fr.candelaresi.serelina.ui.event
 import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.side_left
+import fr.candelaresi.serelina.ui.resources.side_left_tile
 import fr.candelaresi.serelina.ui.resources.side_right
+import fr.candelaresi.serelina.ui.resources.side_right_tile
 import fr.candelaresi.serelina.ui.time.Chrono
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -20,10 +22,10 @@ import org.jetbrains.compose.resources.StringResource
 // Les détails d'une saisie, lus sans jamais échouer : un champ absent ou inconnu vaut `null`
 // (docs/v1/base-de-donnees.md, « Saisies »).
 
-/** Le côté d'une tétée. [code] : la valeur de l'API. */
-internal enum class Side(val code: String, val label: StringResource) {
-    Left("left", Res.string.side_left),
-    Right("right", Res.string.side_right),
+/** Le côté d'une tétée. [code] : la valeur de l'API. [label] : dans une phrase. [tile] : seul, sur sa tuile. */
+internal enum class Side(val code: String, val label: StringResource, val tile: StringResource) {
+    Left("left", Res.string.side_left, Res.string.side_left_tile),
+    Right("right", Res.string.side_right, Res.string.side_right_tile),
     ;
 
     companion object {

@@ -13,6 +13,10 @@
     <string name="event_running">en cours</string>
     <string name="side_left">gauche</string>
     <string name="side_right">droite</string>
+    <!-- Sur les deux tuiles : choisir le côté. -->
+    <string name="side_left_tile">Gauche</string>
+    <string name="side_right_tile">Droite</string>
+    <string name="side_suggested">suggérée</string>
     <string name="diaper_wet">pipi</string>
     <string name="diaper_dirty">selles</string>
     <string name="diaper_both">les deux</string>
@@ -28,10 +32,7 @@
     <string name="timer_contraction">Contraction en cours</string>
     <string name="timer_pause">Pause</string>
     <string name="timer_resume">Reprendre</string>
-    <string name="timer_switch">Changer</string>
     <string name="timer_wake">Réveil</string>
     <string name="timer_finish">Terminer</string>
     <!-- Le temps de chaque côté : court dans une carte, entier la nuit. -->
-    <string name="timer_sides">G\u00A0%1$d · D\u00A0%2$d\u00A0min</string>
-    <string name="timer_sides_long">gauche %1$d\u00A0min · droite %2$d\u00A0min</string>
 </resources>

@@ -21,16 +21,15 @@ import fr.candelaresi.serelina.ui.event.inTimerOrder
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.event.paused
 import fr.candelaresi.serelina.ui.event.pausedSince
-import fr.candelaresi.serelina.ui.event.sidesText
 import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.event.stopLabel
 import fr.candelaresi.serelina.ui.event.timerActions
 import fr.candelaresi.serelina.ui.event.timerTitle
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.night_since
-import fr.candelaresi.serelina.ui.resources.timer_sides
 import fr.candelaresi.serelina.ui.time.chronoText
 import fr.candelaresi.serelina.ui.time.durationText
+import fr.candelaresi.serelina.ui.today.FeedSideSelector
 import fr.candelaresi.serelina.ui.today.TimerButton
 import fr.candelaresi.serelina.ui.today.TodayActions
 import fr.candelaresi.serelina.ui.today.isBusy
@@ -53,17 +52,17 @@ internal fun TimersCard(timers: List<EventResponse>, now: Instant, actions: Toda
             Modifier.fillMaxWidth(),
             info = timerInfo(main, now),
             paused = main.paused,
+            choice = if (main.kind == EventKind.Breastfeeding) ({ FeedSideSelector(main, actions) }) else null,
             second = ordered.getOrNull(1)?.let { { SecondRunningTimer(it, actions) } },
             actionsModifier = Modifier.widthIn(max = ButtonsMaxWidth),
         ) { main.timerActions.forEach { TimerButton(main, it, actions, ButtonSize.Card) } }
     }
 
-/** « G 12 · D 6 min », « endormie à 15:20 », « depuis 3 min » en pause. */
+/** « endormie à 15:20 », « depuis 3 min » en pause. */
 @Composable
 private fun timerInfo(event: EventResponse, now: Instant): String? = when (event.kind) {
     EventKind.Breastfeeding -> event.pausedSince?.takeIf { event.paused }
         ?.let { stringResource(Res.string.night_since, durationText((now - it).coerceAtLeast(Duration.ZERO))) }
-        ?: sidesText(event, Res.string.timer_sides)
     EventKind.Sleep -> asleepAt(event.start)
     else -> null
 }

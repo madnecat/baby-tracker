@@ -22,6 +22,7 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et 
 
 #### C-206 (Saisie)
 
+- « Noter », puis Tétée : choisir Gauche ou Droite avant de lancer, le côté suggéré mis en avant ; la planche la lance d'office du côté suggéré (Thomas, 23 déc.). Même duo que le minuteur d'Aujourd'hui.
 - (C-205) les cartes « À venir » et « Médicaments » d'Aujourd'hui n'ouvrent rien (H1.14 dessine un « › ») : les brancher sur la liste des médicaments.
 - (C-205) `EntryTiles` et `BottleForm` viennent encore de la page de démonstration : les remplacer par les vraies feuilles.
 - (C-205) `ChildSex`, `BirthDateFields` et `SexChoice` sont dans `onboarding` alors que d'autres écrans s'en servent : les sortir dans un paquet à eux.

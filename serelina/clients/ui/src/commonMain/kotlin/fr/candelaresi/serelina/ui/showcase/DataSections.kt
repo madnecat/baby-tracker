@@ -26,6 +26,7 @@ import fr.candelaresi.serelina.ui.components.PersonPicker
 import fr.candelaresi.serelina.ui.components.PrimaryButton
 import fr.candelaresi.serelina.ui.components.SecondTimer
 import fr.candelaresi.serelina.ui.components.SecondaryButton
+import fr.candelaresi.serelina.ui.components.SegmentedControl
 import fr.candelaresi.serelina.ui.components.Stepper
 import fr.candelaresi.serelina.ui.components.SummaryCard
 import fr.candelaresi.serelina.ui.components.TimerCard
@@ -80,6 +81,7 @@ internal fun ListsSection() = Section("Cartes, listes et avatars") {
 internal fun TimersSection() = Section("Minuteurs") {
     var seconds by remember { mutableIntStateOf(18 * 60 + 42) }
     var paused by remember { mutableStateOf(false) }
+    var side by remember { mutableIntStateOf(0) }
     LaunchedEffect(paused) {
         while (!paused) {
             delay(1_000)
@@ -88,17 +90,19 @@ internal fun TimersSection() = Section("Minuteurs") {
     }
     TimerCard(
         TimerKind.Feeding,
-        if (paused) "Tétée en pause · gauche" else "Tétée en cours · gauche",
+        if (paused) "Tétée en pause" else "Tétée en cours",
         clock(seconds),
-        info = if (paused) "depuis 3 min" else "G 12 · D 6 min",
+        info = "depuis 3 min".takeIf { paused },
         paused = paused,
+        choice = {
+            SegmentedControl(listOf("Gauche · 12 min", "Droite · 6 min"), side, { side = it }, Modifier.fillMaxWidth(), fill = true)
+        },
     ) {
         if (paused) {
             PrimaryButton("Reprendre", { paused = false }, size = ButtonSize.Card)
             SecondaryButton("Arrêter", {}, size = ButtonSize.Card)
         } else {
             SecondaryButton("Pause", { paused = true }, size = ButtonSize.Card)
-            SecondaryButton("Changer", {}, size = ButtonSize.Card)
             PrimaryButton("Arrêter", {}, size = ButtonSize.Card)
         }
     }

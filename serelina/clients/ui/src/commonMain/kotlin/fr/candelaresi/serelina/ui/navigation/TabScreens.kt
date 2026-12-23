@@ -18,6 +18,7 @@ import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.defaultPopTransitionSpec
 import androidx.navigation3.ui.defaultTransitionSpec
+import fr.candelaresi.serelina.ui.components.Fading
 
 /**
  * L'écran ouvert dans l'onglet affiché.
@@ -41,10 +42,11 @@ internal fun TabScreens(navigator: Navigator, twoPanes: Boolean, screen: @Compos
         }
     }
     val strategies = remember(twoPanes) { listOf(ListDetailStrategy(twoPanes)) }
-    // Un affichage par onglet : changer d'onglet est immédiat, sans glissement, comme sur iPhone.
-    key(navigator.tab) {
+    // Un affichage par onglet. Il change en fondu, d'où qu'on vienne (barre, carte, rappel d'un minuteur) : un
+    // glissement dirait qu'on peut revenir, et gêne qui a réduit les animations.
+    Fading(navigator.tab, key = { it }) { tab ->
         NavDisplay(
-            entries.getValue(navigator.tab),
+            entries.getValue(tab),
             sceneStrategies = strategies,
             transitionSpec = unlessResized(defaultTransitionSpec()),
             popTransitionSpec = unlessResized(defaultPopTransitionSpec()),
