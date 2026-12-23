@@ -9,7 +9,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.Scene
@@ -31,8 +33,11 @@ internal fun TabScreens(navigator: Navigator, twoPanes: Boolean, screen: @Compos
         key(tab) {
             rememberDecoratedNavEntries(
                 navigator.stack(tab),
-                listOf(rememberSaveableStateHolderNavEntryDecorator()),
-            ) { route -> NavEntry(route, metadata = paneMetadata(route)) { currentScreen(it) } }
+                entryDecorators(),
+            ) { route ->
+                // La clé porte l'onglet : le même écran ouvert dans deux onglets y a deux états.
+                NavEntry(route, contentKey = "$tab/$route", metadata = paneMetadata(route)) { currentScreen(it) }
+            }
         }
     }
     val strategies = remember(twoPanes) { listOf(ListDetailStrategy(twoPanes)) }
@@ -47,6 +52,14 @@ internal fun TabScreens(navigator: Navigator, twoPanes: Boolean, screen: @Compos
         )
     }
 }
+
+/**
+ * Ce que chaque écran de la pile garde pour lui, jusqu'à ce qu'on en sorte : ce qu'on y a tapé (`rememberSaveable`) et
+ * son `ViewModel`. Navigation 3 ne garde que le premier d'office.
+ */
+@Composable
+internal fun <T : Any> entryDecorators(): List<NavEntryDecorator<T>> =
+    listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator())
 
 private typealias SceneTransition = AnimatedContentTransitionScope<Scene<Screen>>.() -> ContentTransform
 

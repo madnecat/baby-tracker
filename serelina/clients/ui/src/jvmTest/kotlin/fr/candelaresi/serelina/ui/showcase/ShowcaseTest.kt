@@ -18,7 +18,7 @@ class ShowcaseTest {
     fun la_page_s_affiche_dans_les_trois_themes() = runComposeUiTest {
         var mode by mutableStateOf(ThemeMode.Light)
         mainClock.autoAdvance = false // Le minuteur de la page tourne sans fin.
-        setContent { ShowcaseScreen(mode, { mode = it }, onClose = {}, onOpenNavigation = {}) }
+        setContent { ShowcaseScreen(mode, { mode = it }, onClose = {}, onOpenNavigation = {}, onOpenConnection = {}) }
         listOf("Clair", "Sombre", "Nuit").forEach { theme ->
             onNodeWithText(theme).performClick()
             mainClock.advanceTimeBy(500)

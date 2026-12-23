@@ -59,8 +59,9 @@ Chaque code renvoie à une carte du backlog (`backlog.md`). B = backend et cadra
 | C-212 | minuteur sur l'écran verrouillé |
 | C-213 | langues |
 | C-214 | stores : assets et publication |
-| C-216 | accès à l'API côté app (proposée) |
+| C-216 | accès à l'API côté app |
 | C-217 | administration web (proposée) |
+| C-218 | données de démonstration pour les apps |
 | P-01 | rendez-vous |
 | P-08 | CodeQL |
 
@@ -111,7 +112,7 @@ flowchart TD
   B103 --> B105["B-105 foyers"] --> B106["B-106 enfants"] --> B107["B-107 saisies"]
   B104 --> J2(["J2 API utilisable par un client"])
   B107 --> J2
-  C201 --> C216["C-216 accès à l'API et temps réel (proposée)"]
+  C201 --> C216["C-216 accès à l'API et temps réel"]
   C201 --> C202["C-202 design system"] --> C203["C-203 navigation"]
   C202 --> C213["C-213 langues"]
   J2 --> LOT2["B-108 à B-113"]

@@ -60,7 +60,8 @@ services:
     volumes:
       - ./local/options.json:/run/serelina/options.json:ro
     ports:
-      - "127.0.0.1:8090:8080"
+      # `SERELINA_LISTEN=0.0.0.0` l'ouvre au réseau local, pour l'essayer depuis un vrai téléphone (README).
+      - "${SERELINA_LISTEN:-127.0.0.1}:8090:8080"
       - "127.0.0.1:8091:8081"
     depends_on:
       migrate:

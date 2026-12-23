@@ -32,6 +32,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.candelaresi.serelina.contract.VersionResponse
+import fr.candelaresi.serelina.ui.api.ApiResult
 import fr.candelaresi.serelina.ui.components.TextAction
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.app_name
@@ -57,14 +59,14 @@ import org.jetbrains.compose.resources.stringResource
  * [onLogoLongPress] : l'entrée de la page de démonstration, dans les versions de test seulement.
  */
 @Composable
-internal fun WelcomeScreen(loadServerVersion: suspend () -> String, onLogoLongPress: (() -> Unit)? = null) {
+internal fun WelcomeScreen(loadServerVersion: suspend () -> ApiResult<VersionResponse>, onLogoLongPress: (() -> Unit)? = null) {
     // Un état observé par Compose : le changer redessine l'écran (comme `INotifyPropertyChanged`, sans l'écrire).
     var status by remember { mutableStateOf<ServerStatus>(ServerStatus.Checking) }
     var attempt by remember { mutableIntStateOf(0) }
     // Lancé à l'ouverture, puis à chaque changement de `attempt` ; annulé si l'écran se ferme.
     LaunchedEffect(attempt) {
         status = ServerStatus.Checking
-        status = checkServer(loadServerVersion)
+        status = ServerStatus.of(loadServerVersion())
     }
 
     WelcomeContent(status, onRetry = { attempt++ }, onLogoLongPress)

@@ -2,7 +2,6 @@ package fr.candelaresi.serelina.android
 
 import android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
 import android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -11,6 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import fr.candelaresi.serelina.ui.SerelinaApp
 import fr.candelaresi.serelina.ui.SystemBars
+import fr.candelaresi.serelina.ui.platform.androidPlatform
 
 /** À partir de cette largeur du plus petit côté, Android parle de tablette. */
 private const val TABLET_MIN_WIDTH_DP = 600
@@ -26,8 +26,8 @@ class MainActivity : ComponentActivity() {
             else SCREEN_ORIENTATION_UNSPECIFIED
         // Avant le premier affichage : les icônes de l'écran de bienvenue.
         drawUnderBars(SystemBars.Welcome)
-        val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-        setContent { SerelinaApp(testBuild = debuggable, onSystemBars = ::drawUnderBars) }
+        val platform = androidPlatform(this, BuildConfig.TEST_API_URL)
+        setContent { SerelinaApp(platform, onSystemBars = ::drawUnderBars) }
     }
 
     /** Dessine sous les barres du système, avec des icônes lisibles sur l'écran affiché. */

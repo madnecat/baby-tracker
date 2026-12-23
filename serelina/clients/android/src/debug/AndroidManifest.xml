@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S'ajoute au manifeste de l'app en debug : l'API de test, sur l'ordinateur, est en http. L'app publiée le refuse. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:usesCleartextTraffic="true" />
+</manifest>

@@ -3,7 +3,8 @@ package fr.candelaresi.serelina.web
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import fr.candelaresi.serelina.ui.SerelinaApp
-import fr.candelaresi.serelina.ui.api.PRODUCTION_API
+import fr.candelaresi.serelina.ui.platform.PRODUCTION_API
+import fr.candelaresi.serelina.ui.platform.webPlatform
 import kotlinx.browser.document
 import kotlinx.browser.window
 
@@ -16,6 +17,6 @@ fun main() {
     val language = if (window.navigator.language.startsWith("fr")) "fr" else "en"
     document.documentElement?.setAttribute("lang", language)
     val local = window.location.hostname == "localhost"
-    val api = if (local) LOCAL_API else PRODUCTION_API
-    ComposeViewport(document.body!!) { SerelinaApp(api, testBuild = local) }
+    val platform = webPlatform(if (local) LOCAL_API else PRODUCTION_API, testBuild = local)
+    ComposeViewport(document.body!!) { SerelinaApp(platform) }
 }

@@ -20,4 +20,11 @@
     <string name="person_block_hint">changer · réglages</string>
     <!-- Lu par le lecteur d'écran, sur l'avatar : la personne affichée. -->
     <string name="person_switch">%1$s, changer de personne ou ouvrir les réglages</string>
+    <!-- Les échecs qui peuvent arriver sur n'importe quel écran (ProblemText.kt). -->
+    <string name="problem_unreachable">Connexion impossible. Vérifiez votre réseau, puis réessayez.</string>
+    <string name="problem_unavailable">Serelina est momentanément indisponible. Réessayez dans un instant.</string>
+    <string name="problem_too_many">Trop d’essais. Réessayez un peu plus tard.</string>
+    <string name="problem_forbidden">Votre rôle dans ce foyer ne permet pas cette action.</string>
+    <string name="problem_not_found">Cet élément n’existe plus.</string>
+    <string name="problem_other">Une erreur est survenue. Réessayez.</string>
 </resources>

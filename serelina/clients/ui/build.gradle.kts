@@ -40,8 +40,12 @@ kotlin {
             implementation(libs.compose.components.resources)
             implementation(libs.navigation3.ui)
             implementation(libs.navigationevent.compose)
+            implementation(libs.lifecycle.runtime.compose)
+            implementation(libs.lifecycle.viewmodel.compose)
+            implementation(libs.lifecycle.viewmodel.navigation3)
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.content.negotiation)
+            implementation(libs.ktor.client.websockets)
             implementation(libs.ktor.serialization.kotlinx.json)
         }
         androidMain.dependencies {

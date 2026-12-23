@@ -1,2 +1,6 @@
 // Copier ce fichier en « Signature.local.xcconfig » (ignoré par git), puis mettre l'identifiant de son équipe Apple.
 DEVELOPMENT_TEAM = XXXXXXXXXX
+
+// Sur un vrai iPhone, l'API de test est celle du Mac, par le Wi-Fi : le nom du Mac (Réglages Système > Général >
+// Partage, « Nom d'hôte local »), puis le port. Lancer l'API avec `SERELINA_LISTEN=0.0.0.0 docker compose up`.
+SERELINA_TEST_API_URL[config=Debug] = http:/$()/nom-du-mac.local:8090
