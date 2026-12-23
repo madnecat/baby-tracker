@@ -41,7 +41,6 @@ import fr.candelaresi.serelina.ui.resources.nochild_title
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
-import io.ktor.client.call.body
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
 

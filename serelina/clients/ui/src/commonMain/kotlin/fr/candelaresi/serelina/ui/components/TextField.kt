@@ -46,7 +46,6 @@ import fr.candelaresi.serelina.ui.resources.ic_circle_alert
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Sizes
-import io.ktor.client.call.body
 
 /**
  * Un champ d'une ligne, son libellé au-dessus et, s'il y a lieu, son erreur dessous.

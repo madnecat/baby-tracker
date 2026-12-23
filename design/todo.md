@@ -14,7 +14,7 @@ Les planches HF font foi. Les planches basse fidélité (`Foyer`, `Tailles-Foyer
 
 - (B-119) une personne retirée qui note quelque chose dans son nouveau foyer vide ne peut plus être réinvitée (`ALREADY_IN_HOUSEHOLD`), même si elle efface tout : une poche jetée ou un médicament retiré compte encore.
 
-- (C-204) compte bloqué : l'app dit que le compte est bloqué, sans adresse où écrire, alors qu'un compte bloqué ne peut plus exporter ni supprimer ses données dans l'app. Choisir l'adresse à afficher (H7.9 et H7.13).
+- (C-204) compte bloqué : l'app dit que le compte est bloqué, sans adresse où écrire, alors qu'un compte bloqué ne peut plus exporter ni supprimer ses données dans l'app. Volontaire dans C-204 : l'adresse à afficher (H7.9 et H7.13) reste à choisir par Thomas, qui n'a pour l'instant que son adresse personnelle ; une redirection lui est proposée. À régler avant la sortie.
 
 - (C-204) phrase de marque en anglais, à valider par Thomas : « Log everything one-handed, understand it all at a glance. »
 

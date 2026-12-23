@@ -46,7 +46,6 @@ import fr.candelaresi.serelina.ui.theme.BrandColors.Indigo
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.theme.brandGradient
-import io.ktor.client.call.body
 import org.jetbrains.compose.resources.stringResource
 
 /** Où mène chaque porte de l'écran de bienvenue. */

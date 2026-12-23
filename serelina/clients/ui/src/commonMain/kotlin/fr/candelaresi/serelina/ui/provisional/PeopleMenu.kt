@@ -25,7 +25,6 @@ import fr.candelaresi.serelina.ui.showcase.GroupLabel
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
-import io.ktor.client.call.body
 
 /** « Afficher » (planche H1.12), sans les âges : enfants, parents, puis Réglages. Un aidant ne voit que les enfants. */
 @Composable

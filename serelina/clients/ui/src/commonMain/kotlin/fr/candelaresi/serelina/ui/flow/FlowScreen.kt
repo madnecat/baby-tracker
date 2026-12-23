@@ -40,7 +40,6 @@ import fr.candelaresi.serelina.ui.resources.flow_back
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
-import io.ktor.client.request.header
 import org.jetbrains.compose.resources.stringResource
 
 /** La colonne d'un formulaire sur une fenêtre large (planche H10.21). */

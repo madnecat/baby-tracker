@@ -27,7 +27,6 @@ import fr.candelaresi.serelina.ui.navigation.Tab
 import fr.candelaresi.serelina.ui.showcase.GroupLabel
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.ThemeMode
-import io.ktor.client.call.body
 import org.jetbrains.compose.resources.stringResource
 
 /** Une saisie d'exemple : son nom, sa précision, son heure. */
