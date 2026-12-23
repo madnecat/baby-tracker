@@ -9,7 +9,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import fr.candelaresi.serelina.contract.EventResponse
-import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.child.agreed
 import fr.candelaresi.serelina.ui.components.Appearing
 import fr.candelaresi.serelina.ui.components.InfoNote
@@ -18,6 +17,8 @@ import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.Side
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.event.start
+import fr.candelaresi.serelina.ui.flow.NotSavedNote
+import fr.candelaresi.serelina.ui.flow.OwnsSending
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.duration_minutes
 import fr.candelaresi.serelina.ui.resources.feed_start
@@ -39,7 +40,6 @@ import fr.candelaresi.serelina.ui.resources.timer_two_running
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.time.listTime
 import fr.candelaresi.serelina.ui.today.StartFeedTiles
-import io.ktor.client.call.body
 import org.jetbrains.compose.resources.stringResource
 
 /** « Tétée » : un appui sur un côté la démarre. [suggested] : `null`, aucun n'est mis en avant. */
@@ -47,7 +47,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun FeedSheet(suggested: Side?, entries: EntryForm, close: () -> Unit) {
     val id = rememberEntryId()
     var side by rememberSaveable { mutableStateOf<Side?>(null) }
-    StartsFresh(entries)
+    OwnsSending(entries)
     ClosesOnSaved(entries, id, close)
 
     Text(stringResource(Res.string.feed_start), color = Serelina.colors.text2, style = Serelina.type.body)
@@ -69,7 +69,7 @@ private val StartedAgo = listOf(5, 10, 20, 30)
 internal fun TimerSheet(kind: EventKind, hasJournal: Boolean, entries: EntryForm, close: () -> Unit) {
     val id = rememberEntryId()
     var moment by rememberOptionalMoment()
-    StartsFresh(entries)
+    OwnsSending(entries)
     ClosesOnSaved(entries, id, close)
     fun start(from: Moment) {
         if (entries.sending) return

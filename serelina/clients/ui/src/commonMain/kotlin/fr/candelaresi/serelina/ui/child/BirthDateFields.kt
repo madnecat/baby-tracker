@@ -5,14 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.components.DayWheel
 import fr.candelaresi.serelina.ui.components.GroupName
 import fr.candelaresi.serelina.ui.components.SingleChoiceChips
-import fr.candelaresi.serelina.ui.components.Wheel
-import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.child_birth
 import fr.candelaresi.serelina.ui.resources.child_birth_date
@@ -22,11 +18,7 @@ import fr.candelaresi.serelina.ui.resources.child_other_date
 import fr.candelaresi.serelina.ui.resources.child_today
 import fr.candelaresi.serelina.ui.resources.child_yesterday
 import fr.candelaresi.serelina.ui.theme.Space
-import fr.candelaresi.serelina.ui.time.shortDateFormat
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.daysUntil
-import kotlinx.datetime.plus
 import org.jetbrains.compose.resources.stringResource
 
 /**

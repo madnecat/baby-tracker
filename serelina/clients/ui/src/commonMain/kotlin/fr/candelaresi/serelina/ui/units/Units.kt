@@ -2,8 +2,6 @@ package fr.candelaresi.serelina.ui.units
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
-import fr.candelaresi.serelina.ui.medication.Dose
-import fr.candelaresi.serelina.ui.medication.unitText
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.decimal_separator
 import fr.candelaresi.serelina.ui.resources.temperature_c

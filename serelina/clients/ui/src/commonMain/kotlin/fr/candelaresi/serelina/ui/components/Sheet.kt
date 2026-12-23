@@ -23,8 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import fr.candelaresi.serelina.ui.event.end
-import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.theme.OnCard
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes

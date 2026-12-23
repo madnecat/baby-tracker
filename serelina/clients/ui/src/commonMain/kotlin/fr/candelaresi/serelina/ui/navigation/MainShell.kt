@@ -33,7 +33,6 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import fr.candelaresi.serelina.ui.components.Appearing
 import fr.candelaresi.serelina.ui.components.ShownPerson
 import fr.candelaresi.serelina.ui.event.start
-import fr.candelaresi.serelina.ui.main.People
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 

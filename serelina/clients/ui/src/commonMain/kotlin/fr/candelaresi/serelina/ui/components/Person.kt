@@ -21,8 +21,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import fr.candelaresi.serelina.ui.event.end
-import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_house
 import fr.candelaresi.serelina.ui.resources.owner_household
@@ -81,21 +79,21 @@ internal sealed interface Owner {
 
 /** Pour qui l'on note, dans l'en-tête d'une feuille. */
 @Composable
-internal fun OwnerTag(owner: Owner, modifier: Modifier = Modifier) = when (owner) {
-    is Owner.Person -> PersonTag(owner.shown, modifier)
-    Owner.Household -> Tag(stringResource(Res.string.owner_household), modifier) {
+internal fun OwnerTag(owner: Owner) = when (owner) {
+    is Owner.Person -> PersonTag(owner.shown)
+    Owner.Household -> Tag(stringResource(Res.string.owner_household)) {
         Box(Modifier.size(AvatarSize.Tiny.diameter), Alignment.Center) { Icon(Res.drawable.ic_house, label = null, size = Sizes.iconSmall) }
     }
 }
 
 /** Une personne et son rond. [text] : ce qui est écrit à côté. */
 @Composable
-internal fun PersonTag(person: ShownPerson, modifier: Modifier = Modifier, text: String = person.name) =
-    Tag(text, modifier) { Avatar(person, size = AvatarSize.Tiny) }
+internal fun PersonTag(person: ShownPerson, text: String = person.name) =
+    Tag(text) { Avatar(person, size = AvatarSize.Tiny) }
 
 @Composable
-private fun Tag(text: String, modifier: Modifier, mark: @Composable () -> Unit) = Row(
-    modifier.insetSurface(Shapes.pill).padding(start = 3.dp, top = 3.dp, end = 10.dp, bottom = 3.dp),
+private fun Tag(text: String, mark: @Composable () -> Unit) = Row(
+    Modifier.insetSurface(Shapes.pill).padding(start = 3.dp, top = 3.dp, end = 10.dp, bottom = 3.dp),
     horizontalArrangement = Arrangement.spacedBy(6.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {

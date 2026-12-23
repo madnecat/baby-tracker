@@ -42,6 +42,9 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
+/** De chaque côté d'une roue posée dans une feuille. */
+internal val WheelMargin = 30.dp
+
 /** Les lignes visibles au-dessus et en dessous de la valeur choisie. */
 private const val NEIGHBOURS = 2
 

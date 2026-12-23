@@ -1,9 +1,10 @@
 package fr.candelaresi.serelina.ui.navigation
 
-import fr.candelaresi.serelina.ui.components.Card
+import fr.candelaresi.serelina.ui.api.ApiProblem
+import fr.candelaresi.serelina.ui.api.ApiResult
+import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.event.EventKind
-import fr.candelaresi.serelina.ui.event.kind
-import fr.candelaresi.serelina.ui.medication.Dose
+import fr.candelaresi.serelina.ui.units.Dose
 import kotlinx.serialization.Serializable
 
 /**
@@ -37,9 +38,9 @@ internal sealed interface Panel {
     @Serializable
     data class Medications(override val personId: String) : Panel
 
-    /** Une étape autour d'un médicament. [medicationId] : `null` pour en ajouter un. */
+    /** Une étape autour d'un médicament. [medicationId] : `null` pour en ajouter un. [dose] : celle déjà réglée, si elle l'est. */
     @Serializable
-    data class Medication(val step: MedicationStep, override val personId: String, val medicationId: String? = null) : Panel
+    data class Medication(val step: MedicationStep, override val personId: String, val medicationId: String? = null, val dose: Dose? = null) : Panel
 
     /** « Congeler une poche » : au foyer, et non à une personne. */
     @Serializable
@@ -48,6 +49,12 @@ internal sealed interface Panel {
     /** La poche vient d'être enregistrée : son numéro, à écrire dessus. */
     @Serializable
     data class BagFrozen(val reference: Int, val quantityMl: Int, val expiresOn: String) : Panel
+
+    /** Un envoi a échoué alors que sa feuille [form] était déjà fermée. [unsure] : sans réponse, il a pu passer quand même. */
+    @Serializable
+    data class NotSaved(val form: Panel, val unsure: Boolean) : Panel {
+        override val personId get() = form.personId
+    }
 
     /** « La naissance » d'un enfant à venir. */
     @Serializable
@@ -74,3 +81,6 @@ internal enum class MedicationStep {
     /** « Retirer ce médicament ? » */
     Remove,
 }
+
+/** Ce qu'il faut dire d'un envoi fini sans sa feuille ; `null` : il a réussi. */
+internal fun notSaved(form: Panel, result: ApiResult<*>): Panel? = result.problem?.let { Panel.NotSaved(form, unsure = it == ApiProblem.Unreachable) }

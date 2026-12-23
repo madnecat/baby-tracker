@@ -23,7 +23,6 @@ import fr.candelaresi.serelina.contract.TimelineSegmentResponse
 import fr.candelaresi.serelina.contract.TodayCardsPreferences
 import fr.candelaresi.serelina.contract.TodayResponse
 import fr.candelaresi.serelina.contract.UpcomingDose
-import fr.candelaresi.serelina.ui.api.map
 import fr.candelaresi.serelina.ui.api.with
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.end

@@ -30,6 +30,7 @@
     <string name="bottle_formula">Lait infantile</string>
     <string name="bottle_mixed">Mixte</string>
     <string name="bottle_from_last_at">Pré-rempli avec le volume du dernier biberon (%1$s). Modifiable avant d’enregistrer.</string>
+    <string name="bottle_like_last_at">Volume et contenu du dernier biberon (%1$s). Modifiables avant d’enregistrer.</string>
     <string name="bottle_from_last">Pré-rempli avec le volume du dernier biberon. Modifiable avant d’enregistrer.</string>
     <string name="bottle_first">Valeur de départ, à ajuster. Ensuite, ce sera celle du dernier biberon.</string>
     <!-- Couche. Sur les trois tuiles, puis la consistance. -->
@@ -77,4 +78,9 @@
     <string name="feed_satisfied_m">Rassasié</string>
     <string name="feed_satisfied">A assez mangé</string>
     <string name="feed_still_hungry">Encore faim</string>
+    <!-- Un envoi raté, alors que sa feuille était déjà fermée. -->
+    <string name="not_saved">Pas enregistré ?</string>
+    <string name="not_saved_unsure">%1$s : le serveur n’a pas répondu. La saisie est peut-être passée quand même : regarder avant de la noter de nouveau.</string>
+    <string name="not_saved_refused">%1$s : le serveur a refusé la saisie, rien n’est noté.</string>
+    <string name="not_saved_again">Noter de nouveau</string>
 </resources>

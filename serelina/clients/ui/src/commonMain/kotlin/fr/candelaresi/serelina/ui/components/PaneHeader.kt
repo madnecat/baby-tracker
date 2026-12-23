@@ -13,8 +13,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import fr.candelaresi.serelina.ui.event.end
-import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.action_close
 import fr.candelaresi.serelina.ui.resources.ic_x

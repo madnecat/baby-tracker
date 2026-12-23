@@ -6,10 +6,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import fr.candelaresi.serelina.ui.api.map
 import fr.candelaresi.serelina.ui.components.GroupName
 import fr.candelaresi.serelina.ui.components.InfoNote
 import fr.candelaresi.serelina.ui.components.Wheel
+import fr.candelaresi.serelina.ui.flow.OwnsSending
+import fr.candelaresi.serelina.ui.flow.SaveButton
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.decimal_separator
 import fr.candelaresi.serelina.ui.resources.temperature_first
@@ -24,7 +25,6 @@ import fr.candelaresi.serelina.ui.units.fahrenheitTenths
 import fr.candelaresi.serelina.ui.units.temperatureText
 import fr.candelaresi.serelina.ui.units.tenthsText
 import kotlin.time.Instant
-import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.stringResource
 
 /** Ce que le serveur accepte, en dixièmes de °C. */
@@ -39,7 +39,7 @@ internal fun TemperatureSheet(lastTenthsC: Int?, lastAt: Instant?, entries: Entr
     val id = rememberEntryId()
     var tenths by rememberSaveable { mutableIntStateOf((lastTenthsC ?: START_TENTHS).coerceIn(Temperatures.first(), Temperatures.last())) }
     var moment by rememberMoment()
-    StartsFresh(entries)
+    OwnsSending(entries)
     ClosesOnSaved(entries, id, close)
 
     val metric = LocalUnits.current == Units.Metric

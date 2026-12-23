@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.input.selectAll
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -43,20 +44,33 @@ import kotlinx.coroutines.flow.drop
 /** Les chiffres et une seule virgule : 9 caractères suffisent à toutes les quantités. */
 private const val MAX_LENGTH = 9
 
+/**
+ * Ce que devient une frappe, pour que le nombre affiché soit toujours celui qui s'enregistre. [fits] : faux si c'est trop
+ * grand, et la touche est refusée. [read] : prend la valeur ; faux si le nombre n'est pas fini (vide, « 0, »).
+ * [onComplete] : le dit à la feuille, qui attend un nombre complet pour enregistrer.
+ */
+internal class Typing(val fits: (String) -> Boolean, val onComplete: (Boolean) -> Unit, val read: (String) -> Boolean)
+
 /** Un nombre qu'on peut aussi taper, et son unité. Le trait en pointillés dit qu'il se touche. */
 @Composable
-internal fun TypedAmount(value: String, unit: String, label: String, onType: (String) -> Unit, modifier: Modifier = Modifier) {
+internal fun TypedAmount(value: String, unit: String, label: String, typing: Typing, modifier: Modifier = Modifier) {
     val field = rememberTextFieldState(value)
     val interactions = remember { MutableInteractionSource() }
     val focused by interactions.collectIsFocusedAsState()
-    val currentOnType by rememberUpdatedState(onType)
+    val currentTyping by rememberUpdatedState(typing)
     // Les boutons ont changé la valeur : le champ la suit, sauf pendant qu'on y tape.
-    LaunchedEffect(value, focused) { if (!focused && field.text.toString() != value) field.setTextAndPlaceCursorAtEnd(value) }
+    LaunchedEffect(value, focused) {
+        if (focused) return@LaunchedEffect
+        if (field.text.toString() != value) field.setTextAndPlaceCursorAtEnd(value)
+        currentTyping.onComplete(true)
+    }
+    // Fermée pendant la frappe (la feuille replie ce champ) : la valeur d'avant reste.
+    DisposableEffect(Unit) { onDispose { currentTyping.onComplete(true) } }
     LaunchedEffect(focused) {
         if (!focused) return@LaunchedEffect
         // Le premier chiffre tapé remplace l'ancienne valeur, ou le tiret d'une quantité vide.
         if (field.text.none { it.isDigit() }) field.clearText() else field.edit { selectAll() }
-        snapshotFlow { field.text.toString() }.drop(1).collect { currentOnType(it) }
+        snapshotFlow { field.text.toString() }.drop(1).collect { currentTyping.onComplete(currentTyping.read(it)) }
     }
     val focus = LocalFocusManager.current
     val colors = Serelina.colors
@@ -69,7 +83,7 @@ internal fun TypedAmount(value: String, unit: String, label: String, onType: (St
                 val dots = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())).takeIf { !focused }
                 drawLine(line, Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx(), pathEffect = dots)
             },
-            inputTransformation = Digits,
+            inputTransformation = remember { Digits { currentTyping.fits(it) } },
             textStyle = Serelina.type.wheelValue.copy(color = colors.text, textAlign = TextAlign.Center),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
             onKeyboardAction = { focus.clearFocus() },
@@ -81,10 +95,10 @@ internal fun TypedAmount(value: String, unit: String, label: String, onType: (St
     }
 }
 
-/** Refuse toute autre touche, collée ou tapée : le clavier des chiffres en propose parfois d'autres. */
-private object Digits : InputTransformation {
+/** Refuse toute autre touche, collée ou tapée : le clavier des chiffres en propose parfois d'autres. [fits] : voir [Typing]. */
+private class Digits(private val fits: (String) -> Boolean) : InputTransformation {
     override fun TextFieldBuffer.transformInput() {
         val text = asCharSequence()
-        if (text.length > MAX_LENGTH || text.count { it == ',' || it == '.' } > 1 || text.any { it !in "0123456789,." }) revertAllChanges()
+        if (text.length > MAX_LENGTH || text.count { it == ',' || it == '.' } > 1 || text.any { it !in "0123456789,." } || text.any { it.isDigit() } && !fits("$text")) revertAllChanges()
     }
 }

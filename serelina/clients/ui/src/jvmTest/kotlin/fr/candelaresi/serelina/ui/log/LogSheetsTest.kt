@@ -6,15 +6,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasTextExactly
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.showcase.SampleMain
@@ -95,5 +98,20 @@ class LogSheetsTest {
         button("Terminé", "Done").performClick()
         waitForIdle()
         text("Écrivez", "Write").assertDoesNotExist()
+    }
+
+    @Test
+    fun le_nombre_affiche_est_celui_qui_s_enregistre() = onPhone {
+        tap("Biberon", "Bottle")
+        val amount = onNode(hasSetTextAction())
+        val save = button("Enregistrer", "Save")
+        amount.performClick()
+        amount.performTextReplacement("1200")
+        // Trop grand : la frappe est refusée.
+        amount.assert(!hasText("1200"))
+        amount.performTextReplacement("")
+        save.assertIsNotEnabled()
+        amount.performTextReplacement("80")
+        save.assertIsEnabled()
     }
 }

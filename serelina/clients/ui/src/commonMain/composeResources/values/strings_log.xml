@@ -30,6 +30,7 @@
     <string name="bottle_formula">Formula</string>
     <string name="bottle_mixed">Mixed</string>
     <string name="bottle_from_last_at">Filled in with the amount of the last bottle (%1$s). You can change it before saving.</string>
+    <string name="bottle_like_last_at">Volume and contents of the last bottle (%1$s). You can change them before saving.</string>
     <string name="bottle_from_last">Filled in with the amount of the last bottle. You can change it before saving.</string>
     <string name="bottle_first">A starting value, to adjust. Next time, it will be the amount of the last bottle.</string>
     <!-- Couche. Sur les trois tuiles, puis la consistance. -->
@@ -77,4 +78,9 @@
     <string name="feed_satisfied_m">Satisfied</string>
     <string name="feed_satisfied">Satisfied</string>
     <string name="feed_still_hungry">Still hungry</string>
+    <!-- Un envoi raté, alors que sa feuille était déjà fermée. -->
+    <string name="not_saved">Not saved?</string>
+    <string name="not_saved_unsure">%1$s: the server did not answer. The entry may have gone through anyway: check before logging it again.</string>
+    <string name="not_saved_refused">%1$s: the server refused the entry, nothing is logged.</string>
+    <string name="not_saved_again">Log it again</string>
 </resources>

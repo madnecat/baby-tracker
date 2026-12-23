@@ -11,7 +11,9 @@ import fr.candelaresi.serelina.ui.api.PersonKey
 import fr.candelaresi.serelina.ui.api.SerelinaApi
 import fr.candelaresi.serelina.ui.api.error
 import fr.candelaresi.serelina.ui.api.json
+import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.Side
+import fr.candelaresi.serelina.ui.navigation.Panel
 import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
@@ -38,6 +40,7 @@ class EntryModelTest : ModelTest() {
     private var refusal: String? = null
     private var now = Instant.parse("2025-12-02T13:00:00.123456Z")
     private var saved = 0
+    private var unseen: Panel? = null
 
     private val server = FakeServer { request ->
         val id = request.url.encodedPath.substringAfterLast('/')
@@ -49,7 +52,7 @@ class EntryModelTest : ModelTest() {
         if (lost) throw IOException("coupé")
         json(ApiJson.encodeToString(stored.getValue(id)))
     }
-    private val model = EntryModel(SerelinaApi(server.client), PersonKey("foyer", "lea"), { now }) { saved++ }
+    private val model = EntryModel(SerelinaApi(server.client), PersonKey("foyer", "lea"), { now }, onSaved = { saved++ }, onUnseen = { unseen = it })
 
     private val HttpRequestData.text get() = (body as TextContent).text
     private suspend fun save(draft: EntryDraft) {
@@ -64,7 +67,7 @@ class EntryModelTest : ModelTest() {
         save(draft)
         assertEquals(ApiProblem.Unreachable, model.problem)
         lost = false
-        now += 5.minutes
+        now += 2.minutes
         save(draft)
         assertNull(model.problem)
         assertEquals("biberon", assertNotNull(model.done).id)
@@ -95,5 +98,17 @@ class EntryModelTest : ModelTest() {
     fun une_couche_sans_selles_n_a_pas_de_consistance() {
         assertNull(EntryDraft.diaper("couche", Moment.Now, Diaper.Wet, Consistency.Soft).details["consistency"])
         assertEquals(JsonPrimitive("soft"), EntryDraft.diaper("couche", Moment.Now, Diaper.Both, Consistency.Soft).details["consistency"])
+    }
+
+    @Test
+    fun une_reponse_arrivee_apres_la_fermeture_ne_touche_pas_la_feuille_suivante() = runTest {
+        lost = true
+        model.opened("premiere")
+        // Le faux serveur répond tout de suite : fermer avant d'envoyer revient à fermer pendant l'envoi.
+        model.closed("premiere")
+        save(EntryDraft.bottle("biberon", Moment.Now, 120, null))
+        model.opened("suivante")
+        assertNull(model.problem)
+        assertEquals(Panel.NotSaved(Panel.Entry(EventKind.Bottle, "lea"), unsure = true), unseen)
     }
 }

@@ -17,7 +17,10 @@ import fr.candelaresi.serelina.ui.live.LiveSocket
 import fr.candelaresi.serelina.ui.live.LiveUpdates
 import fr.candelaresi.serelina.ui.log.EntryDraft
 import fr.candelaresi.serelina.ui.log.Moment
+import fr.candelaresi.serelina.ui.navigation.MedicationStep
+import fr.candelaresi.serelina.ui.navigation.Panel
 import fr.candelaresi.serelina.ui.time.HouseholdClock
+import fr.candelaresi.serelina.ui.units.Dose
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
@@ -50,6 +53,8 @@ class DoseModelTest : ModelTest() {
         MedicationResponse("p", "lea", "Paracetamol", "paracetamol", 2.5, "ml", 360, false, 4, MedicationStateResponse(true, null, it.size, null, it.firstOrNull(), it))
     }
 
+    private var unseen: Panel? = null
+
     private val server = FakeServer { request ->
         if (offline) throw IOException("coupé")
         val id = request.url.encodedPath.substringAfterLast('/')
@@ -71,7 +76,7 @@ class DoseModelTest : ModelTest() {
     private val key = PersonKey("foyer", "lea")
     private val medications = MedicationsModel(api, LiveUpdates(AccountSession(server.client), NoSocket), key)
     // Le temps des tests va très vite : « Annuler » n'y disparaît pas avant qu'on le touche.
-    private val model = DoseModel(api, key, medications, { HouseholdClock(TimeZone.UTC) }, { now }, undoFor = Duration.INFINITE) {}
+    private val model = DoseModel(api, key, medications, { HouseholdClock(TimeZone.UTC) }, { now }, undoFor = Duration.INFINITE, onSaved = {}, onUnseen = { unseen = it })
 
     private suspend fun give() {
         model.give(medication)
@@ -82,12 +87,12 @@ class DoseModelTest : ModelTest() {
     fun donner_note_la_dose_puis_annuler_la_retire() = runTest {
         give()
         assertEquals(1, doses.size)
-        assertEquals(doses.keys.single(), assertNotNull(model.quick).eventId)
+        assertEquals(doses.keys.single(), model.quick.single().eventId)
         assertEquals(1, medications.list.value.value?.single()?.state?.dosesLast24h)
-        model.undo()
+        model.undo(model.quick.single())
         await { !model.sending }
         assertEquals(0, doses.size)
-        assertNull(model.quick)
+        assertEquals(emptyList(), model.quick)
     }
 
     @Test
@@ -117,7 +122,7 @@ class DoseModelTest : ModelTest() {
         offline = true
         give()
         assertEquals(ApiProblem.Unreachable, model.problem)
-        assertNull(model.quick)
+        assertEquals(emptyList(), model.quick)
     }
 
     @Test
@@ -131,5 +136,42 @@ class DoseModelTest : ModelTest() {
         await { !model.sending }
         assertEquals(DoseOutcome.Saved("p", "tardive"), model.done)
         assertEquals(2, doses.size)
+    }
+
+    @Test
+    fun des_heures_apres_une_reponse_perdue_donner_note_une_autre_dose() = runTest {
+        answerLost = true
+        give()
+        answerLost = false
+        now += 7.hours
+        give()
+        assertEquals(2, doses.size)
+        assertEquals(now.toEpochMilliseconds(), doses.values.max().toEpochMilliseconds())
+    }
+
+    @Test
+    fun un_echec_apres_la_fermeture_de_la_feuille_se_dit_ailleurs() = runTest {
+        offline = true
+        model.opened("liste")
+        // Le faux serveur répond tout de suite : fermer avant d'envoyer revient à fermer pendant l'envoi.
+        model.closed("liste")
+        model.give(medication)
+        await { !model.sending }
+        assertEquals(Panel.NotSaved(Panel.Medications("lea"), unsure = true), unseen)
+        model.opened("suivante")
+        assertNull(model.problem)
+    }
+
+    @Test
+    fun un_avertissement_apres_la_fermeture_s_ouvre_quand_meme() = runTest {
+        val shown = medication
+        doses["autre"] = now - 1.minutes
+        model.opened("liste")
+        // Le faux serveur répond tout de suite : fermer avant d'envoyer revient à fermer pendant l'envoi.
+        model.closed("liste")
+        model.give(shown)
+        await { !model.sending }
+        assertEquals(Panel.Medication(MedicationStep.Warning, "lea", "p"), unseen)
+        assertNull(model.done)
     }
 }

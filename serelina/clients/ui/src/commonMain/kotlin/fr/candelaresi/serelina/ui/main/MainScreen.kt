@@ -1,11 +1,9 @@
 package fr.candelaresi.serelina.ui.main
 
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import fr.candelaresi.serelina.contract.EventResponse
-import fr.candelaresi.serelina.ui.api.map
 import fr.candelaresi.serelina.ui.api.with
 import fr.candelaresi.serelina.ui.components.TimerKind
 import fr.candelaresi.serelina.ui.event.EventKind
@@ -18,7 +16,6 @@ import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.event.shortTimerTitle
 import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.event.timeOn
-import fr.candelaresi.serelina.ui.hasTabs
 import fr.candelaresi.serelina.ui.navigation.MainShell
 import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.navigation.Panel
@@ -36,7 +33,6 @@ import fr.candelaresi.serelina.ui.provisional.MemberScreen
 import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
 import fr.candelaresi.serelina.ui.provisional.SettingsScreen
 import fr.candelaresi.serelina.ui.provisional.TrendsScreen
-import fr.candelaresi.serelina.ui.theme.BrandColors.Night
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme
 import fr.candelaresi.serelina.ui.theme.ThemeMode
 import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
@@ -47,6 +43,7 @@ import fr.candelaresi.serelina.ui.today.TodayPerson
 import fr.candelaresi.serelina.ui.today.TodayScreen
 import fr.candelaresi.serelina.ui.today.isBusy
 import fr.candelaresi.serelina.ui.units.LocalUnits
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 /**
@@ -77,8 +74,16 @@ internal fun MainScreen(
             val endedFeed = actions.today.endedFeed
             LaunchedEffect(endedFeed) {
                 if (endedFeed == null) return@LaunchedEffect
-                if (navigator.panel == null || navigator.panel is Panel.Log) navigator.openPanel(feedEndPanel(endedFeed))
+                // Arrêtée pour une autre personne, puis retrouvée bien plus tard : la question ne se pose plus.
+                val recent = endedFeed.end.let { it == null || data.clock.now() - it < ASK_FEED_FOR }
+                if (recent && (navigator.panel == null || navigator.panel is Panel.Log)) navigator.openPanel(feedEndPanel(endedFeed))
                 actions.today.endedFeedShown()
+            }
+            val idle = navigator.panel == null
+            LaunchedEffect(data.unseen, idle) {
+                if (data.unseen == null || !idle) return@LaunchedEffect
+                navigator.openPanel(data.unseen)
+                actions.onUnseenShown()
             }
             MainShell(
                 navigator,
@@ -100,6 +105,9 @@ internal fun MainScreen(
         }
     }
 }
+
+/** Combien de temps après sa fin on demande comment une tétée s'est passée. */
+private val ASK_FEED_FOR = 10.minutes
 
 @Composable
 private fun RootScreen(tab: Tab, navigator: Navigator, data: MainData, actions: MainActions, banner: @Composable () -> Unit) {

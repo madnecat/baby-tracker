@@ -1,4 +1,4 @@
-package fr.candelaresi.serelina.ui.medication
+package fr.candelaresi.serelina.ui.units
 
 import androidx.compose.runtime.Composable
 import fr.candelaresi.serelina.ui.resources.Res
@@ -32,12 +32,17 @@ internal value class Dose(val thousandths: Int) {
     }
 
     companion object {
-        private val Max = Dose(99_999_000)
+        private const val MAX_AMOUNT = 99_999.0
 
         fun of(amount: Double?): Dose? = amount?.let { Dose((it * 1000).roundToInt()) }?.takeIf { it.thousandths > 0 }
 
-        /** Ce qui est tapé, avec une virgule ou un point. `null` : rien, ou pas un nombre. */
-        fun parse(typed: String): Dose? = of(typed.replace(',', '.').toDoubleOrNull()?.coerceAtMost(Max.amount))
+        /** Ce qui est tapé, avec une virgule ou un point. `null` : rien, zéro, ou pas un nombre. */
+        fun parse(typed: String): Dose? = of(amountOf(typed)?.coerceAtMost(MAX_AMOUNT))
+
+        /** Le serveur ne prend pas plus, ni plus de trois décimales. */
+        fun fits(typed: String) = (amountOf(typed) ?: 0.0) <= MAX_AMOUNT && typed.substringAfterLast(',', typed.substringAfterLast('.', "")).length <= 3
+
+        private fun amountOf(typed: String) = typed.replace(',', '.').toDoubleOrNull()
     }
 }
 

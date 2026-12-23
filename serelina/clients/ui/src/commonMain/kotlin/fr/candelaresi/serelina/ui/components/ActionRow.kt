@@ -22,7 +22,7 @@ import org.jetbrains.compose.resources.DrawableResource
 
 /**
  * Une ligne de liste avec un bouton à droite, à poser dans une [ListCard] : la ligne ouvre le détail, le bouton agit tout
- * de suite. [action] : un bouton `ButtonSize.Card` ; `null` : la ligne est pâle, et [note] dit ce qu'on attend.
+ * de suite. [action] : un bouton `ButtonSize.Card`. [note] : ce qu'on attend ; la ligne est alors pâle.
  */
 @Composable
 internal fun ActionRow(

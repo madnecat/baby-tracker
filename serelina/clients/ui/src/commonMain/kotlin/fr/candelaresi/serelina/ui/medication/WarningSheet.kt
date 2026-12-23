@@ -19,11 +19,13 @@ import fr.candelaresi.serelina.ui.components.TextAction
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_circle_alert
 import fr.candelaresi.serelina.ui.resources.warning_do_not_give
+import fr.candelaresi.serelina.ui.resources.warning_just_given
 import fr.candelaresi.serelina.ui.resources.warning_last
 import fr.candelaresi.serelina.ui.resources.warning_last_value
 import fr.candelaresi.serelina.ui.resources.warning_late_dose
 import fr.candelaresi.serelina.ui.resources.warning_next
 import fr.candelaresi.serelina.ui.resources.warning_rule
+import fr.candelaresi.serelina.ui.resources.warning_too_soon
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Sizes
@@ -34,7 +36,7 @@ import fr.candelaresi.serelina.ui.time.currentMinute
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * « Trop tôt pour une autre dose » (planche H2.22) : dit ce qui est déjà noté, avant qu'on donne deux fois la même dose.
+ * « Trop tôt pour une autre dose » (planche H2.22), sous le nom du médicament : dit ce qui est déjà noté, avant qu'on donne deux fois la même dose.
  * Ne bloque pas : la prescription peut différer.
  */
 @Composable
@@ -42,18 +44,20 @@ internal fun WarningSheet(medication: MedicationResponse, onLateDose: () -> Unit
     val now = currentMinute()
     val rule = DoseRule.of(medication, LocalHouseholdClock.current)
     val next = rule.nextPossible()
+    // Sinon, rien ne l'attend : une dose vient juste d'être notée, par l'autre parent peut-être.
+    val tooSoon = next != null && next > now
     Column(
         Modifier.fillMaxWidth().border(Sizes.buttonLine, Serelina.colors.text, Shapes.card).padding(Space.l).semantics(mergeDescendants = true) {},
         Arrangement.spacedBy(Space.m),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.CenterVertically) {
             Icon(Res.drawable.ic_circle_alert, label = null, size = 20.dp)
-            Text(medication.shownName, style = Serelina.type.button)
+            Text(stringResource(if (tooSoon) Res.string.warning_too_soon else Res.string.warning_just_given), style = Serelina.type.button)
         }
         medication.doses.maxOrNull()?.let {
             Fact(stringResource(Res.string.warning_last), stringResource(Res.string.warning_last_value, dayTime(it, now), agoText(it, now)))
         }
-        if (next != null && next > now) Fact(stringResource(Res.string.warning_next), dayTime(next, now))
+        if (tooSoon) Fact(stringResource(Res.string.warning_next), nextDoseText(medication, next, now))
     }
     Text(
         listOfNotNull(stringResource(Res.string.warning_rule, ruleText(medication)).takeUnless { rule.onDemand }, adviceText()).joinToString(" "),

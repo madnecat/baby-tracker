@@ -5,7 +5,7 @@ import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.TodayCardsPreferences
 import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.child.ChildForm
-import fr.candelaresi.serelina.ui.log.LogSession
+import fr.candelaresi.serelina.ui.navigation.Panel
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
 import fr.candelaresi.serelina.ui.time.HouseholdClock
 import fr.candelaresi.serelina.ui.today.BirthSending
@@ -26,6 +26,8 @@ internal class MainData(
     val cards: TodayCardsPreferences? = null,
     val cardsProblem: ApiProblem? = null,
     val birth: BirthSending = BirthSending(),
+    /** À dire dès qu'aucune feuille n'est ouverte : un envoi raté après la fermeture de la sienne. */
+    val unseen: Panel? = null,
 ) {
     val hasTabs get() = people.caregiver == null
 
@@ -47,4 +49,5 @@ internal class MainActions(
     val onRetryCards: () -> Unit,
     val onBirth: (ChildForm, String) -> Unit,
     val noChild: NoChildActions,
+    val onUnseenShown: () -> Unit = {},
 )

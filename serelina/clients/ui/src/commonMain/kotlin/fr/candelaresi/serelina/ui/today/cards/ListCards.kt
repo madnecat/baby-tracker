@@ -1,13 +1,11 @@
 package fr.candelaresi.serelina.ui.today.cards
 
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.contract.LastTimesCard
 import fr.candelaresi.serelina.contract.MedicationResponse
 import fr.candelaresi.serelina.contract.UpcomingDose
-import fr.candelaresi.serelina.ui.api.map
 import fr.candelaresi.serelina.ui.components.Card
 import fr.candelaresi.serelina.ui.components.CardHeader
 import fr.candelaresi.serelina.ui.components.CardLabel
@@ -19,12 +17,9 @@ import fr.candelaresi.serelina.ui.components.ListDivider
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.SEPARATOR
 import fr.candelaresi.serelina.ui.event.Side
-import fr.candelaresi.serelina.ui.event.doseAmount
-import fr.candelaresi.serelina.ui.event.doseUnit
 import fr.candelaresi.serelina.ui.event.end
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.event.medicationName
-import fr.candelaresi.serelina.ui.log.Diaper
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.event_running
 import fr.candelaresi.serelina.ui.resources.last_times
@@ -37,6 +32,7 @@ import fr.candelaresi.serelina.ui.resources.possible_at
 import fr.candelaresi.serelina.ui.resources.possible_now
 import fr.candelaresi.serelina.ui.resources.possible_on
 import fr.candelaresi.serelina.ui.resources.possible_tomorrow
+import fr.candelaresi.serelina.ui.resources.possible_tomorrow_day
 import fr.candelaresi.serelina.ui.resources.to_give
 import fr.candelaresi.serelina.ui.resources.upcoming
 import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
@@ -46,7 +42,7 @@ import fr.candelaresi.serelina.ui.time.listTime
 import fr.candelaresi.serelina.ui.units.doseText
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
-import kotlinx.coroutines.flow.drop
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.daysUntil
 import org.jetbrains.compose.resources.stringResource
 
@@ -86,6 +82,8 @@ internal fun UpcomingCard(doses: List<UpcomingDose>, now: Instant, onOpen: () ->
     CardLines(doses.map { CardLine(medicationName(it.name, it.presetKey), possibleAt(Instant.parse(it.possibleAt), now), EventKind.Medication.icon) })
 }
 
+private val Midnight = LocalTime(0, 0)
+
 /** « possible à 19:50 », « possible demain à 07:00 », « possible le 4 janv. ». Un repère, jamais un refus. */
 @Composable
 internal fun possibleAt(time: Instant?, now: Instant): String {
@@ -94,7 +92,8 @@ internal fun possibleAt(time: Instant?, now: Instant): String {
     val day = clock.local(time).date
     return when (clock.local(now).date.daysUntil(day)) {
         0 -> stringResource(Res.string.possible_at, listTime(time))
-        1 -> stringResource(Res.string.possible_tomorrow, listTime(time))
+        // À minuit : une fois par jour. Rien à attendre à une heure précise.
+        1 -> if (clock.local(time).time == Midnight) stringResource(Res.string.possible_tomorrow_day) else stringResource(Res.string.possible_tomorrow, listTime(time))
         else -> stringResource(Res.string.possible_on, dayAndMonth(day))
     }
 }

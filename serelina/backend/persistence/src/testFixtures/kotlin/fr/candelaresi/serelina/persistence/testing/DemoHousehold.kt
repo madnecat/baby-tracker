@@ -74,7 +74,7 @@ fun main() {
             t = t.minus(Duration.ofMinutes(150L + random.nextInt(60)))
         }
 
-        val vitamineD = data.unMedicament(foyer, bebe, nom = "Vitamine D", intervalleMinutes = null, max24h = 1, quotidien = true)
+        val vitamineD = data.unMedicament(foyer, bebe, nom = "Vitamine D", intervalleMinutes = null, max24h = null, quotidien = true)
         for (d in 1L..6L) data.unePrise(foyer, bebe, vitamineD, debut = now.minus(Duration.ofDays(d)).truncatedTo(ChronoUnit.DAYS).plusSeconds(8 * 3600))
 
         for (n in 1..6) data.unePoche(foyer, numero = n, quantiteMl = 90 + 15 * n, congeleeLe = today.minusDays(40L - 5 * n))

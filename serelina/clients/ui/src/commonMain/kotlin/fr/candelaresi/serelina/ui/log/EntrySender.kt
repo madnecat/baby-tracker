@@ -9,6 +9,7 @@ import fr.candelaresi.serelina.ui.api.PersonKey
 import fr.candelaresi.serelina.ui.api.SerelinaApi
 import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.event.start
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -16,22 +17,29 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
 
+/** Au-delà, un nouvel appui parle d'une nouvelle saisie, ou au moins d'une nouvelle heure. */
+private val RETRY_FOR = 5.minutes
+
 /**
  * Envoie une saisie, et la renvoie sans doublon quand la réponse s'est perdue. [now] : l'heure du serveur, jamais en
  * avance sur lui.
  */
 internal class EntrySender(private val api: SerelinaApi, private val key: PersonKey, private val now: () -> Instant) {
-    private class Attempt(val draft: EntryDraft, val request: PutEventRequest)
+    private class Attempt(val draft: EntryDraft, val request: PutEventRequest, val sentAt: Instant)
 
     private var last: Attempt? = null
+
+    /** Vrai si l'essai resté sans réponse vient d'avoir lieu : renvoyer la même saisie, à la même heure, est ce qu'on veut. */
+    fun justTried(draftId: String): Boolean = last?.takeIf { it.draft.id == draftId }?.let { now() - it.sentAt < RETRY_FOR } == true
 
     /** L'heure du dernier essai de cette saisie, dont on n'a pas eu la réponse. */
     fun triedAt(draftId: String): Instant? = last?.takeIf { it.draft.id == draftId }?.let { Instant.parse(it.request.startedAt) }
 
     suspend fun send(draft: EntryDraft): ApiResult<EventResponse> {
-        // Rien n'a changé depuis l'essai d'avant : la même heure, même pour « Maintenant ».
-        val request = last?.takeIf { it.draft == draft }?.request ?: draft.toRequest(key.personId, now())
-        last = Attempt(draft, request)
+        // Rien n'a changé depuis l'essai d'avant : la même heure, même pour « Maintenant ». Longtemps après, « Maintenant » est l'heure de l'appui.
+        val request = last?.takeIf { it.draft == draft && justTried(draft.id) }?.request ?: draft.toRequest(key.personId, now())
+        // L'heure du premier essai : réessayer sans fin ne prolonge pas le délai.
+        last = Attempt(draft, request, last?.takeIf { it.request == request }?.sentAt ?: now())
         val result = api.putEvent(key.householdId, draft.id, request)
         // Un essai d'avant était arrivé, et la feuille a changé depuis : le serveur a rendu l'ancienne saisie.
         val outdated = (result as? ApiResult.Success)?.value?.takeUnless { it.matches(request) }

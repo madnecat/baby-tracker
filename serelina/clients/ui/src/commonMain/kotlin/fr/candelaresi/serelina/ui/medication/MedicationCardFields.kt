@@ -3,23 +3,19 @@ package fr.candelaresi.serelina.ui.medication
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.unit.dp
-import fr.candelaresi.serelina.ui.api.map
 import fr.candelaresi.serelina.ui.components.Appearing
 import fr.candelaresi.serelina.ui.components.GroupName
 import fr.candelaresi.serelina.ui.components.SingleChoiceChips
 import fr.candelaresi.serelina.ui.components.TextField
 import fr.candelaresi.serelina.ui.components.Wheel
-import fr.candelaresi.serelina.ui.event.end
+import fr.candelaresi.serelina.ui.components.WheelMargin
 import fr.candelaresi.serelina.ui.event.medicationName
-import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.card_daily
 import fr.candelaresi.serelina.ui.resources.card_dose
@@ -31,7 +27,8 @@ import fr.candelaresi.serelina.ui.resources.log_other
 import fr.candelaresi.serelina.ui.resources.medication_name
 import fr.candelaresi.serelina.ui.resources.medication_name_suggested
 import fr.candelaresi.serelina.ui.theme.Space
-import kotlin.time.Duration.Companion.minutes
+import fr.candelaresi.serelina.ui.units.DoseUnit
+import fr.candelaresi.serelina.ui.units.unitText
 import org.jetbrains.compose.resources.stringResource
 
 /** Le nom : une pastille suggérée, ou « Autre… » et un champ. [changing] : le nom d'une fiche, qu'on ne suggère plus. */
@@ -56,10 +53,13 @@ internal fun NameFields(card: MedicationCard, name: TextFieldState, changing: Bo
     }
 }
 
-/** La dose habituelle et son unité. [cardUnit] : celle de la fiche, proposée même si l'app ne la connaît pas (« sachet »). */
+/**
+ * La dose habituelle et son unité. [cardUnit] : celle de la fiche, proposée même si l'app ne la connaît pas (« sachet »).
+ * [onComplete] : voir `Typing`.
+ */
 @Composable
-internal fun DoseFields(card: MedicationCard, cardUnit: String?, onChange: (MedicationCard) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
-    DoseStepper(card.dose, card.unit, stringResource(Res.string.card_dose), optional = true) { onChange(card.copy(dose = it)) }
+internal fun DoseFields(card: MedicationCard, cardUnit: String?, onComplete: (Boolean) -> Unit, onChange: (MedicationCard) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
+    DoseStepper(card.dose, card.unit, stringResource(Res.string.card_dose), optional = true, onComplete) { onChange(card.copy(dose = it)) }
     val units = (listOfNotNull(cardUnit?.takeIf { DoseUnit.of(it) == null }) + DoseUnit.entries.map { it.code })
     SingleChoiceChips(units.map { unitText(it) }, units.indexOf(card.unit), { onChange(card.copy(unit = units[it])) })
 }
@@ -92,7 +92,7 @@ internal fun RhythmFields(card: MedicationCard, cardMinutes: Int?, onChange: (Me
                 // La roue qui s'en va ne doit plus rien écrire.
                 { if (card.otherRhythm) onChange(card.copy(rhythm = Rhythm.Every(values[it]))) },
                 stringResource(Res.string.card_interval),
-                Modifier.padding(top = Space.m, start = 30.dp, end = 30.dp),
+                Modifier.padding(top = Space.m).padding(horizontal = WheelMargin),
             )
         }
     }
@@ -128,7 +128,7 @@ internal fun LimitFields(card: MedicationCard, cardLimit: Int?, onChange: (Medic
                 values.indexOf(shown).coerceAtLeast(0),
                 { if (card.otherLimit) onChange(card.copy(limit = values[it])) },
                 stringResource(Res.string.card_limit),
-                Modifier.padding(top = Space.m, start = 30.dp, end = 30.dp),
+                Modifier.padding(top = Space.m).padding(horizontal = WheelMargin),
             )
         }
     }

@@ -4,12 +4,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import fr.candelaresi.serelina.contract.EventResponse
-import fr.candelaresi.serelina.ui.api.map
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.Side
 import fr.candelaresi.serelina.ui.event.TimerAction
 import fr.candelaresi.serelina.ui.event.currentSide
-import fr.candelaresi.serelina.ui.event.end
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.event.paused
 import fr.candelaresi.serelina.ui.event.pausedSince
@@ -22,7 +20,6 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
-import kotlinx.coroutines.flow.filter
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject

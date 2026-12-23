@@ -21,5 +21,5 @@ internal fun DayWheel(day: LocalDate, range: ClosedRange<LocalDate>, label: Stri
     val format = shortDateFormat()
     // La première date change quand les noms des mois sont chargés.
     val labels = remember(days, format(days.first())) { days.map(format) }
-    Wheel(labels, days.first().daysUntil(day).coerceIn(days.indices), { onPick(days[it]) }, label, modifier.padding(horizontal = 30.dp))
+    Wheel(labels, days.first().daysUntil(day).coerceIn(days.indices), { onPick(days[it]) }, label, modifier.padding(horizontal = WheelMargin))
 }

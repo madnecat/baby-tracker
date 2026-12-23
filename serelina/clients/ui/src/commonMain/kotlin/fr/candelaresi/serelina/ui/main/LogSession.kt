@@ -1,7 +1,8 @@
-package fr.candelaresi.serelina.ui.log
+package fr.candelaresi.serelina.ui.main
 
 import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.ui.freezer.BagForm
+import fr.candelaresi.serelina.ui.log.EntryForm
 import fr.candelaresi.serelina.ui.medication.DoseForm
 import fr.candelaresi.serelina.ui.medication.MedicationCardForm
 import fr.candelaresi.serelina.ui.medication.MedicationList

@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.contract.EventResponse
-import fr.candelaresi.serelina.ui.api.map
 import fr.candelaresi.serelina.ui.components.EqualRow
 import fr.candelaresi.serelina.ui.components.SegmentedControl
 import fr.candelaresi.serelina.ui.components.SideTile

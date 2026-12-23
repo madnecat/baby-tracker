@@ -1,7 +1,6 @@
-package fr.candelaresi.serelina.ui.log
+package fr.candelaresi.serelina.ui.components
 
 import androidx.compose.runtime.Composable
-import fr.candelaresi.serelina.ui.components.Stepper
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.decimal_separator
 import fr.candelaresi.serelina.ui.resources.unit_ml
@@ -18,15 +17,16 @@ import org.jetbrains.compose.resources.stringResource
 private const val STEP_ML = 10
 private const val STEP_OUNCE_TENTHS = 5
 
-/** Un volume à régler, dans l'unité du compte. [ml] : toujours en ml, comme au serveur. */
+/** Un volume à régler, dans l'unité du compte. [ml] : toujours en ml, comme au serveur. [onComplete] : voir [Typing]. */
 @Composable
-internal fun VolumeStepper(ml: Int, range: IntRange, label: String, onChange: (Int) -> Unit) {
+internal fun VolumeStepper(ml: Int, range: IntRange, label: String, onComplete: (Boolean) -> Unit, onChange: (Int) -> Unit) {
     val separator = stringResource(Res.string.decimal_separator)
     val metric = LocalUnits.current == Units.Metric
     val step = if (metric) STEP_ML else STEP_OUNCE_TENTHS
     // Dans l'unité affichée, pour que « +0,5 » ajoute exactement ce qui est écrit.
     val shown = if (metric) ml else ounceTenths(ml)
     fun change(value: Int) = onChange((if (metric) value else mlOfOunceTenths(value)).coerceIn(range))
+    fun mlOf(typed: String) = typed.replace(',', '.').toDoubleOrNull()?.let { if (metric) it.roundToInt() else mlOfOunceTenths((it * 10).roundToInt()) }
     Stepper(
         if (metric) "$ml" else tenthsText(shown, separator, trimZero = true),
         stringResource(if (metric) Res.string.unit_ml else Res.string.unit_oz),
@@ -36,8 +36,10 @@ internal fun VolumeStepper(ml: Int, range: IntRange, label: String, onChange: (I
         { change(shown + step) },
         canDecrease = shown > step,
         canIncrease = ml < range.last,
-        onType = { typed ->
-            typed.replace(',', '.').toDoubleOrNull()?.let { if (metric) it.roundToInt() else mlOfOunceTenths((it * 10).roundToInt()) }?.takeIf { it in range }?.let(onChange)
+        typing = Typing(fits = { (mlOf(it) ?: 0) <= range.last }, onComplete) { typed ->
+            val read = mlOf(typed)?.takeIf { it in range }
+            read?.let(onChange)
+            read != null
         },
     )
 }

@@ -11,7 +11,7 @@ import fr.candelaresi.serelina.ui.event.dirty
 import fr.candelaresi.serelina.ui.event.doseUnit
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.event.wet
-import fr.candelaresi.serelina.ui.medication.Dose
+import fr.candelaresi.serelina.ui.units.Dose
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 import kotlinx.serialization.json.JsonObject

@@ -12,15 +12,6 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 
-/** Pourquoi prévenir avant de noter une dose. */
-internal enum class DoseWarning {
-    /** La règle de la fiche n'est pas encore passée. */
-    TooSoon,
-
-    /** Sans règle, mais une dose est déjà notée il y a moins d'une heure : l'autre parent, peut-être. */
-    JustGiven,
-}
-
 /**
  * La règle d'une fiche et les prises déjà notées, pour prévenir d'une double prise. Un repère : rien n'est jamais refusé,
  * et rien n'est conseillé, tout vient de ce que la famille a écrit.
@@ -43,21 +34,20 @@ internal class DoseRule(private val interval: Duration?, private val daily: Bool
         ).maxOrNull()
     }
 
-    /** Ce dont prévenir avant de noter une dose donnée à [time]. Une dose notée juste après compte autant qu'une d'avant. */
-    fun warningAt(time: Instant): DoseWarning? {
-        val before = given.filter { it <= time }
-        val close = given.any { (it - time).absoluteValue < (interval ?: Duration.ZERO) }
+    /**
+     * Vrai s'il faut prévenir avant de noter une dose donnée à [time] : la règle n'est pas passée, ou, sans écart à
+     * respecter, une dose est notée à moins d'une heure (l'autre parent, peut-être). Une dose d'après compte autant.
+     */
+    fun warnsAt(time: Instant): Boolean {
+        val close = given.any { (it - time).absoluteValue < (interval ?: if (daily) Duration.ZERO else JustGiven) }
         val sameDay = daily && given.any { clock.local(it).date == clock.local(time).date }
-        val full = max != null && before.count { it > time - Day } >= max
-        return when {
-            close || sameDay || full -> DoseWarning.TooSoon
-            interval == null && !daily && given.any { (it - time).absoluteValue < 1.hours } -> DoseWarning.JustGiven
-            else -> null
-        }
+        val full = max != null && given.count { it <= time && it > time - Day } >= max
+        return close || sameDay || full
     }
 
     companion object {
         private val Day = 24.hours
+        private val JustGiven = 1.hours
 
         fun of(medication: MedicationResponse, clock: HouseholdClock) = DoseRule(
             medication.intervalMinutes?.minutes,

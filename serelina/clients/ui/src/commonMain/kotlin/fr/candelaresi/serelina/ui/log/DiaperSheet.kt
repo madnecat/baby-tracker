@@ -12,13 +12,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import fr.candelaresi.serelina.ui.api.map
 import fr.candelaresi.serelina.ui.components.Appearing
 import fr.candelaresi.serelina.ui.components.ChoiceTile
 import fr.candelaresi.serelina.ui.components.EqualRow
 import fr.candelaresi.serelina.ui.components.GroupName
 import fr.candelaresi.serelina.ui.components.SingleChoiceChips
-import fr.candelaresi.serelina.ui.event.dirty
+import fr.candelaresi.serelina.ui.flow.OwnsSending
+import fr.candelaresi.serelina.ui.flow.SaveButton
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.diaper_consistency
 import fr.candelaresi.serelina.ui.theme.Space
@@ -31,7 +31,7 @@ internal fun DiaperSheet(entries: EntryForm, close: () -> Unit) {
     var diaper by rememberSaveable { mutableStateOf<Diaper?>(null) }
     var consistency by rememberSaveable { mutableStateOf<Consistency?>(null) }
     var moment by rememberMoment()
-    StartsFresh(entries)
+    OwnsSending(entries)
     ClosesOnSaved(entries, id, close)
 
     // Sans écart entre les tuiles et la consistance : cachée, elle ne doit rien ajouter.

@@ -10,7 +10,6 @@ import fr.candelaresi.serelina.ui.components.ShownPerson
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.people_expected
-import kotlinx.coroutines.flow.filter
 import org.jetbrains.compose.resources.stringResource
 
 /**

@@ -17,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.contract.TodayResponse
-import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.child.ChildSex
 import fr.candelaresi.serelina.ui.child.LocalChildSex
 import fr.candelaresi.serelina.ui.components.Appearing

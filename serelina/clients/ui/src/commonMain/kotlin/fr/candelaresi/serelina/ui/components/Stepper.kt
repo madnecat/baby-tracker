@@ -29,8 +29,8 @@ import org.jetbrains.compose.resources.stringResource
  * Le composant n'écrit que ce qu'on lui donne : [value] et [step] arrivent déjà mis en forme selon la langue. Le pas
  * est écrit sur les boutons, comme sur toutes les feuilles. [label] nomme la quantité pour le lecteur d'écran.
  *
- * [onType] : toucher le nombre ouvre le clavier des chiffres (souligné en pointillés). Reçoit ce qui est tapé, à chaque
- * touche ; sans lui, seuls les boutons changent la valeur.
+ * [typing] : toucher le nombre ouvre le clavier des chiffres (souligné en pointillés) ; sans lui, seuls les boutons
+ * changent la valeur.
  */
 @Composable
 internal fun Stepper(
@@ -43,7 +43,7 @@ internal fun Stepper(
     modifier: Modifier = Modifier,
     canDecrease: Boolean = true,
     canIncrease: Boolean = true,
-    onType: ((String) -> Unit)? = null,
+    typing: Typing? = null,
 ) {
     // Un appui sur − ou + termine la frappe, s'il y en avait une.
     val focus = LocalFocusManager.current
@@ -51,7 +51,7 @@ internal fun Stepper(
     val decrease = @Composable { StepButton("−$step", Res.string.action_decrease, label, ending(onDecrease), canDecrease) }
     val increase = @Composable { StepButton("+$step", Res.string.action_increase, label, ending(onIncrease), canIncrease) }
     val amount = @Composable {
-        if (onType != null) TypedAmount(value, unit, label, onType)
+        if (typing != null) TypedAmount(value, unit, label, typing)
         else ValueWithUnit(
             value,
             unit,

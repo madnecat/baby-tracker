@@ -1,4 +1,4 @@
-package fr.candelaresi.serelina.ui.log
+package fr.candelaresi.serelina.ui.main
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -6,14 +6,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.runtime.collectAsState
 import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.QuickEntryResponse
 import fr.candelaresi.serelina.contract.TodayResponse
-import fr.candelaresi.serelina.ui.api.map
-import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.components.EntryTile
 import fr.candelaresi.serelina.ui.components.EntryTileGrid
 import fr.candelaresi.serelina.ui.components.Fading
@@ -23,10 +21,6 @@ import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.Side
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.loading.NothingYet
-import fr.candelaresi.serelina.ui.main.isChild
-import fr.candelaresi.serelina.ui.main.isExpected
-import fr.candelaresi.serelina.ui.main.nameOf
-import fr.candelaresi.serelina.ui.main.shownPerson
 import fr.candelaresi.serelina.ui.medication.DoseRule
 import fr.candelaresi.serelina.ui.medication.shownName
 import fr.candelaresi.serelina.ui.resources.Res
@@ -54,10 +48,7 @@ import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
 import fr.candelaresi.serelina.ui.time.currentMinute
 import fr.candelaresi.serelina.ui.today.cards.awakeFor
 import fr.candelaresi.serelina.ui.units.volumeText
-import io.ktor.client.call.body
 import kotlin.time.Instant
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.stringResource
 
 /** Où mènent les tuiles de « Noter ». [onBirth], [onAddChild], [onFreeze] : `null` pour qui n'y a pas droit. */

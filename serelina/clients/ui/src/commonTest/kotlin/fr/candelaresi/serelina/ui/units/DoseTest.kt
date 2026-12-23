@@ -1,8 +1,10 @@
-package fr.candelaresi.serelina.ui.medication
+package fr.candelaresi.serelina.ui.units
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.serialization.json.JsonPrimitive
 
 class DoseTest {
@@ -25,5 +27,12 @@ class DoseTest {
     fun part_au_serveur_sans_erreur_d_arrondi() {
         assertEquals(JsonPrimitive(3), Dose(3000).toJson())
         assertEquals("0.3", (Dose(100).thousandths * 3).let(::Dose).toJson().content)
+    }
+
+    @Test
+    fun refuse_ce_que_le_serveur_ne_garderait_pas() {
+        assertTrue(Dose.fits("0,125"))
+        assertFalse(Dose.fits("0,1255"))
+        assertFalse(Dose.fits("100000"))
     }
 }

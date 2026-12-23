@@ -18,5 +18,7 @@ internal abstract class SampleSending<T> : Sending<T> {
         done = null
     }
 
-    override fun forget() = consumeDone()
+    override fun opened(sheet: String) = consumeDone()
+
+    override fun closed(sheet: String) = Unit
 }

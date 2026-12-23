@@ -51,7 +51,6 @@ import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.time.Age
 import fr.candelaresi.serelina.ui.time.ageText
 import fr.candelaresi.serelina.ui.time.dayAndMonth
-import io.ktor.client.call.body
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource

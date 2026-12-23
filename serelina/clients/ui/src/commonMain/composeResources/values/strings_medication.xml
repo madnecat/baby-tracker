@@ -5,25 +5,28 @@
     <string name="medication_give">Give</string>
     <string name="medication_undo">Undo</string>
     <string name="medication_add">Add a medicine</string>
-    <string name="medication_given_at">given at %1$s</string>
-    <string name="medication_last_at">last at %1$s</string>
+    <string name="medication_given_at">given %1$s</string>
+    <string name="medication_last_at">last %1$s</string>
     <string name="medication_not_today">once a day · not yet today</string>
     <string name="medication_not_before">not before %1$s</string>
-    <string name="medication_not_before_tomorrow">not before tomorrow</string>
     <string name="medication_give_hint">“Give” logs the usual dose, now. Tap the row to change the dose or the time.</string>
     <string name="medication_advice">A guide only, not medical advice. If in doubt, ask a doctor.</string>
+    <string name="day_today_at">at %1$s</string>
+    <string name="day_yesterday_at">yesterday at %1$s</string>
+    <string name="day_tomorrow">tomorrow</string>
     <string name="day_tomorrow_at">tomorrow at %1$s</string>
     <string name="day_on">on %1$s</string>
     <!-- La règle d’une fiche, en minuscules : une majuscule s’ajoute en tête de ligne. -->
     <string name="rule_daily">once a day</string>
     <string name="rule_on_demand">as needed</string>
     <string name="rule_every">every %1$s</string>
+    <string name="rule_every_days">every %1$s</string>
     <string name="rule_max">%1$d\u00A0per 24\u00A0h</string>
     <!-- Noter une dose. -->
     <string name="dose">Dose</string>
     <string name="dose_usual">The usual dose on the card.</string>
     <string name="dose_no_usual">No usual dose on the card. The dose is optional.</string>
-    <string name="dose_next">Given at %1$s. Next dose possible: %2$s.</string>
+    <string name="dose_next">Given %1$s. Next dose possible: %2$s.</string>
     <string name="dose_save">Save the dose</string>
     <string name="dose_save_without">Save without a dose</string>
     <string name="medication_card">card</string>
@@ -51,8 +54,8 @@
     <string name="card_on_demand">As needed</string>
     <string name="card_limit">Maximum per 24\u00A0h</string>
     <string name="card_no_limit">None</string>
-    <string name="card_possible_now">Possible now: last dose at %1$s.</string>
-    <string name="card_possible_at">Next dose possible: %1$s. Last dose at %2$s.</string>
+    <string name="card_possible_now">Possible now: last dose %1$s.</string>
+    <string name="card_possible_at">Next dose possible: %1$s. Last dose %2$s.</string>
     <string name="card_exists">%1$s: already in the list for %2$s. One card per medicine, so the time and the maximum count every dose.</string>
     <string name="card_open">Open its card</string>
     <string name="medication_add_action">Add</string>

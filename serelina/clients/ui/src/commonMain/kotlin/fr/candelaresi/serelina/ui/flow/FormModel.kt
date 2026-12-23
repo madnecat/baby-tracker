@@ -25,8 +25,11 @@ internal interface Sending<out T> {
     /** L'écran est passé à la suite : y revenir ne doit pas y repasser. */
     fun consumeDone()
 
-    /** La feuille vient de s'ouvrir : ce qui s'est passé dans la précédente ne la concerne pas. */
-    fun forget()
+    /** La feuille [sheet] s'ouvre ([OwnsSending]) : ce qui est arrivé à la précédente ne la concerne pas. */
+    fun opened(sheet: String)
+
+    /** La feuille [sheet] s'est refermée. */
+    fun closed(sheet: String)
 }
 
 /**
@@ -42,6 +45,10 @@ internal abstract class FormModel<T> : ViewModel(), Sending<T> {
     final override var done by mutableStateOf<T?>(null)
         private set
 
+    /** La feuille qui suit cet envoi. `null` : un écran entier, qui ne se ferme pas sans la réponse. */
+    private var sheet: String? = null
+    private var sheetOpen = false
+
     /** Le code du refus, s'il y en a un que l'app connaît. */
     val refusal: ErrorCode? get() = problem.refusal
 
@@ -53,21 +60,40 @@ internal abstract class FormModel<T> : ViewModel(), Sending<T> {
     protected fun send(call: suspend () -> ApiResult<T>) {
         if (sending) return
         sending = true
+        val from = sheet
         viewModelScope.launch {
             val result = call()
-            problem = result.problem
-            if (result is ApiResult.Success) done = result.value
+            if (from == sheet && (from == null || sheetOpen)) {
+                problem = result.problem
+                if (result is ApiResult.Success) done = result.value
+            } else unseen(result)
             sending = false
         }
     }
+
+    /** La feuille qui avait lancé l'envoi s'est fermée avant la réponse : un échec doit se dire ailleurs. */
+    protected open fun unseen(result: ApiResult<T>) = Unit
 
     override fun consumeDone() {
         done = null
     }
 
-    override fun forget() {
+    override fun opened(sheet: String) {
+        // La même feuille, dans une fenêtre recréée : elle retrouve sa réponse.
+        if (sheet != this.sheet) forget()
+        this.sheet = sheet
+        sheetOpen = true
+    }
+
+    /** Une nouvelle feuille repart de zéro. */
+    protected open fun forget() {
         problem = null
         done = null
+    }
+
+    override fun closed(sheet: String) {
+        // La suivante s'ouvre parfois avant que celle-ci ait fini de partir.
+        if (sheet == this.sheet) sheetOpen = false
     }
 }
 

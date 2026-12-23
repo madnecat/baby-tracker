@@ -3,19 +3,17 @@ package fr.candelaresi.serelina.ui.log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import fr.candelaresi.serelina.ui.api.map
 import fr.candelaresi.serelina.ui.components.Appearing
 import fr.candelaresi.serelina.ui.components.GroupName
 import fr.candelaresi.serelina.ui.components.SingleChoiceChips
 import fr.candelaresi.serelina.ui.components.Wheel
+import fr.candelaresi.serelina.ui.components.WheelMargin
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.log_hours_ago
 import fr.candelaresi.serelina.ui.resources.log_minutes_ago
@@ -30,7 +28,6 @@ import fr.candelaresi.serelina.ui.time.listTime
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
-import kotlinx.coroutines.flow.first
 import kotlinx.serialization.builtins.nullable
 import org.jetbrains.compose.resources.stringResource
 
@@ -87,7 +84,7 @@ private fun TimeWheel(selected: Instant, label: String, modifier: Modifier, onPi
         }
     }
     val step = times[1] - times[0]
-    Wheel(labels, ((selected - times.first()) / step).roundToInt().coerceIn(times.indices), { onPick(times[it]) }, label, modifier.padding(horizontal = 30.dp))
+    Wheel(labels, ((selected - times.first()) / step).roundToInt().coerceIn(times.indices), { onPick(times[it]) }, label, modifier.padding(horizontal = WheelMargin))
 }
 
 /** Le moment choisi, gardé quand on tourne le téléphone. */

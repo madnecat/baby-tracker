@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -18,7 +17,6 @@ import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.contract.NightModeResponse
 import fr.candelaresi.serelina.contract.TodayResponse
 import fr.candelaresi.serelina.ui.api.map
-import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.components.ButtonSize
 import fr.candelaresi.serelina.ui.components.EqualRow
 import fr.candelaresi.serelina.ui.components.Fading
@@ -26,12 +24,10 @@ import fr.candelaresi.serelina.ui.components.ListDivider
 import fr.candelaresi.serelina.ui.components.PrimaryButton
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.Side
-import fr.candelaresi.serelina.ui.event.end
 import fr.candelaresi.serelina.ui.event.inTimerOrder
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.event.mainAction
 import fr.candelaresi.serelina.ui.event.paused
-import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.event.timerActions
 import fr.candelaresi.serelina.ui.loading.NothingYet
 import fr.candelaresi.serelina.ui.loading.RefusedNote
@@ -45,15 +41,12 @@ import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.freezer
 import fr.candelaresi.serelina.ui.resources.night_start_feed
 import fr.candelaresi.serelina.ui.resources.today_night
-import fr.candelaresi.serelina.ui.theme.BrandColors.Night
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.today.cards.FirstDayCard
 import fr.candelaresi.serelina.ui.today.cards.FreezerStockCard
 import fr.candelaresi.serelina.ui.today.cards.SecondRunningTimer
-import io.ktor.client.call.body
 import kotlin.time.Instant
-import kotlinx.coroutines.flow.drop
 import org.jetbrains.compose.resources.stringResource
 
 /** Sur une grande fenêtre, la colonne reste étroite : l'essentiel de 3 h du matin tient au milieu du regard. */

@@ -2,9 +2,8 @@ package fr.candelaresi.serelina.ui.medication
 
 import fr.candelaresi.serelina.contract.MedicationRequest
 import fr.candelaresi.serelina.contract.MedicationResponse
-import fr.candelaresi.serelina.ui.api.map
-import fr.candelaresi.serelina.ui.event.doseAmount
-import fr.candelaresi.serelina.ui.event.doseUnit
+import fr.candelaresi.serelina.ui.units.Dose
+import fr.candelaresi.serelina.ui.units.DoseUnit
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.serialization.Serializable
 
@@ -49,7 +48,17 @@ internal data class MedicationCard(
     val otherLimit: Boolean = false,
 ) {
     /** Une prise par jour n'a pas de maximum à dire. */
-    val asksLimit get() = rhythm != Rhythm.Daily
+    val asksLimit get() = !daily
+
+    val intervalMinutes get() = (rhythm as? Rhythm.Every)?.minutes
+    val daily get() = rhythm == Rhythm.Daily
+    val maxDosesPer24h get() = limit?.takeIf { asksLimit && it != NO_LIMIT }
+
+    /** « Paracétamol » tapé sous « Autre… » est le nom suggéré. [presetNames] : les noms suggérés, traduits. */
+    fun recognized(name: String, presetNames: Map<String, String>): MedicationCard {
+        val known = presetNames.entries.find { typed && sameName(it.value, name) } ?: return this
+        return copy(preset = known.key, typed = false)
+    }
 
     /** La fiche à envoyer, ou `null` tant qu'il manque quelque chose. [name] : le nom tapé. */
     fun toRequest(name: String): MedicationRequest? {
@@ -60,15 +69,16 @@ internal data class MedicationCard(
             name = cleaned.takeIf { preset == null },
             doseAmount = dose?.amount,
             doseUnit = unit,
-            intervalMinutes = (rhythm as? Rhythm.Every)?.minutes,
-            daily = rhythm == Rhythm.Daily,
-            maxDosesPer24h = limit?.takeIf { asksLimit && it != NO_LIMIT },
+            intervalMinutes = intervalMinutes,
+            daily = daily,
+            maxDosesPer24h = maxDosesPer24h,
         )
     }
 
-    /** Une seule fiche par médicament : celle qui existe déjà pour ce nom. */
-    fun existingIn(medications: List<MedicationResponse>, name: String): MedicationResponse? = medications.find {
-        if (preset != null) it.presetKey == preset else typed && it.name.equals(name.trim(), ignoreCase = true)
+    /** Une seule fiche par médicament : celle qui existe déjà pour ce nom. [presetName] : celui de [preset], traduit. */
+    fun existingIn(medications: List<MedicationResponse>, name: String, presetName: String? = null): MedicationResponse? = medications.find {
+        if (preset != null) it.presetKey == preset || it.presetKey == null && presetName != null && sameName(it.name, presetName)
+        else typed && sameName(it.name, name)
     }
 
     companion object {
@@ -88,3 +98,10 @@ internal data class MedicationCard(
         val WheelLimits = (1..24).toList()
     }
 }
+
+/** Sans majuscules, accents ni espaces en trop : « paracetamol » et « Paracétamol » ne font qu'une fiche. */
+private fun sameName(one: String, other: String) = plain(one) == plain(other)
+
+private fun plain(name: String) = name.lowercase().map { Unaccented[it] ?: if (it.isWhitespace() || it == '\u00A0') ' ' else it }.joinToString("").split(' ').filter { it.isNotEmpty() }.joinToString(" ")
+
+private val Unaccented = "àâäáãçéèêëîïíìñôöóòõùûüúÿ".zip("aaaaaceeeeiiiinooooouuuuy").toMap()

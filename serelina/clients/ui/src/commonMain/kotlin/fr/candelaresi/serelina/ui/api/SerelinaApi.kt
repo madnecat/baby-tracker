@@ -28,8 +28,8 @@ import fr.candelaresi.serelina.contract.SetFeatureRequest
 import fr.candelaresi.serelina.contract.SignupRequest
 import fr.candelaresi.serelina.contract.TimerActionRequest
 import fr.candelaresi.serelina.contract.TodayResponse
+import fr.candelaresi.serelina.contract.UpdateFreezerBagRequest
 import fr.candelaresi.serelina.contract.VersionResponse
-import kotlinx.serialization.json.put
 
 /**
  * Les appels à l'API, un par route du contrat (docs/v1/api.md). Chaque carte d'écran ajoute les siens : une ligne chacun.
@@ -119,4 +119,7 @@ internal class SerelinaApi(private val client: ApiClient) {
 
     suspend fun freezeBag(householdId: String, bag: CreateFreezerBagRequest): ApiResult<FreezerBagResponse> =
         client.post(ApiPaths.HOUSEHOLD_FREEZER_BAGS.with(householdId), bag)
+
+    suspend fun changeBag(householdId: String, bagId: String, changes: UpdateFreezerBagRequest): ApiResult<FreezerBagResponse> =
+        client.patch(ApiPaths.HOUSEHOLD_FREEZER_BAG.with(householdId, bagId), changes)
 }

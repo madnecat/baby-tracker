@@ -6,10 +6,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import fr.candelaresi.serelina.ui.api.map
 import fr.candelaresi.serelina.ui.child.agreed
 import fr.candelaresi.serelina.ui.components.GroupName
 import fr.candelaresi.serelina.ui.components.SingleChoiceChips
+import fr.candelaresi.serelina.ui.flow.OwnsSending
+import fr.candelaresi.serelina.ui.flow.SaveButton
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.feed_after
 import fr.candelaresi.serelina.ui.resources.feed_dozed
@@ -26,7 +27,6 @@ import fr.candelaresi.serelina.ui.resources.feed_searching
 import fr.candelaresi.serelina.ui.resources.feed_still_hungry
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.time.durationText
-import io.ktor.client.call.body
 import kotlin.time.Duration
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -37,7 +37,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun FeedEndSheet(eventId: String, left: Duration, right: Duration, entries: EntryForm, close: () -> Unit) {
     var quality by rememberSaveable { mutableStateOf<FeedQuality?>(null) }
     var after by rememberSaveable { mutableStateOf<AfterFeed?>(null) }
-    StartsFresh(entries)
+    OwnsSending(entries)
     ClosesOnSaved(entries, eventId, close)
 
     Text(

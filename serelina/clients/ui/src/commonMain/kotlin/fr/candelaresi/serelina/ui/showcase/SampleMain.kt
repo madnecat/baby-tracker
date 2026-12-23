@@ -9,7 +9,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import fr.candelaresi.serelina.contract.MePerson
-import fr.candelaresi.serelina.ui.api.map
 import fr.candelaresi.serelina.ui.main.MainActions
 import fr.candelaresi.serelina.ui.main.MainData
 import fr.candelaresi.serelina.ui.main.MainScreen

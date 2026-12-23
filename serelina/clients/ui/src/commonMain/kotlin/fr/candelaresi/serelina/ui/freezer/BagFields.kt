@@ -21,6 +21,7 @@ import fr.candelaresi.serelina.ui.components.ListRow
 import fr.candelaresi.serelina.ui.components.SingleChoiceChips
 import fr.candelaresi.serelina.ui.components.Stepper
 import fr.candelaresi.serelina.ui.components.TextField
+import fr.candelaresi.serelina.ui.components.Typing
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.bag_change
 import fr.candelaresi.serelina.ui.resources.bag_expires_on
@@ -70,9 +71,9 @@ internal fun FrozenOnFields(bag: BagDraft, today: LocalDate, onChange: (BagDraft
     }
 }
 
-/** Ce qu'on change rarement, replié : le numéro et la date limite, puis la note. */
+/** Ce qu'on change rarement, replié : le numéro et la date limite, puis la note. [onComplete] : voir [Typing]. */
 @Composable
-internal fun BagDetails(bag: BagDraft, next: Int, today: LocalDate, note: TextFieldState, onChange: (BagDraft) -> Unit) {
+internal fun BagDetails(bag: BagDraft, next: Int, today: LocalDate, note: TextFieldState, onComplete: (Boolean) -> Unit, onChange: (BagDraft) -> Unit) {
     var labelOpen by rememberSaveable { mutableStateOf(false) }
     var noteOpen by rememberSaveable { mutableStateOf(false) }
     ListCard {
@@ -92,7 +93,11 @@ internal fun BagDetails(bag: BagDraft, next: Int, today: LocalDate, note: TextFi
                     { onChange(bag.copy(reference = number + 1)) },
                     canDecrease = number > references.first,
                     canIncrease = number < references.last,
-                    onType = { typed -> typed.toIntOrNull()?.takeIf { it in references }?.let { onChange(bag.copy(reference = it)) } },
+                    typing = Typing(fits = { (it.toIntOrNull() ?: Int.MAX_VALUE) <= references.last }, onComplete) { typed ->
+                        val read = typed.toIntOrNull()?.takeIf { it in references }
+                        if (read != null) onChange(bag.copy(reference = read))
+                        read != null
+                    },
                 )
                 val limit = stringResource(Res.string.bag_expires_on)
                 GroupName(limit)

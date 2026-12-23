@@ -43,4 +43,15 @@ class MedicationCardTest {
         assertNull(MedicationCard(preset = "iron").existingIn(listOf(sachet), "smecta"))
         assertEquals("p", MedicationCard(preset = "iron").existingIn(listOf(sachet.copy(id = "p", name = "Iron", presetKey = "iron")), "")?.id)
     }
+
+    @Test
+    fun un_nom_suggere_tape_a_la_main_ne_fait_pas_une_deuxieme_fiche() {
+        val names = mapOf("paracetamol" to "Paracétamol")
+        val typed = MedicationCard(typed = true).recognized(" paracetamol ", names)
+        assertEquals("paracetamol", typed.preset)
+        assertEquals("p", typed.existingIn(listOf(sachet.copy(id = "p", name = "Paracetamol", presetKey = "paracetamol")), "paracetamol", "Paracétamol")?.id)
+        // Et l'inverse : la fiche écrite à la main existe, on touche la pastille.
+        assertEquals("p", MedicationCard(preset = "paracetamol").existingIn(listOf(sachet.copy(id = "p", name = "PARACETAMOL")), "", "Paracétamol")?.id)
+        assertEquals(MedicationCard(typed = true), MedicationCard(typed = true).recognized("Smecta", names))
+    }
 }

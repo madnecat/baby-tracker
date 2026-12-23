@@ -21,6 +21,9 @@ import fr.candelaresi.serelina.ui.flow.Sending
 import fr.candelaresi.serelina.ui.log.EntryDraft
 import fr.candelaresi.serelina.ui.log.EntrySender
 import fr.candelaresi.serelina.ui.log.Moment
+import fr.candelaresi.serelina.ui.navigation.MedicationStep
+import fr.candelaresi.serelina.ui.navigation.Panel
+import fr.candelaresi.serelina.ui.navigation.notSaved
 import fr.candelaresi.serelina.ui.time.HouseholdClock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -47,13 +50,15 @@ internal data class QuickDose(val medicationId: String, val eventId: String, val
 internal interface DoseForm : Sending<DoseOutcome> {
     /** Le médicament dont une dose est en route. */
     val medicationId: String?
-    val quick: QuickDose?
+
+    /** Les doses de « Donner » encore annulables, une par médicament. */
+    val quick: List<QuickDose>
 
     /** « Donner » : la dose habituelle, maintenant. */
     fun give(medication: MedicationResponse)
 
     /** « Annuler », juste après « Donner ». */
-    fun undo()
+    fun undo(dose: QuickDose)
 
     /** Note une dose remplie dans sa feuille. [warned] : on a déjà prévenu, et la personne a confirmé. */
     fun save(draft: EntryDraft, warned: Boolean)
@@ -64,7 +69,7 @@ private val UNDO_FOR = 30.seconds
 
 /**
  * Relit la fiche avant de noter : les deux parents ne donnent pas la même dose à une minute d'écart. Sans réseau, rien
- * n'est noté, et la feuille le dit.
+ * n'est noté, et la feuille le dit ; [onUnseen] le dit si elle est déjà fermée.
  */
 internal class DoseModel(
     private val api: SerelinaApi,
@@ -74,25 +79,29 @@ internal class DoseModel(
     private val now: () -> Instant,
     private val undoFor: Duration = UNDO_FOR,
     private val onSaved: () -> Unit,
+    private val onUnseen: (Panel) -> Unit,
 ) : FormModel<DoseOutcome>(), DoseForm {
     private val sender = EntrySender(api, key, now)
 
     override var medicationId by mutableStateOf<String?>(null)
         private set
-    override var quick by mutableStateOf<QuickDose?>(null)
+    override var quick by mutableStateOf(emptyList<QuickDose>())
         private set
 
-    /** La dose de « Donner » restée sans réponse : le même identifiant au prochain appui, pour ne pas la noter deux fois. */
+    /**
+     * La dose de « Donner » restée sans réponse : le même identifiant si on
+     * réessaie aussitôt, pour ne pas la noter deux fois. Plus tard, c'est une autre dose : la relecture prévient si besoin.
+     */
     private var unanswered: EntryDraft? = null
 
     override fun give(medication: MedicationResponse) {
         if (sending) return
-        val draft = unanswered?.takeIf { it.medicationId == medication.id }
+        val draft = unanswered?.takeIf { it.medicationId == medication.id && sender.justTried(it.id) }
             ?: EntryDraft(Uuid.random().toString(), EventKind.Medication, Moment.Now, medicationId = medication.id)
         medicationId = medication.id
         send {
             save(medication.id, draft, warned = false) {
-                quick = QuickDose(medication.id, it.id, it.start)
+                quick = quick.filter { old -> old.medicationId != medication.id } + QuickDose(medication.id, it.id, it.start)
                 forgetQuickLater(it.id)
             }.also { unanswered = draft.takeIf { _ -> it.problem == ApiProblem.Unreachable } }
         }
@@ -105,15 +114,14 @@ internal class DoseModel(
         send { save(id, draft, warned) {} }
     }
 
-    override fun undo() {
-        val dose = quick ?: return
+    override fun undo(dose: QuickDose) {
         if (sending) return
         medicationId = dose.medicationId
         send {
             val problem = api.deleteEvent(key.householdId, dose.eventId).problem
             // Déjà supprimée ailleurs : c'est ce qu'on voulait.
             if (problem != null && problem.refusal != ErrorCode.NOT_FOUND) return@send ApiResult.Failure(problem)
-            quick = null
+            quick -= dose
             refresh()
             ApiResult.Success(DoseOutcome.Saved(dose.medicationId, dose.eventId))
         }
@@ -126,7 +134,7 @@ internal class DoseModel(
             val medication = known.value?.find { it.id == id } ?: return ApiResult.Failure(ApiProblem.Refused(ErrorCode.NOT_FOUND, 404))
             // Un essai d'avant est arrivé sans qu'on le sache : cette dose-là est la nôtre, le renvoi ne la doublera pas.
             val ours = sender.triedAt(draft.id)?.let { it in medication.doses } == true
-            if (!ours && DoseRule.of(medication, clock()).warningAt(draft.moment.at(now())) != null) return ApiResult.Success(DoseOutcome.Warned(id))
+            if (!ours && DoseRule.of(medication, clock()).warnsAt(draft.moment.at(now()))) return ApiResult.Success(DoseOutcome.Warned(id))
         }
         return when (val result = sender.send(draft)) {
             is ApiResult.Success -> {
@@ -138,6 +146,12 @@ internal class DoseModel(
         }
     }
 
+    override fun unseen(result: ApiResult<DoseOutcome>) {
+        val warned = (result as? ApiResult.Success)?.value as? DoseOutcome.Warned
+        val panel = if (warned != null) Panel.Medication(MedicationStep.Warning, key.personId, warned.medicationId) else notSaved(Panel.Medications(key.personId), result)
+        panel?.let(onUnseen)
+    }
+
     /** La liste d'abord : le bouton touché attend jusqu'à ce qu'elle soit à jour. */
     private suspend fun refresh() {
         medications.fresh()
@@ -146,6 +160,6 @@ internal class DoseModel(
 
     private fun forgetQuickLater(eventId: String) = viewModelScope.launch {
         delay(undoFor)
-        if (quick?.eventId == eventId) quick = null
+        quick = quick.filter { it.eventId != eventId }
     }
 }

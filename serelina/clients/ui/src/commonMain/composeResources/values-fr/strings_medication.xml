@@ -5,25 +5,28 @@
     <string name="medication_give">Donner</string>
     <string name="medication_undo">Annuler</string>
     <string name="medication_add">Ajouter un médicament</string>
-    <string name="medication_given_at">donné à %1$s</string>
-    <string name="medication_last_at">dernière à %1$s</string>
+    <string name="medication_given_at">donné %1$s</string>
+    <string name="medication_last_at">dernière %1$s</string>
     <string name="medication_not_today">1\u00A0fois par jour · pas encore aujourd’hui</string>
     <string name="medication_not_before">pas avant %1$s</string>
-    <string name="medication_not_before_tomorrow">pas avant demain</string>
     <string name="medication_give_hint">«\u00A0Donner\u00A0» note la dose habituelle, maintenant. Toucher la ligne pour changer la dose ou l’heure.</string>
     <string name="medication_advice">Repère indicatif, pas un avis médical. En cas de doute, demander à un médecin.</string>
+    <string name="day_today_at">à %1$s</string>
+    <string name="day_yesterday_at">hier à %1$s</string>
+    <string name="day_tomorrow">demain</string>
     <string name="day_tomorrow_at">demain à %1$s</string>
     <string name="day_on">le %1$s</string>
     <!-- La règle d’une fiche, en minuscules : une majuscule s’ajoute en tête de ligne. -->
     <string name="rule_daily">1\u00A0fois par jour</string>
     <string name="rule_on_demand">à la demande</string>
     <string name="rule_every">toutes les %1$s</string>
+    <string name="rule_every_days">tous les %1$s</string>
     <string name="rule_max">%1$d\u00A0par 24\u00A0h</string>
     <!-- Noter une dose. -->
     <string name="dose">Dose</string>
     <string name="dose_usual">Dose habituelle de la fiche.</string>
     <string name="dose_no_usual">Pas de dose habituelle sur la fiche. La dose est facultative.</string>
-    <string name="dose_next">Donnée à %1$s. Prochaine dose possible : %2$s.</string>
+    <string name="dose_next">Donnée %1$s. Prochaine dose possible : %2$s.</string>
     <string name="dose_save">Enregistrer la dose</string>
     <string name="dose_save_without">Enregistrer sans dose</string>
     <string name="medication_card">fiche</string>
@@ -51,13 +54,13 @@
     <string name="card_on_demand">À la demande</string>
     <string name="card_limit">Maximum par 24\u00A0h</string>
     <string name="card_no_limit">Sans</string>
-    <string name="card_possible_now">Possible maintenant : dernière prise à %1$s.</string>
-    <string name="card_possible_at">Prochaine dose possible : %1$s. Dernière prise à %2$s.</string>
-    <string name="card_exists">%1$s : déjà dans la liste de %2$s. Une seule fiche par médicament, pour que l’écart et le maximum comptent toutes les prises.</string>
+    <string name="card_possible_now">Possible maintenant : dernière prise %1$s.</string>
+    <string name="card_possible_at">Prochaine dose possible : %1$s. Dernière prise %2$s.</string>
+    <string name="card_exists">%1$s : une fiche existe déjà pour %2$s. Une seule fiche par médicament, pour que l’écart et le maximum comptent toutes les prises.</string>
     <string name="card_open">Ouvrir sa fiche</string>
     <string name="medication_add_action">Ajouter</string>
     <string name="medication_remove">Retirer ce médicament</string>
     <string name="remove_title">Retirer : %1$s ?</string>
-    <string name="remove_text">%1$s disparaît de la liste de %2$s. Les prises déjà notées restent dans le Journal et les graphiques.</string>
+    <string name="remove_text">%1$s disparaît des médicaments à donner à %2$s. Les prises déjà notées restent dans le Journal et les graphiques.</string>
     <string name="remove_action">Retirer</string>
 </resources>
