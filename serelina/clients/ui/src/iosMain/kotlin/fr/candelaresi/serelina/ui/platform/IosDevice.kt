@@ -10,11 +10,11 @@ import platform.AVFoundation.AVCaptureDevice
 import platform.AVFoundation.AVMediaTypeVideo
 import platform.AVFoundation.requestAccessForMediaType
 import platform.CoreGraphics.CGRectMake
-import platform.Foundation.NSURL
 import platform.Foundation.NSUserDefaults
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIModalPresentationFullScreen
+import platform.UIKit.UIPasteboard
 import platform.UIKit.UIViewController
 import platform.UIKit.UIWindow
 import platform.UIKit.UIWindowScene
@@ -22,16 +22,9 @@ import platform.UIKit.popoverPresentationController
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
 
-/** L'app Mail. Le même début d'adresse est déclaré dans Info.plist, sans quoi iOS répond toujours non. */
-private const val MAIL_APP = "message://"
-
 @OptIn(ExperimentalForeignApi::class)
 internal class IosDevice : Device {
-    private val mail = NSURL(string = MAIL_APP)
-
-    override val canOpenMail get() = UIApplication.sharedApplication.canOpenURL(mail)
-
-    override fun openMail() = UIApplication.sharedApplication.openURL(mail, emptyMap<Any?, Any>(), null)
+    override fun mailApps() = installedMailApps()
 
     override val canScan = true
 
@@ -56,6 +49,10 @@ internal class IosDevice : Device {
             sourceRect = screen.view.bounds.useContents { CGRectMake(size.width / 2, size.height * 0.8, 1.0, 1.0) }
         }
         screen.presentViewController(sheet, animated = true, completion = null)
+    }
+
+    override fun copy(text: String) {
+        UIPasteboard.generalPasteboard.string = text
     }
 }
 

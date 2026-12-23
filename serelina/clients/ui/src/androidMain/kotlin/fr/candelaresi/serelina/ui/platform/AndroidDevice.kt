@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.ui.platform
 
-import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -11,13 +12,12 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 
 /** [context] : celui de l'app, d'où `FLAG_ACTIVITY_NEW_TASK` sur tout ce qu'il ouvre. */
 internal class AndroidDevice(private val context: Context) : Device {
-    private val inbox = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_EMAIL)
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    /** Le sélecteur d'Android, qui montre les messageries installées, ou ouvre la seule. Il dit s'il n'y en a aucune. */
+    private val mailChooser = MailApp("Android") {
+        choose(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_EMAIL))
+    }
 
-    // Demander s'il y a une messagerie exigerait une déclaration de plus ; un téléphone sans aucune est rare.
-    override val canOpenMail = true
-
-    override fun openMail() = open(inbox)
+    override fun mailApps() = listOf(mailChooser)
 
     override val canScan = true
 
@@ -32,18 +32,14 @@ internal class AndroidDevice(private val context: Context) : Device {
 
     override val canShare = true
 
-    override fun share(text: String) {
-        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-        open(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    }
+    override fun share(text: String) =
+        choose(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text))
 
-    private fun open(intent: Intent) {
-        try {
-            context.startActivity(intent)
-        } catch (_: ActivityNotFoundException) {
-            // Aucune app pour ça sur ce téléphone.
-        }
-    }
+    override fun copy(text: String) =
+        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
+
+    private fun choose(intent: Intent) =
+        context.startActivity(Intent.createChooser(intent, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }
 
 internal class AndroidSettings(context: Context) : LocalSettings {

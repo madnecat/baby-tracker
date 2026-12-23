@@ -8,13 +8,23 @@ internal class MemorySettings : LocalSettings {
     }
 }
 
-internal class FakeDevice(override val canShare: Boolean = true, private val scanned: ScanResult = ScanResult.Cancelled) : Device {
+internal class FakeDevice(
+    override val canShare: Boolean = true,
+    private val scanned: ScanResult = ScanResult.Cancelled,
+    mailApps: List<String> = listOf("Mail"),
+) : Device {
     val shared = mutableListOf<String>()
-    override val canOpenMail = true
-    override fun openMail() = Unit
+    val copied = mutableListOf<String>()
+    val openedMailApps = mutableListOf<String>()
+    private val installed = mailApps.map { MailApp(it) { openedMailApps += it } }
+
+    override fun mailApps() = installed
     override val canScan = true
     override suspend fun scanQrCode() = scanned
     override fun share(text: String) {
         shared += text
+    }
+    override fun copy(text: String) {
+        copied += text
     }
 }

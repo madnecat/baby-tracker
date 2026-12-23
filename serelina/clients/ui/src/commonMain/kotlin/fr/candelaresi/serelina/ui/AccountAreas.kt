@@ -50,6 +50,7 @@ internal fun AccountAreas(area: Area.NeedsAccount, scope: AreaScope, me: MeRespo
         is Area.Invite -> InviteScreen(
             viewModel { InviteModel(app.api, household.id) },
             scope.platform.device,
+            me.displayName,
             area.firstSteps,
             back,
             onFinish = { stack.returnTo(Area.Main) },

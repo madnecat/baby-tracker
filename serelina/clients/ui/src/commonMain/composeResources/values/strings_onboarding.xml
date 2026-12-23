@@ -49,6 +49,7 @@
     <string name="invite_qr">Invitation QR code</string>
     <string name="invite_scan_hint">Scan with the camera · valid for 7 days, single use</string>
     <string name="invite_share">Share the link</string>
+    <string name="invite_message">%1$s invites you to join their household on Serelina, the app for keeping track of a baby together. The link is valid for 7 days and works only once:\n%2$s</string>
     <string name="invite_copy">Copy the link</string>
     <string name="invite_copied">Link copied</string>
     <string name="invite_from_household">You can also do this from Household</string>

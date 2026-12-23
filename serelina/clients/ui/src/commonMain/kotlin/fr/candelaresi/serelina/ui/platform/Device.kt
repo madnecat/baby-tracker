@@ -2,22 +2,24 @@ package fr.candelaresi.serelina.ui.platform
 
 /** Ce que l'app demande au téléphone ou au navigateur, en dehors de l'écran et de l'API. */
 internal interface Device {
-    /** Faux quand on ne peut pas ouvrir une messagerie d'ici : le bouton n'apparaît pas. */
-    val canOpenMail: Boolean
-
-    /** Ouvre la messagerie sur sa boîte de réception. */
-    fun openMail()
+    /** Les messageries à proposer. Une seule : l'ouvrir sans demander. Aucune : ne pas montrer de bouton. */
+    fun mailApps(): List<MailApp>
 
     val canScan: Boolean
 
     /** Ouvre l'appareil photo jusqu'à ce qu'il lise un QR code. */
     suspend fun scanQrCode(): ScanResult
 
-    /** Faux quand la feuille de partage n'existe pas (ordinateur) : [share] copie alors le texte. */
+    /** Faux quand la feuille de partage n'existe pas (certains navigateurs) : prendre [copy]. */
     val canShare: Boolean
 
     fun share(text: String)
+
+    fun copy(text: String)
 }
+
+/** Une messagerie, ou le sélecteur du système là où il en a un. [open] montre la boîte de réception. */
+internal class MailApp(val name: String, val open: () -> Unit)
 
 internal sealed interface ScanResult {
     data class Found(val text: String) : ScanResult

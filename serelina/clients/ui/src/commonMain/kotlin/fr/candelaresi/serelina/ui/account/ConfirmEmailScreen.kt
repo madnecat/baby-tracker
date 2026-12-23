@@ -1,9 +1,6 @@
 package fr.candelaresi.serelina.ui.account
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import fr.candelaresi.serelina.ui.components.PrimaryButton
 import fr.candelaresi.serelina.ui.components.TextAction
 import fr.candelaresi.serelina.ui.flow.FlowMessage
 import fr.candelaresi.serelina.ui.flow.FlowScreen
@@ -14,7 +11,6 @@ import fr.candelaresi.serelina.ui.platform.Device
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.confirm_change_email
 import fr.candelaresi.serelina.ui.resources.confirm_detail
-import fr.candelaresi.serelina.ui.resources.confirm_open_mail
 import fr.candelaresi.serelina.ui.resources.confirm_resend
 import fr.candelaresi.serelina.ui.resources.confirm_resent
 import fr.candelaresi.serelina.ui.resources.confirm_sent
@@ -42,9 +38,7 @@ internal fun ConfirmEmailScreen(
         stringResource(Res.string.confirm_title),
         onBack,
         footer = {
-            if (device.canOpenMail) {
-                PrimaryButton(stringResource(Res.string.confirm_open_mail), device::openMail, Modifier.fillMaxWidth())
-            }
+            OpenMailButton(device)
             ResendButton(stringResource(Res.string.confirm_resend), model.emailResend.wait, model::resend)
             TextAction(stringResource(Res.string.confirm_change_email), onChangeEmail)
         },

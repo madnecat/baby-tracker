@@ -34,6 +34,7 @@ import fr.candelaresi.serelina.ui.resources.invite_copied
 import fr.candelaresi.serelina.ui.resources.invite_copy
 import fr.candelaresi.serelina.ui.resources.invite_from_household
 import fr.candelaresi.serelina.ui.resources.invite_intro
+import fr.candelaresi.serelina.ui.resources.invite_message
 import fr.candelaresi.serelina.ui.resources.invite_role
 import fr.candelaresi.serelina.ui.resources.invite_role_caregiver
 import fr.candelaresi.serelina.ui.resources.invite_role_hint
@@ -47,13 +48,22 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * « L'autre parent » (planche H7.6). Pendant les premiers pas, pas de retour : on ne revient pas créer l'enfant une
- * seconde fois.
+ * seconde fois. [inviter] : le nom de qui invite, dans le message partagé.
  */
 @Composable
-internal fun InviteScreen(model: InviteModel, device: Device, firstSteps: Boolean, onBack: () -> Unit, onFinish: () -> Unit) {
+internal fun InviteScreen(
+    model: InviteModel,
+    device: Device,
+    inviter: String,
+    firstSteps: Boolean,
+    onBack: () -> Unit,
+    onFinish: () -> Unit,
+) {
     // Le lien partagé ou copié. Un changement de rôle en fait un autre, qui reste à partager.
     var shared by rememberSaveable { mutableStateOf<String?>(null) }
     val url = model.invitation?.url
+    // Dans la langue de l'app. Jamais le nom de l'enfant : le message peut partir n'importe où.
+    val message = stringResource(Res.string.invite_message, inviter, url.orEmpty())
     val action = stringResource(if (shared == null) Res.string.flow_skip else Res.string.flow_finish)
 
     FlowScreen(
@@ -72,7 +82,7 @@ internal fun InviteScreen(model: InviteModel, device: Device, firstSteps: Boolea
                 ),
                 {
                     if (url != null) {
-                        device.share(url)
+                        if (device.canShare) device.share(message) else device.copy(url)
                         shared = url
                         model.keepShared()
                     }

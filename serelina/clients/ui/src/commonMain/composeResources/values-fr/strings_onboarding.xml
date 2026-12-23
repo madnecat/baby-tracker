@@ -49,6 +49,7 @@
     <string name="invite_qr">QR code de l’invitation</string>
     <string name="invite_scan_hint">À scanner avec l’appareil photo · valable 7 jours, usage unique</string>
     <string name="invite_share">Partager le lien</string>
+    <string name="invite_message">%1$s propose de rejoindre son foyer sur Serelina, l’app pour suivre bébé à plusieurs. Le lien est valable 7 jours et ne sert qu’une fois :\n%2$s</string>
     <string name="invite_copy">Copier le lien</string>
     <string name="invite_copied">Lien copié</string>
     <string name="invite_from_household">Se fait aussi depuis Foyer</string>

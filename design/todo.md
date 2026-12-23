@@ -102,6 +102,8 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et 
 #### C-215 (Liens d'app)
 
 - (C-204) `AppLink.parse` et `AppLink.area()` savent déjà quel écran ouvrir ; il reste à recevoir le lien sur iPhone et Android (`AppPlatform.openedLink`, lu à l'ouverture seulement) et à servir l'app web à ces adresses. En attendant, un lien d'e-mail se colle dans « Une invitation ? ».
+- (C-204) Aperçu du lien d'invitation dans une messagerie (demande de Thomas du 23 déc.) : titre, courte description et image de la marque, à dessiner. Ils se lisent dans la page web (balises Open Graph, présentes dans le HTML servi : un aperçu n'exécute pas l'app). Les mêmes pour toutes les invitations : le jeton est derrière le `#`, le serveur ne le voit pas ; donc ni nom ni enfant dans l'aperçu.
+- (C-204) Sur le web, « Lien copié » s'affiche même si le navigateur a refusé la copie : ne le dire qu'après la réussite.
 
 #### C-211 (Contractions)
 

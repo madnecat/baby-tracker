@@ -4,9 +4,9 @@ package fr.candelaresi.serelina.ui.platform
 
 private fun hasShareSheet(): Boolean = js("typeof navigator.share === 'function'")
 
-private fun shareSheet(url: String): Unit = js("{ navigator.share({ url }).catch(() => {}); }")
+private fun shareSheet(text: String): Unit = js("{ navigator.share({ text }).catch(() => {}); }")
 
-private fun copy(text: String): Unit = js("{ navigator.clipboard.writeText(text); }")
+private fun copyText(text: String): Unit = js("{ navigator.clipboard.writeText(text); }")
 
 private fun readItem(key: String): String? = js("localStorage.getItem(key)")
 
@@ -23,12 +23,12 @@ private fun takeAddress(): String = js(
 
 /** Le navigateur n'ouvre pas la messagerie, et ne lit pas de QR code de façon fiable : l'app fait sans. */
 internal object WebDevice : Device {
-    override val canOpenMail = false
-    override fun openMail() = Unit
+    override fun mailApps() = emptyList<MailApp>()
     override val canScan = false
     override suspend fun scanQrCode(): ScanResult = ScanResult.Unavailable
     override val canShare get() = hasShareSheet()
-    override fun share(text: String) = if (canShare) shareSheet(text) else copy(text)
+    override fun share(text: String) = shareSheet(text)
+    override fun copy(text: String) = copyText(text)
 }
 
 internal object WebSettings : LocalSettings {
