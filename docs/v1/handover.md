@@ -1,4 +1,4 @@
-# Handover — où on en est (2026-12-22, C-203 en PR)
+# Handover — où on en est (2026-12-23, C-203 mergée)
 
 ## Où on en est
 
@@ -88,7 +88,7 @@
   - supprimer la colonne `households.freezer_enabled` par une migration, dans une version livrée **après** la mise en ligne de la 0.17.0 (la 0.16.0 lit encore cette colonne). Pas de carte pour l'instant ;
   - à régler avant C-209 (Écran Foyer et congélateur) : une personne retirée qui a noté quelque chose dans son nouveau foyer ne peut plus être réinvitée (`ALREADY_IN_HOUSEHOLD`).
 - **C-201 (projet Kotlin Multiplatform) : fait**, PR #80 mergée le 2026-12-22 (0.18.0). Le squelette des trois apps, dans `serelina/clients/` : `ui` (code commun : écrans, client HTTP, textes en français et en anglais), `android`, `web` (Wasm) et `ios` (projet Xcode). Un premier écran affiche la marque et la version du serveur (`GET /v1/version`). Mode d'emploi : `serelina/README.md`, « Les apps ».
-  - **Deux CI séparées** : `serelina-ci.yml` (backend, avec `-Pserelina.clients=false`) et `serelina-clients-ci.yml` (Android et web ; au merge et à la demande seulement, l'app iPhone sans signature sur un Mac de GitHub, pour ne jamais bloquer une PR). Avant de merger un changement des apps, l'ouvrir sur l'iPhone depuis le Mac.
+  - **Deux CI séparées** : `serelina-ci.yml` (backend, avec `-Pserelina.clients=false`) et `serelina-clients-ci.yml` (Android et web ; à la demande seulement, l'app iPhone sans signature sur un Mac de GitHub, car GitHub n'en a pas toujours un de libre). Avant de merger un changement des apps, l'ouvrir sur l'iPhone depuis le Mac.
   - **Android lit la version JVM de `api-contract`** (compilée pour Java 17) : le backend et son image n'ont pas besoin du SDK Android.
   - **Onde Material retirée sur iOS** ; l'atténuation à l'appui est faite en C-202.
   - **Signature iOS** : l'équipe Apple est dans `clients/ios/Config/Signature.local.xcconfig`, jamais commité. Les versions debug ont un identifiant en `.dev`, pour ne pas réserver l'identifiant final.
@@ -108,7 +108,7 @@
   - **Un téléphone reste en portrait** (iPhone et Android), une tablette tourne librement.
   - **VoiceOver, TalkBack et grand texte** : codés et testés sur la JVM, mais pas essayés sur un téléphone → **P-19** (Accessibilité : lecteur d'écran et grand texte), après la v1.0.
   - **Reporté de C-202** : frises et graphiques, avec l'écran qui fournit leurs données → **C-205** (Aujourd'hui), **C-207** (Journal), **C-208** (Tendances) ; thème « Auto » qui suit le téléphone → **C-210** (Réglages) : sur l'iPhone, `SerelinaApp.swift` impose le thème pour colorer l'heure et la batterie, donc Compose ne voit pas le réglage du téléphone ; en-tête de feuille sur tablette et retour d'Android depuis la page de démonstration → **faits en C-203**.
-- **C-203 (Navigation et tailles d'écran) : en PR** (0.20.0, 2026-12-22). Dans `serelina/clients/ui`, paquet `navigation` : barre d'onglets, rail, barre latérale, panneau de saisie, liste et détail côte à côte.
+- **C-203 (Navigation et tailles d'écran) : fait**, PR #83 mergée le 2026-12-22 (0.20.0). Dans `serelina/clients/ui`, paquet `navigation` : barre d'onglets, rail, barre latérale, panneau de saisie, liste et détail côte à côte.
   - **L'essayer** : page de démonstration, puis « Onglets, retour et panneau ». Les écrans sont provisoires (paquet `provisional`, versions de test seulement) : chaque carte d'écran remplace le sien, et le paquet disparaît avec le dernier. Ses Réglages permettent de passer en aidant et de lancer un ou deux minuteurs d'exemple.
   - **Bibliothèque** : Navigation 3 de JetBrains. Elle fournit le geste de retour de l'iPhone (glisser depuis le bord gauche), le retour d'Android et la touche Échap.
   - **Écrire un écran** : ajouter sa route à `Screen` (`Destinations.kt`), le dessiner dans `AppScreen` (titre, retour, avatar, marges) avec `ScrollingColumn` ou `ListDetail`, l'ouvrir par `navigator.open(…)`. Un écran ne regarde jamais la largeur de la fenêtre.
