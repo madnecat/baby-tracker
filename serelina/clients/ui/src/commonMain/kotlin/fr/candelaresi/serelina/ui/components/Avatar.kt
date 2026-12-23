@@ -14,7 +14,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import fr.candelaresi.serelina.ui.api.with
 import fr.candelaresi.serelina.ui.theme.BrandColors
+import fr.candelaresi.serelina.ui.theme.BrandColors.Cream
+import fr.candelaresi.serelina.ui.theme.BrandColors.Slate
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 
@@ -29,6 +32,9 @@ internal enum class AvatarSize(val diameter: Dp, val initial: Dp) {
     /** Dans une ligne de liste. */
     Row(36.dp, 14.dp),
     Medium(40.dp, 16.dp),
+
+    /** Seul au milieu d'un écran : qui invite. */
+    Large(64.dp, 26.dp),
 }
 
 /** La majuscule de la première lettre. Deux `Char` pour un emoji, comme une paire de substitution en .NET. */

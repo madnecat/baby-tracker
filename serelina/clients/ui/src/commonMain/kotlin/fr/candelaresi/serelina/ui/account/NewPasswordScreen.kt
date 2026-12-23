@@ -1,15 +1,93 @@
 package fr.candelaresi.serelina.ui.account
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import fr.candelaresi.serelina.contract.MeResponse
-import fr.candelaresi.serelina.ui.api.AccountSession
-import fr.candelaresi.serelina.ui.api.SerelinaApi
-import fr.candelaresi.serelina.ui.flow.FormModel
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
+import fr.candelaresi.serelina.contract.ErrorCode
+import fr.candelaresi.serelina.ui.api.ApiResult
+import fr.candelaresi.serelina.ui.api.problem
+import fr.candelaresi.serelina.ui.components.PrimaryButton
+import fr.candelaresi.serelina.ui.components.Spinner
+import fr.candelaresi.serelina.ui.components.TextAction
+import fr.candelaresi.serelina.ui.flow.FlowIntro
+import fr.candelaresi.serelina.ui.flow.FlowScreen
+import fr.candelaresi.serelina.ui.flow.OnDone
+import fr.candelaresi.serelina.ui.flow.ProblemNote
+import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.ic_eye
+import fr.candelaresi.serelina.ui.resources.ic_eye_off
+import fr.candelaresi.serelina.ui.resources.new_password_for
+import fr.candelaresi.serelina.ui.resources.new_password_hide
+import fr.candelaresi.serelina.ui.resources.new_password_save
+import fr.candelaresi.serelina.ui.resources.new_password_show
+import fr.candelaresi.serelina.ui.resources.new_password_title
+import fr.candelaresi.serelina.ui.resources.retry_action
+import fr.candelaresi.serelina.ui.theme.Space
+import org.jetbrains.compose.resources.stringResource
 
-internal class NewPasswordModel(private val session: AccountSession, private val api: SerelinaApi, private val token: String) : FormModel<MeResponse>()
+/** « Nouveau mot de passe » (planche H7.13), qui devient « Lien expiré » (H7.15) quand le lien ne vaut plus. */
+@Composable
+internal fun NewPasswordScreen(model: NewPasswordModel, onChanged: () -> Unit, onNewLink: () -> Unit) {
+    OnDone(model) { onChanged() }
+    Crossfade(model.expired) { expired ->
+        if (expired) LinkExpiredScreen(onNewLink) else NewPasswordForm(model)
+    }
+}
 
 @Composable
-internal fun NewPasswordScreen(model: NewPasswordModel, onChanged: () -> Unit, onNewLink: () -> Unit): Unit = TODO()
+private fun NewPasswordForm(model: NewPasswordModel) {
+    val link = model.link
+    val email = (link as? ApiResult.Success)?.value?.email
+    val filled = email != null && model.password.text.isNotEmpty()
+    val submit = { if (filled) model.save() }
+    var revealed by rememberSaveable { mutableStateOf(false) }
 
-@Composable
-internal fun PasswordChangedScreen(onContinue: () -> Unit): Unit = TODO()
+    FlowScreen(
+        stringResource(Res.string.new_password_title),
+        footer = {
+            when {
+                email != null -> PrimaryButton(
+                    stringResource(Res.string.new_password_save), submit, Modifier.fillMaxWidth(), enabled = filled, busy = model.sending,
+                )
+                link != null -> PrimaryButton(stringResource(Res.string.retry_action), model::inspect, Modifier.fillMaxWidth())
+            }
+        },
+    ) {
+        Column(Modifier.fillMaxWidth().animateContentSize(), Arrangement.spacedBy(Space.m)) {
+            if (link == null) Box(Modifier.fillMaxWidth().padding(top = Space.xl), Alignment.Center) { Spinner() }
+            link?.problem?.let { ProblemNote(accountProblemText(it)) }
+            if (email != null) {
+                FlowIntro(stringResource(Res.string.new_password_for, email))
+                NewPasswordField(
+                    model.password,
+                    stringResource(Res.string.new_password_title),
+                    refused = model.triedTooShort || model.refusal == ErrorCode.PASSWORD_TOO_SHORT,
+                    revealed = revealed,
+                    imeAction = ImeAction.Go,
+                    onKeyboardAction = { submit() },
+                )
+                // Décalé de sa marge : l'icône s'aligne sur le champ.
+                TextAction(
+                    stringResource(if (revealed) Res.string.new_password_hide else Res.string.new_password_show),
+                    { revealed = !revealed },
+                    Modifier.offset(x = -Space.s),
+                    icon = if (revealed) Res.drawable.ic_eye_off else Res.drawable.ic_eye,
+                )
+                model.problem?.takeIf { model.refusal != ErrorCode.PASSWORD_TOO_SHORT }?.let { ProblemNote(accountProblemText(it)) }
+            }
+        }
+    }
+}

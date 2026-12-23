@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.resources.Res
@@ -36,6 +37,17 @@ import fr.candelaresi.serelina.ui.theme.Space
 @Composable
 internal fun Checkbox(
     text: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    longText: Boolean = false,
+) = Checkbox(AnnotatedString(text), checked, onCheckedChange, modifier, enabled, longText)
+
+/** Le même, avec des liens dans le texte : toucher un lien l'ouvre, toucher le reste coche. */
+@Composable
+internal fun Checkbox(
+    text: AnnotatedString,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,

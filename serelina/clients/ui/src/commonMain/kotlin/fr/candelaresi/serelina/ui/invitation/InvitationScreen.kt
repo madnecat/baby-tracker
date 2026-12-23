@@ -1,15 +1,97 @@
 package fr.candelaresi.serelina.ui.invitation
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import fr.candelaresi.serelina.contract.MeResponse
-import fr.candelaresi.serelina.ui.api.AccountSession
-import fr.candelaresi.serelina.ui.api.SerelinaApi
-import fr.candelaresi.serelina.ui.flow.FormModel
-
-internal class InvitationModel(private val session: AccountSession, private val api: SerelinaApi, private val token: String) : FormModel<MeResponse>()
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.AnnotatedString
+import fr.candelaresi.serelina.contract.ErrorCode
+import fr.candelaresi.serelina.ui.account.accountProblemText
+import fr.candelaresi.serelina.ui.api.ApiResult
+import fr.candelaresi.serelina.ui.api.problem
+import fr.candelaresi.serelina.ui.components.PrimaryButton
+import fr.candelaresi.serelina.ui.components.Spinner
+import fr.candelaresi.serelina.ui.flow.FlowMessage
+import fr.candelaresi.serelina.ui.flow.FlowScreen
+import fr.candelaresi.serelina.ui.flow.OnDone
+import fr.candelaresi.serelina.ui.flow.ProblemNote
+import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.ic_unlink
+import fr.candelaresi.serelina.ui.resources.ic_users
+import fr.candelaresi.serelina.ui.resources.invitation_already_member
+import fr.candelaresi.serelina.ui.resources.invitation_back
+import fr.candelaresi.serelina.ui.resources.invitation_continue
+import fr.candelaresi.serelina.ui.resources.invitation_expired
+import fr.candelaresi.serelina.ui.resources.invitation_expired_title
+import fr.candelaresi.serelina.ui.resources.invitation_other_household
+import fr.candelaresi.serelina.ui.resources.invitation_retry
+import fr.candelaresi.serelina.ui.resources.invitation_title
+import fr.candelaresi.serelina.ui.theme.Space
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** Où mène l'invitation. [onSignup] et [onLogin] : pour qui n'est pas connecté. */
 internal class InvitationExits(val onBack: () -> Unit, val onSignup: () -> Unit, val onLogin: () -> Unit, val onJoined: () -> Unit)
 
+/** Ce que montre l'écran. */
+private enum class Step { Loading, Failed, Offer, Expired, AlreadyMember, OtherHousehold }
+
+/** « Invitation reçue » (planche H7.8). */
 @Composable
-internal fun InvitationScreen(model: InvitationModel, signedIn: Boolean, exits: InvitationExits): Unit = TODO()
+internal fun InvitationScreen(model: InvitationModel, signedIn: Boolean, exits: InvitationExits) {
+    OnDone(model) { exits.onJoined() }
+    val step = when {
+        model.expired -> Step.Expired
+        model.refusal == ErrorCode.ALREADY_MEMBER -> Step.AlreadyMember
+        model.refusal == ErrorCode.ALREADY_IN_HOUSEHOLD -> Step.OtherHousehold
+        model.invitation == null -> Step.Loading
+        model.invitation is ApiResult.Failure -> Step.Failed
+        else -> Step.Offer
+    }
+    Crossfade(step) {
+        when (it) {
+            Step.Loading -> FlowScreen(stringResource(Res.string.invitation_title)) {
+                Box(Modifier.fillMaxWidth().padding(top = Space.xl), Alignment.Center) { Spinner() }
+            }
+            Step.Failed -> FlowScreen(
+                stringResource(Res.string.invitation_title),
+                exits.onBack,
+                footer = { PrimaryButton(stringResource(Res.string.invitation_retry), model::inspect, Modifier.fillMaxWidth()) },
+            ) { model.invitation?.problem?.let { problem -> ProblemNote(accountProblemText(problem)) } }
+            Step.Offer -> (model.invitation as? ApiResult.Success)?.let { found ->
+                InvitationOffer(found.value, model, signedIn, exits)
+            }
+            Step.Expired -> InvitationEnd(
+                Res.string.invitation_expired_title, Res.drawable.ic_unlink, Res.string.invitation_expired,
+                Res.string.invitation_back, exits.onBack,
+            )
+            Step.AlreadyMember -> InvitationEnd(
+                Res.string.invitation_title, Res.drawable.ic_users, Res.string.invitation_already_member,
+                Res.string.invitation_continue, exits.onJoined,
+            )
+            Step.OtherHousehold -> InvitationEnd(
+                Res.string.invitation_title, Res.drawable.ic_users, Res.string.invitation_other_household,
+                Res.string.invitation_back, exits.onBack,
+            )
+        }
+    }
+}
+
+/** Une invitation qui ne peut pas aboutir : pourquoi, et un seul bouton. */
+@Composable
+private fun InvitationEnd(
+    title: StringResource,
+    icon: DrawableResource,
+    message: StringResource,
+    button: StringResource,
+    onClick: () -> Unit,
+) = FlowScreen(
+    stringResource(title),
+    footer = { PrimaryButton(stringResource(button), onClick, Modifier.fillMaxWidth()) },
+) {
+    FlowMessage(icon, AnnotatedString(stringResource(message)))
+}
