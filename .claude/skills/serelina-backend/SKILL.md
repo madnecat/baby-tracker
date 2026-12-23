@@ -38,6 +38,7 @@ d'en-tête en français qui dit à quoi il sert et renvoie au doc de `docs/v1/` 
 - Une colonne d'identifiant se déclare avec son type (`accountId("account_id")`, `householdId(…)`) ; un instant avec `instant(…)` (UTC, jamais le fuseau de la machine).
 - Une nouvelle table ou colonne : la migration Flyway d'abord, puis sa description dans `schema/` (jamais créée par Exposed).
 - SQL écrit en texte seulement pour ce que le DSL ne sait pas dire (`set_config`, verrous conseillés), toujours avec des paramètres et un commentaire qui dit pourquoi.
+- En cas d'erreur SQL, Exposed rejoue jusqu'à 3 fois **tout** le bloc d'une transaction : n'y mettre que des écritures en base, jamais un e-mail ni un appel extérieur.
 
 ## Le temps
 
