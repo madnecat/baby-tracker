@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.contract.TodayResponse
 import fr.candelaresi.serelina.ui.api.ApiProblem
+import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.event.Side
 import fr.candelaresi.serelina.ui.event.TimerAction
 
@@ -36,6 +37,12 @@ internal interface TodayActions {
     /** Le bouton touché, jusqu'à ce que l'écran soit à jour. Un seul à la fois : les autres attendent. */
     val busy: TodayButton? get() = null
 
+    /** La tétée qu'on vient d'arrêter ici : « Tétée enregistrée » s'ouvre alors (H2.6). */
+    val endedFeed: EventResponse? get() = null
+
+    /** « Tétée enregistrée » s'est ouverte. */
+    fun endedFeedShown() = Unit
+
     fun timer(event: EventResponse, action: TimerAction)
 
     /** Passe la tétée à [side]. Se raviser avant la réponse compte : le dernier côté touché l'emporte. */
@@ -59,6 +66,7 @@ internal fun TodayActions.isBusy(event: EventResponse, action: TimerAction) = bu
 internal class TodayDoors(
     val onLog: () -> Unit,
     val onBottle: () -> Unit,
+    val onMedications: () -> Unit,
     val onBirth: (() -> Unit)? = null,
     val onJournal: (() -> Unit)? = null,
     val onTrends: (() -> Unit)? = null,

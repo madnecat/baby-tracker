@@ -4,8 +4,9 @@ import androidx.compose.runtime.Immutable
 import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.TodayCardsPreferences
 import fr.candelaresi.serelina.ui.api.ApiProblem
+import fr.candelaresi.serelina.ui.child.ChildForm
+import fr.candelaresi.serelina.ui.navigation.Panel
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
-import fr.candelaresi.serelina.ui.onboarding.ChildForm
 import fr.candelaresi.serelina.ui.time.HouseholdClock
 import fr.candelaresi.serelina.ui.today.BirthSending
 import fr.candelaresi.serelina.ui.today.TodayActions
@@ -18,12 +19,15 @@ internal class MainData(
     val people: People,
     val person: MePerson,
     val today: TodayState,
+    val log: LogSession,
     val clock: HouseholdClock,
     val units: Units,
     /** « Modifier les cartes » : `null` tant que le serveur n'a pas répondu. */
     val cards: TodayCardsPreferences? = null,
     val cardsProblem: ApiProblem? = null,
     val birth: BirthSending = BirthSending(),
+    /** À dire dès qu'aucune feuille n'est ouverte : un envoi raté après la fermeture de la sienne. */
+    val unseen: Panel? = null,
 ) {
     val hasTabs get() = people.caregiver == null
 
@@ -45,4 +49,5 @@ internal class MainActions(
     val onRetryCards: () -> Unit,
     val onBirth: (ChildForm, String) -> Unit,
     val noChild: NoChildActions,
+    val onUnseenShown: () -> Unit = {},
 )

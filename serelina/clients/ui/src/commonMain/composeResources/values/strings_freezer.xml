@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Congeler une poche (paquet freezer ; planches H2.20, H2.21 et H2.27). -->
+<resources>
+    <string name="bag_quantity">Amount</string>
+    <string name="bag_from_last">The amount of the last bag. From %1$s to %2$s.</string>
+    <string name="bag_first">A starting value, to adjust. Next time, it will be the amount of the last bag.</string>
+    <string name="bag_frozen_on">Frozen on</string>
+    <string name="bag_number">This will be bag no.\u00A0%1$d. Write %1$d on the bag.</string>
+    <string name="bag_until">Use by %1$s.</string>
+    <string name="bag_until_months">Use by %1$s (%2$s).</string>
+    <string name="bag_label">Number and use-by date</string>
+    <string name="bag_change">change</string>
+    <string name="bag_reference">Number</string>
+    <string name="bag_expires_on">Use-by date</string>
+    <string name="bag_note">Note</string>
+    <string name="bag_optional">optional</string>
+    <string name="bag_expired">The use-by date has already passed. Check the day, or change the use-by date.</string>
+    <string name="bag_reference_taken">Another bag just took this number. Check the number, then save.</string>
+    <string name="bag_save">Save the bag</string>
+    <string name="bag_saved">Bag no.\u00A0%1$d saved</string>
+    <string name="bag_saved_until">use by %1$s</string>
+    <string name="bag_write">Write</string>
+    <string name="bag_on">on the bag</string>
+    <string name="bag_another">Freeze another bag</string>
+    <string name="bag_done">Done</string>
+</resources>

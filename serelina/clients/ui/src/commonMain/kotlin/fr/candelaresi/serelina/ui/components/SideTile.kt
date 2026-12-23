@@ -97,7 +97,9 @@ private fun tileLook(state: SideTileState): ButtonLook {
     val chosen = state == SideTileState.Chosen
     val fill by animatedColor(if (chosen) colors.primary else rest)
     val content by animatedColor(if (chosen) colors.onPrimary else colors.text)
-    val line by animatedColor(if (state == SideTileState.Other) rest else colors.primary)
+    // Sans fond à lui (de jour), l'autre côté garde un contour : sinon il ne ressemble pas à un bouton.
+    val bare = state == SideTileState.Other && Serelina.surface.secondaryFill != null
+    val line by animatedColor(if (bare) rest else colors.primary)
     return ButtonLook(content, fill, line)
 }
 

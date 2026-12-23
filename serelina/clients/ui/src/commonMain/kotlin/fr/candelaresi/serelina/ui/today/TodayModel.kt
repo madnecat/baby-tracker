@@ -20,6 +20,7 @@ import fr.candelaresi.serelina.ui.api.refusal
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.Side
 import fr.candelaresi.serelina.ui.event.TimerAction
+import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.live.LiveUpdates
 import fr.candelaresi.serelina.ui.time.HouseholdClock
 import kotlin.time.Duration
@@ -59,6 +60,9 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
     /** Sans tolérance, pour ce qui part au serveur : il refuse un minuteur qui commence dans le futur. */
     private var exactClock = clock
 
+    override var endedFeed by mutableStateOf<EventResponse?>(null)
+        private set
+
     /** Le départ d'une tétée : le même identifiant à chaque essai, tant qu'aucun n'a abouti. */
     private var feedId: String? = null
 
@@ -79,13 +83,24 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
         }
     }
 
+    /** L'heure à écrire dans une saisie, jamais en avance sur le serveur. */
+    fun exactNow(): Instant = exactClock.now()
+
     override fun retry() {
         refused = null
         answer.reload()
     }
 
     override fun timer(event: EventResponse, action: TimerAction) =
-        act(TodayButton.Timer(event.id, action)) { api.timer(key.householdId, event.id, TimerActionRequest(action.code)) }
+        act(TodayButton.Timer(event.id, action)) {
+            api.timer(key.householdId, event.id, TimerActionRequest(action.code)).also {
+                if (it is ApiResult.Success && action == TimerAction.Stop && event.kind == EventKind.Breastfeeding) endedFeed = it.value
+            }
+        }
+
+    override fun endedFeedShown() {
+        endedFeed = null
+    }
 
     override fun switchSide(event: EventResponse, side: Side) {
         val change = TodayButton.SwitchSide(event.id, side)

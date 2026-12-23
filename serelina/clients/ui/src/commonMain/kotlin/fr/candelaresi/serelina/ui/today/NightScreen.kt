@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.contract.NightModeResponse
 import fr.candelaresi.serelina.contract.TodayResponse
-import fr.candelaresi.serelina.ui.api.problem
+import fr.candelaresi.serelina.ui.api.map
 import fr.candelaresi.serelina.ui.components.ButtonSize
 import fr.candelaresi.serelina.ui.components.EqualRow
 import fr.candelaresi.serelina.ui.components.Fading
@@ -38,6 +38,7 @@ import fr.candelaresi.serelina.ui.navigation.ScrollingColumn
 import fr.candelaresi.serelina.ui.navigation.WindowClass
 import fr.candelaresi.serelina.ui.nochild.FullHeight
 import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.freezer
 import fr.candelaresi.serelina.ui.resources.night_start_feed
 import fr.candelaresi.serelina.ui.resources.today_night
 import fr.candelaresi.serelina.ui.theme.Serelina
@@ -140,7 +141,7 @@ private fun NightButtons(moment: NightMoment, actions: TodayActions, doors: Toda
             Box(Modifier.heightIn(min = ButtonSize.Night.minHeight).padding(horizontal = Space.xs), Alignment.BottomStart) {
                 Text(stringResource(Res.string.night_start_feed), color = Serelina.colors.text2, style = Serelina.type.body)
             }
-            StartFeedTiles(side, actions)
+            StartFeedTiles(side, (actions.busy as? TodayButton.StartFeed)?.side, actions::startFeed)
         }
     }
 }

@@ -12,12 +12,15 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.candelaresi.serelina.contract.MeHousehold
 import fr.candelaresi.serelina.contract.MeResponse
+import fr.candelaresi.serelina.ui.AppModel
 import fr.candelaresi.serelina.ui.Area
 import fr.candelaresi.serelina.ui.AreaScope
 import fr.candelaresi.serelina.ui.api.PersonKey
 import fr.candelaresi.serelina.ui.api.problem
+import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
 import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
+import fr.candelaresi.serelina.ui.resources.language
 import fr.candelaresi.serelina.ui.time.timeZones
 import fr.candelaresi.serelina.ui.today.BirthModel
 import fr.candelaresi.serelina.ui.today.BirthSending
@@ -38,7 +41,13 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
     val display = viewModel(key = "display/$account") { DisplayModel(app.api, scope.platform.settings, me.id, household.id) }
     val person = people.shown(display.personId)
     val key = PersonKey(household.id, person.id)
-    val today = viewModel(key = "today/$account/${person.id}/${household.timezone}") { TodayModel(app.api, app.live, key, timeZones.get(household.timezone)) }
+    val navigator = rememberNavigator()
+    val today = todayModel(app, account, key, household.timezone)
+    val noted = people.all.find { it.id == navigator.notedPersonId } ?: person
+    // Retirée du foyer pendant qu'on notait pour elle : ne surtout pas noter pour une autre.
+    val gone = navigator.notedPersonId.let { it != null && it != noted.id }
+    LaunchedEffect(gone) { if (gone) navigator.closePanel() }
+    val unseen = viewModel(key = "unseen/$account") { UnseenModel() }
     val birth = viewModel(key = "birth/$account/${person.id}") { BirthModel(app.api, app.session, key) }
     val announcement = viewModel(key = "announcement/${scope.language.current.code}") {
         AnnouncementModel(app.api, scope.platform.settings, scope.language.current)
@@ -52,11 +61,13 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
             people = people,
             person = person,
             today = TodayState(answer.value, answer.problem, today.refused),
+            log = connectedLog(app, account, household, noted) { unseen.panel = it },
             clock = today.clock,
             units = Units.of(me.units),
             cards = display.cards,
             cardsProblem = display.problem,
             birth = BirthSending(birth.sending, birth.problem),
+            unseen = unseen.panel,
         ),
         MainActions(
             today = today,
@@ -70,12 +81,19 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
                 onJoin = { scope.stack.open(Area.Join) },
                 onInvite = { scope.stack.open(Area.Invite(firstSteps = false)) },
             ),
+            onUnseenShown = { unseen.panel = null },
         ),
         scope.mode,
         ProvisionalSettings(scope.mode, scope.onMode, onQuit = { coroutines.launch { app.session.logout() } }),
         scope.onNight,
+        navigator,
     ) { AnnouncementBanner(announcement.announcement, announcement::close) }
 }
+
+/** Un seul modèle par personne, qu'on l'affiche ou qu'on note pour elle. */
+@Composable
+internal fun todayModel(app: AppModel, account: String, key: PersonKey, timeZone: String): TodayModel =
+    viewModel(key = "today/$account/${key.personId}/$timeZone") { TodayModel(app.api, app.live, key, timeZones.get(timeZone)) }
 
 @Composable
 private fun RefreshWhileVisible(today: TodayModel) {

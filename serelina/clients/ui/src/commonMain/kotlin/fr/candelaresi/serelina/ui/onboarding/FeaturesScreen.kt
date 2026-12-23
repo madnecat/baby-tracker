@@ -20,6 +20,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import fr.candelaresi.serelina.ui.components.APPEAR_MILLIS
+import fr.candelaresi.serelina.ui.components.GroupName
 import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.ListDivider
 import fr.candelaresi.serelina.ui.components.PrimaryButton

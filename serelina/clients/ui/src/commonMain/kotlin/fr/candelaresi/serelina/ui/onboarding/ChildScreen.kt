@@ -10,16 +10,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import fr.candelaresi.serelina.ui.child.BirthDateFields
+import fr.candelaresi.serelina.ui.child.ChildDraft
+import fr.candelaresi.serelina.ui.child.ChildForm
+import fr.candelaresi.serelina.ui.child.SexChoice
+import fr.candelaresi.serelina.ui.components.GroupName
 import fr.candelaresi.serelina.ui.components.PrimaryButton
-import fr.candelaresi.serelina.ui.components.SegmentedControl
-import fr.candelaresi.serelina.ui.components.SingleChoiceChips
 import fr.candelaresi.serelina.ui.components.TextField
 import fr.candelaresi.serelina.ui.flow.FlowAction
 import fr.candelaresi.serelina.ui.flow.FlowIntro
@@ -27,8 +29,6 @@ import fr.candelaresi.serelina.ui.flow.FlowScreen
 import fr.candelaresi.serelina.ui.flow.FlowStep
 import fr.candelaresi.serelina.ui.navigation.WindowClass
 import fr.candelaresi.serelina.ui.resources.Res
-import fr.candelaresi.serelina.ui.resources.child_boy
-import fr.candelaresi.serelina.ui.resources.child_girl
 import fr.candelaresi.serelina.ui.resources.child_intro
 import fr.candelaresi.serelina.ui.resources.child_name
 import fr.candelaresi.serelina.ui.resources.child_name_hint
@@ -36,7 +36,6 @@ import fr.candelaresi.serelina.ui.resources.child_name_optional
 import fr.candelaresi.serelina.ui.resources.child_sex
 import fr.candelaresi.serelina.ui.resources.child_sex_hint
 import fr.candelaresi.serelina.ui.resources.child_title
-import fr.candelaresi.serelina.ui.resources.child_unspecified
 import fr.candelaresi.serelina.ui.resources.flow_continue
 import fr.candelaresi.serelina.ui.resources.flow_skip
 import fr.candelaresi.serelina.ui.theme.Serelina
@@ -85,17 +84,4 @@ internal fun ChildScreen(today: LocalDate, known: List<String>, firstSteps: Bool
         SexChoice(form.sex, phone) { form = form.copy(sex = it) }
         Text(stringResource(Res.string.child_sex_hint), color = Serelina.colors.text2, style = Serelina.type.label)
     }
-}
-
-/** « Fille », « Garçon », « Non précisé ». [phone] : en pastilles ; plus large, un seul contrôle étiré. */
-@Composable
-internal fun SexChoice(sex: ChildSex, phone: Boolean, onChange: (ChildSex) -> Unit) {
-    val labels = listOf(
-        stringResource(Res.string.child_girl),
-        stringResource(Res.string.child_boy),
-        stringResource(Res.string.child_unspecified),
-    )
-    val choose = { index: Int -> onChange(ChildSex.entries[index]) }
-    if (phone) SingleChoiceChips(labels, sex.ordinal, choose)
-    else SegmentedControl(labels, sex.ordinal, choose, Modifier.fillMaxWidth(), fill = true)
 }

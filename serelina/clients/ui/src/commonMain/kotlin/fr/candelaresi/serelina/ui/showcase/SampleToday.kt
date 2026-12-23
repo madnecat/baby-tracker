@@ -24,7 +24,11 @@ import fr.candelaresi.serelina.contract.TodayCardsPreferences
 import fr.candelaresi.serelina.contract.TodayResponse
 import fr.candelaresi.serelina.contract.UpcomingDose
 import fr.candelaresi.serelina.ui.api.with
+import fr.candelaresi.serelina.ui.event.EventKind
+import fr.candelaresi.serelina.ui.event.end
+import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.main.isChild
+import fr.candelaresi.serelina.ui.theme.BrandColors.Night
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -54,12 +58,15 @@ internal data class SampleCase(
 
 internal fun sampleToday(person: MePerson, case: SampleCase, now: Instant): TodayResponse = with(SampleDay(person.id, now)) {
     when {
-        !person.isChild -> adult(contractions = "contractions" in person.features)
+        !person.isChild -> forEntry(adult(contractions = "contractions" in person.features), if (person.features.isEmpty()) ParentTypes - EventKind.Contraction else ParentTypes)
         person.birthDate == null -> response(listOf("birth"), case.timers).copy(birth = BirthCard("2026-01-14"))
-        case.moment == SampleMoment.Night -> night(case.timers, case.caregiver)
-        else -> child(case)
+        case.moment == SampleMoment.Night -> forEntry(night(case.timers, case.caregiver), ChildTypes)
+        else -> forEntry(child(case), ChildTypes)
     }
 }
+
+private val ParentTypes = listOf(EventKind.Contraction, EventKind.Medication, EventKind.Temperature)
+private val ChildTypes = EventKind.entries - EventKind.Contraction
 
 /** Construit les réponses autour de [now]. */
 private class SampleDay(private val personId: String, private val now: Instant) {
@@ -72,8 +79,21 @@ private class SampleDay(private val personId: String, private val now: Instant) 
         moment = mode,
         cards = if (timers.isEmpty()) cards else listOf("timers") + cards,
         timers = timers,
-        quickEntry = QuickEntryResponse(types = emptyList()),
+        quickEntry = quickEntry(emptyList()),
     )
+
+    /** Les valeurs probables des planches H2.1 et H2.2. */
+    private fun quickEntry(types: List<EventKind>) = QuickEntryResponse(
+        types = types.map { it.code },
+        suggestedSide = "left",
+        lastBottleMl = 120,
+        lastWakeAt = ago(1, 35),
+        lastTemperatureTenthsC = 384,
+        freezerNextReference = 13,
+        freezerLastQuantityMl = 120,
+    )
+
+    fun forEntry(answer: TodayResponse, types: List<EventKind>) = answer.copy(quickEntry = quickEntry(types))
 
     fun night(timers: List<EventResponse>, caregiver: Boolean) = response(if (caregiver) listOf("freezer") else emptyList(), timers, "night").copy(
         freezer = Freezer.takeIf { caregiver },

@@ -10,6 +10,8 @@ import fr.candelaresi.serelina.ui.api.SerelinaApi
 import fr.candelaresi.serelina.ui.api.error
 import fr.candelaresi.serelina.ui.api.json
 import fr.candelaresi.serelina.ui.api.me
+import fr.candelaresi.serelina.ui.child.ChildDraft
+import fr.candelaresi.serelina.ui.child.ChildSex
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import kotlin.test.Test

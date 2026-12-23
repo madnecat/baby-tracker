@@ -34,13 +34,15 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import fr.candelaresi.serelina.ui.api.with
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.tabular
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+
+/** De chaque côté d'une roue posée dans une feuille. */
+internal val WheelMargin = 30.dp
 
 /** Les lignes visibles au-dessus et en dessous de la valeur choisie. */
 private const val NEIGHBOURS = 2

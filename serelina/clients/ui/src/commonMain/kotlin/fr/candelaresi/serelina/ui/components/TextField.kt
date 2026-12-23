@@ -100,7 +100,7 @@ internal fun TextField(
         }
     }
 
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier.typingField(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (password) {
             BasicSecureTextField(
                 state,

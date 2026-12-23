@@ -78,6 +78,7 @@
     <string name="to_give">à donner</string>
     <string name="upcoming">À venir</string>
     <string name="possible_at">possible à %1$s</string>
+    <string name="possible_tomorrow_day">possible demain</string>
     <string name="possible_tomorrow">possible demain à %1$s</string>
     <string name="possible_on">possible le %1$s</string>
     <string name="possible_now">possible maintenant</string>

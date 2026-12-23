@@ -1,26 +1,17 @@
 package fr.candelaresi.serelina.ui.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -34,7 +25,8 @@ import org.jetbrains.compose.resources.DrawableResource
 /**
  * Le bouton principal, plein. Un seul par écran ou par carte.
  *
- * [busy] : son action est en cours. Il garde sa couleur, ne réagit plus, et montre l'attente si elle dure.
+ * [busy] : son action est en cours. Il garde sa couleur, ne réagit plus, et montre l'attente si elle dure. [detail] : ce
+ * que fait l'appui, sur une seconde ligne (« démarre le minuteur »).
  */
 @Composable
 internal fun PrimaryButton(
@@ -45,6 +37,7 @@ internal fun PrimaryButton(
     enabled: Boolean = true,
     icon: DrawableResource? = null,
     busy: Boolean = false,
+    detail: String? = null,
 ) = PillButton(
     text,
     onClick,
@@ -54,6 +47,7 @@ internal fun PrimaryButton(
     ButtonLook(Serelina.colors.onPrimary, fill = Serelina.colors.primary),
     icon,
     busy,
+    detail,
 )
 
 /** Le bouton secondaire : en contour, ou plein Indigo quand il est posé sur une carte Nuit. [busy] : comme [PrimaryButton]. */
@@ -132,9 +126,6 @@ internal fun GiantButton(text: String, hint: String, onClick: () -> Unit, modifi
     }
 }
 
-/** L'aspect d'un bouton : couleur du texte, fond et contour, tous deux facultatifs. */
-internal data class ButtonLook(val content: Color, val fill: Color? = null, val line: Color? = null)
-
 @Composable
 private fun secondaryLook(): ButtonLook {
     val fill = Serelina.surface.secondaryFill
@@ -156,6 +147,7 @@ private fun PillButton(
     look: ButtonLook,
     icon: DrawableResource? = null,
     busy: Boolean = false,
+    detail: String? = null,
 ) {
     PressableBox(
         { if (!busy) onClick() },
@@ -163,7 +155,14 @@ private fun PillButton(
         if (enabled) look else disabledLook(),
         enabled = enabled,
         padding = PaddingValues(horizontal = size.sidePadding, vertical = Space.s),
-    ) { Waiting(busy) { ButtonLabel(text, icon, size.iconSize, size.large) } }
+    ) {
+        Waiting(busy) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                ButtonLabel(text, icon, size.iconSize, size.large)
+                if (detail != null) Text(detail, style = Serelina.type.caption, textAlign = TextAlign.Center)
+            }
+        }
+    }
 }
 
 /** Le libellé, avec son icône devant s'il y en a une. [large] : voir [ButtonSize]. */
@@ -174,46 +173,4 @@ private fun ButtonLabel(text: String, icon: DrawableResource?, iconSize: Dp = 18
 ) {
     if (icon != null) Icon(icon, label = null, size = iconSize)
     Text(text, style = if (large) Serelina.type.title else Serelina.type.button, textAlign = TextAlign.Center)
-}
-
-/** La base des boutons : un appui, une action. */
-@Composable
-internal fun PressableBox(
-    onClick: () -> Unit,
-    modifier: Modifier,
-    look: ButtonLook,
-    enabled: Boolean = true,
-    shape: Shape = Shapes.pill,
-    padding: PaddingValues = PaddingValues(),
-    content: @Composable () -> Unit,
-) = PressableBox(
-    modifier,
-    look,
-    press = Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick),
-    shape = shape,
-    padding = padding,
-    content = content,
-)
-
-/** La forme, l'appui ([press]), puis le fond : dans cet ordre, voir FadeIndication. */
-@Composable
-internal fun PressableBox(
-    modifier: Modifier,
-    look: ButtonLook,
-    press: Modifier,
-    shape: Shape,
-    padding: PaddingValues,
-    content: @Composable () -> Unit,
-) {
-    CompositionLocalProvider(LocalContentColor provides look.content) {
-        Box(
-            modifier
-                .clip(shape)
-                .then(press)
-                .then(if (look.fill == null) Modifier else Modifier.background(look.fill))
-                .then(if (look.line == null) Modifier else Modifier.border(Sizes.buttonLine, look.line, shape))
-                .padding(padding),
-            contentAlignment = Alignment.Center,
-        ) { content() }
-    }
 }

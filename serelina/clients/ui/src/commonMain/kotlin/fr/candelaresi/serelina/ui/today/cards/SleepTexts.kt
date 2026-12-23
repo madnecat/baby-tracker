@@ -1,8 +1,7 @@
 package fr.candelaresi.serelina.ui.today.cards
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.staticCompositionLocalOf
-import fr.candelaresi.serelina.ui.onboarding.ChildSex
+import fr.candelaresi.serelina.ui.child.agreed
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.asleep_at
 import fr.candelaresi.serelina.ui.resources.asleep_at_f
@@ -17,21 +16,6 @@ import fr.candelaresi.serelina.ui.time.durationText
 import fr.candelaresi.serelina.ui.time.listTime
 import kotlin.time.Duration
 import kotlin.time.Instant
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
-
-/** Le sexe de l'enfant affiché, pour accorder les textes. Non précisé : une tournure qui n'accorde rien. */
-internal val LocalChildSex = staticCompositionLocalOf { ChildSex.Unspecified }
-
-@Composable
-private fun agreed(female: StringResource, male: StringResource, neutral: StringResource, value: String) = stringResource(
-    when (LocalChildSex.current) {
-        ChildSex.Female -> female
-        ChildSex.Male -> male
-        ChildSex.Unspecified -> neutral
-    },
-    value,
-)
 
 /** « éveillée depuis 1 h 35 ». */
 @Composable

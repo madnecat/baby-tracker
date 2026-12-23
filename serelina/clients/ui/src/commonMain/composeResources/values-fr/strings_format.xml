@@ -44,6 +44,19 @@
         <item>dimanche</item>
     </string-array>
     <string name="decimal_separator">,</string>
+    <!-- Les unités seules, sous un nombre à régler. -->
+    <string name="unit_ml">ml</string>
+    <string name="unit_oz">oz</string>
+    <string name="unit_mg">mg</string>
+    <string name="unit_g">g</string>
+    <plurals name="unit_drop">
+        <item quantity="one">goutte</item>
+        <item quantity="other">gouttes</item>
+    </plurals>
+    <plurals name="unit_tablet">
+        <item quantity="one">comprimé</item>
+        <item quantity="other">comprimés</item>
+    </plurals>
     <string name="volume_ml">%1$s\u00A0ml</string>
     <string name="volume_oz">%1$s\u00A0oz</string>
     <string name="temperature_c">%1$s\u00A0°C</string>

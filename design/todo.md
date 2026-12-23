@@ -14,36 +14,20 @@ Les planches HF font foi. Les planches basse fidélité (`Foyer`, `Tailles-Foyer
 
 - (B-119) une personne retirée qui note quelque chose dans son nouveau foyer vide ne peut plus être réinvitée (`ALREADY_IN_HOUSEHOLD`), même si elle efface tout : une poche jetée ou un médicament retiré compte encore.
 
+- (C-202) en sombre, l'icône rouge d'une ligne destructive (`#B3261E`, voulue par la charte) est à 2,5 à 2,8 pour 1 sur le fond, sous les 3 pour 1 conseillés pour une icône. Le texte à côté, en Crème, se lit bien.
+
+- (C-203) pliant à moitié ouvert pendant un minuteur (chrono en haut, boutons en bas) : pas géré, et aucun pliant pour l'essayer. À faire avant la sortie sur Android, ou à abandonner.
+
 - (C-204) phrase de marque en anglais, à valider par Thomas : « Log everything one-handed, understand it all at a glance. »
 
 ### Consignes pour les cartes d'écran
 
 Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et « À trancher » juste au-dessus. Un report vers une carte d'écran s'écrit ici, dans sa liste.
 
-#### C-206 (Saisie)
-
-- « Noter », puis Tétée : choisir Gauche ou Droite avant de lancer, le côté suggéré mis en avant ; la planche la lance d'office du côté suggéré (Thomas, 23 déc.). Même duo que le minuteur d'Aujourd'hui.
-- (C-205) les cartes « À venir » et « Médicaments » d'Aujourd'hui n'ouvrent rien (H1.14 dessine un « › ») : les brancher sur la liste des médicaments.
-- (C-205) `EntryTiles` et `BottleForm` viennent encore de la page de démonstration : les remplacer par les vraies feuilles.
-- (C-205) `ChildSex`, `BirthDateFields` et `SexChoice` sont dans `onboarding` alors que d'autres écrans s'en servent : les sortir dans un paquet à eux.
-- (C-205) feuille de fin de tétée (H2.6) : à faire ici. « Arrêter » enregistre déjà la tétée et sa carte disparaît d'Aujourd'hui ; la feuille doit s'ouvrir à ce moment-là.
-- (C-205) les boutons « Biberon » et « Couche » de l'écran de nuit ouvrent encore une feuille provisoire (`MainPanels.kt`).
-- (C-204) H7.3 sexies « Le + sans enfant » : à faire ici ; sans enfant, le + ouvre pour l'instant la feuille provisoire.
-- feuilles **Sortie** et **Temps sur le ventre** : pas dessinées. Même modèle que Sommeil (H2.9 ; `docs/v1/audit-design.md`). Temps sur le ventre : selon l'avancement (`decisions.md`).
-- (C-216) états que l'app sait distinguer, pas encore dessinés : saisie non enregistrée faute de réseau. Elle a pu passer quand même : renvoyer avec le même identifiant, l'API ne crée alors pas de doublon.
-- (C-203) pliant à moitié ouvert pendant un minuteur (chrono en haut, boutons en bas) : pas encore géré.
-- (C-202) règle du 22 déc. : une feuille de saisie se remplit, puis « Enregistrer » la ferme. **H2.13 Médicaments** ne la suit pas (« Donner » note la dose habituelle sans autre étape) : à trancher avec Thomas.
-- (C-202) composants à ajouter avec leur écran : bouton principal à deux lignes (« Dort maintenant », « démarre le minuteur »), ligne de liste avec un bouton à droite (« Donner », de 44 et non 40 : minimum de la charte).
-- (C-202) contraste à trancher : en sombre, l'icône rouge d'une ligne destructive (`#B3261E`, voulue par la charte) est à 2,5 à 2,8 pour 1 sur le fond, sous les 3 pour 1 conseillés pour une icône. Le texte à côté, en Crème, se lit bien.
-- (B-119) H7.3 sexies « Le + sans enfant » : ajouter la tuile « Congeler une poche », toujours là pour un parent.
-- (B-106) un enfant à venir sans prénom : le libellé « À venir » et son icône (H5.1) sont à reprendre dans le sélecteur du + et la carte « La naissance ».
-- (B-107) deux minuteurs au plus par personne, jamais deux du même type (`TIMER_LIMIT_REACHED`) : pas d'écran pour ce refus (troisième minuteur, ou « Tétée » alors qu'une tétée tourne déjà sur un autre téléphone). Proposer d'ouvrir le minuteur en cours plutôt qu'un message d'erreur (l'erreur ne dit pas lequel : l'app recharge Aujourd'hui pour le trouver).
-- (B-107) l'état « en pause » existe dans `Ref-Minuteur` §1 (carte) mais pas en haute fidélité : H2.3, la mini-barre (H2.4) et l'écran verrouillé (H2.5, où « Pause » doit devenir « Reprendre ») sont à aligner sur ce modèle.
-- (B-107) le refus « cette saisie est désactivée » (`FEATURE_DISABLED`, fonction retirée sur un autre téléphone pendant que la feuille était ouverte) n'a pas de message.
-- (B-107) en impérial, la roue de H2.18 montre les dixièmes de °C convertis (pas d'environ 0,2 °F), bornée de 86 à 113 °F (30,0–45,0 °C, bornes de l'API).
-
 #### C-207 (Journal)
 
+- (C-206) corriger ou effacer une saisie : `SerelinaApi.patchEvent` et `deleteEvent` existent, et les champs des feuilles du paquet `log` se réutilisent. H2.20 « Ajouter après coup » part d'ici.
+- (B-107) l'état « en pause » d'une tétée (`Ref-Minuteur` §1) n'est pas dessiné en haute fidélité dans la mini-barre et sur l'écran verrouillé (H2.4, H2.5) : pour C-212 (Minuteur sur l'écran verrouillé), « Pause » doit y devenir « Reprendre ».
 - (C-205) les cartes « Résumé de la nuit » et « Dernières fois » d'Aujourd'hui n'ouvrent rien : dire si elles mènent au Journal, filtré ou non.
 - (C-202) frises du Journal : à écrire avec cet écran, qui fournit leurs données.
 - (C-203) le Journal se sépare en liste et détail dès 500 de large.
@@ -80,6 +64,12 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et 
 - (B-113) H6.11 : ajouter « Mot de passe oublié ? » comme en H6.7 (sinon un parent qui l'a oublié ne peut pas supprimer son compte ici), le mot de passe faux, « trop d'essais » (compteur commun avec H6.7) ; après la suppression, retour à Bienvenue (H7.1). L'aidant d'un foyer supprimé arrive sur un foyer vide sans explication, comme le membre retiré (note de B-105).
 - (B-113) H6.8 : l'export ouvre un choix de format, puis la feuille de partage. « CSV » : un ZIP, un tableau par sujet, pour un tableur ; « JSON » : un seul fichier, complet. Dire que les titres de colonnes sont en anglais et les valeurs en métrique. Dessiner l'attente et l'échec (hors ligne), aussi pour « Exporter d'abord » de H6.11.
 
+#### P-20 (Peaufinage des écrans)
+
+Les détails relevés pendant les essais, à reprendre avant la sortie.
+
+- (C-206, essai de Thomas sur iPhone, 23 déc.) la roue de la température : son animation est un peu sèche, à adoucir.
+
 #### P-14 (Politique de confidentialité)
 
 - (B-113) Y écrire aussi que les sauvegardes chiffrées gardent une copie des données supprimées, un an au plus.
@@ -98,6 +88,7 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et 
 
 #### C-211 (Contractions)
 
+- (C-206) la tuile « Contraction » de « Noter » lance un minuteur simple : la brancher sur l'écran des contractions.
 - (C-205) la carte Contractions d'Aujourd'hui montre les chiffres, sans destination ni bouton de démarrage : les brancher ici (`TodayDoors`).
 - (C-202) H8.3 « Après » se ferme seule (« 7 s » sur le dessin, « 10 s » dans le texte), alors que Thomas a retiré cette fermeture à l'arrêt d'une tétée le 22 déc. À trancher avec lui.
 - (B-111) H8.4 onglets « 1 h / 2 h / Depuis 02:15 » : les onglets 1 h et 2 h comptent les contractions de la série la plus récente **commencées** dans la fenêtre (une fenêtre de 2 h qui touche la fin d'une série précédente ne la compte pas) ; « Depuis 02:15 » est la série ouverte. Préciser dans la légende ; dessiner ce que montrent les onglets 1 h et 2 h quand on ouvre une série passée depuis H8.6 (ils parlent de maintenant).

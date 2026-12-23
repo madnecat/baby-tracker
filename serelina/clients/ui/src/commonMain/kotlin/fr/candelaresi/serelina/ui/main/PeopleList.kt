@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.contract.MePerson
+import fr.candelaresi.serelina.ui.child.ChildSex
 import fr.candelaresi.serelina.ui.components.Avatar
 import fr.candelaresi.serelina.ui.components.AvatarSize
 import fr.candelaresi.serelina.ui.components.Icon
@@ -30,7 +31,6 @@ import fr.candelaresi.serelina.ui.event.SEPARATOR
 import fr.candelaresi.serelina.ui.event.inTimerOrder
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.onboarding.CONTRACTIONS
-import fr.candelaresi.serelina.ui.onboarding.ChildSex
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_check
 import fr.candelaresi.serelina.ui.resources.ic_chevron_right

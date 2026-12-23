@@ -29,7 +29,7 @@ class SheetTest {
     private var open by mutableStateOf(true)
 
     private fun ComposeUiTest.showSheet() = setContent {
-        SerelinaTheme { if (open) Sheet("Couche", { open = false }, person = "Léa") { Text("Consistance") } }
+        SerelinaTheme { if (open) Sheet("Couche", { open = false }, owner = Owner.Person(ShownPerson("Léa"))) { Text("Consistance") } }
     }
 
     @Test

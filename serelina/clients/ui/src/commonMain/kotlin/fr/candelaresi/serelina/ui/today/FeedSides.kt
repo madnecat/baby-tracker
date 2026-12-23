@@ -56,16 +56,19 @@ internal fun FeedSideTiles(event: EventResponse, actions: TodayActions) {
     }
 }
 
-/** La nuit, démarrer une tétée en un appui, d'un côté ou de l'autre. [suggested] : `null`, aucun n'est mis en avant. */
+/**
+ * Démarrer une tétée en un appui, d'un côté ou de l'autre. [suggested] : `null`, aucun n'est mis en avant. [starting] :
+ * celui qu'on vient de toucher.
+ */
 @Composable
-internal fun StartFeedTiles(suggested: Side?, actions: TodayActions) = SideTiles { side ->
+internal fun StartFeedTiles(suggested: Side?, starting: Side?, onStart: (Side) -> Unit) = SideTiles { side ->
     SideTile(
         stringResource(side.tile),
         if (side == suggested) stringResource(Res.string.side_suggested) else null,
         if (side == suggested) SideTileState.Chosen else SideTileState.Other,
-        onClick = { actions.startFeed(side) },
+        onClick = { onStart(side) },
         clickLabel = stringResource(Res.string.night_start_feed),
-        busy = actions.busy == TodayButton.StartFeed(side),
+        busy = side == starting,
     )
 }
 

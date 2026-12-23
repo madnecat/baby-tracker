@@ -1,4 +1,4 @@
-package fr.candelaresi.serelina.ui.onboarding
+package fr.candelaresi.serelina.ui.child
 
 import fr.candelaresi.serelina.contract.CreateChildRequest
 import fr.candelaresi.serelina.contract.MePerson
@@ -30,7 +30,3 @@ internal data class ChildDraft(
 
     fun toRequest() = CreateChildRequest(name.ifBlank { null }, birthDate?.toString(), dueDate?.toString(), sex.code)
 }
-
-/** [code] : la valeur de l'API. */
-@Serializable
-internal enum class ChildSex(val code: String) { Female("female"), Male("male"), Unspecified("unspecified") }

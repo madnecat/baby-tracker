@@ -10,6 +10,7 @@ import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.api.ApiResult
 import fr.candelaresi.serelina.ui.api.SerelinaApi
 import fr.candelaresi.serelina.ui.api.SessionState
+import fr.candelaresi.serelina.ui.child.ChildDraft
 import fr.candelaresi.serelina.ui.flow.FormModel
 
 // Les codes des fonctions à la carte (api.md).

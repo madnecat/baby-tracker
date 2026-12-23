@@ -17,7 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.contract.TodayResponse
-import fr.candelaresi.serelina.ui.api.problem
+import fr.candelaresi.serelina.ui.child.ChildSex
+import fr.candelaresi.serelina.ui.child.LocalChildSex
 import fr.candelaresi.serelina.ui.components.Appearing
 import fr.candelaresi.serelina.ui.components.Fading
 import fr.candelaresi.serelina.ui.components.Icon
@@ -30,7 +31,6 @@ import fr.candelaresi.serelina.ui.navigation.AppScreen
 import fr.candelaresi.serelina.ui.navigation.LocalScreenContext
 import fr.candelaresi.serelina.ui.navigation.ScrollingColumn
 import fr.candelaresi.serelina.ui.navigation.WindowClass
-import fr.candelaresi.serelina.ui.onboarding.ChildSex
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.cards_edit
 import fr.candelaresi.serelina.ui.resources.first_day_title
@@ -42,7 +42,6 @@ import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.time.currentMinute
-import fr.candelaresi.serelina.ui.today.cards.LocalChildSex
 import kotlin.time.Instant
 import org.jetbrains.compose.resources.stringResource
 

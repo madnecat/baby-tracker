@@ -2,6 +2,7 @@ package fr.candelaresi.serelina.ui.today
 
 import androidx.compose.runtime.Composable
 import fr.candelaresi.serelina.ui.components.PersonTag
+import fr.candelaresi.serelina.ui.components.ShownPerson
 import fr.candelaresi.serelina.ui.event.SEPARATOR
 import fr.candelaresi.serelina.ui.navigation.LocalScreenContext
 import fr.candelaresi.serelina.ui.navigation.WindowClass
@@ -25,4 +26,4 @@ internal fun todayOverline(reader: CardReader, now: Instant): String {
 
 /** « Nounou · aidant » (planche H5.8) : qui est connecté, sur un téléphone qui passe parfois de main en main. */
 @Composable
-internal fun CaregiverTag(name: String) = PersonTag(name, text = stringResource(Res.string.today_caregiver_tag, name))
+internal fun CaregiverTag(name: String) = PersonTag(ShownPerson(name), text = stringResource(Res.string.today_caregiver_tag, name))

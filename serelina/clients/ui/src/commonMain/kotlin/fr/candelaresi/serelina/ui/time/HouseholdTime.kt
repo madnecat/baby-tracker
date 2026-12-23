@@ -45,6 +45,11 @@ internal fun longDate(date: LocalDate, short: Boolean = false, inSentence: Boole
     return "$day ${date.day} ${months.getOrElse(date.month.ordinal) { "" }}"
 }
 
+/** « 15 juillet », dans une phrase : un mois abrégé y mettrait un point au milieu, ou deux à la fin. */
+@Composable
+internal fun dayAndLongMonth(date: LocalDate): String =
+    "${date.day} ${stringArrayResource(Res.array.months_long).getOrElse(date.month.ordinal) { "" }}"
+
 /** « 15 juil. », sans le jour ni l'année. */
 @Composable
 internal fun dayAndMonth(date: LocalDate): String =

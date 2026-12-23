@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Les feuilles de saisie : « Noter », les minuteurs, la couche, le biberon, la température (paquet log ; planches H2). -->
+<resources>
+    <!-- « Noter ». -->
+    <string name="log_left_suggested">gauche suggérée</string>
+    <string name="log_right_suggested">droite suggérée</string>
+    <string name="log_like_last">%1$s, comme le dernier</string>
+    <string name="log_medication_due">%1$s à donner</string>
+    <string name="log_medications_due">%1$d\u00A0à donner</string>
+    <string name="log_medication_possible">%1$s possible</string>
+    <string name="log_freeze">Congeler une poche</string>
+    <string name="log_freeze_detail">lait au congélateur</string>
+    <string name="log_for_parent">Pour %1$s : selon ses fonctions activées</string>
+    <string name="log_before_birth">Les saisies commencent à la naissance.</string>
+    <string name="log_born">Noter la naissance</string>
+    <!-- Quand. -->
+    <string name="log_when">Quand</string>
+    <string name="log_now">Maintenant</string>
+    <string name="log_minutes_ago">−%1$d\u00A0min</string>
+    <string name="log_hours_ago">−%1$d\u00A0h</string>
+    <string name="log_other">Autre…</string>
+    <string name="log_yesterday">hier %1$s</string>
+    <string name="log_save">Enregistrer</string>
+    <string name="log_cancel">Annuler</string>
+    <string name="log_unreachable">Pas encore enregistré : le serveur ne répond pas. Réessayer ne notera rien en double.</string>
+    <!-- Biberon. -->
+    <string name="log_volume">Volume</string>
+    <string name="bottle_contents">Contenu</string>
+    <string name="bottle_breast_milk">Lait maternel</string>
+    <string name="bottle_formula">Lait infantile</string>
+    <string name="bottle_mixed">Mixte</string>
+    <string name="bottle_from_last_at">Pré-rempli avec le volume du dernier biberon (%1$s). Modifiable avant d’enregistrer.</string>
+    <string name="bottle_like_last_at">Volume et contenu du dernier biberon (%1$s). Modifiables avant d’enregistrer.</string>
+    <string name="bottle_from_last">Pré-rempli avec le volume du dernier biberon. Modifiable avant d’enregistrer.</string>
+    <string name="bottle_first">Valeur de départ, à ajuster. Ensuite, ce sera celle du dernier biberon.</string>
+    <!-- Couche. Sur les trois tuiles, puis la consistance. -->
+    <string name="diaper_wet_tile">Pipi</string>
+    <string name="diaper_dirty_tile">Selles</string>
+    <string name="diaper_both_tile">Les deux</string>
+    <string name="diaper_consistency">Consistance (facultatif)</string>
+    <string name="consistency_watery">Liquide</string>
+    <string name="consistency_soft">Molle</string>
+    <string name="consistency_normal">Normale</string>
+    <string name="consistency_hard">Dure</string>
+    <!-- Température. -->
+    <string name="temperature_measure">Mesure</string>
+    <string name="temperature_from_last_at">La roue part de la dernière mesure (%1$s, %2$s).</string>
+    <string name="temperature_from_last">La roue part de la dernière mesure (%1$s).</string>
+    <string name="temperature_first">Aucune mesure notée : la roue part de %1$s.</string>
+    <!-- Les minuteurs. Trois textes quand on parle de l’enfant : une fille, un garçon, sexe non précisé. -->
+    <string name="feed_start">Un appui démarre le minuteur, de ce côté.</string>
+    <string name="timer_asleep_now">Dort maintenant</string>
+    <string name="timer_start_now">Commence maintenant</string>
+    <string name="timer_start_detail">démarre le minuteur</string>
+    <string name="timer_asleep_ago_f">Ou : endormie il y a</string>
+    <string name="timer_asleep_ago_m">Ou : endormi il y a</string>
+    <string name="timer_asleep_ago">Ou : dort depuis</string>
+    <string name="timer_started_ago">Ou : commencé il y a</string>
+    <string name="timer_start_at">Démarrer à %1$s</string>
+    <string name="timer_hint">Une pastille démarre le minuteur à l’heure correspondante. Un oubli plus ancien ? « Ajouter après coup » sur la frise du Journal.</string>
+    <string name="timer_hint_caregiver">Une pastille démarre le minuteur à l’heure correspondante.</string>
+    <string name="timer_same_running">%1$s : un minuteur tourne déjà, peut-être lancé sur un autre téléphone.</string>
+    <string name="timer_two_running">Deux minuteurs tournent déjà pour %1$s. En arrêter un pour en lancer un autre.</string>
+    <string name="timer_show">Voir le minuteur</string>
+    <string name="timer_show_both">Voir les minuteurs</string>
+    <!-- La fin d’une tétée. -->
+    <string name="feed_end">Tétée enregistrée</string>
+    <string name="feed_saved">Enregistré : %1$s · gauche %2$d, droite %3$d</string>
+    <string name="feed_quality">Comment ça s’est passé ? (facultatif)</string>
+    <string name="feed_efficient">Efficace</string>
+    <string name="feed_searching">Joue, cherche</string>
+    <string name="feed_dozed_f">S’est endormie</string>
+    <string name="feed_dozed_m">S’est endormi</string>
+    <string name="feed_dozed">Endormissement</string>
+    <string name="feed_hard_latch">Difficile à prendre</string>
+    <string name="feed_after">Après</string>
+    <string name="feed_satisfied_f">Rassasiée</string>
+    <string name="feed_satisfied_m">Rassasié</string>
+    <string name="feed_satisfied">A assez mangé</string>
+    <string name="feed_still_hungry">Encore faim</string>
+    <!-- Un envoi raté, alors que sa feuille était déjà fermée. -->
+    <string name="not_saved">Pas enregistré ?</string>
+    <string name="not_saved_unsure">%1$s : le serveur n’a pas répondu. La saisie est peut-être passée quand même : regarder avant de la noter de nouveau.</string>
+    <string name="not_saved_refused">%1$s : le serveur a refusé la saisie, rien n’est noté.</string>
+    <string name="not_saved_again">Noter de nouveau</string>
+</resources>
