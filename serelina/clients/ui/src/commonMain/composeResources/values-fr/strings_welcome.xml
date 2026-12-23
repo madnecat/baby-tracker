@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bienvenue, et le gabarit des écrans d'avant les onglets (C-204). -->
+<resources>
+    <string name="welcome_tagline">Tout noter d’une main, tout comprendre d’un coup d’œil.</string>
+    <string name="welcome_promise">Gratuit · open source · sans pub\nPour les deux parents, à égalité</string>
+    <string name="welcome_signup">Créer un compte</string>
+    <string name="welcome_login">Se connecter</string>
+    <string name="welcome_invitation">Une invitation ? Scanner le QR code</string>
+    <string name="language">Langue</string>
+    <string name="flow_back">Retour</string>
+    <string name="flow_skip">Passer</string>
+    <string name="flow_continue">Continuer</string>
+    <string name="step_account">Compte</string>
+    <string name="step_progress">Étape %1$d sur %2$d · %3$s</string>
+</resources>

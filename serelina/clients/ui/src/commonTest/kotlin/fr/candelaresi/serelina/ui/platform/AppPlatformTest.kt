@@ -8,7 +8,7 @@ import kotlin.test.assertFailsWith
 
 class AppPlatformTest {
     private fun platform(url: String, testBuild: Boolean) =
-        AppPlatform(url, testBuild, clientName = null, NoTokenStore) { HttpClient(MockEngine { respondOk() }) }
+        AppPlatform(url, testBuild, clientName = null, NoTokenStore, MemorySettings(), FakeDevice()) { HttpClient(MockEngine { respondOk() }) }
 
     @Test
     fun une_version_de_test_refuse_l_api_en_ligne() {

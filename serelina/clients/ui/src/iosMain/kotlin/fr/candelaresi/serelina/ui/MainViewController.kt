@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.ui
 
+import androidx.compose.ui.uikit.OnFocusBehavior
 import androidx.compose.ui.window.ComposeUIViewController
 import fr.candelaresi.serelina.ui.platform.iosPlatform
 import platform.UIKit.UIViewController
@@ -12,5 +13,6 @@ import platform.UIKit.UIViewController
 @Suppress("FunctionName") // Une majuscule, comme un constructeur : l'usage pour ce point d'entrée.
 fun MainViewController(onLightTopIcons: (Boolean) -> Unit): UIViewController {
     val platform = iosPlatform()
-    return ComposeUIViewController { SerelinaApp(platform, onSystemBars = { onLightTopIcons(it.lightTopIcons) }) }
+    // `DoNothing` : nos écrans évitent eux-mêmes le clavier ; iOS les pousserait une seconde fois.
+    return ComposeUIViewController(configure = { onFocusBehavior = OnFocusBehavior.DoNothing }) { SerelinaApp(platform, onSystemBars = { onLightTopIcons(it.lightTopIcons) }) }
 }

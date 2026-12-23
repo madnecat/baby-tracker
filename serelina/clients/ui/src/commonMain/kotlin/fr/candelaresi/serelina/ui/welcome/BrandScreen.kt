@@ -1,0 +1,58 @@
+package fr.candelaresi.serelina.ui.welcome
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import fr.candelaresi.serelina.ui.theme.BRAND_SLATE_UNTIL
+import fr.candelaresi.serelina.ui.theme.BrandColors
+import fr.candelaresi.serelina.ui.theme.BrandColors.Cream
+import fr.candelaresi.serelina.ui.theme.BrandColors.Indigo
+import fr.candelaresi.serelina.ui.theme.Space
+import fr.candelaresi.serelina.ui.theme.brandGradient
+
+/**
+ * Le dégradé de marque sur tout l'écran, et [content] au milieu, en Crème. Le même en thème clair et sombre.
+ *
+ * [slateUntil] : jusqu'où descend l'Ardoise avant le Sable (`brandGradient`).
+ */
+@Composable
+internal fun BrandScreen(slateUntil: Float = BRAND_SLATE_UNTIL, content: @Composable ColumnScope.() -> Unit) =
+    BoxWithConstraints(Modifier.fillMaxSize().background(brandGradient(slateUntil)).safeDrawingPadding()) {
+        val visible = maxHeight
+        CompositionLocalProvider(LocalContentColor provides BrandColors.Cream) {
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = visible).padding(Space.l),
+                Arrangement.spacedBy(Space.xl, Alignment.CenterVertically),
+                Alignment.CenterHorizontally,
+                content = content,
+            )
+        }
+    }
+
+/**
+ * Les boutons posés sur le dégradé. Ils ne suivent pas le thème, comme lui : [BrandColors] directement.
+ *
+ * Le second est plein, en Indigo, et pas en contour comme sur la planche H7.1 : sur le Sable du bas, un texte Crème sans
+ * fond ne se lisait pas (3 pour 1, il en faut 4,5).
+ */
+@Composable
+internal fun WelcomePrimaryButton(text: String, busy: Boolean = false, onClick: () -> Unit) =
+    BrandButton(text, onClick, fill = BrandColors.Cream, content = BrandColors.Indigo, busy = busy)
+
+@Composable
+internal fun WelcomeSecondaryButton(text: String, onClick: () -> Unit) =
+    BrandButton(text, onClick, fill = BrandColors.Indigo, content = BrandColors.Cream, line = BrandColors.Cream)

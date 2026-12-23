@@ -1,31 +1,32 @@
 package fr.candelaresi.serelina.ui
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
-import androidx.savedstate.compose.serialization.serializers.SnapshotStateListSerializer
+import fr.candelaresi.serelina.ui.api.problem
+import fr.candelaresi.serelina.ui.links.AppLink
 import fr.candelaresi.serelina.ui.live.FollowWhileVisible
 import fr.candelaresi.serelina.ui.navigation.entryDecorators
 import fr.candelaresi.serelina.ui.platform.AppPlatform
-import fr.candelaresi.serelina.ui.provisional.ConnectionScreen
-import fr.candelaresi.serelina.ui.provisional.ProvisionalMain
-import fr.candelaresi.serelina.ui.showcase.ShowcaseScreen
+import fr.candelaresi.serelina.ui.platform.LocalSettings
+import fr.candelaresi.serelina.ui.platform.SettingKeys
+import fr.candelaresi.serelina.ui.platform.currentLanguage
+import fr.candelaresi.serelina.ui.platform.provideLanguage
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme
 import fr.candelaresi.serelina.ui.theme.ThemeMode
-import fr.candelaresi.serelina.ui.welcome.WelcomeScreen
-import kotlinx.serialization.Serializable
-
-/** Les grandes parties de l'app. Une fois connecté (C-204), l'app affichera [Main] seule. */
-@Serializable
-private enum class Area { Welcome, Showcase, Connection, Main }
+import fr.candelaresi.serelina.ui.welcome.AppLanguage
+import fr.candelaresi.serelina.ui.welcome.LanguageChoice
+import fr.candelaresi.serelina.ui.welcome.OpeningScreen
 
 /**
  * Le point d'entrée commun : chaque app (Android, iOS, web) n'affiche que ça.
@@ -33,8 +34,7 @@ private enum class Area { Welcome, Showcase, Connection, Main }
  * `@Composable` marque une fonction qui décrit un bout d'écran, un peu comme un composant Razor dans Blazor :
  * Compose la rappelle quand son état change.
  *
- * Dans une version de test, un appui long sur le logo ouvre la page de démonstration du design system, qui mène à la
- * navigation et à l'essai de connexion ; dans l'app publiée, il ne fait rien.
+ * Tant qu'on ne sait pas qui est connecté, l'écran d'ouverture ; ensuite, la pile des étapes ([AreaStack]).
  */
 @Composable
 fun SerelinaApp(
@@ -43,42 +43,38 @@ fun SerelinaApp(
 ) {
     val app = viewModel { AppModel(platform) }
     FollowWhileVisible(app.live)
-    // `rememberSaveable` et `rememberSerializable` gardent une valeur d'un affichage à l'autre, même après une rotation de l'écran.
-    val areas = rememberSerializable(serializer = SnapshotStateListSerializer(Area.serializer())) {
-        mutableStateListOf(Area.Welcome)
-    }
+    val stack = rememberAreaStack(platform.openedLink?.let(AppLink::parse)?.area())
+    val known = rememberKnownSession(app.session, stack)
     var mode by rememberSaveable { mutableStateOf(ThemeMode.Light) }
 
     // D'après l'écran affiché, et pas dans chaque écran : pendant un retour en glissant, deux sont visibles.
-    val bars = if (areas.last() == Area.Welcome) SystemBars.Welcome else SystemBars.of(mode.colors.isDark)
+    val onBrand = !known.ready || stack.current == Area.Welcome
+    val bars = if (onBrand) SystemBars.Welcome else SystemBars.of(mode.colors.isDark)
     LaunchedEffect(bars) { onSystemBars(bars) }
 
-    NavDisplay(areas, entryDecorators = entryDecorators()) { area ->
-        NavEntry(area) {
-            when (area) {
-                Area.Welcome -> SerelinaTheme {
-                    WelcomeScreen(
-                        loadServerVersion = app.api::version,
-                        onLogoLongPress = if (platform.testBuild) ({ areas.add(Area.Showcase) }) else null,
-                    )
+    WithLanguage(platform.settings) { language ->
+        Crossfade(known.ready) { ready ->
+            if (ready) {
+                NavDisplay(stack.areas, entryDecorators = entryDecorators(), onBack = { stack.back() }) { area ->
+                    NavEntry(area) { AreaContent(it, AreaScope(app, platform, stack, known.me, language, mode, { mode = it })) }
                 }
-                Area.Showcase -> ShowcaseScreen(
-                    mode,
-                    { mode = it },
-                    onClose = { areas.remove(Area.Showcase) },
-                    // Remplace tout : dans la navigation, glisser depuis le bord ne doit pas en sortir.
-                    onOpenNavigation = { areas.replaceWith(Area.Main) },
-                    onOpenConnection = { areas.add(Area.Connection) },
-                )
-                Area.Connection -> ConnectionScreen(app, mode, onClose = { areas.remove(Area.Connection) })
-                Area.Main -> ProvisionalMain(mode, { mode = it }, onQuit = { areas.replaceWith(Area.Welcome, Area.Showcase) })
+            } else {
+                SerelinaTheme { OpeningScreen(known.problem, onRetry = { app.session.refresh() }) }
             }
         }
     }
 }
 
-/** En une fois : une pile vide, même un instant, ferait échouer l'affichage. */
-private fun MutableList<Area>.replaceWith(vararg areas: Area) {
-    addAll(areas)
-    repeat(size - areas.size) { removeAt(0) }
+/** La langue choisie sur l'écran de bienvenue, sinon celle de l'appareil. */
+@Composable
+private fun WithLanguage(settings: LocalSettings, content: @Composable (LanguageChoice) -> Unit) {
+    var chosen by remember { mutableStateOf(settings.read(SettingKeys.LANGUAGE)?.let(AppLanguage::of)) }
+    val choose = { language: AppLanguage ->
+        settings.write(SettingKeys.LANGUAGE, language.code)
+        chosen = language
+    }
+    val language = chosen
+    val inLanguage = @Composable { content(LanguageChoice(AppLanguage.of(currentLanguage()), choose)) }
+    // `key` : Compose relit tous ses textes, y compris ceux déjà affichés.
+    if (language == null) inLanguage() else key(language) { CompositionLocalProvider(provideLanguage(language.code)) { inLanguage() } }
 }

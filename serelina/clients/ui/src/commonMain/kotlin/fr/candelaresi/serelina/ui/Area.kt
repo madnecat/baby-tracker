@@ -1,0 +1,86 @@
+package fr.candelaresi.serelina.ui
+
+import fr.candelaresi.serelina.ui.links.AppLink
+import fr.candelaresi.serelina.ui.onboarding.ChildDraft
+import kotlinx.serialization.Serializable
+
+/**
+ * Une étape de l'app en dehors des onglets, et ses paramètres : une route typée, comme `Screen` dans les onglets.
+ *
+ * Gardées dans l'état sauvegardé : Android peut fermer l'app en arrière-plan et la rouvrir au même endroit. Jamais de
+ * mot de passe ici.
+ */
+@Serializable
+internal sealed interface Area {
+    /** Ne s'affiche que si un compte est connecté. */
+    @Serializable
+    sealed interface NeedsAccount : Area
+
+    @Serializable
+    data object Welcome : Area
+
+    // Le compte. `invitation` : le jeton de l'invitation qui a mené là.
+    @Serializable
+    data class Signup(val email: String = "", val invitation: String? = null) : Area
+
+    @Serializable
+    data class ConfirmEmail(val email: String, val invitation: String? = null) : Area
+
+    /** Le lien de confirmation vient d'être ouvert. */
+    @Serializable
+    data class VerifyEmail(val token: String) : Area
+
+    @Serializable
+    data class Login(val email: String = "", val invitation: String? = null) : Area
+
+    // Mot de passe oublié.
+    @Serializable
+    data class ForgotPassword(val email: String = "") : Area
+
+    @Serializable
+    data class ResetLinkSent(val email: String) : Area
+
+    @Serializable
+    data class NewPassword(val token: String) : Area
+
+    @Serializable
+    data object PasswordChanged : NeedsAccount
+
+    // Rejoindre un foyer, avec ou sans compte.
+    @Serializable
+    data object Join : Area
+
+    @Serializable
+    data class Invitation(val token: String) : Area
+
+    // Les premiers pas. `firstSteps` : faux quand l'écran est ouvert plus tard, depuis l'app.
+    @Serializable
+    data object NowWhat : NeedsAccount
+
+    @Serializable
+    data class Child(val firstSteps: Boolean) : NeedsAccount
+
+    @Serializable
+    data class Features(val child: ChildDraft, val firstSteps: Boolean) : NeedsAccount
+
+    @Serializable
+    data class Invite(val firstSteps: Boolean) : NeedsAccount
+
+    /** Les onglets. */
+    @Serializable
+    data object Main : NeedsAccount
+
+    // Dans les versions de test seulement.
+    @Serializable
+    data object Showcase : Area
+
+    @Serializable
+    data object ShowcaseNavigation : Area
+}
+
+/** L'écran qu'ouvre un lien. */
+internal fun AppLink.area(): Area = when (this) {
+    is AppLink.VerifyEmail -> Area.VerifyEmail(token)
+    is AppLink.ResetPassword -> Area.NewPassword(token)
+    is AppLink.Invitation -> Area.Invitation(token)
+}

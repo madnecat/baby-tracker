@@ -18,6 +18,8 @@ internal fun iosPlatform(): AppPlatform {
         testBuild,
         clientName = ApiHeaders.CLIENT_IOS,
         tokens = KeychainTokenStore(),
+        settings = IosSettings(),
+        device = IosDevice(),
         httpClient = ::iosHttpClient,
     )
 }

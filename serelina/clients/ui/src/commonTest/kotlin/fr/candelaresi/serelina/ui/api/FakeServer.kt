@@ -6,6 +6,8 @@ import fr.candelaresi.serelina.contract.MeHousehold
 import fr.candelaresi.serelina.contract.MeResponse
 import fr.candelaresi.serelina.contract.SessionResponse
 import fr.candelaresi.serelina.ui.platform.AppPlatform
+import fr.candelaresi.serelina.ui.platform.FakeDevice
+import fr.candelaresi.serelina.ui.platform.MemorySettings
 import fr.candelaresi.serelina.ui.platform.TokenStore
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -13,9 +15,11 @@ import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.HttpResponseData
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
 
 /** Un serveur joué par `MockEngine`, comme un `HttpMessageHandler` de test en .NET. [answer] se change en cours de test. */
 internal class FakeServer(
@@ -26,7 +30,7 @@ internal class FakeServer(
     val requests = mutableListOf<HttpRequestData>()
     val tokens = MemoryTokenStore(storedToken)
     val client = ApiClient(
-        AppPlatform("https://api.example.test", testBuild = true, clientName, tokens) {
+        AppPlatform("https://api.example.test", testBuild = true, clientName, tokens, MemorySettings(), FakeDevice()) {
             HttpClient(
                 MockEngine { request ->
                     requests += request

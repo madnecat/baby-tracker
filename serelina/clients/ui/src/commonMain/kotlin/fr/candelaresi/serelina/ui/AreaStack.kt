@@ -1,0 +1,64 @@
+package fr.candelaresi.serelina.ui
+
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSerializable
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.toMutableStateList
+import androidx.savedstate.compose.serialization.serializers.SnapshotStateListSerializer
+import fr.candelaresi.serelina.ui.api.SessionState
+
+/**
+ * Les étapes ouvertes, la dernière étant affichée. Jamais vide : une pile vide, même un instant, ferait échouer
+ * l'affichage.
+ */
+@Stable
+internal class AreaStack(val areas: SnapshotStateList<Area>) {
+    val current get() = areas.last()
+
+    fun open(area: Area) {
+        // Deux appuis rapides ouvriraient deux fois le même écran.
+        if (area != current) areas.add(area)
+    }
+
+    /** Ferme [from]. Sans effet s'il n'est plus affiché : l'appui venait d'un écran déjà en train de partir. */
+    fun back(from: Area = current) {
+        if (from == current && areas.size > 1) areas.removeAt(areas.lastIndex)
+    }
+
+    /** Remplace tout : un retour ne doit pas ramener avant [newAreas]. */
+    fun restart(vararg newAreas: Area) {
+        areas.addAll(newAreas)
+        repeat(areas.size - newAreas.size) { areas.removeAt(0) }
+    }
+
+    /** Ferme les écrans ouverts par-dessus [area] ; repart de lui s'il n'est pas dans la pile. */
+    fun returnTo(area: Area) {
+        if (area !in areas) return restart(area)
+        while (current != area) areas.removeAt(areas.lastIndex)
+    }
+
+    /**
+     * Suit la session. Se connecter ou créer un compte n'en a pas besoin : l'écran qui ouvre la session dit lui-même
+     * où aller ensuite. Restent l'ouverture de l'app et une session perdue.
+     */
+    fun follow(session: SessionState) {
+        when (session) {
+            is SessionState.SignedIn -> if (current == Area.Welcome) restart(Area.Main)
+            SessionState.SignedOut -> if (areas.any { it is Area.NeedsAccount }) restart(Area.Welcome)
+            SessionState.Starting, is SessionState.Unavailable -> Unit
+        }
+    }
+}
+
+/** [opened] : l'écran du lien par lequel l'app s'est ouverte. */
+@Composable
+internal fun rememberAreaStack(opened: Area?): AreaStack {
+    val areas = rememberSerializable(serializer = SnapshotStateListSerializer(Area.serializer())) {
+        listOfNotNull(Area.Welcome, opened).toMutableStateList()
+    }
+    return remember(areas) { AreaStack(areas) }
+}

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -26,11 +27,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -41,6 +44,7 @@ import fr.candelaresi.serelina.ui.resources.ic_circle_alert
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Sizes
+import io.ktor.client.call.body
 
 /**
  * Un champ d'une ligne, son libellé au-dessus et, s'il y a lieu, son erreur dessous.
@@ -49,6 +53,7 @@ import fr.candelaresi.serelina.ui.theme.Sizes
  * [error] : seulement pour une erreur qui bloque la saisie (design-system.md, § 1).
  * [password] : cache le texte et prend le clavier des mots de passe, qui ne suggère ni ne retient rien. Pour
  * « Afficher », passer [revealed] à vrai : le champ garde le focus et le clavier reste ouvert.
+ * [content] : ce que contient le champ (`ContentType.EmailAddress`…), pour que le téléphone propose de le remplir.
  * [trailing] : au bout du champ, par exemple « Afficher ».
  */
 @Composable
@@ -61,6 +66,7 @@ internal fun TextField(
     enabled: Boolean = true,
     password: Boolean = false,
     revealed: Boolean = false,
+    content: ContentType? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     onKeyboardAction: KeyboardActionHandler? = null,
     trailing: (@Composable () -> Unit)? = null,
@@ -70,6 +76,7 @@ internal fun TextField(
     val field = Modifier.fillMaxWidth().semantics {
         if (fieldNamedByDescription) contentDescription = label
         if (error != null) error(error)
+        if (content != null) contentType = content
     }
     val style = Serelina.type.body.copy(color = if (enabled) colors.text else colors.text3)
     val cursor = SolidColor(colors.text)

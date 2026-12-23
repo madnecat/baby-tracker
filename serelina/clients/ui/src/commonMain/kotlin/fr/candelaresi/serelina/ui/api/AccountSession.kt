@@ -2,9 +2,13 @@ package fr.candelaresi.serelina.ui.api
 
 import fr.candelaresi.serelina.contract.ApiPaths
 import fr.candelaresi.serelina.contract.ErrorCode
+import fr.candelaresi.serelina.contract.InvitationTokenRequest
 import fr.candelaresi.serelina.contract.LoginRequest
 import fr.candelaresi.serelina.contract.MeResponse
+import fr.candelaresi.serelina.contract.PasswordResetConfirmRequest
 import fr.candelaresi.serelina.contract.SessionResponse
+import fr.candelaresi.serelina.contract.VerifyEmailRequest
+import fr.candelaresi.serelina.ui.time.deviceTimeZone
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -66,7 +70,22 @@ internal class AccountSession(private val client: ApiClient) {
         return ApiResult.Success(Unit)
     }
 
-    /** Aussi pour les autres appels qui ouvrent une session : lien de confirmation, nouveau mot de passe (C-204). */
+    /** Le lien de confirmation : crée le foyer au fuseau de l'appareil, ou rejoint celui de l'invitation. */
+    suspend fun verifyEmail(token: String): ApiResult<MeResponse> =
+        keepSession(client.post(ApiPaths.AUTH_VERIFY_EMAIL, VerifyEmailRequest(token, deviceTimeZone())))
+
+    /** Mot de passe oublié : le nouveau. Ferme les autres sessions du compte, et ouvre celle-ci. */
+    suspend fun resetPassword(token: String, password: String): ApiResult<MeResponse> =
+        keepSession(client.post(ApiPaths.AUTH_PASSWORD_RESET_CONFIRM, PasswordResetConfirmRequest(token, password, deviceTimeZone())))
+
+    /** Le compte change de foyer : la réponse dit lequel, sans attendre le temps réel. */
+    suspend fun acceptInvitation(token: String): ApiResult<MeResponse> {
+        val result = client.post<_, MeResponse>(ApiPaths.INVITATIONS_ACCEPT, InvitationTokenRequest(token))
+        if (result is ApiResult.Success) current.value = SessionState.SignedIn(result.value)
+        return result
+    }
+
+    /** Commun aux appels qui ouvrent une session. */
     private fun keepSession(result: ApiResult<SessionResponse>): ApiResult<MeResponse> {
         if (result is ApiResult.Success) {
             client.keepToken(result.value.token)

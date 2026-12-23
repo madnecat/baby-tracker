@@ -25,15 +25,16 @@ import fr.candelaresi.serelina.ui.showcase.GroupLabel
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
+import io.ktor.client.call.body
 
 /** « Afficher » (planche H1.12), sans les âges : enfants, parents, puis Réglages. Un aidant ne voit que les enfants. */
 @Composable
-internal fun PeopleMenu(shown: String, caregiver: Boolean, onPerson: (String) -> Unit, onSettings: () -> Unit) {
+internal fun PeopleMenu(household: ProvisionalHousehold, shown: String, caregiver: Boolean, onPerson: (String) -> Unit, onSettings: () -> Unit) {
     GroupLabel("Enfants")
-    Children.forEach { PersonRow(it, it == shown, onPerson) }
+    household.children.forEach { PersonRow(it, it == shown, onPerson) }
     if (!caregiver) {
         GroupLabel("Parents")
-        Parents.forEach { PersonRow(it, it == shown, onPerson) }
+        household.parents.forEach { PersonRow(it, it == shown, onPerson) }
     }
     ListRow("Réglages", icon = Res.drawable.ic_settings, onClick = onSettings)
 }

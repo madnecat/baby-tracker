@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.ui.navigation
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -43,7 +44,7 @@ class MainShellTest {
         width = from
         setContent {
             LocalNavigationEventDispatcherOwner.current!!.navigationEventDispatcher.addInput(systemBack)
-            Box(Modifier.requiredSize(width, 900.dp)) { ProvisionalMain(ThemeMode.Light, {}, {}) }
+            Box(Modifier.requiredSize(width, 900.dp)) { ProvisionalMain(ThemeMode.Light, {}, onQuit = {}) }
         }
     }
 
@@ -141,7 +142,7 @@ class MainShellTest {
         setContent {
             saved?.let {
                 CompositionLocalProvider(LocalSaveableStateRegistry provides it) {
-                    Box(Modifier.requiredSize(width, 900.dp)) { ProvisionalMain(ThemeMode.Light, {}, {}) }
+                    Box(Modifier.requiredSize(width, 900.dp)) { ProvisionalMain(ThemeMode.Light, {}, onQuit = {}) }
                 }
             }
         }

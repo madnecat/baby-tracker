@@ -14,6 +14,14 @@
 	<!-- L'API des versions Debug (Serelina.xcconfig). Vide dans l'app publiée, qui ne connaît que l'API en ligne. -->
 	<key>SerelinaTestApiUrl</key>
 	<string>$(SERELINA_TEST_API_URL)</string>
+	<!-- La question que pose iOS au premier QR code à lire. -->
+	<key>NSCameraUsageDescription</key>
+	<string>To scan the QR code of an invitation.</string>
+	<!-- Savoir si l'app Mail est installée, pour proposer de l'ouvrir. -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>message</string>
+	</array>
 	<!-- http vers une machine du réseau local seulement, pour l'API de test. Ailleurs, iOS exige toujours https. -->
 	<key>NSAppTransportSecurity</key>
 	<dict>

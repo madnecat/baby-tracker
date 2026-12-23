@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Premiers pas, invitations et foyer sans enfant (C-204, planches H7.3 à H7.8). -->
+<resources>
+    <string name="child_title">L’enfant</string>
+    <string name="features_title">Ce qui sera suivi</string>
+    <string name="invite_title">L’autre parent</string>
+</resources>

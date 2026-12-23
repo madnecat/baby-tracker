@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le compte et le mot de passe oublié (C-204, planches H7.2, H7.2 bis, H7.9, H7.11 à H7.15). -->
+<resources>
+    <string name="field_email">E-mail</string>
+    <string name="field_password">Mot de passe</string>
+    <string name="password_too_short">%1$d caractères minimum</string>
+    <string name="account_blocked">Ce compte est bloqué. La connexion n’est plus possible.</string>
+    <string name="login_title">Connexion</string>
+    <string name="login_submit">Se connecter</string>
+    <string name="login_forgot">Mot de passe oublié ?</string>
+    <string name="login_wrong">E-mail ou mot de passe incorrect</string>
+    <string name="login_not_verified">L’adresse n’est pas encore confirmée.</string>
+    <string name="login_confirm_email">Confirmer l’adresse</string>
+</resources>

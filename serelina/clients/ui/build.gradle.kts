@@ -47,12 +47,19 @@ kotlin {
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.client.websockets)
             implementation(libs.ktor.serialization.kotlinx.json)
+            implementation(libs.kotlinx.datetime)
+            implementation(libs.qrose)
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.android.code.scanner)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
+        }
+        wasmJsMain.dependencies {
+            // Le navigateur ne donne pas les règles des fuseaux à Kotlin.
+            implementation(libs.kotlinx.datetime.zoneinfo)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

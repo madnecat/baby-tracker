@@ -2,10 +2,6 @@
 <!-- Anglais : la langue par défaut. Le français est dans values-fr. Les autres langues : C-213 (langues). -->
 <resources>
     <string name="app_name">Serelina</string>
-    <string name="welcome_tagline">Log everything one-handed, understand it all at a glance.</string>
-    <string name="server_checking">Connecting to the server…</string>
-    <string name="server_reachable">Connected to the server · version %1$s</string>
-    <string name="server_unreachable">The server can’t be reached</string>
     <string name="server_retry">Try again</string>
     <!-- Lus par le lecteur d'écran, dans les composants. -->
     <string name="action_close">Close</string>
@@ -28,4 +24,21 @@
     <string name="problem_forbidden">Your role in this household doesn’t allow this.</string>
     <string name="problem_not_found">This item no longer exists.</string>
     <string name="problem_other">Something went wrong. Try again.</string>
+    <!-- Lu par le lecteur d'écran, sur le rond d'attente. -->
+    <string name="waiting">In progress</string>
+    <!-- Pour « 2 sept. 2026 » (HouseholdTime.kt). -->
+    <string-array name="months_short">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>May</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Oct</item>
+        <item>Nov</item>
+        <item>Dec</item>
+    </string-array>
 </resources>

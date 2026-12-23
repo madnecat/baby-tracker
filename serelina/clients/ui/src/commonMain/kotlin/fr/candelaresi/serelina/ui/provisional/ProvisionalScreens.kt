@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.selected
 import fr.candelaresi.serelina.ui.components.AlertButton
 import fr.candelaresi.serelina.ui.components.Card
 import fr.candelaresi.serelina.ui.components.ListCard
@@ -26,6 +27,7 @@ import fr.candelaresi.serelina.ui.navigation.Tab
 import fr.candelaresi.serelina.ui.showcase.GroupLabel
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.ThemeMode
+import io.ktor.client.call.body
 import org.jetbrains.compose.resources.stringResource
 
 /** Une saisie d'exemple : son nom, sa précision, son heure. */
@@ -149,7 +151,7 @@ internal fun SettingsScreen(settings: DemoSettings, navigator: Navigator) =
                 settings.onCaregiver(it == 1)
             }
             Choice("Minuteurs en cours", listOf("Aucun", "Un", "Deux"), settings.timerCount, settings.onTimerCount)
-            SecondaryButton("Quitter la démonstration", settings.onQuit, Modifier.fillMaxWidth())
+            SecondaryButton("Se déconnecter, ou quitter la démonstration", settings.onQuit, Modifier.fillMaxWidth())
         }
     }
 
