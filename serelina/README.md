@@ -39,6 +39,10 @@ docker compose up -d
 ./gradlew :backend:persistence:loadDemoHousehold
 ```
 
+Pour remettre tout à zéro et recharger ce foyer d'un coup : `sh local/demo-reset.sh` (depuis ce dossier ; efface la base locale).
+
+Pour voir une saisie arriver en direct sur une app connectée à ce foyer : `./gradlew :backend:persistence:saisieDemo` note une couche pipi pour Ilona, au nom de Dany, par l'API de cette machine (localhost seulement).
+
 On s'y connecte (`POST /v1/auth/login`, ou depuis la page http://localhost:8090/docs) avec `camille.demo@example.test`, `dany.demo@example.test` (parents) ou `gaby.demo@example.test` (aidant), mot de passe **`serelina-demo-2026`** (fictif, seulement pour la base locale).
 
 Pour essayer l'administration (`/v1/admin/…`), créer `admin.demo@example.test` (même mot de passe) : `docker compose exec -T db psql -U postgres -d serelina < local/admin-demo.sql`.

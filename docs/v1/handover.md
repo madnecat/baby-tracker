@@ -1,4 +1,4 @@
-# Handover — où on en est (2026-12-23, C-216 en PR)
+# Handover — où on en est (2026-12-23, C-218 en PR)
 
 ## Où on en est
 
@@ -115,13 +115,17 @@
   - **Garder l'état** : `rememberSaveable` pour ce que la personne a tapé ou choisi, jamais `remember` seul, sinon ouvrir un pliant ou changer d'onglet l'efface.
   - **Vérifié dans un navigateur** à 320, 390, 768, 1024 et 1440 de large, en clair et en sombre.
   - **Reporté de C-203** : sur le web, une adresse par écran, le bouton retour du navigateur et les raccourcis clavier (Navigation 3 ne les fournit pas encore ; pas de carte, à créer avec la mise en ligne du web) ; pliant à moitié ouvert pendant un minuteur → **C-206** (Saisie) ; menu « Changer de personne » en bulle sur grand écran et barre d'onglets effacée la nuit → **C-205** (Aujourd'hui) ; la place du clavier sous un champ de `ScrollingColumn` → première carte qui met un champ dans un écran, **C-209** (Écran Foyer et congélateur) ou **C-210** (Réglages). `MainShellTest` s'appuie sur les écrans provisoires : lui donner ses propres écrans quand ils disparaîtront.
-- **C-216 (Accès à l'API côté app) : en PR** (0.21.0). Dans `serelina/clients/ui`, paquets `platform` (ce qui change d'une app à l'autre), `api` (client HTTP, erreurs, session) et `live` (temps réel).
+- **C-216 (Accès à l'API côté app) : fait** (0.21.0, PR #85 mergée). Dans `serelina/clients/ui`, paquets `platform` (ce qui change d'une app à l'autre), `api` (client HTTP, erreurs, session) et `live` (temps réel).
   - **Une version de test ne parle jamais à l'API en ligne** : `AppPlatform` le refuse au démarrage. Adresses : `serelina/README.md`, « Les apps ».
   - **Session** (`AccountSession`, une seule pour l'app) : son état dit quoi afficher (`Starting`, `SignedOut`, `Unavailable`, `SignedIn`). Une panne ne déconnecte jamais. Le jeton est dans le trousseau de l'iPhone ou chiffré par le coffre d'Android ; sur le web, c'est le cookie.
   - **Ajouter un appel** : une ligne dans `SerelinaApi`. Un appel ne lève jamais d'exception, il rend un `ApiResult`. L'écran traite les codes de son appel, puis `problemText` donne le texte des échecs communs.
   - **Charger un écran** : un `ViewModel` et `app.live.resource(…)` (exemple dans `LiveUpdates.kt`). Il recharge aux avis du temps réel et à chaque reconnexion, et garde la dernière réponse en cas d'échec. Le `ViewModel` vit tant que l'écran est dans la pile de navigation ; ce que la personne tape reste en `rememberSaveable`.
   - **L'essayer** : page de démonstration, puis « Connexion et temps réel », avec le foyer de démo. L'écran disparaît avec C-204 (Écran Bienvenue, compte, onboarding, mot de passe oublié).
   - **Reporté de C-216** : les autres appels, avec l'écran qui s'en sert ; choisir Bienvenue ou Aujourd'hui d'après la session → **C-204** ; chronos calés sur l'heure du serveur (`serverNow`) → **C-205** (Écran Aujourd'hui) ; écrire sans réseau → **P-12** (Mode hors ligne).
+- **C-218 (Données de démonstration pour les apps) : en PR.** Deux commandes depuis `serelina/`, toutes deux en local seulement :
+  - `sh local/demo-reset.sh` : remet la base de docker compose à zéro (`down -v`), relance la base, les migrations et l'API, puis charge le foyer de démo (`loadDemoHousehold`).
+  - `./gradlew :backend:persistence:saisieDemo` : note une couche pipi pour Ilona, au nom de Dany, par l'API (`PUT …/events/{id}`), pour la voir arriver en direct sur l'app de Camille. Elle refuse toute autre adresse que `localhost` ou `127.0.0.1` (`SERELINA_DEMO_API` ne peut pas viser autre chose).
+  - Non essayé dans le cloud : la compilation Gradle n'a pas pu être lancée (dépendances inaccessibles). À vérifier sur le Mac.
 - **Prochaine carte** : C-204 (Écran Bienvenue, compte, onboarding, mot de passe oublié), sur feu vert de Thomas (une carte à la fois).
 - **Mise en ligne de la 0.7.0** : sur le VPS, dans `~/serelina` : `git pull` puis `serelina/deploy/k3s/scripts/deploy.sh c5b3da83bb5e9bfbd7d9d339707ea51f629452c7` (commit de merge de la PR #54 ; la migration `V005` passe avant les pods).
 - La 0.20 tourne sur le **VPS** (Docker Compose), pas sur le Pi : le skill `deploy` du dépôt est à mettre à jour (il vise encore le Pi ; la v1 se déploie avec `operations.md`).

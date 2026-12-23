@@ -33,3 +33,14 @@ tasks.register<JavaExec>("loadDemoHousehold") {
     jvmArgs("-Dslf4j.internal.verbosity=ERROR", "-Dstdout.encoding=UTF-8")
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(libs.versions.jdk.get().toInt()) }
 }
+
+// Une saisie de démo, notée par l'autre parent à travers l'API locale (C-218) : pour voir une saisie arriver en direct.
+//   ./gradlew :backend:persistence:saisieDemo   (l'API de docker compose doit tourner)
+tasks.register<JavaExec>("saisieDemo") {
+    group = "serelina"
+    description = "Note une couche pipi pour Ilona, au nom de Dany, via l'API locale (localhost seulement)."
+    classpath = sourceSets["testFixtures"].runtimeClasspath
+    mainClass = "fr.candelaresi.serelina.persistence.testing.DemoSaisieKt"
+    jvmArgs("-Dslf4j.internal.verbosity=ERROR", "-Dstdout.encoding=UTF-8")
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(libs.versions.jdk.get().toInt()) }
+}
