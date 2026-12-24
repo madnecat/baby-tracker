@@ -20,10 +20,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.candelaresi.serelina.ui.components.Card
 import fr.candelaresi.serelina.ui.event.EventKind
+import fr.candelaresi.serelina.ui.journal.JournalDay
 import fr.candelaresi.serelina.ui.journal.JournalGroup
-import fr.candelaresi.serelina.ui.journal.slot.Slot
+import fr.candelaresi.serelina.ui.journal.Lane
+import fr.candelaresi.serelina.ui.journal.lane.AxisHour
+import fr.candelaresi.serelina.ui.journal.lane.DaySpan
+import fr.candelaresi.serelina.ui.journal.lane.HourAxis
+import fr.candelaresi.serelina.ui.journal.lane.Mark
+import fr.candelaresi.serelina.ui.journal.lane.Slot
+import fr.candelaresi.serelina.ui.journal.lane.drawNow
 import fr.candelaresi.serelina.ui.resources.Res
-import fr.candelaresi.serelina.ui.resources.spoken_hour
+import fr.candelaresi.serelina.ui.resources.axis_midnight
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
@@ -50,12 +57,11 @@ internal class LaneActions(val onOpen: (eventId: String) -> Unit, val onDraw: (S
 internal fun LaneCard(
     day: JournalDay,
     now: Instant,
-    modifier: Modifier = Modifier,
     selected: String? = null,
     only: JournalGroup? = null,
     drawable: List<EventKind> = emptyList(),
     actions: LaneActions? = null,
-) = Card(modifier.fillMaxWidth().clearAndSetSemantics {}) {
+) = Card(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
     // Les noms grandissent avec le texte du téléphone, et les frises leur laissent la place.
     val labels = with(LocalDensity.current) { 64.sp.toDp() }.coerceAtLeast(64.dp)
     val span = DaySpan(day.from, day.to)
@@ -97,7 +103,7 @@ private fun dayHours(day: JournalDay): List<AxisHour> {
     val span = DaySpan(day.from, day.to)
     // Un jour de changement d'heure, 6 h ne tombe pas 6 h après minuit.
     fun at(hour: Int) = (day.from + hour.hours).let { it + (hour - clock.local(it).hour).hours }
-    return listOf(AxisHour(stringResource(Res.string.spoken_hour, 0), 0f)) +
+    return listOf(AxisHour(stringResource(Res.string.axis_midnight), 0f)) +
         listOf(6, 12, 18).map { AxisHour("$it", span.at(at(it))) } +
         AxisHour("24", 1f)
 }

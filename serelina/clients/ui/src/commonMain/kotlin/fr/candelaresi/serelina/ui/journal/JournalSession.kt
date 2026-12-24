@@ -15,8 +15,5 @@ internal class JournalSession(
     val groups = JournalGroup.shownWith(person.features)
 
     /** Ce qui s'ajoute après coup : ce qui a une durée (planche H2.12). Les contractions viennent avec C-211. */
-    val addable: List<EventKind> = listOf(EventKind.Sleep, EventKind.Breastfeeding, EventKind.Outing, EventKind.TummyTime).filter { it.code.featureCode in person.features }
+    val addable: List<EventKind> = listOf(EventKind.Sleep, EventKind.Breastfeeding, EventKind.Outing, EventKind.TummyTime).filter { it.feature in person.features }
 }
-
-/** Une sortie est au singulier, sa fonction au pluriel. */
-private val String.featureCode get() = if (this == EventKind.Outing.code) "outings" else this

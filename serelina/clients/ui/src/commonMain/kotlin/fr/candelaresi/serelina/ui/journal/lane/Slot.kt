@@ -1,9 +1,8 @@
-package fr.candelaresi.serelina.ui.journal.slot
+package fr.candelaresi.serelina.ui.journal.lane
 
 import androidx.compose.runtime.Immutable
 import fr.candelaresi.serelina.ui.event.EventKind
-import fr.candelaresi.serelina.ui.journal.day.DaySpan
-import fr.candelaresi.serelina.ui.journal.day.Mark
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -12,8 +11,13 @@ import kotlinx.serialization.Serializable
 /** Le pas des poignées et des roues. Aussi la durée la plus courte qu'on dessine. */
 internal val SlotStep = 5.minutes
 
-/** Ce que montre la frise agrandie, au moins. */
-private val MinZoom = 6.hours
+/** Ce que montre la frise agrandie, au moins : serrée pour une saisie courte, sinon ses deux poignées se cachent. */
+private fun minZoom(length: Duration) = when {
+    length == Duration.ZERO -> 6
+    length < 15.minutes -> 2
+    length < 30.minutes -> 4
+    else -> 6
+}
 
 /**
  * Les heures d'une saisie, pendant qu'on les règle. Aucune heure future, jamais la fin avant le début.
@@ -23,15 +27,21 @@ private val MinZoom = 6.hours
 @Serializable
 @Immutable
 internal data class Slot(val kind: EventKind, val start: Instant, val end: Instant? = null, val running: Boolean = false) {
+    /** Une saisie instantanée : une seule heure. */
+    val single get() = end == null && !running
+
+    /** La durée la plus courte. Une contraction d'une minute ne s'allonge pas toute seule. */
+    private val shortest get() = if (end == null) SlotStep else minOf(SlotStep, end - start)
+
     fun shownEnd(now: Instant): Instant = end ?: if (running) maxOf(start, now) else start
 
     fun startingAt(time: Instant, now: Instant): Slot {
-        val latest = if (end == null) now else end - SlotStep
+        val latest = if (end == null) now else end - shortest
         return copy(start = minOf(time.rounded(), latest))
     }
 
     fun endingAt(time: Instant, now: Instant): Slot =
-        if (end == null) this else copy(end = maxOf(minOf(time.rounded(), now), start + SlotStep))
+        if (end == null) this else copy(end = maxOf(minOf(time.rounded(), now), start + shortest))
 
     /** La même durée, ailleurs. */
     fun movedTo(time: Instant, now: Instant): Slot {
@@ -41,17 +51,16 @@ internal data class Slot(val kind: EventKind, val start: Instant, val end: Insta
         return copy(start = moved, end = moved + length)
     }
 
-    /** Une autre saisie du même type est déjà notée à ces heures-là. */
-    fun overlaps(marks: List<Mark>, now: Instant): Boolean {
-        if (end == null && !running) return false
-        return marks.any { it.kind == kind && it.from < shownEnd(now) && it.end(now) > start }
-    }
+    /** Les autres saisies du même type déjà notées à ces heures-là. */
+    fun overlapped(marks: List<Mark>, now: Instant): List<Mark> =
+        if (single) emptyList() else marks.filter { it.kind == kind && it.from < shownEnd(now) && it.end(now) > start }
 
-    /** Ce que montre la frise agrandie : 6 h, ou plus pour une longue nuit, avec le créneau au milieu. */
+    /** Ce que montre la frise agrandie : 6 h le plus souvent, plus pour une longue nuit, avec le créneau au milieu. */
     fun zoom(now: Instant): DaySpan {
         val shownEnd = shownEnd(now)
         // Pair, pour que les heures écrites dessous tombent juste.
-        val hours = ((shownEnd - start).inWholeHours.toInt() + 3).coerceAtLeast(MinZoom.inWholeHours.toInt()).let { it + it % 2 }
+        val length = shownEnd - start
+        val hours = maxOf(minZoom(length), if (length < 1.hours) 0 else length.inWholeHours.toInt() + 3).let { it + it % 2 }
         val middle = start + (shownEnd - start) / 2
         val from = (middle - hours.hours / 2).let { Instant.fromEpochSeconds(it.epochSeconds - it.epochSeconds.mod(HOUR_SECONDS)) }
         return DaySpan(from, from + hours.hours)
@@ -76,7 +85,7 @@ internal data class Slot(val kind: EventKind, val start: Instant, val end: Insta
         fun suggested(kind: EventKind, marks: List<Mark>, day: DaySpan, now: Instant): Slot {
             val end = if (now < day.to) now.roundedDown() else day.from + 13.hours
             val last = marks.map { it.end(now) }.filter { it <= end - SlotStep }.maxOrNull()
-            return Slot(kind, maxOf(end - 1.hours, last ?: day.from), end)
+            return Slot(kind, maxOf(end - 1.hours, last ?: (end - 1.hours)), end)
         }
     }
 }

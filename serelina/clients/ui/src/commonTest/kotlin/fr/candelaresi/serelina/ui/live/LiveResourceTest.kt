@@ -5,14 +5,14 @@ import fr.candelaresi.serelina.contract.LiveKind
 import fr.candelaresi.serelina.contract.LiveNotice
 import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.api.ApiResult
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LiveResourceTest {

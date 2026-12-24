@@ -20,6 +20,8 @@
     <string name="group_outings">Sorties</string>
     <string name="group_contractions">Contractions</string>
     <!-- Le jour : la liste. -->
+    <!-- Minuit, au début des heures sous une frise. -->
+    <string name="axis_midnight">0\u00A0h</string>
     <string name="journal_empty">Rien noté ce jour-là.</string>
     <string name="journal_empty_today">Rien noté aujourd’hui.</string>
     <string name="journal_empty_filter">Rien de ce type ce jour-là.</string>

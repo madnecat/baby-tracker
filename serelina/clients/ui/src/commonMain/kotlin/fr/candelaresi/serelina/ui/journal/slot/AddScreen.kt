@@ -3,7 +3,9 @@ package fr.candelaresi.serelina.ui.journal.slot
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSerializable
@@ -21,6 +23,7 @@ import fr.candelaresi.serelina.ui.flow.OnDone
 import fr.candelaresi.serelina.ui.flow.OwnsSending
 import fr.candelaresi.serelina.ui.journal.JournalPlace
 import fr.candelaresi.serelina.ui.journal.JournalSession
+import fr.candelaresi.serelina.ui.journal.lane.Slot
 import fr.candelaresi.serelina.ui.log.rememberEntryId
 import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.navigation.Screen
@@ -41,22 +44,26 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import org.jetbrains.compose.resources.stringResource
 
-/** Ajouter une saisie oubliée (planches H3.7 et H2.12). [start] : le créneau dessiné sur une frise, ou proposé. */
+/** Ajouter une saisie oubliée (planches H3.7 et H2.12). */
 @Composable
-internal fun AddScreen(start: Slot, navigator: Navigator, session: JournalSession, place: JournalPlace) {
+internal fun AddScreen(screen: Screen.JournalAdd, navigator: Navigator, session: JournalSession, place: JournalPlace) {
     val now = currentMinute()
-    val id = rememberEntryId()
-    var slot by rememberSerializable(stateSerializer = Slot.serializer()) { mutableStateOf(start) }
+    var slot by rememberSerializable(stateSerializer = Slot.serializer()) { mutableStateOf(screen.slot) }
+    // Un par type : le serveur ne change pas celui d'une saisie.
+    val id = key(slot.kind) { rememberEntryId() }
     var side by rememberSaveable { mutableStateOf<Side?>(null) }
-    val others = session.marksAround(slot, now)
-    val back = { navigator.back(Screen.JournalAdd(start)) }
+    val (others, loading) = session.neighbours(slot, now)
+    val back = { navigator.back(screen) }
+    // Une autre personne est affichée : ce créneau ne la concerne pas.
+    val other = session.person.id != screen.personId
+    LaunchedEffect(other) { if (other) back() }
     OwnsSending(session.changes)
     OnDone(session.changes) { if (it == id) back() }
 
     SlotLayout(
         stringResource(Res.string.journal_add),
         back,
-        lane = { ZoomedLane(stringResource(slot.kind.label), slot, others, adding = true, now) { slot = it } },
+        lane = { ZoomedLane(stringResource(slot.kind.label), slot, others, now, adding = true) { slot = it } },
     ) {
         Text(durationText(slot.shownEnd(now) - slot.start), style = Serelina.type.sheetTitle)
         SlotTimes(slot, place.dateOr(LocalHouseholdClock.current.local(now).date), now) { slot = it }
@@ -67,12 +74,12 @@ internal fun AddScreen(start: Slot, navigator: Navigator, session: JournalSessio
             SingleChoiceChips(Side.entries.map { stringResource(it.tile) }, side?.ordinal, { index -> side = Side.entries[index].takeIf { it != side } })
         }
         Text(stringResource(Res.string.slot_only_lasting), color = Serelina.colors.text2, style = Serelina.type.label)
-        val overlaps = slot.overlaps(others, now)
+        val overlaps = slot.overlapped(others, now).isNotEmpty()
         if (overlaps) OverlapNote(slot.kind)
         NotSavedNote(session.changes.problem)
         EqualRow(Modifier.fillMaxWidth()) {
             SecondaryButton(stringResource(Res.string.log_cancel), back)
-            PrimaryButton(stringResource(Res.string.slot_add), { session.changes.add(id, slot, detailsOf(slot, side)) }, enabled = !overlaps, busy = session.changes.sending)
+            PrimaryButton(stringResource(Res.string.slot_add), { session.changes.add(id, slot, detailsOf(slot, side)) }, enabled = !overlaps && !loading && !other, busy = session.changes.sending)
         }
     }
 }
@@ -81,5 +88,5 @@ internal fun AddScreen(start: Slot, navigator: Navigator, session: JournalSessio
 private fun detailsOf(slot: Slot, side: Side?): JsonObject = buildJsonObject {
     if (slot.kind != EventKind.Breastfeeding || side == null || slot.end == null) return@buildJsonObject
     put("firstSide", side.code)
-    putJsonObject("sides") { put(side.code, (slot.end - slot.start).inWholeSeconds) }
+    putJsonObject("sides") { Side.entries.forEach { put(it.code, if (it == side) (slot.end - slot.start).inWholeSeconds else 0) } }
 }

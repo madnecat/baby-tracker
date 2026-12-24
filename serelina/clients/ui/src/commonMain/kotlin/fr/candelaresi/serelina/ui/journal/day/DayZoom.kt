@@ -19,12 +19,14 @@ import fr.candelaresi.serelina.ui.components.FilterChips
 import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.TextAction
 import fr.candelaresi.serelina.ui.event.kind
+import fr.candelaresi.serelina.ui.journal.JournalDay
 import fr.candelaresi.serelina.ui.journal.JournalGroup
 import fr.candelaresi.serelina.ui.journal.JournalPlace
 import fr.candelaresi.serelina.ui.journal.JournalQuery
 import fr.candelaresi.serelina.ui.journal.JournalSession
+import fr.candelaresi.serelina.ui.journal.lane.DaySpan
+import fr.candelaresi.serelina.ui.journal.lane.Slot
 import fr.candelaresi.serelina.ui.journal.read
-import fr.candelaresi.serelina.ui.journal.slot.Slot
 import fr.candelaresi.serelina.ui.loading.NothingYet
 import fr.candelaresi.serelina.ui.loading.StaleNote
 import fr.candelaresi.serelina.ui.navigation.ListDetail
@@ -60,7 +62,7 @@ internal fun DayZoom(navigator: Navigator, session: JournalSession, place: Journ
     val open = { id: String -> navigator.open(Screen.JournalEntry(id)) }
     val lanes = @Composable {
         if (day.lanes.isNotEmpty()) {
-            LaneCard(day, now, selected = (navigator.current as? Screen.JournalEntry)?.eventId, drawable = session.addable, actions = LaneActions(open) { navigator.open(Screen.JournalAdd(it)) })
+            LaneCard(day, now, selected = (navigator.current as? Screen.JournalEntry)?.eventId, drawable = session.addable, actions = LaneActions(open) { navigator.open(Screen.JournalAdd(session.person.id, it)) })
         }
         Filters(session.groups, place, onPlace)
     }
@@ -113,9 +115,10 @@ private fun DayEntries(navigator: Navigator, session: JournalSession, place: Jou
         LocalScreenContext.current.window == WindowClass.Compact -> list()
         else -> ListCard { list() }
     }
-    val kind = session.addable.find { filter != null && it in filter.kinds } ?: session.addable.firstOrNull()
+    // Filtrée sur ce qui n'a pas de durée, la liste ne propose pas d'ajouter autre chose.
+    val kind = session.addable.find { filter == null || it in filter.kinds }
     if (kind != null) {
-        TextAction(stringResource(Res.string.journal_add), { navigator.open(Screen.JournalAdd(Slot.suggested(kind, day.marks(setOf(kind)), DaySpan(day.from, day.to), now))) }, Modifier.fillMaxWidth(), icon = Res.drawable.ic_plus)
+        TextAction(stringResource(Res.string.journal_add), { navigator.open(Screen.JournalAdd(session.person.id, Slot.suggested(kind, day.marks(setOf(kind)), DaySpan(day.from, day.to), now))) }, Modifier.fillMaxWidth(), icon = Res.drawable.ic_plus)
     }
 }
 

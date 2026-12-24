@@ -43,6 +43,7 @@ import fr.candelaresi.serelina.ui.resources.period_week
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.theme.isLargeText
+import fr.candelaresi.serelina.ui.time.dayAndLongMonth
 import fr.candelaresi.serelina.ui.time.durationText
 import fr.candelaresi.serelina.ui.time.longDate
 import kotlin.math.abs
@@ -92,9 +93,11 @@ internal fun MonthSummaryCard(period: JournalPeriod, month: LocalDate, measure: 
     }
     val notes = listOfNotNull(
         period.previousAverage?.let { comparison(measure, average, it, month.minus(1, DateTimeUnit.MONTH)) },
-        period.longestNight?.let { stringResource(Res.string.month_longest_night, durationText(it.minutes.minutes), it.date.day) },
+        period.longestNight?.let { stringResource(Res.string.month_longest_night, durationText(it.minutes.minutes), dayAndLongMonth(it.date)) },
     )
-    if (notes.isNotEmpty()) CardLabel(notes.joinToString(SEPARATOR))
+    // Dans la colonne étroite de droite, l'une sous l'autre (planche H9.12).
+    if (LocalScreenContext.current.window == WindowClass.Large) notes.forEach { CardLabel(it) }
+    else if (notes.isNotEmpty()) CardLabel(notes.joinToString(SEPARATOR))
 }
 
 private fun perDayInMonth(group: JournalGroup) = when (group) {

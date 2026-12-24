@@ -1,11 +1,14 @@
 package fr.candelaresi.serelina.app.history
 
+import fr.candelaresi.serelina.contract.MedicationNameResponse
 import fr.candelaresi.serelina.contract.SuggestionCard
 import fr.candelaresi.serelina.contract.TimelineSegmentResponse
 import fr.candelaresi.serelina.contract.TrendFigureResponse
 import fr.candelaresi.serelina.contract.TrendSeriesResponse
 import fr.candelaresi.serelina.domain.day.NightRange
 import fr.candelaresi.serelina.domain.display.Suggestion
+import fr.candelaresi.serelina.domain.event.Event
+import fr.candelaresi.serelina.domain.medication.Medication
 import fr.candelaresi.serelina.domain.today.TimelineSegment
 import fr.candelaresi.serelina.domain.trends.TrendFigure
 import fr.candelaresi.serelina.domain.trends.TrendSeries
@@ -19,6 +22,10 @@ internal fun TimelineSegment.toResponse() =
 internal fun TrendSeries.toResponse() = TrendSeriesResponse(key, unit.code, values, average?.let(::oneDecimal))
 
 internal fun TrendFigure.toResponse() = TrendFigureResponse(key, unit.code, value?.let(::oneDecimal))
+
+/** Les noms à écrire à côté des prises de [events]. */
+internal fun medicationNames(medications: List<Medication>, events: List<Event>) =
+    medications.filter { m -> events.any { it.medicationId == m.id } }.map { MedicationNameResponse(it.id.toString(), it.name, it.presetKey) }
 
 internal fun oneDecimal(x: Double): Double = Math.round(x * 10) / 10.0
 

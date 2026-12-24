@@ -32,6 +32,7 @@ import fr.candelaresi.serelina.ui.components.Card
 import fr.candelaresi.serelina.ui.components.insetSurface
 import fr.candelaresi.serelina.ui.event.SEPARATOR
 import fr.candelaresi.serelina.ui.journal.JournalGroup
+import fr.candelaresi.serelina.ui.journal.lane.of
 import fr.candelaresi.serelina.ui.navigation.LocalScreenContext
 import fr.candelaresi.serelina.ui.navigation.WindowClass
 import fr.candelaresi.serelina.ui.resources.Res
@@ -40,7 +41,6 @@ import fr.candelaresi.serelina.ui.resources.days_short
 import fr.candelaresi.serelina.ui.resources.month_bar_diapers
 import fr.candelaresi.serelina.ui.resources.month_bar_feeds
 import fr.candelaresi.serelina.ui.resources.month_bar_sleep
-import fr.candelaresi.serelina.ui.theme.DataColors
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Sizes
@@ -129,18 +129,12 @@ private fun DayCell(
         )
         if (value != null && value > 0) {
             val height = (size.bar * (value.toFloat() / highest)).coerceAtLeast(2.dp)
-            Box(Modifier.padding(horizontal = Space.xs).width(size.barWidth).height(height).background(colorOf(measure, colors.data), BarShape))
+            Box(Modifier.padding(horizontal = Space.xs).width(size.barWidth).height(height).background(colors.data.of(measure.kinds.first()), BarShape))
         }
     }
 }
 
 private val BarShape = RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp, bottomStart = 1.dp, bottomEnd = 1.dp)
-
-private fun colorOf(measure: JournalGroup, data: DataColors) = when (measure) {
-    JournalGroup.Sleep -> data.sleep
-    JournalGroup.Feeds -> data.feeding
-    else -> data.diaper
-}
 
 private fun legendOf(measure: JournalGroup) = when (measure) {
     JournalGroup.Sleep -> Res.string.month_bar_sleep

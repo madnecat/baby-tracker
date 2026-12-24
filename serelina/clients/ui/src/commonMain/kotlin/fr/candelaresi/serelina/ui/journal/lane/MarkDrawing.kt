@@ -1,4 +1,4 @@
-package fr.candelaresi.serelina.ui.journal.day
+package fr.candelaresi.serelina.ui.journal.lane
 
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -7,6 +7,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.components.hatch
@@ -19,6 +20,19 @@ import fr.candelaresi.serelina.ui.theme.DataColors
 /** Une saisie plus courte ne se verrait pas. */
 private val MinBarWidth = 2.dp
 
+/** Assez pour deux hachures : une sortie qui vient de commencer. */
+private val MinOutingWidth = 8.dp
+
+/** La couleur d'une saisie, la même partout dans le Journal. */
+internal fun DataColors.of(kind: EventKind): Color = when (kind) {
+    EventKind.Sleep -> sleep
+    EventKind.Breastfeeding -> feeding
+    EventKind.Bottle -> bottle
+    EventKind.Diaper -> diaper
+    EventKind.Outing -> outing
+    EventKind.TummyTime, EventKind.Contraction, EventKind.Medication, EventKind.Temperature -> other
+}
+
 /**
  * Dessine une saisie de [from] à [to], sur toute la hauteur moins [inset]. Un repas est un trait à son début : sa durée
  * est dans la liste.
@@ -30,12 +44,13 @@ internal fun DrawScope.drawMark(kind: EventKind, from: Float, to: Float, data: D
     when (kind) {
         EventKind.Sleep -> bar(data.sleep, from, top, width, height, corner)
         EventKind.TummyTime, EventKind.Contraction -> bar(data.other, from, top, width, height, corner)
-        EventKind.Outing -> hatch(data.outing, Offset(from, top), Size(width, height))
+        EventKind.Outing -> hatch(data.outing, Offset(from, top), Size(maxOf(width, MinOutingWidth.toPx()), height))
         EventKind.Breastfeeding -> feed(data.feeding, from, top, height)
         EventKind.Bottle -> feed(data.bottle, from, top, height)
         EventKind.Diaper -> drawCircle(data.diaper, 4.dp.toPx(), Offset(from, center.y))
-        // Sans frise : ils restent dans la liste.
-        EventKind.Medication, EventKind.Temperature -> Unit
+        // Sans frise dans le jour : seulement sous la poignée qui règle leur heure.
+        EventKind.Medication -> drawDiamond(data.other, Offset(from, center.y), 4.dp)
+        EventKind.Temperature -> drawCircle(data.other, 4.dp.toPx(), Offset(from, center.y))
     }
 }
 
@@ -45,6 +60,11 @@ private fun DrawScope.bar(color: Color, x: Float, top: Float, width: Float, heig
 private fun DrawScope.feed(color: Color, x: Float, top: Float, height: Float) {
     val width = 3.dp.toPx()
     drawRoundRect(color, Offset(x - width / 2, top), Size(width, height), CornerRadius(width / 2))
+}
+
+/** Le losange d'un médicament. */
+internal fun DrawScope.drawDiamond(color: Color, at: Offset, reach: Dp) = rotate(45f, at) {
+    reach.toPx().let { drawRect(color, at - Offset(it, it), Size(it * 2, it * 2)) }
 }
 
 /** Où tombe une saisie dans la largeur, avec ce qu'il faut de place à un repas ou une couche. */

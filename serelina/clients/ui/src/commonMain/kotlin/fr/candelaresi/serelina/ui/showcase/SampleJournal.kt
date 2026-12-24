@@ -25,7 +25,7 @@ import fr.candelaresi.serelina.ui.journal.JournalGroup
 import fr.candelaresi.serelina.ui.journal.JournalQuery
 import fr.candelaresi.serelina.ui.journal.JournalReader
 import fr.candelaresi.serelina.ui.journal.JournalSession
-import fr.candelaresi.serelina.ui.journal.slot.Slot
+import fr.candelaresi.serelina.ui.journal.lane.Slot
 import fr.candelaresi.serelina.ui.live.Resource
 import fr.candelaresi.serelina.ui.time.HouseholdClock
 import kotlin.time.Duration.Companion.minutes
@@ -140,7 +140,7 @@ internal class SampleJournal(private val person: MePerson, private val clock: Ho
 
     private fun week(query: JournalQuery.Week): JournalPeriodResponse {
         val dates = List(7) { query.monday.plus(it, DateTimeUnit.DAY) }
-        val (lasting, instant) = query.groups.partition { it == JournalGroup.Sleep || it == JournalGroup.Outings || it == JournalGroup.TummyTime }
+        val (lasting, instant) = query.groups.partition { group -> group.kinds.first().lasts }
         val columns = dates.map { date ->
             val dots = instant.flatMap { segments(date, it) }.sortedBy { it.from }.fold(emptyList<List<TimelineSegmentResponse>>()) { groups, segment ->
                 val near = groups.lastOrNull()?.takeIf { Instant.parse(segment.from) - Instant.parse(it.last().from) < NEAR }

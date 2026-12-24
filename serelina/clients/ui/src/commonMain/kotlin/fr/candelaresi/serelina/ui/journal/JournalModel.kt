@@ -13,12 +13,14 @@ import fr.candelaresi.serelina.ui.live.LiveResource
 import fr.candelaresi.serelina.ui.live.LiveUpdates
 import fr.candelaresi.serelina.ui.live.Resource
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /** Une fenêtre recréée ou un aller-retour dans le détail ne recharge rien. */
 private val KEEP_FOLLOWING = 5.seconds
@@ -59,7 +61,7 @@ internal class JournalModel(private val api: SerelinaApi, private val live: Live
     }
 
     /** Après une écriture : relit ce qui est affiché, et attend la réponse. */
-    suspend fun refresh() = followed.toList().forEach { it.refresh() }
+    suspend fun refresh() = coroutineScope { followed.toList().forEach { launch { it.refresh() } } }
 
     override fun retry() {
         missed = null

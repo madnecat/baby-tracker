@@ -30,13 +30,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.components.Card
-import fr.candelaresi.serelina.ui.journal.day.DaySpan
+import fr.candelaresi.serelina.ui.journal.lane.DaySpan
 import fr.candelaresi.serelina.ui.navigation.LocalScreenContext
 import fr.candelaresi.serelina.ui.navigation.WindowClass
 import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.axis_midnight
 import fr.candelaresi.serelina.ui.resources.days_letter
 import fr.candelaresi.serelina.ui.resources.days_short
-import fr.candelaresi.serelina.ui.resources.spoken_hour
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Space
@@ -98,7 +98,7 @@ private fun spanOf(date: LocalDate, zone: TimeZone) = DaySpan(date.atStartOfDayI
 /** « 0 h », 6, 12, 18, 24, de haut en bas. */
 @Composable
 private fun Hours(height: Dp) = Box(Modifier.width(HoursWidth * LocalDensity.current.fontScale.coerceAtLeast(1f)).padding(vertical = Space.xs).height(height).clearAndSetSemantics {}) {
-    listOf(stringResource(Res.string.spoken_hour, 0), "6", "12", "18", "24").forEachIndexed { index, text ->
+    listOf(stringResource(Res.string.axis_midnight), "6", "12", "18", "24").forEachIndexed { index, text ->
         // La première commence en haut, la dernière finit en bas, les autres sont en face de leur heure.
         val align = when (index) {
             0 -> Alignment.Top

@@ -29,6 +29,9 @@ import fr.candelaresi.serelina.ui.components.Wheel
 import fr.candelaresi.serelina.ui.components.WheelMargin
 import fr.candelaresi.serelina.ui.components.insetSurface
 import fr.candelaresi.serelina.ui.event.SEPARATOR
+import fr.candelaresi.serelina.ui.journal.lane.Slot
+import fr.candelaresi.serelina.ui.journal.lane.SlotStep
+import fr.candelaresi.serelina.ui.journal.lane.rounded
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.entry_time
 import fr.candelaresi.serelina.ui.resources.slot_end
@@ -54,8 +57,7 @@ private val WheelReach = 12.hours
 @Composable
 internal fun SlotTimes(slot: Slot, day: LocalDate, now: Instant, onChange: (Slot) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
     var open by rememberSaveable { mutableStateOf<Edge?>(null) }
-    val single = slot.end == null && !slot.running
-    val startName = stringResource(if (single) Res.string.entry_time else Res.string.slot_start)
+    val startName = stringResource(if (slot.single) Res.string.entry_time else Res.string.slot_start)
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
         TimeBox(startName, slot.start, day, open == Edge.Start) { open = Edge.Start.takeIf { open != it } }
         if (slot.end != null) TimeBox(stringResource(Res.string.slot_end), slot.end, day, open == Edge.End) { open = Edge.End.takeIf { open != it } }

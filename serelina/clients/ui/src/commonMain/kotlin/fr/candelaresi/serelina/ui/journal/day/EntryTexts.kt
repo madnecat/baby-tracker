@@ -6,6 +6,7 @@ import fr.candelaresi.serelina.contract.MedicationNameResponse
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.SEPARATOR
 import fr.candelaresi.serelina.ui.event.Side
+import fr.candelaresi.serelina.ui.event.chrono
 import fr.candelaresi.serelina.ui.event.contents
 import fr.candelaresi.serelina.ui.event.duration
 import fr.candelaresi.serelina.ui.event.end
@@ -33,6 +34,11 @@ import org.jetbrains.compose.resources.stringResource
 internal fun entryName(event: EventResponse, medications: List<MedicationNameResponse>, duringOuting: Boolean): String =
     if (duringOuting && event.kind == EventKind.Sleep) stringResource(Res.string.journal_stroller_sleep) else eventName(event, medications)
 
+/** « Tétée · 27 min », en tête de son détail. */
+@Composable
+internal fun entryTitle(event: EventResponse, medications: List<MedicationNameResponse>, now: Instant): String =
+    listOfNotNull(eventName(event, medications), mainDetail(event, now)).joinToString(SEPARATOR)
+
 /** « 27 min · gauche puis droite », « 120 ml · lait infantile », « 2 h · en cours ». [since] : le début du jour affiché. */
 @Composable
 internal fun entryDetail(event: EventResponse, since: Instant, now: Instant, besideOuting: Boolean = false): String? = listOfNotNull(
@@ -46,15 +52,12 @@ internal fun entryDetail(event: EventResponse, since: Instant, now: Instant, bes
 /** Ce qu'une saisie dit d'abord : sa durée si elle en a une, sinon sa mesure. */
 @Composable
 internal fun mainDetail(event: EventResponse, now: Instant): String? = when {
-    event.kind !in LastingKinds -> eventDetail(event)
-    event.end == null -> stringResource(Res.string.entry_still_running, durationText((now - event.start).coerceAtLeast(kotlin.time.Duration.ZERO)))
+    event.kind?.lasts != true -> eventDetail(event)
+    event.end == null -> stringResource(Res.string.entry_still_running, durationText(event.chrono.at(now)))
     // Une contraction se compte en secondes.
     event.kind == EventKind.Contraction -> eventDetail(event)
     else -> event.duration?.let { durationText(it) }
 }
-
-/** Les types qui durent : ils ont un début et une fin. */
-internal val LastingKinds = setOf(EventKind.Breastfeeding, EventKind.Sleep, EventKind.Outing, EventKind.TummyTime, EventKind.Contraction)
 
 /** « gauche », « gauche puis droite ». `null` : une ancienne tétée, notée sans côté. */
 @Composable

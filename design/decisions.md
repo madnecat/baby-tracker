@@ -81,6 +81,8 @@
 - (C-207) Détail : rien ne part sans « Enregistrer », qui n'apparaît que si quelque chose a changé. Les côtés, les pauses et le lieu d'une sortie se lisent sans se changer.
 - (C-207) Supprimer demande une confirmation, au lieu d'un « Annuler » après coup : remettre la saisie perdrait son auteur et ses pauses.
 - (C-207) Semaine et mois : sur téléphone, toucher un jour l'ouvre ; en tablette et au-delà, il montre ses chiffres et « ouvrir le jour ». Les barres du mois partent de zéro.
+- (C-207) Filtrée sur les couches ou les médicaments, la liste ne propose pas « Ajouter après coup » : ils n'ont pas de durée.
+- (C-207) Tablette et ordinateur : pas de date au-dessus du titre, elle est déjà dans la ligne des flèches. « Cette semaine » n'a pas la plus longue nuit, que l'API ne donne que pour le mois.
 - (C-207) Fiche d'un parent : le jour seulement, sans frises.
 - (C-207) Aujourd'hui : « Résumé de la nuit » ouvre le Journal filtré sur le sommeil ; « Dernières fois » et « Dernières 24 h » ouvrent le Journal du jour.
 

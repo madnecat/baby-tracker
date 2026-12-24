@@ -44,6 +44,8 @@
         <item>déc.</item>
     </string-array>
     <!-- Pour « Mercredi 2 septembre » (HouseholdTime.kt). -->
+    <!-- Le premier du mois, devant son nom : « 1er décembre ». -->
+    <string name="day_first">1er</string>
     <string-array name="days_long">
         <item>Lundi</item>
         <item>Mardi</item>

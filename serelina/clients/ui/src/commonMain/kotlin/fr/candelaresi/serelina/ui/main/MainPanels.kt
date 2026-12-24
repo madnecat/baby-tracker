@@ -3,6 +3,7 @@ package fr.candelaresi.serelina.ui.main
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import fr.candelaresi.serelina.ui.child.childSex
 import fr.candelaresi.serelina.ui.journal.JournalPlace
 import fr.candelaresi.serelina.ui.journal.entry.RemoveEntrySheet
 import fr.candelaresi.serelina.ui.navigation.Navigator

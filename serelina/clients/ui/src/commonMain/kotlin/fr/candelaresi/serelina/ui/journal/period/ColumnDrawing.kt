@@ -6,11 +6,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.components.hatch
 import fr.candelaresi.serelina.ui.event.EventKind
-import fr.candelaresi.serelina.ui.journal.day.DaySpan
+import fr.candelaresi.serelina.ui.journal.lane.DaySpan
+import fr.candelaresi.serelina.ui.journal.lane.drawDiamond
+import fr.candelaresi.serelina.ui.journal.lane.of
 import fr.candelaresi.serelina.ui.theme.DataColors
 import fr.candelaresi.serelina.ui.theme.Sizes
 import kotlin.time.Instant
@@ -20,7 +21,7 @@ import kotlin.time.Instant
 /** Une saisie plus courte ne se verrait pas. */
 private val MinHeight = 2.dp
 
-/** Ce qui dure. Un repas n'est qu'un trait : il est avec les points ([drawDot]). */
+/** Ce qui dure. Une tétée n'est qu'un trait, comme un biberon, qui est avec les points ([drawDot]). */
 internal fun DrawScope.drawColumnMarks(column: WeekColumn, span: DaySpan, now: Instant, data: DataColors) {
     // Le sommeil d'abord : le reste se pose dessus.
     column.marks.sortedByDescending { it.kind == EventKind.Sleep }.forEach { mark ->
@@ -32,7 +33,7 @@ internal fun DrawScope.drawColumnMarks(column: WeekColumn, span: DaySpan, now: I
             // Au bord, pour laisser voir un sommeil en poussette.
             EventKind.Outing -> hatch(data.outing, Offset(size.width - 6.dp.toPx(), top), Size(5.dp.toPx(), height))
             EventKind.TummyTime, EventKind.Contraction -> drawRoundRect(data.other, Offset(size.width * 0.3f, top), Size(size.width * 0.4f, height), CornerRadius(2.dp.toPx()))
-            EventKind.Breastfeeding, EventKind.Bottle -> line(top, if (mark.kind == EventKind.Bottle) data.bottle else data.feeding)
+            EventKind.Breastfeeding -> line(top, data.feeding)
             else -> Unit
         }
     }
@@ -57,29 +58,20 @@ internal fun DrawScope.drawDot(dot: Dot, span: DaySpan, data: DataColors, fill: 
     drawRoundRect(outline, Offset(center.x - width / 2, top), Size(width, height), corner, Stroke(Sizes.hairline.toPx()))
     dot.kinds.forEachIndexed { index, kind ->
         val x = center.x + gap * (index - (dot.kinds.size - 1) / 2f)
-        drawCircle(colorOf(kind, data), 2.5.dp.toPx(), Offset(x, top + height / 2))
+        drawCircle(data.of(kind), 2.5.dp.toPx(), Offset(x, top + height / 2))
     }
 }
 
 private fun DrawScope.drawSign(kind: EventKind, at: Offset, data: DataColors) = when (kind) {
-    EventKind.Breastfeeding, EventKind.Bottle -> line(at.y, colorOf(kind, data))
-    EventKind.Medication, EventKind.Temperature -> rotate(45f, at) { 2.5.dp.toPx().let { drawRect(data.other, at - Offset(it, it), Size(it * 2, it * 2)) } }
-    else -> drawCircle(colorOf(kind, data), 3.dp.toPx(), at)
+    EventKind.Bottle -> line(at.y, data.bottle)
+    EventKind.Medication -> drawDiamond(data.other, at, 2.5.dp)
+    else -> drawCircle(data.of(kind), 3.dp.toPx(), at)
 }
 
 private fun DrawScope.line(y: Float, color: Color) {
     val side = 6.dp.toPx()
     val height = 2.dp.toPx()
     drawRoundRect(color, Offset(side, y - height / 2), Size(size.width - 2 * side, height), CornerRadius(height / 2))
-}
-
-private fun colorOf(kind: EventKind, data: DataColors) = when (kind) {
-    EventKind.Sleep -> data.sleep
-    EventKind.Breastfeeding -> data.feeding
-    EventKind.Bottle -> data.bottle
-    EventKind.Diaper -> data.diaper
-    EventKind.Outing -> data.outing
-    else -> data.other
 }
 
 /** Le trait de « maintenant », qui dépasse de la colonne. */

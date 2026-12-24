@@ -1,11 +1,8 @@
-package fr.candelaresi.serelina.ui.journal.slot
+package fr.candelaresi.serelina.ui.journal.lane
 
 import fr.candelaresi.serelina.ui.event.EventKind
-import fr.candelaresi.serelina.ui.journal.day.DaySpan
-import fr.candelaresi.serelina.ui.journal.day.Mark
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
@@ -29,6 +26,13 @@ class SlotTest {
     }
 
     @Test
+    fun une_contraction_d_une_minute_ne_s_allonge_pas_toute_seule() {
+        val short = Slot(EventKind.Contraction, at("10:02"), at("10:03"))
+        assertEquals(at("10:03"), short.startingAt(at("10:00"), Now).end)
+        assertEquals(at("10:03"), short.endingAt(at("10:00"), Now).end)
+    }
+
+    @Test
     fun rien_ne_finit_apres_maintenant() {
         assertEquals(Now, slot.endingAt(at("18:00"), Now).end)
         val moved = slot.movedTo(at("18:00"), Now)
@@ -39,11 +43,11 @@ class SlotTest {
 
     @Test
     fun se_toucher_n_est_pas_se_chevaucher() {
-        assertFalse(Slot(EventKind.Sleep, at("12:00"), at("13:00")).overlaps(listOf(Nap), Now))
-        assertTrue(Slot(EventKind.Sleep, at("12:00"), at("13:05")).overlaps(listOf(Nap), Now))
+        assertTrue(Slot(EventKind.Sleep, at("12:00"), at("13:00")).overlapped(listOf(Nap), Now).isEmpty())
+        assertEquals(listOf(Nap), Slot(EventKind.Sleep, at("12:00"), at("13:05")).overlapped(listOf(Nap), Now))
         // Un autre type a le droit : dormir pendant une sortie.
-        assertFalse(Slot(EventKind.Outing, at("12:00"), at("13:05")).overlaps(listOf(Nap), Now))
-        assertTrue(Slot(EventKind.Sleep, at("12:00"), running = true).overlaps(listOf(Nap), Now))
+        assertTrue(Slot(EventKind.Outing, at("12:00"), at("13:05")).overlapped(listOf(Nap), Now).isEmpty())
+        assertEquals(listOf(Nap), Slot(EventKind.Sleep, at("12:00"), running = true).overlapped(listOf(Nap), Now))
     }
 
     @Test
@@ -70,6 +74,7 @@ class SlotTest {
     @Test
     fun sans_rien_dessiner_on_propose_la_derniere_heure() {
         assertEquals(Slot(EventKind.Sleep, at("15:00"), at("16:00")), Slot.suggested(EventKind.Sleep, emptyList(), Day, Now))
+        assertEquals(1.hours, Slot.suggested(EventKind.Sleep, emptyList(), Day, Day.from + 3.minutes).let { it.end!! - it.start })
         val short = Nap.copy(to = at("15:20"))
         assertEquals(at("15:20"), Slot.suggested(EventKind.Sleep, listOf(short), Day, Now).start)
         assertEquals(at("13:00"), Slot.suggested(EventKind.Sleep, emptyList(), Day, Now + 24.hours).end)

@@ -3,6 +3,7 @@ package fr.candelaresi.serelina.ui.journal.slot
 import fr.candelaresi.serelina.contract.ApiJson
 import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.ui.event.EventKind
+import fr.candelaresi.serelina.ui.journal.lane.Slot
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

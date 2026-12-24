@@ -14,27 +14,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.candelaresi.serelina.ui.child.LocalChildSex
+import fr.candelaresi.serelina.ui.child.childSex
 import fr.candelaresi.serelina.ui.components.Appearing
 import fr.candelaresi.serelina.ui.components.ButtonSize
 import fr.candelaresi.serelina.ui.components.Card
+import fr.candelaresi.serelina.ui.components.EqualRow
 import fr.candelaresi.serelina.ui.components.SecondaryButton
 import fr.candelaresi.serelina.ui.components.TextAction
-import fr.candelaresi.serelina.ui.event.SEPARATOR
 import fr.candelaresi.serelina.ui.event.eventName
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.flow.OnDone
 import fr.candelaresi.serelina.ui.flow.OwnsSending
 import fr.candelaresi.serelina.ui.flow.SaveButton
+import fr.candelaresi.serelina.ui.journal.JournalDay
 import fr.candelaresi.serelina.ui.journal.JournalGroup
 import fr.candelaresi.serelina.ui.journal.JournalPlace
 import fr.candelaresi.serelina.ui.journal.JournalSession
-import fr.candelaresi.serelina.ui.journal.day.JournalDay
 import fr.candelaresi.serelina.ui.journal.day.LaneCard
-import fr.candelaresi.serelina.ui.journal.day.LastingKinds
-import fr.candelaresi.serelina.ui.journal.day.mainDetail
+import fr.candelaresi.serelina.ui.journal.day.entryTitle
 import fr.candelaresi.serelina.ui.journal.shownDay
 import fr.candelaresi.serelina.ui.loading.NothingYet
-import fr.candelaresi.serelina.ui.main.childSex
 import fr.candelaresi.serelina.ui.navigation.AppScreen
 import fr.candelaresi.serelina.ui.navigation.BackLink
 import fr.candelaresi.serelina.ui.navigation.LocalInSidePane
@@ -85,10 +84,10 @@ private fun Entry(editing: EntryEditing, day: JournalDay, navigator: Navigator, 
     val group = kind?.let(JournalGroup::of)
     if (group != null && group != JournalGroup.Medication && !LocalInSidePane.current) LaneCard(day, now, selected = event.id, only = group)
     Card(Modifier.fillMaxWidth()) {
-        val title = listOfNotNull(eventName(event, day.medications), mainDetail(editing.edits.shown, now)).joinToString(SEPARATOR)
+        val title = entryTitle(editing.edits.shown, day.medications, now)
         var typed by remember { mutableStateOf(true) }
         OwnsSending(session.changes)
-        OnDone(session.changes) { if (it == event.id) editing.clear() }
+        OnDone(session.changes) { if (it == event.id) editing.saved() }
         Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
             EntryHeading(title, event, authors[event.enteredBy])
             EntryFacts(event)
@@ -96,18 +95,22 @@ private fun Entry(editing: EntryEditing, day: JournalDay, navigator: Navigator, 
             // Rien ne part sans « Enregistrer », qui n'apparaît que s'il y a quelque chose à enregistrer.
             Appearing(Unit.takeIf { editing.edits.any }) {
                 Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
-                    SaveButton(session.changes, { session.changes.change(event.id, editing.edits.toRequest()) }, enabled = typed)
+                    SaveButton(session.changes, { session.changes.change(event.id, editing.send()) }, enabled = typed)
                 }
             }
-            if (kind != null) {
-                SecondaryButton(
-                    stringResource(if (kind in LastingKinds) Res.string.entry_change_hours else Res.string.entry_change_time),
-                    { navigator.open(Screen.JournalHours(event.id)) },
-                    Modifier.fillMaxWidth(),
-                    ButtonSize.Card,
-                )
+            val changeHours = { navigator.open(Screen.JournalHours(event.id)) }
+            val remove = { navigator.openPanel(Panel.RemoveEntry(event.id, event.personId)) }
+            val hours = kind?.let { stringResource(if (it.lasts) Res.string.entry_change_hours else Res.string.entry_change_time) }
+            if (LocalInSidePane.current) {
+                // Côte à côte (planche H9.9).
+                EqualRow(Modifier.fillMaxWidth()) {
+                    if (hours != null) SecondaryButton(hours, changeHours, size = ButtonSize.Card)
+                    SecondaryButton(stringResource(Res.string.entry_remove), remove, size = ButtonSize.Card)
+                }
+            } else {
+                if (hours != null) SecondaryButton(hours, changeHours, Modifier.fillMaxWidth(), ButtonSize.Card)
+                TextAction(stringResource(Res.string.entry_remove), remove, Modifier.fillMaxWidth(), icon = Res.drawable.ic_trash_2)
             }
-            TextAction(stringResource(Res.string.entry_remove), { navigator.openPanel(Panel.RemoveEntry(event.id, event.personId)) }, Modifier.fillMaxWidth(), icon = Res.drawable.ic_trash_2)
         }
     }
 }

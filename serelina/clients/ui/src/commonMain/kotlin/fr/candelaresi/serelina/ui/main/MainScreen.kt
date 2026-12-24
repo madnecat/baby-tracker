@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.runtime.setValue
 import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.ui.api.with
+import fr.candelaresi.serelina.ui.child.childSex
 import fr.candelaresi.serelina.ui.components.TimerKind
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.Side
@@ -109,7 +110,7 @@ internal fun MainScreen(
                     Screen.EditCards -> EditCardsScreen(data.cards, data.cardsProblem, actions.onCards, actions.onRetryCards) { navigator.back(screen) }
                     is Screen.JournalEntry -> EntryScreen(screen.eventId, navigator, data.journal, journal)
                     is Screen.JournalHours -> HoursScreen(screen.eventId, navigator, data.journal, journal)
-                    is Screen.JournalAdd -> AddScreen(screen.slot, navigator, data.journal, journal)
+                    is Screen.JournalAdd -> AddScreen(screen, navigator, data.journal, journal)
                     is Screen.Member -> MemberScreen(screen.index) { navigator.back(screen) }
                     Screen.Settings -> SettingsScreen(settings, navigator)
                 }

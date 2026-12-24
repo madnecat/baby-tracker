@@ -37,8 +37,8 @@ private val TouchBleed = 9.dp
 
 /** Les pastilles d'un filtre, plus petites que celles d'une saisie (planches H3.1 à H3.4). Une ligne, qui défile. */
 @Composable
-internal fun FilterChips(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) =
-    Row(modifier.horizontalScroll(rememberScrollState()).selectableGroup(), Arrangement.spacedBy(6.dp), content = content)
+internal fun FilterChips(content: @Composable RowScope.() -> Unit) =
+    Row(Modifier.horizontalScroll(rememberScrollState()).selectableGroup(), Arrangement.spacedBy(6.dp), content = content)
 
 /** [several] : plusieurs pastilles peuvent être choisies ; une coche le dit. */
 @Composable

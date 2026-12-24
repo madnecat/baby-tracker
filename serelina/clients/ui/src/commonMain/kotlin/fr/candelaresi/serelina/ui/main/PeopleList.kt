@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.ui.child.ChildSex
+import fr.candelaresi.serelina.ui.child.childSex
 import fr.candelaresi.serelina.ui.components.Avatar
 import fr.candelaresi.serelina.ui.components.AvatarSize
 import fr.candelaresi.serelina.ui.components.Icon

@@ -7,6 +7,7 @@ import fr.candelaresi.serelina.ui.event.firstSide
 import fr.candelaresi.serelina.ui.event.sidesGiven
 import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.event.timeOn
+import fr.candelaresi.serelina.ui.journal.lane.Slot
 import kotlin.time.Duration
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject

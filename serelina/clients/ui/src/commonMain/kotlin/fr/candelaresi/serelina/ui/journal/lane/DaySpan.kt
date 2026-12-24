@@ -1,4 +1,4 @@
-package fr.candelaresi.serelina.ui.journal.day
+package fr.candelaresi.serelina.ui.journal.lane
 
 import androidx.compose.runtime.Immutable
 import kotlin.time.Instant

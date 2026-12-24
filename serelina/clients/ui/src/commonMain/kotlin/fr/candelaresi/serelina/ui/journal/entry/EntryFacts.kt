@@ -33,7 +33,6 @@ import fr.candelaresi.serelina.ui.event.pauseTime
 import fr.candelaresi.serelina.ui.event.sidesGiven
 import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.event.timeOn
-import fr.candelaresi.serelina.ui.journal.day.LastingKinds
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.entry_first_side
 import fr.candelaresi.serelina.ui.resources.entry_hours
@@ -88,7 +87,7 @@ private fun dayTimeText(time: Instant, unlessOn: Instant): String {
 @Composable
 internal fun EntryFacts(event: EventResponse) = Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
     Column {
-        val lasts = event.kind in LastingKinds
+        val lasts = event.kind?.lasts == true
         Fact(stringResource(if (lasts) Res.string.entry_hours else Res.string.entry_time), hoursText(event, lasts))
         if (event.pauseTime > Duration.ZERO) Fact(stringResource(Res.string.entry_pauses), durationText(event.pauseTime))
         event.location?.let { Fact(stringResource(Res.string.entry_location), it) }

@@ -1,9 +1,9 @@
 package fr.candelaresi.serelina.app.journal
 
 import fr.candelaresi.serelina.app.event.toResponse
+import fr.candelaresi.serelina.app.history.medicationNames
 import fr.candelaresi.serelina.app.history.oneDecimal
 import fr.candelaresi.serelina.app.history.toResponse
-import fr.candelaresi.serelina.app.today.toNames
 import fr.candelaresi.serelina.contract.JournalColumnResponse
 import fr.candelaresi.serelina.contract.JournalDayResponse
 import fr.candelaresi.serelina.contract.JournalDotResponse
@@ -32,7 +32,7 @@ internal fun journalDayView(day: JournalDay, rows: List<EventRow>, medications: 
         outings = day.outings?.map { it.toResponse() },
         entries = day.entries.mapNotNull { e -> byId[e.event.id]?.let { JournalEntryResponse(it.toResponse(), e.duringOuting?.toString()) } },
         summary = day.summary.map { it.toResponse() },
-        medicationNames = medications.filter { m -> day.entries.any { it.event.medicationId == m.id } }.toNames(),
+        medicationNames = medicationNames(medications, day.entries.map { it.event }),
     )
 }
 

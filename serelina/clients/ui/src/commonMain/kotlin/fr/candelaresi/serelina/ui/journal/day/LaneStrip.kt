@@ -1,7 +1,6 @@
 package fr.candelaresi.serelina.ui.journal.day
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -23,7 +23,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.event.EventKind
-import fr.candelaresi.serelina.ui.journal.slot.Slot
+import fr.candelaresi.serelina.ui.journal.lane.DaySpan
+import fr.candelaresi.serelina.ui.journal.lane.Mark
+import fr.candelaresi.serelina.ui.journal.lane.Slot
+import fr.candelaresi.serelina.ui.journal.lane.boundsOf
+import fr.candelaresi.serelina.ui.journal.lane.drawMark
+import fr.candelaresi.serelina.ui.journal.lane.drawSelection
+import fr.candelaresi.serelina.ui.journal.lane.horizontalDrags
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Sizes
 import kotlin.math.abs
@@ -56,7 +62,7 @@ internal fun LaneStrip(marks: List<Mark>, span: DaySpan, now: Instant, selected:
 }
 
 /** Le créneau en train d'être dessiné : en pointillés, rien n'est encore noté. */
-private fun DrawScope.drawDraft(from: Float, to: Float, color: androidx.compose.ui.graphics.Color) {
+private fun DrawScope.drawDraft(from: Float, to: Float, color: Color) {
     val dash = 4.dp.toPx()
     drawRoundRect(color.copy(alpha = 0.12f), Offset(from, 0f), Size(to - from, size.height), CornerRadius(dash))
     drawRoundRect(color, Offset(from, 0f), Size(to - from, size.height), CornerRadius(dash), Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(dash, dash / 2))))
@@ -84,16 +90,15 @@ private fun Modifier.laneTouch(marks: List<Mark>, span: DaySpan, now: Instant, d
             slot = value
             onDraft(value)
         }
-        detectHorizontalDragGestures(
-            onDragStart = { from = span.timeAt(it.x / size.width) },
-            onDragEnd = {
+        horizontalDrags(
+            onStart = { from = span.timeAt(it / size.width) },
+            onEnd = {
                 slot?.let { currentActions.onDraw(it) }
                 show(null)
             },
-            onDragCancel = { show(null) },
-        ) { change, _ ->
-            change.consume()
-            show(Slot.drawn(draws, from, span.timeAt(change.position.x / size.width), currentMarks, span, currentNow))
+            onCancel = { show(null) },
+        ) { x ->
+            show(Slot.drawn(draws, from, span.timeAt(x / size.width), currentMarks, span, currentNow))
         }
     }
 }

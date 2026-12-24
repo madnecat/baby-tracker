@@ -18,12 +18,13 @@ import fr.candelaresi.serelina.ui.resources.diaper_consistency
 import fr.candelaresi.serelina.ui.theme.Space
 import org.jetbrains.compose.resources.stringResource
 
-/** Ce qu'il y a dans la couche (planche H2.7). La consistance ne se demande que s'il y a des selles. */
+/** Ce qu'il y a dans la couche (planche H2.7). La consistance ne se demande que s'il y a des selles. [chips] : en pastilles, dans un volet étroit. */
 @Composable
-internal fun DiaperChoices(diaper: Diaper?, onDiaper: (Diaper) -> Unit, consistency: Consistency?, onConsistency: (Consistency?) -> Unit) =
+internal fun DiaperChoices(diaper: Diaper?, onDiaper: (Diaper) -> Unit, consistency: Consistency?, onConsistency: (Consistency?) -> Unit, chips: Boolean = false) =
     // Sans écart entre les tuiles et la consistance : cachée, elle ne doit rien ajouter.
     Column {
-        EqualRow(Modifier.fillMaxWidth().selectableGroup(), gap = 10.dp) {
+        if (chips) SingleChoiceChips(Diaper.entries.map { stringResource(it.label) }, diaper?.ordinal, { onDiaper(Diaper.entries[it]) })
+        else EqualRow(Modifier.fillMaxWidth().selectableGroup(), gap = 10.dp) {
             Diaper.entries.forEach { ChoiceTile(stringResource(it.label), it == diaper, { onDiaper(it) }) }
         }
         Appearing(diaper?.takeIf { it.dirty }) {

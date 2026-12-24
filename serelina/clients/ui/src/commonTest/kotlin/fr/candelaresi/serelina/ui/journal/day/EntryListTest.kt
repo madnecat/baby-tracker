@@ -6,6 +6,7 @@ import fr.candelaresi.serelina.contract.JournalEntryResponse
 import fr.candelaresi.serelina.contract.JournalLaneResponse
 import fr.candelaresi.serelina.contract.TimelineSegmentResponse
 import fr.candelaresi.serelina.ui.event.EventKind
+import fr.candelaresi.serelina.ui.journal.JournalDay
 import fr.candelaresi.serelina.ui.journal.JournalGroup
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,7 +16,7 @@ import kotlinx.serialization.json.JsonObject
 private fun entry(id: String, type: String = "sleep", outing: String? = null) =
     JournalEntryResponse(EventResponse(id, "p", type, "2026-12-20T14:00:00Z", null, null, JsonObject(emptyMap()), null, "2026-12-20T14:00:00Z", "2026-12-20T14:00:00Z"), outing)
 
-class JournalDayTest {
+class EntryListTest {
     @Test
     fun ce_qui_se_passe_pendant_une_sortie_vient_juste_apres_elle() {
         val entries = listOf(entry("soir"), entry("tetee", outing = "sortie"), entry("couche"), entry("sortie", "outing"), entry("matin"))

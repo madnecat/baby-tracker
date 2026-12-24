@@ -3,12 +3,12 @@ package fr.candelaresi.serelina.ui.today
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
+import fr.candelaresi.serelina.ui.journal.JournalGroup
 import fr.candelaresi.serelina.ui.resources.birth
 import fr.candelaresi.serelina.ui.resources.freezer
 import fr.candelaresi.serelina.ui.resources.medications
 import fr.candelaresi.serelina.ui.resources.suggestion
 import fr.candelaresi.serelina.ui.resources.upcoming
-import fr.candelaresi.serelina.ui.journal.JournalGroup
 import fr.candelaresi.serelina.ui.today.cards.BirthCard
 import fr.candelaresi.serelina.ui.today.cards.ContractionsCard
 import fr.candelaresi.serelina.ui.today.cards.FirstDayCard

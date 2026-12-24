@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.contract.JournalEntryResponse
 import fr.candelaresi.serelina.ui.components.Avatar
@@ -29,10 +30,12 @@ import fr.candelaresi.serelina.ui.components.ListDivider
 import fr.candelaresi.serelina.ui.components.pressArea
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.event.start
+import fr.candelaresi.serelina.ui.journal.JournalDay
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.entry_by
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Sizes
+import fr.candelaresi.serelina.ui.theme.isLargeText
 import fr.candelaresi.serelina.ui.theme.tabular
 import fr.candelaresi.serelina.ui.time.listTime
 import kotlin.time.Instant
@@ -90,7 +93,10 @@ private fun EntryRow(day: JournalDay, entry: JournalEntryResponse, author: Strin
         event.kind?.let { Icon(it.icon, label = null, size = 22.dp) }
         Column(Modifier.weight(1f)) {
             Text(entryName(event, day.medications, entry.duringOuting != null), style = Serelina.type.body)
-            entryDetail(event, day.from, now, besideOuting = !inOuting && entry.duringOuting != null)?.let { Text(it, color = colors.text2, style = Serelina.type.label) }
+            entryDetail(event, day.from, now, besideOuting = !inOuting && entry.duringOuting != null)?.let {
+                // Une ligne, sauf en grand texte, où elle ne dirait plus rien.
+                Text(it, color = colors.text2, style = Serelina.type.label, maxLines = if (isLargeText) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
+            }
         }
         if (author != null) {
             val by = stringResource(Res.string.entry_by, author)

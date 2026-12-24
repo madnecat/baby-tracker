@@ -5,7 +5,7 @@ import fr.candelaresi.serelina.contract.JournalColumnResponse
 import fr.candelaresi.serelina.contract.JournalPeriodResponse
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.journal.JournalGroup
-import fr.candelaresi.serelina.ui.journal.day.Mark
+import fr.candelaresi.serelina.ui.journal.lane.Mark
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 

@@ -6,13 +6,15 @@ import fr.candelaresi.serelina.ui.components.GroupName
 import fr.candelaresi.serelina.ui.components.SingleChoiceChips
 import fr.candelaresi.serelina.ui.components.VolumeStepper
 import fr.candelaresi.serelina.ui.event.EventKind
-import fr.candelaresi.serelina.ui.event.choice
+import fr.candelaresi.serelina.ui.event.afterFeed
+import fr.candelaresi.serelina.ui.event.consistency
 import fr.candelaresi.serelina.ui.event.contents
 import fr.candelaresi.serelina.ui.event.dirty
 import fr.candelaresi.serelina.ui.event.doseAmount
 import fr.candelaresi.serelina.ui.event.doseUnit
 import fr.candelaresi.serelina.ui.event.end
 import fr.candelaresi.serelina.ui.event.kind
+import fr.candelaresi.serelina.ui.event.quality
 import fr.candelaresi.serelina.ui.event.tenthsC
 import fr.candelaresi.serelina.ui.event.volumeMl
 import fr.candelaresi.serelina.ui.event.wet
@@ -27,6 +29,7 @@ import fr.candelaresi.serelina.ui.log.TemperatureWheel
 import fr.candelaresi.serelina.ui.log.Temperatures
 import fr.candelaresi.serelina.ui.log.Volumes
 import fr.candelaresi.serelina.ui.medication.DoseStepper
+import fr.candelaresi.serelina.ui.navigation.LocalInSidePane
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.bottle_contents
 import fr.candelaresi.serelina.ui.resources.dose
@@ -42,17 +45,19 @@ internal fun EntryEditors(edits: EntryEdits, onTyped: (Boolean) -> Unit, onChang
     when (event.kind) {
         // Pas pendant qu'elle dure : on ne sait pas encore comment elle s'est passée.
         EventKind.Breastfeeding -> if (event.end != null) FeedChoices(
-            FeedQuality.entries.find { it.code == event.choice(QUALITY) },
-            { onChange(edits.withChoice(QUALITY, it?.code)) },
-            AfterFeed.entries.find { it.code == event.choice(AFTER_FEED) },
-            { onChange(edits.withChoice(AFTER_FEED, it?.code)) },
+            FeedQuality.entries.find { it.code == event.quality },
+            { onChange(edits.withQuality(it)) },
+            AfterFeed.entries.find { it.code == event.afterFeed },
+            { onChange(edits.withAfterFeed(it)) },
         )
         EventKind.Bottle -> BottleEditor(event, edits, onTyped, onChange)
         EventKind.Diaper -> DiaperChoices(
             Diaper.entries.find { it.wet == event.wet && it.dirty == event.dirty },
             { onChange(edits.withDiaper(it)) },
-            Consistency.entries.find { it.code == event.choice("consistency") },
+            Consistency.entries.find { it.code == event.consistency },
             { onChange(edits.withConsistency(it)) },
+            // À côté de la liste, trois tuiles ne tiennent pas de front.
+            chips = LocalInSidePane.current,
         )
         EventKind.Temperature -> event.tenthsC?.let { tenths ->
             GroupName(stringResource(Res.string.temperature_measure))
@@ -79,6 +84,3 @@ private fun BottleEditor(event: EventResponse, edits: EntryEdits, onTyped: (Bool
     val contents = BottleContents.of(event.contents)
     SingleChoiceChips(BottleContents.entries.map { stringResource(it.label) }, contents?.ordinal, { index -> onChange(edits.withContents(BottleContents.entries[index].takeIf { it != contents })) })
 }
-
-private const val QUALITY = "quality"
-private const val AFTER_FEED = "afterFeed"

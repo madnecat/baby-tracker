@@ -23,18 +23,28 @@ import fr.candelaresi.serelina.ui.resources.ic_tummy_time
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 
-/** Ce qu'on note. [code] : la valeur de l'API (`EventResponse.type`). [timer] : le repère de son minuteur. */
-internal enum class EventKind(val code: String, val label: StringResource, val icon: DrawableResource, val timer: TimerKind = TimerKind.Other) {
+/**
+ * Ce qu'on note. [code] : la valeur de l'API (`EventResponse.type`). [feature] : sa fonction dans les
+ * réglages. [lasts] : elle a un début et une fin. [timer] : le repère de son minuteur.
+ */
+internal enum class EventKind(
+    val code: String,
+    val feature: String,
+    val label: StringResource,
+    val icon: DrawableResource,
+    val lasts: Boolean = false,
+    val timer: TimerKind = TimerKind.Other,
+) {
     // Dans l'ordre où passent deux minuteurs en même temps : celui qu'on arrête le plus tôt d'abord.
-    Breastfeeding("breastfeeding", Res.string.event_breastfeeding, Res.drawable.ic_tetee, TimerKind.Feeding),
-    Contraction("contraction", Res.string.event_contraction, Res.drawable.ic_activity),
-    TummyTime("tummy_time", Res.string.event_tummy_time, Res.drawable.ic_tummy_time),
-    Sleep("sleep", Res.string.event_sleep, Res.drawable.ic_moon, TimerKind.Sleep),
-    Outing("outing", Res.string.event_outing, Res.drawable.ic_sortie, TimerKind.Outing),
-    Bottle("bottle", Res.string.event_bottle, Res.drawable.ic_biberon),
-    Diaper("diaper", Res.string.event_diaper, Res.drawable.ic_couche),
-    Medication("medication", Res.string.event_medication, Res.drawable.ic_pill),
-    Temperature("temperature", Res.string.event_temperature, Res.drawable.ic_thermometer),
+    Breastfeeding("breastfeeding", "breastfeeding", Res.string.event_breastfeeding, Res.drawable.ic_tetee, lasts = true, timer = TimerKind.Feeding),
+    Contraction("contraction", "contractions", Res.string.event_contraction, Res.drawable.ic_activity, lasts = true),
+    TummyTime("tummy_time", "tummy_time", Res.string.event_tummy_time, Res.drawable.ic_tummy_time, lasts = true),
+    Sleep("sleep", "sleep", Res.string.event_sleep, Res.drawable.ic_moon, lasts = true, timer = TimerKind.Sleep),
+    Outing("outing", "outings", Res.string.event_outing, Res.drawable.ic_sortie, lasts = true, timer = TimerKind.Outing),
+    Bottle("bottle", "bottle", Res.string.event_bottle, Res.drawable.ic_biberon),
+    Diaper("diaper", "diapers", Res.string.event_diaper, Res.drawable.ic_couche),
+    Medication("medication", "medication_temperature", Res.string.event_medication, Res.drawable.ic_pill),
+    Temperature("temperature", "medication_temperature", Res.string.event_temperature, Res.drawable.ic_thermometer),
     ;
 
     companion object {

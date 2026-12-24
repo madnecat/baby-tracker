@@ -2,10 +2,11 @@ package fr.candelaresi.serelina.ui.journal.entry
 
 import fr.candelaresi.serelina.contract.ApiJson
 import fr.candelaresi.serelina.contract.EventResponse
-import fr.candelaresi.serelina.ui.event.choice
+import fr.candelaresi.serelina.ui.event.consistency
 import fr.candelaresi.serelina.ui.event.volumeMl
 import fr.candelaresi.serelina.ui.log.Consistency
 import fr.candelaresi.serelina.ui.log.Diaper
+import fr.candelaresi.serelina.ui.log.FeedQuality
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -27,15 +28,23 @@ class EntryEditsTest {
 
     @Test
     fun remettre_la_valeur_d_avant_n_est_pas_un_changement() {
-        val edits = EntryEdits(saved("""{"volumeMl":120}""")).withVolume(150).withVolume(120).withChoice("quality", "good").withChoice("quality", null)
+        val edits = EntryEdits(saved("""{"volumeMl":120}""")).withVolume(150).withVolume(120).withQuality(FeedQuality.entries.first()).withQuality(null)
         assertFalse(edits.any)
     }
 
     @Test
     fun une_couche_sans_selles_perd_sa_consistance() {
         val edits = EntryEdits(saved("""{"wet":true,"dirty":true,"consistency":"${Consistency.entries.first().code}"}""")).withDiaper(Diaper.Wet)
-        assertNull(edits.shown.choice("consistency"))
+        assertNull(edits.shown.consistency)
         assertEquals(JsonNull, edits.toRequest().details!!["consistency"])
+    }
+
+    @Test
+    fun un_champ_touche_pendant_l_envoi_reste_a_enregistrer() {
+        val sent = EntryEdits(saved("""{"volumeMl":120}""")).withVolume(150)
+        val later = sent.withQuality(FeedQuality.entries.first()).without(sent.toRequest()).copy(saved = saved("""{"volumeMl":150}"""))
+        assertEquals(setOf("quality"), later.toRequest().details!!.keys)
+        assertEquals(150, later.shown.volumeMl)
     }
 
     @Test

@@ -20,6 +20,8 @@
     <string name="group_outings">Outings</string>
     <string name="group_contractions">Contractions</string>
     <!-- Le jour : la liste. -->
+    <!-- Minuit, au début des heures sous une frise. -->
+    <string name="axis_midnight">0</string>
     <string name="journal_empty">Nothing logged that day.</string>
     <string name="journal_empty_today">Nothing logged today.</string>
     <string name="journal_empty_filter">Nothing of this kind that day.</string>
@@ -106,7 +108,7 @@
     <string name="month_more">+\u00A0%1$s compared with %2$s</string>
     <string name="month_less">−\u00A0%1$s compared with %2$s</string>
     <string name="month_same">same as in %1$s</string>
-    <string name="month_longest_night">longest night: %1$s, on the %2$s</string>
+    <string name="month_longest_night">longest night: %1$s, on %2$s</string>
     <string name="month_nothing">Nothing logged this month.</string>
     <!-- Les jours en tête de colonne ; les mois en titre. -->
     <string-array name="days_letter">
