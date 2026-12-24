@@ -56,6 +56,10 @@ internal sealed interface Panel {
         override val personId get() = form.personId
     }
 
+    /** « Supprimer cette saisie ? », depuis le Journal. */
+    @Serializable
+    data class RemoveEntry(val eventId: String, override val personId: String) : Panel
+
     /** « La naissance » d'un enfant à venir. */
     @Serializable
     data object Birth : Panel

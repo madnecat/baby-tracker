@@ -5,6 +5,7 @@ import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.TodayCardsPreferences
 import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.child.ChildForm
+import fr.candelaresi.serelina.ui.journal.JournalSession
 import fr.candelaresi.serelina.ui.navigation.Panel
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
 import fr.candelaresi.serelina.ui.time.HouseholdClock
@@ -20,6 +21,7 @@ internal class MainData(
     val person: MePerson,
     val today: TodayState,
     val log: LogSession,
+    val journal: JournalSession,
     val clock: HouseholdClock,
     val units: Units,
     /** « Modifier les cartes » : `null` tant que le serveur n'a pas répondu. */

@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.ui.navigation
 
+import fr.candelaresi.serelina.ui.journal.slot.Slot
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_calendar
 import fr.candelaresi.serelina.ui.resources.ic_chart_line
@@ -39,10 +40,19 @@ internal sealed interface Screen {
     @Serializable
     data object EditCards : Screen
 
-    // Provisoires : les vrais viennent avec C-207 (Journal) et C-209 (Foyer et congélateur).
+    /** Une saisie du jour qu'affiche le Journal. */
     @Serializable
-    data class JournalEntry(val index: Int) : Screen
+    data class JournalEntry(val eventId: String) : Screen
 
+    /** Corriger les heures d'une saisie, sur la frise. */
+    @Serializable
+    data class JournalHours(val eventId: String) : Screen
+
+    /** Ajouter une saisie oubliée. [slot] : le créneau dessiné, ou proposé. */
+    @Serializable
+    data class JournalAdd(val slot: Slot) : Screen
+
+    // Provisoire : la vraie vient avec C-209 (Foyer et congélateur).
     @Serializable
     data class Member(val index: Int) : Screen
 }

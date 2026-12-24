@@ -48,6 +48,9 @@ internal fun NextSleep.toCard() = NextSleepCard(
     flags = flags,
 )
 
+/** Les noms à écrire à côté des prises. */
+internal fun List<Medication>.toNames() = map { MedicationNameResponse(it.id.toString(), it.name, it.presetKey) }
+
 /** [rows] : les saisies chargées, pour répondre les dernières avec leurs dates d'écriture. [medications] : les fiches de leurs prises. */
 internal fun Last24h.toCard(rows: List<EventRow>, medications: List<Medication>): Last24hCard {
     val byId = rows.associateBy { it.event.id }
@@ -60,8 +63,7 @@ internal fun Last24h.toCard(rows: List<EventRow>, medications: List<Medication>)
         medications = counts.medications,
         temperatures = counts.temperatures,
         latest = latest.mapNotNull { byId[it.id]?.toResponse() },
-        medicationNames = medications.filter { m -> latest.any { it.medicationId == m.id } }
-            .map { MedicationNameResponse(it.id.toString(), it.name, it.presetKey) },
+        medicationNames = medications.filter { m -> latest.any { it.medicationId == m.id } }.toNames(),
     )
 }
 

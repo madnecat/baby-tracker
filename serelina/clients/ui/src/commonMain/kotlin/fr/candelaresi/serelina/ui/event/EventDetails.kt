@@ -46,6 +46,13 @@ internal val EventResponse.dirty: Boolean get() = field("dirty")?.booleanOrNull 
 internal val EventResponse.doseAmount: Double? get() = field("doseAmount")?.doubleOrNull
 internal val EventResponse.doseUnit: String? get() = field("doseUnit")?.content
 
+/** Le côté donné en premier. Connu même quand le temps de chaque côté ne l'est pas. */
+internal val EventResponse.firstSide: Side? get() = Side.of(field("firstSide")?.content)
+
+/** Le code de ce qu'on a dit d'une saisie : `quality`, `afterFeed`, `consistency`. */
+internal fun EventResponse.choice(name: String): String? = field(name)?.content
+internal val EventResponse.location: String? get() = field("location")?.content
+
 /** Le côté en cours, tant que la tétée tourne ou qu'elle est en pause. */
 internal val EventResponse.currentSide: Side? get() = Side.of(field("currentSide")?.content)
 
@@ -73,7 +80,15 @@ internal val EventResponse.chrono: Chrono
 internal val EventResponse.duration: Duration?
     get() = end?.let { end ->
         Side.entries.fold(Duration.ZERO) { sum, side -> sum + timeOn(side, end) }.takeIf { kind == EventKind.Breastfeeding && it > Duration.ZERO }
-            ?: (end - start)
+            ?: (end - start - pauseTime).coerceAtLeast(Duration.ZERO)
+    }
+
+/** Le temps de ses pauses finies. */
+internal val EventResponse.pauseTime: Duration
+    get() = (details["pauses"] as? List<*>).orEmpty().filterIsInstance<JsonObject>().fold(Duration.ZERO) { sum, pause ->
+        val from = pause.text("from")?.let(Instant::parse)
+        val to = pause.text("to")?.let(Instant::parse)
+        if (from == null || to == null) sum else sum + (to - from)
     }
 
 /** Les côtés donnés. Un seul le plus souvent ; aucun pour une ancienne tétée notée sans répartition. */

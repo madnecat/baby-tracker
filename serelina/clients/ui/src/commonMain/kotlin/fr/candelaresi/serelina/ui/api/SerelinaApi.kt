@@ -14,6 +14,8 @@ import fr.candelaresi.serelina.contract.FreezerResponse
 import fr.candelaresi.serelina.contract.HouseholdResponse
 import fr.candelaresi.serelina.contract.InvitationInspectResponse
 import fr.candelaresi.serelina.contract.InvitationTokenRequest
+import fr.candelaresi.serelina.contract.JournalDayResponse
+import fr.candelaresi.serelina.contract.JournalPeriodResponse
 import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.MedicationRequest
 import fr.candelaresi.serelina.contract.MedicationResponse
@@ -100,6 +102,17 @@ internal class SerelinaApi(private val client: ApiClient) {
 
     suspend fun timer(householdId: String, eventId: String, action: TimerActionRequest): ApiResult<EventResponse> =
         client.post(ApiPaths.HOUSEHOLD_EVENT_TIMER.with(householdId, eventId), action)
+
+    // Le Journal. Parents seulement.
+    suspend fun journalDay(householdId: String, personId: String, date: String, type: String?): ApiResult<JournalDayResponse> =
+        client.get(ApiPaths.HOUSEHOLD_PERSON_JOURNAL_DAY.with(householdId, personId) + "?date=$date" + type?.let { "&type=$it" }.orEmpty())
+
+    /** [types] : séparés par des virgules. */
+    suspend fun journalWeek(householdId: String, personId: String, start: String, types: String): ApiResult<JournalPeriodResponse> =
+        client.get(ApiPaths.HOUSEHOLD_PERSON_JOURNAL_PERIOD.with(householdId, personId) + "?view=week&start=$start&types=$types")
+
+    suspend fun journalMonth(householdId: String, personId: String, start: String, measure: String): ApiResult<JournalPeriodResponse> =
+        client.get(ApiPaths.HOUSEHOLD_PERSON_JOURNAL_PERIOD.with(householdId, personId) + "?view=month&start=$start&measure=$measure")
 
     // Les médicaments d'une personne. Les changer : parents seulement.
     suspend fun medications(householdId: String, personId: String): ApiResult<List<MedicationResponse>> =

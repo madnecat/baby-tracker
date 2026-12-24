@@ -72,6 +72,17 @@
 - Mois : une petite barre par jour (valeur), qui remplace la carte de chaleur (impossible sans nouvelles nuances). L'anneau des rendez-vous ou premières fois attend ces fonctions, après la v1.0.
 - Correction en glissant les poignées sur la frise (zoomée pendant le geste) ; oubli ajouté en dessinant le créneau.
 - Supprimer une saisie : couleur normale, sans rouge.
+- (C-207) Une seule date choisie pour les trois zooms : passer du mois au jour ouvre ce jour. Pas de flèche « Après » une fois au présent ; toucher la date ramène à aujourd'hui.
+- (C-207) Les frises restent entières quand la liste est filtrée. Toucher une saisie sur la frise ouvre son détail. Une nuit commencée la veille est dans la liste du jour, « depuis la veille ».
+- (C-207) Corriger et ajouter sont des écrans avec « ‹ Journal », pas une feuille par-dessus la frise : la frise agrandie reste visible, et les poignées ne se battent pas avec le geste qui ferme la feuille. Début et Fin s'ouvrent aussi en roue, pour qui ne peut pas glisser.
+- (C-207) Bornes de la correction : pas après maintenant, 5 min au moins. Une saisie instantanée n'a qu'une poignée ; un minuteur en cours, que son début. Un créneau posé sur une autre saisie du même type est refusé avec une phrase.
+- (C-207) « Ajouter après coup » est aussi un bouton sous la liste : le geste seul ne se devine pas. Tétée ajoutée : « Côté » est facultatif.
+- (C-207) Tétée allongée : le temps ajouté va au premier côté (début avancé) ou au dernier (fin repoussée). Raccourcie, ses deux côtés réduisent dans la même proportion.
+- (C-207) Détail : rien ne part sans « Enregistrer », qui n'apparaît que si quelque chose a changé. Les côtés, les pauses et le lieu d'une sortie se lisent sans se changer.
+- (C-207) Supprimer demande une confirmation, au lieu d'un « Annuler » après coup : remettre la saisie perdrait son auteur et ses pauses.
+- (C-207) Semaine et mois : sur téléphone, toucher un jour l'ouvre ; en tablette et au-delà, il montre ses chiffres et « ouvrir le jour ». Les barres du mois partent de zéro.
+- (C-207) Fiche d'un parent : le jour seulement, sans frises.
+- (C-207) Aujourd'hui : « Résumé de la nuit » ouvre le Journal filtré sur le sommeil ; « Dernières fois » et « Dernières 24 h » ouvrent le Journal du jour.
 
 ## Minuteurs
 

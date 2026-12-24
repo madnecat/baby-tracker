@@ -20332,6 +20332,7 @@
                   "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                   "const j = pm.response.json();",
                   "pm.test('les couloirs des fonctions activées', () => pm.expect(j.lanes.map(l => l.group)).to.eql(['sleep', 'feeds', 'diapers']));",
+                  "pm.test('aucune prise ce jour-là : aucun nom de médicament', () => pm.expect(j.medicationNames).to.eql([]));",
                   "pm.test('un jour du calendrier du foyer', () => pm.expect(j.date).to.match(/^\\d{4}-\\d{2}-\\d{2}$/));"
                 ]
               }

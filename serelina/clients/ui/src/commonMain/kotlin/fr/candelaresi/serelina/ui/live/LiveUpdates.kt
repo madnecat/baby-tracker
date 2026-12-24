@@ -37,12 +37,12 @@ internal class LiveUpdates(private val session: AccountSession, private val sock
      * }
      * ```
      *
-     * [personId] : seulement les avis de cette personne, et ceux qui ne disent pas de qui il s'agit.
+     * [initial] : la dernière réponse déjà connue. [personId] : seulement les avis de cette personne, et ceux qui ne disent pas de qui il s'agit.
      *
      * La clé du `viewModel(key = …)` contient le compte et le foyer : l'un et l'autre peuvent changer.
      */
-    fun <T> resource(scope: CoroutineScope, vararg kinds: String, personId: String? = null, load: suspend () -> ApiResult<T>): LiveResource<T> =
-        LiveResource(scope, notices, concerns = { it.kind in kinds && (personId == null || it.personId == null || it.personId == personId) }, load)
+    fun <T> resource(scope: CoroutineScope, vararg kinds: String, personId: String? = null, initial: Resource<T> = Resource(), load: suspend () -> ApiResult<T>): LiveResource<T> =
+        LiveResource(scope, notices, concerns = { it.kind in kinds && (personId == null || it.personId == null || it.personId == personId) }, initial, load)
 
     /** Tourne tant que l'app est au premier plan : demande qui est connecté, puis suit son foyer. Ne finit que si on l'annule. */
     suspend fun run(): Unit = coroutineScope {

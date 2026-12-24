@@ -23,6 +23,8 @@ import fr.candelaresi.serelina.ui.components.Checkbox
 import fr.candelaresi.serelina.ui.components.ChoiceCard
 import fr.candelaresi.serelina.ui.components.ChoiceChip
 import fr.candelaresi.serelina.ui.components.EqualRow
+import fr.candelaresi.serelina.ui.components.FilterChip
+import fr.candelaresi.serelina.ui.components.FilterChips
 import fr.candelaresi.serelina.ui.components.GiantButton
 import fr.candelaresi.serelina.ui.components.IconAction
 import fr.candelaresi.serelina.ui.components.PrimaryButton
@@ -89,6 +91,14 @@ internal fun ChoicesSection() = Section("Pastilles et sélecteurs") {
     }
     SegmentedControl(listOf("Jour", "Semaine", "Mois"), zoom, { zoom = it })
     SegmentedControl(listOf("7 jours", "30 jours", "3 mois"), period, { period = it }, Modifier.fillMaxWidth(), fill = true)
+    var filter by remember { mutableIntStateOf(0) }
+    var shown by remember { mutableStateOf(setOf("Sommeil", "Repas")) }
+    GroupLabel("Filtres du Journal")
+    SegmentedControl(listOf("Jour", "Semaine", "Mois"), zoom, { zoom = it }, Modifier.fillMaxWidth(), fill = true, small = true)
+    FilterChips { listOf("Tout", "Sommeil", "Repas").forEachIndexed { index, name -> FilterChip(name, index == filter) { filter = index } } }
+    FilterChips {
+        listOf("Sommeil", "Repas", "Couches").forEach { FilterChip(it, it in shown, several = true) { shown = if (it in shown) shown - it else shown + it } }
+    }
 }
 
 @Composable

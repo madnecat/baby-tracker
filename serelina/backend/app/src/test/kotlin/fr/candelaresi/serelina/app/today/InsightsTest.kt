@@ -17,6 +17,7 @@ import fr.candelaresi.serelina.contract.DisplayPreferencesBody
 import fr.candelaresi.serelina.contract.PatchDisplayPreferencesRequest
 import fr.candelaresi.serelina.contract.JournalDayResponse
 import fr.candelaresi.serelina.contract.JournalPeriodResponse
+import fr.candelaresi.serelina.contract.MedicationRequest
 import fr.candelaresi.serelina.contract.TodayCardsPreferences
 import fr.candelaresi.serelina.contract.TrendsResponse
 import io.ktor.client.HttpClient
@@ -163,6 +164,13 @@ class InsightsTest {
             val feeds = client.journalDay(parent, lea, date = "2026-03-28", type = "feeds").body<JournalDayResponse>()
             assertEquals(listOf("breastfeeding"), feeds.entries.map { it.event.type })
             assertEquals(400, client.journalDay(parent, lea, date = "28/03/2026").status.value)
+
+            // Une prise porte l'id de sa fiche : son nom vient à côté, seulement les jours où il y en a une.
+            assertTrue(day.medicationNames.isEmpty())
+            val syrup = client.newMedication(parent, lea, MedicationRequest(presetKey = "paracetamol", doseAmount = 2.5, doseUnit = "ml"))
+            client.newEvent(parent, putRequest(lea, "medication", "2026-03-28T12:00:00Z", medicationId = syrup.id))
+            val dosed = client.journalDay(parent, lea, date = "2026-03-28").body<JournalDayResponse>()
+            assertEquals(listOf(syrup.id to "paracetamol"), dosed.medicationNames.map { it.id to it.presetKey })
 
             // La semaine montre le sommeil et les repas par défaut (H3.3) ; les couches sur demande.
             val week = client.journalPeriod(parent, lea, "week").body<JournalPeriodResponse>()

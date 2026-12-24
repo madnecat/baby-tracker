@@ -3,24 +3,28 @@ package fr.candelaresi.serelina.ui.main
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import fr.candelaresi.serelina.ui.journal.JournalPlace
+import fr.candelaresi.serelina.ui.journal.entry.RemoveEntrySheet
 import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.navigation.Panel
 import fr.candelaresi.serelina.ui.navigation.PanelContents
 import fr.candelaresi.serelina.ui.navigation.Screen
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.birth
+import fr.candelaresi.serelina.ui.resources.entry_remove_title
 import fr.candelaresi.serelina.ui.resources.people_title
 import fr.candelaresi.serelina.ui.today.BirthForm
 import org.jetbrains.compose.resources.stringResource
 
 /** Ce qui s'ouvre par-dessus les onglets : les feuilles de saisie ([LogPanels]), la naissance, les personnes. */
-internal class MainPanels(private val navigator: Navigator, private val data: MainData, private val actions: MainActions) : PanelContents {
+internal class MainPanels(private val navigator: Navigator, private val data: MainData, private val actions: MainActions, private val journal: JournalPlace) : PanelContents {
     private val log = LogPanels(navigator, data, actions)
 
     @Composable
     override fun title(panel: Panel) = when (panel) {
         Panel.Birth -> stringResource(Res.string.birth)
         Panel.People -> stringResource(Res.string.people_title)
+        is Panel.RemoveEntry -> stringResource(Res.string.entry_remove_title)
         else -> log.title(panel)
     }
 
@@ -31,6 +35,7 @@ internal class MainPanels(private val navigator: Navigator, private val data: Ma
     override fun ColumnScope.Content(panel: Panel, close: () -> Unit) = when (panel) {
         Panel.Birth -> Birth(close)
         Panel.People -> Persons(menu = false, close)
+        is Panel.RemoveEntry -> RemoveEntrySheet(panel.eventId, data.journal, journal, close)
         else -> log.Content(panel, close)
     }
 

@@ -29,11 +29,16 @@ import kotlin.time.Instant
 private const val ME = "thomas"
 private const val CAREGIVER = "Nounou"
 
-private val Lea = MePerson("lea", "child", "Léa", "female", birthDate = "2025-09-14", features = emptyList())
-private val Tom = MePerson("tom", "child", "Tom", "male", birthDate = "2023-03-02", features = emptyList())
+private val ChildFeatures = listOf("breastfeeding", "bottle", "diapers", "sleep", "outings", "tummy_time", "medication_temperature")
+
+private val Lea = MePerson("lea", "child", "Léa", "female", birthDate = "2025-09-14", features = ChildFeatures)
+private val Tom = MePerson("tom", "child", "Tom", "male", birthDate = "2023-03-02", features = ChildFeatures)
 private val Expected = MePerson("expected", "child", dueDate = "2026-01-14", features = emptyList())
-private val Thomas = MePerson(ME, "adult", "Thomas", accountId = ME, features = emptyList())
-private val Mom = MePerson("mom", "adult", "Maman", accountId = "mom", features = listOf("contractions"))
+private val Thomas = MePerson(ME, "adult", "Thomas", accountId = ME, features = listOf("medication_temperature"))
+private val Mom = MePerson("mom", "adult", "Maman", accountId = "mom", features = listOf("medication_temperature", "contractions"))
+
+/** Qui a noté, par compte. */
+private val Authors = mapOf(ME to "Thomas", "mom" to "Maman")
 
 /**
  * Les onglets avec des données d'exemple, depuis la page de démonstration : chaque cas des planches se choisit dans les
@@ -56,6 +61,7 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
     }
     val log = rememberSampleLog(noted, TodayState(notedToday), clock) { case = case.copy(timers = case.timers + it) }
 
+    val journal = remember(person.id, clock) { SampleJournal(person, clock, Authors) }
     val currentCase by rememberUpdatedState(case)
     val timers = remember(person.id, clock) { SampleTimers({ currentCase.timers }, { case = currentCase.copy(timers = it) }, person.id, clock) }
 
@@ -63,7 +69,7 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
         case = case.copy(timers = sampleTimers(person.id, clock.now()).take(count))
     }
     MainScreen(
-        MainData(people, person, TodayState(today), log, clock, Units.Metric, case.cards),
+        MainData(people, person, TodayState(today), log, journal.session, clock, Units.Metric, case.cards),
         MainActions(
             timers,
             onPerson = { personId = it.id },

@@ -50,9 +50,12 @@ internal class Navigator(
     }
 
     /** Affiche Aujourd'hui à son premier écran, même si l'onglet en avait un autre d'ouvert. */
-    fun showToday() {
-        stacks.getValue(Tab.Today).run { removeRange(1, size) }
-        tab = Tab.Today
+    fun showToday() = show(Tab.Today)
+
+    /** Affiche un onglet à son premier écran, où qu'il en était. */
+    fun show(tab: Tab) {
+        stacks.getValue(tab).run { removeRange(1, size) }
+        this.tab = tab
     }
 
     /** Ouvre un écran dans l'onglet affiché. Un détail remplace celui déjà ouvert : choisir une autre ligne n'empile rien. */

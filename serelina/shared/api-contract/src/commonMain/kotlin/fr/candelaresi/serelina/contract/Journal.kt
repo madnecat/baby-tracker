@@ -22,6 +22,8 @@ data class JournalDayResponse(
     val entries: List<JournalEntryResponse>,
     /** Avec un filtre : ses chiffres de la journée (« 8 h 15 de sommeil · 4 sommeils »). */
     val summary: List<TrendFigureResponse> = emptyList(),
+    /** Le nom des médicaments de [entries], même retirés depuis. */
+    val medicationNames: List<MedicationNameResponse> = emptyList(),
 )
 
 @Serializable

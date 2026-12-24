@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le Journal (paquet journal ; planches H3.1 à H3.7, H2.11, H2.12, H9.9 à H9.13). -->
+<resources>
+    <!-- Les trois zooms, et la date. -->
+    <string name="journal_day">Day</string>
+    <string name="journal_week">Week</string>
+    <string name="journal_month">Month</string>
+    <string name="journal_today">Today · %1$s</string>
+    <string name="journal_previous">Earlier</string>
+    <string name="journal_next">Later</string>
+    <string name="journal_back_to_today">back to today</string>
+    <string name="journal_range">%1$s – %2$s</string>
+    <!-- Les types, dans les frises et les pastilles. -->
+    <string name="journal_all">All</string>
+    <string name="group_sleep">Sleep</string>
+    <string name="group_feeds">Feeds</string>
+    <string name="group_diapers">Nappies</string>
+    <string name="group_tummy_time">Tummy time</string>
+    <string name="group_medication">Medicine</string>
+    <string name="group_outings">Outings</string>
+    <string name="group_contractions">Contractions</string>
+    <!-- Le jour : la liste. -->
+    <string name="journal_empty">Nothing logged that day.</string>
+    <string name="journal_empty_today">Nothing logged today.</string>
+    <string name="journal_empty_filter">Nothing of this kind that day.</string>
+    <string name="journal_stroller_sleep">Sleep in the pushchair</string>
+    <string name="journal_during_outing">during the outing</string>
+    <string name="journal_from_day_before">from the day before</string>
+    <string name="journal_sides_both">%1$s then %2$s</string>
+    <string name="journal_choose">Choose an entry to see its details.</string>
+    <string name="journal_add">Add a missed entry</string>
+    <!-- Le jour filtré : des chiffres. Le nombre est au-dessus. -->
+    <string name="journal_sleep_today">of sleep today</string>
+    <string name="journal_sleep_that_day">of sleep</string>
+    <plurals name="journal_sleeps">
+        <item quantity="one">sleep</item>
+        <item quantity="other">sleeps</item>
+    </plurals>
+    <plurals name="journal_breastfeeds">
+        <item quantity="one">breastfeed</item>
+        <item quantity="other">breastfeeds</item>
+    </plurals>
+    <plurals name="journal_bottles">
+        <item quantity="one">bottle</item>
+        <item quantity="other">bottles</item>
+    </plurals>
+    <plurals name="journal_wet">
+        <item quantity="one">wet</item>
+        <item quantity="other">wet</item>
+    </plurals>
+    <plurals name="journal_dirty">
+        <item quantity="one">dirty</item>
+        <item quantity="other">dirty</item>
+    </plurals>
+    <plurals name="journal_temperatures">
+        <item quantity="one">temperature</item>
+        <item quantity="other">temperatures</item>
+    </plurals>
+    <plurals name="journal_count">
+        <item quantity="one">entry</item>
+        <item quantity="other">entries</item>
+    </plurals>
+    <!-- Une entrée. -->
+    <string name="entry_noted_by">logged by %1$s · %2$s</string>
+    <string name="entry_by">logged by %1$s</string>
+    <string name="entry_noted">logged · %1$s</string>
+    <string name="entry_hours">Time</string>
+    <string name="entry_time">Time</string>
+    <string name="entry_pauses">Breaks</string>
+    <string name="entry_sides">Sides</string>
+    <string name="entry_first_side">started on the %1$s, split not logged</string>
+    <string name="entry_location">Place</string>
+    <string name="entry_still_running">%1$s · in progress</string>
+    <string name="entry_change_hours">Change the times</string>
+    <string name="entry_change_time">Change the time</string>
+    <string name="entry_remove">Delete</string>
+    <string name="entry_remove_title">Delete this entry?</string>
+    <string name="entry_remove_text">%1$s, %2$s. It disappears from the Journal, Trends and estimates, for the whole household.</string>
+    <!-- Corriger et ajouter sur la frise. -->
+    <string name="slot_zoom">zoom %1$s – %2$s</string>
+    <string name="slot_start">Start</string>
+    <string name="slot_end">End</string>
+    <string name="slot_running">in progress</string>
+    <string name="slot_hint">Drag the handles on the strip, or tap a time. Steps of 5\u00A0min.</string>
+    <string name="slot_hint_single">Drag the handle on the strip, or tap the time. Steps of 5\u00A0min.</string>
+    <string name="slot_type">Type</string>
+    <string name="slot_side">Side (optional)</string>
+    <string name="slot_only_lasting">Only entries with a duration are drawn this way.</string>
+    <string name="slot_overlaps">%1$s already logged at these times.</string>
+    <string name="slot_confirm">Confirm</string>
+    <string name="slot_add">Add</string>
+    <!-- La semaine et le mois. « / jour » : une moyenne, le nombre est au-dessus. -->
+    <string name="period_this_week">This week</string>
+    <string name="period_week">Week</string>
+    <string name="period_sleep_per_day">sleep / day</string>
+    <string name="period_feeds_per_day">feeds / day</string>
+    <string name="period_diapers_per_day">nappies / day</string>
+    <string name="period_open_day">open the day</string>
+    <string name="period_day_running">day in progress</string>
+    <string name="month_bar_sleep">bar height = sleep that day</string>
+    <string name="month_bar_feeds">bar height = feeds that day</string>
+    <string name="month_bar_diapers">bar height = nappies that day</string>
+    <string name="month_sleep_per_day">of sleep per day</string>
+    <string name="month_feeds_per_day">feeds per day</string>
+    <string name="month_diapers_per_day">nappies per day</string>
+    <string name="month_more">+\u00A0%1$s compared with %2$s</string>
+    <string name="month_less">−\u00A0%1$s compared with %2$s</string>
+    <string name="month_same">same as in %1$s</string>
+    <string name="month_longest_night">longest night: %1$s, on the %2$s</string>
+    <string name="month_nothing">Nothing logged this month.</string>
+    <!-- Les jours en tête de colonne ; les mois en titre. -->
+    <string-array name="days_letter">
+        <item>M</item>
+        <item>T</item>
+        <item>W</item>
+        <item>T</item>
+        <item>F</item>
+        <item>S</item>
+        <item>S</item>
+    </string-array>
+    <string-array name="days_short">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
+    </string-array>
+    <string-array name="months_title">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+</resources>

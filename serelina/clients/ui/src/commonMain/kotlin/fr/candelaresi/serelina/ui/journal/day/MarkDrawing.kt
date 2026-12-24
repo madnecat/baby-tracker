@@ -1,0 +1,67 @@
+package fr.candelaresi.serelina.ui.journal.day
+
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import fr.candelaresi.serelina.ui.components.hatch
+import fr.candelaresi.serelina.ui.event.EventKind
+import fr.candelaresi.serelina.ui.theme.DataColors
+
+// Une saisie sur une frise couchée (planches H3.1, H3.5, H3.6) : une couleur et une forme par type, les mêmes qu'à
+// Aujourd'hui.
+
+/** Une saisie plus courte ne se verrait pas. */
+private val MinBarWidth = 2.dp
+
+/**
+ * Dessine une saisie de [from] à [to], sur toute la hauteur moins [inset]. Un repas est un trait à son début : sa durée
+ * est dans la liste.
+ */
+internal fun DrawScope.drawMark(kind: EventKind, from: Float, to: Float, data: DataColors, inset: Dp = 4.dp, corner: Dp = 4.dp) {
+    val top = inset.toPx()
+    val height = size.height - 2 * top
+    val width = (to - from).coerceAtLeast(MinBarWidth.toPx())
+    when (kind) {
+        EventKind.Sleep -> bar(data.sleep, from, top, width, height, corner)
+        EventKind.TummyTime, EventKind.Contraction -> bar(data.other, from, top, width, height, corner)
+        EventKind.Outing -> hatch(data.outing, Offset(from, top), Size(width, height))
+        EventKind.Breastfeeding -> feed(data.feeding, from, top, height)
+        EventKind.Bottle -> feed(data.bottle, from, top, height)
+        EventKind.Diaper -> drawCircle(data.diaper, 4.dp.toPx(), Offset(from, center.y))
+        // Sans frise : ils restent dans la liste.
+        EventKind.Medication, EventKind.Temperature -> Unit
+    }
+}
+
+private fun DrawScope.bar(color: Color, x: Float, top: Float, width: Float, height: Float, corner: Dp) =
+    drawRoundRect(color, Offset(x, top), Size(width, height), CornerRadius(minOf(corner.toPx(), width / 2)))
+
+private fun DrawScope.feed(color: Color, x: Float, top: Float, height: Float) {
+    val width = 3.dp.toPx()
+    drawRoundRect(color, Offset(x - width / 2, top), Size(width, height), CornerRadius(width / 2))
+}
+
+/** Où tombe une saisie dans la largeur, avec ce qu'il faut de place à un repas ou une couche. */
+internal fun DrawScope.boundsOf(kind: EventKind, from: Float, to: Float): Rect = when (kind) {
+    EventKind.Breastfeeding, EventKind.Bottle, EventKind.Diaper -> 4.dp.toPx().let { Rect(from - it, 0f, from + it, size.height) }
+    else -> Rect(from, 0f, maxOf(to, from + MinBarWidth.toPx()), size.height)
+}
+
+/** Le cadre de la saisie affichée. Il déborde de sa frise, pour se voir. */
+internal fun DrawScope.drawSelection(bounds: Rect, color: Color) {
+    val line = 2.dp.toPx()
+    val shown = Rect(bounds.left - 4.dp.toPx(), bounds.top - 5.dp.toPx(), bounds.right + 4.dp.toPx(), bounds.bottom + 5.dp.toPx())
+    drawRoundRect(color, shown.topLeft, shown.size, CornerRadius(6.dp.toPx()), Stroke(line))
+}
+
+/** Le trait de « maintenant ». */
+internal fun DrawScope.drawNow(x: Float, color: Color) {
+    val line = 2.dp.toPx()
+    drawRoundRect(color, Offset(x - line / 2, 0f), Size(line, size.height), CornerRadius(line / 2))
+}

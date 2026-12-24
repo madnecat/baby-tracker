@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import fr.candelaresi.serelina.ui.ModelTest
 import fr.candelaresi.serelina.ui.showcase.SampleMain
 import fr.candelaresi.serelina.ui.theme.ThemeMode
 import kotlin.test.Test
@@ -37,7 +38,7 @@ private val Computer = 1440.dp
 
 /** La navigation, avec les données d'exemple de la page de démonstration. Les tests s'affichent en français ou en anglais selon la machine. */
 @OptIn(ExperimentalTestApi::class)
-class MainShellTest {
+class MainShellTest : ModelTest() {
     private var width by mutableStateOf(Phone)
     private val systemBack = DirectNavigationEventInput()
 
@@ -74,10 +75,20 @@ class MainShellTest {
     /** Le rappel d'une tétée en cours, hors d'Aujourd'hui. */
     private fun ComposeUiTest.reminder() = onNode(hasText("Tétée · gauche") or hasText("Breastfeed · left"))
 
+    /** Le biberon d'hier : aujourd'hui, l'heure de la machine déciderait de ce qui est déjà noté. */
     private fun ComposeUiTest.openJournalEntry() {
         tab("Journal", "Journal").performClick()
-        onNodeWithText("Vitamine D").performClick()
+        onNode(hasClickAction() and (hasContentDescription("Avant") or hasContentDescription("Earlier"))).performClick()
+        onNode(isSelectable() and (hasTextExactly("Repas") or hasTextExactly("Feeds"))).performClick()
+        onNode(hasClickAction() and hasText("120", substring = true)).performClick()
+        waitForIdle()
     }
+
+    private fun ComposeUiTest.journalList() = onNode(hasText("Ajouter après coup") or hasText("Add a missed entry"))
+
+    private fun ComposeUiTest.entryAuthor() = onNode(hasText("noté par ", substring = true) or hasText("logged by ", substring = true))
+
+    private fun ComposeUiTest.breastMilk() = onNode(isSelectable() and (hasText("Lait maternel") or hasText("Breast milk")))
 
     private fun ComposeUiTest.openBottle() {
         log().performClick()
@@ -98,11 +109,11 @@ class MainShellTest {
     fun un_detail_prend_tout_l_ecran_du_telephone_et_le_retour_ramene_a_la_liste() = onLargeWindow {
         show(Phone)
         openJournalEntry()
-        onNodeWithText("notée par Thomas").assertIsDisplayed()
-        onNodeWithText("09:30").assertDoesNotExist()
+        entryAuthor().assertIsDisplayed()
+        journalList().assertDoesNotExist()
         back()
-        onNodeWithText("notée par Thomas").assertDoesNotExist()
-        onNodeWithText("09:30").assertIsDisplayed()
+        entryAuthor().assertDoesNotExist()
+        journalList().assertIsDisplayed()
     }
 
     @Test
@@ -112,24 +123,24 @@ class MainShellTest {
         tab("Tendances", "Trends").performClick()
         onNodeWithText("Graphique d’exemple 1").assertIsDisplayed()
         tab("Journal", "Journal").performClick()
-        onNodeWithText("notée par Thomas").assertIsDisplayed()
+        entryAuthor().assertIsDisplayed()
         tab("Journal", "Journal").performClick()
-        onNodeWithText("notée par Thomas").assertDoesNotExist()
+        entryAuthor().assertDoesNotExist()
     }
 
     @Test
     fun ouvrir_un_pliant_met_le_detail_a_cote_de_la_liste_sans_rien_perdre() = onLargeWindow {
         show(Phone)
         openJournalEntry()
-        onNodeWithText("Rassasiée").performClick()
+        breastMilk().performClick()
         resize(Tablet)
         tab("Journal", "Journal").assertIsSelected()
-        onNodeWithText("notée par Thomas").assertIsDisplayed()
-        onNodeWithText("09:30").assertIsDisplayed()
-        onNodeWithText("Rassasiée").assertIsSelected()
+        entryAuthor().assertIsDisplayed()
+        journalList().assertIsDisplayed()
+        breastMilk().assertIsSelected()
         resize(Phone)
-        onNodeWithText("09:30").assertDoesNotExist()
-        onNodeWithText("Rassasiée").assertIsSelected()
+        journalList().assertDoesNotExist()
+        breastMilk().assertIsSelected()
     }
 
     @Test

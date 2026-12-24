@@ -28,15 +28,17 @@ internal data class Resource<out T>(val value: T? = null, val problem: ApiProble
 /**
  * La réponse d'un appel, tenue à jour par le temps réel. Se crée par [LiveUpdates.resource].
  *
+ * @param initial la dernière réponse connue, montrée en attendant.
  * @param concerns les avis qui changent cette réponse. `ready` compte toujours : pendant une coupure, on a pu en manquer.
  */
 internal class LiveResource<T>(
     scope: CoroutineScope,
     notices: Flow<LiveNotice>,
     concerns: (LiveNotice) -> Boolean,
+    initial: Resource<T> = Resource(),
     private val load: suspend () -> ApiResult<T>,
 ) {
-    private val current = MutableStateFlow(Resource<T>())
+    private val current = MutableStateFlow(initial)
     val state: StateFlow<Resource<T>> = current.asStateFlow()
 
     /** Une seule place : dix avis pendant un chargement n'en déclenchent qu'un de plus. */

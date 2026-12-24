@@ -8,6 +8,7 @@ import fr.candelaresi.serelina.ui.resources.freezer
 import fr.candelaresi.serelina.ui.resources.medications
 import fr.candelaresi.serelina.ui.resources.suggestion
 import fr.candelaresi.serelina.ui.resources.upcoming
+import fr.candelaresi.serelina.ui.journal.JournalGroup
 import fr.candelaresi.serelina.ui.today.cards.BirthCard
 import fr.candelaresi.serelina.ui.today.cards.ContractionsCard
 import fr.candelaresi.serelina.ui.today.cards.FirstDayCard
@@ -32,20 +33,21 @@ internal class CardReader(val name: String, val adult: Boolean, val caregiver: B
 @Composable
 internal fun TodayCardContent(shown: ShownCard, reader: CardReader, now: Instant, actions: TodayActions, doors: TodayDoors, modifier: Modifier = Modifier) {
     val today = shown.today
+    val openJournal = doors.onJournal?.let { open -> { open(null) } }
     when (shown.card) {
         TodayCard.Timers -> TimersCard(today.timers.orEmpty(), now, actions, modifier)
         TodayCard.Temperature -> today.fever?.let { TemperatureCard(it, now, doors.onTrends, modifier) }
         TodayCard.Birth -> today.birth?.let { BirthCard(it, doors.onBirth, modifier) }
         TodayCard.FirstDay -> FirstDayCard(reader.caregiver, doors.onLog, modifier)
         TodayCard.Suggestion -> today.suggestion?.let { SuggestionCard(it, reader.name, actions, modifier) }
-        TodayCard.NightSummary -> today.nightSummary?.let { NightSummaryCard(it, now, modifier) }
+        TodayCard.NightSummary -> today.nightSummary?.let { NightSummaryCard(it, now, doors.onJournal?.let { open -> { open(JournalGroup.Sleep) } }, modifier) }
         TodayCard.NextSleep -> today.nextSleep?.let { NextSleepCard(it, now, modifier) }
         TodayCard.Contractions -> today.contractionsLastHour?.let { ContractionsCard(it, modifier) }
         TodayCard.Medications -> MedicationsCard(today.medications.orEmpty(), now, doors.onMedications, modifier)
         TodayCard.FreezerExpiring -> FreezerExpiringCard(today.freezerExpiring.orEmpty(), now, doors.onFreezer, modifier)
         TodayCard.Freezer -> today.freezer?.let { FreezerStockCard(it, doors.onFreezer, modifier) }
-        TodayCard.Last24h -> today.last24h?.let { Last24hCard(it, now, reader.adult, doors.onJournal, modifier) }
-        TodayCard.LastTimes -> today.lastTimes?.let { LastTimesCard(it, now, modifier) }
+        TodayCard.Last24h -> today.last24h?.let { Last24hCard(it, now, reader.adult, openJournal, modifier) }
+        TodayCard.LastTimes -> today.lastTimes?.let { LastTimesCard(it, now, openJournal, modifier) }
         TodayCard.Upcoming -> UpcomingCard(today.upcoming.orEmpty(), now, doors.onMedications, modifier)
     }
 }

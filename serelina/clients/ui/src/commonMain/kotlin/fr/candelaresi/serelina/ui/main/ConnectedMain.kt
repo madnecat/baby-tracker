@@ -62,6 +62,7 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
             person = person,
             today = TodayState(answer.value, answer.problem, today.refused),
             log = connectedLog(app, account, household, noted) { unseen.panel = it },
+            journal = connectedJournal(app, account, household, person),
             clock = today.clock,
             units = Units.of(me.units),
             cards = display.cards,
