@@ -22,7 +22,6 @@ import fr.candelaresi.serelina.ui.components.Card
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.journal.JournalDay
 import fr.candelaresi.serelina.ui.journal.JournalGroup
-import fr.candelaresi.serelina.ui.journal.Lane
 import fr.candelaresi.serelina.ui.journal.lane.AxisHour
 import fr.candelaresi.serelina.ui.journal.lane.DaySpan
 import fr.candelaresi.serelina.ui.journal.lane.HourAxis
@@ -51,14 +50,13 @@ internal class LaneActions(val onOpen: (eventId: String) -> Unit, val onDraw: (S
  * Les frises du jour (planche H3.1). Décoratives pour le lecteur d'écran : la liste, dessous, dit la même chose, et
  * « Ajouter après coup » fait de même que dessiner.
  *
- * [only] : la frise d'un seul type, au-dessus du détail d'une saisie (H3.5). [drawable] : les types qu'on peut dessiner.
+ * [drawable] : les types qu'on peut dessiner.
  */
 @Composable
 internal fun LaneCard(
     day: JournalDay,
     now: Instant,
     selected: String? = null,
-    only: JournalGroup? = null,
     drawable: List<EventKind> = emptyList(),
     actions: LaneActions? = null,
 ) = Card(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
@@ -69,22 +67,17 @@ internal fun LaneCard(
     fun row(group: JournalGroup, marks: List<Mark>, height: Dp) = LaneRow(group, labels) {
         LaneStrip(marks, span, now, selected, height, HalfGap, drawable.find { it in group.kinds }, actions)
     }
-    Column(Modifier.padding(vertical = if (only == null) 0.dp else HalfGap)) {
-        if (day.outings != null && only.let { it == null || it == JournalGroup.Outings }) row(JournalGroup.Outings, day.outings, OutingHeight)
-        val lanes = when (only) {
-            null -> day.lanes
-            JournalGroup.Outings -> emptyList()
-            else -> listOf(Lane(only, day.marks(only.kinds)))
-        }
+    Column {
+        if (day.outings != null) row(JournalGroup.Outings, day.outings, OutingHeight)
         val nowColor = Serelina.colors.text
-        val showNow = only == null && now in day.from..day.to
+        val showNow = now in day.from..day.to
         Column(
             Modifier.drawWithContent {
                 drawContent()
                 if (showNow) inset(left = (labels + Space.s).toPx(), top = 0f, right = 0f, bottom = 0f) { drawNow(span.at(now) * size.width, nowColor) }
             },
         ) {
-            lanes.forEach { row(it.group, it.marks, LaneHeight) }
+            day.lanes.forEach { row(it.group, it.marks, LaneHeight) }
         }
         HourAxis(dayHours(day), Modifier.padding(start = labels + Space.s, top = HalfGap))
     }

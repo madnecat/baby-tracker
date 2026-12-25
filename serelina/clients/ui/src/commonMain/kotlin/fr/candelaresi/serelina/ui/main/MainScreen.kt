@@ -25,7 +25,6 @@ import fr.candelaresi.serelina.ui.journal.JournalPlace
 import fr.candelaresi.serelina.ui.journal.JournalScreen
 import fr.candelaresi.serelina.ui.journal.entry.EntryScreen
 import fr.candelaresi.serelina.ui.journal.slot.AddScreen
-import fr.candelaresi.serelina.ui.journal.slot.HoursScreen
 import fr.candelaresi.serelina.ui.navigation.MainShell
 import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.navigation.Panel
@@ -111,7 +110,6 @@ internal fun MainScreen(
                     is Screen.Root -> RootScreen(screen.tab, navigator, data, actions, journal, night, { place = it }, banner)
                     Screen.EditCards -> EditCardsScreen(data.cards, data.cardsProblem, actions.onCards, actions.onRetryCards) { navigator.back(screen) }
                     is Screen.JournalEntry -> EntryScreen(screen.eventId, navigator, data.journal, journal)
-                    is Screen.JournalHours -> HoursScreen(screen.eventId, navigator, data.journal, journal)
                     is Screen.JournalAdd -> AddScreen(screen, navigator, data.journal, journal)
                     is Screen.Member -> MemberScreen(screen.index) { navigator.back(screen) }
                     Screen.Settings -> SettingsScreen(settings, navigator)

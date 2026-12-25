@@ -66,15 +66,12 @@
     <string name="entry_noted_by">noté par %1$s · %2$s</string>
     <string name="entry_by">noté par %1$s</string>
     <string name="entry_noted">noté · %1$s</string>
-    <string name="entry_hours">Horaire</string>
     <string name="entry_time">Heure</string>
     <string name="entry_pauses">Pauses</string>
     <string name="entry_sides">Côtés</string>
     <string name="entry_first_side">commencée à %1$s, répartition non notée</string>
     <string name="entry_location">Lieu</string>
     <string name="entry_still_running">%1$s · en cours</string>
-    <string name="entry_change_hours">Modifier les heures</string>
-    <string name="entry_change_time">Modifier l’heure</string>
     <string name="entry_remove">Supprimer</string>
     <string name="entry_remove_title">Supprimer cette saisie ?</string>
     <string name="entry_remove_text">%1$s, %2$s. Elle disparaît du Journal, des Tendances et des estimations, pour tout le foyer.</string>
@@ -83,13 +80,10 @@
     <string name="slot_start">Début</string>
     <string name="slot_end">Fin</string>
     <string name="slot_running">en cours</string>
-    <string name="slot_hint">Glisser les poignées sur la frise, ou toucher une heure. Pas de 5\u00A0min.</string>
-    <string name="slot_hint_single">Glisser la poignée sur la frise, ou toucher l’heure. Pas de 5\u00A0min.</string>
     <string name="slot_type">Type</string>
     <string name="slot_side">Côté (facultatif)</string>
     <string name="slot_only_lasting">Seules les saisies avec une durée se dessinent ainsi.</string>
     <string name="slot_overlaps">%1$s déjà noté à ces heures-là.</string>
-    <string name="slot_confirm">Valider</string>
     <string name="slot_add">Ajouter</string>
     <!-- La semaine et le mois. « / jour » : une moyenne, le nombre est au-dessus. -->
     <string name="period_this_week">Cette semaine</string>

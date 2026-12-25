@@ -44,10 +44,6 @@ internal sealed interface Screen {
     @Serializable
     data class JournalEntry(val eventId: String) : Screen
 
-    /** Corriger les heures d'une saisie, sur la frise. */
-    @Serializable
-    data class JournalHours(val eventId: String) : Screen
-
     /** Ajouter une saisie oubliée à [personId]. [slot] : le créneau dessiné, ou proposé. */
     @Serializable
     data class JournalAdd(val personId: String, val slot: Slot) : Screen

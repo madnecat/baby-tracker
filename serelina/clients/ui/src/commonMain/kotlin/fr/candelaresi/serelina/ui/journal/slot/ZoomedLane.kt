@@ -56,10 +56,10 @@ private val HandleHeight = 38.dp
 
 /**
  * La frise agrandie autour d'un créneau, avec ses deux poignées (planches H3.6 et H2.12). [others] : les saisies voisines.
- * [adding] : le créneau n'est pas encore noté, il n'a qu'un voile. [movable] : faux avec des pauses, que déplacer d'un bloc effacerait. Pour le lecteur d'écran, les heures se règlent dessous.
+ * [title] : `null` quand il est déjà écrit au-dessus. [adding] : le créneau n'est pas encore noté, il n'a qu'un voile. [movable] : faux avec des pauses, que déplacer d'un bloc effacerait. Pour le lecteur d'écran, les heures se règlent dessous.
  */
 @Composable
-internal fun ZoomedLane(title: String, slot: Slot, others: List<Mark>, now: Instant, adding: Boolean = false, movable: Boolean = true, onChange: (Slot) -> Unit) {
+internal fun ZoomedLane(title: String?, slot: Slot, others: List<Mark>, now: Instant, adding: Boolean = false, movable: Boolean = true, onChange: (Slot) -> Unit) {
     var dragging by remember { mutableStateOf(false) }
     // La fenêtre ne bouge pas sous le doigt : elle se recentre une fois la poignée lâchée.
     var frozen by remember { mutableStateOf(slot.zoom(now)) }
@@ -68,7 +68,7 @@ internal fun ZoomedLane(title: String, slot: Slot, others: List<Mark>, now: Inst
     val colors = Serelina.colors
     val handle = Serelina.surface.background
     Column(Modifier.fillMaxWidth().clearAndSetSemantics {}, Arrangement.spacedBy(Space.s)) {
-        CardHeader(title) { CardLabel(stringResource(Res.string.slot_zoom, spokenTime(span.from), spokenTime(span.to))) }
+        if (title != null) CardHeader(title) { CardLabel(stringResource(Res.string.slot_zoom, spokenTime(span.from), spokenTime(span.to))) }
         Canvas(Modifier.fillMaxWidth().height(LaneHeight).handles(slot, span, now, movable, { dragging = it }, onChange)) {
             val line = Sizes.hairline.toPx()
             clipRect {

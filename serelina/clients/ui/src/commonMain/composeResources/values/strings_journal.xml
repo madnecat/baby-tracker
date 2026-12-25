@@ -66,15 +66,12 @@
     <string name="entry_noted_by">logged by %1$s · %2$s</string>
     <string name="entry_by">logged by %1$s</string>
     <string name="entry_noted">logged · %1$s</string>
-    <string name="entry_hours">Time</string>
     <string name="entry_time">Time</string>
     <string name="entry_pauses">Breaks</string>
     <string name="entry_sides">Sides</string>
     <string name="entry_first_side">started on the %1$s, split not logged</string>
     <string name="entry_location">Place</string>
     <string name="entry_still_running">%1$s · in progress</string>
-    <string name="entry_change_hours">Change the times</string>
-    <string name="entry_change_time">Change the time</string>
     <string name="entry_remove">Delete</string>
     <string name="entry_remove_title">Delete this entry?</string>
     <string name="entry_remove_text">%1$s, %2$s. It disappears from the Journal, Trends and estimates, for the whole household.</string>
@@ -83,13 +80,10 @@
     <string name="slot_start">Start</string>
     <string name="slot_end">End</string>
     <string name="slot_running">in progress</string>
-    <string name="slot_hint">Drag the handles on the strip, or tap a time. Steps of 5\u00A0min.</string>
-    <string name="slot_hint_single">Drag the handle on the strip, or tap the time. Steps of 5\u00A0min.</string>
     <string name="slot_type">Type</string>
     <string name="slot_side">Side (optional)</string>
     <string name="slot_only_lasting">Only entries with a duration are drawn this way.</string>
     <string name="slot_overlaps">%1$s already logged at these times.</string>
-    <string name="slot_confirm">Confirm</string>
     <string name="slot_add">Add</string>
     <!-- La semaine et le mois. « / jour » : une moyenne, le nombre est au-dessus. -->
     <string name="period_this_week">This week</string>

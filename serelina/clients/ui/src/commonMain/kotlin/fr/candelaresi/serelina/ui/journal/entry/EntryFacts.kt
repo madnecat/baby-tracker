@@ -35,15 +35,11 @@ import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.event.timeOn
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.entry_first_side
-import fr.candelaresi.serelina.ui.resources.entry_hours
 import fr.candelaresi.serelina.ui.resources.entry_location
 import fr.candelaresi.serelina.ui.resources.entry_noted
 import fr.candelaresi.serelina.ui.resources.entry_noted_by
 import fr.candelaresi.serelina.ui.resources.entry_pauses
 import fr.candelaresi.serelina.ui.resources.entry_sides
-import fr.candelaresi.serelina.ui.resources.entry_time
-import fr.candelaresi.serelina.ui.resources.night_range
-import fr.candelaresi.serelina.ui.resources.slot_running
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Sizes
@@ -56,13 +52,17 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 import org.jetbrains.compose.resources.stringResource
 
-/** « Tétée · 27 min », et qui l'a notée (planche H3.5). */
+/** « Tétée · 27 min » (planche H3.5). */
 @Composable
-internal fun EntryHeading(title: String, event: EventResponse, author: String?) = Column(verticalArrangement = Arrangement.spacedBy(Space.s)) {
+internal fun EntryHeading(title: String, event: EventResponse) =
     Row(Modifier.semantics { heading() }, Arrangement.spacedBy(Space.m), Alignment.CenterVertically) {
         event.kind?.let { Icon(it.icon, label = null, size = 22.dp) }
         Text(title, style = Serelina.type.sheetTitle)
     }
+
+/** « noté par Camille · 14:32 ». */
+@Composable
+internal fun EntryAuthor(event: EventResponse, author: String?) =
     Row(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.CenterVertically) {
         val written = Instant.parse(event.createdAt)
         val time = dayTimeText(written, unlessOn = event.end ?: event.start)
@@ -73,7 +73,6 @@ internal fun EntryHeading(title: String, event: EventResponse, author: String?) 
             style = Serelina.type.label,
         )
     }
-}
 
 /** « 14:32 », ou « 3 déc. 9:10 » si c'est un autre jour que [unlessOn]. */
 @Composable
@@ -83,25 +82,14 @@ private fun dayTimeText(time: Instant, unlessOn: Instant): String {
     return if (date == clock.local(unlessOn).date) listTime(time) else "${dayAndMonth(date)} ${listTime(time)}"
 }
 
-/** Ce qui se lit sans se changer ici : les heures, les pauses, les côtés, le lieu. */
+/** Ce qui se lit sans se changer ici : les pauses, les côtés, le lieu. */
 @Composable
-internal fun EntryFacts(event: EventResponse) = Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
-    Column {
-        val lasts = event.kind?.lasts == true
-        Fact(stringResource(if (lasts) Res.string.entry_hours else Res.string.entry_time), hoursText(event, lasts))
+internal fun EntryFacts(event: EventResponse) {
+    if (event.pauseTime > Duration.ZERO || event.location != null) Column {
         if (event.pauseTime > Duration.ZERO) Fact(stringResource(Res.string.entry_pauses), durationText(event.pauseTime))
         event.location?.let { Fact(stringResource(Res.string.entry_location), it) }
     }
     if (event.kind == EventKind.Breastfeeding && event.end != null) Sides(event)
-}
-
-/** « 14:02 → 14:32 ». D'un jour à l'autre, avec le jour. */
-@Composable
-private fun hoursText(event: EventResponse, lasts: Boolean): String {
-    val end = event.end
-    if (!lasts) return listTime(event.start)
-    if (end == null) return stringResource(Res.string.night_range, listTime(event.start), stringResource(Res.string.slot_running))
-    return stringResource(Res.string.night_range, dayTimeText(event.start, unlessOn = end), listTime(end))
 }
 
 @Composable

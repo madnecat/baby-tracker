@@ -86,12 +86,12 @@ internal val EventResponse.duration: Duration?
             ?: (end - start - pauseTime).coerceAtLeast(Duration.ZERO)
     }
 
-/** Le temps de ses pauses finies. */
+/** Le temps de ses pauses finies, dans ses heures : ce qui en dépasse disparaît quand on les corrige. */
 internal val EventResponse.pauseTime: Duration
     get() = (details["pauses"] as? List<*>).orEmpty().filterIsInstance<JsonObject>().fold(Duration.ZERO) { sum, pause ->
         val from = pause.text("from")?.let(Instant::parse)
         val to = pause.text("to")?.let(Instant::parse)
-        if (from == null || to == null) sum else sum + (to - from)
+        if (from == null || to == null) sum else sum + (minOf(to, end ?: to) - maxOf(from, start)).coerceAtLeast(Duration.ZERO)
     }
 
 /** Les côtés donnés. Un seul le plus souvent ; aucun pour une ancienne tétée notée sans répartition. */
