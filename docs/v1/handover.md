@@ -2,12 +2,12 @@
 
 Ce fichier dit où on en est, quoi lire et quels pièges éviter. **Il doit rester court (moins de 10 Ko).** On n'y raconte pas les cartes finies : leur détail est dans les PR et dans git. La PR d'une carte y change l'état et la prochaine carte, ajoute un piège seulement s'il sert à d'autres cartes, et retire ce qui n'est plus vrai.
 
-## Où on en est (24 décembre 2026)
+## Où on en est (25 décembre 2026)
 
 - **0.20** : en service sur le VPS (Docker Compose). Ne jamais y toucher.
 - **API de la v1.0** : finie (lots 0, 1 et 2) et en ligne en k3s à côté de la 0.20. Aucune famille n'est migrée.
 - **Apps** (`serelina/clients/`, version 0.25.0) : faits, le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206) et l'onglet Journal (C-207). Les autres onglets et les Réglages sont encore provisoires. Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
-- **Prochaine carte** : C-208 (Tendances), sur feu vert de Thomas. Une carte à la fois.
+- **Prochaine carte** : C-219 (Animation d'ouverture et passage nuit / jour), maquette animée à faire valider avant le code, puis C-208 (Tendances). Une carte à la fois.
 
 ## Quoi lire
 
