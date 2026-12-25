@@ -9,7 +9,7 @@
 - La v1.0 tourne dans **k3s** sur le VPS, **à côté de la 0.20** qui reste en Docker Compose. Les deux ne partagent rien : ni conteneur, ni réseau, ni tunnel, ni données, ni sauvegardes.
 - **Rien ne se lance tout seul.** Thomas lance chaque étape en SSH, avec les scripts de `serelina/deploy/k3s/scripts/`. Chaque script vérifie que la 0.20 répond **avant et après** ce qu'il fait, et s'arrête à la première erreur.
 - **Ce qui tourne** : PostgreSQL (une copie, son disque sur le VPS), l'API (deux copies), le connecteur du tunnel Cloudflare `serelina`, et chaque nuit une sauvegarde.
-- **Mise à jour** : `scripts/deploy.sh <commit>` fait une sauvegarde, joue les migrations, puis remplace les copies de l'API une par une, sans coupure.
+- **Mise à jour** : `scripts/deploy.sh`, sans rien d'autre, trouve la dernière version du serveur, fait une sauvegarde, joue les migrations, puis remplace les copies de l'API une par une, sans coupure.
 - **Secrets** : créés une fois sur le VPS par `scripts/create-secrets.sh`, jamais dans le dépôt.
 
 ```mermaid
@@ -192,12 +192,11 @@ Dans les options, `trustedProxies` vaut `["10.42."]` (le réseau des pods de k3s
 
 ### 6. Le premier déploiement
 
-**Choisir le commit** : le dernier commit de `main` qui change le backend, dont la CI `serelina-ci` est verte (onglet Actions de GitHub). Un merge qui ne touche que les apps ou la version ne publie pas d'image, d'où les dossiers exclus dans la commande ; `deploy.sh` vérifie que l'image existe avant de commencer. Si elle manque, relancer la CI de ce commit. `--first-parent` donne le commit de merge de la PR : c'est lui que la CI construit et étiquette, pas le dernier commit de la branche.
-
 ```sh
-git pull && git log -1 --first-parent --format=%H origin/main -- ':(top)serelina' ':(top,exclude)serelina/clients' ':(top,exclude)serelina/tools' ':(top,exclude)serelina/gradle.properties' ':(top,exclude)serelina/*.md'
-scripts/deploy.sh <ce commit>
+scripts/deploy.sh
 ```
+
+Il choisit lui-même la version à déployer (voir « Mettre à jour »).
 
 Le script prend les manifestes **tels qu'ils sont dans ce commit** (pas ceux de la copie de travail) : images et manifestes vont toujours ensemble. Au premier déploiement : la base est créée (comptes et mots de passe), une première sauvegarde crée le dépôt restic, le Job de migration crée les tables, puis l'API devient prête. À la fin, il affiche la version de l'API, et vérifie la 0.20.
 
@@ -242,9 +241,19 @@ Vérifier en s'inscrivant avec une vraie adresse Gmail : l'e-mail de confirmatio
 ## Mettre à jour
 
 ```sh
-cd <dossier du dépôt> && git pull && cd serelina/deploy/k3s
-scripts/deploy.sh "$(git log -1 --first-parent --format=%H origin/main -- ':(top)serelina' ':(top,exclude)serelina/clients' ':(top,exclude)serelina/tools' ':(top,exclude)serelina/gradle.properties' ':(top,exclude)serelina/*.md')"
+cd ~/serelina/serelina/deploy/k3s
+scripts/deploy.sh
 ```
+
+Pas de `git pull` ni de commit à donner. Avant l'étape 1, le script :
+
+1. met le clone à jour avec `main`, et repart avec ses propres scripts à jour si quelque chose a bougé ;
+2. cherche le dernier commit de `main` dont les deux images sont publiées. Un merge qui ne touche que les apps, les outils, la doc ou le numéro de version ne publie pas d'image : il est sauté ;
+3. affiche la version en ligne et celle qu'il va déployer.
+
+Si le serveur a changé mais que ses images ne sont pas publiées (la CI `serelina-ci` tourne encore, ou a échoué), il s'arrête sans rien déployer, au lieu de prendre une version plus ancienne. Attendre que la CI de `main` soit verte (la relancer si elle a échoué), puis relancer le script.
+
+Pour déployer un commit précis : `scripts/deploy.sh <commit complet>`. Prendre un commit de merge de `main` : c'est lui que la CI construit et étiquette, pas le dernier commit de la branche. Le clone n'est alors pas mis à jour.
 
 | Étape | Ce qui se passe | Si ça échoue |
 |---|---|---|
@@ -265,7 +274,7 @@ scripts/deploy.sh "$(git log -1 --first-parent --format=%H origin/main -- ':(top
 scripts/rollback.sh <commit d'avant>
 ```
 
-Il remet l'API et la sauvegarde sur les images **et les manifestes** de ce commit, **sans toucher à la base**. L'ancienne API accepte le schéma plus récent (règle ci-dessus). Le commit d'avant : celui qu'affichait `scripts/status.sh` avant la mise à jour, ou l'avant-dernière ligne de `git log --first-parent --format=%H origin/main -- serelina/`.
+Il remet l'API et la sauvegarde sur les images **et les manifestes** de ce commit, **sans toucher à la base**. L'ancienne API accepte le schéma plus récent (règle ci-dessus). Le commit d'avant : celui que `deploy.sh` a affiché sur la ligne « en ligne », avant l'étape 1.
 
 **Exception connue (B-106, migration `V005`)** : la 0.6.0 et les versions d'avant lisent le prénom d'une personne comme obligatoire. Avant de revenir à une version d'avant la 0.7.0, vérifier qu'aucun enfant à venir n'est enregistré sans prénom (la réponse doit être `0`) :
 
