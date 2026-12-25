@@ -120,7 +120,7 @@ internal fun MainShell(
                 Appearing(reminders.ifEmpty { null }) {
                     MiniTimers(it, onTimer, onStopTimer, Modifier.padding(horizontal = Space.l).padding(bottom = Space.s))
                 }
-                TabBar(navigator.tab, navigator::select, onLog, faded = night && navigator.current == Screen.Root(Tab.Today))
+                TabBar(navigator.tab, navigator::select, onLog, night)
             }
         }
         PanelSpace(besideWidth)

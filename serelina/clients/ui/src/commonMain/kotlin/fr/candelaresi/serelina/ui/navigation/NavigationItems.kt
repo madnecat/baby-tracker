@@ -45,7 +45,7 @@ private const val FADED = 0.55f
 
 /**
  * Un onglet, icône au-dessus du libellé : dans la barre du téléphone, et dans le rail avec son voile ([veil]).
- * [faded] : l'icône seule, pâle ; le libellé reste pour le lecteur d'écran.
+ * [faded] : l'icône seule, pâle, un peu moins pour l'onglet affiché ; le libellé reste pour le lecteur d'écran.
  */
 @Composable
 internal fun StackedTab(
@@ -57,7 +57,12 @@ internal fun StackedTab(
     veil: Boolean = false,
     faded: Boolean = false,
 ) {
-    val color = if (faded) idle.copy(alpha = idle.alpha * FADED) else if (selected) Serelina.colors.text else idle
+    val color = when {
+        // La nuit, l'onglet affiché ressort à peine, comme le +.
+        faded -> if (selected) Serelina.colors.text2 else idle.copy(alpha = idle.alpha * FADED)
+        selected -> Serelina.colors.text
+        else -> idle
+    }
     val label = stringResource(tab.label)
     val touches = remember { MutableInteractionSource() }
     Column(
