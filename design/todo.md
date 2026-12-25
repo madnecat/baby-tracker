@@ -1,6 +1,6 @@
 # Ouvert et à faire — Serelina v1.0
 
-État au 23 décembre 2026.
+État au 24 décembre 2026.
 
 ## Design
 
@@ -10,7 +10,6 @@ Les planches HF font foi. Les planches basse fidélité (`Foyer`, `Tailles-Foyer
 
 ### À trancher
 
-- (B-107) H3.5 ne permet pas de retirer une pause de tétée (la 0.20 le permettait) : soit dessiner « Retirer » sur chaque pause (l'API acceptera alors `pauses` en `PATCH` d'une tétée terminée), soit accepter la perte.
 
 - (B-119) une personne retirée qui note quelque chose dans son nouveau foyer vide ne peut plus être réinvitée (`ALREADY_IN_HOUSEHOLD`), même si elle efface tout : une poche jetée ou un médicament retiré compte encore.
 
@@ -24,22 +23,10 @@ Les planches HF font foi. Les planches basse fidélité (`Foyer`, `Tailles-Foyer
 
 Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et « À trancher » juste au-dessus. Un report vers une carte d'écran s'écrit ici, dans sa liste.
 
-#### C-207 (Journal)
-
-- (C-206) corriger ou effacer une saisie : `SerelinaApi.patchEvent` et `deleteEvent` existent, et les champs des feuilles du paquet `log` se réutilisent. H2.20 « Ajouter après coup » part d'ici.
-- (B-107) l'état « en pause » d'une tétée (`Ref-Minuteur` §1) n'est pas dessiné en haute fidélité dans la mini-barre et sur l'écran verrouillé (H2.4, H2.5) : pour C-212 (Minuteur sur l'écran verrouillé), « Pause » doit y devenir « Reprendre ».
-- (C-205) les cartes « Résumé de la nuit » et « Dernières fois » d'Aujourd'hui n'ouvrent rien : dire si elles mènent au Journal, filtré ou non.
-- (C-202) frises du Journal : à écrire avec cet écran, qui fournit leurs données.
-- (C-203) le Journal se sépare en liste et détail dès 500 de large.
-- (C-202) petite taille du sélecteur segmenté (13/600, marge 7), aussi pour C-208 (Tendances).
-- (B-107) le lieu d'une sortie (repris de la 0.20) n'est ni saisi ni affiché : l'afficher en lecture dans le détail d'une sortie du Journal, sans champ de saisie (zéro clavier).
-- (B-112) H3.4 Mois : seul le résumé du sommeil est dessiné. Pour « Repas » et « Couches », l'API donne la moyenne par jour et celle du mois d'avant, pas de « plus longue nuit » : dessiner ces deux résumés (« 8 repas par jour · + 1 par rapport à octobre »).
-- (B-117) tétée « des deux côtés » reprise de la 0.20, sans temps par côté : dans H3.1 et H3.5, afficher la durée moins les pauses (pas la somme des côtés) et « commencée à gauche · répartition non notée » ; dans H1.1, « Tétée » sans dernier côté ; dans « Côtés de tétée » (Tendances), une ligne « N tétées sans répartition ».
-- (B-117) une saisie sans auteur peut venir d'un parent qui n'a pas de compte Serelina : un texte neutre plutôt que « ancien membre ».
-
 #### C-208 (Tendances)
 
-- (C-202) graphiques : à écrire avec cet écran, qui fournit leurs données. Petite taille du sélecteur segmenté : voir C-207 (Journal).
+- (C-202) graphiques : à écrire avec cet écran, qui fournit leurs données. Petite taille du sélecteur segmenté : `SegmentedControl(small = true)` ; pastilles de filtre : `FilterChips`.
+- (B-117) « Côtés de tétée » : une ligne « N tétées sans répartition », pour les tétées reprises de la 0.20.
 - (C-203) grand écran (H10.2) : liste à gauche et graphique à droite, en large seulement.
 - (B-112) H4.1 montre trois graphiques par défaut ; l'API en ajoute un quatrième, « Nuit et siestes », dès que la fonction est activée (suggestion H4.3, « Activer »). Dessiner la liste par défaut avec « Nuit et siestes » sous « Sommeil par jour ». Une fiche adulte n'a que la température : la dessiner (Tendances d'un parent, aujourd'hui non dessinées).
 
@@ -69,6 +56,11 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et 
 Les détails relevés pendant les essais, à reprendre avant la sortie.
 
 - (C-206, essai de Thomas sur iPhone, 23 déc.) la roue de la température : son animation est un peu sèche, à adoucir.
+- (C-207) un biberon, une couche, une température ou une prise de plus de 24 h ne peuvent pas s'ajouter : la roue de « Quand » s'arrête à 24 h, et « Ajouter après coup » ne dessine que des durées. À ouvrir si le besoin se confirme.
+
+#### C-212 (Minuteur sur l'écran verrouillé)
+
+- (B-107) l'état « en pause » d'une tétée (`Ref-Minuteur` §1) n'est pas dessiné en haute fidélité dans la mini-barre et sur l'écran verrouillé (H2.4, H2.5) : « Pause » doit y devenir « Reprendre ».
 
 #### P-14 (Politique de confidentialité)
 
@@ -88,6 +80,7 @@ Les détails relevés pendant les essais, à reprendre avant la sortie.
 
 #### C-211 (Contractions)
 
+- (C-207) le Journal d'un parent liste ses contractions une par une ; les séries restent à faire ici.
 - (C-206) la tuile « Contraction » de « Noter » lance un minuteur simple : la brancher sur l'écran des contractions.
 - (C-205) la carte Contractions d'Aujourd'hui montre les chiffres, sans destination ni bouton de démarrage : les brancher ici (`TodayDoors`).
 - (C-202) H8.3 « Après » se ferme seule (« 7 s » sur le dessin, « 10 s » dans le texte), alors que Thomas a retiré cette fermeture à l'arrêt d'une tétée le 22 déc. À trancher avec lui.

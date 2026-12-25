@@ -27,6 +27,8 @@ import fr.candelaresi.serelina.ui.theme.Sizes
 
 /** Les tailles d'un avatar : le rond, et son initiale (en dp, pour ne pas grandir avec le texte). */
 internal enum class AvatarSize(val diameter: Dp, val initial: Dp) {
+    /** Qui a noté, au bout d'une ligne du Journal. */
+    Author(24.dp, 9.dp),
     Tiny(26.dp, 10.dp),
     Small(32.dp, 12.dp),
 

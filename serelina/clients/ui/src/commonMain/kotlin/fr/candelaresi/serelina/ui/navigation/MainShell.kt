@@ -64,6 +64,9 @@ internal fun MainShell(
     // écran, n'a pas de rappel.
     fun remindersOn(tab: Tab) = timers.takeIf { navigator.stack(tab).last() != Screen.Root(Tab.Today) }.orEmpty()
     val reminders = remindersOn(navigator.tab)
+    // Sur téléphone, les Réglages prennent tout l'écran : on en sort par le retour, pas par un onglet.
+    val tabBar = layout.navigation == NavigationKind.TabBar && Screen.Settings !in navigator.stack(navigator.tab)
+    val barBelow = tabBar || (layout.navigation == NavigationKind.TabBar && reminders.isNotEmpty())
     val currentOnStop by rememberUpdatedState(onStopTimer)
     val onTimer = navigator::showToday
 
@@ -93,7 +96,7 @@ internal fun MainShell(
             ) { TimerReminders(reminders, onTimer, onStopTimer) }
         }
         Column(Modifier.weight(1f)) {
-            Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().contentInsets(layout.navigation, panelOpenBeside)) {
+            Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().contentInsets(layout.navigation, barBelow, panelOpenBeside)) {
                 // En large, la personne est en bas de la barre latérale. Un aidant n'en a pas : il garde son avatar.
                 val shownPerson = person.takeIf { layout.navigation != NavigationKind.Sidebar }
                 TabScreens(
@@ -118,9 +121,11 @@ internal fun MainShell(
             }
             if (layout.navigation == NavigationKind.TabBar) {
                 Appearing(reminders.ifEmpty { null }) {
-                    MiniTimers(it, onTimer, onStopTimer, Modifier.padding(horizontal = Space.l).padding(bottom = Space.s))
+                    // Sans barre d'onglets dessous, le rappel évite lui-même celle du système.
+                    val bottom = if (tabBar) Modifier else Modifier.windowInsetsPadding(barInsets.only(WindowInsetsSides.Bottom))
+                    MiniTimers(it, onTimer, onStopTimer, bottom.padding(horizontal = Space.l).padding(bottom = Space.s))
                 }
-                TabBar(navigator.tab, navigator::select, onLog, faded = night && navigator.current == Screen.Root(Tab.Today))
+                Appearing(Unit.takeIf { tabBar }) { TabBar(navigator.tab, navigator::select, onLog, night) }
             }
         }
         PanelSpace(besideWidth)
@@ -133,15 +138,15 @@ internal fun MainShell(
 
 /**
  * Évite l'encoche et les barres du système. Pas du côté où une barre ou le panneau l'évite déjà, ni en bas : le contenu
- * défile dessous, ou la barre d'onglets s'en charge.
+ * défile dessous, ou ce qui est sous lui s'en charge ([barBelow]).
  */
 @Composable
-private fun Modifier.contentInsets(navigation: NavigationKind, panelOpenBeside: Boolean): Modifier {
+private fun Modifier.contentInsets(navigation: NavigationKind, barBelow: Boolean, panelOpenBeside: Boolean): Modifier {
     val insets = barInsets
     val start = if (navigation == NavigationKind.Rail || navigation == NavigationKind.Sidebar) insets.exclude(insets.only(WindowInsetsSides.Start)) else insets
     val sides = if (panelOpenBeside) start.exclude(insets.only(WindowInsetsSides.End)) else start
     return windowInsetsPadding(sides.only(WindowInsetsSides.Horizontal))
-        .then(if (navigation == NavigationKind.TabBar) Modifier.consumeWindowInsets(insets.only(WindowInsetsSides.Bottom)) else Modifier)
+        .then(if (barBelow) Modifier.consumeWindowInsets(insets.only(WindowInsetsSides.Bottom)) else Modifier)
 }
 
 /** Sous un panneau qui l'assombrit, ni le lecteur d'écran ni la touche Tab ne doivent atteindre l'écran. */

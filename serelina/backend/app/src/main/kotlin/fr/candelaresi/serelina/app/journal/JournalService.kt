@@ -38,7 +38,7 @@ class JournalService(private val access: HouseholdAccess, private val clock: Clo
             val day = history.days.day(date ?: history.today)
             val events = history.events
             val view = JournalDay.of(day, events, sleepIntervals(events, now), history.person.features, filter, now)
-            journalDayView(view, history.rows, now)
+            journalDayView(view, history.rows, history.medications, now)
         }
     }
 

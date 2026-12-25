@@ -72,6 +72,28 @@
 - Mois : une petite barre par jour (valeur), qui remplace la carte de chaleur (impossible sans nouvelles nuances). L'anneau des rendez-vous ou premières fois attend ces fonctions, après la v1.0.
 - Correction en glissant les poignées sur la frise (zoomée pendant le geste) ; oubli ajouté en dessinant le créneau.
 - Supprimer une saisie : couleur normale, sans rouge.
+- (C-207) Une seule date choisie pour les trois zooms : passer du mois au jour ouvre ce jour. Pas de flèche « Après » une fois au présent ; toucher la date ramène à aujourd'hui.
+- (C-207) Les frises restent entières quand la liste est filtrée. Toucher une saisie sur la frise ouvre son détail. Une nuit commencée la veille est dans la liste du jour, « depuis la veille ».
+- (C-207) Corriger et ajouter sont des écrans avec « ‹ Journal », pas une feuille par-dessus la frise : la frise agrandie reste visible, et les poignées ne se battent pas avec le geste qui ferme la feuille. Début et Fin s'ouvrent aussi en roue, pour qui ne peut pas glisser.
+- (C-207) Bornes de la correction : pas après maintenant, 5 min au moins. Une saisie instantanée n'a qu'une poignée ; un minuteur en cours, que son début. Un créneau posé sur une autre saisie du même type est refusé avec une phrase.
+- (C-207) « Ajouter après coup » est aussi un bouton sous la liste : le geste seul ne se devine pas. Tétée ajoutée : « Côté » est facultatif.
+- (C-207) Tétée allongée : le temps ajouté va au premier côté (début avancé) ou au dernier (fin repoussée). Raccourcie, ses deux côtés réduisent dans la même proportion.
+- (C-207) Détail : rien ne part sans « Enregistrer », qui n'apparaît que si quelque chose a changé. Les côtés, les pauses et le lieu d'une sortie se lisent sans se changer.
+- (C-207) Supprimer demande une confirmation, au lieu d'un « Annuler » après coup : remettre la saisie perdrait son auteur et ses pauses.
+- (C-207, Thomas, 24 déc. 2026) Pas de moyen de retirer une pause d'une tétée terminée en v1 : c'est rare, on peut effacer la tétée et la noter à nouveau. Après la v1 : P-21 (Retirer une pause d'une tétée terminée).
+- (C-207, Thomas, 25 déc. 2026) La nuit, la barre du téléphone est la même sur tous les onglets : sans fond ni libellés, + en contour (H1.5). L'icône de l'onglet affiché ressort un peu.
+- (C-207, Thomas, 25 déc. 2026) Plus long sommeil de nuit : un sommeil qui touche les heures de nuit du foyer compte en entier, et un réveil de moins de 10 min ne le coupe pas (comme la 0.20). Même calcul dans le Journal, les Tendances et le résumé de la nuit d'Aujourd'hui.
+- (C-207, Thomas, 25 déc. 2026) Sur téléphone, les Réglages s'ouvrent sans la barre d'onglets (contrairement à H6.1) : on en sort par le retour, vers l'onglet d'où on vient. À toutes les tailles, quitter les Réglages par un onglet les ferme : y revenir ne les rouvre pas.
+- (C-207, Thomas, 25 déc. 2026) « Nuit », dans les Réglages provisoires, donne tout le rendu de la vraie nuit à n'importe quelle heure, pour l'essayer. Les vrais Réglages (C-210) n'ont que clair, sombre et auto : y garder un moyen d'essayer la nuit dans les versions de test.
+- (C-207, Thomas, 25 déc. 2026) Frise agrandie : son cadre s'arrête à maintenant, avec le même trait que dans le jour, et elle montre au plus une heure et demie à venir. Une saisie ne finit jamais plus tard que maintenant.
+- (C-207, Thomas, 25 déc. 2026) Sur toutes les frises (jour, frise agrandie, semaine, dernières 24 h), une tétée est une barre à sa vraie durée, au lieu d'un trait à son début. Un biberon, instantané, reste un trait.
+- (C-207, Thomas, 25 déc. 2026) Les heures d'une saisie se corrigent dans son détail : la frise agrandie, ses poignées, Début et Fin y remplacent la frise du jour et « Modifier les heures » (H3.5, H3.6, H2.11, H9.9, H9.10). Un seul « Enregistrer », à côté de « Supprimer », apparaît après un changement et envoie tout. Durée et côtés suivent la poignée.
+- (C-207, 25 déc. 2026) « Enregistrer » dans le détail d'une saisie revient au Journal sur téléphone, comme une feuille se ferme ; la saisie corrigée y est marquée deux secondes, sur la frise et dans la liste. À côté de la liste (tablette), le détail reste ouvert. Un envoi raté reste sur le détail, avec le message.
+- (C-207) Semaine et mois : sur téléphone, toucher un jour l'ouvre ; en tablette et au-delà, il montre ses chiffres et « ouvrir le jour ». Les barres du mois partent de zéro.
+- (C-207) Filtrée sur les couches ou les médicaments, la liste ne propose pas « Ajouter après coup » : ils n'ont pas de durée.
+- (C-207) Tablette et ordinateur : pas de date au-dessus du titre, elle est déjà dans la ligne des flèches. « Cette semaine » n'a pas le plus long sommeil de nuit (un sommeil d'affilée, pas le total d'une nuit), que l'API ne donne que pour le mois.
+- (C-207) Fiche d'un parent : le jour seulement, sans frises.
+- (C-207) Aujourd'hui : « Résumé de la nuit » ouvre le Journal filtré sur le sommeil ; « Dernières fois » et « Dernières 24 h » ouvrent le Journal du jour.
 
 ## Minuteurs
 

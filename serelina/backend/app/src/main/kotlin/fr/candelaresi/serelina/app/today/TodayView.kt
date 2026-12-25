@@ -1,11 +1,11 @@
 package fr.candelaresi.serelina.app.today
 
 import fr.candelaresi.serelina.app.event.toResponse
+import fr.candelaresi.serelina.app.history.medicationNames
 import fr.candelaresi.serelina.app.history.toResponse
 import fr.candelaresi.serelina.contract.DoseResponse
 import fr.candelaresi.serelina.contract.FeverCard
 import fr.candelaresi.serelina.contract.Last24hCard
-import fr.candelaresi.serelina.contract.MedicationNameResponse
 import fr.candelaresi.serelina.contract.NextSleepCard
 import fr.candelaresi.serelina.contract.NightSummaryCard
 import fr.candelaresi.serelina.domain.event.MedicationDetails
@@ -60,8 +60,7 @@ internal fun Last24h.toCard(rows: List<EventRow>, medications: List<Medication>)
         medications = counts.medications,
         temperatures = counts.temperatures,
         latest = latest.mapNotNull { byId[it.id]?.toResponse() },
-        medicationNames = medications.filter { m -> latest.any { it.medicationId == m.id } }
-            .map { MedicationNameResponse(it.id.toString(), it.name, it.presetKey) },
+        medicationNames = medicationNames(medications, latest),
     )
 }
 

@@ -3,8 +3,9 @@ package fr.candelaresi.serelina.domain.today
 import fr.candelaresi.serelina.domain.day.Night
 import fr.candelaresi.serelina.domain.event.Event
 import fr.candelaresi.serelina.domain.sleep.SleepIntervals
-import fr.candelaresi.serelina.domain.sleep.clippedBetween
-import java.time.Duration
+import fr.candelaresi.serelina.domain.sleep.longestNightSleepMinutes
+import fr.candelaresi.serelina.domain.sleep.minutesBetween
+import fr.candelaresi.serelina.domain.sleep.nightStretches
 import java.time.Instant
 
 /**
@@ -12,8 +13,9 @@ import java.time.Instant
  * 2 couches · 1 médicament »), et « cette nuit » du mode nuit (H1.5 « 2 réveils · 5 h de sommeil »).
  *
  * Le sommeil vient des sommeils nettoyés (chevauchements fusionnés, minuteur oublié écarté, comme les totaux de
- * la 0.20), coupés aux bornes de la nuit. Un **réveil** : l'enfant se rendort après un éveil pendant la nuit,
- * soit le nombre de sommeils de la nuit moins un. Des faits, sans verdict.
+ * la 0.20), coupés aux bornes de la nuit. Un **réveil** : l'enfant se rendort après un éveil d'au moins 10 min
+ * pendant la nuit, soit le nombre de sommeils de la nuit ([nightStretches]) moins un. Le **plus long** suit la même
+ * règle que le Journal et les Tendances : compté en entier, il peut dépasser la plage. Des faits, sans verdict.
  */
 data class NightSummary(
     val night: Night,
@@ -25,17 +27,14 @@ data class NightSummary(
     val counts: EventCounts,
 ) {
     companion object {
-        fun of(night: Night, until: Instant, events: List<Event>, sleeps: SleepIntervals): NightSummary {
-            val clipped = sleeps.clippedBetween(night.from, until)
-            val minutes = clipped.map { (from, to) -> Duration.between(from, to).toMillis() }
-            return NightSummary(
+        fun of(night: Night, until: Instant, events: List<Event>, sleeps: SleepIntervals): NightSummary =
+            NightSummary(
                 night = night,
                 until = until,
-                sleepMinutes = Math.round(minutes.sum() / 60_000.0),
-                wakings = maxOf(0, clipped.size - 1),
-                longestSleepMinutes = Math.round((minutes.maxOrNull() ?: 0L) / 60_000.0),
+                sleepMinutes = sleeps.minutesBetween(night.from, until),
+                wakings = maxOf(0, sleeps.nightStretches(night).size - 1),
+                longestSleepMinutes = sleeps.longestNightSleepMinutes(night) ?: 0L,
                 counts = EventCounts.of(events, night.from, until),
             )
-        }
     }
 }

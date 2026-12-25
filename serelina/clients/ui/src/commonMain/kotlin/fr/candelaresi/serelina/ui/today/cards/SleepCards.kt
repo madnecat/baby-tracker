@@ -10,6 +10,7 @@ import fr.candelaresi.serelina.ui.components.Card
 import fr.candelaresi.serelina.ui.components.CardHeader
 import fr.candelaresi.serelina.ui.components.CardHint
 import fr.candelaresi.serelina.ui.components.CardLabel
+import fr.candelaresi.serelina.ui.components.CardLink
 import fr.candelaresi.serelina.ui.components.Counter
 import fr.candelaresi.serelina.ui.components.Counters
 import fr.candelaresi.serelina.ui.event.SEPARATOR
@@ -42,8 +43,8 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Le résumé de la nuit, le matin (planche H1.1). */
 @Composable
-internal fun NightSummaryCard(night: NightSummaryCard, now: Instant, modifier: Modifier = Modifier) = Card(modifier) {
-    CardHeader(stringResource(Res.string.night_summary)) { CardLabel(nightRange(night, now)) }
+internal fun NightSummaryCard(night: NightSummaryCard, now: Instant, onOpen: (() -> Unit)?, modifier: Modifier = Modifier) = Card(modifier, onOpen) {
+    CardHeader(stringResource(Res.string.night_summary)) { if (onOpen == null) CardLabel(nightRange(night, now)) else CardLink(nightRange(night, now)) }
     if (night.sleepMinutes > 0) {
         Text(stringResource(Res.string.night_sleep, durationText(night.sleepMinutes.minutes)), style = Serelina.type.figure)
         CardLabel(

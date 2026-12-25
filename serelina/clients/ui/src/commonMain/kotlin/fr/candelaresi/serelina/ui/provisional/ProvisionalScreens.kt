@@ -3,10 +3,6 @@ package fr.candelaresi.serelina.ui.provisional
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.selected
 import fr.candelaresi.serelina.ui.components.AlertButton
@@ -28,58 +24,7 @@ import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.ThemeMode
 import org.jetbrains.compose.resources.stringResource
 
-/** Une saisie d'exemple : son nom, sa précision, son heure. */
-private val Entries = listOf(
-    Triple("Tétée", "27 min · gauche puis droite", "14:02"),
-    Triple("Couche", "pipi", "12:40"),
-    Triple("Sommeil", "1 h 05", "11:10"),
-    Triple("Biberon", "120 ml", "09:30"),
-    Triple("Vitamine D", "1 goutte", "08:15"),
-    Triple("Tétée", "18 min · droite", "07:40"),
-    Triple("Sommeil", "6 h 20", "01:15"),
-    Triple("Couche", "les deux", "00:55"),
-    Triple("Tétée", "22 min · gauche", "00:30"),
-    Triple("Sommeil", "3 h 10", "21:05"),
-    Triple("Biberon", "90 ml", "20:45"),
-    Triple("Couche", "pipi", "20:30"),
-)
-
 private val Members = listOf("Thomas" to "Parent · vous", "Maman" to "Parent", "Nounou" to "Aidant")
-
-@Composable
-internal fun JournalScreen(navigator: Navigator) =
-    AppScreen(stringResource(Tab.Journal.label), overline = "Mardi 2 décembre") {
-        ListDetail(placeholder = { Hint("Choisir une saisie pour voir son détail.") }) {
-            ScrollingColumn {
-                ListCard {
-                    Entries.forEachIndexed { index, (name, detail, time) ->
-                        ListRow(
-                            name,
-                            detail = detail,
-                            value = time,
-                            divider = index < Entries.lastIndex,
-                            selected = navigator.current == Screen.JournalEntry(index),
-                            onClick = { navigator.open(Screen.JournalEntry(index)) },
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-@Composable
-internal fun JournalEntryScreen(index: Int, onBack: () -> Unit) {
-    val (name, detail, time) = Entries[index]
-    var quality by rememberSaveable { mutableIntStateOf(0) }
-    AppScreen(name, back = BackLink(stringResource(Tab.Journal.label), onBack)) {
-        ScrollingColumn {
-            SummaryCard("$name · $time", detail, detail = "notée par Thomas")
-            GroupLabel("Qualité")
-            SegmentedControl(listOf("Efficace", "Rassasiée"), quality, { quality = it }, Modifier.fillMaxWidth(), fill = true)
-            SecondaryButton("Supprimer", onBack, Modifier.fillMaxWidth())
-        }
-    }
-}
 
 @Composable
 internal fun TrendsScreen() = AppScreen(stringResource(Tab.Trends.label), overline = "7 derniers jours") {

@@ -1,9 +1,9 @@
 package fr.candelaresi.serelina.domain.trends
 
 import fr.candelaresi.serelina.domain.day.CalendarDay
-import fr.candelaresi.serelina.domain.sleep.clippedBetween
 import fr.candelaresi.serelina.domain.sleep.instant
 import fr.candelaresi.serelina.domain.sleep.kept
+import fr.candelaresi.serelina.domain.sleep.longestNightSleepMinutes
 import fr.candelaresi.serelina.domain.sleep.minutesBetween
 import java.time.Instant
 
@@ -32,7 +32,7 @@ internal object SleepCharts {
     /**
      * « Nuit et siestes » (H4.3, selon la plage de nuit du foyer) : la nuit appartient au matin où elle finit (api.md) ;
      * les siestes d'un jour, son sommeil hors des plages de nuit. Chiffres : nuit moyenne, siestes moyennes, plus
-     * long sommeil d'une nuit.
+     * long sommeil d'une nuit (le même calcul que le mois du Journal).
      */
     fun nightAndNaps(input: TrendInput): TrendChartData {
         val days = input.days
@@ -42,10 +42,7 @@ internal object SleepCharts {
             if (n.from >= input.now) null else input.sleeps.minutesBetween(n.from, minOf(n.to, input.now))
         }
         val naps = days.series("naps", TrendUnit.MINUTES) { day -> napMinutes(input, day) }
-        val longest = days.days.flatMap { day ->
-            val n = nights.getValue(day)
-            input.sleeps.clippedBetween(n.from, minOf(n.to, input.now)).map { (a, b) -> minutes(a, b) }
-        }.maxOrNull()
+        val longest = nights.values.filter { it.from < input.now }.mapNotNull(input.sleeps::longestNightSleepMinutes).maxOrNull()
         return TrendChartData(
             TrendChart.NIGHT_AND_NAPS,
             listOf(night, naps),

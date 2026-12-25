@@ -7,6 +7,7 @@ import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.event.Side
 import fr.candelaresi.serelina.ui.event.TimerAction
+import fr.candelaresi.serelina.ui.journal.JournalGroup
 
 /**
  * Ce que montre Aujourd'hui. Ni [today] ni [problem] : le premier chargement. Les deux : la dernière réponse, qui n'a
@@ -68,7 +69,8 @@ internal class TodayDoors(
     val onBottle: () -> Unit,
     val onMedications: () -> Unit,
     val onBirth: (() -> Unit)? = null,
-    val onJournal: (() -> Unit)? = null,
+    /** Le Journal d'aujourd'hui, entier ou filtré. */
+    val onJournal: ((JournalGroup?) -> Unit)? = null,
     val onTrends: (() -> Unit)? = null,
     val onFreezer: (() -> Unit)? = null,
     val onEditCards: (() -> Unit)? = null,

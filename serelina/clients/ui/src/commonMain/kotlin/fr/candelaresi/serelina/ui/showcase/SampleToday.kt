@@ -58,7 +58,7 @@ internal data class SampleCase(
 
 internal fun sampleToday(person: MePerson, case: SampleCase, now: Instant): TodayResponse = with(SampleDay(person.id, now)) {
     when {
-        !person.isChild -> forEntry(adult(contractions = "contractions" in person.features), if (person.features.isEmpty()) ParentTypes - EventKind.Contraction else ParentTypes)
+        !person.isChild -> forEntry(adult(contractions = "contractions" in person.features), if ("contractions" in person.features) ParentTypes else ParentTypes - EventKind.Contraction)
         person.birthDate == null -> response(listOf("birth"), case.timers).copy(birth = BirthCard("2026-01-14"))
         case.moment == SampleMoment.Night -> forEntry(night(case.timers, case.caregiver), ChildTypes)
         else -> forEntry(child(case), ChildTypes)

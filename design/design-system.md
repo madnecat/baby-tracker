@@ -43,7 +43,7 @@ Texte posé sur du Sable : toujours Indigo (contraste 7:1 ; le Crème sur Sable 
 | Donnée | Forme | Clair | Sombre |
 |---|---|---|---|
 | Sommeil | bloc | indigo | ardoise |
-| Repas, tétée | trait | sable | sable |
+| Repas, tétée | barre, à sa vraie durée (un trait si elle est courte) | sable | sable |
 | Biberon | trait clair | sable-clair | sable-clair |
 | Couche | point | ardoise | crème |
 | Médicament | losange | couleur du texte | couleur du texte |
@@ -104,7 +104,7 @@ Une icône seulement si elle distingue (pas d'icône répétée sur trois bouton
 
 - **Boutons** : pilule. Principal plein ; secondaire en contour (ou plein Indigo dans une carte Nuit) ; désactivé : contour et texte-3, jamais de fond grisé ; texte ; alerte (rouge, restreint) ; géant 120.
 - **Retour d'appui (K2)** : celui de la plateforme. iPhone : l'élément passe à 50 % d'opacité à l'appui, puis revient en 250 ms ; Compose ne le fournit pas, l'effet est écrit une fois dans `FadeIndication.kt`. Android et web : fourni par Compose (Material 3 : onde de la couleur du texte, voile de 8 % au survol et 10 % à l'appui, donc toujours plus pâle qu'une sélection, à 12 %).
-- **Pastilles, sélecteur segmenté** : sélection remplie de la couleur du texte (jamais le Sable).
+- **Pastilles, sélecteur segmenté** : sélection remplie de la couleur du texte (jamais le Sable). Pastilles de filtre (Journal) : plus petites (13/600), sur une ligne qui défile ; une coche quand plusieurs peuvent être choisies.
 - **Champs** : rayon 12 ; focus contour 2 px texte ; erreur bloquante en rouge (K1).
 - **Case à cocher** (rayon 8), **interrupteur** (piste couleur du texte quand actif).
 - **Valeurs sans clavier** : + / − avec le pas écrit, roue.

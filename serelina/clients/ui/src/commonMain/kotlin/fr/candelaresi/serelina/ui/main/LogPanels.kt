@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import fr.candelaresi.serelina.ui.child.LocalChildSex
+import fr.candelaresi.serelina.ui.child.childSex
 import fr.candelaresi.serelina.ui.components.Owner
 import fr.candelaresi.serelina.ui.flow.NotSavedSheet
 import fr.candelaresi.serelina.ui.freezer.BagFrozenSheet

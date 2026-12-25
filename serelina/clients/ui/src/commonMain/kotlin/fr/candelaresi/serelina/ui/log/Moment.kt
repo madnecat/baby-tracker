@@ -31,7 +31,7 @@ internal sealed interface Moment {
 
         private val WheelStep = 5.minutes
 
-        /** Au-delà, la saisie s'ajoute depuis le Journal. */
+        /** Au-delà, une saisie avec une durée s'ajoute depuis le Journal. */
         private val WheelReach = 24.hours
 
         /** Les heures de la roue, de la plus ancienne à la dernière heure ronde passée. */

@@ -48,8 +48,8 @@ import org.jetbrains.compose.resources.stringResource
 
 /** « Dernières fois » (planches H1.2 et H1.11). « Il y a » se compte depuis la fin. */
 @Composable
-internal fun LastTimesCard(last: LastTimesCard, now: Instant, modifier: Modifier = Modifier) = Card(modifier) {
-    CardLabel(stringResource(Res.string.last_times))
+internal fun LastTimesCard(last: LastTimesCard, now: Instant, onOpen: (() -> Unit)?, modifier: Modifier = Modifier) = Card(modifier, onOpen) {
+    CardHeader(stringResource(Res.string.last_times), end = if (onOpen == null) null else ({ CardLink() }))
     CardLines(
         listOfNotNull(
             last.breastfeeding?.let { line(EventKind.Breastfeeding, it, now, Side.of(last.breastfeedingSide)) },

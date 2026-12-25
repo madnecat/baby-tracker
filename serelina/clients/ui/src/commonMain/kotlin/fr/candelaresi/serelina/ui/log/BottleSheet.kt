@@ -29,7 +29,7 @@ import org.jetbrains.compose.resources.stringResource
 /** Sans biberon noté : de quoi partir, en ml. */
 private const val START_ML = 100
 
-private val Volumes = 1..1000
+internal val Volumes = 1..1000
 
 /** « Biberon » (planche H2.8). [lastMl] : le volume du dernier ; [last] : ce dernier biberon, si Aujourd'hui le connaît. */
 @Composable

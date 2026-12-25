@@ -46,12 +46,12 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * Téléphone : quatre onglets et le + au centre, cinq colonnes égales (Ref-Navigation, § 1).
  *
- * [faded] : la nuit, elle s'efface sous l'écran d'Aujourd'hui, sans filet ni libellés, mais reste là (planche H1.5).
+ * [night] : elle s'efface, sans filet ni libellés, mais reste là (planche H1.5). Pareille sur tous les onglets.
  */
 @Composable
-internal fun TabBar(selected: Tab, onSelect: (Tab) -> Unit, onLog: () -> Unit, faded: Boolean = false, modifier: Modifier = Modifier) = OnCard {
+internal fun TabBar(selected: Tab, onSelect: (Tab) -> Unit, onLog: () -> Unit, night: Boolean = false, modifier: Modifier = Modifier) = OnCard {
     Row(
-        modifier.fillMaxWidth().then(if (faded) Modifier.background(Serelina.colors.page.background) else Modifier.barSurface(Edge.Top))
+        modifier.fillMaxWidth().then(if (night) Modifier.background(Serelina.colors.page.background) else Modifier.barSurface(Edge.Top))
             // Au moins 14 sous les onglets, même sans barre du système.
             .windowInsetsPadding(
                 barInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom).union(WindowInsets(bottom = 14.dp)),
@@ -62,7 +62,7 @@ internal fun TabBar(selected: Tab, onSelect: (Tab) -> Unit, onLog: () -> Unit, f
     ) {
         Tab.entries.forEach { tab ->
             if (tab == Tab.Trends) {
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { LogButton(onLog, 50.dp, iconSize = 22.dp, faded) }
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { LogButton(onLog, 50.dp, iconSize = 22.dp, night) }
             }
             StackedTab(
                 tab,
@@ -70,7 +70,7 @@ internal fun TabBar(selected: Tab, onSelect: (Tab) -> Unit, onLog: () -> Unit, f
                 { onSelect(tab) },
                 idle = Serelina.colors.text3,
                 Modifier.weight(1f).heightIn(min = 64.dp),
-                faded = faded,
+                faded = night,
             )
         }
     }

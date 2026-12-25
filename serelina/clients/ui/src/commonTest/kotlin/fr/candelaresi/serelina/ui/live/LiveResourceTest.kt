@@ -5,14 +5,14 @@ import fr.candelaresi.serelina.contract.LiveKind
 import fr.candelaresi.serelina.contract.LiveNotice
 import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.api.ApiResult
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LiveResourceTest {
@@ -20,7 +20,7 @@ class LiveResourceTest {
     private var loads = 0
 
     private fun TestScope.resource(load: suspend () -> ApiResult<Int> = { ApiResult.Success(++loads) }) =
-        LiveResource(backgroundScope, notices, { it.kind == LiveKind.FREEZER }, load).also { runCurrent() }
+        LiveResource(backgroundScope, notices, { it.kind == LiveKind.FREEZER }, load = load).also { runCurrent() }
 
     @Test
     fun charge_d_office_puis_a_chaque_avis_qui_le_concerne() = runTest {

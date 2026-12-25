@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.app.journal
 
 import fr.candelaresi.serelina.app.event.toResponse
+import fr.candelaresi.serelina.app.history.medicationNames
 import fr.candelaresi.serelina.app.history.oneDecimal
 import fr.candelaresi.serelina.app.history.toResponse
 import fr.candelaresi.serelina.contract.JournalColumnResponse
@@ -13,13 +14,14 @@ import fr.candelaresi.serelina.contract.JournalRecordResponse
 import fr.candelaresi.serelina.domain.journal.JournalDay
 import fr.candelaresi.serelina.domain.journal.JournalMonth
 import fr.candelaresi.serelina.domain.journal.JournalWeek
+import fr.candelaresi.serelina.domain.medication.Medication
 import fr.candelaresi.serelina.persistence.household.EventRow
 import java.time.Instant
 
 // Le Journal dans le format de l'API (B-112) : seulement la mise en forme de ce que le domaine a calculé.
 
-/** [rows] : les saisies chargées, pour répondre chaque ligne avec ses dates d'écriture. */
-internal fun journalDayView(day: JournalDay, rows: List<EventRow>, now: Instant): JournalDayResponse {
+/** [rows] : les saisies chargées, pour répondre chaque ligne avec ses dates d'écriture. [medications] : les fiches de leurs prises. */
+internal fun journalDayView(day: JournalDay, rows: List<EventRow>, medications: List<Medication>, now: Instant): JournalDayResponse {
     val byId = rows.associateBy { it.event.id }
     return JournalDayResponse(
         serverNow = now.toString(),
@@ -30,6 +32,7 @@ internal fun journalDayView(day: JournalDay, rows: List<EventRow>, now: Instant)
         outings = day.outings?.map { it.toResponse() },
         entries = day.entries.mapNotNull { e -> byId[e.event.id]?.let { JournalEntryResponse(it.toResponse(), e.duringOuting?.toString()) } },
         summary = day.summary.map { it.toResponse() },
+        medicationNames = medicationNames(medications, day.entries.map { it.event }),
     )
 }
 

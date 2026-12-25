@@ -2,12 +2,12 @@ package fr.candelaresi.serelina.app.history
 
 import fr.candelaresi.serelina.app.household.notFound
 import fr.candelaresi.serelina.domain.HouseholdId
-import fr.candelaresi.serelina.domain.MedicationId
 import fr.candelaresi.serelina.domain.PersonId
 import fr.candelaresi.serelina.domain.day.CalendarDay
 import fr.candelaresi.serelina.domain.day.CalendarDays
 import fr.candelaresi.serelina.domain.day.NightRange
 import fr.candelaresi.serelina.domain.event.Event
+import fr.candelaresi.serelina.domain.medication.Medication
 import fr.candelaresi.serelina.domain.sleep.sleepIntervals
 import fr.candelaresi.serelina.domain.sleep.wakeWindows
 import fr.candelaresi.serelina.domain.trends.TrendDays
@@ -35,7 +35,8 @@ internal class PersonHistory(
     val nightRange: NightRange,
     val firstEntry: LocalDate?,
     val rows: List<EventRow>,
-    private val medicationNames: Map<MedicationId, String>,
+    /** Les fiches des prises chargées, même retirées. */
+    val medications: List<Medication>,
     val now: Instant,
 ) {
     val today: LocalDate get() = days.dateOf(now)
@@ -53,7 +54,7 @@ internal class PersonHistory(
             sleeps = sleeps,
             wakeWindows = if (withWakeWindows) sleeps.wakeWindows(events, person.birthDate, now, days.zone) else emptyList(),
             nightRange = nightRange,
-            medicationNames = medicationNames,
+            medicationNames = medications.associate { it.id to it.name },
         )
     }
 
@@ -76,15 +77,14 @@ internal class PersonHistory(
             val (from, until) = window(calendar, nightRange, calendar.dateOf(now))
             val end = until?.plus(PERIOD_TAIL)?.let { minOf(it, now.plus(ENTRY_AHEAD)) } ?: now.plus(ENTRY_AHEAD)
             val rows = personEvents(household, personId, from, end).ofEnabled(person.features)
-            val names = rows.mapNotNull { it.event.medicationId }.distinct()
-                .mapNotNull { id -> findMedication(household, id)?.let { id to it.medication.name } }.toMap()
+            val medications = rows.mapNotNull { it.event.medicationId }.distinct().mapNotNull { findMedication(household, it)?.medication }
             return PersonHistory(
                 person = person,
                 days = calendar,
                 nightRange = nightRange,
                 firstEntry = firstEventStart(household, personId)?.atZone(zone)?.toLocalDate(),
                 rows = rows,
-                medicationNames = names,
+                medications = medications,
                 now = now,
             )
         }

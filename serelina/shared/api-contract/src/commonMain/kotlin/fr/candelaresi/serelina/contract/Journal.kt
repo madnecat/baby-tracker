@@ -22,6 +22,8 @@ data class JournalDayResponse(
     val entries: List<JournalEntryResponse>,
     /** Avec un filtre : ses chiffres de la journée (« 8 h 15 de sommeil · 4 sommeils »). */
     val summary: List<TrendFigureResponse> = emptyList(),
+    /** Le nom des médicaments de [entries], même retirés depuis. */
+    val medicationNames: List<MedicationNameResponse> = emptyList(),
 )
 
 @Serializable
@@ -42,7 +44,7 @@ data class JournalPeriodResponse(
     val columns: List<JournalColumnResponse> = emptyList(),
     /** Semaine : sommeil, repas et couches par jour ; mois : la mesure choisie, une valeur par jour. */
     val series: List<TrendSeriesResponse> = emptyList(),
-    /** Mois : la mesure (`sleep`, `feeds`, `diapers`), la moyenne du mois d'avant, la plus longue nuit. */
+    /** Mois : la mesure (`sleep`, `feeds`, `diapers`), la moyenne du mois d'avant, le plus long sommeil de nuit. */
     val measure: String? = null,
     val previousAverage: Double? = null,
     val longestNight: JournalRecordResponse? = null,

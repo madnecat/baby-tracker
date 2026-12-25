@@ -3,8 +3,13 @@ package fr.candelaresi.serelina.ui.main
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSerializable
+import androidx.compose.runtime.setValue
 import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.ui.api.with
+import fr.candelaresi.serelina.ui.child.childSex
 import fr.candelaresi.serelina.ui.components.TimerKind
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.Side
@@ -16,6 +21,10 @@ import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.event.shortTimerTitle
 import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.event.timeOn
+import fr.candelaresi.serelina.ui.journal.JournalPlace
+import fr.candelaresi.serelina.ui.journal.JournalScreen
+import fr.candelaresi.serelina.ui.journal.entry.EntryScreen
+import fr.candelaresi.serelina.ui.journal.slot.AddScreen
 import fr.candelaresi.serelina.ui.navigation.MainShell
 import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.navigation.Panel
@@ -27,12 +36,11 @@ import fr.candelaresi.serelina.ui.nochild.NoChildJournal
 import fr.candelaresi.serelina.ui.nochild.NoChildToday
 import fr.candelaresi.serelina.ui.nochild.NoChildTrends
 import fr.candelaresi.serelina.ui.provisional.HouseholdScreen
-import fr.candelaresi.serelina.ui.provisional.JournalEntryScreen
-import fr.candelaresi.serelina.ui.provisional.JournalScreen
 import fr.candelaresi.serelina.ui.provisional.MemberScreen
 import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
 import fr.candelaresi.serelina.ui.provisional.SettingsScreen
 import fr.candelaresi.serelina.ui.provisional.TrendsScreen
+import fr.candelaresi.serelina.ui.provisional.asAtNight
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme
 import fr.candelaresi.serelina.ui.theme.ThemeMode
 import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
@@ -50,7 +58,7 @@ import kotlin.time.Duration.Companion.seconds
  * Les onglets, une fois connecté : quel écran pour chaque destination. Sans appel : la page de démonstration l'affiche
  * avec ses exemples, comme [ConnectedMain] avec le serveur.
  *
- * Aujourd'hui et la saisie sont vrais. Le reste (paquet `provisional`) attend C-207 à C-211. [onNight] : les barres du système
+ * Aujourd'hui, la saisie et le Journal sont vrais. Le reste (paquet `provisional`) attend C-208 à C-211. [onNight] : les barres du système
  * suivent le thème Nuit. [banner] : l'annonce en cours, en tête d'Aujourd'hui.
  */
 @Composable
@@ -63,10 +71,14 @@ internal fun MainScreen(
     navigator: Navigator = rememberNavigator(),
     banner: @Composable () -> Unit = {},
 ) {
-    val night = data.night
+    // Aussi quand on choisit « Nuit » dans les Réglages provisoires, pour l'essayer à toute heure.
+    val night = data.night || mode == ThemeMode.Night
     LaunchedEffect(night) { onNight(night) }
     CompositionLocalProvider(LocalHouseholdClock provides data.clock, LocalUnits provides data.units) {
         SerelinaTheme(if (night) ThemeMode.Night else mode) {
+            // Pour tous les écrans du Journal. Une autre personne : il repart d'aujourd'hui.
+            var place by rememberSerializable(data.person.id, stateSerializer = JournalPlace.serializer()) { mutableStateOf(JournalPlace()) }
+            val journal = place.within(data.journal.groups)
             val timers = data.today.today?.timers.orEmpty()
             // Un arrêt refusé depuis un autre onglet : Aujourd'hui dit pourquoi.
             LaunchedEffect(data.today.refused) { if (data.today.refused != null) navigator.showToday() }
@@ -88,16 +100,17 @@ internal fun MainScreen(
             MainShell(
                 navigator,
                 shownPerson(data.person),
-                MainPanels(navigator, data, actions),
+                MainPanels(navigator, data, actions, journal),
                 tabs = data.hasTabs,
                 timers = timers.inTimerOrder().map { reminderOf(it, actions.today) },
                 onStopTimer = { stopped -> timers.find { it.id == stopped.id }?.let { actions.today.timer(it, TimerAction.Stop) } },
                 night = night,
             ) { screen ->
                 when (screen) {
-                    is Screen.Root -> RootScreen(screen.tab, navigator, data, actions, banner)
+                    is Screen.Root -> RootScreen(screen.tab, navigator, data, actions, journal, night, { place = it }, banner)
                     Screen.EditCards -> EditCardsScreen(data.cards, data.cardsProblem, actions.onCards, actions.onRetryCards) { navigator.back(screen) }
-                    is Screen.JournalEntry -> JournalEntryScreen(screen.index) { navigator.back(screen) }
+                    is Screen.JournalEntry -> EntryScreen(screen.eventId, navigator, data.journal, journal)
+                    is Screen.JournalAdd -> AddScreen(screen, navigator, data.journal, journal)
                     is Screen.Member -> MemberScreen(screen.index) { navigator.back(screen) }
                     Screen.Settings -> SettingsScreen(settings, navigator)
                 }
@@ -110,11 +123,15 @@ internal fun MainScreen(
 private val ASK_FEED_FOR = 10.minutes
 
 @Composable
-private fun RootScreen(tab: Tab, navigator: Navigator, data: MainData, actions: MainActions, banner: @Composable () -> Unit) {
+private fun RootScreen(tab: Tab, navigator: Navigator, data: MainData, actions: MainActions, journal: JournalPlace, night: Boolean, onJournal: (JournalPlace) -> Unit, banner: @Composable () -> Unit) {
     if (data.people.children.isEmpty() && tab != Tab.Household) return NoChildTab(tab, data, actions)
     when (tab) {
-        Tab.Today -> TodayScreen(todayPerson(data), data.today, actions.today, todayDoors(navigator, data), data.night, banner)
-        Tab.Journal -> JournalScreen(navigator)
+        Tab.Today -> {
+            val child = data.person.isChild && !data.person.isExpected
+            val today = if (night && child) data.today.asAtNight(data.clock) else data.today
+            TodayScreen(todayPerson(data), today, actions.today, todayDoors(navigator, data, onJournal), night && child, banner)
+        }
+        Tab.Journal -> JournalScreen(navigator, data.journal, journal, onJournal)
         Tab.Trends -> TrendsScreen()
         Tab.Household -> HouseholdScreen(navigator)
     }
@@ -144,7 +161,7 @@ private fun reminderOf(event: EventResponse, actions: TodayActions) =
     RunningTimer(event.id, event.kind?.timer ?: TimerKind.Other, shortTimerTitle(event), event.chrono, stopping = actions.isBusy(event, TimerAction.Stop))
 
 /** Un aidant n'a que cet écran : ses cartes ne mènent nulle part. Les poches viennent avec C-209 (Foyer et congélateur). */
-private fun todayDoors(navigator: Navigator, data: MainData): TodayDoors {
+private fun todayDoors(navigator: Navigator, data: MainData, onJournal: (JournalPlace) -> Unit): TodayDoors {
     fun to(tab: Tab) = if (data.hasTabs) ({ navigator.select(tab) }) else null
     val editable = data.hasTabs && data.person.isChild && !data.person.isExpected
     return TodayDoors(
@@ -152,7 +169,11 @@ private fun todayDoors(navigator: Navigator, data: MainData): TodayDoors {
         onBottle = { navigator.openPanel(Panel.Entry(EventKind.Bottle, data.person.id)) },
         onMedications = { navigator.openPanel(Panel.Medications(data.person.id)) },
         onBirth = if (data.hasTabs) ({ navigator.openPanel(Panel.Birth) }) else null,
-        onJournal = to(Tab.Journal),
+        // Le jour d'aujourd'hui, à son premier écran. La carte de la nuit n'y montre que le sommeil.
+        onJournal = if (data.hasTabs) ({ filter ->
+            onJournal(JournalPlace(filter = filter))
+            navigator.show(Tab.Journal)
+        }) else null,
         onTrends = to(Tab.Trends),
         onFreezer = to(Tab.Household),
         onEditCards = if (editable) ({ navigator.open(Screen.EditCards) }) else null,

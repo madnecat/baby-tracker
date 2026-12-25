@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -32,7 +33,7 @@ private val Track = RoundedCornerShape(22.dp)
  * Le sélecteur segmenté des zooms et des périodes : toujours un segment choisi.
  *
  * [fill] : les segments se partagent toute la largeur à parts égales, et passent l'un sous l'autre si un libellé n'y
- * tient plus ([EqualRow]).
+ * tient plus ([EqualRow]). [small] : plus discret, en tête d'un écran (planche H3.1).
  */
 @Composable
 internal fun SegmentedControl(
@@ -41,11 +42,12 @@ internal fun SegmentedControl(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     fill: Boolean = false,
+    small: Boolean = false,
 ) {
     val track = modifier.selectableGroup().border(Sizes.hairline, Serelina.colors.line, Track).padding(3.dp)
     val segments = @Composable {
         options.forEachIndexed { index, option ->
-            Segment(option, index == selectedIndex, verticalPadding = if (fill) 9.dp else 8.dp) { onSelect(index) }
+            Segment(option, index == selectedIndex, verticalPadding = if (small) 6.dp else if (fill) 9.dp else 8.dp, if (small) Serelina.type.labelStrong else Serelina.type.button) { onSelect(index) }
         }
     }
     if (fill) {
@@ -56,7 +58,7 @@ internal fun SegmentedControl(
 }
 
 @Composable
-private fun Segment(text: String, selected: Boolean, verticalPadding: Dp, onClick: () -> Unit) {
+private fun Segment(text: String, selected: Boolean, verticalPadding: Dp, style: TextStyle, onClick: () -> Unit) {
     val colors = Serelina.colors
     // La couleur du contenu donne aussi celle de l'onde.
     CompositionLocalProvider(LocalContentColor provides if (selected) colors.onPrimary else colors.text2) {
@@ -67,6 +69,6 @@ private fun Segment(text: String, selected: Boolean, verticalPadding: Dp, onClic
                 .then(if (selected) Modifier.background(colors.primary) else Modifier)
                 .padding(horizontal = 14.dp, vertical = verticalPadding),
             contentAlignment = Alignment.Center,
-        ) { Text(text, style = Serelina.type.button, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        ) { Text(text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }
 }

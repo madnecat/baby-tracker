@@ -5,7 +5,6 @@ import androidx.compose.runtime.Immutable
 import fr.candelaresi.serelina.contract.MeHousehold
 import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.MeResponse
-import fr.candelaresi.serelina.ui.child.ChildSex
 import fr.candelaresi.serelina.ui.components.ShownPerson
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.resources.Res
@@ -43,8 +42,6 @@ internal val MePerson.isChild get() = kind == "child"
 
 /** Un enfant à venir : sans date de naissance, et peut-être sans prénom. */
 internal val MePerson.isExpected get() = isChild && birthDate == null
-
-internal val MePerson.childSex: ChildSex get() = ChildSex.entries.find { it.code == sex } ?: ChildSex.Unspecified
 
 /** Son prénom, ou « À venir » pour un enfant qui n'en a pas encore. */
 @Composable
