@@ -1,6 +1,7 @@
 #!/bin/bash
 # Déploie (ou met à jour) la v1.0 dans k3s, sans toucher à la 0.20 (docs/v1/operations.md).
-#   scripts/deploy.sh <commit de main>
+#   scripts/deploy.sh             la dernière version du serveur sur main ; met d'abord ce clone à jour
+#   scripts/deploy.sh <commit>    ce commit de main, sans toucher au clone
 #
 # Dans l'ordre, et on s'arrête à la première erreur :
 #   1. la 0.20 répond ; les Secrets existent ;
@@ -12,8 +13,24 @@
 #   6. la version répond, et la 0.20 répond toujours.
 # shellcheck source=lib.sh
 . "$(dirname "$0")/lib.sh"
-commit="${1:-}"
-require_commit "$commit"
+# shellcheck source=lib-latest.sh
+. "$(dirname "$0")/lib-latest.sh"
+
+if [ $# -eq 0 ]; then
+  step "Recherche de la dernière version du serveur"
+  update_clone "$K3S_DIR/scripts/deploy.sh"
+  find_latest
+  commit="$LATEST"
+else
+  commit="$1"
+  require_commit "$commit"
+  git -C "$REPO" fetch --quiet origin main || true
+fi
+api_now="$(current_image deployment/serelina-api)"
+api_tag="${api_now##*:}"
+chosen="$(git -C "$REPO" log -1 --date=format:%d/%m/%Y --format='%H (%s, %cd)' "$commit")" || die "commit $commit inconnu du dépôt"
+echo "   en ligne   : ${api_tag:-rien}"
+echo "   à déployer : $chosen"
 
 step "1. Vérifications"
 check_020 "avant"
@@ -25,8 +42,6 @@ ok "manifestes pris dans le commit $commit"
 require_secrets
 ok "Secrets présents"
 
-api_now="$(current_image deployment/serelina-api)"
-api_tag="${api_now##*:}"
 if [ -n "$api_now" ]; then
   step "2. Sauvegarde d'avant migration (rien n'a encore changé dans k3s)"
   run_backup pre-migration || die "la sauvegarde d'avant migration a échoué : rien n'a changé"

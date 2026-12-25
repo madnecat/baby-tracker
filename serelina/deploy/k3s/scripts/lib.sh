@@ -46,18 +46,28 @@ use_manifests_of() { # <commit>
   MANIFESTS="$tmp/serelina/deploy/k3s"
 }
 
-# Les deux images du commit existent-elles dans GHCR ? (la CI les publie au merge, si serelina/ change)
-require_images() { # <commit>
-  local name token
+# Les deux images du commit existent-elles dans GHCR ? (la CI les publie au merge, si le serveur change)
+# Une panne de GHCR arrête le script : elle ne doit pas passer pour une image absente.
+images_exist() { # <commit>
+  local name token status
   [[ "$IMAGES" == ghcr.io/* ]] || return 0
   for name in serelina-backend serelina-backup; do
     token="$(curl -fsS "https://ghcr.io/token?scope=repository:${IMAGES#ghcr.io/}/$name:pull" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')" \
       || die "GHCR ne répond pas"
-    curl -fsS -o /dev/null -H "Authorization: Bearer $token" \
+    status="$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $token" \
       -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' \
-      "https://ghcr.io/v2/${IMAGES#ghcr.io/}/$name/manifests/$1" \
-      || die "l'image $IMAGES/$name:$1 n'existe pas : la CI de ce commit est-elle verte ? (voir operations.md, « Choisir le commit »)"
+      "https://ghcr.io/v2/${IMAGES#ghcr.io/}/$name/manifests/$1")" || die "GHCR ne répond pas"
+    case "$status" in
+      200) ;;
+      404) return 1 ;;
+      *) die "GHCR répond $status pour l'image $name : relancer plus tard" ;;
+    esac
   done
+}
+
+require_images() { # <commit>
+  images_exist "$1" \
+    || die "les images du commit $1 n'existent pas : la CI de ce commit est-elle verte ? (voir operations.md, « Mettre à jour »)"
 }
 
 # Les manifestes de base/, avec « :main » remplacé par le commit à déployer.
