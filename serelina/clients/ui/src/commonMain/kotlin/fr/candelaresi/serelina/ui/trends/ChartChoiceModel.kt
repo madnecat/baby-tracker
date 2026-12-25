@@ -14,8 +14,13 @@ import fr.candelaresi.serelina.ui.api.problem
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 
-/** Enregistre les graphiques choisis. [onSaved] : relit les Tendances, avec le nouvel ordre, et attend leur réponse. */
-internal class ChartChoiceModel(private val api: SerelinaApi, private val householdId: String, private val person: MePerson, private val onSaved: suspend () -> Unit) : ViewModel(), ChartChoice {
+/** Enregistre les graphiques choisis. [onSaved] : relit les Tendances, avec le nouvel ordre ; faux si elles n'ont pas répondu. */
+internal class ChartChoiceModel(
+    private val api: SerelinaApi,
+    private val householdId: String,
+    private val person: MePerson,
+    private val onSaved: suspend () -> Boolean,
+) : ViewModel(), ChartChoice {
     override var pending by mutableStateOf<List<TrendKind>?>(null)
         private set
     override var problem by mutableStateOf<ApiProblem?>(null)
@@ -40,15 +45,20 @@ internal class ChartChoiceModel(private val api: SerelinaApi, private val househ
     private suspend fun save(kinds: List<TrendKind>) {
         val known = api.displayPreferences(householdId)
         val result = if (known is ApiResult.Success) {
-            val request = PatchDisplayPreferencesRequest(trendCharts = kinds.map { it.code } + known.value.trendCharts.orEmpty().filter(::elsewhere))
+            val request = PatchDisplayPreferencesRequest(trendCharts = kinds.map { it.code } + (known.value.trendCharts?.ifEmpty { null } ?: FromTheServer).filter(::elsewhere))
             api.changeDisplayPreferences(householdId, request)
         } else known
         problem = result.problem
         if (result !is ApiResult.Success) return
-        onSaved()
-        if (pending === kinds) pending = null
+        // Pas relues : l'ancien ordre est encore dans les Tendances, « Personnaliser » garde le nouveau.
+        if (onSaved() && pending === kinds) pending = null
     }
 
     /** Le choix vaut pour toutes les personnes du compte : celui-ci n'existe pas pour celle-ci, il ne doit pas disparaître pour les autres. */
     private fun elsewhere(code: String) = TrendKind.of(code)?.existsFor(person) != true
+
+    private companion object {
+        /** Ce que montre le serveur à un compte qui n'a encore rien choisi (« trendCharts », docs/v1/api.md). */
+        val FromTheServer = listOf(TrendKind.Sleep, TrendKind.NightAndNaps, TrendKind.Feeds, TrendKind.Diapers, TrendKind.Growth).map { it.code }
+    }
 }

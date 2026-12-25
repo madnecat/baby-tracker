@@ -14,6 +14,7 @@ internal class Trends(response: TrendsResponse) {
 
     /** Du plus ancien à aujourd'hui. */
     private val dates = response.dates.map(LocalDate::parse)
+    val lastDay = dates.last()
     val charts = response.charts.mapNotNull { chart -> TrendKind.of(chart.chart)?.let { TrendData(it, dates, chart) } }
     val available = response.available.mapNotNull(TrendKind::of)
     val suggestion: SuggestionCard? = response.suggestion

@@ -51,6 +51,9 @@ internal enum class TrendKind(val code: String, val label: StringResource, val t
     /** La température montre toujours 48 h, et la croissance tout depuis la naissance. */
     val hasPeriod get() = this != Temperature && this != Growth
 
+    /** Les autres montrent plusieurs grandeurs : un seul trait ne dirait pas laquelle. */
+    val hasAverageLine get() = this in setOf(Sleep, Diapers, BottleVolumes, WakeWindows, TummyTime)
+
     fun existsFor(person: MePerson) = features.any { it in person.features }
 
     companion object {

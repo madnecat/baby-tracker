@@ -27,7 +27,7 @@ class ChartChoiceModelTest : ModelTest() {
     @Test
     fun le_choix_garde_les_graphiques_que_cette_personne_n_a_pas() = runTest {
         val server = FakeServer { json(ApiJson.encodeToString(DisplayPreferencesBody(trendCharts = listOf("growth", "sleep", "nouveau", "diapers")))) }
-        val model = ChartChoiceModel(SerelinaApi(server.client), "foyer", lea) { saved++ }
+        val model = ChartChoiceModel(SerelinaApi(server.client), "foyer", lea) { reread() }
         model.show(listOf(TrendKind.Diapers, TrendKind.Sleep))
         await { model.pending == null }
         assertEquals(listOf<List<String>?>(listOf("diapers", "sleep", "growth", "nouveau")), server.sent())
@@ -37,7 +37,7 @@ class ChartChoiceModelTest : ModelTest() {
     @Test
     fun un_choix_qui_ne_part_pas_reste_a_l_ecran_et_se_renvoie() = runTest {
         val server = FakeServer { throw IOException("coupé") }
-        val model = ChartChoiceModel(SerelinaApi(server.client), "foyer", lea) { saved++ }
+        val model = ChartChoiceModel(SerelinaApi(server.client), "foyer", lea) { reread() }
         model.show(listOf(TrendKind.Diapers))
         await { model.problem != null }
         assertEquals(ApiProblem.Unreachable, model.problem)
@@ -48,6 +48,25 @@ class ChartChoiceModelTest : ModelTest() {
         model.retry()
         await { model.pending == null }
         assertNull(model.problem)
-        assertEquals(listOf<List<String>?>(listOf("diapers")), server.sent())
+        // Rien de choisi jusqu'ici : la croissance d'office de son frère ne disparaît pas.
+        assertEquals(listOf<List<String>?>(listOf("diapers", "night_and_naps", "growth")), server.sent())
+    }
+
+    /** Sinon « Personnaliser » reviendrait à l'ancien choix, alors que le nouveau est enregistré. */
+    @Test
+    fun un_choix_enregistre_mais_pas_relu_reste_a_l_ecran() = runTest {
+        val server = FakeServer { json(ApiJson.encodeToString(DisplayPreferencesBody())) }
+        val model = ChartChoiceModel(SerelinaApi(server.client), "foyer", lea) {
+            saved++
+            false
+        }
+        model.show(listOf(TrendKind.Diapers))
+        await { saved == 1 }
+        assertEquals(listOf(TrendKind.Diapers), model.pending)
+    }
+
+    private fun reread(): Boolean {
+        saved++
+        return true
     }
 }

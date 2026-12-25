@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.child.ChildSex
 import fr.candelaresi.serelina.ui.components.EqualRow
 import fr.candelaresi.serelina.ui.components.InfoNote
@@ -22,7 +21,6 @@ import fr.candelaresi.serelina.ui.resources.reference_girls
 import fr.candelaresi.serelina.ui.resources.reference_later
 import fr.candelaresi.serelina.ui.resources.reference_text
 import fr.candelaresi.serelina.ui.theme.Serelina
-import io.ktor.client.call.body
 import org.jetbrains.compose.resources.stringResource
 
 /** « Quelle référence ? » (planche H4.7). */
@@ -33,6 +31,7 @@ internal fun ReferenceSheet(session: GrowthSession, close: () -> Unit) {
     OnDone(form) { close() }
     var chosen by remember { mutableStateOf<ChildSex?>(null) }
     fun choose(reference: ChildSex) {
+        if (form.sending) return
         chosen = reference
         form.choose(reference)
     }

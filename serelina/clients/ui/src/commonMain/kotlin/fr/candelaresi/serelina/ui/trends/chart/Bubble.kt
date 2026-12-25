@@ -2,9 +2,7 @@ package fr.candelaresi.serelina.ui.trends.chart
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,7 +20,15 @@ import kotlin.math.roundToInt
 
 /** La date et les valeurs d'un jour touché. */
 @Immutable
-internal class BubbleText(val title: String, val text: String)
+internal class BubbleText(val title: String, val text: String) {
+    /** Pour le lecteur d'écran. */
+    val spoken get() = "$title, $text"
+}
+
+/** Un point n'a pas de largeur : la place qu'on laisse autour de lui, de 0 à 1. */
+internal fun columnAround(place: Float): ClosedFloatingPointRange<Float> = (place - POINT_REACH).coerceAtLeast(0f)..(place + POINT_REACH).coerceAtMost(1f)
+
+private const val POINT_REACH = 0.03f
 
 /**
  * Pose la bulle de [text] à côté de la colonne touchée, sans la cacher : à droite, ou à gauche quand elle n'y tient pas.
@@ -36,7 +42,9 @@ internal fun WithBubble(text: BubbleText?, column: ClosedFloatingPointRange<Floa
         if (text != null && column != null) Bubble(text)
     }) { elements, constraints ->
         val drawn = elements.first().measure(constraints)
-        val bubble = elements.getOrNull(1)?.measure(Constraints(maxWidth = drawn.width))
+        // Du côté le plus large, et jamais plus large que lui : la colonne touchée reste visible.
+        val side = if (column == null) 1f else maxOf(column.start, 1 - column.endInclusive)
+        val bubble = elements.getOrNull(1)?.measure(Constraints(maxWidth = (side * drawn.width).toInt()))
         layout(drawn.width, drawn.height) {
             drawn.place(0, 0)
             if (bubble == null || column == null) return@layout

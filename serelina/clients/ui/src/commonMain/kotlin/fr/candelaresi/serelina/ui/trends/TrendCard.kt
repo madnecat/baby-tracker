@@ -36,7 +36,7 @@ private val ListHeight = 96.dp
 
 /** Un graphique dans la liste : son chiffre et ses barres ; toute la carte ouvre le détail. [captioned] : elle explique le trait en pointillés. */
 @Composable
-internal fun TrendCard(data: TrendData, captioned: Boolean, night: NightRange?, nextSide: Side?, modifier: Modifier = Modifier, onOpen: () -> Unit) = Card(modifier.fillMaxWidth(), onOpen) {
+internal fun TrendCard(data: TrendData, captioned: Boolean, night: NightRange?, nextSide: Side?, onOpen: () -> Unit) = Card(Modifier.fillMaxWidth(), onOpen) {
     CardHeader(stringResource(data.kind.label)) { CardLink() }
     val sides = data.figure("leftPercent").takeIf { data.kind == TrendKind.BreastSides && !data.isEmpty }
     // La barre des côtés écrit déjà ses deux chiffres.
@@ -48,7 +48,10 @@ internal fun TrendCard(data: TrendData, captioned: Boolean, night: NightRange?, 
         if (bars != null) {
             Bars(bars, ListHeight)
             DayAxis(data.dates)
-        } else if (data.kind == TrendKind.Temperature) TemperatureChart(temperatureMarks(data), currentMinute(), ListHeight)
+        } else if (data.kind == TrendKind.Temperature) {
+            val now = currentMinute()
+            TemperatureChart(temperatureMarks(data, now), now, ListHeight)
+        }
     }
     if (sides == null) Legend(legendOf(data, night))
     else if (nextSide != null) CardLabel(stringResource(Res.string.trend_next_side, stringResource(nextSide.label)))
@@ -65,6 +68,4 @@ internal fun HeadlineText(headline: Headline) = if (headline.value == null) Card
 }
 
 /** Le trait en pointillés s'explique une fois, sous le premier graphique qui en a un. */
-internal fun List<TrendData>.firstWithAverage(): TrendKind? = find { it.kind in WithAverageLine && !it.isEmpty && it.hasAverage }?.kind
-
-private val WithAverageLine = setOf(TrendKind.Sleep, TrendKind.Diapers, TrendKind.BottleVolumes, TrendKind.WakeWindows, TrendKind.TummyTime)
+internal fun List<TrendData>.firstWithAverage(): TrendKind? = find { it.kind.hasAverageLine && !it.isEmpty && it.hasAverage }?.kind

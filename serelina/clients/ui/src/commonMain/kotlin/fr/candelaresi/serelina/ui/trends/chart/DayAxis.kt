@@ -8,6 +8,7 @@ import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.days_short
 import fr.candelaresi.serelina.ui.resources.months_short
 import fr.candelaresi.serelina.ui.resources.trend_today
+import fr.candelaresi.serelina.ui.time.currentDay
 import fr.candelaresi.serelina.ui.time.dayAndMonth
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringArrayResource
@@ -20,16 +21,18 @@ internal fun DayAxis(dates: List<LocalDate>, modifier: Modifier = Modifier) {
     val months = stringArrayResource(Res.array.months_short)
     fun month(date: LocalDate) = months.getOrElse(date.month.ordinal) { "" }
     val today = stringResource(Res.string.trend_today)
+    // Passé minuit, en attendant les nouveaux chiffres, le dernier jour est hier.
+    val last = dates.lastIndex.takeIf { dates.last() == currentDay() }
     val labels = labelledDays(dates).map { index ->
         val date = dates[index]
         val text = when {
-            index == dates.lastIndex -> today
+            index == last -> today
             dates.size <= 7 -> days.getOrElse(date.dayOfWeek.ordinal) { "" }.lowercase()
             dates.size > 31 -> month(date)
             index == 0 || date.day <= 7 -> dayAndMonth(date)
             else -> "${date.day}"
         }
-        AxisHour(text, (index + 0.5f) / dates.size, strong = index == dates.lastIndex)
+        AxisHour(text, (index + 0.5f) / dates.size, strong = index == last)
     }
     HourAxis(labels, modifier)
 }

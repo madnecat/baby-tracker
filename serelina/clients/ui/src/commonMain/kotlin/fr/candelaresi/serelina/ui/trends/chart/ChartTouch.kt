@@ -1,13 +1,13 @@
 package fr.candelaresi.serelina.ui.trends.chart
 
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -40,33 +40,40 @@ internal fun rememberChartTouch(vararg key: Any): ChartTouch {
 
 /**
  * Toucher un jour, glisser de côté pour passer de l'un à l'autre, ou le survoler à la souris (planches H4.4 et H10.2).
- * [indexAt] : ce qui est à cet endroit, de 0 (à gauche) à 1.
+ * [indexAt] : ce qui est à cet endroit, de 0 à 1 depuis la gauche et le haut ; sans hauteur pendant qu'on glisse de côté.
  */
-internal fun Modifier.chartTouch(touch: ChartTouch, key: Any, indexAt: (Float) -> Int?): Modifier = this
-    .pointerInput(key) {
-        detectTapGestures { at -> indexAt(at.x / size.width).let { touch.pinned = if (it == touch.pinned) null else it } }
+@Composable
+internal fun Modifier.chartTouch(touch: ChartTouch, indexAt: (x: Float, y: Float?) -> Int?): Modifier {
+    // Le dessin change sous le doigt, avec l'heure ou une nouvelle saisie : le geste garde le sien, et cherche dans le dernier.
+    val find by rememberUpdatedState(indexAt)
+    return chartGestures(touch) { x, y -> find(x.coerceIn(0f, 1f), y) }
+}
+
+private fun Modifier.chartGestures(touch: ChartTouch, indexAt: (x: Float, y: Float?) -> Int?): Modifier = this
+    .pointerInput(touch) {
+        detectTapGestures { at -> indexAt(at.x / size.width, at.y / size.height).let { touch.pinned = if (it == touch.pinned) null else it } }
     }
-    .pointerInput(key) {
-        horizontalDrags(onStart = {}, onEnd = {}, onCancel = {}) { touch.pinned = indexAt((it / size.width).coerceIn(0f, 1f)) }
+    .pointerInput(touch) {
+        horizontalDrags(onStart = {}, onEnd = {}, onCancel = {}) { touch.pinned = indexAt(it / size.width, null) }
     }
-    .pointerInput(key) {
+    .pointerInput(touch) {
         awaitPointerEventScope {
             while (true) {
                 val event = awaitPointerEvent()
                 val mouse = event.changes.firstOrNull()?.takeIf { it.type == PointerType.Mouse } ?: continue
                 when (event.type) {
-                    PointerEventType.Enter, PointerEventType.Move -> touch.hovered = indexAt((mouse.position.x / size.width).coerceIn(0f, 1f))
+                    PointerEventType.Enter, PointerEventType.Move -> touch.hovered = indexAt(mouse.position.x / size.width, mouse.position.y / size.height)
                     PointerEventType.Exit -> touch.hovered = null
                 }
             }
         }
     }
 
-/** Pour le lecteur d'écran : un curseur qui passe d'un jour à l'autre, et dit [current]. [description] : le graphique. */
-internal fun Modifier.chartSemantics(touch: ChartTouch, count: Int, description: String, current: String?): Modifier = clearAndSetSemantics {
+/** Pour le lecteur d'écran : un curseur qui passe d'un jour à l'autre, et dit [current] : celui touché, sinon le dernier. [description] : le graphique. */
+internal fun Modifier.chartSemantics(touch: ChartTouch, count: Int, description: String, current: BubbleText?): Modifier = clearAndSetSemantics {
     contentDescription = description
     if (count == 0) return@clearAndSetSemantics
-    if (current != null) stateDescription = current
+    if (current != null) stateDescription = current.spoken
     progressBarRangeInfo = ProgressBarRangeInfo((touch.shown ?: (count - 1)).toFloat(), 0f..(count - 1).toFloat(), (count - 2).coerceAtLeast(0))
     setProgress { value ->
         touch.pinned = value.roundToInt().coerceIn(0, count - 1)

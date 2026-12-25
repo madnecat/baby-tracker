@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import fr.candelaresi.serelina.ui.api.with
 import fr.candelaresi.serelina.ui.child.childSex
 import fr.candelaresi.serelina.ui.event.EventKind
-import fr.candelaresi.serelina.ui.hasTabs
 import fr.candelaresi.serelina.ui.journal.JournalPlace
 import fr.candelaresi.serelina.ui.journal.JournalScreen
 import fr.candelaresi.serelina.ui.navigation.Navigator
@@ -21,9 +20,7 @@ import fr.candelaresi.serelina.ui.today.TodayScreen
 import fr.candelaresi.serelina.ui.today.TodayState
 import fr.candelaresi.serelina.ui.trends.TrendKind
 import fr.candelaresi.serelina.ui.trends.TrendPeriod
-import fr.candelaresi.serelina.ui.trends.Trends
 import fr.candelaresi.serelina.ui.trends.TrendsScreen
-import kotlinx.coroutines.selects.select
 
 /** Le premier écran de chaque onglet. [today] : la réponse à montrer, de jour ou de nuit. */
 @Composable

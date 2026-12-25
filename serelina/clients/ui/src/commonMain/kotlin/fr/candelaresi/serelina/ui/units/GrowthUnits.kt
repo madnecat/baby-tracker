@@ -13,7 +13,8 @@ import org.jetbrains.compose.resources.stringResource
 // Poids et tailles : en grammes et en millimètres au serveur, en kg et cm ou en livres et pouces à l'écran.
 
 private const val G_PER_OUNCE = 28.3495
-private const val MM_PER_INCH = 25.4
+internal const val MM_PER_INCH = 25.4
+internal const val G_PER_POUND = 16 * G_PER_OUNCE
 
 /** Une livre, en dixièmes d'once. */
 internal const val POUND_OUNCE_TENTHS = 160

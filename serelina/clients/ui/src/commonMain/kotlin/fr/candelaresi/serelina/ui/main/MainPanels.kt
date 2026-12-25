@@ -21,7 +21,7 @@ import org.jetbrains.compose.resources.stringResource
 /** Ce qui s'ouvre par-dessus les onglets : les feuilles de saisie ([LogPanels]), la croissance ([GrowthPanels]), la naissance, les personnes. */
 internal class MainPanels(private val navigator: Navigator, private val data: MainData, private val actions: MainActions, private val journal: JournalPlace) : PanelContents {
     private val log = LogPanels(navigator, data, actions)
-    private val growth = GrowthPanels(navigator, data.trends.growth)
+    private val growth = GrowthPanels(navigator, data.growth)
 
     @Composable
     override fun title(panel: Panel) = when (panel) {

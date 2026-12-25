@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.contract.GrowthResponse
-import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.child.ChildSex
 import fr.candelaresi.serelina.ui.components.Card
 import fr.candelaresi.serelina.ui.components.CardHint
@@ -72,8 +71,11 @@ internal fun GrowthScreen(navigator: Navigator, session: GrowthSession) {
     if (gone) return
     val answer by session.reader.growth.collectAsState()
     val growth = answer.value
+    // Ici : tourner l'appareil change la mise en page, pas la courbe choisie.
+    var kind by rememberSaveable { mutableStateOf(MeasureKind.Weight) }
     AskForReference(navigator, session, growth)
-    AppScreen(stringResource(TrendKind.Growth.title), stringResource(Res.string.growth_overline, nameOf(person)), BackLink(stringResource(Res.string.tab_trends)) { navigator.back(Screen.Growth) }) {
+    val back = BackLink(stringResource(Res.string.tab_trends)) { navigator.back(Screen.Growth) }
+    AppScreen(stringResource(TrendKind.Growth.title), stringResource(Res.string.growth_overline, nameOf(person)), back) {
         ScrollingColumn {
             if (growth == null) return@ScrollingColumn NothingYet(answer.problem, session.reader::retry)
             val birth = growth.birthDate?.let(LocalDate::parse) ?: return@ScrollingColumn Card(Modifier.fillMaxWidth()) { CardHint(stringResource(Res.string.growth_expected)) }
@@ -85,11 +87,11 @@ internal fun GrowthScreen(navigator: Navigator, session: GrowthSession) {
             BoxWithConstraints {
                 if (LocalScreenContext.current.window == WindowClass.Large && maxWidth >= MeasuresWidth * 2) {
                     Row(horizontalArrangement = Arrangement.spacedBy(Space.l)) {
-                        Box(Modifier.weight(1f)) { CurvesCard(growth, birth, height = 300.dp, onReference) }
+                        Box(Modifier.weight(1f)) { CurvesCard(kind, { kind = it }, growth, birth, height = 300.dp, onReference) }
                         Box(Modifier.width(MeasuresWidth)) { measures() }
                     }
                 } else Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
-                    CurvesCard(growth, birth, height = 180.dp, onReference)
+                    CurvesCard(kind, { kind = it }, growth, birth, height = 180.dp, onReference)
                     measures()
                 }
             }
@@ -110,10 +112,24 @@ private fun AskForReference(navigator: Navigator, session: GrowthSession, growth
 }
 
 @Composable
-private fun CurvesCard(growth: GrowthResponse, birth: LocalDate, height: Dp, onReference: () -> Unit) = Card(Modifier.fillMaxWidth()) {
-    var kind by rememberSaveable { mutableStateOf(MeasureKind.Weight) }
+private fun CurvesCard(
+    kind: MeasureKind,
+    onKind: (MeasureKind) -> Unit,
+    growth: GrowthResponse,
+    birth: LocalDate,
+    height: Dp,
+    onReference: () -> Unit,
+) = Card(Modifier.fillMaxWidth()) {
     val age = ageInMonths(birth, LocalHouseholdClock.current.today())
-    SegmentedControl(MeasureKind.entries.map { stringResource(it.label) }, kind.ordinal, { kind = MeasureKind.entries[it] }, Modifier.fillMaxWidth(), fill = true, small = true)
+    val compact = LocalScreenContext.current.window == WindowClass.Compact
+    SegmentedControl(
+        MeasureKind.entries.map { stringResource(it.label) },
+        kind.ordinal,
+        { onKind(MeasureKind.entries[it]) },
+        if (compact) Modifier.fillMaxWidth() else Modifier,
+        fill = compact,
+        small = true,
+    )
     Spacer(Modifier.height(Space.xs))
     GrowthChart(kind, growth, age, height)
     InfoNote(noteOf(kind, growth, age), icon = Res.drawable.ic_info)

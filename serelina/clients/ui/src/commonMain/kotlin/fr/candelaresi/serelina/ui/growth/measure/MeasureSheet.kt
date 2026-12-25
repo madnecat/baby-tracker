@@ -21,13 +21,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.contract.GrowthResponse
-import fr.candelaresi.serelina.ui.api.problem
-import fr.candelaresi.serelina.ui.api.with
 import fr.candelaresi.serelina.ui.components.CardLabel
 import fr.candelaresi.serelina.ui.components.InfoNote
 import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.ListDivider
-import fr.candelaresi.serelina.ui.components.SecondaryButton
 import fr.candelaresi.serelina.ui.components.TextAction
 import fr.candelaresi.serelina.ui.flow.OnDone
 import fr.candelaresi.serelina.ui.flow.OwnsSending
@@ -38,11 +35,9 @@ import fr.candelaresi.serelina.ui.growth.ageInMonths
 import fr.candelaresi.serelina.ui.growth.date
 import fr.candelaresi.serelina.ui.growth.measureDay
 import fr.candelaresi.serelina.ui.growth.measureText
-import fr.candelaresi.serelina.ui.growth.valuesText
 import fr.candelaresi.serelina.ui.loading.NothingYet
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_info
-import fr.candelaresi.serelina.ui.resources.log_cancel
 import fr.candelaresi.serelina.ui.resources.measure_add
 import fr.candelaresi.serelina.ui.resources.measure_from_last
 import fr.candelaresi.serelina.ui.resources.measure_from_nothing
@@ -50,13 +45,10 @@ import fr.candelaresi.serelina.ui.resources.measure_last
 import fr.candelaresi.serelina.ui.resources.measure_missing
 import fr.candelaresi.serelina.ui.resources.measure_note
 import fr.candelaresi.serelina.ui.resources.measure_remove
-import fr.candelaresi.serelina.ui.resources.measure_remove_confirm
-import fr.candelaresi.serelina.ui.resources.measure_remove_text
 import fr.candelaresi.serelina.ui.resources.measure_untouched
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
-import io.ktor.client.call.body
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -79,7 +71,13 @@ internal fun MeasureSheet(id: String?, session: GrowthSession, onRemove: (String
 
     if (id == null) MeasuredOnChips(draft, birth, today) { draft = it }
     MeasureKind.entries.filter { it in opened.value }.forEach { kind ->
-        MeasureField(kind, draft[kind], startOf(kind, growth, draft, birth), { typed = it }) { draft = draft.with(kind, it) }
+        // Une mesure garde toujours une valeur : la dernière ne se retire pas, c'est la mesure qui se supprime.
+        val onRemove = {
+            opened.value -= kind
+            draft = draft.with(kind, null)
+            typed = true
+        }.takeIf { opened.value.size > 1 }
+        MeasureField(kind, draft[kind], startOf(kind, growth, draft, birth), onRemove, { typed = it }) { draft = draft.with(kind, it) }
         if (id == null) StartNote(kind, growth)
     }
     val missing = MeasureKind.entries.filter { it !in opened.value }
@@ -95,7 +93,7 @@ internal fun MeasureSheet(id: String?, session: GrowthSession, onRemove: (String
     if (id != null) TextAction(stringResource(Res.string.measure_remove), { onRemove(id) }, Modifier.fillMaxWidth())
 }
 
-private fun GrowthResponse.find(id: String) = measurements.find { it.id == id }
+internal fun GrowthResponse.find(id: String) = measurements.find { it.id == id }
 
 /** D'où part un nombre pas encore touché : la dernière mesure, sinon le milieu des courbes. */
 private fun startOf(kind: MeasureKind, growth: GrowthResponse, draft: MeasureDraft, birth: LocalDate): Int =
@@ -129,20 +127,4 @@ private fun MissingRow(kind: MeasureKind, growth: GrowthResponse?, last: Boolean
         TextAction(add, onAdd, Modifier.semantics { contentDescription = "$add, $name" })
     }
     if (!last) ListDivider()
-}
-
-/** « Supprimer la mesure ? » (planche H4.10). Elle se renote : pas de rouge. */
-@Composable
-internal fun RemoveMeasureSheet(id: String, session: GrowthSession, close: () -> Unit) {
-    val answer by session.reader.growth.collectAsState()
-    val growth = answer.value ?: return NothingYet(answer.problem, session.reader::retry)
-    OwnsSending(session.removal)
-    OnDone(session.removal) { close() }
-    // Supprimée, d'ici ou par l'autre parent : la question reste à l'écran le temps que la feuille se ferme.
-    val gone = growth.find(id) == null
-    LaunchedEffect(gone) { if (gone) close() }
-    val measurement = remember { growth.find(id) } ?: return
-    Text(stringResource(Res.string.measure_remove_text, measureDay(measurement.date), valuesText(measurement)), style = Serelina.type.body)
-    SaveButton(session.removal, { session.removal.remove(id) }, text = stringResource(Res.string.measure_remove_confirm))
-    SecondaryButton(stringResource(Res.string.log_cancel), close, Modifier.fillMaxWidth())
 }

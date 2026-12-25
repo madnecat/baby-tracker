@@ -6,7 +6,7 @@ Ce fichier dit où on en est, quoi lire et quels pièges éviter. **Il doit rest
 
 - **0.20** : en service sur le VPS (Docker Compose). Ne jamais y toucher.
 - **API de la v1.0** : finie (lots 0, 1 et 2) et en ligne en k3s à côté de la 0.20. Aucune famille n'est migrée.
-- **Apps** (`serelina/clients/`, version 0.27.0) : faits, le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206), l'onglet Journal (C-207), l'ouverture et le passage nuit / jour (C-219), l'onglet Tendances avec la croissance (C-208). Le Foyer et les Réglages sont encore provisoires. Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
+- **Apps** (`serelina/clients/`, version 0.27.0) : le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206), l'onglet Journal (C-207), l'ouverture et le passage nuit / jour (C-219), l'onglet Tendances et la croissance (C-208). Le Foyer et les Réglages sont encore provisoires. Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
 - **Prochaine carte** : C-209 (Foyer et congélateur), sur feu vert de Thomas. Une carte à la fois.
 
 ## Quoi lire

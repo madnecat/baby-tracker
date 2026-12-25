@@ -61,3 +61,6 @@ private fun tenthsText(tenths: Int, trimZero: Boolean = false): String = tenthsT
 /** 381 → « 38,1 ». [trimZero] : « 4 » et pas « 4,0 ». */
 internal fun tenthsText(tenths: Int, separator: String, trimZero: Boolean = false): String =
     if (trimZero && tenths % 10 == 0) "${tenths / 10}" else "${tenths / 10}$separator${tenths % 10}"
+
+/** « 5,2 » ou « 5.2 », comme on le tape. `null` : pas encore un nombre. */
+internal fun decimalOf(typed: String): Double? = typed.replace(',', '.').toDoubleOrNull()

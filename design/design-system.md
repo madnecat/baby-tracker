@@ -51,7 +51,7 @@ Texte posé sur du Sable : toujours Indigo (contraste 7:1 ; le Crème sur Sable 
 | Sortie | bande hachurée au-dessus | ardoise | ardoise |
 | Contraction | bloc | couleur du texte | couleur du texte |
 
-Deuxième catégorie d'un même type : en contour (ex. nuit pleine, siestes en contour). Sable et Sable clair côte à côte : toujours un espace de 2 et une légende.
+Deuxième catégorie d'un même type : en contour (ex. nuit pleine, siestes en contour ; sommeil plein, fenêtres d'éveil en contour). Sable et Sable clair côte à côte : toujours un espace de 2 et une légende.
 
 ## 2. Typographie
 

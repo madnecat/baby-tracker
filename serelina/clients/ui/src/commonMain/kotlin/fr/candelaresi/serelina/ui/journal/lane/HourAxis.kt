@@ -1,6 +1,5 @@
 package fr.candelaresi.serelina.ui.journal.lane
 
-import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable

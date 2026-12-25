@@ -21,5 +21,7 @@ internal class GrowthModel(private val api: SerelinaApi, live: LiveUpdates, priv
     override fun retry() = answers.reload()
 
     /** Après un changement : attend les nouvelles courbes. */
-    suspend fun refresh() = answers.refresh()
+    suspend fun refresh() {
+        answers.refresh()
+    }
 }

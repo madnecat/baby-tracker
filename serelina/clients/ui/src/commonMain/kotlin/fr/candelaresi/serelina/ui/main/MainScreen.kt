@@ -17,7 +17,6 @@ import fr.candelaresi.serelina.ui.event.inTimerOrder
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.event.shortTimerTitle
 import fr.candelaresi.serelina.ui.growth.GrowthScreen
-import fr.candelaresi.serelina.ui.hasTabs
 import fr.candelaresi.serelina.ui.journal.JournalPlace
 import fr.candelaresi.serelina.ui.journal.entry.EntryScreen
 import fr.candelaresi.serelina.ui.journal.slot.AddScreen

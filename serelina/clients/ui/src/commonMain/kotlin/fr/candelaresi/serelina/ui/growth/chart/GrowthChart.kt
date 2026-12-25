@@ -12,7 +12,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -38,12 +37,16 @@ import fr.candelaresi.serelina.ui.trends.chart.Plot
 import fr.candelaresi.serelina.ui.trends.chart.WithBubble
 import fr.candelaresi.serelina.ui.trends.chart.chartSemantics
 import fr.candelaresi.serelina.ui.trends.chart.chartTouch
+import fr.candelaresi.serelina.ui.trends.chart.columnAround
+import fr.candelaresi.serelina.ui.trends.chart.dashes
 import fr.candelaresi.serelina.ui.trends.chart.drawCurve
 import fr.candelaresi.serelina.ui.trends.chart.drawLevel
 import fr.candelaresi.serelina.ui.trends.chart.drawMeasures
 import fr.candelaresi.serelina.ui.trends.chart.rememberChartTouch
 import fr.candelaresi.serelina.ui.trends.chart.rememberPlotText
+import fr.candelaresi.serelina.ui.units.G_PER_POUND
 import fr.candelaresi.serelina.ui.units.LocalUnits
+import fr.candelaresi.serelina.ui.units.MM_PER_INCH
 import fr.candelaresi.serelina.ui.units.Units
 import kotlin.math.abs
 import org.jetbrains.compose.resources.pluralStringResource
@@ -69,15 +72,14 @@ internal fun GrowthChart(kind: MeasureKind, growth: GrowthResponse, ageMonths: F
     val measured = remember(kind, growth) { growth.measurements.filter { kind.of(it) != null } }
     val touch = rememberChartTouch(kind)
     val touched = touch.shown?.let(measured::getOrNull)
-    val bubble = touched?.let { BubbleText(measureText(kind, kind.of(it)!!), measureDay(it.date)) }
+    val described = (touched ?: measured.lastOrNull())?.let { BubbleText(measureText(kind, kind.of(it)!!), measureDay(it.date)) }
     val spoken = stringResource(Res.string.growth_chart_spoken, stringResource(kind.label))
-    Column(Modifier.chartSemantics(touch, measured.size, spoken, bubble?.let { "${it.title}, ${it.text}" }), Arrangement.spacedBy(Space.xs)) {
+    Column(Modifier.chartSemantics(touch, measured.size, spoken, described), Arrangement.spacedBy(Space.xs)) {
         Box {
             Curves(kind, growth, scale, Modifier.fillMaxWidth().height(height))
             Box(Modifier.padding(start = LeftSpace, end = RightSpace)) {
-                val at = touched?.let { it.ageMonths / scale.months }
-                WithBubble(bubble, at?.let { (it - POINT_REACH).coerceAtLeast(0f)..(it + POINT_REACH).coerceAtMost(1f) }) {
-                    Measures(kind, measured, scale, touch.shown, Modifier.fillMaxWidth().height(height).chartTouch(touch, measured) { place ->
+                WithBubble(described.takeIf { touched != null }, touched?.let { columnAround(it.ageMonths / scale.months) }) {
+                    Measures(kind, measured, scale, touch.shown, Modifier.fillMaxWidth().height(height).chartTouch(touch) { place, _ ->
                         measured.indices.minByOrNull { abs(measured[it].ageMonths / scale.months - place) }
                     })
                 }
@@ -87,9 +89,6 @@ internal fun GrowthChart(kind: MeasureKind, growth: GrowthResponse, ageMonths: F
     }
 }
 
-/** La largeur d'un point, dans l'âge affiché. */
-private const val POINT_REACH = 0.03f
-
 @Composable
 private fun Curves(kind: MeasureKind, growth: GrowthResponse, scale: GrowthScale, modifier: Modifier) {
     val colors = Serelina.colors
@@ -98,22 +97,22 @@ private fun Curves(kind: MeasureKind, growth: GrowthResponse, scale: GrowthScale
     val curve = growth.curves?.let { kind.of(it) }.orEmpty()
     Canvas(modifier) {
         val plot = Plot(size, 0f..scale.months, scale.values, LeftSpace.toPx(), RightSpace.toPx())
-        val levels = GrowthScale.levels(scale.values.start / unit..scale.values.endInclusive / unit, if (kind == MeasureKind.Weight) WeightSteps else LengthSteps, MAX_LEVELS)
+        val steps = if (kind == MeasureKind.Weight) WeightSteps else LengthSteps
+        val levels = GrowthScale.levels(scale.values.start / unit..scale.values.endInclusive / unit, steps, MAX_LEVELS)
         // Avec les courbes, les filets se confondraient avec elles.
         levels.forEach { drawLevel(plot, it * unit, "$it", texts, if (curve.isEmpty()) colors.line else Color.Transparent) }
         growth.percentiles.forEachIndexed { index, percentile ->
             val points = curve.mapNotNull { point -> point.values.getOrNull(index)?.let { plot.at(point.ageMonths.toFloat(), it.toFloat()) } }
             val median = percentile == MeasureKind.MEDIAN
-            if (median) drawCurve(points, colors.text3, 1.5.dp, dashed = true) else drawCurve(points, colors.line, 1.25.dp)
+            if (median) drawCurve(points, colors.text3, 1.5.dp, smooth = true, dashed = true) else drawCurve(points, colors.line, 1.25.dp, smooth = true)
             points.lastOrNull()?.let { end ->
                 val label = texts.measurer.measure("$percentile", texts.style)
                 drawText(label, topLeft = Offset(end.x + 6.dp.toPx(), end.y - label.size.height / 2))
             }
         }
         if (curve.isNotEmpty() && scale.months > kind.curveEnd) {
-            val dots = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 4.dp.toPx()))
             val x = plot.x(kind.curveEnd.toFloat())
-            drawLine(colors.text3, Offset(x, 0f), Offset(x, size.height), Sizes.buttonLine.toPx(), pathEffect = dots)
+            drawLine(colors.text3, Offset(x, 0f), Offset(x, size.height), Sizes.buttonLine.toPx(), pathEffect = dashes(2.dp))
         }
     }
 }
@@ -132,11 +131,8 @@ private fun Measures(kind: MeasureKind, measured: List<GrowthMeasurementResponse
 @Composable
 private fun unitOf(kind: MeasureKind): Float {
     val metric = LocalUnits.current == Units.Metric
-    return if (kind == MeasureKind.Weight) (if (metric) 1000f else GRAMS_PER_POUND) else if (metric) 10f else MM_PER_INCH
+    return if (kind == MeasureKind.Weight) (if (metric) 1000f else G_PER_POUND.toFloat()) else if (metric) 10f else MM_PER_INCH.toFloat()
 }
-
-private const val GRAMS_PER_POUND = 453.592f
-private const val MM_PER_INCH = 25.4f
 
 /** « naissance, 1 mois, 2, 3 » pour un nourrisson ; « 0, 6 mois, 1 an, 2 ans » ensuite. */
 @Composable

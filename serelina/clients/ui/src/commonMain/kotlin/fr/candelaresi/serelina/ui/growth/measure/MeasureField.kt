@@ -2,14 +2,22 @@ package fr.candelaresi.serelina.ui.growth.measure
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import fr.candelaresi.serelina.ui.components.GroupName
 import fr.candelaresi.serelina.ui.components.Stepper
+import fr.candelaresi.serelina.ui.components.TextAction
 import fr.candelaresi.serelina.ui.components.Typing
 import fr.candelaresi.serelina.ui.growth.MeasureKind
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.decimal_separator
 import fr.candelaresi.serelina.ui.resources.growth_step_g
+import fr.candelaresi.serelina.ui.resources.measure_remove_value
 import fr.candelaresi.serelina.ui.resources.unit_cm
 import fr.candelaresi.serelina.ui.resources.unit_in
 import fr.candelaresi.serelina.ui.resources.unit_kg
@@ -19,6 +27,7 @@ import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.units.LocalUnits
 import fr.candelaresi.serelina.ui.units.POUND_OUNCE_TENTHS
 import fr.candelaresi.serelina.ui.units.Units
+import fr.candelaresi.serelina.ui.units.decimalOf
 import fr.candelaresi.serelina.ui.units.gramsOfOunceTenths
 import fr.candelaresi.serelina.ui.units.inchTenths
 import fr.candelaresi.serelina.ui.units.kilogramsText
@@ -34,11 +43,25 @@ private const val STEP_OUNCE_TENTHS = 10
 private const val STEP_MM = 5
 private const val STEP_INCH_TENTHS = 2
 
-/** Une valeur à régler ou à taper, dans l'unité du compte. [value] : `null` tant qu'on n'y touche pas, [start] s'affiche alors. [onComplete] : voir [Typing]. */
+/**
+ * Une valeur à régler ou à taper, dans l'unité du compte. [value] : `null` tant qu'on n'y touche pas, [start] s'affiche alors.
+ * [onRemove] : ne plus la noter. [onComplete] : voir [Typing].
+ */
 @Composable
-internal fun MeasureField(kind: MeasureKind, value: Int?, start: Int, onComplete: (Boolean) -> Unit, onChange: (Int) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
+internal fun MeasureField(
+    kind: MeasureKind,
+    value: Int?,
+    start: Int,
+    onRemove: (() -> Unit)?,
+    onComplete: (Boolean) -> Unit,
+    onChange: (Int) -> Unit,
+) = Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
     val label = stringResource(kind.label)
-    GroupName(label)
+    if (onRemove == null) GroupName(label) else Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+        GroupName(label)
+        val remove = stringResource(Res.string.measure_remove_value)
+        TextAction(remove, onRemove, Modifier.semantics { contentDescription = "$remove, $label" })
+    }
     val shown = value ?: start
     val metric = LocalUnits.current == Units.Metric
     val change = { it: Int -> onChange(it.coerceIn(kind.range)) }
@@ -48,8 +71,6 @@ internal fun MeasureField(kind: MeasureKind, value: Int?, start: Int, onComplete
         else -> PoundSteppers(shown, kind.range, label, onComplete, change)
     }
 }
-
-private fun decimal(typed: String) = typed.replace(',', '.').toDoubleOrNull()
 
 @Composable
 private fun KilogramStepper(g: Int, range: IntRange, label: String, onComplete: (Boolean) -> Unit, onChange: (Int) -> Unit) = Stepper(
@@ -91,7 +112,8 @@ private fun PoundSteppers(g: Int, range: IntRange, label: String, onComplete: (B
         { set(total + STEP_OUNCE_TENTHS) },
         canDecrease = g > range.first,
         canIncrease = g < range.last,
-        typing = typingOf(range, onComplete, onChange) { gramsOfOunceTenths(pounds * POUND_OUNCE_TENTHS + (it * 10).roundToInt()) },
+        // Seize onces font une livre : elle se tape au-dessus.
+        typing = typingOf(range, onComplete, onChange, below = POUND_OUNCE_TENTHS / 10) { gramsOfOunceTenths(pounds * POUND_OUNCE_TENTHS + (it * 10).roundToInt()) },
     )
 }
 
@@ -115,12 +137,12 @@ private fun LengthStepper(mm: Int, range: IntRange, label: String, metric: Boole
     )
 }
 
-/** [toBase] : le nombre tapé, en grammes ou en millimètres. */
-private fun typingOf(range: IntRange, onComplete: (Boolean) -> Unit, onChange: (Int) -> Unit, toBase: (Double) -> Int) = Typing(
-    fits = { typed -> (decimal(typed)?.let(toBase) ?: 0) <= range.last },
+/** [toBase] : le nombre tapé, en grammes ou en millimètres. [below] : il reste plus petit. */
+private fun typingOf(range: IntRange, onComplete: (Boolean) -> Unit, onChange: (Int) -> Unit, below: Int = Int.MAX_VALUE, toBase: (Double) -> Int) = Typing(
+    fits = { typed -> (decimalOf(typed) ?: 0.0).let { it < below && toBase(it) <= range.last } },
     onComplete,
 ) { typed ->
-    val read = decimal(typed)?.let(toBase)?.takeIf { it in range }
+    val read = decimalOf(typed)?.let(toBase)?.takeIf { it in range }
     read?.let(onChange)
     read != null
 }

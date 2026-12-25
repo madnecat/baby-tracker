@@ -15,7 +15,7 @@ internal class GrowthSession(
     /** Ajouter et corriger. */
     val changes: MeasureForm,
     /** Supprimer : à part, la question remplace la feuille qui corrige. */
-    val removal: MeasureForm,
+    val removal: MeasureRemoval,
     val reference: ReferenceForm,
 )
 
@@ -29,7 +29,9 @@ internal interface GrowthReader {
 internal interface MeasureForm : Sending<String> {
     /** [id] : `null` pour une nouvelle mesure. */
     fun save(id: String?, measurement: GrowthMeasurementRequest)
+}
 
+internal interface MeasureRemoval : Sending<String> {
     fun remove(id: String)
 }
 

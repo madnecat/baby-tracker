@@ -37,7 +37,6 @@ import fr.candelaresi.serelina.contract.TrendsResponse
 import fr.candelaresi.serelina.contract.UpdateChildRequest
 import fr.candelaresi.serelina.contract.UpdateFreezerBagRequest
 import fr.candelaresi.serelina.contract.VersionResponse
-import kotlinx.serialization.json.put
 
 /**
  * Les appels à l'API, un par route du contrat (docs/v1/api.md). Chaque carte d'écran ajoute les siens : une ligne chacun.

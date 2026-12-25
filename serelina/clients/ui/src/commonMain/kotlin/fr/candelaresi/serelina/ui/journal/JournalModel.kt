@@ -38,7 +38,9 @@ internal class JournalModel(private val api: SerelinaApi, live: LiveUpdates, pri
     override fun <T> answer(query: JournalQuery<T>): StateFlow<Resource<T>> = answers.answer(query) { query.load(api, key) }
 
     /** Après une écriture : relit ce qui est affiché, et attend la réponse. */
-    suspend fun refresh() = answers.refresh()
+    suspend fun refresh() {
+        answers.refresh()
+    }
 
     override fun retry() {
         missed = null

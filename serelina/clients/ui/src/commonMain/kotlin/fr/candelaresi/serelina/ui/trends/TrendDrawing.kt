@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.trend_legend_bottle
 import fr.candelaresi.serelina.ui.resources.trend_legend_breast
+import fr.candelaresi.serelina.ui.resources.trend_legend_dose
 import fr.candelaresi.serelina.ui.resources.trend_legend_left
 import fr.candelaresi.serelina.ui.resources.trend_legend_naps
 import fr.candelaresi.serelina.ui.resources.trend_legend_night
@@ -23,7 +24,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun barsOf(data: TrendData): BarChart? {
     val colors = Serelina.colors.data
-    fun one(key: String, color: Color, scale: BarScale) = BarChart(listOf(BarLayer(data.values(key), color)), data.average(key), scale)
+    fun one(key: String, color: Color, scale: BarScale, outlined: Boolean = false) = BarChart(listOf(BarLayer(data.values(key), color, outlined)), data.average(key), scale)
     return when (data.kind) {
         TrendKind.Sleep -> one("minutes", colors.sleep, BarScale.Minutes)
         // Deux grandeurs l'une sur l'autre : pas de trait de moyenne, il ne dirait pas laquelle.
@@ -39,7 +40,8 @@ internal fun barsOf(data: TrendData): BarChart? {
         )
         TrendKind.Diapers -> one("count", colors.diaper, BarScale.Counts)
         TrendKind.BottleVolumes -> one("ml", colors.bottle, BarScale.Millilitres)
-        TrendKind.WakeWindows -> one("averageMinutes", colors.other, BarScale.Minutes)
+        // En contour : l'éveil est l'envers du sommeil.
+        TrendKind.WakeWindows -> one("averageMinutes", colors.other, BarScale.Minutes, outlined = true)
         TrendKind.TummyTime -> one("minutes", colors.other, BarScale.Minutes)
         TrendKind.BreastSides -> BarChart(
             listOf(BarLayer(data.values("leftMinutes"), colors.feeding), BarLayer(data.values("rightMinutes"), colors.feeding, outlined = true)),
@@ -71,6 +73,7 @@ internal fun legendOf(data: TrendData, night: NightRange?): List<LegendMark> {
             LegendMark(stringResource(Res.string.trend_legend_left), colors.feeding),
             LegendMark(stringResource(Res.string.trend_legend_right), colors.feeding, outlined = true),
         )
+        TrendKind.Temperature -> listOfNotNull(LegendMark(stringResource(Res.string.trend_legend_dose), colors.other, diamond = true).takeIf { data.doses.isNotEmpty() })
         else -> emptyList()
     }
 }

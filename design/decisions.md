@@ -170,6 +170,8 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - (C-208) « Personnaliser » n'a pas le « OK » de H4.5 : chaque geste s'applique tout de suite. Le dernier graphique ne se retire pas. Le choix vaut pour tout le compte : un graphique qu'une personne n'a pas y reste pour les autres.
 - (C-208) « + mesure » est aussi sur la carte Croissance quand il y a déjà des mesures (H4.12 ne l'y mettait qu'avant la première) : un appui de moins. Taille et tour de tête s'ajoutent d'un appui, chacun à part.
 - (C-208) Mesure en unités impériales : deux réglages, livres et onces.
+- (C-208) Une valeur notée par erreur se retire de sa mesure (« Retirer »), sauf la dernière : c'est alors la mesure qui se supprime. La carte Croissance garde le dernier poids et la dernière taille, même s'ils ne sont pas du même jour.
+- (C-208) Fenêtres d'éveil : barres en contour, l'envers du sommeil. Sur les courbes de l'OMS, les unités (kg, cm) ne sont pas écrites sur l'axe : la carte et la liste les donnent déjà.
 - (C-208) « N tétées sans répartition » dans le détail de « Côtés de tétée » : celles reprises de la 0.20 n'ont pas de temps par côté.
 - (C-208) Un parent n'a que la température : pas de « Personnaliser ». En large, la croissance prend tout l'écran (H10.4), pas la colonne de droite.
 

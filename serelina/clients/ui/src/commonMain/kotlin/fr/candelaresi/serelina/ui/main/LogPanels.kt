@@ -2,13 +2,11 @@ package fr.candelaresi.serelina.ui.main
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.child.LocalChildSex
 import fr.candelaresi.serelina.ui.child.childSex
 import fr.candelaresi.serelina.ui.components.Owner
 import fr.candelaresi.serelina.ui.freezer.BagFrozenSheet
 import fr.candelaresi.serelina.ui.freezer.FreezeBagSheet
-import fr.candelaresi.serelina.ui.hasTabs
 import fr.candelaresi.serelina.ui.loading.NothingYet
 import fr.candelaresi.serelina.ui.log.FeedEndSheet
 import fr.candelaresi.serelina.ui.navigation.Navigator

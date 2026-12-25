@@ -42,8 +42,12 @@ internal class LiveAnswers(private val scope: CoroutineScope, private val live: 
         }.stateIn(scope, SharingStarted.WhileSubscribed(KeepFollowing), last)
     }
 
-    /** Après une écriture : relit ce qui est affiché, et attend la réponse. */
-    suspend fun refresh() = coroutineScope { followed.toList().forEach { launch { it.refresh() } } }
+    /** Après une écriture : relit ce qui est affiché, et attend la réponse. Faux : une lecture au moins a échoué. */
+    suspend fun refresh(): Boolean {
+        val shown = followed.toList()
+        coroutineScope { shown.forEach { launch { it.refresh() } } }
+        return shown.all { it.state.value.problem == null }
+    }
 
     /** Pareil, sans attendre. */
     fun reload() = followed.forEach { it.reload() }

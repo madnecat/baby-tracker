@@ -44,16 +44,16 @@ class TrendsScreensTest : ModelTest() {
 
     @Test
     fun toucher_une_barre_dit_son_jour() = onTrends(390.dp) {
-        press("Couches par jour", "Diapers per day")
+        press("Couches par jour", "Nappies per day")
         // Aujourd'hui, à moitié passé : le bout droit du graphique.
-        onNode(hasContentDescription("Couches par jour") or hasContentDescription("Diapers per day")).performTouchInput { click(Offset(width - 4f, height / 2f)) }
+        onNode(hasContentDescription("Couches par jour") or hasContentDescription("Nappies per day")).performTouchInput { click(Offset(width - 4f, height / 2f)) }
         onNode(hasText("Mardi 2 déc.", substring = true) or hasText("Tue", substring = true), useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
     fun retirer_un_graphique_le_rend_disponible_et_le_dernier_reste() = onTrends(390.dp) {
         press("Personnaliser", "Customize")
-        listOf("Sommeil par jour" to "Sleep per day", "Repas par jour" to "Feeds per day", "Couches par jour" to "Diapers per day", "Côtés de tétée" to "Breastfeeding sides")
+        listOf("Sommeil par jour" to "Sleep per day", "Repas par jour" to "Feeds per day", "Couches par jour" to "Nappies per day", "Côtés de tétée" to "Breastfeeding sides")
             .forEach { (french, english) -> action("Retirer $french", "Remove $english").performClick() }
         action("Afficher Repas par jour", "Show Feeds per day").assertIsDisplayed()
         action("Retirer Croissance", "Remove Growth").assertIsNotEnabled()

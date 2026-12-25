@@ -6,6 +6,7 @@
     <string name="trends_30_days">30 jours</string>
     <string name="trends_3_months">3 mois</string>
     <string name="trends_overline">%1$s · %2$s</string>
+    <string name="trends_overline_period">%1$s · sur %2$s</string>
     <!-- Les graphiques : dans la liste, puis en titre de leur écran. -->
     <string name="trend_sleep">Sommeil par jour</string>
     <string name="trend_sleep_title">Sommeil</string>
@@ -31,7 +32,7 @@
     <string name="trend_night_average">de nuit · %1$s de siestes</string>
     <string name="trend_bottles_average">par jour en moyenne · %1$s par biberon</string>
     <string name="trend_wake_average">d’éveil en moyenne entre deux sommeils</string>
-    <string name="trend_tummy_average">par jour en moyenne</string>
+    <string name="trend_per_day_average">par jour en moyenne</string>
     <string name="trend_temperature_latest">la dernière, %1$s</string>
     <string name="trend_no_average">La moyenne arrive demain, avec un premier jour fini.</string>
     <string name="trend_nothing">Rien de noté sur cette période.</string>
@@ -46,6 +47,7 @@
     <string name="trend_legend_naps">siestes</string>
     <string name="trend_legend_left">gauche</string>
     <string name="trend_legend_right">droite</string>
+    <string name="trend_legend_dose">médicament</string>
     <string name="trend_left_share">G %1$s</string>
     <string name="trend_right_share">D %1$s</string>
     <string name="trend_percent">%1$s\u00A0%</string>
@@ -78,7 +80,9 @@
     <string name="figure_highest">la plus haute</string>
     <!-- Sous le détail. -->
     <string name="trend_touch">Toucher une barre pour voir son jour.</string>
-    <string name="trend_touch_point">Toucher un point pour voir son heure. Losange : une prise de médicament.</string>
+    <string name="trend_touch_point">Toucher un point pour voir son heure.</string>
+    <string name="trend_hover">Toucher ou survoler une barre pour voir son jour.</string>
+    <string name="trend_hover_point">Toucher ou survoler un point pour voir son heure.</string>
     <string name="trend_no_verdict_female">Les chiffres de %1$s, comparés à elle-même. Pas de norme, pas de verdict.</string>
     <string name="trend_no_verdict_male">Les chiffres de %1$s, comparés à lui-même. Pas de norme, pas de verdict.</string>
     <string name="trend_no_verdict">Les chiffres de %1$s. Pas de norme, pas de verdict.</string>
@@ -92,7 +96,7 @@
     <string name="trend_day_right">droite %1$s</string>
     <string name="trend_day_wake">%1$s d’éveil en moyenne</string>
     <!-- La suggestion, et « Personnaliser ». -->
-    <string name="trends_night_detail">La nuit suit votre plage de nuit (%1$s → %2$s), réglable.</string>
+    <string name="trends_suggestion_detail">La nuit suit votre plage de nuit (%1$s → %2$s), réglable.</string>
     <string name="trends_customize">Personnaliser</string>
     <string name="trends_customize_detail">Choisir et réordonner les graphiques</string>
     <string name="trends_shown">Affichés · glisser pour réordonner</string>
@@ -100,6 +104,7 @@
     <string name="trends_drop">Déposer ici pour afficher</string>
     <string name="trends_show">Afficher %1$s</string>
     <string name="trends_hide">Retirer %1$s</string>
+    <string name="trends_for_all">Ce choix vaut pour tous vos enfants.</string>
     <string name="trends_features">D’autres graphiques arrivent quand on active leur fonction, dans les Réglages.</string>
     <!-- Des comptes. -->
     <plurals name="trend_sleeps_per_day">

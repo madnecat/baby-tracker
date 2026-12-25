@@ -8,12 +8,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.components.CardLabel
 import fr.candelaresi.serelina.ui.components.DragHandle
 import fr.candelaresi.serelina.ui.components.GroupName
 import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.ReorderableColumn
+import fr.candelaresi.serelina.ui.loading.StaleNote
 import fr.candelaresi.serelina.ui.loading.NothingYet
 import fr.candelaresi.serelina.ui.loading.RefusedNote
 import fr.candelaresi.serelina.ui.navigation.AppScreen
@@ -26,6 +26,7 @@ import fr.candelaresi.serelina.ui.resources.tab_trends
 import fr.candelaresi.serelina.ui.resources.trends_available
 import fr.candelaresi.serelina.ui.resources.trends_customize
 import fr.candelaresi.serelina.ui.resources.trends_features
+import fr.candelaresi.serelina.ui.resources.trends_for_all
 import fr.candelaresi.serelina.ui.resources.trends_shown
 import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.trends.TrendPeriod
@@ -45,6 +46,7 @@ internal fun CustomizeScreen(session: TrendsSession, period: TrendPeriod, onBack
         val (trends, problem) = shownTrends(session, period)
         ScrollingColumn {
             if (trends == null) return@ScrollingColumn NothingYet(problem, session.reader::retry)
+            StaleNote(trends.receivedAt, problem, session.reader::retry)
             RefusedNote(session.choice.problem, session.choice::retry)
             val charts = ShownCharts(session.choice.pending ?: trends.charts.map { it.kind }, trends.available)
             val onChange = { changed: ShownCharts -> if (changed != charts) session.choice.show(changed.shown) }
@@ -52,7 +54,8 @@ internal fun CustomizeScreen(session: TrendsSession, period: TrendPeriod, onBack
                 if (LocalScreenContext.current.window == WindowClass.Large && maxWidth >= ListWidth) ChartBoard(charts, onChange)
                 else ChartLists(charts, onChange)
             }
-            CardLabel(stringResource(Res.string.trends_features))
+            val all = stringResource(Res.string.trends_for_all).takeIf { session.severalChildren }
+            CardLabel(listOfNotNull(all, stringResource(Res.string.trends_features)).joinToString(" "))
         }
     }
 

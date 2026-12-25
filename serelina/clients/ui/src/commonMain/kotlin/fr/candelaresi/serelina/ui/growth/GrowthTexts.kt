@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import fr.candelaresi.serelina.contract.GrowthMeasurementResponse
+import fr.candelaresi.serelina.contract.GrowthResponse
 import fr.candelaresi.serelina.ui.event.SEPARATOR
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.growth_head_value
@@ -34,7 +35,18 @@ internal fun measureDay(date: LocalDate, today: LocalDate = LocalHouseholdClock.
 @Composable
 internal fun growthHeadline(session: GrowthSession): Headline {
     val growth by session.reader.growth.collectAsState()
-    val latest = growth.value?.measurements?.lastOrNull()
-    if (latest == null) return Headline(null, if (growth.value == null) "" else stringResource(Res.string.growth_none))
-    return Headline(valuesText(latest), stringResource(Res.string.growth_latest, measureDay(latest.date)))
+    return growth.value?.let { latestHeadline(it) } ?: Headline(null, "")
+}
+
+/** « 5,9 kg · 57 cm », même mesurés deux jours différents : une pesée ne doit pas cacher la taille. Le tour de tête, faute de mieux. */
+@Composable
+internal fun latestHeadline(growth: GrowthResponse): Headline {
+    val known = listOf(MeasureKind.Weight, MeasureKind.Length).filter { it.latest(growth) != null }.ifEmpty { listOf(MeasureKind.Head) }
+    val latest = known.mapNotNull { kind -> kind.latest(growth)?.let { kind to it } }
+    if (latest.isEmpty()) return Headline(null, stringResource(Res.string.growth_none))
+    val values = latest.map { (kind, measurement) ->
+        val text = measureText(kind, kind.of(measurement)!!)
+        if (kind == MeasureKind.Head) stringResource(Res.string.growth_head_value, text) else text
+    }
+    return Headline(values.joinToString(SEPARATOR), stringResource(Res.string.growth_latest, measureDay(latest.maxOf { it.second.date })))
 }

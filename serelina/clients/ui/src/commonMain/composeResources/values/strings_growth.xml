@@ -44,8 +44,8 @@
     <string name="measure_of">Measured on %1$s</string>
     <string name="measure_date">Measured on</string>
     <string name="measure_date_row">Date</string>
-    <string name="measure_from_last">Starts from the last measurement (%2$s): %1$s. Touch the number to type it.</string>
-    <string name="measure_from_nothing">A starting value, to adjust. Touch the number to type it.</string>
+    <string name="measure_from_last">Starts from the last measurement (%2$s): %1$s. Tap the number to type it.</string>
+    <string name="measure_from_nothing">A starting value, to adjust. Tap the number to type it.</string>
     <string name="measure_untouched">%1$s: not saved until you change it.</string>
     <string name="measure_last">%1$s on %2$s</string>
     <string name="measure_missing">not measured</string>

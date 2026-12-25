@@ -26,7 +26,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import fr.candelaresi.serelina.ui.api.with
 import fr.candelaresi.serelina.ui.components.CardLabel
 import fr.candelaresi.serelina.ui.components.DragHandle
 import fr.candelaresi.serelina.ui.components.GroupName
@@ -44,7 +43,6 @@ import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.trends.TrendKind
-import io.ktor.client.call.body
 import org.jetbrains.compose.resources.stringResource
 
 /**

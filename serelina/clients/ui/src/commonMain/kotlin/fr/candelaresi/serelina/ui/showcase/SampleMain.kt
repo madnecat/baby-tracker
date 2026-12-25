@@ -64,6 +64,7 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
 
     val journal = remember(person.id, clock) { SampleJournal(person, clock, Authors) }
     val trends = remember(person.id, clock) { SampleTrends(person, clock) }
+    val growth = remember(noted.id, trends) { if (noted.id == person.id) trends.session.growth else SampleGrowth(noted, clock).session }
     val currentCase by rememberUpdatedState(case)
     val timers = remember(person.id, clock) { SampleTimers({ currentCase.timers }, { case = currentCase.copy(timers = it) }, person.id, clock) }
 
@@ -71,7 +72,7 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
         case = case.copy(timers = sampleTimers(person.id, clock.now()).take(count))
     }
     MainScreen(
-        MainData(people, person, TodayState(today), log, journal.session, trends.session, clock, Units.Metric, case.cards),
+        MainData(people, person, TodayState(today), log, journal.session, trends.session, growth, clock, Units.Metric, case.cards),
         MainActions(
             timers,
             onPerson = { personId = it.id },

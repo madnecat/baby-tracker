@@ -72,11 +72,28 @@ class MeasureFormModelTest : ModelTest() {
         assertEquals(listOf("POST", "GET", "PUT"), server.methods())
     }
 
+    /** Le premier essai était perdu, le deuxième non : c'est lui qu'il faut retrouver. */
     @Test
-    fun supprimer_une_mesure_deja_supprimee_reussit() = runTest {
-        val form = form(FakeServer { error(HttpStatusCode.NotFound, "NOT_FOUND") })
-        form.remove("m")
+    fun tous_les_ajouts_sans_reponse_se_cherchent() = runTest {
+        val server = FakeServer { throw IOException("coupé") }
+        val form = lost(server)
+        server.answer = { if (it.method == HttpMethod.Get) json(growth()) else throw IOException("coupé") }
+        val changedSince = asked.copy(weightG = 5300)
+        form.save(null, changedSince)
+        await { !form.sending }
+        server.answer = { json(growth(measured.copy(weightG = 5300))) }
+        form.save(null, changedSince)
         await { !form.sending }
         assertEquals("m", form.done)
+        assertEquals(listOf("POST", "GET", "POST", "GET"), server.methods())
+    }
+
+    @Test
+    fun supprimer_une_mesure_deja_supprimee_reussit() = runTest {
+        val server = FakeServer { error(HttpStatusCode.NotFound, "NOT_FOUND") }
+        val removal = MeasureRemovalModel(SerelinaApi(server.client), PersonKey("foyer", "lea"), onChanged = { changed++ }, onUnseen = {})
+        removal.remove("m")
+        await { !removal.sending }
+        assertEquals("m", removal.done)
     }
 }

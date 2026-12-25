@@ -3,7 +3,6 @@ package fr.candelaresi.serelina.ui.main
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.Lifecycle
@@ -74,6 +73,7 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
                 log = connectedLog(app, account, household, noted) { unseen.panel = it },
                 journal = connectedJournal(app, account, household, person),
                 trends = connectedTrends(app, account, household, person, today, Side.of(answer.value?.quickEntry?.suggestedSide)) { unseen.panel = it },
+                growth = connectedGrowth(app, account, household, noted) { unseen.panel = it },
                 clock = today.clock,
                 units = Units.of(me.units),
                 cards = display.cards,

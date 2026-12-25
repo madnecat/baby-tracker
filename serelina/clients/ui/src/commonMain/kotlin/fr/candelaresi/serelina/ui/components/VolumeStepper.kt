@@ -7,6 +7,7 @@ import fr.candelaresi.serelina.ui.resources.unit_ml
 import fr.candelaresi.serelina.ui.resources.unit_oz
 import fr.candelaresi.serelina.ui.units.LocalUnits
 import fr.candelaresi.serelina.ui.units.Units
+import fr.candelaresi.serelina.ui.units.decimalOf
 import fr.candelaresi.serelina.ui.units.mlOfOunceTenths
 import fr.candelaresi.serelina.ui.units.ounceTenths
 import fr.candelaresi.serelina.ui.units.tenthsText
@@ -26,7 +27,7 @@ internal fun VolumeStepper(ml: Int, range: IntRange, label: String, onComplete: 
     // Dans l'unité affichée, pour que « +0,5 » ajoute exactement ce qui est écrit.
     val shown = if (metric) ml else ounceTenths(ml)
     fun change(value: Int) = onChange((if (metric) value else mlOfOunceTenths(value)).coerceIn(range))
-    fun mlOf(typed: String) = typed.replace(',', '.').toDoubleOrNull()?.let { if (metric) it.roundToInt() else mlOfOunceTenths((it * 10).roundToInt()) }
+    fun mlOf(typed: String) = decimalOf(typed)?.let { if (metric) it.roundToInt() else mlOfOunceTenths((it * 10).roundToInt()) }
     Stepper(
         if (metric) "$ml" else tenthsText(shown, separator, trimZero = true),
         stringResource(if (metric) Res.string.unit_ml else Res.string.unit_oz),

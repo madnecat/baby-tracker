@@ -6,14 +6,15 @@
     <string name="trends_30_days">30 days</string>
     <string name="trends_3_months">3 months</string>
     <string name="trends_overline">%1$s · %2$s</string>
+    <string name="trends_overline_period">%1$s · over %2$s</string>
     <!-- Les graphiques : dans la liste, puis en titre de leur écran. -->
     <string name="trend_sleep">Sleep per day</string>
     <string name="trend_sleep_title">Sleep</string>
     <string name="trend_night">Night and naps</string>
     <string name="trend_feeds">Feeds per day</string>
     <string name="trend_feeds_title">Feeds</string>
-    <string name="trend_diapers">Diapers per day</string>
-    <string name="trend_diapers_title">Diapers</string>
+    <string name="trend_diapers">Nappies per day</string>
+    <string name="trend_diapers_title">Nappies</string>
     <string name="trend_bottles">Bottle volumes</string>
     <string name="trend_wake">Wake windows</string>
     <string name="trend_sides">Breastfeeding sides</string>
@@ -31,9 +32,9 @@
     <string name="trend_night_average">at night · %1$s of naps</string>
     <string name="trend_bottles_average">per day on average · %1$s per bottle</string>
     <string name="trend_wake_average">awake on average between two sleeps</string>
-    <string name="trend_tummy_average">per day on average</string>
+    <string name="trend_per_day_average">per day on average</string>
     <string name="trend_temperature_latest">the latest, %1$s</string>
-    <string name="trend_no_average">The average arrives tomorrow, once a first day is over.</string>
+    <string name="trend_no_average">The average will appear tomorrow, after the first full day.</string>
     <string name="trend_nothing">Nothing logged over this period.</string>
     <string name="trend_no_temperature">No temperature logged in the last 48\u00A0h.</string>
     <string name="trend_caption">dotted line: average, without today (in progress)</string>
@@ -46,6 +47,7 @@
     <string name="trend_legend_naps">naps</string>
     <string name="trend_legend_left">left</string>
     <string name="trend_legend_right">right</string>
+    <string name="trend_legend_dose">medicine</string>
     <string name="trend_left_share">L %1$s</string>
     <string name="trend_right_share">R %1$s</string>
     <string name="trend_percent">%1$s%</string>
@@ -58,11 +60,11 @@
     <string name="figure_sleeps">sleeps per day</string>
     <string name="figure_longest_night">longest night sleep</string>
     <string name="figure_night">per night</string>
-    <string name="figure_naps">of naps per day</string>
+    <string name="figure_naps">nap time per day</string>
     <string name="figure_feeds">feeds per day</string>
     <string name="figure_breastfeeds">breastfeeds per day</string>
     <string name="figure_bottles">bottles per day</string>
-    <string name="figure_diapers">diapers per day</string>
+    <string name="figure_diapers">nappies per day</string>
     <string name="figure_wet">wet</string>
     <string name="figure_dirty">dirty</string>
     <string name="figure_per_bottle">per bottle</string>
@@ -77,8 +79,10 @@
     <string name="figure_latest">the latest</string>
     <string name="figure_highest">the highest</string>
     <!-- Sous le détail. -->
-    <string name="trend_touch">Touch a bar to see its day.</string>
-    <string name="trend_touch_point">Touch a point to see its time. Diamond: a medication dose.</string>
+    <string name="trend_touch">Tap a bar to see its day.</string>
+    <string name="trend_touch_point">Tap a point to see its time.</string>
+    <string name="trend_hover">Tap or hover over a bar to see its day.</string>
+    <string name="trend_hover_point">Tap or hover over a point to see its time.</string>
     <string name="trend_no_verdict_female">%1$s’s own numbers. No norm, no verdict.</string>
     <string name="trend_no_verdict_male">%1$s’s own numbers. No norm, no verdict.</string>
     <string name="trend_no_verdict">%1$s’s own numbers. No norm, no verdict.</string>
@@ -92,7 +96,7 @@
     <string name="trend_day_right">right %1$s</string>
     <string name="trend_day_wake">awake %1$s on average</string>
     <!-- La suggestion, et « Personnaliser ». -->
-    <string name="trends_night_detail">Night follows your night hours (%1$s → %2$s), which you can change.</string>
+    <string name="trends_suggestion_detail">Night follows your night hours (%1$s → %2$s), which you can change.</string>
     <string name="trends_customize">Customize</string>
     <string name="trends_customize_detail">Choose and reorder the charts</string>
     <string name="trends_shown">Shown · drag to reorder</string>
@@ -100,6 +104,7 @@
     <string name="trends_drop">Drop here to show</string>
     <string name="trends_show">Show %1$s</string>
     <string name="trends_hide">Remove %1$s</string>
+    <string name="trends_for_all">This choice applies to all your children.</string>
     <string name="trends_features">More charts appear when their feature is turned on in Settings.</string>
     <!-- Des comptes. -->
     <plurals name="trend_sleeps_per_day">

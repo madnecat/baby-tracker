@@ -20,6 +20,8 @@ internal class TrendsSession(
     val night: NightRange? = null,
     /** Le côté par lequel commencer la prochaine tétée. */
     val nextSide: Side? = null,
+    /** Le choix des graphiques vaut pour tous : à dire quand il y en a plusieurs. */
+    val severalChildren: Boolean = false,
 )
 
 internal interface TrendsReader {

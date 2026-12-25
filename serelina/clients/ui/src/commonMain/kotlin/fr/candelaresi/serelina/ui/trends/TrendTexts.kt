@@ -23,11 +23,11 @@ import fr.candelaresi.serelina.ui.resources.trend_night_average
 import fr.candelaresi.serelina.ui.resources.trend_no_average
 import fr.candelaresi.serelina.ui.resources.trend_no_temperature
 import fr.candelaresi.serelina.ui.resources.trend_nothing
+import fr.candelaresi.serelina.ui.resources.trend_per_day_average
 import fr.candelaresi.serelina.ui.resources.trend_percent
 import fr.candelaresi.serelina.ui.resources.trend_sessions
 import fr.candelaresi.serelina.ui.resources.trend_sleeps_per_day
 import fr.candelaresi.serelina.ui.resources.trend_temperature_latest
-import fr.candelaresi.serelina.ui.resources.trend_tummy_average
 import fr.candelaresi.serelina.ui.resources.trend_wake_average
 import fr.candelaresi.serelina.ui.time.agoText
 import fr.candelaresi.serelina.ui.time.currentMinute
@@ -80,11 +80,11 @@ private fun averageOf(data: TrendData): Headline? = when (data.kind) {
         val perBottle = data.figure("averageMlPerBottle")
         Headline(
             volumeText(ml.roundToInt()),
-            if (perBottle == null) stringResource(Res.string.trend_tummy_average) else stringResource(Res.string.trend_bottles_average, volumeText(perBottle.roundToInt())),
+            if (perBottle == null) stringResource(Res.string.trend_per_day_average) else stringResource(Res.string.trend_bottles_average, volumeText(perBottle.roundToInt())),
         )
     }
     TrendKind.WakeWindows -> data.figure("averageMinutes")?.let { Headline(minutesText(it), stringResource(Res.string.trend_wake_average)) }
-    TrendKind.TummyTime -> data.figure("averageMinutes")?.let { Headline(minutesText(it), stringResource(Res.string.trend_tummy_average)) }
+    TrendKind.TummyTime -> data.figure("averageMinutes")?.let { Headline(minutesText(it), stringResource(Res.string.trend_per_day_average)) }
     TrendKind.BreastSides -> data.figure("leftPercent")?.let { Headline(percentText(it), stringResource(Res.string.figure_left)) }
     TrendKind.Temperature -> data.points.lastOrNull()?.let { last ->
         Headline(last.value?.let { temperatureText(it.toInt()) }, stringResource(Res.string.trend_temperature_latest, agoText(Instant.parse(last.at), currentMinute())))

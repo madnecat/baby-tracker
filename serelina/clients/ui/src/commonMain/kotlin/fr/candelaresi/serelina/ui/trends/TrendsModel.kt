@@ -18,6 +18,6 @@ internal class TrendsModel(private val api: SerelinaApi, live: LiveUpdates, priv
 
     override fun retry() = answers.reload()
 
-    /** Après un changement : attend les nouveaux graphiques. */
-    suspend fun refresh() = answers.refresh()
+    /** Après un changement : attend les nouveaux graphiques. Faux : ils n'ont pas pu être relus. */
+    suspend fun refresh(): Boolean = answers.refresh()
 }

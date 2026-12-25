@@ -12,6 +12,7 @@ import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.tab_trends
 import fr.candelaresi.serelina.ui.resources.trend_temperature_detail
 import fr.candelaresi.serelina.ui.resources.trends_overline
+import fr.candelaresi.serelina.ui.resources.trends_overline_period
 import fr.candelaresi.serelina.ui.trends.TrendKind
 import fr.candelaresi.serelina.ui.trends.TrendPeriod
 import fr.candelaresi.serelina.ui.trends.TrendsSession
@@ -26,8 +27,9 @@ internal fun TrendChartScreen(screen: Screen.TrendChart, navigator: Navigator, s
     LaunchedEffect(gone) { if (gone) navigator.back(screen) }
     if (gone) return
     val name = nameOf(session.person)
-    val subject = stringResource(if (kind == TrendKind.Temperature) Res.string.trend_temperature_detail else period.label)
-    AppScreen(stringResource(kind.title), stringResource(Res.string.trends_overline, name, subject), BackLink(stringResource(Res.string.tab_trends)) { navigator.back(screen) }) {
+    val overline = if (kind == TrendKind.Temperature) stringResource(Res.string.trends_overline, name, stringResource(Res.string.trend_temperature_detail))
+    else stringResource(Res.string.trends_overline_period, name, stringResource(period.label))
+    AppScreen(stringResource(kind.title), overline, BackLink(stringResource(Res.string.tab_trends)) { navigator.back(screen) }) {
         ScrollingColumn { TrendDetail(kind, session, period, onPeriod) }
     }
 }

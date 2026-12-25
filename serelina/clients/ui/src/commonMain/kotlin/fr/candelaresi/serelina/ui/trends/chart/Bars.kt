@@ -3,7 +3,6 @@ package fr.candelaresi.serelina.ui.trends.chart
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -13,10 +12,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.theme.Serelina
@@ -41,8 +38,7 @@ internal fun Bars(chart: BarChart, height: Dp, modifier: Modifier = Modifier, hi
         if (highlighted != null) drawRect(colors.selected, Offset(highlighted * step, 0f), Size(step, size.height))
         chart.average?.let { average ->
             val y = size.height * (1 - average.toFloat() / chart.top)
-            val dashes = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))
-            drawLine(colors.text2, Offset(0f, y), Offset(size.width, y), Sizes.buttonLine.toPx(), pathEffect = dashes)
+            drawLine(colors.text2, Offset(0f, y), Offset(size.width, y), Sizes.buttonLine.toPx(), pathEffect = dashes())
         }
     }
 }

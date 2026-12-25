@@ -11,6 +11,7 @@ import fr.candelaresi.serelina.ui.child.ChildSex
 import fr.candelaresi.serelina.ui.growth.GrowthReader
 import fr.candelaresi.serelina.ui.growth.GrowthSession
 import fr.candelaresi.serelina.ui.growth.MeasureForm
+import fr.candelaresi.serelina.ui.growth.MeasureRemoval
 import fr.candelaresi.serelina.ui.growth.ReferenceForm
 import fr.candelaresi.serelina.ui.live.Resource
 import fr.candelaresi.serelina.ui.time.HouseholdClock
@@ -37,19 +38,21 @@ internal class SampleGrowth(private val person: MePerson, private val clock: Hou
 
     override fun retry() = Unit
 
-    val session = GrowthSession(person, this, form(), form(), Reference())
+    val session = GrowthSession(person, this, Form(), Removal(), Reference())
 
     private fun update(change: (GrowthResponse) -> GrowthResponse) {
         flow.value = Resource(change(flow.value.value!!))
     }
 
-    private fun form(): MeasureForm = object : SampleSending<String>(), MeasureForm {
+    private inner class Form : SampleSending<String>(), MeasureForm {
         override fun save(id: String?, measurement: GrowthMeasurementRequest) {
             val saved = with(measurement) { measure(id ?: "$measuredOn-${clock.now()}", LocalDate.parse(measuredOn), weightG, lengthMm, headCircumferenceMm, notes) }
             update { growth -> growth.copy(measurements = (growth.measurements.filter { it.id != saved.id } + saved).sortedBy { it.measuredOn }) }
             done = saved.id
         }
+    }
 
+    private inner class Removal : SampleSending<String>(), MeasureRemoval {
         override fun remove(id: String) {
             update { growth -> growth.copy(measurements = growth.measurements.filter { it.id != id }) }
             done = id

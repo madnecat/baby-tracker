@@ -12,7 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.child.LocalChildSex
 import fr.candelaresi.serelina.ui.child.agreed
 import fr.candelaresi.serelina.ui.child.childSex
@@ -29,6 +28,8 @@ import fr.candelaresi.serelina.ui.navigation.LocalInSidePane
 import fr.candelaresi.serelina.ui.navigation.LocalScreenContext
 import fr.candelaresi.serelina.ui.navigation.WindowClass
 import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.trend_hover
+import fr.candelaresi.serelina.ui.resources.trend_hover_point
 import fr.candelaresi.serelina.ui.resources.trend_how
 import fr.candelaresi.serelina.ui.resources.trend_how_night
 import fr.candelaresi.serelina.ui.resources.trend_no_verdict
@@ -75,7 +76,11 @@ internal fun TrendDetail(kind: TrendKind, session: TrendsSession, period: TrendP
     Card(Modifier.fillMaxWidth()) {
         DetailHeader(kind, period, onPeriod)
         val data = trends?.get(kind) ?: return@Card NothingYet(problem, session.reader::retry)
-        if (data.isEmpty) return@Card CardHint(headlineOf(data).text)
+        if (data.isEmpty) {
+            CardHint(headlineOf(data).text)
+            // Des tétées sans côté : « rien de noté » serait faux sans le dire.
+            return@Card withoutSides(data)?.let { CardLabel(it) } ?: Unit
+        }
         val height = if (LocalScreenContext.current.window == WindowClass.Compact) 150.dp else 240.dp
         if (kind == TrendKind.Temperature) TouchableTemperatures(data, height) else TouchableBars(data, height)
         Legend(legendOf(data, session.night))
@@ -104,11 +109,11 @@ private fun TouchableBars(data: TrendData, height: Dp) {
     val bars = barsOf(data) ?: return
     val touch = rememberChartTouch(data.kind, data.dates.first().toString(), data.dates.size)
     val day = touch.shown?.takeIf { it in data.dates.indices }
-    val bubble = day?.let { BubbleText(longDate(data.dates[it], short = true), dayTextOf(data, it)) }
+    val described = (day ?: data.dates.lastIndex).let { BubbleText(longDate(data.dates[it], short = true), dayTextOf(data, it)) }
     val spoken = stringResource(data.kind.label)
-    Column(Modifier.chartSemantics(touch, bars.count, spoken, bubble?.let { "${it.title}, ${it.text}" }), Arrangement.spacedBy(Space.xs)) {
-        WithBubble(bubble, day?.let { it.toFloat() / bars.count..(it + 1f) / bars.count }) {
-            Bars(bars, height, Modifier.chartTouch(touch, data.dates) { (it * bars.count).toInt().coerceIn(0, bars.count - 1) }, highlighted = day)
+    Column(Modifier.chartSemantics(touch, bars.count, spoken, described), Arrangement.spacedBy(Space.xs)) {
+        WithBubble(described.takeIf { day != null }, day?.let { it.toFloat() / bars.count..(it + 1f) / bars.count }) {
+            Bars(bars, height, Modifier.chartTouch(touch) { x, _ -> (x * bars.count).toInt().coerceIn(0, bars.count - 1) }, highlighted = day)
         }
         DayAxis(data.dates)
     }
@@ -116,23 +121,35 @@ private fun TouchableBars(data: TrendData, height: Dp) {
 
 @Composable
 private fun TouchableTemperatures(data: TrendData, height: Dp) {
-    val marks = remember(data) { temperatureMarks(data) }
+    val now = currentMinute()
+    val marks = remember(data, now) { temperatureMarks(data, now) }
     val touch = rememberChartTouch(data.kind)
-    val bubble = touch.shown?.let(marks::getOrNull)?.let { bubbleOf(it) }
+    val described = (touch.shown?.let(marks::getOrNull) ?: marks.lastOrNull())?.let { bubbleOf(it) }
     val spoken = stringResource(data.kind.label)
-    TemperatureChart(marks, currentMinute(), height, Modifier.chartSemantics(touch, marks.size, spoken, bubble?.let { "${it.title}, ${it.text}" }), touch)
+    TemperatureChart(marks, now, height, Modifier.chartSemantics(touch, marks.size, spoken, described), touch)
+}
+
+/** « 3 tétées sans répartition, pas comptées ici. » */
+@Composable
+private fun withoutSides(data: TrendData): String? {
+    val count = data.figure("feedsWithoutSides")?.roundToInt()?.takeIf { it > 0 } ?: return null
+    return pluralStringResource(Res.plurals.trend_without_sides, count, count)
 }
 
 /** D'où viennent les chiffres : une moyenne se comprend mieux quand on sait ce qui n'y est pas. */
 @Composable
 private fun DetailNotes(data: TrendData, session: TrendsSession) = Column(Modifier.padding(top = Space.s), Arrangement.spacedBy(Space.xs)) {
     val temperature = data.kind == TrendKind.Temperature
-    val withoutSides = data.figure("feedsWithoutSides")?.roundToInt() ?: 0
+    // Une souris peut-être : le survol suffit.
+    val compact = LocalScreenContext.current.window == WindowClass.Compact
     val notes = listOfNotNull(
-        stringResource(if (temperature) Res.string.trend_touch_point else Res.string.trend_touch),
+        stringResource(
+            if (temperature) (if (compact) Res.string.trend_touch_point else Res.string.trend_hover_point)
+            else if (compact) Res.string.trend_touch else Res.string.trend_hover,
+        ),
         stringResource(Res.string.trend_how).takeIf { !temperature },
         stringResource(Res.string.trend_how_night).takeIf { data.figure("longestNightSleepMinutes") != null },
-        pluralStringResource(Res.plurals.trend_without_sides, withoutSides, withoutSides).takeIf { withoutSides > 0 },
+        withoutSides(data),
     )
     CardLabel(notes.joinToString(" "))
     val name = nameOf(session.person)

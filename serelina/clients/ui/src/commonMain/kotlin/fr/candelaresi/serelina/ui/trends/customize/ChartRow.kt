@@ -19,7 +19,6 @@ import fr.candelaresi.serelina.ui.resources.trends_hide
 import fr.candelaresi.serelina.ui.resources.trends_show
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.trends.TrendKind
-import io.ktor.client.call.body
 import org.jetbrains.compose.resources.stringResource
 
 /** Un graphique à ranger, à afficher ou à retirer. [handle], [action] : reçoivent son nom, pour le lecteur d'écran. */

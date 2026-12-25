@@ -5,6 +5,7 @@ import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.TodayCardsPreferences
 import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.child.ChildForm
+import fr.candelaresi.serelina.ui.growth.GrowthSession
 import fr.candelaresi.serelina.ui.journal.JournalSession
 import fr.candelaresi.serelina.ui.navigation.Panel
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
@@ -24,6 +25,8 @@ internal class MainData(
     val log: LogSession,
     val journal: JournalSession,
     val trends: TrendsSession,
+    /** Pour les feuilles : celle de la personne pour qui l'on note, comme [log]. */
+    val growth: GrowthSession,
     val clock: HouseholdClock,
     val units: Units,
     /** « Modifier les cartes » : `null` tant que le serveur n'a pas répondu. */

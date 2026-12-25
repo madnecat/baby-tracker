@@ -20,7 +20,6 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.defaultPopTransitionSpec
 import androidx.navigation3.ui.defaultTransitionSpec
 import fr.candelaresi.serelina.ui.components.Fading
-import kotlinx.coroutines.selects.select
 
 /**
  * L'écran ouvert dans l'onglet affiché.

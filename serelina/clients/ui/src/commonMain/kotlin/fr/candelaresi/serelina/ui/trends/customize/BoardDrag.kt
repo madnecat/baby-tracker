@@ -1,9 +1,8 @@
 package fr.candelaresi.serelina.ui.trends.customize
 
-import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

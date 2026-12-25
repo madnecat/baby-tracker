@@ -52,6 +52,10 @@ internal val LocalHouseholdClock = staticCompositionLocalOf<HouseholdClock> { er
 @Composable
 internal fun currentMinute(): Instant = tickingNow(1.minutes)
 
+/** Le jour du foyer, qui change à minuit. */
+@Composable
+internal fun currentDay(): LocalDate = LocalHouseholdClock.current.local(currentMinute()).date
+
 /** L'heure qu'il est, relue à chaque [step] rond. */
 @Composable
 internal fun tickingNow(step: Duration): Instant {

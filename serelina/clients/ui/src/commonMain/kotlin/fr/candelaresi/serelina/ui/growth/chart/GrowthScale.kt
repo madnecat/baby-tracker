@@ -23,7 +23,7 @@ internal class GrowthScale(val months: Float, val values: ClosedFloatingPointRan
             // Une seule mesure, sans courbe : elle reste au milieu.
             val spread = maxOf(all.max() - all.min(), kind.usual.last - kind.usual.first)
             val middle = (all.max() + all.min()) / 2f
-            return GrowthScale(months, middle - spread * (0.5f + AIR)..middle + spread * (0.5f + AIR))
+            return GrowthScale(months, (middle - spread * (0.5f + AIR)).coerceAtLeast(0f)..middle + spread * (0.5f + AIR))
         }
 
         /** Les graduations rondes de [range] : le pas le plus fin qui n'en donne pas plus de [most]. */
