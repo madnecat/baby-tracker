@@ -17,7 +17,6 @@ const val PRODUCTION_API = "https://api-serelina.candelaresi.fr"
  * @property tokens où ranger le jeton de session.
  * @property settings les petits réglages gardés sur l'appareil.
  * @property device ce que l'app demande à l'appareil : messagerie, partage, appareil photo.
- * @property reopening l'image du système pendant qu'il rouvre l'app : l'iPhone seulement.
  * @property openedLink l'adresse par laquelle l'app s'est ouverte, si c'est un lien reçu par e-mail. Le web seulement,
  *   en attendant C-215 (Liens d'app et page de secours).
  * @property httpClient fabrique le client HTTP, avec les réglages propres à la plateforme.
@@ -29,7 +28,6 @@ class AppPlatform internal constructor(
     internal val tokens: TokenStore,
     internal val settings: LocalSettings,
     internal val device: Device,
-    internal val reopening: ReopeningImage? = null,
     internal val openedLink: String? = null,
     internal val httpClient: () -> HttpClient,
 ) {

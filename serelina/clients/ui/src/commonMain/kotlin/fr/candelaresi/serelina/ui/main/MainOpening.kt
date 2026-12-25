@@ -1,10 +1,7 @@
 package fr.candelaresi.serelina.ui.main
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import fr.candelaresi.serelina.ui.opening.AnswerFade
 import fr.candelaresi.serelina.ui.opening.Opening
@@ -37,17 +34,12 @@ internal fun OpeningOnReturn(
     mode: ThemeMode,
     writing: () -> Boolean,
 ) {
-    fun theme(longAbsence: Boolean) = coverTheme(longAbsence, writing(), night = born && known.isNight(today.clock), mode)
-    val themeOnReturn by rememberUpdatedState { theme(longAbsence = true).takeIf { today.today.value.value != null } }
-    DisposableEffect(opening) {
-        opening.themeOnReturn = { themeOnReturn() }
-        onDispose { opening.themeOnReturn = { null } }
-    }
     ReturnToApp { absence ->
         // Rien encore à l'écran : c'est un premier chargement, qui continue.
         if (today.today.value.value == null) return@ReturnToApp
         fade.expect()
-        when (val theme = theme(opening.isLong(absence))) {
+        val night = born && known.isNight(today.clock)
+        when (val theme = coverTheme(opening.isLong(absence), writing(), night, mode)) {
             null -> today.refresh()
             else -> opening.coverWhile(theme) {
                 today.refresh()

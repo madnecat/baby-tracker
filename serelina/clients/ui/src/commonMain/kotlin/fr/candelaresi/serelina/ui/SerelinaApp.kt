@@ -70,7 +70,6 @@ fun SerelinaApp(
     // Les onglets disent eux-mêmes quand leur première réponse est là.
     val waiting = !open || (opening.starting && stack.current == Area.Main)
     LaunchedEffect(waiting) { if (!waiting) opening.screenReady() }
-    LaunchedEffect(opening) { platform.reopening?.theme = { opening.themeOnReturn() } }
     val nightOpening = remember { app.night.isNight() }
     val cover = opening.cover
     val bars = when {
@@ -104,7 +103,7 @@ fun SerelinaApp(
             }
             LaunchGround()
         }
-        OpeningCover(opening, platform.reopening, reducedMotion = { platform.device.reducedMotion })
+        OpeningCover(opening, reducedMotion = { platform.device.reducedMotion })
     }
 }
 
