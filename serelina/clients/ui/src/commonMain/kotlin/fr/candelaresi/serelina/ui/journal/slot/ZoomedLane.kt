@@ -32,6 +32,7 @@ import fr.candelaresi.serelina.ui.journal.lane.HourAxis
 import fr.candelaresi.serelina.ui.journal.lane.Mark
 import fr.candelaresi.serelina.ui.journal.lane.Slot
 import fr.candelaresi.serelina.ui.journal.lane.drawMark
+import fr.candelaresi.serelina.ui.journal.lane.drawNow
 import fr.candelaresi.serelina.ui.journal.lane.horizontalDrags
 import fr.candelaresi.serelina.ui.journal.lane.of
 import fr.candelaresi.serelina.ui.resources.Res
@@ -74,7 +75,10 @@ internal fun ZoomedLane(title: String, slot: Slot, others: List<Mark>, now: Inst
                 // Hors de la fenêtre, une saisie se dessinerait sur le bord.
                 others.filter { it.from < span.to && it.end(now) >= span.from }.forEach { drawMark(it.kind, span.at(it.from) * size.width, span.at(it.end(now)) * size.width, colors.data, inset = 12.dp, corner = 6.dp) }
             }
-            drawRoundRect(colors.line, Offset(line / 2, line / 2), Size(size.width - line, size.height - line), CornerRadius(8.dp.toPx()), Stroke(line))
+            // Le cadre s'arrête à maintenant : aucune poignée ne va plus loin.
+            val past = span.at(now) * size.width
+            drawRoundRect(colors.line, Offset(line / 2, line / 2), Size(past - line, size.height - line), CornerRadius(8.dp.toPx()), Stroke(line))
+            if (now in span.from..<span.to) drawNow(past, colors.text)
             drawSlot(slot, span, now, adding, colors.data, colors.text, handle)
         }
         HourAxis(axisHours(span))

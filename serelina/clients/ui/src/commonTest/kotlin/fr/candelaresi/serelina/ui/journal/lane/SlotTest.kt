@@ -32,6 +32,14 @@ class SlotTest {
         assertEquals(at("10:03"), short.endingAt(at("10:00"), Now).end)
     }
 
+    /** Retour de Thomas : une fenêtre pleine d'heures à venir laissait croire qu'on pouvait y tirer la poignée. */
+    @Test
+    fun la_frise_agrandie_ne_montre_guere_les_heures_a_venir() {
+        val zoom = Slot(EventKind.Sleep, Now - 90.minutes, Now).zoom(Now)
+        assertEquals(6.hours, zoom.length)
+        assertTrue(zoom.to >= Now + 30.minutes && zoom.to <= Now + 90.minutes)
+    }
+
     @Test
     fun rien_ne_finit_apres_maintenant() {
         assertEquals(Now, slot.endingAt(at("18:00"), Now).end)

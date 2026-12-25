@@ -55,14 +55,15 @@ internal data class Slot(val kind: EventKind, val start: Instant, val end: Insta
     fun overlapped(marks: List<Mark>, now: Instant): List<Mark> =
         if (single) emptyList() else marks.filter { it.kind == kind && it.from < shownEnd(now) && it.end(now) > start }
 
-    /** Ce que montre la frise agrandie : 6 h le plus souvent, plus pour une longue nuit, avec le créneau au milieu. */
+    /** Ce que montre la frise agrandie : 6 h le plus souvent, plus pour une longue nuit, avec le créneau au milieu, sauf près de [now]. */
     fun zoom(now: Instant): DaySpan {
         val shownEnd = shownEnd(now)
         // Pair, pour que les heures écrites dessous tombent juste.
         val length = shownEnd - start
         val hours = maxOf(minZoom(length), if (length < 1.hours) 0 else length.inWholeHours.toInt() + 3).let { it + it % 2 }
         val middle = start + (shownEnd - start) / 2
-        val from = (middle - hours.hours / 2).let { Instant.fromEpochSeconds(it.epochSeconds - it.epochSeconds.mod(HOUR_SECONDS)) }
+        // Peu d'heures à venir : on ne peut pas y aller.
+        val from = minOf((middle - hours.hours / 2).hourStart(), (now + 30.minutes).hourStart() + 1.hours - hours.hours)
         return DaySpan(from, from + hours.hours)
     }
 
@@ -91,6 +92,8 @@ internal data class Slot(val kind: EventKind, val start: Instant, val end: Insta
 }
 
 private const val HOUR_SECONDS = 3600L
+
+private fun Instant.hourStart(): Instant = Instant.fromEpochSeconds(epochSeconds - epochSeconds.mod(HOUR_SECONDS))
 
 /** À 5 min près. Les fuseaux sont tous décalés de quarts d'heure entiers : l'heure du foyer tombe juste aussi. */
 internal fun Instant.rounded(): Instant = (this + SlotStep / 2).roundedDown()
