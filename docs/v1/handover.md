@@ -6,8 +6,8 @@ Ce fichier dit où on en est, quoi lire et quels pièges éviter. **Il doit rest
 
 - **0.20** : en service sur le VPS (Docker Compose). Ne jamais y toucher.
 - **API de la v1.0** : finie (lots 0, 1 et 2) et en ligne en k3s à côté de la 0.20. Aucune famille n'est migrée.
-- **Apps** (`serelina/clients/`, version 0.25.0) : faits, le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206) et l'onglet Journal (C-207). Les autres onglets et les Réglages sont encore provisoires. Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
-- **Prochaine carte** : C-219 (Animation d'ouverture et passage nuit / jour), maquette animée à faire valider avant le code, puis C-208 (Tendances). Une carte à la fois.
+- **Apps** (`serelina/clients/`, version 0.26.0) : faits, le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206), l'onglet Journal (C-207), l'ouverture et le passage nuit / jour (C-219). Les autres onglets et les Réglages sont encore provisoires. Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
+- **Prochaine carte** : C-208 (Tendances), sur feu vert de Thomas. Une carte à la fois.
 
 ## Quoi lire
 
@@ -66,6 +66,7 @@ Le code commun est dans `serelina/clients/ui`. Lancer les apps, foyer de démo :
 - **État** : `rememberSaveable` pour ce que la personne a tapé ou choisi (sauf un mot de passe), jamais `remember` seul, sinon ouvrir un pliant ou changer d'onglet l'efface. Dans un détail, le poser hors de l'`AppScreen` : à côté de la liste, son contenu change de place et repartirait de zéro.
 - **Appeler l'API** : une ligne dans `SerelinaApi`. Un appel ne lève jamais d'exception, il rend un `ApiResult`. L'écran traite les codes de son appel, puis `problemText` donne le texte des échecs communs.
 - **Charger un écran** : un `ViewModel` et `app.live.resource(…)` (exemple dans `LiveUpdates.kt`). Il recharge aux avis du temps réel et à chaque reconnexion, et garde la dernière réponse en cas d'échec. Un bouton reste occupé (`busy`) jusqu'à la nouvelle lecture (`TodayModel.act`).
+- **Ouverture, retour dans l'app, passage nuit / jour** : paquet `opening`. Dans une version de test, la fleur revient dès 1 min d'absence, au lieu de 30.
 - **Session** : `AccountSession`, une seule pour l'app (`Starting`, `SignedOut`, `Unavailable`, `SignedIn`). Une panne ne déconnecte jamais.
 - **Tests** : `./gradlew :clients:ui:jvmTest`, sans téléphone, pour les composants et la mise en forme. Pas de test d'écran automatique : l'écran se vérifie à la main sur le foyer de démo (`tests.md`, « Clients »).
 

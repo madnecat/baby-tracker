@@ -1,7 +1,7 @@
 // Réglages de l'app iOS qui peuvent changer. Le reste est dans le projet Xcode.
 
 // La même version que serelina/gradle.properties (vérifié par la CI des apps).
-MARKETING_VERSION = 0.25.0
+MARKETING_VERSION = 0.26.0
 CURRENT_PROJECT_VERSION = 1
 
 // À confirmer avant la première publication (HB-002, identifiant d'app).

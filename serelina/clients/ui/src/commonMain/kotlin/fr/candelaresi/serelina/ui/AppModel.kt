@@ -1,12 +1,16 @@
 package fr.candelaresi.serelina.ui
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import fr.candelaresi.serelina.ui.api.AccountSession
 import fr.candelaresi.serelina.ui.api.ApiClient
 import fr.candelaresi.serelina.ui.api.SerelinaApi
+import fr.candelaresi.serelina.ui.api.SessionState
 import fr.candelaresi.serelina.ui.live.ApiLiveSocket
 import fr.candelaresi.serelina.ui.live.LiveUpdates
 import fr.candelaresi.serelina.ui.platform.AppPlatform
+import fr.candelaresi.serelina.ui.time.KnownNight
+import kotlinx.coroutines.launch
 
 /**
  * Ce qui vit aussi longtemps que l'app : le client HTTP, la session, le temps réel. L'équivalent de services
@@ -20,6 +24,13 @@ internal class AppModel(platform: AppPlatform) : ViewModel() {
     val api = SerelinaApi(client)
     val session = AccountSession(client)
     val live = LiveUpdates(session, ApiLiveSocket(client, platform::trace))
+
+    /** La plage de nuit du foyer, connue avant toute réponse. */
+    val night = KnownNight(platform.settings)
+
+    init {
+        viewModelScope.launch { session.state.collect { if (it == SessionState.SignedOut) night.forget() } }
+    }
 
     override fun onCleared() = client.close()
 }

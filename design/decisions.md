@@ -57,12 +57,26 @@
 - (C-205) Trois états, modèle des autres écrans : premier chargement ; échec sans rien à montrer, avec « Réessayer » ; dernière réponse gardée, avec l'heure à laquelle elle a été reçue.
 - (C-205) Grands écrans : les cartes se rangent en colonnes, chacune dans la colonne la plus courte ; la frise prend toute la largeur.
 - (C-205) La frise place ses heures à leur vraie position (les planches les espacent également).
-- (C-205) Nuit : le thème de nuit vaut pour tous les onglets, la barre s'efface et le + passe en contour. Avant la première réponse du serveur, l'app suppose la nuit entre 21 h et 6 h. Un adulte et un enfant à venir gardent leur écran de jour.
+- (C-205) Nuit : le thème de nuit vaut pour tous les onglets, la barre s'efface et le + passe en contour. Avant la première réponse du serveur, l'app se fie à la dernière plage de nuit reçue, gardée sur l'appareil (Thomas, 25 déc., C-219). Si elle n'en a aucune (premier lancement, déconnexion, aidant), elle suppose la nuit de 19 h à 7 h à l'heure de l'appareil, la plage d'un nouveau foyer. Un adulte et un enfant à venir gardent leur écran de jour.
 - (C-205) Pas de « Pause » sur un sommeil : seule une tétée a une pause.
 - (C-205) Température élevée : le numéro d'appel suit le fuseau du foyer (15 en France, 111 au Royaume-Uni) ; ailleurs, aucun numéro.
 - (C-205) « Modifier les cartes » : réservé aux parents, pour un enfant né. Déplacer une carte passe l'ordre à « Fixe ». « Automatique » ne règle que l'ordre : une carte éteinte reste masquée, et l'écran le dit (essai de Thomas du 23 déc.).
 - (C-205) Congélateur vidé à l'instant par un aidant : « Aucune poche », avec « Annuler » tant que c'est possible.
 - (C-205) L'app rouvre sur la dernière personne affichée sur cet appareil.
+
+## Ouverture de l'app
+
+Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo tourne dans un sens, les points dans l'autre.
+
+- **App lancée** : l'écran de marque, dont la fleur tourne, jusqu'à la première réponse. La marque est à la place qu'elle a sur Bienvenue, pas au centre. L'écran de lancement du téléphone reste un Indigo uni, même la nuit, sans logo (règle d'Apple).
+- **Retour après 30 min ou plus** : la fleur, sur le fond de l'écran (pas le dégradé, qui ferait passer du clair au foncé puis au clair), pendant qu'Aujourd'hui se met à jour derrière. De 0,8 s, pour ne pas clignoter, à 2,5 s. Un appui la passe. 30 min est notre choix : ni Apple ni Google ne donnent de durée.
+- **iPhone** : pendant qu'il rouvre l'app, iOS montre un instant l'ancien écran, une image prise en la quittant. On le garde (Thomas, 25 déc., après essai). Piste écartée : remplacer cette image par la fleur immobile après 20 s d'absence. La fleur passerait alors aussi, sans tourner, à chaque retour entre 20 s et 30 min, et iOS seul choisit quand il refait l'image.
+- **Retour plus rapide** : pas de fleur. La première réponse arrive en fondu.
+- **Réseau lent** : après 2,5 s, l'ancien écran avec « Mise à jour… » au-dessus de la barre d'onglets (en haut la nuit, où le bas est aux gros boutons), puis le nouveau en fondu. **Sans réseau** : la fleur n'attend pas, l'ancien écran dit « Pas de connexion · à jour à … ».
+- **Une feuille, ou une ligne du Journal, est ouverte** : pas de fleur, une saisie commencée ne se cache pas.
+- **La nuit** : fond Nuit, logo atténué, plus lent, départ plus doux. L'app le sait avant la réponse, grâce à la plage de nuit gardée sur l'appareil.
+- **Passage nuit / jour, app ouverte** : en une seconde, le contenu s'efface, le fond change, le nouveau contenu apparaît ; les deux écrans ne se mélangent pas. Il attend qu'une feuille ouverte se ferme. Changer de personne n'est pas un passage : l'écran change tout de suite.
+- **« Réduire les animations »** (réglage du téléphone) : le logo est immobile, seuls restent les fondus ; un lancement qui dure affiche « Mise à jour… ». Android, qui coupe toutes les animations, n'a pas de fondu non plus.
 
 ## Journal
 

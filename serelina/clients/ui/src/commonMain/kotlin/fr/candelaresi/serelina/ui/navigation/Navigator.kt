@@ -41,6 +41,9 @@ internal class Navigator(
 
     val current: Screen get() = stack(tab).last()
 
+    /** Une saisie est peut-être commencée : une feuille est ouverte, ou un écran du Journal où l'on écrit. */
+    val writing get() = panel != null || current is Screen.JournalEntry || current is Screen.JournalAdd
+
     fun stack(tab: Tab): List<Screen> = stacks.getValue(tab)
 
     /** Affiche un onglet. Toucher celui déjà affiché ramène à son premier écran, l'usage sur iPhone et Android. */

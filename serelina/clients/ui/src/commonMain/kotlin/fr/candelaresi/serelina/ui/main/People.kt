@@ -43,6 +43,9 @@ internal val MePerson.isChild get() = kind == "child"
 /** Un enfant à venir : sans date de naissance, et peut-être sans prénom. */
 internal val MePerson.isExpected get() = isChild && birthDate == null
 
+/** Un enfant né : le seul à avoir des nuits, et des cartes à ranger. */
+internal val MePerson.isBorn get() = isChild && !isExpected
+
 /** Son prénom, ou « À venir » pour un enfant qui n'en a pas encore. */
 @Composable
 internal fun nameOf(person: MePerson): String = person.displayName ?: stringResource(Res.string.people_expected)

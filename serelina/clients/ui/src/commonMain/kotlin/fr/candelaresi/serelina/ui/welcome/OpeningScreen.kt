@@ -25,25 +25,29 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.api.problemText
-import fr.candelaresi.serelina.ui.components.Spinner
 import fr.candelaresi.serelina.ui.flow.BrandMark
 import fr.candelaresi.serelina.ui.navigation.WindowClass
+import fr.candelaresi.serelina.ui.opening.NIGHT_SYMBOL_ALPHA
+import fr.candelaresi.serelina.ui.opening.SymbolColors
+import fr.candelaresi.serelina.ui.opening.Turning
+import fr.candelaresi.serelina.ui.opening.TurningSymbol
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.flow_retry
+import fr.candelaresi.serelina.ui.resources.opening_updating
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-/** Une réponse plus rapide n'affiche rien de plus que la marque. */
-private const val WAIT_VISIBLE_MILLIS = 1_500L
-
 /**
- * L'ouverture de l'app, avant de savoir qui est connecté. La marque est à la même place que sur l'écran de bienvenue.
+ * L'ouverture de l'app, jusqu'au premier écran : la fleur tourne. La marque est à la même place que sur l'écran de
+ * bienvenue. [night] : sur fond Nuit, à 3 h du matin le dégradé éblouirait. [leaving] : la fleur ralentit.
  *
  * [problem] : le serveur n'a pas répondu. On propose de réessayer, jamais de se reconnecter : la session existe
  * peut-être encore. L'app réessaie aussi d'elle-même.
+ *
+ * [reducedMotion] : la fleur ne tourne pas, une attente qui dure s'écrit. [markModifier] : comment la marque s'en va.
  *
  * [onLogoLongPress] : comme sur l'écran de bienvenue, qu'on ne voit jamais quand le serveur ne répond pas.
  */
@@ -51,52 +55,65 @@ private const val WAIT_VISIBLE_MILLIS = 1_500L
 internal fun OpeningScreen(
     problem: ApiProblem?,
     onRetry: suspend () -> Unit,
-    onLogoLongPress: (() -> Unit)? = null,
+    night: Boolean,
+    leaving: Boolean,
+    reducedMotion: Boolean,
+    onLogoLongPress: (() -> Unit)?,
+    markModifier: Modifier,
 ) = BoxWithConstraints {
-    val mark = @Composable { BrandMark(Modifier.onLongPress(onLogoLongPress)) }
+    val mark = @Composable {
+        BrandMark(markModifier.onLongPress(onLogoLongPress).alpha(if (night) NIGHT_SYMBOL_ALPHA else 1f)) {
+            TurningSymbol(SymbolColors.OnDark, Turning.of(night, reducedMotion), turning = problem == null && !leaving)
+        }
+    }
     if (WindowClass.of(maxWidth) == WindowClass.Compact) {
         PhoneBrandScreen(
+            night,
             mark = {
                 mark()
                 Box(contentAlignment = Alignment.TopCenter) {
                     // Invisibles, les phrases de Bienvenue tiennent leur place. L'échec s'y lit : le Sable du bas est trop clair.
                     Promise(Modifier.alpha(0f).clearAndSetSemantics {})
-                    if (problem != null) Problem(problem)
+                    if (problem != null) Problem(problem) else if (reducedMotion) LateNote()
                 }
             },
-        ) { if (problem != null) Retry(onRetry) else LateSpinner() }
+        ) { if (problem != null) Retry(onRetry) }
     } else {
-        BrandScreen {
+        BrandScreen(night = night) {
             mark()
             Column(Modifier.heightIn(min = 120.dp), Arrangement.spacedBy(Space.l), Alignment.CenterHorizontally) {
                 if (problem != null) {
                     Problem(problem)
                     Retry(onRetry)
-                } else {
-                    LateSpinner()
+                } else if (reducedMotion) {
+                    LateNote()
                 }
             }
         }
     }
 }
 
+/** Le logo immobile ne dit pas que l'app travaille. */
 @Composable
-private fun Problem(problem: ApiProblem) = Text(
-    problemText(problem),
+private fun LateNote() {
+    var late by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(1500)
+        late = true
+    }
+    if (late) Note(stringResource(Res.string.opening_updating))
+}
+
+@Composable
+private fun Problem(problem: ApiProblem) = Note(problemText(problem))
+
+@Composable
+private fun Note(text: String) = Text(
+    text,
     Modifier.widthIn(max = 280.dp).semantics { liveRegion = LiveRegionMode.Polite },
     textAlign = TextAlign.Center,
     style = Serelina.type.body,
 )
-
-@Composable
-private fun LateSpinner() {
-    var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        delay(WAIT_VISIBLE_MILLIS)
-        visible = true
-    }
-    if (visible) Spinner()
-}
 
 @Composable
 private fun Retry(onRetry: suspend () -> Unit) {

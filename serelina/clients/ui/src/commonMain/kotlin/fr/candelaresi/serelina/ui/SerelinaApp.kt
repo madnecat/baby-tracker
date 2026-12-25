@@ -1,6 +1,9 @@
 package fr.candelaresi.serelina.ui
 
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -19,9 +22,15 @@ import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.components.LocalTypingZone
 import fr.candelaresi.serelina.ui.components.TypingZone
 import fr.candelaresi.serelina.ui.components.endsTyping
+import fr.candelaresi.serelina.ui.components.unreachable
 import fr.candelaresi.serelina.ui.links.AppLink
 import fr.candelaresi.serelina.ui.live.FollowWhileVisible
 import fr.candelaresi.serelina.ui.navigation.entryDecorators
+import fr.candelaresi.serelina.ui.opening.LaunchGround
+import fr.candelaresi.serelina.ui.opening.Opening
+import fr.candelaresi.serelina.ui.opening.OpeningCover
+import fr.candelaresi.serelina.ui.opening.symbolExit
+import fr.candelaresi.serelina.ui.opening.uncoverMillis
 import fr.candelaresi.serelina.ui.platform.AppLanguage
 import fr.candelaresi.serelina.ui.platform.AppPlatform
 import fr.candelaresi.serelina.ui.platform.LocalSettings
@@ -39,7 +48,8 @@ import fr.candelaresi.serelina.ui.welcome.OpeningScreen
  * `@Composable` marque une fonction qui décrit un bout d'écran, un peu comme un composant Razor dans Blazor :
  * Compose la rappelle quand son état change.
  *
- * Tant qu'on ne sait pas qui est connecté, l'écran d'ouverture ; ensuite, la pile des étapes ([AreaStack]).
+ * L'écran d'ouverture couvre la pile des étapes ([AreaStack]) jusqu'à ce que la première ait de quoi s'afficher. Au
+ * retour dans l'app après une longue absence, la fleur la couvre à nouveau ([Opening]).
  */
 @Composable
 fun SerelinaApp(
@@ -56,25 +66,51 @@ fun SerelinaApp(
 
     // D'après l'écran affiché, et pas dans chaque écran : pendant un retour en glissant, deux sont visibles.
     val open = known.ready || stack.current is Area.Demo
+    val opening = remember { Opening.of(starting = !open, platform.testBuild) }
+    // Les onglets disent eux-mêmes quand leur première réponse est là.
+    val waiting = !open || (opening.starting && stack.current == Area.Main)
+    LaunchedEffect(waiting) { if (!waiting) opening.screenReady() }
+    val nightOpening = remember { app.night.isNight() }
+    val cover = opening.cover
     val bars = when {
-        !open || stack.current == Area.Welcome -> SystemBars.Welcome
-        night && stack.current.hasTabs -> SystemBars.of(ThemeMode.Night.colors.isDark)
-        else -> SystemBars.of(mode.colors.isDark)
+        cover != null -> SystemBars.of(cover.colors.isDark)
+        waiting -> if (nightOpening) SystemBars.of(darkTheme = true) else SystemBars.Welcome
+        else -> barsOf(stack.current, mode, night)
     }
     LaunchedEffect(bars) { onSystemBars(bars) }
 
     WithLanguage(platform.settings) { language ->
-        Crossfade(open) { shown ->
-            if (shown) {
+        if (open) {
+            Box(if (waiting || cover != null) Modifier.unreachable() else Modifier) {
                 NavDisplay(stack.areas, entryDecorators = entryDecorators(), onBack = { stack.back() }) { area ->
-                    NavEntry(area) { AreaContent(it, AreaScope(app, platform, stack, known.me, language, mode, { mode = it }, { night = it })) }
+                    NavEntry(area) { AreaContent(it, AreaScope(app, platform, stack, opening, known.me, language, mode, { mode = it }, { night = it })) }
                 }
-            } else {
-                val openShowcase = { stack.open(Area.Showcase) }.takeIf { platform.testBuild }
-                SerelinaTheme { OpeningScreen(known.problem, onRetry = { app.session.refresh() }, onLogoLongPress = openShowcase) }
             }
         }
+        AnimatedVisibility(waiting, enter = EnterTransition.None, exit = fadeOut(tween(uncoverMillis(nightOpening)))) {
+            val reducedMotion = remember { platform.device.reducedMotion }
+            SerelinaTheme {
+                OpeningScreen(
+                    known.problem,
+                    { app.session.refresh() },
+                    night = nightOpening,
+                    leaving = !waiting,
+                    reducedMotion = reducedMotion,
+                    onLogoLongPress = { stack.open(Area.Showcase) }.takeIf { platform.testBuild },
+                    // L'écran de bienvenue a la même marque au même endroit : elle y reste.
+                    markModifier = if (stack.current == Area.Welcome) Modifier else Modifier.animateEnterExit(EnterTransition.None, symbolExit(nightOpening, reducedMotion)),
+                )
+            }
+            LaunchGround()
+        }
+        OpeningCover(opening, reducedMotion = { platform.device.reducedMotion })
     }
+}
+
+private fun barsOf(area: Area, mode: ThemeMode, night: Boolean) = when {
+    area == Area.Welcome -> SystemBars.Welcome
+    night && area.hasTabs -> SystemBars.of(ThemeMode.Night.colors.isDark)
+    else -> SystemBars.of(mode.colors.isDark)
 }
 
 /** La langue choisie sur l'écran de bienvenue, sinon celle de l'appareil. */

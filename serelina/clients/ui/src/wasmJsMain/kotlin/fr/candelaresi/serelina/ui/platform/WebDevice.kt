@@ -8,6 +8,8 @@ private fun shareSheet(text: String): Unit = js("{ navigator.share({ text }).cat
 
 private fun copyText(text: String): Unit = js("{ navigator.clipboard.writeText(text); }")
 
+private fun prefersReducedMotion(): Boolean = js("window.matchMedia('(prefers-reduced-motion: reduce)').matches")
+
 private fun readItem(key: String): String? = js("localStorage.getItem(key)")
 
 private fun writeItem(key: String, value: String): Unit = js("{ localStorage.setItem(key, value); }")
@@ -29,6 +31,7 @@ internal object WebDevice : Device {
     override val canShare get() = hasShareSheet()
     override fun share(text: String) = shareSheet(text)
     override fun copy(text: String) = copyText(text)
+    override val reducedMotion get() = prefersReducedMotion()
 }
 
 internal object WebSettings : LocalSettings {

@@ -44,10 +44,13 @@ internal fun BrandPanel(modifier: Modifier = Modifier, content: @Composable Colu
     content()
 }
 
-/** Le symbole et le mot-symbole, en Crème : sur le dégradé seulement. */
+/** Le symbole et le mot-symbole, en Crème : sur le dégradé, ou la nuit. [symbol] : le même, qui tourne pendant l'ouverture. */
 @Composable
-internal fun BrandMark(modifier: Modifier = Modifier) =
+internal fun BrandMark(modifier: Modifier = Modifier, symbol: @Composable () -> Unit = { BrandSymbol() }) =
     Column(modifier, Arrangement.spacedBy(Space.xl), Alignment.CenterHorizontally) {
-        Image(painterResource(Res.drawable.symbol_on_dark), contentDescription = null, Modifier.size(132.dp))
+        symbol()
         Image(painterResource(Res.drawable.wordmark_cream), stringResource(Res.string.app_name), Modifier.height(16.dp))
     }
+
+@Composable
+private fun BrandSymbol() = Image(painterResource(Res.drawable.symbol_on_dark), contentDescription = null, Modifier.size(132.dp))
