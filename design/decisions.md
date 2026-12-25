@@ -84,7 +84,7 @@
 - (C-207, Thomas, 25 déc. 2026) La nuit, la barre du téléphone est la même sur tous les onglets : sans fond ni libellés, + en contour (H1.5). L'icône de l'onglet affiché ressort un peu.
 - (C-207) Semaine et mois : sur téléphone, toucher un jour l'ouvre ; en tablette et au-delà, il montre ses chiffres et « ouvrir le jour ». Les barres du mois partent de zéro.
 - (C-207) Filtrée sur les couches ou les médicaments, la liste ne propose pas « Ajouter après coup » : ils n'ont pas de durée.
-- (C-207) Tablette et ordinateur : pas de date au-dessus du titre, elle est déjà dans la ligne des flèches. « Cette semaine » n'a pas la plus longue nuit, que l'API ne donne que pour le mois.
+- (C-207) Tablette et ordinateur : pas de date au-dessus du titre, elle est déjà dans la ligne des flèches. « Cette semaine » n'a pas le plus long sommeil de nuit (un sommeil d'affilée, pas le total d'une nuit), que l'API ne donne que pour le mois.
 - (C-207) Fiche d'un parent : le jour seulement, sans frises.
 - (C-207) Aujourd'hui : « Résumé de la nuit » ouvre le Journal filtré sur le sommeil ; « Dernières fois » et « Dernières 24 h » ouvrent le Journal du jour.
 
