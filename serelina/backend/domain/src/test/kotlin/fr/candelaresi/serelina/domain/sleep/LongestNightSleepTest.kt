@@ -9,6 +9,7 @@ import fr.candelaresi.serelina.domain.trends.TrendChart
 import fr.candelaresi.serelina.domain.trends.TrendCharts
 import fr.candelaresi.serelina.domain.trends.TrendDays
 import fr.candelaresi.serelina.domain.trends.TrendInput
+import fr.candelaresi.serelina.domain.today.NightSummary
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -19,7 +20,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-/** Le plus long sommeil de nuit, le même dans le Journal (mois) et dans les Tendances (« Nuit et siestes »). */
+/** Le plus long sommeil de nuit, le même dans le Journal (mois), les Tendances (« Nuit et siestes ») et le résumé de la nuit d'Aujourd'hui. */
 class LongestNightSleepTest {
     private val zone = ZoneId.of("Europe/Paris")
     private val defaultNight = NightRange(LocalTime.of(19, 0), LocalTime.of(7, 0), zone)
@@ -89,6 +90,14 @@ class LongestNightSleepTest {
         val input = input(listOf("2026-11-17T20:00" to "2026-11-17T23:00", "2026-11-17T23:05" to "2026-11-18T02:05", "2026-11-18T05:00" to "2026-11-18T07:30"))
         val series = TrendCharts.compute(TrendChart.NIGHT_AND_NAPS, input).series.associate { it.key to it.values[17] }
         assertEquals(mapOf("night" to 480L, "naps" to 30L), series)
+    }
+
+    @Test
+    fun `le resume de la nuit d'Aujourd'hui - une pause courte n'est pas un reveil, le total reste coupe a la nuit`() {
+        val input = input(listOf("2026-11-17T20:00" to "2026-11-17T23:00", "2026-11-17T23:05" to "2026-11-18T02:05", "2026-11-18T05:00" to "2026-11-18T07:30"))
+        val night = defaultNight.nightEndingOn(LocalDate.parse("2026-11-18"))
+        val summary = NightSummary.of(night, night.to, events = emptyList(), sleeps = input.sleeps)
+        assertEquals(listOf(480L, 1L, 365L), listOf(summary.sleepMinutes, summary.wakings.toLong(), summary.longestSleepMinutes))
     }
 
     @Test
