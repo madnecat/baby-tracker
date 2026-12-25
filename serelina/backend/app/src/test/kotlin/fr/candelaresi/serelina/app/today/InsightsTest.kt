@@ -63,7 +63,8 @@ class InsightsTest {
             assertEquals(List(5) { null }, minutes.values.take(5), "Rien avant la première saisie (pas de zéros)")
             assertEquals(245.0, minutes.average, "Seul le 28 est un jour fini depuis la première saisie")
             assertEquals(listOf(2L, 0L), sleep.series.single { it.key == "count" }.values.takeLast(2))
-            assertEquals(210.0, sleep.figures.single { it.key == "longestMinutes" }.value)
+            // 19:30 → 23:00 : les 25 min d'éveil le séparent du suivant.
+            assertEquals(210.0, sleep.figures.single { it.key == "longestNightSleepMinutes" }.value)
 
             // Un seul graphique (H4.4) et les erreurs.
             val one = client.trends(parent, lea, period = "30d", chart = "diapers").body<TrendsResponse>()
@@ -71,6 +72,38 @@ class InsightsTest {
             assertEquals(400, client.trends(parent, lea, period = "1y").status.value)
             assertEquals(400, client.trends(parent, lea, chart = "weather").status.value)
             assertEquals(404, client.trends(parent, lea, chart = "tummy_time").status.value)
+        }
+    }
+
+    @Test
+    fun `le plus long sommeil des tendances est celui d'une nuit, jamais une sieste`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(testDeps(mailbox = mailbox)) {
+            val client = authClient()
+            val parent = client.someone(mailbox)
+            val lea = client.newChild(parent).id
+            client.sleeps(parent, lea)
+            // Une sieste de 4 h, plus longue que la nuit.
+            client.newEvent(parent, putRequest(lea, "sleep", "2026-03-28T10:00:00Z", "2026-03-28T14:00:00Z"))
+
+            val sleep = client.trends(parent, lea, chart = "sleep").body<TrendsResponse>().charts.single()
+            assertEquals(210.0, sleep.figures.single { it.key == "longestNightSleepMinutes" }.value)
+        }
+    }
+
+    @Test
+    fun `les tetees sans repartition sont comptees a part`() {
+        val mailbox = InMemoryEmailSender()
+        serelinaTest(testDeps(mailbox = mailbox)) {
+            val client = authClient()
+            val parent = client.someone(mailbox)
+            val lea = client.newChild(parent).id
+            client.sleeps(parent, lea)
+            client.newEvent(parent, putRequest(lea, "breastfeeding", "2026-03-28T10:00:00Z", "2026-03-28T10:20:00Z", """{"firstSide":"left"}"""))
+
+            val figures = client.trends(parent, lea, chart = "breast_sides").body<TrendsResponse>().charts.single().figures.associate { it.key to it.value }
+            assertEquals(50.0, figures["leftPercent"])
+            assertEquals(1.0, figures["feedsWithoutSides"])
         }
     }
 
@@ -130,6 +163,10 @@ class InsightsTest {
             val adult = client.householdOf(parent).persons.single { it.kind == "adult" }.id
             assertEquals(listOf("temperature"), client.trends(parent, adult).body<TrendsResponse>().charts.map { it.chart })
 
+            // « Croissance » n'est pas d'office : l'activer la montre, sans passer par « Personnaliser ».
+            client.setFeature(parent, lea, "growth", true)
+            assertEquals(listOf("sleep", "feeds", "diapers", "growth"), client.trends(parent, lea).body<TrendsResponse>().charts.map { it.chart })
+
             val chosen = PatchDisplayPreferencesRequest(trendCharts = listOf("diapers", "sleep"))
             assertEquals(200, client.savePreferences(parent, chosen).status.value)
             assertEquals(listOf("diapers", "sleep"), client.trends(parent, lea).body<TrendsResponse>().charts.map { it.chart })
@@ -137,7 +174,6 @@ class InsightsTest {
             assertEquals(listOf("temperature"), client.trends(parent, adult).body<TrendsResponse>().charts.map { it.chart })
 
             // La carte « Croissance (OMS) » se place comme les autres (H4.5), sans données ici (`…/growth`).
-            client.setFeature(parent, lea, "growth", true)
             assertEquals(200, client.savePreferences(parent, PatchDisplayPreferencesRequest(trendCharts = listOf("growth", "sleep"))).status.value)
             val withGrowth = client.trends(parent, lea).body<TrendsResponse>()
             assertEquals(listOf("growth", "sleep"), withGrowth.charts.map { it.chart })

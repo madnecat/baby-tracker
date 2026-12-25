@@ -27,13 +27,6 @@ import org.jetbrains.compose.resources.stringResource
 private val Members = listOf("Thomas" to "Parent · vous", "Maman" to "Parent", "Nounou" to "Aidant")
 
 @Composable
-internal fun TrendsScreen() = AppScreen(stringResource(Tab.Trends.label), overline = "7 derniers jours") {
-    ScrollingColumn {
-        repeat(5) { SummaryCard("Graphique d’exemple ${it + 1}", "13 h 20", detail = "Le vrai : C-208 (Tendances)") }
-    }
-}
-
-@Composable
 internal fun HouseholdScreen(navigator: Navigator) =
     AppScreen(stringResource(Tab.Household.label), overline = "Le foyer de Léa") {
         ListDetail(placeholder = { Hint("Choisir une personne pour voir sa fiche.") }) {

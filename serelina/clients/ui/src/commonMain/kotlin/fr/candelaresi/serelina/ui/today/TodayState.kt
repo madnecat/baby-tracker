@@ -71,7 +71,8 @@ internal class TodayDoors(
     val onBirth: (() -> Unit)? = null,
     /** Le Journal d'aujourd'hui, entier ou filtré. */
     val onJournal: ((JournalGroup?) -> Unit)? = null,
-    val onTrends: (() -> Unit)? = null,
+    /** La courbe des températures. */
+    val onCurve: (() -> Unit)? = null,
     val onFreezer: (() -> Unit)? = null,
     val onEditCards: (() -> Unit)? = null,
 )

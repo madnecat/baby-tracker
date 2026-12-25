@@ -3,6 +3,7 @@ package fr.candelaresi.serelina.ui.navigation
 import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.api.ApiResult
 import fr.candelaresi.serelina.ui.api.problem
+import fr.candelaresi.serelina.ui.components.Card
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.units.Dose
 import kotlinx.serialization.Serializable
@@ -59,6 +60,18 @@ internal sealed interface Panel {
     /** « Supprimer cette saisie ? », depuis le Journal. */
     @Serializable
     data class RemoveEntry(val eventId: String, override val personId: String) : Panel
+
+    /** Une mesure de croissance. [measurementId] : `null` pour en ajouter une. */
+    @Serializable
+    data class Measure(override val personId: String, val measurementId: String? = null) : Panel
+
+    /** « Supprimer la mesure ? » */
+    @Serializable
+    data class RemoveMeasure(override val personId: String, val measurementId: String) : Panel
+
+    /** « Quelle référence ? », pour les courbes d'un enfant dont le sexe n'est pas précisé. */
+    @Serializable
+    data class GrowthReference(override val personId: String) : Panel
 
     /** « La naissance » d'un enfant à venir. */
     @Serializable

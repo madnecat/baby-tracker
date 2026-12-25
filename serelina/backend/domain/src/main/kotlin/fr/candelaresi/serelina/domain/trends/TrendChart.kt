@@ -28,10 +28,11 @@ enum class TrendChart(val code: String, val features: Set<Feature>) {
 
         /**
          * Les graphiques par défaut (design/decisions.md : sommeil, repas, couches ; H4.1 « trois graphiques », la
-         * température reste dans les « Disponibles » de H4.5). « Nuit et siestes » s'ajoute quand la fonction est
-         * activée (suggestion H4.3). Une personne sans aucun d'eux (une fiche adulte) voit ce qu'elle a : la température.
+         * température reste dans les « Disponibles » de H4.5). « Nuit et siestes » et « Croissance » s'ajoutent quand
+         * leur fonction, qui n'est pas d'office, est activée.
+         * Une personne sans aucun d'eux (une fiche adulte) voit ce qu'elle a : la température.
          */
-        val DEFAULTS: List<TrendChart> = listOf(SLEEP, NIGHT_AND_NAPS, FEEDS, DIAPERS)
+        val DEFAULTS: List<TrendChart> = listOf(SLEEP, NIGHT_AND_NAPS, FEEDS, DIAPERS, GROWTH)
 
         /**
          * Ceux de [chosen] (ou des défauts), limités aux fonctions activées ; le catalogue (H4.5) : tous ceux-là. Le
@@ -41,7 +42,7 @@ enum class TrendChart(val code: String, val features: Set<Feature>) {
         fun displayed(chosen: List<TrendChart>?, enabled: Collection<Feature>): List<TrendChart> {
             val available = entries.filter { it.availableWith(enabled) }
             chosen?.filter { it in available }?.takeIf { it.isNotEmpty() }?.let { return it }
-            return DEFAULTS.filter { it in available }.ifEmpty { available.filter { it != GROWTH } }
+            return DEFAULTS.filter { it in available }.ifEmpty { available }
         }
     }
 }

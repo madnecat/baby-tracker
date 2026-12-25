@@ -12,6 +12,7 @@ import fr.candelaresi.serelina.ui.time.HouseholdClock
 import fr.candelaresi.serelina.ui.today.BirthSending
 import fr.candelaresi.serelina.ui.today.TodayActions
 import fr.candelaresi.serelina.ui.today.TodayState
+import fr.candelaresi.serelina.ui.trends.TrendsSession
 import fr.candelaresi.serelina.ui.units.Units
 
 /** Ce qu'affichent les onglets, d'où que ça vienne : le serveur, ou la page de démonstration. */
@@ -22,6 +23,7 @@ internal class MainData(
     val today: TodayState,
     val log: LogSession,
     val journal: JournalSession,
+    val trends: TrendsSession,
     val clock: HouseholdClock,
     val units: Units,
     /** « Modifier les cartes » : `null` tant que le serveur n'a pas répondu. */

@@ -36,7 +36,7 @@ internal fun TodayCardContent(shown: ShownCard, reader: CardReader, now: Instant
     val openJournal = doors.onJournal?.let { open -> { open(null) } }
     when (shown.card) {
         TodayCard.Timers -> TimersCard(today.timers.orEmpty(), now, actions, modifier)
-        TodayCard.Temperature -> today.fever?.let { TemperatureCard(it, now, doors.onTrends, modifier) }
+        TodayCard.Temperature -> today.fever?.let { TemperatureCard(it, now, doors.onCurve, modifier) }
         TodayCard.Birth -> today.birth?.let { BirthCard(it, doors.onBirth, modifier) }
         TodayCard.FirstDay -> FirstDayCard(reader.caregiver, doors.onLog, modifier)
         TodayCard.Suggestion -> today.suggestion?.let { SuggestionCard(it, reader.name, actions, modifier) }

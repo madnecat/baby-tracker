@@ -162,6 +162,16 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - Périodes glissantes 7 j / 30 j / 3 mois. Catalogue à la carte, « Personnaliser » en bas de la liste ; nuit et siestes en option.
 - Pas de norme ni de verdict, sauf les courbes OMS avec leur avertissement toujours visible ; référence demandée si sexe non précisé.
 - Une mesure de croissance n'enregistre que les valeurs touchées : la taille et le tour de tête ne sont pas pré-remplis, pour ne pas créer de fausses mesures.
+- (C-208) Graphiques d'office, dans l'ordre : sommeil, nuit et siestes, repas, couches, croissance. Les deux en option arrivent dès que leur fonction est activée, sans passer par « Personnaliser ».
+- (C-208) Moyenne : les jours finis seulement, et l'écran le dit (légende du premier trait en pointillés, notes du détail). Pas de trait sur les barres empilées : on ne saurait pas de quoi il est la moyenne.
+- (C-208) Toucher une barre ou glisser sur le graphique montre une bulle (le jour et ses chiffres) ; au survol aussi, sur le web. Elle reste jusqu'au toucher suivant.
+- (C-208) La période se choisit une fois : la même pour la liste et les détails. En en changeant, les anciens graphiques restent jusqu'à l'arrivée des nouveaux.
+- (C-208) Température : toujours les dernières 48 h, un losange par prise de médicament, sans seuil de fièvre (pas de verdict). « Courbe › » d'Aujourd'hui l'ouvre, même si ce graphique n'est pas affiché.
+- (C-208) « Personnaliser » n'a pas le « OK » de H4.5 : chaque geste s'applique tout de suite. Le dernier graphique ne se retire pas. Le choix vaut pour tout le compte : un graphique qu'une personne n'a pas y reste pour les autres.
+- (C-208) « + mesure » est aussi sur la carte Croissance quand il y a déjà des mesures (H4.12 ne l'y mettait qu'avant la première) : un appui de moins. Taille et tour de tête s'ajoutent d'un appui, chacun à part.
+- (C-208) Mesure en unités impériales : deux réglages, livres et onces.
+- (C-208) « N tétées sans répartition » dans le détail de « Côtés de tétée » : celles reprises de la 0.20 n'ont pas de temps par côté.
+- (C-208) Un parent n'a que la température : pas de « Personnaliser ». En large, la croissance prend tout l'écran (H10.4), pas la colonne de droite.
 
 ## Foyer et partage
 

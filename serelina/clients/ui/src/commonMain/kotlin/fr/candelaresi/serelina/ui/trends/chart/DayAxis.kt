@@ -1,0 +1,42 @@
+package fr.candelaresi.serelina.ui.trends.chart
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import fr.candelaresi.serelina.ui.journal.lane.AxisHour
+import fr.candelaresi.serelina.ui.journal.lane.HourAxis
+import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.days_short
+import fr.candelaresi.serelina.ui.resources.months_short
+import fr.candelaresi.serelina.ui.resources.trend_today
+import fr.candelaresi.serelina.ui.time.dayAndMonth
+import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
+
+/** Les jours sous un graphique : chacun sur une semaine, un par semaine sur un mois, puis le premier de chaque mois. */
+@Composable
+internal fun DayAxis(dates: List<LocalDate>, modifier: Modifier = Modifier) {
+    val days = stringArrayResource(Res.array.days_short)
+    val months = stringArrayResource(Res.array.months_short)
+    fun month(date: LocalDate) = months.getOrElse(date.month.ordinal) { "" }
+    val today = stringResource(Res.string.trend_today)
+    val labels = labelledDays(dates).map { index ->
+        val date = dates[index]
+        val text = when {
+            index == dates.lastIndex -> today
+            dates.size <= 7 -> days.getOrElse(date.dayOfWeek.ordinal) { "" }.lowercase()
+            dates.size > 31 -> month(date)
+            index == 0 || date.day <= 7 -> dayAndMonth(date)
+            else -> "${date.day}"
+        }
+        AxisHour(text, (index + 0.5f) / dates.size, strong = index == dates.lastIndex)
+    }
+    HourAxis(labels, modifier)
+}
+
+/** Les jours nommés sous le graphique, par leur place. Aujourd'hui, le dernier, l'est toujours. */
+internal fun labelledDays(dates: List<LocalDate>): List<Int> = when {
+    dates.size <= 7 -> dates.indices.toList()
+    dates.size <= 31 -> dates.indices.filter { it % 7 == 0 && it != dates.lastIndex } + dates.lastIndex
+    else -> dates.indices.filter { dates[it].day == 1 && it != dates.lastIndex } + dates.lastIndex
+}

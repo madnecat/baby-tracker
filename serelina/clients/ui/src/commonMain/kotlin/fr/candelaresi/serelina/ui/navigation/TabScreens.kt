@@ -20,6 +20,7 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.navigation3.ui.defaultPopTransitionSpec
 import androidx.navigation3.ui.defaultTransitionSpec
 import fr.candelaresi.serelina.ui.components.Fading
+import kotlinx.coroutines.selects.select
 
 /**
  * L'écran ouvert dans l'onglet affiché.
@@ -33,6 +34,7 @@ import fr.candelaresi.serelina.ui.components.Fading
 internal fun TabScreens(
     navigator: Navigator,
     twoPanes: Boolean,
+    large: Boolean,
     context: @Composable (Tab) -> ScreenContext,
     screen: @Composable (Screen) -> Unit,
 ) {
@@ -49,7 +51,7 @@ internal fun TabScreens(
             }
         }
     }
-    val strategies = remember(twoPanes) { listOf(ListDetailStrategy(twoPanes)) }
+    val strategies = remember(twoPanes, large) { listOf(ListDetailStrategy(twoPanes, large)) }
     // Un affichage par onglet. Il change en fondu, d'où qu'on vienne (barre, carte, rappel d'un minuteur) : un
     // glissement dirait qu'on peut revenir, et gêne qui a réduit les animations.
     Fading(navigator.tab, key = { it }) { tab ->

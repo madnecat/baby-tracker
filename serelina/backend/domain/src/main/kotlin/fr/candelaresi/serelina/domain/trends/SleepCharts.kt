@@ -12,19 +12,18 @@ import java.time.Instant
  * nuit), sur les sommeils nettoyés comme la 0.20 (`sleepStats`) ; un sommeil compte pour le jour où il commence.
  */
 internal object SleepCharts {
-    /** « Sommeil par jour » (H4.1, H4.4) : minutes et nombre de sommeils ; moyenne, sommeils par jour, plus long. */
+    /** « Sommeil par jour » (H4.1, H4.4) : minutes et nombre de sommeils ; moyenne, sommeils par jour, plus long sommeil de nuit. */
     fun sleep(input: TrendInput): TrendChartData {
         val days = input.days
         val total = days.series("minutes", TrendUnit.MINUTES) { input.sleeps.minutesBetween(it.from, input.end(it)) }
         val count = days.series("count", TrendUnit.COUNT) { day -> startedOn(input, day).size.toLong() }
-        val longest = input.sleeps.kept().filter { (start, _) -> start >= days.days.first().from }.maxOfOrNull { (a, b) -> minutes(a, b) }
         return TrendChartData(
             TrendChart.SLEEP,
             listOf(total, count),
             listOf(
                 TrendFigure("averageMinutes", TrendUnit.MINUTES, total.average),
                 TrendFigure("averageCount", TrendUnit.COUNT, count.average),
-                TrendFigure("longestMinutes", TrendUnit.MINUTES, longest?.toDouble()),
+                longestNightSleep(input),
             ),
         )
     }
@@ -32,26 +31,30 @@ internal object SleepCharts {
     /**
      * « Nuit et siestes » (H4.3, selon la plage de nuit du foyer) : la nuit appartient au matin où elle finit (api.md) ;
      * les siestes d'un jour, son sommeil hors des plages de nuit. Chiffres : nuit moyenne, siestes moyennes, plus
-     * long sommeil d'une nuit (le même calcul que le mois du Journal).
+     * long sommeil de nuit.
      */
     fun nightAndNaps(input: TrendInput): TrendChartData {
         val days = input.days
-        val nights = days.days.associateWith { input.nightRange.nightEndingOn(it.date) }
         val night = days.series("night", TrendUnit.MINUTES) { day ->
-            val n = nights.getValue(day)
+            val n = input.nightRange.nightEndingOn(day.date)
             if (n.from >= input.now) null else input.sleeps.minutesBetween(n.from, minOf(n.to, input.now))
         }
         val naps = days.series("naps", TrendUnit.MINUTES) { day -> napMinutes(input, day) }
-        val longest = nights.values.filter { it.from < input.now }.mapNotNull(input.sleeps::longestNightSleepMinutes).maxOrNull()
         return TrendChartData(
             TrendChart.NIGHT_AND_NAPS,
             listOf(night, naps),
             listOf(
                 TrendFigure("averageNightMinutes", TrendUnit.MINUTES, night.average),
                 TrendFigure("averageNapMinutes", TrendUnit.MINUTES, naps.average),
-                TrendFigure("longestNightSleepMinutes", TrendUnit.MINUTES, longest?.toDouble()),
+                longestNightSleep(input),
             ),
         )
+    }
+
+    /** Le plus long sommeil des nuits de la période : le même chiffre que dans le mois du Journal. */
+    private fun longestNightSleep(input: TrendInput): TrendFigure {
+        val nights = input.days.days.map { input.nightRange.nightEndingOn(it.date) }.filter { it.from < input.now }
+        return TrendFigure("longestNightSleepMinutes", TrendUnit.MINUTES, nights.mapNotNull(input.sleeps::longestNightSleepMinutes).maxOrNull()?.toDouble())
     }
 
     /** Le sommeil du jour en dehors des plages de nuit qui le touchent (celle du matin et celle du soir). */

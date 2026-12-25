@@ -32,8 +32,10 @@ import fr.candelaresi.serelina.ui.components.Appearing
 import fr.candelaresi.serelina.ui.components.ShownPerson
 import fr.candelaresi.serelina.ui.components.unreachable
 import fr.candelaresi.serelina.ui.event.start
+import fr.candelaresi.serelina.ui.main.People
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
+import kotlinx.coroutines.selects.select
 
 /**
  * La coquille de l'app une fois connecté : la navigation autour, l'écran de l'onglet au milieu, la saisie par-dessus.
@@ -103,6 +105,7 @@ internal fun MainShell(
                 TabScreens(
                     navigator,
                     twoPanes,
+                    large = layout.window == WindowClass.Large,
                     context = { tab ->
                         // Sur téléphone, le rappel est juste au-dessus de la barre d'onglets.
                         val topTimers = remindersOn(tab).takeIf { layout.navigation == NavigationKind.Rail }.orEmpty()

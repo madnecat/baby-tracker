@@ -23,13 +23,6 @@ Les planches HF font foi. Les planches basse fidélité (`Foyer`, `Tailles-Foyer
 
 Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et « À trancher » juste au-dessus. Un report vers une carte d'écran s'écrit ici, dans sa liste.
 
-#### C-208 (Tendances)
-
-- (C-202) graphiques : à écrire avec cet écran, qui fournit leurs données. Petite taille du sélecteur segmenté : `SegmentedControl(small = true)` ; pastilles de filtre : `FilterChips`.
-- (B-117) « Côtés de tétée » : une ligne « N tétées sans répartition », pour les tétées reprises de la 0.20.
-- (C-203) grand écran (H10.2) : liste à gauche et graphique à droite, en large seulement.
-- (B-112) H4.1 montre trois graphiques par défaut ; l'API en ajoute un quatrième, « Nuit et siestes », dès que la fonction est activée (suggestion H4.3, « Activer »). Dessiner la liste par défaut avec « Nuit et siestes » sous « Sommeil par jour ». Une fiche adulte n'a que la température : la dessiner (Tendances d'un parent, aujourd'hui non dessinées).
-
 #### C-209 (Foyer et congélateur)
 
 - (C-205) la carte Congélateur d'Aujourd'hui ne réagit pas à l'appui : l'ouvrir sur le congélateur (`TodayDoors`), aussi pour un aidant.

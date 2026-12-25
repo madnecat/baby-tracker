@@ -5,6 +5,7 @@ import fr.candelaresi.serelina.contract.LastTimesCard
 import fr.candelaresi.serelina.contract.NextSleepCard
 import fr.candelaresi.serelina.contract.QuickEntryResponse
 import fr.candelaresi.serelina.contract.TodayResponse
+import fr.candelaresi.serelina.ui.components.placeInColumns
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

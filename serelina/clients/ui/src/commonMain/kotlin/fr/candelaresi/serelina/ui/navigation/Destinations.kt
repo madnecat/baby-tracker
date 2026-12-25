@@ -10,6 +10,8 @@ import fr.candelaresi.serelina.ui.resources.tab_household
 import fr.candelaresi.serelina.ui.resources.tab_journal
 import fr.candelaresi.serelina.ui.resources.tab_today
 import fr.candelaresi.serelina.ui.resources.tab_trends
+import fr.candelaresi.serelina.ui.trends.TrendKind
+import fr.candelaresi.serelina.ui.trends.Trends
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
@@ -48,13 +50,28 @@ internal sealed interface Screen {
     @Serializable
     data class JournalAdd(val personId: String, val slot: Slot) : Screen
 
+    /** Un graphique des Tendances en grand. */
+    @Serializable
+    data class TrendChart(val kind: TrendKind) : Screen
+
+    /** Les graphiques des Tendances à afficher, et leur ordre. */
+    @Serializable
+    data object CustomizeTrends : Screen
+
+    /** Les mesures et les courbes de l'OMS. */
+    @Serializable
+    data object Growth : Screen
+
     // Provisoire : la vraie vient avec C-209 (Foyer et congélateur).
     @Serializable
     data class Member(val index: Int) : Screen
 }
 
 /** Le détail d'une ligne d'une liste : plein écran sur téléphone, à côté de la liste quand la place le permet. */
-internal val Screen.isDetail get() = this is Screen.JournalEntry || this is Screen.Member
+internal val Screen.isDetail get() = this is Screen.JournalEntry || this is Screen.TrendChart || this is Screen.Member
 
 /** Un écran dont la liste reste à gauche quand son détail est ouvert. */
 internal val Screen.isList get() = this is Screen.Root && (tab == Tab.Journal || tab == Tab.Household)
+
+/** Une liste qui ne reste à côté de son détail qu'en grande largeur : en moyen, les Tendances sont une grille (planche H10.1). */
+internal val Screen.isWideList get() = this == Screen.Root(Tab.Trends)

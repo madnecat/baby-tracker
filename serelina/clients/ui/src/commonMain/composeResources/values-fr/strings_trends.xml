@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Les Tendances (paquet trends ; planches H4.1 à H4.5, H10.1 à H10.3). -->
+<resources>
+    <!-- Les périodes glissantes. -->
+    <string name="trends_7_days">7 jours</string>
+    <string name="trends_30_days">30 jours</string>
+    <string name="trends_3_months">3 mois</string>
+    <string name="trends_overline">%1$s · %2$s</string>
+    <!-- Les graphiques : dans la liste, puis en titre de leur écran. -->
+    <string name="trend_sleep">Sommeil par jour</string>
+    <string name="trend_sleep_title">Sommeil</string>
+    <string name="trend_night">Nuit et siestes</string>
+    <string name="trend_feeds">Repas par jour</string>
+    <string name="trend_feeds_title">Repas</string>
+    <string name="trend_diapers">Couches par jour</string>
+    <string name="trend_diapers_title">Couches</string>
+    <string name="trend_bottles">Volumes de biberon</string>
+    <string name="trend_wake">Fenêtres d’éveil</string>
+    <string name="trend_sides">Côtés de tétée</string>
+    <string name="trend_temperature">Température</string>
+    <string name="trend_tummy">Temps sur le ventre</string>
+    <string name="trend_growth">Croissance</string>
+    <!-- Une précision, dans « Personnaliser ». -->
+    <string name="trend_night_detail">selon la plage de nuit</string>
+    <string name="trend_sides_detail">répartition gauche / droite</string>
+    <string name="trend_temperature_detail">les dernières 48\u00A0h</string>
+    <string name="trend_growth_detail">courbes de l’OMS</string>
+    <!-- À droite du chiffre, dans la liste. Une moyenne porte sur les jours finis. -->
+    <string name="trend_average">en moyenne</string>
+    <string name="trend_feeds_average">repas par jour en moyenne</string>
+    <string name="trend_night_average">de nuit · %1$s de siestes</string>
+    <string name="trend_bottles_average">par jour en moyenne · %1$s par biberon</string>
+    <string name="trend_wake_average">d’éveil en moyenne entre deux sommeils</string>
+    <string name="trend_tummy_average">par jour en moyenne</string>
+    <string name="trend_temperature_latest">la dernière, %1$s</string>
+    <string name="trend_no_average">La moyenne arrive demain, avec un premier jour fini.</string>
+    <string name="trend_nothing">Rien de noté sur cette période.</string>
+    <string name="trend_no_temperature">Aucune température notée ces dernières 48\u00A0h.</string>
+    <string name="trend_caption">pointillé : moyenne, sans aujourd’hui (en cours)</string>
+    <string name="trends_none">Aucun graphique pour l’instant.</string>
+    <!-- Les légendes. -->
+    <string name="trend_legend_breast">tétées</string>
+    <string name="trend_legend_bottle">biberons</string>
+    <string name="trend_legend_night">nuit</string>
+    <string name="trend_legend_night_range">nuit (%1$s → %2$s)</string>
+    <string name="trend_legend_naps">siestes</string>
+    <string name="trend_legend_left">gauche</string>
+    <string name="trend_legend_right">droite</string>
+    <string name="trend_left_share">G %1$s</string>
+    <string name="trend_right_share">D %1$s</string>
+    <string name="trend_percent">%1$s\u00A0%</string>
+    <string name="trend_next_side">Prochaine : %1$s suggérée</string>
+    <!-- L’axe : le dernier jour, et la dernière heure. -->
+    <string name="trend_today">auj.</string>
+    <string name="trend_now">maintenant</string>
+    <!-- Les trois chiffres du détail. Le nombre est au-dessus. -->
+    <string name="figure_average">moyenne par jour</string>
+    <string name="figure_sleeps">sommeils par jour</string>
+    <string name="figure_longest_night">plus long sommeil de nuit</string>
+    <string name="figure_night">par nuit</string>
+    <string name="figure_naps">de siestes par jour</string>
+    <string name="figure_feeds">repas par jour</string>
+    <string name="figure_breastfeeds">tétées par jour</string>
+    <string name="figure_bottles">biberons par jour</string>
+    <string name="figure_diapers">couches par jour</string>
+    <string name="figure_wet">avec pipi</string>
+    <string name="figure_dirty">avec selles</string>
+    <string name="figure_per_bottle">par biberon</string>
+    <string name="figure_wake_average">en moyenne</string>
+    <string name="figure_wake_shortest">la plus courte</string>
+    <string name="figure_wake_longest">la plus longue</string>
+    <string name="figure_left">à gauche</string>
+    <string name="figure_right">à droite</string>
+    <string name="figure_per_feed">par tétée</string>
+    <string name="figure_sessions">séances par jour</string>
+    <string name="figure_longest_session">la plus longue séance</string>
+    <string name="figure_latest">la dernière</string>
+    <string name="figure_highest">la plus haute</string>
+    <!-- Sous le détail. -->
+    <string name="trend_touch">Toucher une barre pour voir son jour.</string>
+    <string name="trend_touch_point">Toucher un point pour voir son heure. Losange : une prise de médicament.</string>
+    <string name="trend_no_verdict_female">Les chiffres de %1$s, comparés à elle-même. Pas de norme, pas de verdict.</string>
+    <string name="trend_no_verdict_male">Les chiffres de %1$s, comparés à lui-même. Pas de norme, pas de verdict.</string>
+    <string name="trend_no_verdict">Les chiffres de %1$s. Pas de norme, pas de verdict.</string>
+    <string name="trend_how">Moyennes sur les jours finis : aujourd’hui n’y compte pas encore.</string>
+    <string name="trend_how_night">Un sommeil commencé la nuit compte jusqu’au réveil.</string>
+    <!-- La bulle d’un jour. -->
+    <string name="trend_day_nothing">rien de noté</string>
+    <string name="trend_day_night">%1$s de nuit</string>
+    <string name="trend_day_naps">%1$s de siestes</string>
+    <string name="trend_day_left">gauche %1$s</string>
+    <string name="trend_day_right">droite %1$s</string>
+    <string name="trend_day_wake">%1$s d’éveil en moyenne</string>
+    <!-- La suggestion, et « Personnaliser ». -->
+    <string name="trends_night_detail">La nuit suit votre plage de nuit (%1$s → %2$s), réglable.</string>
+    <string name="trends_customize">Personnaliser</string>
+    <string name="trends_customize_detail">Choisir et réordonner les graphiques</string>
+    <string name="trends_shown">Affichés · glisser pour réordonner</string>
+    <string name="trends_available">Disponibles</string>
+    <string name="trends_drop">Déposer ici pour afficher</string>
+    <string name="trends_show">Afficher %1$s</string>
+    <string name="trends_hide">Retirer %1$s</string>
+    <string name="trends_features">D’autres graphiques arrivent quand on active leur fonction, dans les Réglages.</string>
+    <!-- Des comptes. -->
+    <plurals name="trend_sleeps_per_day">
+        <item quantity="one">· %1$s sommeil par jour</item>
+        <item quantity="other">· %1$s sommeils par jour</item>
+    </plurals>
+    <plurals name="trend_sessions">
+        <item quantity="one">séance</item>
+        <item quantity="other">séances</item>
+    </plurals>
+    <plurals name="trend_measurements">
+        <item quantity="one">mesure</item>
+        <item quantity="other">mesures</item>
+    </plurals>
+    <plurals name="trend_without_sides">
+        <item quantity="one">%1$d tétée sans répartition, pas comptée ici.</item>
+        <item quantity="other">%1$d tétées sans répartition, pas comptées ici.</item>
+    </plurals>
+</resources>

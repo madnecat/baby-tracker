@@ -3,6 +3,7 @@ package fr.candelaresi.serelina.ui.main
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.Lifecycle
@@ -16,10 +17,11 @@ import fr.candelaresi.serelina.ui.Area
 import fr.candelaresi.serelina.ui.AreaScope
 import fr.candelaresi.serelina.ui.api.PersonKey
 import fr.candelaresi.serelina.ui.api.problem
+import fr.candelaresi.serelina.ui.event.Side
 import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
-import fr.candelaresi.serelina.ui.opening.rememberAnswerFade
 import fr.candelaresi.serelina.ui.opening.collectWithFade
+import fr.candelaresi.serelina.ui.opening.rememberAnswerFade
 import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
 import fr.candelaresi.serelina.ui.resources.language
 import fr.candelaresi.serelina.ui.time.timeZones
@@ -71,6 +73,7 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
                 today = TodayState(answer.value, answer.problem.takeUnless { opening.updating }, today.refused),
                 log = connectedLog(app, account, household, noted) { unseen.panel = it },
                 journal = connectedJournal(app, account, household, person),
+                trends = connectedTrends(app, account, household, person, today, Side.of(answer.value?.quickEntry?.suggestedSide)) { unseen.panel = it },
                 clock = today.clock,
                 units = Units.of(me.units),
                 cards = display.cards,
