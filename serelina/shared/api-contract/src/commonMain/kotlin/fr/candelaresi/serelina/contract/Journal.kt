@@ -42,7 +42,7 @@ data class JournalPeriodResponse(
     val columns: List<JournalColumnResponse> = emptyList(),
     /** Semaine : sommeil, repas et couches par jour ; mois : la mesure choisie, une valeur par jour. */
     val series: List<TrendSeriesResponse> = emptyList(),
-    /** Mois : la mesure (`sleep`, `feeds`, `diapers`), la moyenne du mois d'avant, la plus longue nuit. */
+    /** Mois : la mesure (`sleep`, `feeds`, `diapers`), la moyenne du mois d'avant, le plus long sommeil de nuit. */
     val measure: String? = null,
     val previousAverage: Double? = null,
     val longestNight: JournalRecordResponse? = null,

@@ -53,7 +53,7 @@ fun Route.journalRoutes(sessions: SessionService, journal: JournalService) {
         summary = "Journal of a calendar week or month"
         description = "Parents only. week: Monday to Sunday around start, the chosen types (sleep and feeds by default) as " +
             "segments and grouped dots, and sleep, feeds, diapers per day. month: the calendar month around start, one value " +
-            "per day of the measure, its average, the previous month's average, the longest night (sleep)."
+            "per day of the measure, its average, the previous month's average, the longest night sleep (sleep)."
         tag("journal")
         parameters {
             query("view") { description = "week or month" }

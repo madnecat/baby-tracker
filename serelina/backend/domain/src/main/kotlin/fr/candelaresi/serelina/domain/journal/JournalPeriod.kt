@@ -10,7 +10,7 @@ import fr.candelaresi.serelina.domain.trends.TrendDays
 import fr.candelaresi.serelina.domain.trends.TrendInput
 import fr.candelaresi.serelina.domain.trends.TrendSeries
 import fr.candelaresi.serelina.domain.trends.TrendUnit
-import fr.candelaresi.serelina.domain.sleep.clippedBetween
+import fr.candelaresi.serelina.domain.sleep.longestNightSleepMinutes
 import fr.candelaresi.serelina.domain.sleep.minutesBetween
 import java.time.DayOfWeek
 import java.time.Duration
@@ -28,10 +28,10 @@ data class JournalColumn(val day: CalendarDay, val segments: List<TimelineSegmen
 /** La semaine (H3.3) : du lundi au dimanche, les types choisis, et le résumé « sommeil / jour · repas / jour · couches / jour ». */
 data class JournalWeek(val columns: List<JournalColumn>, val summary: List<TrendSeries>)
 
-/** Le meilleur jour d'un mois pour une mesure : « plus longue nuit : 6 h 10, le 18 ». */
+/** Le meilleur jour d'un mois pour une mesure : « plus long sommeil de nuit : 6 h 10, le 18 ». */
 data class JournalRecord(val date: LocalDate, val minutes: Long)
 
-/** Le mois (H3.4) : une valeur par jour de la mesure choisie, sa moyenne, celle du mois d'avant, la plus longue nuit. */
+/** Le mois (H3.4) : une valeur par jour de la mesure choisie, sa moyenne, celle du mois d'avant, le plus long sommeil de nuit. */
 data class JournalMonth(val month: YearMonth, val measure: JournalGroup, val values: TrendSeries, val previousAverage: Double?, val longestNight: JournalRecord?)
 
 /** Les vues « Semaine » et « Mois » du Journal, en jours **calendaires** du fuseau du foyer (le Journal suit le calendrier). */
@@ -75,13 +75,11 @@ object JournalPeriod {
         }
     }
 
-    /** La plus longue nuit du mois : le plus long sommeil d'une plage de nuit, rangé au matin où la nuit finit. */
+    /** Le plus long sommeil de nuit du mois ([longestNightSleepMinutes]), rangé au matin où la nuit finit. */
     private fun longestNight(input: TrendInput): JournalRecord? = input.days.days.mapNotNull { day ->
         val night = input.nightRange.nightEndingOn(day.date)
         if (night.from >= input.now) return@mapNotNull null
-        input.sleeps.clippedBetween(night.from, minOf(night.to, input.now))
-            .maxOfOrNull { (a, b) -> Duration.between(a, b).toMinutes() }
-            ?.let { JournalRecord(day.date, it) }
+        input.sleeps.longestNightSleepMinutes(night)?.let { JournalRecord(day.date, it) }
     }.maxByOrNull { it.minutes }
 
     private fun dots(instants: List<Event>): List<JournalDot> {
