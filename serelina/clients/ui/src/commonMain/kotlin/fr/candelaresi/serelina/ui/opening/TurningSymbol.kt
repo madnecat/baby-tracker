@@ -32,7 +32,19 @@ internal enum class Turning(val dots: Float, val petals: Float) {
 
     /** « Réduire les animations » : le logo immobile. */
     Still(dots = 0f, petals = 0f),
+    ;
+
+    companion object {
+        fun of(night: Boolean, reducedMotion: Boolean) = when {
+            reducedMotion -> Still
+            night -> Night
+            else -> Day
+        }
+    }
 }
+
+/** La nuit, le logo éclaire moins. */
+internal const val NIGHT_SYMBOL_ALPHA = 0.7f
 
 /** Le temps de prendre sa vitesse, et de la perdre. */
 private const val EASING_SECONDS = 0.35f

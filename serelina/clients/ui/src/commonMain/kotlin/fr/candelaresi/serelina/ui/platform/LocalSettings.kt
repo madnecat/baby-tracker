@@ -1,8 +1,8 @@
 package fr.candelaresi.serelina.ui.platform
 
 /**
- * De petits réglages gardés sur cet appareil : la langue choisie avant d'avoir un compte, l'annonce qu'on a fermée.
- * Jamais une donnée du foyer (un identifiant seul ne dit rien sans connexion), ni un secret (voir [TokenStore]).
+ * De petits réglages gardés sur cet appareil : la langue choisie avant d'avoir un compte, l'annonce qu'on a fermée,
+ * la plage de nuit. Jamais une donnée sur une personne (un identifiant seul ne dit rien sans connexion), ni un secret (voir [TokenStore]).
  */
 internal interface LocalSettings {
     fun read(key: String): String?
@@ -15,4 +15,7 @@ internal object SettingKeys {
 
     /** L'identifiant de la dernière personne affichée sur cet appareil. */
     const val DISPLAYED_PERSON = "displayed-person"
+
+    /** La dernière plage de nuit reçue, pour ouvrir l'app dans les bonnes couleurs. Vide après une déconnexion. */
+    const val NIGHT_RANGE = "night-range"
 }

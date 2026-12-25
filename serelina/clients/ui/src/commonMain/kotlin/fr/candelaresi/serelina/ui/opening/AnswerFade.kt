@@ -34,28 +34,37 @@ internal class AnswerFade(private val screen: GraphicsLayer) {
     private var before by mutableStateOf<ImageBitmap?>(null)
     private val opacity = Animatable(0f)
 
+    /** [screen] contient l'écran d'aujourd'hui, et pas celui d'un retour précédent. */
+    private var recorded = false
+
     /** La prochaine réponse arrivera en fondu. */
     fun expect() {
         expected = true
+        recorded = false
     }
 
-    /** L'image de l'écran avant la réponse, à prendre avant de l'afficher. Faux : rien à fondre. */
-    suspend fun keep(covered: Boolean): Boolean {
+    /** Prend l'image de l'écran, avant d'y mettre la réponse. Vrai : il y a une image à fondre. */
+    suspend fun captureBefore(covered: Boolean): Boolean {
         if (!expected) return false
-        if (!covered && screen.size.width > 0) before = screen.toImageBitmap()
+        before = if (!covered && recorded) screen.toImageBitmap() else null
         opacity.snapTo(1f)
         expected = false
         return before != null
     }
 
     suspend fun fadeOut() {
-        opacity.animateTo(0f, tween(FADE_MILLIS))
-        before = null
+        try {
+            opacity.animateTo(0f, tween(FADE_MILLIS))
+        } finally {
+            // Aussi quand l'app repart au milieu du fondu : l'ancienne image resterait posée sur l'écran.
+            before = null
+        }
     }
 
     val modifier = Modifier.drawWithContent {
         if (expected) {
             screen.record { this@drawWithContent.drawContent() }
+            recorded = true
             drawLayer(screen)
         } else {
             drawContent()
@@ -70,9 +79,12 @@ internal fun rememberAnswerFade(): AnswerFade {
     return remember(layer) { AnswerFade(layer) }
 }
 
-/** La valeur de [answers] à afficher, tant que l'app est visible. [covered] : la fleur cache l'écran, pas besoin de fondu. */
+/**
+ * La valeur de [answers] à afficher, tant que l'app est visible. Pas `collectAsStateWithLifecycle` : il faut prendre
+ * l'image de l'ancien écran avant d'afficher la réponse. [covered] : la fleur cache l'écran, pas besoin de fondu.
+ */
 @Composable
-internal fun <T> AnswerFade.shown(answers: StateFlow<T>, covered: () -> Boolean): T {
+internal fun <T> AnswerFade.collectWithFade(answers: StateFlow<T>, covered: () -> Boolean): T {
     var shown by remember(answers) { mutableStateOf(answers.value) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(this, answers, lifecycle) {
@@ -81,7 +93,7 @@ internal fun <T> AnswerFade.shown(answers: StateFlow<T>, covered: () -> Boolean)
                 answers.collect { answer ->
                     // La valeur déjà affichée, relue au retour : le fondu attend la suivante.
                     if (answer === shown) return@collect
-                    val fading = keep(covered())
+                    val fading = captureBefore(covered())
                     shown = answer
                     if (fading) launch { fadeOut() }
                 }

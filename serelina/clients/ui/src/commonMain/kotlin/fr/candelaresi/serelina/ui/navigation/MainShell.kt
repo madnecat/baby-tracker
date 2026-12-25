@@ -3,7 +3,6 @@ package fr.candelaresi.serelina.ui.navigation
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -25,14 +24,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import fr.candelaresi.serelina.ui.components.Appearing
 import fr.candelaresi.serelina.ui.components.ShownPerson
+import fr.candelaresi.serelina.ui.components.unreachable
 import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
@@ -44,7 +42,7 @@ import fr.candelaresi.serelina.ui.theme.Space
  * état : tourner la tablette ou redimensionner la fenêtre ne perd ni le défilement, ni la saisie en cours.
  *
  * [person] : la personne affichée. [tabs] : faux pour un aidant. [night] : la plage de nuit, où les barres s'effacent.
- * [note] : un mot posé sur le bas de l'écran, au-dessus de la barre d'onglets.
+ * [note] : un mot posé sur l'écran, au-dessus de la barre d'onglets ; en haut la nuit.
  */
 @Composable
 internal fun MainShell(
@@ -121,7 +119,15 @@ internal fun MainShell(
                     screen,
                 )
                 if (floatingLog) FloatingLogButton(layout.window, night, onLog)
-                note(Modifier.align(Alignment.BottomCenter).then(if (barBelow) Modifier else Modifier.windowInsetsPadding(barInsets.only(WindowInsetsSides.Bottom))))
+                note(
+                    when {
+                        // La nuit, le bas de l'écran est aux gros boutons.
+                        night -> Modifier.align(Alignment.TopCenter).windowInsetsPadding(barInsets.only(WindowInsetsSides.Top))
+                        barBelow -> Modifier.align(Alignment.BottomCenter)
+                        else -> Modifier.align(Alignment.BottomCenter).windowInsetsPadding(barInsets.only(WindowInsetsSides.Bottom))
+                            .padding(bottom = if (floatingLog) floatingLogSpace(layout.window) else 0.dp)
+                    },
+                )
             }
             if (layout.navigation == NavigationKind.TabBar) {
                 Appearing(reminders.ifEmpty { null }) {
@@ -152,10 +158,6 @@ private fun Modifier.contentInsets(navigation: NavigationKind, barBelow: Boolean
     return windowInsetsPadding(sides.only(WindowInsetsSides.Horizontal))
         .then(if (barBelow) Modifier.consumeWindowInsets(insets.only(WindowInsetsSides.Bottom)) else Modifier)
 }
-
-/** Sous un panneau qui l'assombrit, ni le lecteur d'écran ni la touche Tab ne doivent atteindre l'écran. */
-private fun Modifier.unreachable() =
-    clearAndSetSemantics {}.focusProperties { onEnter = { cancelFocusChange() } }.focusGroup()
 
 /** Sur Android, le retour depuis un autre onglet mène à Aujourd'hui avant de quitter l'app. Pas d'équivalent sur iPhone. */
 @Composable

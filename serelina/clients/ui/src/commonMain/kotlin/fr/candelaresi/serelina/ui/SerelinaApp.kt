@@ -22,12 +22,14 @@ import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.components.LocalTypingZone
 import fr.candelaresi.serelina.ui.components.TypingZone
 import fr.candelaresi.serelina.ui.components.endsTyping
+import fr.candelaresi.serelina.ui.components.unreachable
 import fr.candelaresi.serelina.ui.links.AppLink
 import fr.candelaresi.serelina.ui.live.FollowWhileVisible
 import fr.candelaresi.serelina.ui.navigation.entryDecorators
 import fr.candelaresi.serelina.ui.opening.LaunchGround
 import fr.candelaresi.serelina.ui.opening.Opening
 import fr.candelaresi.serelina.ui.opening.OpeningCover
+import fr.candelaresi.serelina.ui.opening.symbolExit
 import fr.candelaresi.serelina.ui.opening.uncoverMillis
 import fr.candelaresi.serelina.ui.platform.AppLanguage
 import fr.candelaresi.serelina.ui.platform.AppPlatform
@@ -37,7 +39,6 @@ import fr.candelaresi.serelina.ui.platform.currentLanguage
 import fr.candelaresi.serelina.ui.platform.provideLanguage
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme
 import fr.candelaresi.serelina.ui.theme.ThemeMode
-import fr.candelaresi.serelina.ui.time.isUsuallyNightHere
 import fr.candelaresi.serelina.ui.welcome.LanguageChoice
 import fr.candelaresi.serelina.ui.welcome.OpeningScreen
 
@@ -69,31 +70,47 @@ fun SerelinaApp(
     // Les onglets disent eux-mêmes quand leur première réponse est là.
     val waiting = !open || (opening.starting && stack.current == Area.Main)
     LaunchedEffect(waiting) { if (!waiting) opening.screenReady() }
-    val nightOpening = remember { isUsuallyNightHere() }
+    val nightOpening = remember { app.night.isNight() }
     val cover = opening.cover
     val bars = when {
         cover != null -> SystemBars.of(cover.colors.isDark)
-        waiting && nightOpening -> SystemBars.of(darkTheme = true)
-        waiting || stack.current == Area.Welcome -> SystemBars.Welcome
-        night && stack.current.hasTabs -> SystemBars.of(ThemeMode.Night.colors.isDark)
-        else -> SystemBars.of(mode.colors.isDark)
+        waiting -> if (nightOpening) SystemBars.of(darkTheme = true) else SystemBars.Welcome
+        else -> barsOf(stack.current, mode, night)
     }
     LaunchedEffect(bars) { onSystemBars(bars) }
 
     WithLanguage(platform.settings) { language ->
         if (open) {
-            NavDisplay(stack.areas, entryDecorators = entryDecorators(), onBack = { stack.back() }) { area ->
-                NavEntry(area) { AreaContent(it, AreaScope(app, platform, stack, opening, known.me, language, mode, { mode = it }, { night = it })) }
+            Box(if (waiting || cover != null) Modifier.unreachable() else Modifier) {
+                NavDisplay(stack.areas, entryDecorators = entryDecorators(), onBack = { stack.back() }) { area ->
+                    NavEntry(area) { AreaContent(it, AreaScope(app, platform, stack, opening, known.me, language, mode, { mode = it }, { night = it })) }
+                }
             }
         }
-        val reducedMotion = platform.device.reducedMotion
         AnimatedVisibility(waiting, enter = EnterTransition.None, exit = fadeOut(tween(uncoverMillis(nightOpening)))) {
-            val openShowcase = { stack.open(Area.Showcase) }.takeIf { platform.testBuild }
-            SerelinaTheme { OpeningScreen(known.problem, { app.session.refresh() }, nightOpening, leaving = !waiting, reducedMotion, openShowcase) }
+            val reducedMotion = remember { platform.device.reducedMotion }
+            SerelinaTheme {
+                OpeningScreen(
+                    known.problem,
+                    { app.session.refresh() },
+                    night = nightOpening,
+                    leaving = !waiting,
+                    reducedMotion = reducedMotion,
+                    onLogoLongPress = { stack.open(Area.Showcase) }.takeIf { platform.testBuild },
+                    // L'écran de bienvenue a la même marque au même endroit : elle y reste.
+                    markModifier = if (stack.current == Area.Welcome) Modifier else Modifier.animateEnterExit(EnterTransition.None, symbolExit(nightOpening, reducedMotion)),
+                )
+            }
             LaunchGround()
         }
-        OpeningCover(opening, reducedMotion)
+        OpeningCover(opening, reducedMotion = { platform.device.reducedMotion })
     }
+}
+
+private fun barsOf(area: Area, mode: ThemeMode, night: Boolean) = when {
+    area == Area.Welcome -> SystemBars.Welcome
+    night && area.hasTabs -> SystemBars.of(ThemeMode.Night.colors.isDark)
+    else -> SystemBars.of(mode.colors.isDark)
 }
 
 /** La langue choisie sur l'écran de bienvenue, sinon celle de l'appareil. */

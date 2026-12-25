@@ -113,6 +113,7 @@ Une icône seulement si elle distingue (pas d'icône répétée sur trois bouton
 - **Frises** : 24 h glissante avec légende compacte ; Journal jour / semaine / mois.
 - **Graphiques** : barres fines, extrémité arrondie de 4, quadrillage discret, moyenne en pointillé texte-2, bulle à l'appui ; un seul axe ; textes en couleur de texte.
 - **Feuilles** (téléphone) : montent du bas, rayon 28, poignée, fond assombri ; en sombre, la feuille est Nuit et son contenu suit la règle des cartes. Panneau à droite en tablette et web.
+- **Mot posé sur l'écran** (« Mise à jour… ») : pilule de 44 centrée, Indigo plein en clair ; en sombre et la nuit, couleur de carte avec un filet. Sans rond d'attente.
 - **Valeur pré-remplie** : toujours dire d'où elle vient.
 - **Navigation** : barre d'onglets (5 colonnes, 12 de marge, actif en couleur de texte Semibold, inactifs texte-3), rail, barre latérale (actif : voile de la couleur du texte à 12 %). Un libellé d'onglet trop long pour sa colonne rétrécit un peu, il n'est jamais coupé (« Aujourd'hui » à 320 de large).
 

@@ -9,7 +9,6 @@ import fr.candelaresi.serelina.ui.journal.JournalSession
 import fr.candelaresi.serelina.ui.navigation.Panel
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
 import fr.candelaresi.serelina.ui.time.HouseholdClock
-import fr.candelaresi.serelina.ui.time.isUsuallyNight
 import fr.candelaresi.serelina.ui.today.BirthSending
 import fr.candelaresi.serelina.ui.today.TodayActions
 import fr.candelaresi.serelina.ui.today.TodayState
@@ -31,14 +30,13 @@ internal class MainData(
     val birth: BirthSending = BirthSending(),
     /** À dire dès qu'aucune feuille n'est ouverte : un envoi raté après la fermeture de la sienne. */
     val unseen: Panel? = null,
+    /** Fait-il nuit, tant qu'Aujourd'hui n'a pas répondu : à 3 h du matin, une seconde d'écran clair éblouit. */
+    val nightBeforeAnswer: Boolean = false,
 ) {
     val hasTabs get() = people.caregiver == null
 
-    /**
-     * La plage de nuit, dans tous les onglets. Avant la première réponse, on la devine : à 3 h du matin, une seconde
-     * d'écran clair éblouit.
-     */
-    val night: Boolean get() = if (today.today != null) today.night else person.isChild && !person.isExpected && isUsuallyNight(clock.local(clock.now()).hour)
+    /** La plage de nuit, dans tous les onglets. */
+    val night: Boolean get() = if (today.today != null) today.night else person.isBorn && nightBeforeAnswer
 }
 
 /** Ce que les onglets changent. */

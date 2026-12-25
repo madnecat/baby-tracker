@@ -33,9 +33,22 @@ class OpeningTest {
     }
 
     @Test
-    fun la_fleur_ne_vient_qu_apres_une_longue_absence() {
+    fun une_absence_est_longue_a_partir_de_30_minutes() {
         assertFalse(opening.isLong(29.minutes))
         assertTrue(opening.isLong(30.minutes))
+        assertTrue(Opening.of(starting = false, testBuild = true).isLong(1.minutes))
+    }
+
+    @Test
+    fun un_ancien_retour_n_eteint_pas_la_fleur_du_suivant() = runTest {
+        returnWith(answerAfter = 1.seconds)
+        after(900.milliseconds)
+        returnWith(answerAfter = 5.seconds)
+        after(1.seconds)
+        assertTrue(opening.covered)
+        after(COVERED_AT_MOST - 1.seconds)
+        assertFalse(opening.covered)
+        assertTrue(opening.updating)
     }
 
     @Test

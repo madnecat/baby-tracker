@@ -19,7 +19,7 @@ import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
 import fr.candelaresi.serelina.ui.opening.rememberAnswerFade
-import fr.candelaresi.serelina.ui.opening.shown
+import fr.candelaresi.serelina.ui.opening.collectWithFade
 import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
 import fr.candelaresi.serelina.ui.resources.language
 import fr.candelaresi.serelina.ui.time.timeZones
@@ -53,20 +53,22 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
     val announcement = viewModel(key = "announcement/${scope.language.current.code}") {
         AnnouncementModel(app.api, scope.platform.settings, scope.language.current)
     }
+    if (household.role == "parent") viewModel(key = "night/$account") { NightRangeModel(app.api, app.live, app.night, household.id) }
     val opening = scope.opening
     val fade = rememberAnswerFade()
-    val answer = fade.shown(today.today, covered = { opening.covered })
+    val answer = fade.collectWithFade(today.today, covered = { opening.covered })
     val coroutines = rememberCoroutineScope()
 
     RefreshWhileVisible(today)
     OpeningWhileLoading(opening, today)
-    OpeningOnReturn(opening, today, fade, child = person.isChild && !person.isExpected, scope.mode, busy = { navigator.panel != null })
+    OpeningOnReturn(opening, today, fade, app.night, person.isBorn, scope.mode, writing = { navigator.writing })
     Box(fade.modifier) {
         MainScreen(
             MainData(
                 people = people,
                 person = person,
-                today = TodayState(answer.value, answer.problem, today.refused),
+                // Pendant une nouvelle tentative, l'échec d'avant ne compte plus : « Mise à jour… » le remplace.
+                today = TodayState(answer.value, answer.problem.takeUnless { opening.updating }, today.refused),
                 log = connectedLog(app, account, household, noted) { unseen.panel = it },
                 journal = connectedJournal(app, account, household, person),
                 clock = today.clock,
@@ -75,6 +77,7 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
                 cardsProblem = display.problem,
                 birth = BirthSending(birth.sending, birth.problem),
                 unseen = unseen.panel,
+                nightBeforeAnswer = app.night.isNight(today.clock),
             ),
             MainActions(
                 today = today,

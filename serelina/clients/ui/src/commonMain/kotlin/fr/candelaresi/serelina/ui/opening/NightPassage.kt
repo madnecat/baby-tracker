@@ -16,7 +16,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import kotlinx.coroutines.delay
 
 // Une seconde en tout : le contenu s'efface, le fond change, le nouveau contenu apparaît. Jamais les deux mélangés.
 private const val CONTENT_OUT_MILLIS = 400
@@ -41,7 +40,8 @@ internal class NightPassage(night: Boolean) {
         if (night != this.night) {
             opacity.animateTo(0f, tween(CONTENT_OUT_MILLIS))
             this.night = night
-            delay(PAUSE_MILLIS.toLong())
+            // Une animation plutôt qu'une attente : sans animations, Android la saute avec les autres.
+            opacity.animateTo(0f, tween(PAUSE_MILLIS))
         }
         // Aussi quand le précédent passage a été interrompu.
         opacity.animateTo(1f, tween(CONTENT_IN_MILLIS))
@@ -55,13 +55,13 @@ internal class NightPassage(night: Boolean) {
 }
 
 /**
- * [night] : ce que dit le serveur. [wait] : une feuille est ouverte, on ne change rien autour d'elle. [covered] : la
+ * [night] : ce que dit le serveur pour [personId] ; changer de personne n'est pas un passage. [wait] : une feuille est ouverte, on ne change rien autour d'elle. [covered] : la
  * fleur cache l'écran, le changement n'a pas à se voir.
  */
 @Composable
-internal fun rememberNightPassage(night: Boolean, wait: Boolean, covered: Boolean): NightPassage {
-    val passage = remember { NightPassage(night) }
-    LaunchedEffect(night, wait, covered) {
+internal fun rememberNightPassage(personId: String, night: Boolean, wait: Boolean, covered: Boolean): NightPassage {
+    val passage = remember(personId) { NightPassage(night) }
+    LaunchedEffect(passage, night, wait, covered) {
         when {
             covered -> passage.jumpTo(night)
             // Un passage commencé finit : la feuille s'est ouverte pendant ce temps.

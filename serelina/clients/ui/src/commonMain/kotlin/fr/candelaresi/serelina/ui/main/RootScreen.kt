@@ -15,22 +15,27 @@ import fr.candelaresi.serelina.ui.nochild.NoChildToday
 import fr.candelaresi.serelina.ui.nochild.NoChildTrends
 import fr.candelaresi.serelina.ui.provisional.HouseholdScreen
 import fr.candelaresi.serelina.ui.provisional.TrendsScreen
-import fr.candelaresi.serelina.ui.provisional.asAtNight
 import fr.candelaresi.serelina.ui.today.TodayDoors
 import fr.candelaresi.serelina.ui.today.TodayPerson
 import fr.candelaresi.serelina.ui.today.TodayScreen
 import fr.candelaresi.serelina.ui.today.TodayState
 
-/** Le premier écran de chaque onglet. [dayToday] : la réponse à montrer de jour. */
+/** Le premier écran de chaque onglet. [today] : la réponse à montrer, de jour ou de nuit. */
 @Composable
-internal fun RootScreen(tab: Tab, navigator: Navigator, data: MainData, actions: MainActions, journal: JournalPlace, night: Boolean, dayToday: TodayState, onJournal: (JournalPlace) -> Unit, banner: @Composable () -> Unit) {
+internal fun RootScreen(
+    tab: Tab,
+    navigator: Navigator,
+    data: MainData,
+    today: TodayState,
+    actions: MainActions,
+    journal: JournalPlace,
+    night: Boolean,
+    onJournal: (JournalPlace) -> Unit,
+    banner: @Composable () -> Unit,
+) {
     if (data.people.children.isEmpty() && tab != Tab.Household) return NoChildTab(tab, data, actions)
     when (tab) {
-        Tab.Today -> {
-            val child = data.person.isChild && !data.person.isExpected
-            val today = if (night && child) data.today.asAtNight(data.clock) else dayToday
-            TodayScreen(todayPerson(data), today, actions.today, todayDoors(navigator, data, onJournal), night && child, banner)
-        }
+        Tab.Today -> TodayScreen(todayPerson(data), today, actions.today, todayDoors(navigator, data, onJournal), night && data.person.isBorn, banner)
         Tab.Journal -> JournalScreen(navigator, data.journal, journal, onJournal)
         Tab.Trends -> TrendsScreen()
         Tab.Household -> HouseholdScreen(navigator)
@@ -53,7 +58,7 @@ private fun todayPerson(data: MainData) = with(data.person) {
 /** Un aidant n'a que cet écran : ses cartes ne mènent nulle part. Les poches viennent avec C-209 (Foyer et congélateur). */
 private fun todayDoors(navigator: Navigator, data: MainData, onJournal: (JournalPlace) -> Unit): TodayDoors {
     fun to(tab: Tab) = if (data.hasTabs) ({ navigator.select(tab) }) else null
-    val editable = data.hasTabs && data.person.isChild && !data.person.isExpected
+    val editable = data.hasTabs && data.person.isBorn
     return TodayDoors(
         onLog = { navigator.openPanel(Panel.Log()) },
         onBottle = { navigator.openPanel(Panel.Entry(EventKind.Bottle, data.person.id)) },

@@ -66,6 +66,7 @@ internal class Opening(starting: Boolean, private val longAbsence: Duration = LO
     suspend fun coverWhile(theme: ThemeMode, refresh: suspend () -> Unit) = coroutineScope {
         val skip = CompletableDeferred<Unit>()
         skipped = skip
+        updating = false
         cover = theme
         try {
             val refreshed = async { refresh() }
@@ -79,14 +80,19 @@ internal class Opening(starting: Boolean, private val longAbsence: Duration = LO
                     skip.onAwait {}
                 }
             }
-            updating = refreshed.isActive
-            cover = null
+            uncover(skip, updating = refreshed.isActive)
             refreshed.await()
             seenLongEnough.cancel()
         } finally {
-            cover = null
-            updating = false
+            uncover(skip, updating = false)
         }
+    }
+
+    /** Un nouveau retour a pu remettre la fleur avant la fin du précédent ([skip] n'est plus le sien) : c'est la sienne. */
+    private fun uncover(skip: CompletableDeferred<Unit>, updating: Boolean) {
+        if (skipped !== skip) return
+        cover = null
+        this.updating = updating
     }
 
     companion object {

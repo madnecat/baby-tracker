@@ -13,13 +13,14 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class NightPassageTest {
+    private var person by mutableStateOf("ilona")
     private var night by mutableStateOf(false)
     private var sheetOpen by mutableStateOf(false)
     private var covered by mutableStateOf(false)
     private lateinit var passage: NightPassage
 
     private fun ComposeUiTest.show() {
-        setContent { passage = rememberNightPassage(night, sheetOpen, covered) }
+        setContent { passage = rememberNightPassage(person, night, sheetOpen, covered) }
         waitForIdle()
         mainClock.autoAdvance = false
     }
@@ -48,6 +49,27 @@ class NightPassageTest {
         assertEquals(1f, passage.contentAlpha)
         sheetOpen = false
         mainClock.advanceTimeBy(1500)
+        assertTrue(passage.night)
+        assertEquals(1f, passage.contentAlpha)
+    }
+
+    @Test
+    fun un_passage_commence_finit_meme_si_une_feuille_s_ouvre() = runComposeUiTest {
+        show()
+        night = true
+        mainClock.advanceTimeBy(200)
+        sheetOpen = true
+        mainClock.advanceTimeBy(1500)
+        assertTrue(passage.night)
+        assertEquals(1f, passage.contentAlpha)
+    }
+
+    @Test
+    fun changer_de_personne_n_est_pas_un_passage() = runComposeUiTest {
+        show()
+        person = "camille"
+        night = true
+        mainClock.advanceTimeBy(50)
         assertTrue(passage.night)
         assertEquals(1f, passage.contentAlpha)
     }
