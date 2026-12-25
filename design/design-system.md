@@ -120,4 +120,4 @@ Une icône seulement si elle distingue (pas d'icône répétée sur trois bouton
 
 ## 6. Logo
 
-Le logo n'apparaît pas dans l'interface au quotidien (règle d'Apple) : bienvenue, À propos, barre latérale du web, site, icône d'app. Le + reste un +. Fichiers dans `assets/svg/`.
+Le logo n'apparaît pas dans l'interface au quotidien (règle d'Apple) : ouverture de l'app (la fleur et les points tournent en sens inverse, `decisions.md`, « Ouverture de l'app »), bienvenue, À propos, barre latérale du web, site, icône d'app. Le + reste un +. Fichiers dans `assets/svg/`.

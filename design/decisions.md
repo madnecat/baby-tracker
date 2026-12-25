@@ -64,6 +64,19 @@
 - (C-205) Congélateur vidé à l'instant par un aidant : « Aucune poche », avec « Annuler » tant que c'est possible.
 - (C-205) L'app rouvre sur la dernière personne affichée sur cet appareil.
 
+## Ouverture de l'app
+
+Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo tourne dans un sens, les points dans l'autre.
+
+- **App lancée** : l'écran de marque, dont la fleur tourne, jusqu'à la première réponse. L'écran de lancement du téléphone reste un Indigo uni, sans logo (règle d'Apple).
+- **Retour après 30 min ou plus** : la fleur, sur le fond de l'écran (pas le dégradé, qui ferait passer du clair au foncé puis au clair), pendant qu'Aujourd'hui se met à jour derrière. De 0,8 s, pour ne pas clignoter, à 2,5 s. Un appui la passe. 30 min est notre choix : ni Apple ni Google ne donnent de durée.
+- **Retour plus rapide** : pas de fleur. La première réponse arrive en fondu.
+- **Réseau lent** : après 2,5 s, l'ancien écran avec « Mise à jour… » au-dessus de la barre d'onglets, puis le nouveau en fondu. **Sans réseau** : la fleur n'attend pas, l'ancien écran dit « Pas de connexion · à jour à … ».
+- **Une feuille est ouverte** : pas de fleur, une saisie commencée ne se cache pas.
+- **La nuit** : fond Nuit, logo atténué, plus lent, départ plus doux. Quand l'app ne sait pas encore si c'est la nuit, elle choisit le sombre.
+- **Passage nuit / jour, app ouverte** : en une seconde, le contenu s'efface, le fond change, le nouveau contenu apparaît ; les deux écrans ne se mélangent pas. Il attend qu'une feuille ouverte se ferme.
+- **« Réduire les animations »** (réglage du téléphone) : le logo est immobile, seuls restent les fondus.
+
 ## Journal
 
 - Trois zooms : jour, semaine, mois. Jours de minuit à minuit, trait du « maintenant ».

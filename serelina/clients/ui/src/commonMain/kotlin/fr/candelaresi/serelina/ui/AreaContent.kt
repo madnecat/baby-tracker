@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.candelaresi.serelina.contract.MeResponse
 import fr.candelaresi.serelina.ui.api.with
+import fr.candelaresi.serelina.ui.opening.Opening
 import fr.candelaresi.serelina.ui.platform.AppPlatform
 import fr.candelaresi.serelina.ui.showcase.SampleMain
 import fr.candelaresi.serelina.ui.showcase.ShowcaseScreen
@@ -19,6 +20,7 @@ internal class AreaScope(
     val app: AppModel,
     val platform: AppPlatform,
     val stack: AreaStack,
+    val opening: Opening,
     val me: MeResponse?,
     val language: LanguageChoice,
     val mode: ThemeMode,

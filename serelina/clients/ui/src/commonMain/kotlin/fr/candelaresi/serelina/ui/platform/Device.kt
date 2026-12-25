@@ -16,6 +16,9 @@ internal interface Device {
     fun share(text: String)
 
     fun copy(text: String)
+
+    /** « Réduire les animations », dans les réglages du système. Relu à chaque usage : on peut le changer en cours de route. */
+    val reducedMotion: Boolean
 }
 
 /** Une messagerie, ou le sélecteur du système là où il en a un. [open] montre la boîte de réception. */

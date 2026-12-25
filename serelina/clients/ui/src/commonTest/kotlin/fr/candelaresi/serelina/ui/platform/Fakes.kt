@@ -20,6 +20,7 @@ internal class FakeDevice(
 
     override fun mailApps() = installed
     override val canScan = true
+    override val reducedMotion = false
     override suspend fun scanQrCode() = scanned
     override fun share(text: String) {
         shared += text

@@ -18,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.theme.BRAND_SLATE_UNTIL
 import fr.candelaresi.serelina.ui.theme.BrandColors
@@ -29,11 +31,12 @@ import fr.candelaresi.serelina.ui.theme.brandGradient
 /**
  * Le dégradé de marque sur tout l'écran, et [content] au milieu, en Crème. Le même en thème clair et sombre.
  *
- * [slateUntil] : jusqu'où descend l'Ardoise avant le Sable (`brandGradient`).
+ * [slateUntil] : jusqu'où descend l'Ardoise avant le Sable (`brandGradient`). [night] : le fond Nuit à la place, pour
+ * une ouverture en pleine nuit.
  */
 @Composable
-internal fun BrandScreen(slateUntil: Float = BRAND_SLATE_UNTIL, content: @Composable ColumnScope.() -> Unit) =
-    BoxWithConstraints(Modifier.fillMaxSize().background(brandGradient(slateUntil)).safeDrawingPadding()) {
+internal fun BrandScreen(slateUntil: Float = BRAND_SLATE_UNTIL, night: Boolean = false, content: @Composable ColumnScope.() -> Unit) =
+    BoxWithConstraints(Modifier.fillMaxSize().background(brandGround(slateUntil, night)).safeDrawingPadding()) {
         val visible = maxHeight
         CompositionLocalProvider(LocalContentColor provides BrandColors.Cream) {
             Column(
@@ -50,14 +53,15 @@ private const val PHONE_SLATE_UNTIL = 0.5f
 
 /**
  * La marque sur un téléphone : [mark] au milieu de la place libre, [bottom] sous le pouce, et [top] pour une annonce.
- * L'ouverture et Bienvenue le partagent : la marque ne bouge pas de l'une à l'autre.
+ * L'ouverture et Bienvenue le partagent : la marque ne bouge pas de l'une à l'autre. [night] : comme [BrandScreen].
  */
 @Composable
 internal fun PhoneBrandScreen(
+    night: Boolean = false,
     top: @Composable () -> Unit = {},
     mark: @Composable ColumnScope.() -> Unit,
     bottom: @Composable ColumnScope.() -> Unit,
-) = BoxWithConstraints(Modifier.fillMaxSize().background(brandGradient(PHONE_SLATE_UNTIL)).safeDrawingPadding()) {
+) = BoxWithConstraints(Modifier.fillMaxSize().background(brandGround(PHONE_SLATE_UNTIL, night)).safeDrawingPadding()) {
     val visible = maxHeight
     CompositionLocalProvider(LocalContentColor provides BrandColors.Cream) {
         Column(
@@ -78,6 +82,8 @@ internal fun PhoneBrandScreen(
         }
     }
 }
+
+private fun brandGround(slateUntil: Float, night: Boolean): Brush = if (night) SolidColor(BrandColors.Night) else brandGradient(slateUntil)
 
 /** La hauteur des portes de Bienvenue. */
 private val DoorsHeight = 230.dp

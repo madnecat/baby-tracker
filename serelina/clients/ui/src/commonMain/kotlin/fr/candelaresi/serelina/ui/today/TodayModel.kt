@@ -83,6 +83,9 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
         }
     }
 
+    /** Relit Aujourd'hui, et attend la réponse ou l'échec. Au retour dans l'app, sans attendre que le temps réel se reconnecte. */
+    suspend fun refresh() = answer.refresh()
+
     /** L'heure à écrire dans une saisie, jamais en avance sur le serveur. */
     fun exactNow(): Instant = exactClock.now()
 

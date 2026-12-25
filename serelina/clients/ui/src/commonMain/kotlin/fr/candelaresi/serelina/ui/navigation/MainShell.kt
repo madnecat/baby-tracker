@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusProperties
@@ -43,6 +44,7 @@ import fr.candelaresi.serelina.ui.theme.Space
  * état : tourner la tablette ou redimensionner la fenêtre ne perd ni le défilement, ni la saisie en cours.
  *
  * [person] : la personne affichée. [tabs] : faux pour un aidant. [night] : la plage de nuit, où les barres s'effacent.
+ * [note] : un mot posé sur le bas de l'écran, au-dessus de la barre d'onglets.
  */
 @Composable
 internal fun MainShell(
@@ -53,6 +55,7 @@ internal fun MainShell(
     timers: List<RunningTimer> = emptyList(),
     onStopTimer: (RunningTimer) -> Unit = {},
     night: Boolean = false,
+    note: @Composable (Modifier) -> Unit = {},
     screen: @Composable (Screen) -> Unit,
 ) = BoxWithConstraints(Modifier.fillMaxSize().background(Serelina.surface.background)) {
     val layout = AppLayout(maxWidth, tabs)
@@ -118,6 +121,7 @@ internal fun MainShell(
                     screen,
                 )
                 if (floatingLog) FloatingLogButton(layout.window, night, onLog)
+                note(Modifier.align(Alignment.BottomCenter).then(if (barBelow) Modifier else Modifier.windowInsetsPadding(barInsets.only(WindowInsetsSides.Bottom))))
             }
             if (layout.navigation == NavigationKind.TabBar) {
                 Appearing(reminders.ifEmpty { null }) {

@@ -9,6 +9,7 @@ import fr.candelaresi.serelina.ui.journal.JournalSession
 import fr.candelaresi.serelina.ui.navigation.Panel
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
 import fr.candelaresi.serelina.ui.time.HouseholdClock
+import fr.candelaresi.serelina.ui.time.isUsuallyNight
 import fr.candelaresi.serelina.ui.today.BirthSending
 import fr.candelaresi.serelina.ui.today.TodayActions
 import fr.candelaresi.serelina.ui.today.TodayState
@@ -39,9 +40,6 @@ internal class MainData(
      */
     val night: Boolean get() = if (today.today != null) today.night else person.isChild && !person.isExpected && isUsuallyNight(clock.local(clock.now()).hour)
 }
-
-/** De 21 h à 6 h : une supposition, la plage du foyer vient avec la première réponse. */
-internal fun isUsuallyNight(hour: Int) = hour >= 21 || hour < 6
 
 /** Ce que les onglets changent. */
 internal class MainActions(

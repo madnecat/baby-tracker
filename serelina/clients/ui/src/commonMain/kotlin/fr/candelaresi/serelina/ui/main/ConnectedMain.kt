@@ -1,13 +1,12 @@
 package fr.candelaresi.serelina.ui.main
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.candelaresi.serelina.contract.MeHousehold
@@ -19,6 +18,8 @@ import fr.candelaresi.serelina.ui.api.PersonKey
 import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
+import fr.candelaresi.serelina.ui.opening.rememberAnswerFade
+import fr.candelaresi.serelina.ui.opening.shown
 import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
 import fr.candelaresi.serelina.ui.resources.language
 import fr.candelaresi.serelina.ui.time.timeZones
@@ -52,43 +53,50 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
     val announcement = viewModel(key = "announcement/${scope.language.current.code}") {
         AnnouncementModel(app.api, scope.platform.settings, scope.language.current)
     }
-    val answer by today.today.collectAsStateWithLifecycle()
+    val opening = scope.opening
+    val fade = rememberAnswerFade()
+    val answer = fade.shown(today.today, covered = { opening.covered })
     val coroutines = rememberCoroutineScope()
 
     RefreshWhileVisible(today)
-    MainScreen(
-        MainData(
-            people = people,
-            person = person,
-            today = TodayState(answer.value, answer.problem, today.refused),
-            log = connectedLog(app, account, household, noted) { unseen.panel = it },
-            journal = connectedJournal(app, account, household, person),
-            clock = today.clock,
-            units = Units.of(me.units),
-            cards = display.cards,
-            cardsProblem = display.problem,
-            birth = BirthSending(birth.sending, birth.problem),
-            unseen = unseen.panel,
-        ),
-        MainActions(
-            today = today,
-            onPerson = display::show,
-            onCards = { display.change(it, onSaved = today::retry) },
-            onRetryCards = display::load,
-            onBirth = birth::save,
-            noChild = NoChildActions(
-                canManage = household.role == "parent",
-                onAddChild = { scope.stack.open(Area.Child(firstSteps = false)) },
-                onJoin = { scope.stack.open(Area.Join) },
-                onInvite = { scope.stack.open(Area.Invite(firstSteps = false)) },
+    OpeningWhileLoading(opening, today)
+    OpeningOnReturn(opening, today, fade, child = person.isChild && !person.isExpected, scope.mode, busy = { navigator.panel != null })
+    Box(fade.modifier) {
+        MainScreen(
+            MainData(
+                people = people,
+                person = person,
+                today = TodayState(answer.value, answer.problem, today.refused),
+                log = connectedLog(app, account, household, noted) { unseen.panel = it },
+                journal = connectedJournal(app, account, household, person),
+                clock = today.clock,
+                units = Units.of(me.units),
+                cards = display.cards,
+                cardsProblem = display.problem,
+                birth = BirthSending(birth.sending, birth.problem),
+                unseen = unseen.panel,
             ),
-            onUnseenShown = { unseen.panel = null },
-        ),
-        scope.mode,
-        ProvisionalSettings(scope.mode, scope.onMode, onQuit = { coroutines.launch { app.session.logout() } }),
-        scope.onNight,
-        navigator,
-    ) { AnnouncementBanner(announcement.announcement, announcement::close) }
+            MainActions(
+                today = today,
+                onPerson = display::show,
+                onCards = { display.change(it, onSaved = today::retry) },
+                onRetryCards = display::load,
+                onBirth = birth::save,
+                noChild = NoChildActions(
+                    canManage = household.role == "parent",
+                    onAddChild = { scope.stack.open(Area.Child(firstSteps = false)) },
+                    onJoin = { scope.stack.open(Area.Join) },
+                    onInvite = { scope.stack.open(Area.Invite(firstSteps = false)) },
+                ),
+                onUnseenShown = { unseen.panel = null },
+            ),
+            scope.mode,
+            ProvisionalSettings(scope.mode, scope.onMode, onQuit = { coroutines.launch { app.session.logout() } }),
+            scope.onNight,
+            navigator,
+            opening,
+        ) { AnnouncementBanner(announcement.announcement, announcement::close) }
+    }
 }
 
 /** Un seul modèle par personne, qu'on l'affiche ou qu'on note pour elle. */

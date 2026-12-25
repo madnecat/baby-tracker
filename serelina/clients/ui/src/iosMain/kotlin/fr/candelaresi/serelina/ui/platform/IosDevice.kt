@@ -11,6 +11,7 @@ import platform.AVFoundation.AVMediaTypeVideo
 import platform.AVFoundation.requestAccessForMediaType
 import platform.CoreGraphics.CGRectMake
 import platform.Foundation.NSUserDefaults
+import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIModalPresentationFullScreen
@@ -54,6 +55,8 @@ internal class IosDevice : Device {
     override fun copy(text: String) {
         UIPasteboard.generalPasteboard.string = text
     }
+
+    override val reducedMotion get() = UIAccessibilityIsReduceMotionEnabled()
 }
 
 /** L'écran affiché, sur lequel en présenter un autre. */
