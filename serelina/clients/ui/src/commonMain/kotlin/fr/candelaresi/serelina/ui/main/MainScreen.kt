@@ -41,6 +41,7 @@ import fr.candelaresi.serelina.ui.provisional.MemberScreen
 import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
 import fr.candelaresi.serelina.ui.provisional.SettingsScreen
 import fr.candelaresi.serelina.ui.provisional.TrendsScreen
+import fr.candelaresi.serelina.ui.provisional.asAtNight
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme
 import fr.candelaresi.serelina.ui.theme.ThemeMode
 import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
@@ -71,7 +72,8 @@ internal fun MainScreen(
     navigator: Navigator = rememberNavigator(),
     banner: @Composable () -> Unit = {},
 ) {
-    val night = data.night
+    // Aussi quand on choisit « Nuit » dans les Réglages provisoires, pour l'essayer à toute heure.
+    val night = data.night || mode == ThemeMode.Night
     LaunchedEffect(night) { onNight(night) }
     CompositionLocalProvider(LocalHouseholdClock provides data.clock, LocalUnits provides data.units) {
         SerelinaTheme(if (night) ThemeMode.Night else mode) {
@@ -106,7 +108,7 @@ internal fun MainScreen(
                 night = night,
             ) { screen ->
                 when (screen) {
-                    is Screen.Root -> RootScreen(screen.tab, navigator, data, actions, journal, { place = it }, banner)
+                    is Screen.Root -> RootScreen(screen.tab, navigator, data, actions, journal, night, { place = it }, banner)
                     Screen.EditCards -> EditCardsScreen(data.cards, data.cardsProblem, actions.onCards, actions.onRetryCards) { navigator.back(screen) }
                     is Screen.JournalEntry -> EntryScreen(screen.eventId, navigator, data.journal, journal)
                     is Screen.JournalHours -> HoursScreen(screen.eventId, navigator, data.journal, journal)
@@ -123,10 +125,14 @@ internal fun MainScreen(
 private val ASK_FEED_FOR = 10.minutes
 
 @Composable
-private fun RootScreen(tab: Tab, navigator: Navigator, data: MainData, actions: MainActions, journal: JournalPlace, onJournal: (JournalPlace) -> Unit, banner: @Composable () -> Unit) {
+private fun RootScreen(tab: Tab, navigator: Navigator, data: MainData, actions: MainActions, journal: JournalPlace, night: Boolean, onJournal: (JournalPlace) -> Unit, banner: @Composable () -> Unit) {
     if (data.people.children.isEmpty() && tab != Tab.Household) return NoChildTab(tab, data, actions)
     when (tab) {
-        Tab.Today -> TodayScreen(todayPerson(data), data.today, actions.today, todayDoors(navigator, data, onJournal), data.night, banner)
+        Tab.Today -> {
+            val child = data.person.isChild && !data.person.isExpected
+            val today = if (night && child) data.today.asAtNight(data.clock) else data.today
+            TodayScreen(todayPerson(data), today, actions.today, todayDoors(navigator, data, onJournal), night && child, banner)
+        }
         Tab.Journal -> JournalScreen(navigator, data.journal, journal, onJournal)
         Tab.Trends -> TrendsScreen()
         Tab.Household -> HouseholdScreen(navigator)

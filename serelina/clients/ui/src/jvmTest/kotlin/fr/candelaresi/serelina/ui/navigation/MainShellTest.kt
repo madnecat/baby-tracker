@@ -129,6 +129,29 @@ class MainShellTest : ModelTest() {
     }
 
     @Test
+    fun sur_telephone_les_reglages_cachent_la_barre_d_onglets_et_le_retour_la_ramene() = onLargeWindow {
+        show(Phone)
+        tab("Journal", "Journal").performClick()
+        openSettings()
+        tab("Tendances", "Trends").assertDoesNotExist()
+        back()
+        tab("Tendances", "Trends").assertIsDisplayed()
+        journalList().assertExists()
+    }
+
+    @Test
+    fun quitter_les_reglages_par_le_rail_ne_les_rouvre_pas_en_revenant() = onLargeWindow {
+        show(Tablet)
+        tab("Journal", "Journal").performClick()
+        openSettings()
+        onNodeWithText("Apparence").assertExists()
+        tab("Tendances", "Trends").performClick()
+        tab("Journal", "Journal").performClick()
+        onNodeWithText("Apparence").assertDoesNotExist()
+        journalList().assertExists()
+    }
+
+    @Test
     fun ouvrir_un_pliant_met_le_detail_a_cote_de_la_liste_sans_rien_perdre() = onLargeWindow {
         show(Phone)
         openJournalEntry()
@@ -190,17 +213,17 @@ class MainShellTest : ModelTest() {
     @Test
     fun le_retour_ferme_le_panneau_avant_l_ecran() = onLargeWindow {
         show(Phone)
-        tab("Journal", "Journal").performClick()
-        openSettings()
-        resize(Computer)
         tab("Foyer", "Household").performClick()
+        onNodeWithText("Maman").performClick()
+        resize(Computer)
+        tab("Tendances", "Trends").performClick()
         log().performClick()
-        // En large, l'écran reste utilisable à côté du panneau. Le Journal, affiché après, a lui aussi un retour possible.
-        tab("Journal", "Journal").performClick()
+        // En large, l'écran reste utilisable à côté du panneau. Le Foyer, affiché après, a lui aussi un retour possible.
+        tab("Foyer", "Household").performClick()
         logTile().assertIsDisplayed()
         back()
         logTile().assertDoesNotExist()
-        onNodeWithText("Apparence").assertIsDisplayed()
+        onNodeWithText("Retirer du foyer").assertIsDisplayed()
     }
 
     @Test

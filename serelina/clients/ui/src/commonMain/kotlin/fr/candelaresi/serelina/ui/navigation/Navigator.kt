@@ -45,7 +45,10 @@ internal class Navigator(
 
     /** Affiche un onglet. Toucher celui déjà affiché ramène à son premier écran, l'usage sur iPhone et Android. */
     fun select(tab: Tab) {
-        if (tab == this.tab) stacks.getValue(tab).run { removeRange(1, size) }
+        val stack = stacks.getValue(tab)
+        if (tab == this.tab) stack.removeRange(1, stack.size)
+        // Les Réglages ne sont pas un écran de l'onglet : partis ailleurs, on ne les retrouve pas en y revenant.
+        stack.indexOf(Screen.Settings).takeIf { it > 0 }?.let { stack.removeRange(it, stack.size) }
         this.tab = tab
     }
 
