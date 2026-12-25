@@ -20,6 +20,9 @@ import fr.candelaresi.serelina.ui.theme.DataColors
 /** Une saisie plus courte ne se verrait pas. */
 private val MinBarWidth = 2.dp
 
+/** Le trait d'un biberon, et la plus petite barre d'une tétée. */
+private val FeedWidth = 3.dp
+
 /** Assez pour deux hachures : une sortie qui vient de commencer. */
 private val MinOutingWidth = 8.dp
 
@@ -34,8 +37,8 @@ internal fun DataColors.of(kind: EventKind): Color = when (kind) {
 }
 
 /**
- * Dessine une saisie de [from] à [to], sur toute la hauteur moins [inset]. Un repas est un trait à son début : sa durée
- * est dans la liste.
+ * Dessine une saisie de [from] à [to], sur toute la hauteur moins [inset]. Une tétée a sa vraie largeur ; un biberon,
+ * instantané, est un trait.
  */
 internal fun DrawScope.drawMark(kind: EventKind, from: Float, to: Float, data: DataColors, inset: Dp = 4.dp, corner: Dp = 4.dp) {
     val top = inset.toPx()
@@ -45,8 +48,8 @@ internal fun DrawScope.drawMark(kind: EventKind, from: Float, to: Float, data: D
         EventKind.Sleep -> bar(data.sleep, from, top, width, height, corner)
         EventKind.TummyTime, EventKind.Contraction -> bar(data.other, from, top, width, height, corner)
         EventKind.Outing -> hatch(data.outing, Offset(from, top), Size(maxOf(width, MinOutingWidth.toPx()), height))
-        EventKind.Breastfeeding -> feed(data.feeding, from, top, height)
-        EventKind.Bottle -> feed(data.bottle, from, top, height)
+        EventKind.Breastfeeding -> bar(data.feeding, from, top, maxOf(width, FeedWidth.toPx()), height, minOf(corner, 3.dp))
+        EventKind.Bottle -> bar(data.bottle, from - FeedWidth.toPx() / 2, top, FeedWidth.toPx(), height, corner)
         EventKind.Diaper -> drawCircle(data.diaper, 4.dp.toPx(), Offset(from, center.y))
         // Sans frise dans le jour : seulement sous la poignée qui règle leur heure.
         EventKind.Medication -> drawDiamond(data.other, Offset(from, center.y), 4.dp)
@@ -57,19 +60,15 @@ internal fun DrawScope.drawMark(kind: EventKind, from: Float, to: Float, data: D
 private fun DrawScope.bar(color: Color, x: Float, top: Float, width: Float, height: Float, corner: Dp) =
     drawRoundRect(color, Offset(x, top), Size(width, height), CornerRadius(minOf(corner.toPx(), width / 2)))
 
-private fun DrawScope.feed(color: Color, x: Float, top: Float, height: Float) {
-    val width = 3.dp.toPx()
-    drawRoundRect(color, Offset(x - width / 2, top), Size(width, height), CornerRadius(width / 2))
-}
-
 /** Le losange d'un médicament. */
 internal fun DrawScope.drawDiamond(color: Color, at: Offset, reach: Dp) = rotate(45f, at) {
     reach.toPx().let { drawRect(color, at - Offset(it, it), Size(it * 2, it * 2)) }
 }
 
-/** Où tombe une saisie dans la largeur, avec ce qu'il faut de place à un repas ou une couche. */
+/** Où tombe une saisie dans la largeur, avec ce qu'il faut de place à un biberon ou une couche. */
 internal fun DrawScope.boundsOf(kind: EventKind, from: Float, to: Float): Rect = when (kind) {
-    EventKind.Breastfeeding, EventKind.Bottle, EventKind.Diaper -> 4.dp.toPx().let { Rect(from - it, 0f, from + it, size.height) }
+    EventKind.Bottle, EventKind.Diaper -> 4.dp.toPx().let { Rect(from - it, 0f, from + it, size.height) }
+    EventKind.Breastfeeding -> Rect(from, 0f, maxOf(to, from + FeedWidth.toPx()), size.height)
     else -> Rect(from, 0f, maxOf(to, from + MinBarWidth.toPx()), size.height)
 }
 

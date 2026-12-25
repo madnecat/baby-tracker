@@ -21,7 +21,7 @@ import kotlin.time.Instant
 /** Une saisie plus courte ne se verrait pas. */
 private val MinHeight = 2.dp
 
-/** Ce qui dure. Une tétée n'est qu'un trait, comme un biberon, qui est avec les points ([drawDot]). */
+/** Ce qui dure. Un biberon, instantané, est avec les points ([drawDot]). */
 internal fun DrawScope.drawColumnMarks(column: WeekColumn, span: DaySpan, now: Instant, data: DataColors) {
     // Le sommeil d'abord : le reste se pose dessus.
     column.marks.sortedByDescending { it.kind == EventKind.Sleep }.forEach { mark ->
@@ -33,7 +33,7 @@ internal fun DrawScope.drawColumnMarks(column: WeekColumn, span: DaySpan, now: I
             // Au bord, pour laisser voir un sommeil en poussette.
             EventKind.Outing -> hatch(data.outing, Offset(size.width - 6.dp.toPx(), top), Size(5.dp.toPx(), height))
             EventKind.TummyTime, EventKind.Contraction -> drawRoundRect(data.other, Offset(size.width * 0.3f, top), Size(size.width * 0.4f, height), CornerRadius(2.dp.toPx()))
-            EventKind.Breastfeeding -> line(top, data.feeding)
+            EventKind.Breastfeeding -> line(top, data.feeding, height)
             else -> Unit
         }
     }
@@ -63,15 +63,15 @@ internal fun DrawScope.drawDot(dot: Dot, span: DaySpan, data: DataColors, fill: 
 }
 
 private fun DrawScope.drawSign(kind: EventKind, at: Offset, data: DataColors) = when (kind) {
-    EventKind.Bottle -> line(at.y, data.bottle)
+    EventKind.Bottle -> line(at.y - MinHeight.toPx() / 2, data.bottle, MinHeight.toPx())
     EventKind.Medication -> drawDiamond(data.other, at, 2.5.dp)
     else -> drawCircle(data.of(kind), 3.dp.toPx(), at)
 }
 
-private fun DrawScope.line(y: Float, color: Color) {
+/** Un repas, à partir de [top]. */
+private fun DrawScope.line(top: Float, color: Color, height: Float) {
     val side = 6.dp.toPx()
-    val height = 2.dp.toPx()
-    drawRoundRect(color, Offset(side, y - height / 2), Size(size.width - 2 * side, height), CornerRadius(height / 2))
+    drawRoundRect(color, Offset(side, top), Size(size.width - 2 * side, height), CornerRadius(minOf(height / 2, 2.dp.toPx())))
 }
 
 /** Le trait de « maintenant », qui dépasse de la colonne. */

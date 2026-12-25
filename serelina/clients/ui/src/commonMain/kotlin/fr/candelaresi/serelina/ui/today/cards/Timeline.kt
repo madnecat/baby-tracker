@@ -92,8 +92,8 @@ private fun Strip(segments: List<TimelineSegmentResponse>, now: Instant) {
     Canvas(Modifier.fillMaxWidth().padding(top = Space.xs).height(StripHeight + NowOverflow * 2)) {
         inset(horizontal = 0f, vertical = NowOverflow.toPx()) {
             clipRect(top = 0f, bottom = size.height) {
-                // Le sommeil d'abord : le reste se pose dessus.
-                pieces.sortedByDescending { it.kind == EventKind.Sleep }.forEach { draw(it, data) }
+                // Le sommeil d'abord, puis les tétées : le reste se pose dessus.
+                pieces.sortedWith(compareByDescending<StripPiece> { it.kind == EventKind.Sleep }.thenByDescending { it.kind == EventKind.Breastfeeding }).forEach { draw(it, data) }
             }
         }
         val line = 2.dp.toPx()
@@ -115,8 +115,9 @@ private fun DrawScope.draw(piece: StripPiece, data: DataColors) {
             val width = (right - left).coerceAtLeast(MinSleepWidth.toPx())
             drawRoundRect(data.sleep, Offset(left, size.height - 2.dp.toPx() - height), Size(width, height), CornerRadius(height / 2))
         }
-        EventKind.Breastfeeding -> feedLine(data.feeding, left)
-        EventKind.Bottle -> feedLine(data.bottle, left)
+        // Sa vraie durée, comme dans le Journal ; un biberon, instantané, reste un trait.
+        EventKind.Breastfeeding -> feedLine(data.feeding, left, maxOf(right - left, FeedWidth.toPx()))
+        EventKind.Bottle -> feedLine(data.bottle, left - FeedWidth.toPx() / 2, FeedWidth.toPx())
         EventKind.Diaper -> drawCircle(data.diaper, 4.dp.toPx(), Offset(left, 16.dp.toPx()))
         EventKind.Medication -> diamond(data.other, Offset(left, 16.dp.toPx()))
         EventKind.Outing -> hatch(data.outing, Offset(left, 0f), Size((right - left).coerceAtLeast(6.dp.toPx()), 6.dp.toPx()))
@@ -125,10 +126,12 @@ private fun DrawScope.draw(piece: StripPiece, data: DataColors) {
     }
 }
 
-private fun DrawScope.feedLine(color: Color, x: Float) {
-    val width = 3.dp.toPx()
+/** Le trait d'un biberon, et la plus petite barre d'une tétée. */
+private val FeedWidth = 3.dp
+
+private fun DrawScope.feedLine(color: Color, x: Float, width: Float) {
     val top = 9.dp.toPx()
-    drawRoundRect(color, Offset(x - width / 2, top), Size(width, size.height - top), CornerRadius(width / 2))
+    drawRoundRect(color, Offset(x, top), Size(width, size.height - top), CornerRadius(minOf(width / 2, 3.dp.toPx())))
 }
 
 private fun DrawScope.diamond(color: Color, center: Offset) =

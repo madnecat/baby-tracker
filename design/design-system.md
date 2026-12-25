@@ -43,7 +43,7 @@ Texte posé sur du Sable : toujours Indigo (contraste 7:1 ; le Crème sur Sable 
 | Donnée | Forme | Clair | Sombre |
 |---|---|---|---|
 | Sommeil | bloc | indigo | ardoise |
-| Repas, tétée | trait | sable | sable |
+| Repas, tétée | barre, à sa vraie durée (un trait si elle est courte) | sable | sable |
 | Biberon | trait clair | sable-clair | sable-clair |
 | Couche | point | ardoise | crème |
 | Médicament | losange | couleur du texte | couleur du texte |

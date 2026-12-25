@@ -86,6 +86,7 @@
 - (C-207, Thomas, 25 déc. 2026) Sur téléphone, les Réglages s'ouvrent sans la barre d'onglets (contrairement à H6.1) : on en sort par le retour, vers l'onglet d'où on vient. À toutes les tailles, quitter les Réglages par un onglet les ferme : y revenir ne les rouvre pas.
 - (C-207, Thomas, 25 déc. 2026) « Nuit », dans les Réglages provisoires, donne tout le rendu de la vraie nuit à n'importe quelle heure, pour l'essayer. Les vrais Réglages (C-210) n'ont que clair, sombre et auto : y garder un moyen d'essayer la nuit dans les versions de test.
 - (C-207, Thomas, 25 déc. 2026) Frise agrandie : son cadre s'arrête à maintenant, avec le même trait que dans le jour, et elle montre au plus une heure et demie à venir. Une saisie ne finit jamais plus tard que maintenant.
+- (C-207, Thomas, 25 déc. 2026) Sur toutes les frises (jour, frise agrandie, semaine, dernières 24 h), une tétée est une barre à sa vraie durée, au lieu d'un trait à son début. Un biberon, instantané, reste un trait.
 - (C-207) Semaine et mois : sur téléphone, toucher un jour l'ouvre ; en tablette et au-delà, il montre ses chiffres et « ouvrir le jour ». Les barres du mois partent de zéro.
 - (C-207) Filtrée sur les couches ou les médicaments, la liste ne propose pas « Ajouter après coup » : ils n'ont pas de durée.
 - (C-207) Tablette et ordinateur : pas de date au-dessus du titre, elle est déjà dans la ligne des flèches. « Cette semaine » n'a pas le plus long sommeil de nuit (un sommeil d'affilée, pas le total d'une nuit), que l'API ne donne que pour le mois.
