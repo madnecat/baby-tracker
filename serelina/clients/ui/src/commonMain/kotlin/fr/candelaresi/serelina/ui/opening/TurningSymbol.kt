@@ -11,12 +11,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
-import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.theme.BrandColors
 
 /** Les couleurs du symbole, celles des fichiers `serelina-symbole-sur-fond-*.svg` (design/assets/svg). */
@@ -68,7 +66,7 @@ internal fun TurningSymbol(colors: SymbolColors, speed: Turning, turning: Boolea
             }
         }
     }
-    Canvas(modifier.size(132.dp)) {
+    Canvas(modifier.size(SymbolSize)) {
         scale(size.minDimension / SIDE, pivot = Offset.Zero) {
             rotate(turned * speed.dots, Center) { dots(colors.dots) }
             rotate(turned * speed.petals, Center) { petals(colors.petals) }
@@ -76,22 +74,9 @@ internal fun TurningSymbol(colors: SymbolColors, speed: Turning, turning: Boolea
     }
 }
 
-// Le dessin des fichiers SVG, dans leur carré de 100.
 private const val SIDE = 100f
 private val Center = Offset(50f, 50f)
-private const val DOTS = 12
-private const val PETALS = 5
-private val Petal = Size(14.8f, 19f)
 
-private fun DrawScope.dots(color: Color) = repeat(DOTS) {
-    val growth = it / (DOTS - 1f)
-    rotate(it * 360f / DOTS, Center) {
-        drawCircle(color.copy(alpha = 0.3f + 0.7f * growth), radius = 2.2f + 5f * growth, center = Center - Offset(0f, 35f))
-    }
-}
+private fun DrawScope.dots(color: Color) = Dots.forEach { rotate(it.degrees, Center) { drawOval(color.copy(color.alpha * it.alpha), it.bounds.topLeft, it.bounds.size) } }
 
-private fun DrawScope.petals(color: Color) = repeat(PETALS) {
-    rotate(it * 360f / PETALS, Center) {
-        drawOval(color, topLeft = Center - Offset(Petal.width / 2, 10f + Petal.height / 2), size = Petal)
-    }
-}
+private fun DrawScope.petals(color: Color) = Petals.forEach { rotate(it.degrees, Center) { drawOval(color, it.bounds.topLeft, it.bounds.size) } }

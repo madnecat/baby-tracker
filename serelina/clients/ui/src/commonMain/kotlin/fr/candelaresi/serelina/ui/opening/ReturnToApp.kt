@@ -23,11 +23,12 @@ internal fun ReturnToApp(onReturn: suspend (Duration) -> Unit) {
     var leftAt by rememberSaveable { mutableStateOf<Long?>(null) }
     val scope = rememberCoroutineScope()
     val currentOnReturn by rememberUpdatedState(onReturn)
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { leftAt = Clock.System.now().toEpochMilliseconds() }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (leftAt == null) leftAt = Clock.System.now().toEpochMilliseconds() }
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
         val left = leftAt ?: return@LifecycleEventEffect
-        leftAt = null
         // Sans attendre son tour : la fleur est déjà là à la première image.
         scope.launch(start = CoroutineStart.UNDISPATCHED) { currentOnReturn(Clock.System.now() - Instant.fromEpochMilliseconds(left)) }
     }
+    // Pas à ON_START : l'iPhone y repasse, app fermée, le temps de refaire l'image de l'app.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { leftAt = null }
 }

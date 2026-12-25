@@ -70,6 +70,7 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 
 - **App lancée** : l'écran de marque, dont la fleur tourne, jusqu'à la première réponse. La marque est à la place qu'elle a sur Bienvenue, pas au centre. L'écran de lancement du téléphone reste un Indigo uni, même la nuit, sans logo (règle d'Apple).
 - **Retour après 30 min ou plus** : la fleur, sur le fond de l'écran (pas le dégradé, qui ferait passer du clair au foncé puis au clair), pendant qu'Aujourd'hui se met à jour derrière. De 0,8 s, pour ne pas clignoter, à 2,5 s. Un appui la passe. 30 min est notre choix : ni Apple ni Google ne donnent de durée.
+- **iPhone, l'image de réouverture** : iOS montre, pendant qu'il agrandit l'app, une image prise au moment où on l'a quittée. Après 20 s d'absence, l'app la remplace par la fleur immobile, dans les couleurs du moment. Donc : de 20 s à 30 min d'absence, cette fleur passe un court instant puis laisse l'écran ; et si la nuit est tombée pendant l'absence, elle est encore claire. Le sélecteur d'apps montre aussi la fleur. Rien de tout ça sur une saisie commencée.
 - **Retour plus rapide** : pas de fleur. La première réponse arrive en fondu.
 - **Réseau lent** : après 2,5 s, l'ancien écran avec « Mise à jour… » au-dessus de la barre d'onglets (en haut la nuit, où le bas est aux gros boutons), puis le nouveau en fondu. **Sans réseau** : la fleur n'attend pas, l'ancien écran dit « Pas de connexion · à jour à … ».
 - **Une feuille, ou une ligne du Journal, est ouverte** : pas de fleur, une saisie commencée ne se cache pas.

@@ -23,6 +23,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import fr.candelaresi.serelina.ui.platform.ReopeningImage
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.opening_updating
 import fr.candelaresi.serelina.ui.theme.ThemeMode
@@ -44,17 +45,19 @@ internal fun symbolExit(night: Boolean, reducedMotion: Boolean): ExitTransition 
 
 /**
  * La fleur du retour, sur le fond de l'écran qu'elle couvre : seul le contenu change, pas la lumière. [reducedMotion] :
- * relu à chaque retour, le réglage a pu changer pendant l'absence.
+ * relu à chaque retour, le réglage a pu changer pendant l'absence. [reopening] : la même, immobile, déjà à l'écran.
  */
 @Composable
-internal fun OpeningCover(opening: Opening, reducedMotion: () -> Boolean) {
+internal fun OpeningCover(opening: Opening, reopening: ReopeningImage?, reducedMotion: () -> Boolean) {
     val cover = opening.cover
     val still = remember(cover) { reducedMotion() }
     // En partant, elle garde ses couleurs.
     var theme by remember { mutableStateOf(ThemeMode.Light) }
     if (cover != null) theme = cover
     val night = theme == ThemeMode.Night
-    AnimatedVisibility(cover != null, enter = fadeIn(tween(COVER_MILLIS)), exit = fadeOut(tween(uncoverMillis(night)))) {
+    val alreadyThere = reopening?.shown == true
+    val enter = if (alreadyThere) EnterTransition.None else fadeIn(tween(COVER_MILLIS))
+    AnimatedVisibility(cover != null, enter = enter, exit = fadeOut(tween(uncoverMillis(night)))) {
         Box(
             Modifier.fillMaxSize().background(theme.colors.page.background).then(if (cover != null) Modifier.skips(opening) else Modifier),
             Alignment.Center,
@@ -62,7 +65,7 @@ internal fun OpeningCover(opening: Opening, reducedMotion: () -> Boolean) {
             TurningSymbol(
                 if (theme.colors.isDark) SymbolColors.OnDark else SymbolColors.OnLight,
                 Turning.of(night, still),
-                turning = cover != null,
+                turning = cover != null && !alreadyThere,
                 Modifier.animateEnterExit(EnterTransition.None, symbolExit(night, still))
                     .alpha(if (night) NIGHT_SYMBOL_ALPHA else 1f),
             )

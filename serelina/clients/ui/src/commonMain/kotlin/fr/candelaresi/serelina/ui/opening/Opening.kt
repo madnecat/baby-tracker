@@ -47,6 +47,9 @@ internal class Opening(starting: Boolean, private val longAbsence: Duration = LO
     var updating by mutableStateOf(false)
         private set
 
+    /** Les couleurs qu'aurait la fleur si on revenait maintenant d'une longue absence. `null` : pas de fleur ici. */
+    var themeOnReturn: () -> ThemeMode? = { null }
+
     val covered get() = starting || cover != null
 
     private var skipped = CompletableDeferred<Unit>()

@@ -20,6 +20,7 @@ internal fun iosPlatform(): AppPlatform {
         tokens = KeychainTokenStore(),
         settings = IosSettings(),
         device = IosDevice(),
+        reopening = ReopeningImage(),
         httpClient = ::iosHttpClient,
     )
 }
