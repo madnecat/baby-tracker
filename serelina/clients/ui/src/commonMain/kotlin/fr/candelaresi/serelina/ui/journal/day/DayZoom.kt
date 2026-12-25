@@ -59,15 +59,16 @@ internal fun DayZoom(navigator: Navigator, session: JournalSession, place: Journ
     val answer = session.reader.read(JournalQuery.Day(date))
     val response = answer.value ?: return ScrollingColumn { NothingYet(answer.problem, session.reader::retry) }
     val day = remember(response) { JournalDay.of(response) }
+    val selected = (navigator.current as? Screen.JournalEntry)?.eventId ?: session.changes.justChanged
     val open = { id: String -> navigator.open(Screen.JournalEntry(id)) }
     val lanes = @Composable {
         if (day.lanes.isNotEmpty()) {
-            LaneCard(day, now, selected = (navigator.current as? Screen.JournalEntry)?.eventId, drawable = session.addable, actions = LaneActions(open) { navigator.open(Screen.JournalAdd(session.person.id, it)) })
+            LaneCard(day, now, selected = selected, drawable = session.addable, actions = LaneActions(open) { navigator.open(Screen.JournalAdd(session.person.id, it)) })
         }
         Filters(session.groups, place, onPlace)
     }
     val stale = @Composable { StaleNote(Instant.parse(response.serverNow), answer.problem, session.reader::retry) }
-    val list = @Composable { DayEntries(navigator, session, place, day, now, open) }
+    val list = @Composable { DayEntries(navigator, session, place, day, now, selected, open) }
 
     if (LocalScreenContext.current.window == WindowClass.Compact) {
         return ScrollingColumn {
@@ -104,12 +105,12 @@ private fun Filters(groups: List<JournalGroup>, place: JournalPlace, onPlace: (J
 }
 
 @Composable
-private fun DayEntries(navigator: Navigator, session: JournalSession, place: JournalPlace, day: JournalDay, now: Instant, onOpen: (String) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
+private fun DayEntries(navigator: Navigator, session: JournalSession, place: JournalPlace, day: JournalDay, now: Instant, selected: String?, onOpen: (String) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
     val authors by session.reader.authors.collectAsStateWithLifecycle()
     val filter = place.filter
     val entries = day.entries.filter { filter == null || it.event.kind in filter.kinds }
     if (filter != null && entries.isNotEmpty()) DayFigures(session.reader.read(JournalQuery.Day(day.date, filter)).value?.summary.orEmpty(), today = now in day.from..day.to)
-    val list = @Composable { EntryList(day, entries, authors, now, nested = filter == null, (navigator.current as? Screen.JournalEntry)?.eventId, onOpen) }
+    val list = @Composable { EntryList(day, entries, authors, now, nested = filter == null, selected, onOpen) }
     when {
         entries.isEmpty() -> Text(stringResource(emptyText(filter, now in day.from..day.to)), color = Serelina.colors.text2, style = Serelina.type.body)
         LocalScreenContext.current.window == WindowClass.Compact -> list()

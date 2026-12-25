@@ -1,5 +1,8 @@
 package fr.candelaresi.serelina.ui.journal
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.contract.PatchEventRequest
 import fr.candelaresi.serelina.contract.PutEventRequest
@@ -26,6 +29,9 @@ internal interface JournalForm : Sending<String> {
     fun add(id: String, slot: Slot, details: JsonObject)
 
     fun remove(eventId: String)
+
+    /** La saisie qu'on vient de corriger : le Journal, où l'on revient, la montre un instant. */
+    var justChanged: String?
 }
 
 /** [onChanged] : relit le Journal, avant de dire que c'est fait. [onMissed] : un échec, une fois l'écran quitté. */
@@ -35,6 +41,8 @@ internal class JournalFormModel(
     private val onChanged: suspend () -> Unit,
     private val onMissed: (ApiProblem?) -> Unit,
 ) : FormModel<String>(), JournalForm {
+    override var justChanged by mutableStateOf<String?>(null)
+
     override fun change(eventId: String, changes: PatchEventRequest) = write { api.patchEvent(key.householdId, eventId, changes).map { it.id } }
 
     /** Un ajout resté sans réponse : il est peut-être arrivé. */

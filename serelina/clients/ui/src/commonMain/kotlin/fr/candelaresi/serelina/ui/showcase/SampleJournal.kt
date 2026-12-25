@@ -1,5 +1,8 @@
 package fr.candelaresi.serelina.ui.showcase
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.contract.JournalColumnResponse
 import fr.candelaresi.serelina.contract.JournalDayResponse
@@ -59,6 +62,8 @@ internal class SampleJournal(private val person: MePerson, private val clock: Ho
     val session = JournalSession(person, this, form(), form())
 
     private fun form(): JournalForm = object : SampleSending<String>(), JournalForm {
+        override var justChanged by mutableStateOf<String?>(null)
+
         override fun change(eventId: String, changes: PatchEventRequest) = update(eventId) { list ->
             list.map { event ->
                 if (event.id != eventId) event else event.copy(

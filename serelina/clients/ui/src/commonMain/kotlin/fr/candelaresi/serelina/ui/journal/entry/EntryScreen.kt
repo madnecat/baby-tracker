@@ -38,6 +38,7 @@ import fr.candelaresi.serelina.ui.journal.slot.neighbours
 import fr.candelaresi.serelina.ui.loading.NothingYet
 import fr.candelaresi.serelina.ui.navigation.AppScreen
 import fr.candelaresi.serelina.ui.navigation.BackLink
+import fr.candelaresi.serelina.ui.navigation.LocalInSidePane
 import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.navigation.Panel
 import fr.candelaresi.serelina.ui.navigation.Screen
@@ -83,7 +84,16 @@ private fun Entry(editing: EntryEditing, day: JournalDay, navigator: Navigator, 
     val authors by session.reader.authors.collectAsStateWithLifecycle()
     var typed by remember { mutableStateOf(true) }
     OwnsSending(session.changes)
-    OnDone(session.changes) { if (it == event.id) editing.saved() }
+    val inPane = LocalInSidePane.current
+    OnDone(session.changes) {
+        if (it != event.id) return@OnDone
+        editing.saved()
+        // Tout est parti : retour au Journal, comme une feuille se ferme. À côté de la liste, le détail reste.
+        if (!inPane && !editing.edits.any) {
+            session.changes.justChanged = event.id
+            navigator.back(Screen.JournalEntry(event.id))
+        }
+    }
     Card(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
             EntryHeading(entryTitle(edits.shown, day.medications, now), event)

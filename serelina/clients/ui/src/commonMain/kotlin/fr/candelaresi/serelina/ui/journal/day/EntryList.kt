@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.ui.journal.day
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,10 +77,12 @@ internal fun List<JournalEntryResponse>.underTheirOuting(): List<JournalEntryRes
 private fun EntryRow(day: JournalDay, entry: JournalEntryResponse, author: String?, now: Instant, inOuting: Boolean, selected: Boolean, onClick: () -> Unit) {
     val event = entry.event
     val colors = Serelina.colors
+    // Celle qu'on vient de corriger s'éteint en douceur.
+    val background by animateColorAsState(if (selected) colors.selected else colors.selected.copy(alpha = 0f))
     Row(
         Modifier.fillMaxWidth().heightIn(min = Sizes.row).pressArea(
             Modifier.clickable(role = Role.Button, onClick = onClick)
-                .then(if (selected) Modifier.background(colors.selected).semantics { this.selected = true } else Modifier),
+                .background(background).then(if (selected) Modifier.semantics { this.selected = true } else Modifier),
         ).padding(vertical = 6.dp),
         Arrangement.spacedBy(13.dp),
         Alignment.CenterVertically,

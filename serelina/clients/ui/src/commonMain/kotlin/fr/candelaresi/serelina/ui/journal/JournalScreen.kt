@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import fr.candelaresi.serelina.ui.journal.day.DayZoom
 import fr.candelaresi.serelina.ui.journal.period.MonthZoom
@@ -15,7 +16,12 @@ import fr.candelaresi.serelina.ui.navigation.Screen
 import fr.candelaresi.serelina.ui.navigation.Tab
 import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
 import fr.candelaresi.serelina.ui.time.currentMinute
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
+
+/** Le temps de voir où est la saisie qu'on vient de corriger. */
+private val ShownFor = 2.seconds
 
 /**
  * Le Journal (planches H3.1 à H3.4, H9.9 à H9.13) : un jour, une semaine ou un mois. Sans état ni appel : [place] dit où
@@ -33,6 +39,11 @@ internal fun JournalScreen(navigator: Navigator, session: JournalSession, place:
             onPlace(it)
         }
         RefusedNote(session.reader.missed, session.reader::retry)
+        val changed = session.changes.justChanged
+        LaunchedEffect(changed) {
+            if (changed != null) delay(ShownFor)
+            session.changes.justChanged = null
+        }
         Box(Modifier.weight(1f)) {
             when (place.zoom) {
                 JournalZoom.Day -> DayZoom(navigator, session, place, now, onPlace)
