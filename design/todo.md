@@ -17,23 +17,11 @@ Les planches HF font foi. Les planches basse fidélité (`Foyer`, `Tailles-Foyer
 
 - (C-204) phrase de marque en anglais, à valider par Thomas : « Log everything one-handed, understand it all at a glance. »
 
+- (C-210) licence du code : Bienvenue et la planche H6.10 disent « open source », mais le dépôt n'a pas de fichier `LICENSE` ; sans lui, personne n'a le droit de réutiliser le code. « À propos » montre donc seulement l'adresse du dépôt. Choisir une licence, ou ne plus dire « open source ».
+
 ### Consignes pour les cartes d'écran
 
 Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et « À trancher » juste au-dessus. Un report vers une carte d'écran s'écrit ici, dans sa liste.
-
-#### C-210 (Réglages)
-
-- (C-203) H6.2 montre encore « Soutenir Serelina », retiré de la v1.0.
-- (C-209) « Fonctions à la carte » existe : ouvrir `Screen.Features` depuis les Réglages. Diversification n'y est pas (rien dans l'API).
-- (C-209) « Exporter d'abord », avant de supprimer un enfant (H5.17) ou de quitter le foyer (H5.14) : pas affiché, faute d'export. À ajouter dans `RemoveChildSheet` et `RemoveMemberSheet` avec H6.8.
-- (C-204) la langue choisie sur Bienvenue reste sur l'appareil ; à la connexion, celle du compte n'est pas appliquée. À régler avec le choix de la langue dans les Réglages.
-- (C-216) états que l'app sait distinguer, pas encore dessinés : déconnexion impossible sans réseau, la personne reste connectée.
-- (C-202) thème « Auto » qui suit le téléphone : sur l'iPhone, `SerelinaApp.swift` impose le thème pour colorer l'heure et la batterie, donc Compose ne voit pas le réglage du téléphone.
-- (C-203) grand écran (H10.9) : liste et réglage côte à côte, sans retour ni onglet allumé. Champs et clavier : `FlowScreen` gère déjà le clavier.
-- (B-103) H6.7 « Mot de passe » : `CURRENT_PASSWORD_WRONG` et `TOO_MANY_ATTEMPTS` (5 essais en 15 minutes) ne sont pas dessinés.
-- (B-113) les Réglages d'un **aidant** ne sont pas dessinés (H6.1 à H6.11 sont ceux d'un parent). Sans « Fiche de Léa », « Fonctions à la carte », « Plage de nuit » ni « Exporter » (réservés aux parents) ; avec langue, unités, apparence, compte, consentement, aide, à propos et suppression (H6.11 sans « Exporter d'abord »).
-- (B-113) H6.11 : ajouter « Mot de passe oublié ? » comme en H6.7 (sinon un parent qui l'a oublié ne peut pas supprimer son compte ici), le mot de passe faux, « trop d'essais » (compteur commun avec H6.7) ; après la suppression, retour à Bienvenue (H7.1). L'aidant d'un foyer supprimé arrive sur un foyer vide sans explication, comme le membre retiré (note de B-105).
-- (B-113) H6.8 : l'export ouvre un choix de format, puis la feuille de partage. « CSV » : un ZIP, un tableau par sujet, pour un tableur ; « JSON » : un seul fichier, complet. Dire que les titres de colonnes sont en anglais et les valeurs en métrique. Dessiner l'attente et l'échec (hors ligne), aussi pour « Exporter d'abord » de H6.11.
 
 #### P-20 (Peaufinage des écrans)
 
@@ -41,6 +29,7 @@ Les détails relevés pendant les essais, à reprendre avant la sortie.
 
 - (C-206, essai de Thomas sur iPhone, 23 déc.) la roue de la température : son animation est un peu sèche, à adoucir.
 - (C-207) un biberon, une couche, une température ou une prise de plus de 24 h ne peuvent pas s'ajouter : la roue de « Quand » s'arrête à 24 h, et « Ajouter après coup » ne dessine que des durées. À ouvrir si le besoin se confirme.
+- (C-210) à l'inscription depuis les États-Unis, le Liberia ou la Birmanie, choisir d'office les unités impériales. Pour l'instant, tout le monde commence en métrique.
 
 #### C-212 (Minuteur sur l'écran verrouillé)
 
@@ -50,7 +39,8 @@ Les détails relevés pendant les essais, à reprendre avant la sortie.
 
 - (B-113) Y écrire aussi que les sauvegardes chiffrées gardent une copie des données supprimées, un an au plus.
 
-- (C-204) les pages `/confidentialite` et `/conditions`, ouvertes depuis « Le compte », n'existent pas encore.
+- (C-204) les pages `/confidentialite` et `/conditions`, ouvertes depuis « Le compte », n'existent pas encore. (C-210) « Données et confidentialité » les ouvre aussi.
+- (C-210) Mentions légales (qui édite l'app, qui l'héberge) : à écrire, et à ouvrir depuis « À propos ».
 
 #### C-214 (Stores)
 

@@ -15,6 +15,7 @@ import fr.candelaresi.serelina.ui.components.Checkbox
 import fr.candelaresi.serelina.ui.components.InfoNote
 import fr.candelaresi.serelina.ui.components.SecondaryButton
 import fr.candelaresi.serelina.ui.components.SwitchRow
+import fr.candelaresi.serelina.ui.components.TextAction
 import fr.candelaresi.serelina.ui.flow.NotSavedNote
 import fr.candelaresi.serelina.ui.flow.OnDone
 import fr.candelaresi.serelina.ui.flow.OwnsSending
@@ -35,9 +36,12 @@ import fr.candelaresi.serelina.ui.resources.profile_remove_text
 import fr.candelaresi.serelina.ui.theme.Serelina
 import org.jetbrains.compose.resources.stringResource
 
-/** « Supprimer le profil de Charlie ? » (planche H5.17), le geste le plus lourd du Foyer : une case à cocher, et du rouge. */
+/**
+ * « Supprimer le profil de Charlie ? » (planche H5.17), le geste le plus lourd du Foyer : une case à cocher, et du rouge.
+ * [exportFirst] : le bouton qui garde une copie avant.
+ */
 @Composable
-internal fun RemoveChildSheet(child: MePerson, form: ChildRemoval, close: () -> Unit) {
+internal fun RemoveChildSheet(child: MePerson, form: ChildRemoval, close: () -> Unit, exportFirst: @Composable () -> Unit) {
     OwnsSending(form)
     OnDone(form) { close() }
     var agreed by rememberSaveable { mutableStateOf(false) }
@@ -46,7 +50,8 @@ internal fun RemoveChildSheet(child: MePerson, form: ChildRemoval, close: () -> 
     Checkbox(stringResource(Res.string.profile_remove_agree), agreed, { agreed = it }, Modifier.fillMaxWidth())
     NotSavedNote(form.problem)
     AlertButton(stringResource(Res.string.profile_remove_confirm), { form.remove(child.id) }, Modifier.fillMaxWidth(), enabled = agreed, busy = form.sending)
-    SecondaryButton(stringResource(Res.string.log_cancel), close, Modifier.fillMaxWidth())
+    exportFirst()
+    TextAction(stringResource(Res.string.log_cancel), close, Modifier.fillMaxWidth())
 }
 
 /** « Retirer ce profil ? » d'un enfant à venir (planche H5.19) : une grossesse peut s'arrêter, l'écran reste sobre. */

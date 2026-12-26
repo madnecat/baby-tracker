@@ -1,4 +1,4 @@
-package fr.candelaresi.serelina.ui.provisional
+package fr.candelaresi.serelina.ui.main
 
 import fr.candelaresi.serelina.contract.Last24hCard
 import fr.candelaresi.serelina.contract.NightModeResponse
@@ -11,8 +11,8 @@ import fr.candelaresi.serelina.ui.today.TodayState
 import kotlin.time.Instant
 
 /**
- * L'écran de nuit à n'importe quelle heure, pour l'essayer : « Nuit » dans les Réglages provisoires. En plein jour, le
- * serveur ne donne pas le bloc de nuit ; il se compose ici de sa réponse. À retirer avec C-210, où « Nuit » n'est plus un choix.
+ * L'écran de nuit à n'importe quelle heure, pour l'essayer : un choix des versions de test, en bas des Réglages. En plein
+ * jour, le serveur ne donne pas le bloc de nuit ; il se compose ici de sa réponse.
  */
 internal fun TodayState.asAtNight(clock: HouseholdClock): TodayState {
     val today = today ?: return this

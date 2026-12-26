@@ -10,6 +10,7 @@ import fr.candelaresi.serelina.ui.household.KnownHousehold
 import fr.candelaresi.serelina.ui.live.ApiLiveSocket
 import fr.candelaresi.serelina.ui.live.LiveUpdates
 import fr.candelaresi.serelina.ui.platform.AppPlatform
+import fr.candelaresi.serelina.ui.settings.AccountPreferences
 import fr.candelaresi.serelina.ui.time.KnownNight
 import kotlinx.coroutines.launch
 
@@ -31,6 +32,9 @@ internal class AppModel(platform: AppPlatform) : ViewModel() {
 
     /** Le dernier foyer affiché, pour expliquer qu'on n'y a plus accès. */
     val household = KnownHousehold(platform.settings)
+
+    /** La langue, l'apparence et les unités du compte, connues dès l'ouverture. */
+    val preferences = AccountPreferences(session, platform.settings, viewModelScope)
 
     init {
         viewModelScope.launch { session.state.collect { if (it == SessionState.SignedOut) night.forget() } }

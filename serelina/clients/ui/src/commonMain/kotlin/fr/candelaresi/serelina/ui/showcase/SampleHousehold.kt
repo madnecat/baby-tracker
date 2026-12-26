@@ -10,6 +10,7 @@ import fr.candelaresi.serelina.contract.HouseholdResponse
 import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.PendingInvitation
 import fr.candelaresi.serelina.contract.UpdateChildRequest
+import fr.candelaresi.serelina.contract.UpdateHouseholdRequest
 import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.child.CONTRACTIONS
 import fr.candelaresi.serelina.ui.household.ChildRemoval
@@ -68,6 +69,9 @@ internal class SampleHousehold(private val persons: SamplePersons, private val m
     private fun update(change: (HouseholdResponse) -> HouseholdResponse) {
         flow.value = Resource(change(flow.value.value!!))
     }
+
+    /** Depuis les Réglages. Le fuseau, lui, ne bouge pas : l'horloge d'exemple a le sien. */
+    fun changeNight(changes: UpdateHouseholdRequest) = update { it.copy(nightStart = changes.nightStart ?: it.nightStart, nightEnd = changes.nightEnd ?: it.nightEnd) }
 
     val session = HouseholdSession(this, Cancel(), Profile(), Profile(), ChildLeaves(), MemberLeaves(), Features(), inviting = { remember { SampleInviting() } })
 

@@ -48,6 +48,9 @@ def path_of(element):
         return rect(*(number(element, n) for n in ("x", "y", "width", "height")), r)
     if kind == "line":
         return f"M{element.get('x1')} {element.get('y1')}L{element.get('x2')} {element.get('y2')}"
+    if kind == "polyline":
+        points = element.get("points").replace(",", " ").split()
+        return "M" + "L".join(f"{x} {y}" for x, y in zip(points[::2], points[1::2]))
     raise SystemExit(f"Forme inconnue : {kind}")
 
 

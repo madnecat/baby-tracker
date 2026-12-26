@@ -25,7 +25,9 @@ import fr.candelaresi.serelina.ui.components.endsTyping
 import fr.candelaresi.serelina.ui.components.unreachable
 import fr.candelaresi.serelina.ui.links.AppLink
 import fr.candelaresi.serelina.ui.live.FollowWhileVisible
+import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.navigation.entryDecorators
+import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.opening.LaunchGround
 import fr.candelaresi.serelina.ui.opening.Opening
 import fr.candelaresi.serelina.ui.opening.OpeningCover
@@ -33,12 +35,12 @@ import fr.candelaresi.serelina.ui.opening.symbolExit
 import fr.candelaresi.serelina.ui.opening.uncoverMillis
 import fr.candelaresi.serelina.ui.platform.AppLanguage
 import fr.candelaresi.serelina.ui.platform.AppPlatform
-import fr.candelaresi.serelina.ui.platform.LocalSettings
-import fr.candelaresi.serelina.ui.platform.SettingKeys
 import fr.candelaresi.serelina.ui.platform.currentLanguage
 import fr.candelaresi.serelina.ui.platform.provideLanguage
+import fr.candelaresi.serelina.ui.settings.AccountPreferences
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme
 import fr.candelaresi.serelina.ui.theme.ThemeMode
+import fr.candelaresi.serelina.ui.theme.mode
 import fr.candelaresi.serelina.ui.welcome.LanguageChoice
 import fr.candelaresi.serelina.ui.welcome.OpeningScreen
 
@@ -60,7 +62,10 @@ fun SerelinaApp(
     FollowWhileVisible(app.live)
     val stack = rememberAreaStack(platform.openedLink?.let(AppLink::parse)?.area())
     val known = rememberKnownSession(app.session, stack)
-    var mode by rememberSaveable { mutableStateOf(ThemeMode.Light) }
+    val navigator = tabsNavigator(stack)
+    // La page de démonstration a son propre thème, sans toucher à celui du compte.
+    var demoMode by rememberSaveable { mutableStateOf(ThemeMode.Light) }
+    val mode = if (stack.areas.any { it is Area.Demo }) demoMode else app.preferences.theme.mode()
     // La plage de nuit, dite par les onglets : ils passent alors en Nuit, quel que soit le thème choisi.
     var night by remember { mutableStateOf(false) }
 
@@ -79,11 +84,13 @@ fun SerelinaApp(
     }
     LaunchedEffect(bars) { onSystemBars(bars) }
 
-    WithLanguage(platform.settings) { language ->
+    WithLanguage(app.preferences) { language ->
         if (open) {
             Box(if (waiting || cover != null) Modifier.unreachable() else Modifier) {
                 NavDisplay(stack.areas, entryDecorators = entryDecorators(), onBack = { stack.back() }) { area ->
-                    NavEntry(area) { AreaContent(it, AreaScope(app, platform, stack, opening, known.me, language, mode, { mode = it }, { night = it })) }
+                    NavEntry(area) { 
+                            AreaContent(it, AreaScope(app, platform, stack, opening, known.me, language, mode, { demoMode = it }, { night = it }, navigator))
+                        }
                 }
             }
         }
@@ -113,21 +120,24 @@ private fun barsOf(area: Area, mode: ThemeMode, night: Boolean) = when {
     else -> SystemBars.of(mode.colors.isDark)
 }
 
-/** La langue choisie sur l'écran de bienvenue, sinon celle de l'appareil. */
+/**
+ * Où l'on en est dans les onglets, tant qu'ils sont dans la pile. Au-dessus de [WithLanguage], qui refait tout l'affichage :
+ * changer de langue laisse sur l'écran où on l'a changée.
+ */
 @Composable
-private fun WithLanguage(settings: LocalSettings, content: @Composable (LanguageChoice) -> Unit) {
-    var chosen by remember { mutableStateOf(settings.read(SettingKeys.LANGUAGE)?.let(AppLanguage::of)) }
-    val choose = { language: AppLanguage ->
-        settings.write(SettingKeys.LANGUAGE, language.code)
-        chosen = language
-    }
-    val language = chosen
+private fun tabsNavigator(stack: AreaStack): Navigator? = stack.areas.find { it.hasTabs }?.let { key(it) { rememberNavigator() } }
+
+/** La langue du compte, ou celle choisie sur l'écran de bienvenue ; sinon celle de l'appareil. */
+@Composable
+private fun WithLanguage(preferences: AccountPreferences, content: @Composable (LanguageChoice) -> Unit) {
+    val chosen = preferences.language
+    val language = chosen ?: AppLanguage.of(currentLanguage())
     val typing = remember { TypingZone() }
-    val inLanguage = @Composable {
-        CompositionLocalProvider(LocalTypingZone provides typing) {
-            Box(Modifier.endsTyping(typing)) { content(LanguageChoice(AppLanguage.of(currentLanguage()), choose)) }
+    val provided = listOfNotNull(chosen?.let { provideLanguage(it.code) }, LocalTypingZone provides typing)
+    // `key` : Compose relit tous ses textes, y compris ceux déjà affichés. Rien à refaire si le compte a la langue de l'appareil.
+    key(language) {
+        CompositionLocalProvider(*provided.toTypedArray()) {
+            Box(Modifier.endsTyping(typing)) { content(LanguageChoice(language, preferences::choose)) }
         }
     }
-    // `key` : Compose relit tous ses textes, y compris ceux déjà affichés.
-    if (language == null) inLanguage() else key(language) { CompositionLocalProvider(provideLanguage(language.code)) { inLanguage() } }
 }

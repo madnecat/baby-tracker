@@ -89,6 +89,22 @@ internal sealed interface Panel {
         override val personId get() = form.personId
     }
 
+    /** Le fuseau du foyer. */
+    @Serializable
+    data object TimeZone : Panel
+
+    /** Exporter le foyer. [then] : la feuille d'où l'on vient (« Exporter d'abord »), où revenir ensuite. */
+    @Serializable
+    data class Export(val then: Panel? = null) : Panel
+
+    /** Le consentement aux données de santé. */
+    @Serializable
+    data object HealthConsent : Panel
+
+    /** Un réglage refusé alors qu'on avait quitté son écran. */
+    @Serializable
+    data class SettingNotSaved(val setting: UnsavedSetting) : Panel
+
     /** « Supprimer cette saisie ? », depuis le Journal. */
     @Serializable
     data class RemoveEntry(val eventId: String, override val personId: String) : Panel
@@ -133,3 +149,5 @@ internal enum class MedicationStep {
 
 /** Ce qu'il faut dire d'un envoi fini sans sa feuille ; `null` : il a réussi. */
 internal fun notSaved(form: Panel, result: ApiResult<*>): Panel? = result.problem?.let { Panel.NotSaved(form, unsure = it == ApiProblem.Unreachable) }
+
+internal enum class UnsavedSetting { NightRange, TimeZone, Name }

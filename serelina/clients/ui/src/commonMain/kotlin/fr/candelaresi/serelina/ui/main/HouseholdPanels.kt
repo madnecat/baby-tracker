@@ -25,6 +25,7 @@ import fr.candelaresi.serelina.ui.resources.member_quit_title
 import fr.candelaresi.serelina.ui.resources.member_remove_title
 import fr.candelaresi.serelina.ui.resources.profile_remove_expected_title
 import fr.candelaresi.serelina.ui.resources.profile_remove_title
+import fr.candelaresi.serelina.ui.settings.ExportFirstButton
 import fr.candelaresi.serelina.ui.text.ofName
 import org.jetbrains.compose.resources.stringResource
 
@@ -54,7 +55,7 @@ internal class HouseholdPanels(private val navigator: Navigator, private val dat
             is Panel.ChildName -> WithChild(panel.childId, close) { ChildNameSheet(it, session.profile, close) }
             is Panel.ChildDate -> WithChild(panel.childId, close) { ChildDateSheet(it, session.profile, close) }
             is Panel.RemoveChild -> WithChild(panel.childId, close) {
-                if (it.isExpected) RemoveExpectedSheet(it, data.people, session.childRemoval, close) else RemoveChildSheet(it, session.childRemoval, close)
+                if (it.isExpected) RemoveExpectedSheet(it, data.people, session.childRemoval, close) else RemoveChildSheet(it, session.childRemoval, close) { ExportFirstButton(navigator, panel) }
             }
             is Panel.RemoveMember -> RemoveMember(panel.accountId, close)
             else -> Unit
@@ -95,6 +96,7 @@ internal class HouseholdPanels(private val navigator: Navigator, private val dat
                 close()
             },
             close,
+            exportFirst = { ExportFirstButton(navigator, Panel.RemoveMember(accountId)) },
         )
     }
 }

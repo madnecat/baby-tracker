@@ -8,6 +8,7 @@ import io.ktor.client.call.body
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.plugins.timeout
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.plugins.websocket.webSocket
@@ -27,6 +28,9 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 
 private const val TIMEOUT_MILLIS = 10_000L
+
+/** Un fichier entier : le serveur le compose, puis il voyage. */
+private const val DOWNLOAD_TIMEOUT_MILLIS = 60_000L
 
 /** Vérifie à ce rythme que la connexion temps réel vit encore. Android le règle à part ; le web ne le permet pas. */
 internal const val LIVE_PING_MILLIS = 20_000L
@@ -89,6 +93,9 @@ internal class ApiClient(private val platform: AppPlatform) : AutoCloseable {
     suspend inline fun <reified B, reified R> patch(path: String, body: B): ApiResult<R> = call(HttpMethod.Patch, path) { json(body) }
 
     suspend inline fun <reified R> delete(path: String): ApiResult<R> = call(HttpMethod.Delete, path)
+
+    suspend fun download(path: String): ApiResult<ByteArray> =
+        call(HttpMethod.Get, path) { timeout { requestTimeoutMillis = DOWNLOAD_TIMEOUT_MILLIS } }
 
     suspend inline fun <reified R> call(
         method: HttpMethod,

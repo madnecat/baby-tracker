@@ -50,6 +50,6 @@ internal fun AccountAreas(area: Area.NeedsAccount, scope: AreaScope, me: MeRespo
             back,
             onFinish = { stack.returnTo(Area.Main) },
         )
-        Area.Main -> ConnectedMain(scope, me, household)
+        Area.Main -> scope.navigator?.let { ConnectedMain(scope, it, me, household) }
     }
 }

@@ -2,11 +2,28 @@
 
 package fr.candelaresi.serelina.ui.platform
 
+import kotlin.io.encoding.Base64
+
 private fun hasShareSheet(): Boolean = js("typeof navigator.share === 'function'")
 
 private fun shareSheet(text: String): Unit = js("{ navigator.share({ text }).catch(() => {}); }")
 
 private fun copyText(text: String): Unit = js("{ navigator.clipboard.writeText(text); }")
+
+/** Le contenu passe en texte (base 64) : Kotlin et le navigateur ne partagent pas leur mémoire. */
+private fun download(name: String, type: String, base64: String): Unit = js(
+    """{
+        const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+        const address = URL.createObjectURL(new Blob([bytes], { type }));
+        const link = document.createElement('a');
+        link.href = address;
+        link.download = name;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(address), 60000);
+    }""",
+)
+
+private fun userAgent(): String = js("navigator.userAgent")
 
 private fun prefersReducedMotion(): Boolean = js("window.matchMedia('(prefers-reduced-motion: reduce)').matches")
 
@@ -31,6 +48,8 @@ internal object WebDevice : Device {
     override val canShare get() = hasShareSheet()
     override fun share(text: String) = shareSheet(text)
     override fun copy(text: String) = copyText(text)
+    override fun shareFile(file: DeviceFile) = download(file.name, file.mimeType, Base64.encode(file.content))
+    override val model get() = userAgent()
     override val reducedMotion get() = prefersReducedMotion()
 }
 

@@ -41,8 +41,15 @@ internal class Navigator(
 
     val current: Screen get() = stack(tab).last()
 
-    /** Une saisie est peut-être commencée : une feuille est ouverte, ou un écran du Journal où l'on écrit. */
-    val writing get() = panel != null || current is Screen.JournalEntry || current is Screen.JournalAdd
+    /** Une saisie est peut-être commencée : une feuille est ouverte, ou un écran où l'on écrit. */
+    val writing: Boolean
+        get() {
+            val current = current
+            return panel != null || current is Screen.JournalEntry || current is Screen.JournalAdd || (current is Screen.Setting && current.kind.isForm)
+        }
+
+    /** Les Réglages sont ouverts : par-dessus l'onglet, sans en faire partie. */
+    val inSettings get() = Screen.Settings in stack(tab)
 
     fun stack(tab: Tab): List<Screen> = stacks.getValue(tab)
 
@@ -78,12 +85,34 @@ internal class Navigator(
             // Un double appui n'ouvre pas deux fois le même écran.
             stack.last() == screen -> Unit
             screen.isDetail && !screen.isSubDetail && stack.last().isDetail -> {
-                stack.removeRange(stack.indexOfFirst { it.isDetail }, stack.size)
+                stack.closeDetails()
                 stack.add(screen)
             }
             else -> stack.add(screen)
         }
     }
+
+    /** Ouvre la ligne d'une liste : à la place de tout ce qui était ouvert à côté, et jamais par-dessus. */
+    fun choose(screen: Screen) {
+        val stack = stacks.getValue(tab)
+        if (stack.last() == screen) return
+        stack.closeDetails()
+        stack.add(screen)
+    }
+
+    /** Ouvre les Réglages, ou y revient s'ils sont déjà ouverts. */
+    fun openSettings() {
+        val stack = stacks.getValue(tab)
+        if (inSettings) stack.closeDetails() else stack.add(Screen.Settings)
+    }
+
+    /** [screen] est le détail de la liste affichée, ouvert par une de ses lignes. */
+    fun isChosen(screen: Screen) = stacks.getValue(tab).let { it.getOrNull(it.lastList + 1) == screen }
+
+    /** Ferme les détails ouverts sur la dernière liste. Elle peut elle-même être ouverte par-dessus un détail (les Réglages). */
+    private fun SnapshotStateList<Screen>.closeDetails() = removeRange(lastList + 1, size)
+
+    private val List<Screen>.lastList get() = indexOfLast { !it.isDetail }
 
     /** Ferme [from]. Un double appui n'en ferme pas deux : pendant qu'il sort, l'écran n'est déjà plus le dernier. */
     fun back(from: Screen = current) {

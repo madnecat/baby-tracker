@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Les Réglages (paquet settings ; C-210, planches H6.1 à H6.15). -->
+<resources>
+    <!-- La liste (H6.1, H6.2, H6.12). -->
+    <string name="settings_profile_of">Fiche %1$s</string>
+    <string name="settings_girl">fille</string>
+    <string name="settings_boy">garçon</string>
+    <string name="settings_preferences">Préférences</string>
+    <string name="settings_night">Plage de nuit</string>
+    <string name="settings_night_value">%1$s → %2$s</string>
+    <string name="settings_timezone">Fuseau du foyer</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_units">Unités</string>
+    <string name="settings_appearance">Apparence</string>
+    <string name="settings_account">Compte</string>
+    <string name="settings_password">Mot de passe</string>
+    <string name="settings_logout_others">Me déconnecter de mes autres appareils</string>
+    <string name="settings_logout_others_done">Vos autres appareils sont déconnectés.</string>
+    <string name="settings_data">Données et confidentialité</string>
+    <string name="settings_help">Aide et contact</string>
+    <string name="settings_help_detail">questions, signaler un problème</string>
+    <string name="settings_about">À propos</string>
+    <string name="settings_version">v%1$s</string>
+    <string name="settings_logout">Se déconnecter</string>
+    <string name="settings_logout_unreachable">Déconnexion impossible sans réseau : vous restez connecté.</string>
+    <string name="settings_delete">Supprimer mon compte</string>
+    <string name="settings_not_medical">Serelina n’est pas un dispositif médical.</string>
+    <string name="settings_pick">Choisir un réglage.</string>
+    <!-- Un réglage quitté avant la réponse, qui n’a pas été enregistré. -->
+    <string name="settings_not_saved">Pas enregistré</string>
+    <string name="settings_not_saved_text">%1$s : le changement n’a pas pu être enregistré.</string>
+    <!-- Plage de nuit (H6.4). -->
+    <string name="night_intro">Une seule plage pour tout le foyer. Elle règle le résumé du matin, les couleurs de nuit et l’ordre des cartes.</string>
+    <string name="night_start">Début</string>
+    <string name="night_end">Fin</string>
+    <string name="night_length">%1$s de nuit · de %2$s à %3$s</string>
+    <string name="night_same">Le début et la fin doivent être différents.</string>
+    <string name="night_example">Exemple : travail de nuit → de 08:00 à 16:00.</string>
+    <string name="night_saved">Plage de nuit enregistrée.</string>
+    <!-- Fuseau du foyer (H6.15). -->
+    <string name="timezone_differs">Le foyer est à l’heure %1$s. Cet appareil est à l’heure %2$s.</string>
+    <string name="timezone_effect">Changer déplace toutes les heures affichées, pour tous les membres, y compris dans les saisies déjà faites. Les jours, les nuits et les totaux sont recalculés.</string>
+    <string name="timezone_switch">Passer à l’heure %1$s</string>
+    <string name="timezone_keep">Rester à l’heure %1$s</string>
+    <string name="timezone_same">Le foyer est à l’heure %1$s, comme cet appareil.</string>
+    <string name="timezone_same_hint">Pour le changer, ouvrir cette page depuis un appareil réglé sur le nouveau fuseau.</string>
+    <string name="timezone_unknown">Le foyer est à l’heure %1$s. Le fuseau de cet appareil ne peut pas servir à un foyer.</string>
+    <!-- Unités (H6.5). -->
+    <string name="units_intro">Les valeurs déjà notées sont converties à l’affichage.</string>
+    <string name="units_metric">Métrique</string>
+    <string name="units_imperial">Impérial</string>
+    <string name="units_metric_list">ml, kg, cm, °C</string>
+    <string name="units_imperial_list">oz, lb, in, °F</string>
+    <!-- Apparence (H6.6). -->
+    <string name="appearance_light">Clair</string>
+    <string name="appearance_dark">Sombre</string>
+    <string name="appearance_auto">Auto</string>
+    <string name="appearance_auto_note">Auto suit le réglage de l’appareil.</string>
+    <string name="appearance_night_note">La nuit est à part : pendant la plage de nuit, l’écran devient très sombre, quel que soit ce choix.</string>
+    <!-- Compte (H6.14). -->
+    <string name="account_role_of">%1$s · foyer %2$s</string>
+    <string name="account_name_note">C’est le nom que voient les autres membres du foyer.</string>
+    <string name="account_email_note">L’adresse sert à se connecter. Elle ne se change pas.</string>
+    <string name="account_saved">Prénom enregistré.</string>
+    <!-- Mot de passe (H6.7). -->
+    <string name="password_current">Mot de passe actuel</string>
+    <string name="password_wrong">Mot de passe incorrect</string>
+    <string name="password_save">Changer le mot de passe</string>
+    <string name="password_saved">Mot de passe changé. Vos autres appareils ont été déconnectés.</string>
+    <string name="password_too_many">Trop d’essais. Réessayer dans 15 minutes.</string>
+    <string name="password_forgot_note">« Mot de passe oublié ? » envoie un e-mail à %1$s, avec un lien pour en choisir un nouveau.</string>
+    <string name="password_forgot_sent">E-mail envoyé à %1$s. Le lien est valable 1 heure.</string>
+    <!-- Données et confidentialité (H6.8). -->
+    <string name="data_where">Où sont les données</string>
+    <string name="data_where_text">Sur le serveur de Serelina, au Royaume-Uni (RGPD britannique). Une seule base, où chaque foyer est isolé des autres, sauvegardée et chiffrée chaque nuit. Ni publicité, ni pistage, ni revente.</string>
+    <string name="data_export">Exporter</string>
+    <string name="data_export_detail">tout le foyer, à tout moment</string>
+    <string name="data_consent">Consentement santé</string>
+    <string name="data_consent_given">accordé le %1$s · retirable</string>
+    <string name="data_consent_detail">retirable</string>
+    <string name="data_privacy">Politique de confidentialité</string>
+    <string name="data_terms">Conditions d’utilisation</string>
+    <string name="data_delete_note">La suppression du compte est en bas des Réglages.</string>
+    <string name="consent_text">Serelina conserve des données de santé : repas, sommeil, médicaments, température… Sans votre accord, elle ne peut pas fonctionner.</string>
+    <string name="consent_withdraw_text">Retirer votre accord revient à supprimer votre compte. La page suivante montre ce qui sera supprimé et demande le mot de passe.</string>
+    <string name="consent_withdraw">Voir la suppression du compte</string>
+    <!-- Exporter le foyer (H6.8). -->
+    <string name="export_title">Exporter le foyer</string>
+    <string name="export_intro">Tout ce que le foyer a noté, dans un fichier à garder ou à partager.</string>
+    <string name="export_csv">Pour un tableur</string>
+    <string name="export_csv_detail">CSV · un ZIP, un tableau par sujet</string>
+    <string name="export_json">Copie complète</string>
+    <string name="export_json_detail">JSON · un seul fichier, avec tous les détails</string>
+    <string name="export_note">Les titres des colonnes sont en anglais, les valeurs en métrique.</string>
+    <string name="export_waiting">Préparation du fichier…</string>
+    <string name="export_unreachable">Le fichier n’a pas pu être téléchargé. Vérifier le réseau, puis réessayer.</string>
+    <string name="export_first">Exporter d’abord</string>
+    <!-- Aide et contact (H6.9). -->
+    <string name="help_questions">Questions fréquentes</string>
+    <string name="help_edit">Corriger une saisie</string>
+    <string name="help_edit_answer">Dans Journal, ouvrir le jour, puis la saisie : l’heure, les détails et la suppression y sont.</string>
+    <string name="help_edit_answer_caregiver">Seul un parent peut corriger une saisie passée. Lui dire ce qu’il faut changer.</string>
+    <string name="help_share">Partager avec l’autre parent</string>
+    <string name="help_share_answer">Dans Foyer, choisir « Inviter un parent ou un aidant », puis envoyer le lien ou montrer le QR code. Chaque parent a son propre compte.</string>
+    <string name="help_switch">Changer d’enfant</string>
+    <string name="help_switch_answer">Toucher le rond avec son initiale, en haut à droite, ou son nom en bas à gauche sur un grand écran.</string>
+    <string name="help_switch_answer_caregiver">Toucher le rond avec son initiale, en haut à droite.</string>
+    <string name="help_contact">Contact</string>
+    <string name="help_report">Signaler un problème</string>
+    <string name="help_report_detail">par e-mail, déjà commencé</string>
+    <string name="help_write">Écrire à l’équipe</string>
+    <string name="help_note">Seuls la version de l’app et le modèle de l’appareil sont ajoutés à l’e-mail.</string>
+    <string name="help_mail_problem">Serelina : un problème</string>
+    <string name="help_mail_question">Serelina : une question</string>
+    <string name="help_mail_body">Ce qui s’est passé :\n\n\nCe que j’attendais :\n\n\n—\nSerelina %1$s · %2$s</string>
+    <!-- À propos (H6.10). -->
+    <string name="about_warning">Avertissement</string>
+    <string name="about_warning_text">Serelina n’est pas un dispositif médical. Elle aide à noter et à montrer, sans diagnostiquer. En cas de doute, appeler le médecin ou le 15.</string>
+    <string name="about_source">Code source</string>
+    <string name="about_growth">Courbes de croissance</string>
+    <string name="about_growth_detail">source : OMS</string>
+    <string name="about_licences">Bibliothèques tierces</string>
+    <string name="about_licences_intro">Serelina est faite avec ces travaux, dont nous remercions les auteurs.</string>
+    <string name="about_version_app">Version de l’app : %1$s</string>
+    <string name="about_version_api">Version du serveur : %1$s</string>
+    <!-- Supprimer le compte (H6.11). -->
+    <string name="delete_what">Ce qui sera supprimé</string>
+    <string name="delete_one_parent">Le compte %1$s et sa fiche : contractions, médicaments, températures. Le foyer reste, pour l’autre parent. Ses saisies pour les autres restent, sans son nom.</string>
+    <string name="delete_last_parent">Le compte %1$s et tout le foyer : personnes, saisies, médicaments, mesures, congélateur. Les aidants perdent l’accès.</string>
+    <string name="delete_caregiver">Le compte %1$s. Le foyer reste ; ses saisies aussi, sans son nom.</string>
+    <string name="delete_password">Mot de passe pour confirmer</string>
+    <string name="delete_final">Immédiat et définitif, sans retour possible. Les sauvegardes chiffrées gardent une copie, un an au plus.</string>
+    <string name="delete_confirm">Supprimer mon compte</string>
+</resources>

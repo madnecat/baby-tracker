@@ -6,7 +6,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
@@ -22,24 +21,20 @@ import fr.candelaresi.serelina.ui.api.PersonKey
 import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.event.Side
 import fr.candelaresi.serelina.ui.navigation.Navigator
-import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
 import fr.candelaresi.serelina.ui.opening.collectWithFade
 import fr.candelaresi.serelina.ui.opening.rememberAnswerFade
-import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
 import fr.candelaresi.serelina.ui.time.timeZones
 import fr.candelaresi.serelina.ui.today.BirthModel
 import fr.candelaresi.serelina.ui.today.BirthSending
 import fr.candelaresi.serelina.ui.today.TodayModel
 import fr.candelaresi.serelina.ui.today.TodayState
-import fr.candelaresi.serelina.ui.units.Units
 import fr.candelaresi.serelina.ui.welcome.AnnouncementBanner
 import fr.candelaresi.serelina.ui.welcome.AnnouncementModel
-import kotlinx.coroutines.launch
 
 /** Les onglets du compte connecté : les modèles, et ce qu'ils donnent à [MainScreen]. */
 @Composable
-internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHousehold) {
+internal fun ConnectedMain(scope: AreaScope, navigator: Navigator, me: MeResponse, household: MeHousehold) {
     val app = scope.app
     // Changer de compte ou de foyer repart de zéro.
     val account = "${me.id}/${household.id}"
@@ -47,7 +42,6 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
     val display = viewModel(key = "display/$account") { DisplayModel(app.api, scope.platform.settings, me.id, household.id) }
     val person = people.shown(display.personId)
     val key = PersonKey(household.id, person.id)
-    val navigator = rememberNavigator()
     RestartOnNewHousehold(navigator, household.id)
     val today = todayModel(app, account, key, household.timezone)
     val noted = people.all.find { it.id == navigator.notedPersonId } ?: person
@@ -59,13 +53,22 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
     val announcement = viewModel(key = "announcement/${scope.language.current.code}") {
         AnnouncementModel(app.api, scope.platform.settings, scope.language.current)
     }
+    var nightTrial by rememberSaveable { mutableStateOf(false) }
     if (household.role == "parent") viewModel(key = "night/$account") { NightRangeModel(app.api, app.live, app.night, household.id) }
     val replaced = app.household.wasReplaced(me.id, household)
     LaunchedEffect(account, replaced) { if (!replaced) app.household.seen(me.id, household.id) }
     val opening = scope.opening
     val fade = rememberAnswerFade()
     val answer = fade.collectWithFade(today.today, covered = { opening.covered })
-    val coroutines = rememberCoroutineScope()
+    val family = connectedHousehold(app, account, me, household) { unseen.panel = it }
+    val settings = connectedSettings(
+        app,
+        account,
+        me,
+        household,
+        today,
+        tests = if (scope.platform.testBuild) listOf(nightTrialChoice(nightTrial) { nightTrial = it }) else emptyList(),
+    ) { unseen.panel = it }
 
     RefreshWhileVisible(today)
     OpeningWhileLoading(opening, today)
@@ -81,15 +84,17 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
                 journal = connectedJournal(app, account, household, person),
                 trends = connectedTrends(app, account, household, person, today, Side.of(answer.value?.quickEntry?.suggestedSide)) { unseen.panel = it },
                 growth = connectedGrowth(app, account, household, noted) { unseen.panel = it },
-                household = connectedHousehold(app, account, me, household) { unseen.panel = it },
+                household = family,
                 freezer = connectedFreezer(app, account, household, onChanged = today::retry) { unseen.panel = it },
+                settings = settings,
                 clock = today.clock,
-                units = Units.of(me.units),
+                units = app.preferences.units,
                 cards = display.cards,
                 cardsProblem = display.problem,
                 birth = BirthSending(birth.sending, birth.problem),
                 unseen = unseen.panel,
                 nightAtHome = app.night.isNight(today.clock),
+                nightTrial = nightTrial,
             ),
             MainActions(
                 today = today,
@@ -108,7 +113,6 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
                 onUnseenShown = { unseen.panel = null },
             ),
             scope.mode,
-            ProvisionalSettings(scope.mode, scope.onMode, onQuit = { coroutines.launch { app.session.logout() } }),
             scope.onNight,
             navigator,
             opening,

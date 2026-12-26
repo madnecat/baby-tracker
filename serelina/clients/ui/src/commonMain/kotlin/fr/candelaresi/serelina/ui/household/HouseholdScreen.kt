@@ -11,9 +11,7 @@ import fr.candelaresi.serelina.ui.freezer.stock.StockView
 import fr.candelaresi.serelina.ui.main.People
 import fr.candelaresi.serelina.ui.navigation.AppScreen
 import fr.candelaresi.serelina.ui.navigation.ListDetail
-import fr.candelaresi.serelina.ui.navigation.LocalBesideDetail
 import fr.candelaresi.serelina.ui.navigation.Navigator
-import fr.candelaresi.serelina.ui.navigation.Screen
 import fr.candelaresi.serelina.ui.navigation.ScrollingColumn
 import fr.candelaresi.serelina.ui.navigation.Tab
 import fr.candelaresi.serelina.ui.resources.Res
@@ -54,7 +52,3 @@ internal fun HouseholdScreen(navigator: Navigator, people: People, session: Hous
             HouseholdView.Freezer -> StockView(navigator, freezer, canManage = true, top = switch)
         }
     }
-
-/** Cette fiche est ouverte, à côté de la liste. */
-@Composable
-internal fun Navigator.isBeside(screen: Screen) = LocalBesideDetail.current && screen in stack(Tab.Household)

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.candelaresi.serelina.contract.MeResponse
 import fr.candelaresi.serelina.ui.api.with
+import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.opening.Opening
 import fr.candelaresi.serelina.ui.platform.AppPlatform
 import fr.candelaresi.serelina.ui.showcase.SampleMain
@@ -23,9 +24,12 @@ internal class AreaScope(
     val opening: Opening,
     val me: MeResponse?,
     val language: LanguageChoice,
+    /** Le thème choisi, ou celui de la page de démonstration. */
     val mode: ThemeMode,
-    val onMode: (ThemeMode) -> Unit,
+    val onDemoMode: (ThemeMode) -> Unit,
     val onNight: (Boolean) -> Unit,
+    /** Où l'on en est dans les onglets. `null` : aucun n'est ouvert. */
+    val navigator: Navigator?,
 )
 
 /** Le plan de l'app hors des onglets : quel écran pour chaque étape, et où il mène. Aucune mise en page ici. */
@@ -33,10 +37,10 @@ internal class AreaScope(
 internal fun AreaContent(area: Area, scope: AreaScope) = when (area) {
     Area.Showcase -> with(scope) {
         // Remplace tout : dans la navigation, glisser depuis le bord ne doit pas en sortir.
-        ShowcaseScreen(mode, onMode, onClose = { stack.back() }, onOpenNavigation = { stack.restart(Area.ShowcaseNavigation) })
+        ShowcaseScreen(mode, onDemoMode, onClose = { stack.back() }, onOpenNavigation = { stack.restart(Area.ShowcaseNavigation) })
     }
     Area.ShowcaseNavigation -> with(scope) {
-        SampleMain(mode, onMode, onNight, onQuit = { stack.restart(Area.Welcome, Area.Showcase) })
+        navigator?.let { SampleMain(mode, onDemoMode, onNight, language, it, onQuit = { stack.restart(Area.Welcome, Area.Showcase) }) } ?: Unit
     }
     // Le dégradé est hors des thèmes ; sur une grande fenêtre, la page à côté est claire.
     Area.Welcome -> SerelinaTheme { Welcome(scope) }
