@@ -1,11 +1,16 @@
 // Réglages de l'app iOS qui peuvent changer. Le reste est dans le projet Xcode.
 
 // La même version que serelina/gradle.properties (vérifié par la CI des apps).
-MARKETING_VERSION = 0.29.0
+MARKETING_VERSION = 0.31.0
 CURRENT_PROJECT_VERSION = 1
 
 // À confirmer avant la première publication (HB-002, identifiant d'app).
 SERELINA_BUNDLE_ID = fr.candelaresi.serelina
+
+// L'adresse du bouton « Ouvrir dans l'app » de la page de secours. Une autre en Debug : les deux apps peuvent être sur
+// le même iPhone, et un vrai lien ne doit pas s'ouvrir dans la version de test.
+SERELINA_LINK_SCHEME = serelina
+SERELINA_LINK_SCHEME[config=Debug] = serelina-dev
 
 // L'API des versions Debug, jamais celle en ligne : un essai d'inscription y créerait un vrai compte. localhost marche
 // dans le simulateur ; pour un vrai iPhone, voir Signature.local.xcconfig.exemple. `$()` coupe le `//`, qui serait un

@@ -92,4 +92,5 @@ internal fun AppLink.area(): Area = when (this) {
     is AppLink.VerifyEmail -> Area.VerifyEmail(token)
     is AppLink.ResetPassword -> Area.NewPassword(token)
     is AppLink.Invitation -> Area.Invitation(token)
+    AppLink.ForgotPassword -> Area.ForgotPassword()
 }

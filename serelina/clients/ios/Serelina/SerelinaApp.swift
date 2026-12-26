@@ -7,23 +7,34 @@ struct SerelinaApp: App {
     /// Heure et batterie claires, comme pendant le lancement (Info.plist). Ensuite, l'écran affiché décide.
     @State private var lightTopIcons = true
 
+    /// Les liens d'e-mail et d'invitation qu'iOS donne à l'app. Le code commun les lit et choisit l'écran.
+    private let links = ReceivedLinks()
+
     var body: some Scene {
         WindowGroup {
-            CommonScreen(onLightTopIcons: { lightTopIcons = $0 })
+            CommonScreen(links: links, onLightTopIcons: { lightTopIcons = $0 })
                 // Compose gère lui-même l'encoche, la barre d'accueil et le clavier.
                 .ignoresSafeArea()
                 // SwiftUI n'a pas de réglage pour ces seules icônes : elles suivent le thème, tout comme le clavier.
                 .preferredColorScheme(lightTopIcons ? .dark : .light)
+                // Lien universel, ou bouton « Ouvrir dans l'app » de la page de secours.
+                .onOpenURL { links.receive(address: $0.absoluteString) }
+                // Selon d'où vient le lien (QR code lu par l'appareil photo), iOS le donne par ici. Deux fois le même :
+                // l'écran ne s'ouvre qu'une fois.
+                .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                    if let url = activity.webpageURL { links.receive(address: url.absoluteString) }
+                }
         }
     }
 }
 
 /// Affiche dans SwiftUI l'écran écrit en Compose (MainViewController.kt).
 private struct CommonScreen: UIViewControllerRepresentable {
+    let links: ReceivedLinks
     let onLightTopIcons: @MainActor (Bool) -> Void
 
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.MainViewController(onLightTopIcons: { light in
+        MainViewControllerKt.MainViewController(links: links, onLightTopIcons: { light in
             // Au tour suivant : SwiftUI refuse qu'on change son état pendant qu'il construit l'écran.
             let isLight = light.boolValue
             Task { @MainActor in onLightTopIcons(isLight) }

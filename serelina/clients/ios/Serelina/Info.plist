@@ -14,6 +14,19 @@
 	<!-- L'API des versions Debug (Serelina.xcconfig). Vide dans l'app publiée, qui ne connaît que l'API en ligne. -->
 	<key>SerelinaTestApiUrl</key>
 	<string>$(SERELINA_TEST_API_URL)</string>
+	<!-- Le bouton « Ouvrir dans l'app » de la page de secours (serelina://). Les liens https, eux, sont déclarés dans
+	     Config/Serelina.entitlements. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(SERELINA_LINK_SCHEME)</string>
+			</array>
+		</dict>
+	</array>
 	<!-- La question que pose iOS au premier QR code à lire. Traduite dans en.lproj et fr.lproj. -->
 	<key>NSCameraUsageDescription</key>
 	<string>To scan the QR code of an invitation.</string>
