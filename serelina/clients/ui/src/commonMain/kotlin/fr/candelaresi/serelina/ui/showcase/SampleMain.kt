@@ -13,10 +13,12 @@ import fr.candelaresi.serelina.ui.main.MainActions
 import fr.candelaresi.serelina.ui.main.MainData
 import fr.candelaresi.serelina.ui.main.MainScreen
 import fr.candelaresi.serelina.ui.main.People
+import fr.candelaresi.serelina.ui.main.isChild
 import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
 import fr.candelaresi.serelina.ui.provisional.DemoChoice
 import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
+import fr.candelaresi.serelina.ui.theme.BrandColors.Night
 import fr.candelaresi.serelina.ui.theme.ThemeMode
 import fr.candelaresi.serelina.ui.time.HouseholdClock
 import fr.candelaresi.serelina.ui.time.timeZones
@@ -52,7 +54,9 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
     var personId by rememberSaveable { mutableStateOf(Lea.id) }
     val moment = SampleMoment.entries[momentIndex]
     val clock = remember(moment) { clockAt(moment) }
-    val people = People(listOf(Lea, Tom, Charlie, Expected), if (case.caregiver) emptyList() else listOf(Thomas, Mom), ME, CAREGIVER.takeIf { case.caregiver })
+    val persons = remember { SamplePersons(listOf(Lea, Tom, Charlie, Expected, Thomas, Mom)) }
+    val (children, parents) = persons.all.partition { it.isChild }
+    val people = People(children, if (case.caregiver) emptyList() else parents, ME, CAREGIVER.takeIf { case.caregiver })
     val person = people.shown(personId)
     val navigator = rememberNavigator()
     val noted = people.all.find { it.id == navigator.notedPersonId } ?: person
@@ -60,7 +64,9 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
     val notedToday = remember(case, noted, person, clock) {
         if (noted == person) today else sampleToday(noted, case.copy(moment = moment, timers = emptyList()), clock.now())
     }
-    val log = rememberSampleLog(noted, TodayState(notedToday), clock) { case = case.copy(timers = case.timers + it) }
+    val household = remember(clock) { SampleHousehold(persons, ME, clock) }
+    val freezer = remember(clock, case.emptyFreezer) { SampleFreezer(clock, case.emptyFreezer) }
+    val log = rememberSampleLog(noted, TodayState(notedToday), clock, freezer) { case = case.copy(timers = case.timers + it) }
 
     val journal = remember(person.id, clock) { SampleJournal(person, clock, Authors) }
     val trends = remember(person.id, clock) { SampleTrends(person, clock) }
@@ -72,7 +78,7 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
         case = case.copy(timers = sampleTimers(person.id, clock.now()).take(count))
     }
     MainScreen(
-        MainData(people, person, TodayState(today), log, journal.session, trends.session, growth, clock, Units.Metric, case.cards, nightAtHome = moment == SampleMoment.Night),
+        MainData(people, person, TodayState(today), log, journal.session, trends.session, growth, household.session, freezer.session, clock, Units.Metric, case.cards, nightAtHome = moment == SampleMoment.Night),
         MainActions(
             timers,
             onPerson = { personId = it.id },
@@ -80,6 +86,7 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
             onRetryCards = {},
             onBirth = { _, _ -> },
             NoChildActions(canManage = !case.caregiver, onAddChild = {}, onJoin = {}, onInvite = {}),
+            SampleDevice,
         ),
         mode,
         ProvisionalSettings(
@@ -93,6 +100,7 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
                     case = case.copy(timers = emptyList())
                 },
                 DemoChoice("Minuteurs en cours", listOf("Aucun", "Un", "Deux"), case.timers.size, onSelect = ::setTimers),
+                DemoChoice("Congélateur", listOf("7 poches", "Vide"), if (case.emptyFreezer) 1 else 0) { case = case.copy(emptyFreezer = it == 1) },
                 DemoChoice("Température récente", listOf("Non", "Oui"), if (case.fever) 1 else 0) { case = case.copy(fever = it == 1) },
             ),
         ),

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Congeler une poche (paquet freezer ; planches H2.20, H2.21 et H2.27). -->
+<!-- Le congélateur (paquet freezer ; planches H2.20, H2.21, H2.27, H5.9 à H5.12 et H5.20 à H5.25). -->
 <resources>
     <string name="bag_quantity">Amount</string>
     <string name="bag_from_last">The amount of the last bag. From %1$s to %2$s.</string>
@@ -23,4 +23,69 @@
     <string name="bag_on">on the bag</string>
     <string name="bag_another">Freeze another bag</string>
     <string name="bag_done">Done</string>
+    <!-- Le congélateur du foyer (H5.9, H5.20 à H5.22). -->
+    <string name="stock_last_day">no.\u00A0%1$d: last day to use it</string>
+    <string name="stock_until">no.\u00A0%1$d: use by %2$s</string>
+    <string name="stock_thaw">Thaw some milk</string>
+    <string name="stock_bags">In the freezer · closest use-by date first</string>
+    <string name="stock_frozen_on">frozen %1$s</string>
+    <string name="stock_day_last">last day</string>
+    <string name="stock_empty_title">No bags in the freezer</string>
+    <string name="stock_empty_text">Each bag gets a number to write on it.</string>
+    <string name="stock_empty_caregiver">A parent can add some. They will show up here.</string>
+    <string name="stock_freeze">Freeze a bag</string>
+    <!-- L’historique (H5.21). -->
+    <string name="history_title">Recent history</string>
+    <string name="history_all">Full history</string>
+    <string name="history_less">Show less</string>
+    <string name="history_thawed_at">thawed at %1$s</string>
+    <string name="history_thawed_on">thawed %1$s</string>
+    <string name="history_discarded_on">thrown away %1$s</string>
+    <string name="history_discarded">thrown away</string>
+    <string name="history_expired_on">expired %1$s</string>
+    <string name="history_undo">Undo</string>
+    <string name="history_undo_spoken">Undo, bag no.\u00A0%1$d</string>
+    <!-- Une poche (H5.10, H5.24), et la jeter (H5.23). -->
+    <string name="bag_title">Bag no.\u00A0%1$d</string>
+    <string name="bag_thaw">Thaw this bag</string>
+    <string name="bag_until_label">Use by</string>
+    <string name="bag_until_day">use by %1$s</string>
+    <string name="bag_discard">Throw this bag away</string>
+    <string name="bag_gone">This bag is no longer in the freezer.</string>
+    <string name="bag_taken">No.\u00A0%1$d is already used by another bag. The next free one is %2$d.</string>
+    <string name="bag_take_next">Use %1$d</string>
+    <string name="bag_reference_max">The number goes up to %1$d.</string>
+    <string name="bag_discard_title">Throw away bag no.\u00A0%1$d?</string>
+    <string name="bag_discard_text">%1$s, frozen %2$s. It moves to the history, and this cannot be undone.</string>
+    <string name="bag_discard_confirm">Throw the bag away</string>
+    <!-- Décongeler du lait (H5.11, H5.25). -->
+    <string name="thaw_size">Bottle size</string>
+    <string name="thaw_from_last">Filled in from %1$s’s last bottle.</string>
+    <string name="thaw_from_start">A starting value, to adjust.</string>
+    <string name="thaw_bag">no.\u00A0%1$d (%2$s)</string>
+    <string name="thaw_suggested">suggested</string>
+    <string name="thaw_total_more">%1$s, that is %2$s more</string>
+    <string name="thaw_total_exact">%1$s, exactly enough</string>
+    <string name="thaw_not_enough">The whole stock: %1$s short</string>
+    <string name="thaw_leaves_last">Leaves no.\u00A0%1$d: last day</string>
+    <plurals name="thaw_leaves">
+        <item quantity="one">Leaves no.\u00A0%1$d: only %2$d\u00A0day left</item>
+        <item quantity="other">Leaves no.\u00A0%1$d: only %2$d\u00A0days left</item>
+    </plurals>
+    <string name="thaw_whole_bags">Bags are thawed whole: thawed milk cannot be frozen again.</string>
+    <string name="thaw_confirm">Thaw %1$s</string>
+    <string name="thaw_confirm_all">Thaw the whole stock</string>
+    <string name="thaw_reference">no.\u00A0%1$d</string>
+    <string name="thaw_and">%1$s and %2$s</string>
+    <string name="thaw_moved">One of these bags is no longer in the freezer. Please choose again.</string>
+    <!-- Décongelées (H5.12). -->
+    <string name="thawed_title_one">Thawed</string>
+    <string name="thawed_title">Thawed</string>
+    <string name="thawed_take_one">Take out bag %1$s</string>
+    <string name="thawed_take">Take out bags %1$s</string>
+    <string name="thawed_text_one">It is in the history. Log the bottle when you give it, with the + button.</string>
+    <string name="thawed_text">They are in the history. Log the bottle when you give it, with the + button.</string>
+    <string name="thawed_undo_hint">A mistake? You can undo for one hour, here or in the history.</string>
+    <string name="thawed_undo">Undo</string>
+    <string name="thawed_too_late">Too late to undo. The bag stays thawed.</string>
 </resources>

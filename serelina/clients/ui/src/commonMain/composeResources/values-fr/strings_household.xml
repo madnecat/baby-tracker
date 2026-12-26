@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le Foyer (paquet household ; planches H5.1 à H5.19, H6.3 et H6.13). -->
+<resources>
+    <!-- Les personnes du foyer (H5.1). -->
+    <string name="household_of">Le foyer %1$s</string>
+    <string name="household_people">Personnes</string>
+    <string name="household_freezer">Congélateur</string>
+    <string name="household_members">Membres</string>
+    <string name="household_invite">Inviter un parent ou un aidant</string>
+    <string name="household_pick">Choisir une personne pour voir sa fiche.</string>
+    <string name="household_born_f">née le %1$s</string>
+    <string name="household_born_m">né le %1$s</string>
+    <string name="household_born">naissance le %1$s</string>
+    <string name="household_expected_number">À venir · %1$d</string>
+    <string name="invitation_pending">Invitation en attente</string>
+    <string name="invitation_expires_in">expire dans %1$d j</string>
+    <string name="invitation_cancel">Annuler</string>
+    <string name="invitation_cancel_spoken">Annuler l’invitation : %1$s</string>
+    <!-- Inviter (H5.2). -->
+    <string name="household_invite_title">Inviter</string>
+    <string name="household_invite_parent">Tout voir et tout noter, à égalité.</string>
+    <string name="household_invite_scan">Scanner avec le téléphone de la personne</string>
+    <string name="household_invite_valid">Lien valable 7 jours, pour une seule personne. Annulable dans Foyer.</string>
+    <!-- Le profil d’un enfant (H5.3, H5.18). -->
+    <string name="profile_title">Profil</string>
+    <string name="profile_sex_note_f">Sert aux courbes OMS et à l’accord des textes (ici, au féminin).</string>
+    <string name="profile_sex_note_m">Sert aux courbes OMS et à l’accord des textes (ici, au masculin).</string>
+    <string name="profile_sex_note">Sert aux courbes OMS et à l’accord des textes (ici, neutres).</string>
+    <string name="profile_reference">Référence des courbes OMS</string>
+    <string name="profile_features">Fonctions à la carte</string>
+    <plurals name="profile_features_on">
+        <item quantity="one">%1$d\u00A0active</item>
+        <item quantity="other">%1$d\u00A0actives</item>
+    </plurals>
+    <string name="profile_birth">La naissance</string>
+    <string name="profile_birth_detail">Le jour J : date, prénom, sexe</string>
+    <string name="profile_remove">Supprimer le profil %1$s</string>
+    <string name="profile_remove_expected">Retirer ce profil</string>
+    <!-- Supprimer un profil (H5.17), ou retirer celui d’un enfant à venir (H5.19). -->
+    <string name="profile_remove_title">Supprimer le profil %1$s ?</string>
+    <string name="profile_remove_text">Le profil et toutes ses données partent, pour tous les membres du foyer : saisies, mesures, médicaments. Sans retour possible.</string>
+    <string name="profile_remove_backups">Les sauvegardes chiffrées gardent une copie un an au plus.</string>
+    <string name="profile_remove_agree">Supprimer le profil et ses données</string>
+    <string name="profile_remove_confirm">Supprimer définitivement</string>
+    <string name="profile_remove_expected_title">Retirer ce profil ?</string>
+    <string name="profile_remove_expected_text">Le profil « à venir » disparaît, pour tous les membres du foyer.</string>
+    <string name="profile_hide_contractions">Masquer aussi « Grossesse et contractions »</string>
+    <string name="profile_hide_contractions_detail">L’historique est gardé.</string>
+    <string name="profile_remove_expected_confirm">Retirer</string>
+    <!-- La fiche d’un membre (H5.5, H5.13, H5.15). -->
+    <string name="member_title">Membre</string>
+    <string name="member_since">membre depuis le %1$s</string>
+    <plurals name="member_entries">
+        <item quantity="one">%1$d\u00A0saisie</item>
+        <item quantity="other">%1$d\u00A0saisies</item>
+    </plurals>
+    <string name="member_role_note">Le rôle est choisi à l’invitation. En cas d’erreur : retirer du foyer, puis inviter à nouveau.</string>
+    <string name="member_caregiver_sees">Ce que voit un aidant</string>
+    <string name="member_caregiver_detail">Aujourd’hui, le + pour les enfants et le congélateur s’il y a des poches. Rien d’autre.</string>
+    <string name="member_remove">Retirer du foyer</string>
+    <string name="member_quit">Quitter le foyer</string>
+    <string name="member_only_parent">Seul parent du foyer : pour le quitter, inviter d’abord l’autre parent.</string>
+    <string name="member_invite_parent">Inviter un parent</string>
+    <!-- Retirer un membre (H5.6), quitter le foyer (H5.14). -->
+    <string name="member_remove_title">Retirer %1$s ?</string>
+    <string name="member_remove_text">L’accès au foyer s’arrête tout de suite. Ses saisies restent.</string>
+    <string name="member_remove_sheet">Sa fiche (contractions, médicaments, températures) ne s’affichera plus, même s’il y a une nouvelle invitation.</string>
+    <string name="member_remove_confirm">Retirer du foyer</string>
+    <string name="member_quit_title">Quitter le foyer ?</string>
+    <string name="member_quit_text">L’accès aux enfants, au Journal et au congélateur s’arrête tout de suite. Les saisies restent dans le foyer.</string>
+    <string name="member_quit_sheet">Votre fiche (contractions, médicaments, températures) ne s’affichera plus, même avec une nouvelle invitation.</string>
+    <string name="member_quit_confirm">Quitter le foyer</string>
+    <!-- L’accès au foyer a pris fin (H5.16). -->
+    <string name="household_lost_title">L’accès au foyer a pris fin</string>
+    <string name="household_lost_text">Un nouveau foyer, vide, l’a remplacé.</string>
+    <string name="household_lost_hint">Avec une nouvelle invitation, l’ouvrir avant d’ajouter un enfant ici.</string>
+    <!-- Les fonctions à la carte (H6.3, H6.13). -->
+    <string name="features_screen">Fonctions</string>
+    <string name="features_child">Pour %1$s. Chaque enfant a les siennes.</string>
+    <string name="features_parent">Pour %1$s.</string>
+    <string name="features_meals">Repas</string>
+    <string name="features_daily">Quotidien</string>
+    <string name="features_health">Santé</string>
+    <string name="features_before_birth">Avant la naissance</string>
+    <string name="feature_breastfeeding_detail">côté suggéré, pauses, qualité</string>
+    <string name="feature_night_and_naps">Nuit et siestes séparées</string>
+    <string name="feature_night_and_naps_detail">selon la plage de nuit</string>
+    <string name="feature_tummy_time">Tummy time</string>
+    <string name="feature_growth_detail">poids, taille, tour de tête</string>
+    <string name="features_note">Une fonction désactivée disparaît du +, d’Aujourd’hui et des Tendances. Son historique est gardé et revient si on la réactive.</string>
+</resources>

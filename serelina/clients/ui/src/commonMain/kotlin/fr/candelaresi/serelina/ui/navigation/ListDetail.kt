@@ -15,6 +15,9 @@ import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
 import fr.candelaresi.serelina.ui.theme.Space
 
+/** La largeur d'un détail, pour 1 à sa liste. */
+internal const val DETAIL_WEIGHT = 1.1f
+
 private const val IS_LIST = "serelina.list"
 private const val IS_WIDE_LIST = "serelina.wideList"
 private const val IS_DETAIL = "serelina.detail"
@@ -46,13 +49,18 @@ internal class ListDetailStrategy(private val twoPanes: Boolean, private val lar
     override fun SceneStrategyScope<Screen>.calculateScene(entries: List<NavEntry<Screen>>): Scene<Screen>? {
         if (!twoPanes) return null
         val detail = entries.last().takeIf { it.has(IS_DETAIL) }
-        val before = if (detail == null) entries else entries.dropLast(1)
+        // Un détail en ouvre parfois un autre (les fonctions d'un enfant, depuis son profil) : il prend sa place à droite.
+        val before = entries.dropLastWhile { it.has(IS_DETAIL) }
         val list = before.lastOrNull()?.takeIf { it.has(IS_LIST) || large && it.has(IS_WIDE_LIST) } ?: return null
-        return ListDetailScene(list, detail, previousEntries = before.dropLast(1))
+        val previous = if (entries.size - before.size > 1) entries.dropLast(1) else before.dropLast(1)
+        return ListDetailScene(list, detail, previous)
     }
 }
 
-/** [previousEntries] saute le détail : liste et détail étant visibles ensemble, revenir en arrière quitte les deux. */
+/**
+ * [previousEntries] saute le détail : liste et détail étant visibles ensemble, revenir en arrière quitte les deux. Un détail
+ * ouvert depuis un autre ramène d'abord à lui.
+ */
 private data class ListDetailScene(
     val list: NavEntry<Screen>,
     val detail: NavEntry<Screen>?,
@@ -74,7 +82,7 @@ private data class ListDetailScene(
 @Composable
 internal fun ListDetail(
     modifier: Modifier = Modifier,
-    detailWeight: Float = 1.1f,
+    detailWeight: Float = DETAIL_WEIGHT,
     placeholder: @Composable () -> Unit = {},
     list: @Composable () -> Unit,
 ) {

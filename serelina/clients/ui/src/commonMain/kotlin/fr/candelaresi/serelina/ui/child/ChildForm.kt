@@ -11,7 +11,7 @@ import kotlinx.datetime.plus
 internal enum class BirthChoice { Today, Yesterday, Other, Expected }
 
 /** Le serveur n'accepte pas plus long. */
-private const val NAME_MAX_LENGTH = 100
+internal const val NAME_MAX_LENGTH = 100
 
 // Les bornes des roues. Celles de la date prévue sont celles du serveur (Child.kt).
 private const val DUE_PAST_DAYS = 42

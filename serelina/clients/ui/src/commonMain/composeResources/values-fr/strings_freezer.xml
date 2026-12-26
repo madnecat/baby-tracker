@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Congeler une poche (paquet freezer ; planches H2.20, H2.21 et H2.27). -->
+<!-- Le congélateur (paquet freezer ; planches H2.20, H2.21, H2.27, H5.9 à H5.12 et H5.20 à H5.25). -->
 <resources>
     <string name="bag_quantity">Quantité</string>
     <string name="bag_from_last">Quantité de la dernière poche. De %1$s à %2$s.</string>
@@ -23,4 +23,69 @@
     <string name="bag_on">sur la poche</string>
     <string name="bag_another">Congeler une autre poche</string>
     <string name="bag_done">Terminé</string>
+    <!-- Le congélateur du foyer (H5.9, H5.20 à H5.22). -->
+    <string name="stock_last_day">n°%1$d : dernier jour pour la donner</string>
+    <string name="stock_until">n°%1$d : à donner jusqu’au %2$s</string>
+    <string name="stock_thaw">Décongeler du lait</string>
+    <string name="stock_bags">Au congélateur · la plus proche de sa date en premier</string>
+    <string name="stock_frozen_on">congelée le %1$s</string>
+    <string name="stock_day_last">dernier jour</string>
+    <string name="stock_empty_title">Aucune poche au congélateur</string>
+    <string name="stock_empty_text">Chaque poche reçoit un numéro à écrire dessus.</string>
+    <string name="stock_empty_caregiver">Un parent peut en ajouter. Elles s’afficheront ici.</string>
+    <string name="stock_freeze">Congeler une poche</string>
+    <!-- L’historique (H5.21). -->
+    <string name="history_title">Historique récent</string>
+    <string name="history_all">Tout l’historique</string>
+    <string name="history_less">Réduire l’historique</string>
+    <string name="history_thawed_at">décongelée à %1$s</string>
+    <string name="history_thawed_on">décongelée le %1$s</string>
+    <string name="history_discarded_on">jetée le %1$s</string>
+    <string name="history_discarded">jetée</string>
+    <string name="history_expired_on">périmée le %1$s</string>
+    <string name="history_undo">Annuler</string>
+    <string name="history_undo_spoken">Annuler, poche n°%1$d</string>
+    <!-- Une poche (H5.10, H5.24), et la jeter (H5.23). -->
+    <string name="bag_title">Poche n°%1$d</string>
+    <string name="bag_thaw">Décongeler cette poche</string>
+    <string name="bag_until_label">À donner jusqu’au</string>
+    <string name="bag_until_day">à donner jusqu’au %1$s</string>
+    <string name="bag_discard">Jeter cette poche</string>
+    <string name="bag_gone">Cette poche n’est plus au congélateur.</string>
+    <string name="bag_taken">Le n°%1$d est déjà pris par une autre poche. Le prochain libre est le %2$d.</string>
+    <string name="bag_take_next">Prendre le %1$d</string>
+    <string name="bag_reference_max">Le numéro va jusqu’à %1$d.</string>
+    <string name="bag_discard_title">Jeter la poche n°%1$d ?</string>
+    <string name="bag_discard_text">%1$s, congelée le %2$s. Elle passe dans l’historique, sans retour possible.</string>
+    <string name="bag_discard_confirm">Jeter la poche</string>
+    <!-- Décongeler du lait (H5.11, H5.25). -->
+    <string name="thaw_size">Taille du biberon</string>
+    <string name="thaw_from_last">Pré-rempli avec le dernier biberon %1$s.</string>
+    <string name="thaw_from_start">Valeur de départ, à ajuster.</string>
+    <string name="thaw_bag">n°%1$d (%2$s)</string>
+    <string name="thaw_suggested">suggérée</string>
+    <string name="thaw_total_more">%1$s, soit %2$s de plus</string>
+    <string name="thaw_total_exact">%1$s, juste ce qu’il faut</string>
+    <string name="thaw_not_enough">Tout le stock : il manque %1$s</string>
+    <string name="thaw_leaves_last">Laisse la n°%1$d : dernier jour</string>
+    <plurals name="thaw_leaves">
+        <item quantity="one">Laisse la n°%1$d : plus que %2$d\u00A0jour</item>
+        <item quantity="other">Laisse la n°%1$d : plus que %2$d\u00A0jours</item>
+    </plurals>
+    <string name="thaw_whole_bags">On sort des poches entières : le lait décongelé ne se recongèle pas.</string>
+    <string name="thaw_confirm">Décongeler %1$s</string>
+    <string name="thaw_confirm_all">Décongeler tout le stock</string>
+    <string name="thaw_reference">n°%1$d</string>
+    <string name="thaw_and">%1$s et %2$s</string>
+    <string name="thaw_moved">Une de ces poches n’est plus au congélateur. Choisir à nouveau.</string>
+    <!-- Décongelées (H5.12). -->
+    <string name="thawed_title_one">Décongelée</string>
+    <string name="thawed_title">Décongelées</string>
+    <string name="thawed_take_one">Sortir la poche %1$s</string>
+    <string name="thawed_take">Sortir les poches %1$s</string>
+    <string name="thawed_text_one">Elle est dans l’historique. Le biberon se note quand il est donné, avec le +.</string>
+    <string name="thawed_text">Elles sont dans l’historique. Le biberon se note quand il est donné, avec le +.</string>
+    <string name="thawed_undo_hint">Une erreur ? « Annuler » reste possible pendant une heure, ici ou dans l’historique.</string>
+    <string name="thawed_undo">Annuler</string>
+    <string name="thawed_too_late">Trop tard pour annuler. La poche reste décongelée.</string>
 </resources>

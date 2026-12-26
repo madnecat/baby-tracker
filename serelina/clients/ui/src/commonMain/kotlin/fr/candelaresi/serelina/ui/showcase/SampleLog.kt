@@ -31,6 +31,7 @@ import fr.candelaresi.serelina.ui.medication.QuickDose
 import fr.candelaresi.serelina.ui.medication.doses
 import fr.candelaresi.serelina.ui.time.HouseholdClock
 import fr.candelaresi.serelina.ui.today.TodayState
+import fr.candelaresi.serelina.ui.trends.TrendKind.Sleep
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -41,11 +42,11 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /** Les feuilles de saisie de la page de démonstration : rien ne part au serveur, mais les médicaments retiennent leurs doses. */
 @Composable
-internal fun rememberSampleLog(person: MePerson, today: TodayState, clock: HouseholdClock, onTimer: (EventResponse) -> Unit): LogSession {
+internal fun rememberSampleLog(person: MePerson, today: TodayState, clock: HouseholdClock, freezer: SampleFreezer, onTimer: (EventResponse) -> Unit): LogSession {
     val medications = remember(person.id, clock) { SampleMedications(person, clock) }
     val currentOnTimer by rememberUpdatedState(onTimer)
     val entries = remember(person.id, clock) { SampleEntries(person.id, clock) { currentOnTimer(it) } }
-    val bags = remember { SampleBags() }
+    val bags = remember(freezer) { SampleBags(freezer) }
     return LogSession(person, today, onRetryToday = {}, entries, medications, medications.doseForm, medications.cardForm, bags)
 }
 
@@ -67,11 +68,12 @@ private class SampleEntries(private val personId: String, private val clock: Hou
 
 private val Timers = setOf(EventKind.Breastfeeding, EventKind.Sleep, EventKind.Outing, EventKind.TummyTime, EventKind.Contraction)
 
-private class SampleBags : SampleSending<FreezerBagResponse>(), BagForm {
+private class SampleBags(private val freezer: SampleFreezer) : SampleSending<FreezerBagResponse>(), BagForm {
     override val pendingReference: Int? = null
 
     override fun save(bag: CreateFreezerBagRequest) {
         done = FreezerBagResponse("${bag.reference}", bag.reference ?: 1, bag.quantityMl, bag.frozenOn.orEmpty(), bag.expiresOn.orEmpty(), "frozen", notes = bag.notes)
+            .also(freezer::add)
     }
 }
 

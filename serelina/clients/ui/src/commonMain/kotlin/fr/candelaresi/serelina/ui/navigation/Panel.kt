@@ -51,6 +51,38 @@ internal sealed interface Panel {
     @Serializable
     data class BagFrozen(val reference: Int, val quantityMl: Int, val expiresOn: String) : Panel
 
+    /** « Décongeler du lait » : quelles poches sortir pour un biberon. */
+    @Serializable
+    data object Thaw : Panel
+
+    /** « Décongelées » : les poches à sortir. [bagIds] : pour « Annuler ». */
+    @Serializable
+    data class Thawed(val bagIds: List<String>, val references: List<Int>) : Panel
+
+    /** Une poche du congélateur. */
+    @Serializable
+    data class Bag(val bagId: String) : Panel
+
+    /** « Jeter la poche ? » */
+    @Serializable
+    data class DiscardBag(val bagId: String) : Panel
+
+    /** Le prénom d'un enfant. [childId], et non [personId] : on ne note rien pour lui. */
+    @Serializable
+    data class ChildName(val childId: String) : Panel
+
+    /** Sa date de naissance, ou sa date prévue. */
+    @Serializable
+    data class ChildDate(val childId: String) : Panel
+
+    /** « Supprimer le profil ? », ou le retirer s'il est à venir. */
+    @Serializable
+    data class RemoveChild(val childId: String) : Panel
+
+    /** « Retirer du foyer ? », ou « Quitter le foyer ? ». */
+    @Serializable
+    data class RemoveMember(val accountId: String) : Panel
+
     /** Un envoi a échoué alors que sa feuille [form] était déjà fermée. [unsure] : sans réponse, il a pu passer quand même. */
     @Serializable
     data class NotSaved(val form: Panel, val unsure: Boolean) : Panel {

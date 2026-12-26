@@ -28,6 +28,9 @@ internal data class People(val children: List<MePerson>, val parents: List<MePer
     fun shown(chosenId: String?): MePerson =
         all.find { it.id == chosenId } ?: all.firstOrNull() ?: MePerson(accountId, "adult", caregiver, accountId = accountId, features = emptyList())
 
+    /** Le nom du compte connecté. */
+    val myName: String get() = caregiver ?: parents.find(::isMe)?.displayName.orEmpty()
+
     fun isMe(person: MePerson) = person.accountId == accountId
 
     companion object {

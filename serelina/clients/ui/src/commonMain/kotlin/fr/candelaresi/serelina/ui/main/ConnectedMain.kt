@@ -3,8 +3,13 @@ package fr.candelaresi.serelina.ui.main
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
@@ -17,12 +22,12 @@ import fr.candelaresi.serelina.ui.AreaScope
 import fr.candelaresi.serelina.ui.api.PersonKey
 import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.event.Side
+import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
 import fr.candelaresi.serelina.ui.opening.collectWithFade
 import fr.candelaresi.serelina.ui.opening.rememberAnswerFade
 import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
-import fr.candelaresi.serelina.ui.resources.language
 import fr.candelaresi.serelina.ui.time.timeZones
 import fr.candelaresi.serelina.ui.today.BirthModel
 import fr.candelaresi.serelina.ui.today.BirthSending
@@ -44,6 +49,7 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
     val person = people.shown(display.personId)
     val key = PersonKey(household.id, person.id)
     val navigator = rememberNavigator()
+    RestartOnNewHousehold(navigator, household.id)
     val today = todayModel(app, account, key, household.timezone)
     val noted = people.all.find { it.id == navigator.notedPersonId } ?: person
     // Retirée du foyer pendant qu'on notait pour elle : ne surtout pas noter pour une autre.
@@ -55,6 +61,8 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
         AnnouncementModel(app.api, scope.platform.settings, scope.language.current)
     }
     if (household.role == "parent") viewModel(key = "night/$account") { NightRangeModel(app.api, app.live, app.night, household.id) }
+    val replaced = app.household.wasReplaced(me.id, household)
+    LaunchedEffect(account, replaced) { if (!replaced) app.household.seen(me.id, household.id) }
     val opening = scope.opening
     val fade = rememberAnswerFade()
     val answer = fade.collectWithFade(today.today, covered = { opening.covered })
@@ -74,6 +82,8 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
                 journal = connectedJournal(app, account, household, person),
                 trends = connectedTrends(app, account, household, person, today, Side.of(answer.value?.quickEntry?.suggestedSide)) { unseen.panel = it },
                 growth = connectedGrowth(app, account, household, noted) { unseen.panel = it },
+                household = connectedHousehold(app, account, me, household) { unseen.panel = it },
+                freezer = connectedFreezer(app, account, household, onChanged = today::retry) { unseen.panel = it },
                 clock = today.clock,
                 units = Units.of(me.units),
                 cards = display.cards,
@@ -93,7 +103,9 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
                     onAddChild = { scope.stack.open(Area.Child(firstSteps = false)) },
                     onJoin = { scope.stack.open(Area.Join) },
                     onInvite = { scope.stack.open(Area.Invite(firstSteps = false)) },
+                    onLostSeen = { app.household.seen(me.id, household.id) }.takeIf { replaced },
                 ),
+                device = scope.platform.device,
                 onUnseenShown = { unseen.panel = null },
             ),
             scope.mode,
@@ -109,6 +121,16 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
 @Composable
 internal fun todayModel(app: AppModel, account: String, key: PersonKey, timeZone: String): TodayModel =
     viewModel(key = "today/$account/${key.personId}/$timeZone") { TodayModel(app.api, app.live, key, timeZones.get(timeZone)) }
+
+/** Retiré du foyer, ou parti de lui-même : les écrans ouverts parlaient de l'ancien. */
+@Composable
+private fun RestartOnNewHousehold(navigator: Navigator, householdId: String) {
+    var shown by rememberSaveable { mutableStateOf(householdId) }
+    LaunchedEffect(householdId) {
+        if (shown != householdId) navigator.restart()
+        shown = householdId
+    }
+}
 
 @Composable
 private fun RefreshWhileVisible(today: TodayModel) {

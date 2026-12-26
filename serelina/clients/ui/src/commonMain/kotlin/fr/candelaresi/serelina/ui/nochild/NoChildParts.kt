@@ -45,7 +45,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
 
 /** La largeur d'une carte d'Aujourd'hui sur une grande fenêtre. */
-private val CardMaxWidth = 343.dp
+internal val CardMaxWidth = 343.dp
 
 /**
  * Un contenu qui défile, mais qui sait la place visible : de quoi le centrer tant qu'il y tient. [content] reçoit cette
@@ -80,6 +80,22 @@ internal fun EmptyMessage(
 internal fun AddChildButton(actions: NoChildActions) =
     PrimaryButton(stringResource(Res.string.nochild_add_child), actions.onAddChild, Modifier.fillMaxWidth())
 
+/**
+ * Les deux façons de remplir ce foyer. Après la perte du précédent, l'invitation d'abord : dès qu'un enfant est ajouté ici,
+ * le serveur refuse de rejoindre un autre foyer (planche H5.16).
+ */
+@Composable
+internal fun AddOrJoin(actions: NoChildActions) {
+    val scan = stringResource(Res.string.nochild_scan)
+    if (actions.onLostSeen == null) {
+        AddChildButton(actions)
+        SecondaryButton(scan, actions.onJoin, Modifier.fillMaxWidth())
+    } else {
+        PrimaryButton(scan, actions.onJoin, Modifier.fillMaxWidth())
+        SecondaryButton(stringResource(Res.string.nochild_add_child), actions.onAddChild, Modifier.fillMaxWidth())
+    }
+}
+
 /** Les deux cartes côte à côte (planche H10.14), aux textes plus courts qu'au téléphone. */
 @Composable
 internal fun NoChildCards(actions: NoChildActions) = Row(horizontalArrangement = Arrangement.spacedBy(Space.xl)) {
@@ -87,8 +103,7 @@ internal fun NoChildCards(actions: NoChildActions) = Row(horizontalArrangement =
         Text(stringResource(Res.string.nochild_title), Modifier.semantics { heading() }, style = Serelina.type.sheetTitle)
         Text(stringResource(Res.string.nochild_ready), color = Serelina.colors.text2, style = Serelina.type.body)
         Column(Modifier.fillMaxWidth().padding(top = Space.m), Arrangement.spacedBy(Space.s)) {
-            AddChildButton(actions)
-            SecondaryButton(stringResource(Res.string.nochild_scan), actions.onJoin, Modifier.fillMaxWidth())
+            AddOrJoin(actions)
         }
     }
     HouseholdCard(

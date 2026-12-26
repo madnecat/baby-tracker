@@ -64,13 +64,23 @@ internal class Navigator(
         this.tab = tab
     }
 
+    /** Le compte a changé de foyer : plus rien de ce qui était ouvert n'existe. */
+    fun restart() {
+        closePanel()
+        Tab.entries.forEach(::show)
+        showToday()
+    }
+
     /** Ouvre un écran dans l'onglet affiché. Un détail remplace celui déjà ouvert : choisir une autre ligne n'empile rien. */
     fun open(screen: Screen) {
         val stack = stacks.getValue(tab)
         when {
             // Un double appui n'ouvre pas deux fois le même écran.
             stack.last() == screen -> Unit
-            screen.isDetail && stack.last().isDetail -> stack[stack.lastIndex] = screen
+            screen.isDetail && !screen.isSubDetail && stack.last().isDetail -> {
+                stack.removeRange(stack.indexOfFirst { it.isDetail }, stack.size)
+                stack.add(screen)
+            }
             else -> stack.add(screen)
         }
     }

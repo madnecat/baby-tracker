@@ -18,7 +18,7 @@ internal val KeepFollowing = 5.seconds
  * Les réponses d'un onglet, une par demande (un jour, une période…). Chacune est tenue à jour tant qu'un écran la montre ;
  * la dernière reste ensuite en mémoire, pour y revenir sans attendre. [kinds], [personId] : voir [LiveUpdates.resource].
  */
-internal class LiveAnswers(private val scope: CoroutineScope, private val live: LiveUpdates, private vararg val kinds: String, private val personId: String) {
+internal class LiveAnswers(private val scope: CoroutineScope, private val live: LiveUpdates, private vararg val kinds: String, private val personId: String? = null) {
     private val answers = mutableMapOf<Any, StateFlow<Resource<*>>>()
     private val followed = mutableSetOf<LiveResource<*>>()
 

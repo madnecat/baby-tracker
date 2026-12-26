@@ -53,6 +53,10 @@ internal fun ListCard(modifier: Modifier = Modifier, content: @Composable Column
  *
  * [destructive] : en rouge, sans chevron. [divider] : un filet en bas, à mettre sur toutes les lignes sauf la
  * dernière. [selected] : la ligne dont le détail est affiché à côté (tablette, ordinateur).
+ *
+ * [mark] : un rond ou un numéro, à la place de l'icône. [strong] : une action (« Ajouter un enfant »), en gras et sans
+ * chevron. [pale] : une ligne qui ne sert plus (l'historique). [end] : un bouton ou un texte à droite, à la place du
+ * chevron.
  */
 @Composable
 internal fun ListRow(
@@ -64,6 +68,10 @@ internal fun ListRow(
     destructive: Boolean = false,
     divider: Boolean = false,
     selected: Boolean = false,
+    mark: (@Composable () -> Unit)? = null,
+    strong: Boolean = false,
+    pale: Boolean = false,
+    end: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val colors = Serelina.colors
@@ -91,28 +99,32 @@ internal fun ListRow(
         horizontalArrangement = Arrangement.spacedBy(Space.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) {
-            Box(Modifier.size(36.dp).insetSurface(IconFrame), contentAlignment = Alignment.Center) {
-                Icon(icon, label = null, size = 20.dp, color = if (destructive) colors.alert else colors.text)
-            }
-        }
+        if (mark != null) mark()
+        else if (icon != null) RowMark { Icon(icon, label = null, size = 20.dp, color = if (destructive) colors.alert else colors.text) }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text,
-                color = if (destructive) colors.alertText else colors.text,
-                style = Serelina.type.body,
+                color = if (destructive) colors.alertText else if (pale) colors.text2 else colors.text,
+                style = if (strong) Serelina.type.button else Serelina.type.body,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (detail != null) Text(detail, color = colors.text2, style = Serelina.type.label)
             if (value != null && valueBelow) RowValue(value)
+            if (valueBelow) end?.invoke()
         }
         if (value != null && !valueBelow) RowValue(value, Modifier.widthIn(max = ValueMaxWidth))
-        if (onClick != null && !destructive) {
+        if (!valueBelow) end?.invoke()
+        if (onClick != null && !destructive && !strong && end == null) {
             Icon(Res.drawable.ic_chevron_right, label = null, size = 18.dp, color = colors.text3)
         }
     }
 }
+
+/** Le cadre en tête d'une ligne : une icône, ou un numéro. [filled] : mis en évidence. */
+@Composable
+internal fun RowMark(filled: Boolean = false, content: @Composable () -> Unit) =
+    Box(Modifier.size(36.dp).then(if (filled) Modifier.background(Serelina.colors.primary, IconFrame) else Modifier.insetSurface(IconFrame)), Alignment.Center) { content() }
 
 @Composable
 private fun RowValue(value: String, modifier: Modifier = Modifier) = Text(

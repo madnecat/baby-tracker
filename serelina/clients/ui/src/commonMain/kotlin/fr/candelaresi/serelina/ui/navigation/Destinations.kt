@@ -62,13 +62,33 @@ internal sealed interface Screen {
     @Serializable
     data object Growth : Screen
 
-    // Provisoire : la vraie vient avec C-209 (Foyer et congélateur).
+    /** Le profil d'un enfant. */
     @Serializable
-    data class Member(val index: Int) : Screen
+    data class Child(val personId: String) : Screen
+
+    /** Un membre du foyer. */
+    @Serializable
+    data class Member(val accountId: String) : Screen
+
+    /** Les fonctions à la carte d'une personne. */
+    @Serializable
+    data class Features(val personId: String) : Screen
+
+    /** Inviter un parent ou un aidant. */
+    @Serializable
+    data object Invite : Screen
+
+    /** Le congélateur d'un aidant, qui n'a pas le Foyer. */
+    @Serializable
+    data object Freezer : Screen
 }
 
 /** Le détail d'une ligne d'une liste : plein écran sur téléphone, à côté de la liste quand la place le permet. */
-internal val Screen.isDetail get() = this is Screen.JournalEntry || this is Screen.TrendChart || this is Screen.Member
+internal val Screen.isDetail
+    get() = this is Screen.JournalEntry || this is Screen.TrendChart || this is Screen.Child || this is Screen.Member || this is Screen.Features || this == Screen.Invite
+
+/** Un détail ouvert depuis un autre : il s'empile dessus, et « Retour » y ramène. */
+internal val Screen.isSubDetail get() = this is Screen.Features
 
 /** Un écran dont la liste reste à gauche quand son détail est ouvert. */
 internal val Screen.isList get() = this is Screen.Root && (tab == Tab.Journal || tab == Tab.Household)

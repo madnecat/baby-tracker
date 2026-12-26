@@ -53,6 +53,7 @@ internal data class SampleCase(
     val timers: List<EventResponse> = emptyList(),
     val fever: Boolean = false,
     val caregiver: Boolean = false,
+    val emptyFreezer: Boolean = false,
     val cards: TodayCardsPreferences = TodayCardsPreferences(),
 )
 

@@ -6,6 +6,7 @@ import fr.candelaresi.serelina.ui.api.AccountSession
 import fr.candelaresi.serelina.ui.api.ApiClient
 import fr.candelaresi.serelina.ui.api.SerelinaApi
 import fr.candelaresi.serelina.ui.api.SessionState
+import fr.candelaresi.serelina.ui.household.KnownHousehold
 import fr.candelaresi.serelina.ui.live.ApiLiveSocket
 import fr.candelaresi.serelina.ui.live.LiveUpdates
 import fr.candelaresi.serelina.ui.platform.AppPlatform
@@ -27,6 +28,9 @@ internal class AppModel(platform: AppPlatform) : ViewModel() {
 
     /** La plage de nuit du foyer, connue avant toute réponse. */
     val night = KnownNight(platform.settings)
+
+    /** Le dernier foyer affiché, pour expliquer qu'on n'y a plus accès. */
+    val household = KnownHousehold(platform.settings)
 
     init {
         viewModelScope.launch { session.state.collect { if (it == SessionState.SignedOut) night.forget() } }

@@ -18,8 +18,16 @@ import java.time.Instant
 // Le congélateur dans le format de l'API (B-110, H5.9 à H5.12) : toute la vue en une réponse, et les poches
 // telles que l'app les affiche. Les calculs (périmée, jours restants, annulation possible) viennent de `Freezer`.
 
-/** Ce qu'il faut pour écrire une poche : l'objet métier (le jour, l'annulation), et qui a congelé et décongelé chaque poche. */
-internal class FreezerSnapshot(rows: List<FreezerBagRow>, timezone: HouseholdTimezone, now: Instant) {
+/**
+ * Ce qu'il faut pour écrire une poche : l'objet métier (le jour, l'annulation), et qui a congelé et décongelé chaque poche.
+ * [canUndoThawBy] : celui qui lit peut-il annuler la décongélation faite par ce compte ? Voir [FreezerRights.canUndoThaw].
+ */
+internal class FreezerSnapshot(
+    rows: List<FreezerBagRow>,
+    timezone: HouseholdTimezone,
+    now: Instant,
+    private val canUndoThawBy: (AccountId?) -> Boolean = { true },
+) {
     val freezer = Freezer(rows.map { it.bag }, timezone, now)
 
     private val enteredBy: Map<FreezerBagId, AccountId?> = rows.associate { it.bag.id to it.enteredBy }
@@ -42,7 +50,7 @@ internal class FreezerSnapshot(rows: List<FreezerBagRow>, timezone: HouseholdTim
         status = bag.shownStatus(freezer.today).code,
         statusAt = bag.statusAt?.toString(),
         daysLeft = bag.daysLeft(freezer.today).takeIf { bag.isInFreezer(freezer.today) },
-        undoableUntil = freezer.undoableUntil(bag)?.toString(),
+        undoableUntil = freezer.undoableUntil(bag)?.takeIf { canUndoThawBy(thawedBy[bag.id]) }?.toString(),
         notes = bag.notes,
         enteredBy = enteredBy[bag.id]?.toString(),
     )
