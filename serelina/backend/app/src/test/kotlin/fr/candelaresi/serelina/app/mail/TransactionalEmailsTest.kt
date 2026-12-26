@@ -144,6 +144,8 @@ class TransactionalEmailsTest {
         assertFalse(line.contains("alice@example.test"), line)
         assertFalse(line.contains("Alice"), line)
         assertFalse(line.contains(token), line)
-        assertFalse(line.contains("550"), line)
+        // Pas « 550 » seul : l'heure du log peut finir par .550Z.
+        assertFalse(line.contains("550 mailbox"), line)
+        assertFalse(line.contains("unavailable"), line)
     }
 }
