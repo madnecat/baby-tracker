@@ -102,6 +102,15 @@ En debug, l'identifiant des apps finit par `.dev`.
 
 **Essayer les liens des e-mails sur un vrai iPhone** : une version de test ne reçoit pas les vrais liens. `python3 tools/essai-liens.py` sert une page, à ouvrir dans Safari sur l'iPhone, qui crée des liens neufs dans la base locale et les ouvre dans l'app de test.
 
+**Envoyer sur TestFlight** (Mac, compte Apple payant ajouté dans Xcode > Settings > Apple Accounts) : mettre dans `Signature.local.xcconfig` l'identifiant de l'équipe **payante** (celui de l'équipe « Personal Team » gratuite est différent), activer Associated Domains sur l'identifiant de l'app chez Apple, puis :
+
+```sh
+clients/ios/testflight.sh             # construit la version Release et la vérifie (équipe, liens, minuteur), n'envoie rien
+clients/ios/testflight.sh --envoyer   # l'envoie à Apple
+```
+
+Xcode choisit le numéro de build. Une version envoyée ainsi va aux testeurs internes seulement et s'arrête au bout de 90 jours : en envoyer une autre avant.
+
 **La page de démonstration du design system** : dans une version de test (debug, ou le web sur localhost), appui long sur le logo de l'écran de bienvenue. Sa première ligne, « Onglets, retour et panneau », ouvre les onglets avec des données d'exemple (parent ou aidant, jour, matin ou nuit, minuteurs) ; « Clair », « Sombre » et « Nuit » s'appliquent aussi aux vrais écrans une fois la page fermée. Pour ouvrir le foyer de démo, passer par « Se connecter ».
 
 **Le build du web échoue sur `kotlinWasmStoreYarnLock`** : les versions des paquets npm ont changé. `./gradlew kotlinWasmUpgradeYarnLock` réécrit `kotlin-js-store/wasm/yarn.lock`, à commiter avec le changement qui en est la cause.
