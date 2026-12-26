@@ -40,7 +40,7 @@ import fr.candelaresi.serelina.ui.time.Age
 import fr.candelaresi.serelina.ui.time.ageText
 import fr.candelaresi.serelina.ui.time.currentDay
 import fr.candelaresi.serelina.ui.today.columnsFor
-import fr.candelaresi.serelina.ui.trends.detail.TrendDetail
+import fr.candelaresi.serelina.ui.trends.detail.LargeTrend
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -76,7 +76,7 @@ internal fun TrendsScreen(navigator: Navigator, session: TrendsSession, period: 
             detailWeight = 1.7f,
             placeholder = {
                 if (opened != null) CompositionLocalProvider(LocalInSidePane provides true) {
-                    ScrollingColumn { TrendDetail(opened, session, period, onPeriod) }
+                    LargeTrend(opened, session, period, onPeriod)
                 }
             },
         ) {

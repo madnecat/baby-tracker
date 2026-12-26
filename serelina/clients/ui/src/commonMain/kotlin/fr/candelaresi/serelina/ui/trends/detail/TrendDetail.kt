@@ -10,7 +10,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.child.LocalChildSex
 import fr.candelaresi.serelina.ui.child.agreed
 import fr.candelaresi.serelina.ui.child.childSex
@@ -56,7 +55,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** La carte d'un graphique en grand : la période, le dessin qui se touche, ses trois chiffres, et comment ils sont faits. [height] : celle du dessin. */
 @Composable
-internal fun TrendDetail(kind: TrendKind, session: TrendsSession, period: TrendPeriod, onPeriod: (TrendPeriod) -> Unit, height: Dp = 240.dp) {
+internal fun TrendDetail(kind: TrendKind, session: TrendsSession, period: TrendPeriod, onPeriod: (TrendPeriod) -> Unit, height: Dp) {
     val (trends, problem) = shownTrend(session, period, kind)
     if (trends != null) StaleNote(trends.receivedAt, problem, session.reader::retry)
     Card(Modifier.fillMaxWidth()) {

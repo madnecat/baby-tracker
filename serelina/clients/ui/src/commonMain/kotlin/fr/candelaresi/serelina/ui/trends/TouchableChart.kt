@@ -53,7 +53,7 @@ private fun TouchableBars(data: TrendData, height: Dp, large: Boolean) {
         Box {
             if (large) Levels(bars, height)
             Box(Modifier.padding(start = left)) {
-                WithBubble(described.takeIf { day != null }, day?.let { it.toFloat() / bars.count..(it + 1f) / bars.count }, above = !large) {
+                WithBubble(described.takeIf { day != null }, day?.let { it.toFloat() / bars.count..(it + 1f) / bars.count }, above = !large, spill = left) {
                     Bars(bars, height, Modifier.chartTouch(touch) { x, _ -> (x * bars.count).toInt().coerceIn(0, bars.count - 1) }, highlighted = day)
                 }
             }

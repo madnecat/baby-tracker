@@ -85,13 +85,15 @@ internal fun GrowthScreen(navigator: Navigator, session: GrowthSession) {
                 MeasuresCard(growth, onAdd = { navigator.openPanel(Panel.Measure(person.id)) }) { navigator.openPanel(Panel.Measure(person.id, it.id)) }
             }
             BoxWithConstraints {
-                if (LocalScreenContext.current.window == WindowClass.Large && maxWidth >= MeasuresWidth * 2) {
+                val window = LocalScreenContext.current.window
+                val height = if (window == WindowClass.Compact) 180.dp else 300.dp
+                if (window == WindowClass.Large && maxWidth >= MeasuresWidth * 2) {
                     Row(horizontalArrangement = Arrangement.spacedBy(Space.l)) {
-                        Box(Modifier.weight(1f)) { CurvesCard(kind, { kind = it }, growth, birth, height = 300.dp, onReference) }
+                        Box(Modifier.weight(1f)) { CurvesCard(kind, { kind = it }, growth, birth, height, onReference) }
                         Box(Modifier.width(MeasuresWidth)) { measures() }
                     }
                 } else Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
-                    CurvesCard(kind, { kind = it }, growth, birth, height = 180.dp, onReference)
+                    CurvesCard(kind, { kind = it }, growth, birth, height, onReference)
                     measures()
                 }
             }
