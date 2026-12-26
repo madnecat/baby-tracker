@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Les contractions (paquet contraction ; planches H8.1 à H8.6). Des faits, jamais un repère ni une consigne. -->
+<resources>
+    <!-- La carte « Dernière heure » (H8.1), et ses trois chiffres (H8.4). -->
+    <string name="contractions_last_hour">Last hour</string>
+    <plurals name="count_contractions">
+        <item quantity="one">contraction</item>
+        <item quantity="other">contractions</item>
+    </plurals>
+    <string name="contractions_gap">average gap</string>
+    <string name="contractions_duration">average length</string>
+    <plurals name="contractions_series">
+        <item quantity="one">Since %2$s · %1$d\u00A0contraction</item>
+        <item quantity="other">Since %2$s · %1$d\u00A0contractions</item>
+    </plurals>
+    <!-- Le grand bouton, et ce qui l’entoure (H8.1 à H8.3). -->
+    <string name="contraction_start_hint">press when it starts</string>
+    <string name="contraction_end">Finished</string>
+    <string name="contraction_end_hint">press when it ends</string>
+    <string name="contraction_cancel">Cancel (pressed by mistake)</string>
+    <string name="contraction_last">Last one %1$s</string>
+    <string name="contraction_since_previous">%1$s since the start of the previous one</string>
+    <string name="contraction_intensity">Intensity (optional)</string>
+    <string name="intensity_mild">Mild</string>
+    <string name="intensity_moderate">Moderate</string>
+    <string name="intensity_strong">Strong</string>
+    <!-- Un écart, une durée : « %1$s » est déjà mis en forme (« 11 », « 5 min »). -->
+    <string name="gap_one">gap %1$s</string>
+    <string name="gap_change">gap %1$s\u00A0→\u00A0%2$s</string>
+    <string name="gap_range">gap %1$s to %2$s</string>
+    <string name="length_one">length %1$s</string>
+    <string name="length_change">length %1$s\u00A0→\u00A0%2$s</string>
+    <!-- La vue contractions (H8.4, H8.5). -->
+    <string name="contractions_since">Since %1$s</string>
+    <string name="contractions_now">now</string>
+    <string name="contractions_sentence">About every %1$s, %2$s each, for %3$s.</string>
+    <!-- La même, avec l’heure du début : « since 02:15 ». -->
+    <string name="contractions_sentence_since">About every %1$s, %2$s each, since %3$s.</string>
+    <string name="contractions_blocks">Each block is a contraction (width: length); the space between two is the gap.</string>
+    <string name="contractions_legend_gap">gap between two starts (line)</string>
+    <string name="contractions_legend_intensity">bigger dot: stronger</string>
+    <string name="contractions_legend_length">length (bars)</string>
+    <plurals name="contractions_number">
+        <item quantity="one">%1$d\u00A0contraction</item>
+        <item quantity="other">%1$d\u00A0contractions</item>
+    </plurals>
+    <string name="series_gap_one">Gap of %1$s</string>
+    <string name="series_gap_change">Gap went from %1$s to %2$s</string>
+    <string name="series_length_one">length of %1$s</string>
+    <string name="series_length_change">length from %1$s to %2$s</string>
+    <!-- Les séries, dans le Journal (H8.6). -->
+    <string name="series_ongoing">Ongoing series · since %1$s</string>
+    <string name="series_none">No contraction logged.</string>
+    <string name="series_note">A new series starts after 1\u00A0h without a contraction.</string>
+    <string name="series_choose">Choose a series to see its details.</string>
+</resources>

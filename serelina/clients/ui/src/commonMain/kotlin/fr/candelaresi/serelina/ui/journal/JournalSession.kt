@@ -14,6 +14,6 @@ internal class JournalSession(
 ) {
     val groups = JournalGroup.shownWith(person.features)
 
-    /** Ce qui s'ajoute après coup : ce qui a une durée (planche H2.12). Les contractions viennent avec C-211. */
+    /** Ce qui s'ajoute après coup : ce qui a une durée (planche H2.12). Sans les contractions : le créneau se règle à 5 min près, plus que leur durée. */
     val addable: List<EventKind> = listOf(EventKind.Sleep, EventKind.Breastfeeding, EventKind.Outing, EventKind.TummyTime).filter { it.feature in person.features }
 }

@@ -75,6 +75,7 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
     RefreshWhileVisible(today)
     OpeningWhileLoading(opening, today)
     OpeningOnReturn(opening, today, fade, app.night, scope.mode, writing = { navigator.writing })
+    val contractions = connectedContractions(app, account, household, person, today)
     Box(fade.modifier) {
         MainScreen(
             MainData(
@@ -83,7 +84,8 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
                 // Pendant une nouvelle tentative, l'échec d'avant ne compte plus : « Mise à jour… » le remplace.
                 today = TodayState(answer.value, answer.problem.takeUnless { opening.updating }, today.refused),
                 log = connectedLog(app, account, household, noted) { unseen.panel = it },
-                journal = connectedJournal(app, account, household, person),
+                journal = connectedJournal(app, account, household, person, contractions),
+                contractions = contractions,
                 trends = connectedTrends(app, account, household, person, today, Side.of(answer.value?.quickEntry?.suggestedSide)) { unseen.panel = it },
                 growth = connectedGrowth(app, account, household, noted) { unseen.panel = it },
                 household = family,

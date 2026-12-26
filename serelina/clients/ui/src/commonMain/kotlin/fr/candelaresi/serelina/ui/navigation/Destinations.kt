@@ -23,6 +23,7 @@ import fr.candelaresi.serelina.ui.resources.tab_today
 import fr.candelaresi.serelina.ui.resources.tab_trends
 import fr.candelaresi.serelina.ui.trends.TrendKind
 import fr.candelaresi.serelina.ui.trends.Trends
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
@@ -57,13 +58,17 @@ internal sealed interface Screen {
     @Serializable
     data object EditCards : Screen
 
-    /** Une saisie du jour qu'affiche le Journal. */
+    /** Une saisie. [day] : son jour, quand elle s'ouvre depuis une série de contractions ; `null` pour le jour qu'affiche le Journal. */
     @Serializable
-    data class JournalEntry(val eventId: String) : Screen
+    data class JournalEntry(val eventId: String, val day: LocalDate? = null) : Screen
 
     /** Ajouter une saisie oubliée à [personId]. [slot] : le créneau dessiné, ou proposé. */
     @Serializable
     data class JournalAdd(val personId: String, val slot: Slot) : Screen
+
+    /** Une série de contractions de [personId]. [seriesId] : `null` pour la plus récente, ouverte depuis Aujourd'hui. */
+    @Serializable
+    data class Contractions(val personId: String, val seriesId: String? = null) : Screen
 
     /** Un graphique des Tendances en grand. */
     @Serializable
@@ -118,10 +123,10 @@ internal val SettingKind.isForm get() = this == SettingKind.Account || this == S
 /** Le détail d'une ligne d'une liste : plein écran sur téléphone, à côté de la liste quand la place le permet. */
 internal val Screen.isDetail
     get() = this is Screen.JournalEntry || this is Screen.TrendChart || this is Screen.Child || this is Screen.Member || this is Screen.Features ||
-        this == Screen.Invite || this is Screen.Setting
+        this == Screen.Invite || this is Screen.Setting || this is Screen.Contractions && seriesId != null
 
 /** Un détail ouvert depuis un autre : il s'empile dessus, et « Retour » y ramène. */
-internal val Screen.isSubDetail get() = this is Screen.Features || this == Screen.Setting(SettingKind.Licences)
+internal val Screen.isSubDetail get() = this is Screen.Features || this == Screen.Setting(SettingKind.Licences) || this is Screen.JournalEntry && day != null
 
 /** Un écran dont la liste reste à gauche quand son détail est ouvert. */
 internal val Screen.isList get() = this is Screen.Root && (tab == Tab.Journal || tab == Tab.Household) || this == Screen.Settings

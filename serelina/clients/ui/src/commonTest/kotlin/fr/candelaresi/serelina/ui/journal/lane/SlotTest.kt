@@ -7,6 +7,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 private fun at(time: String) = Instant.parse("2026-12-20T$time:00Z")
@@ -26,10 +27,24 @@ class SlotTest {
     }
 
     @Test
-    fun une_contraction_d_une_minute_ne_s_allonge_pas_toute_seule() {
-        val short = Slot(EventKind.Contraction, at("10:02"), at("10:03"))
+    fun une_saisie_de_moins_de_5_min_ne_s_allonge_pas_toute_seule() {
+        val short = Slot(EventKind.TummyTime, at("10:02"), at("10:03"))
         assertEquals(at("10:03"), short.startingAt(at("10:00"), Now).end)
         assertEquals(at("10:03"), short.endingAt(at("10:00"), Now).end)
+    }
+
+    @Test
+    fun une_contraction_se_deplace_a_la_minute_avec_ses_secondes_et_sa_duree() {
+        val contraction = Slot(EventKind.Contraction, at("10:02") + 30.seconds, at("10:03") + 33.seconds)
+        assertEquals(contraction.copy(start = at("09:58") + 30.seconds, end = at("09:59") + 33.seconds), contraction.movedTo(at("09:58") + 40.seconds, Now))
+        assertEquals(Now, contraction.movedTo(at("18:00"), Now).end)
+    }
+
+    @Test
+    fun une_contraction_oubliee_se_raccourcit() {
+        val forgotten = Slot(EventKind.Contraction, at("10:02"), at("11:22"))
+        assertEquals(at("10:03") + 5.seconds, forgotten.lasting(65.seconds, Now).end)
+        assertEquals(Now, Slot(EventKind.Contraction, Now - 30.seconds, Now - 10.seconds).lasting(5.minutes, Now).end)
     }
 
     /** Retour de Thomas : une fenêtre pleine d'heures à venir laissait croire qu'on pouvait y tirer la poignée. */

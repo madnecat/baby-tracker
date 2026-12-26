@@ -11,11 +11,11 @@ import fr.candelaresi.serelina.ui.theme.Space
 /**
  * Des éléments côte à côte, à parts égales sur toute la largeur : les boutons d'une carte ou d'une feuille.
  *
- * Quand un libellé ne tient plus dans sa part (grande taille de texte, langue plus longue), ils passent l'un sous
- * l'autre : la mise en page change, jamais la taille du texte, et aucun mot n'est coupé (design-system.md, § 2).
+ * Quand un libellé ne tient plus dans sa part (grande taille de texte, langue plus longue), [flexible] lui en donne une plus large
+ * s'il reste de la place chez les autres. Sinon, ils passent l'un sous l'autre : la mise en page change, jamais la taille du texte, et aucun mot n'est coupé (design-system.md, § 2).
  */
 @Composable
-internal fun EqualRow(modifier: Modifier = Modifier, gap: Dp = Space.s, content: @Composable () -> Unit) {
+internal fun EqualRow(modifier: Modifier = Modifier, gap: Dp = Space.s, flexible: Boolean = false, content: @Composable () -> Unit) {
     Layout(content, modifier) { elements, constraints ->
         val space = gap.roundToPx()
         // Sans largeur imposée (dans un défilement horizontal), chacun prend celle du plus large.
@@ -25,14 +25,24 @@ internal fun EqualRow(modifier: Modifier = Modifier, gap: Dp = Space.s, content:
         }
         val share = (width - space * (elements.size - 1)) / elements.size.coerceAtLeast(1)
         // La largeur qu'il faudrait à chacun pour tenir sur une ligne.
-        val sideBySide = elements.all { it.maxIntrinsicWidth(Constraints.Infinity) <= share }
+        val needed = elements.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+        val spare = share * elements.size - needed.sum()
+        val widths = when {
+            needed.all { it <= share } -> needed.map { share }
+            flexible && spare >= 0 -> needed.map { it + spare / elements.size }
+            else -> null
+        }
 
-        if (sideBySide) {
+        if (widths != null) {
             // Tous à la hauteur du plus haut.
-            val height = elements.maxOfOrNull { it.minIntrinsicHeight(share) } ?: 0
-            val placed = elements.map { it.measure(Constraints(share, share, height, Constraints.Infinity)) }
+            val height = elements.zip(widths).maxOfOrNull { (element, own) -> element.minIntrinsicHeight(own) } ?: 0
+            val placed = elements.zip(widths).map { (element, own) -> element.measure(Constraints(own, own, height, Constraints.Infinity)) }
             layout(width, placed.maxOfOrNull { it.height } ?: 0) {
-                placed.forEachIndexed { index, element -> element.placeRelative(index * (share + space), 0) }
+                var x = 0
+                placed.forEach { element ->
+                    element.placeRelative(x, 0)
+                    x += element.width + space
+                }
             }
         } else {
             val placed = elements.map { it.measure(Constraints(minWidth = width, maxWidth = width)) }

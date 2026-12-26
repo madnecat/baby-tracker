@@ -6,9 +6,9 @@ Ce fichier dit où on en est, quoi lire et quels pièges éviter. **Il doit rest
 
 - **0.20** : en service sur le VPS (Docker Compose). Ne jamais y toucher.
 - **API de la v1.0** : finie (lots 0, 1 et 2) et en ligne en k3s à côté de la 0.20. Aucune famille n'est migrée.
-- **Apps** (`serelina/clients/`, version 0.29.0) : le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206), l'onglet Journal (C-207), l'ouverture et le passage nuit / jour (C-219), l'onglet Tendances et la croissance (C-208), le Foyer et le congélateur (C-209), les Réglages (C-210). Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
-- **À déployer** : l'API en ligne n'a pas encore le changement de C-209 (décongélations d'un aidant).
-- **Prochaine carte** : C-211 (Contractions), sur feu vert de Thomas. Une carte à la fois.
+- **Apps** (`serelina/clients/`, version 0.30.0) : le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206), l'onglet Journal (C-207), l'ouverture et le passage nuit / jour (C-219), l'onglet Tendances et la croissance (C-208), le Foyer et le congélateur (C-209), les Réglages (C-210), les Contractions (C-211). Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
+- **À déployer** : l'API en ligne n'a pas encore les changements de C-209 (décongélations d'un aidant) et de C-211 (`seriesGaps`, « écart 11 → 5 min » sur Aujourd'hui).
+- **Prochaine carte** : au choix de Thomas, C-212 (Minuteur sur l'écran verrouillé) ou C-217 (Écrans d'administration). Une carte à la fois.
 
 ## Quoi lire
 
@@ -21,7 +21,7 @@ section docs/v1/api.md "Compte et connexion"
 
 **Toute carte** : ce fichier, et la description de la carte sur le board.
 
-**Une carte d'écran** (C-211, C-217) :
+**Une carte d'écran** (C-217) :
 
 1. `design/todo.md` : la section de la carte, et « À trancher ».
 2. `docs/v1/api.md` : « Format », « Rôles et accès », « Erreurs », et les sections du tableau. Pour savoir quel écran appelle quoi : `grep '^|.*H7\.' docs/v1/api.md` ; pour un code d'erreur : `grep` son nom.
@@ -30,7 +30,6 @@ section docs/v1/api.md "Compte et connexion"
 
 | Carte | Écrans | `api.md` | `decisions.md` |
 |---|---|---|---|
-| C-211 (Contractions) | H8 | Journal (« Fait en B-111 ») ; Saisies et minuteurs ; Aujourd'hui | Contractions |
 | C-217 (Écrans d'administration) | H10.17 à H10.19 | Administration ; Annonce | (aucune) |
 
 **Les autres cartes** :

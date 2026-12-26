@@ -5,6 +5,8 @@ import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.ui.components.GroupName
 import fr.candelaresi.serelina.ui.components.SingleChoiceChips
 import fr.candelaresi.serelina.ui.components.VolumeStepper
+import fr.candelaresi.serelina.ui.contraction.Intensity
+import fr.candelaresi.serelina.ui.contraction.IntensityChips
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.afterFeed
 import fr.candelaresi.serelina.ui.event.consistency
@@ -13,6 +15,7 @@ import fr.candelaresi.serelina.ui.event.dirty
 import fr.candelaresi.serelina.ui.event.doseAmount
 import fr.candelaresi.serelina.ui.event.doseUnit
 import fr.candelaresi.serelina.ui.event.end
+import fr.candelaresi.serelina.ui.event.intensity
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.event.quality
 import fr.candelaresi.serelina.ui.event.tenthsC
@@ -71,8 +74,9 @@ internal fun EntryEditors(edits: EntryEdits, onTyped: (Boolean) -> Unit, onChang
             optional = edits.saved.doseAmount == null,
             onTyped,
         ) { onChange(edits.withDose(it)) }
+        EventKind.Contraction -> if (event.end != null) IntensityChips(Intensity.of(event.intensity)) { onChange(edits.withIntensity(it)) }
         // Une durée, et rien d'autre : ses heures se changent sur la frise.
-        EventKind.Sleep, EventKind.Outing, EventKind.TummyTime, EventKind.Contraction, null -> Unit
+        EventKind.Sleep, EventKind.Outing, EventKind.TummyTime, null -> Unit
     }
 }
 

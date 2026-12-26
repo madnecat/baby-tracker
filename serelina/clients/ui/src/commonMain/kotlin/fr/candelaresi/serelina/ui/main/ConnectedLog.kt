@@ -37,6 +37,7 @@ internal fun connectedLog(app: AppModel, account: String, household: MeHousehold
         doses = viewModel(key = "doses/$name") { DoseModel(app.api, key, medications, { today.clock }, today::exactNow, onSaved = today::retry, onUnseen = onUnseen) },
         cards = viewModel(key = "cards/$name") { MedicationCardModel(app.api, key, medications, today::retry, onUnseen) },
         bags = viewModel(key = "bags/$name") { FreezeBagModel(app.api, household.id, today::retry, onUnseen) },
+        onStartContraction = today::startContraction,
     )
 }
 

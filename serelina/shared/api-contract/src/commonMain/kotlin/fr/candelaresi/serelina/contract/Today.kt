@@ -108,6 +108,8 @@ data class ContractionsLastHourCard(
     val lastHour: ContractionWindowResponse,
     val seriesStartedAt: String? = null,
     val seriesCount: Int? = null,
+    /** Les écarts de la série en cours (« écart 11 → 5 min ») ; absents avec une seule contraction. */
+    val seriesGaps: ContractionSpreadResponse? = null,
     val last: ContractionResponse? = null,
 )
 

@@ -55,7 +55,7 @@ Pour chacun : ce qui fait foi. Aucun ne demande de décision de Thomas, sauf ceu
 
 - **Tuile « Contraction » hors grossesse** : elle apparaît pour Maman alors que Léa a 3 mois (H2.2), et pour Thomas dans « Le + sans enfant » (H7.3 sexies). **Fait foi : `decisions.md`** : les contractions sont une fonction de la personne enceinte, avant la naissance. B-011 retire la tuile de ces deux écrans.
 - **Tire-lait** : présent dans le + de Maman en basse fidélité (`Nav-B-Plus`). **Fait foi : `decisions.md`** (pas de séances de tire-lait). Déjà absent de la haute fidélité.
-- **Fermeture automatique après la contraction** : H8.3 affiche « se ferme seule dans 7 s », sa légende et la basse fidélité disent 10 s. **Fait foi : 10 s.**
+- **Fermeture automatique après la contraction** : H8.3 affiche « se ferme seule dans 7 s », sa légende et la basse fidélité disent 10 s. **Fait foi : 10 s.** (Remplacé par C-211 : l’intensité se choisit sur l’écran, sans feuille.)
 
 ### Foyer
 

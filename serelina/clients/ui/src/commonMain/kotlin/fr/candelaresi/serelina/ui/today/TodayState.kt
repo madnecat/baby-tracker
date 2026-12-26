@@ -30,6 +30,8 @@ internal sealed interface TodayButton {
     data class Timer(val eventId: String, val action: TimerAction) : TodayButton
     data class SwitchSide(val eventId: String, val side: Side) : TodayButton
     data class StartFeed(val side: Side) : TodayButton
+    data object StartContraction : TodayButton
+    data class Cancel(val eventId: String) : TodayButton
     data class Suggestion(val accept: Boolean) : TodayButton
 }
 
@@ -51,6 +53,12 @@ internal interface TodayActions {
 
     /** La nuit, « Gauche » ou « Droite » démarre le minuteur en un appui. */
     fun startFeed(side: Side)
+
+    /** Le grand bouton des contractions : un appui au début. La fin est un [timer] qu'on arrête. */
+    fun startContraction()
+
+    /** Un minuteur démarré par erreur : rien n'en reste. */
+    fun cancel(event: EventResponse)
 
     /** La suggestion « Nuit et siestes ». Refusée ou acceptée, elle ne revient pas. */
     fun answerSuggestion(accept: Boolean)
@@ -74,5 +82,7 @@ internal class TodayDoors(
     /** La courbe des températures. */
     val onCurve: (() -> Unit)? = null,
     val onFreezer: (() -> Unit)? = null,
+    /** La vue contractions. */
+    val onContractions: (() -> Unit)? = null,
     val onEditCards: (() -> Unit)? = null,
 )

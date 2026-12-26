@@ -37,7 +37,7 @@ internal enum class EventKind(
 ) {
     // Dans l'ordre où passent deux minuteurs en même temps : celui qu'on arrête le plus tôt d'abord.
     Breastfeeding("breastfeeding", "breastfeeding", Res.string.event_breastfeeding, Res.drawable.ic_tetee, lasts = true, timer = TimerKind.Feeding),
-    Contraction("contraction", "contractions", Res.string.event_contraction, Res.drawable.ic_activity, lasts = true),
+    Contraction("contraction", "contractions", Res.string.event_contraction, Res.drawable.ic_activity, lasts = true, timer = TimerKind.Contraction),
     TummyTime("tummy_time", "tummy_time", Res.string.event_tummy_time, Res.drawable.ic_tummy_time, lasts = true),
     Sleep("sleep", "sleep", Res.string.event_sleep, Res.drawable.ic_moon, lasts = true, timer = TimerKind.Sleep),
     Outing("outing", "outings", Res.string.event_outing, Res.drawable.ic_sortie, lasts = true, timer = TimerKind.Outing),

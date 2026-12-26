@@ -38,7 +38,7 @@ internal fun RootScreen(
     if (data.people.children.isEmpty() && tab != Tab.Household) return NoChildTab(tab, data, actions)
     when (tab) {
         Tab.Today -> TodayScreen(todayPerson(data), today, actions.today, todayDoors(navigator, data, places), night && data.person.isBorn, banner)
-        Tab.Journal -> JournalScreen(navigator, data.journal, journal) { places.journal = it }
+        Tab.Journal -> JournalScreen(navigator, data.journal, data.contractions, journal) { places.journal = it }
         Tab.Trends -> TrendsScreen(navigator, data.trends, places.period) { places.period = it }
         Tab.Household -> HouseholdScreen(navigator, data.people, data.household, data.freezer, places.household, { places.household = it }, actions.noChild.onAddChild)
     }
@@ -54,7 +54,7 @@ private fun NoChildTab(tab: Tab, data: MainData, actions: MainActions) = when (t
 
 @Composable
 private fun todayPerson(data: MainData) = with(data.person) {
-    TodayPerson(shownPerson(this), adult = !isChild, childSex, data.people.caregiver, severalChildren = data.people.children.size > 1)
+    TodayPerson(shownPerson(this), adult = !isChild, childSex, data.people.caregiver, severalChildren = data.people.children.size > 1, contractions = data.contractions.takeIf { followsContractions })
 }
 
 /** Un aidant n'a que cet écran : ses cartes ne mènent nulle part, sauf au congélateur. */
@@ -67,7 +67,7 @@ private fun todayDoors(navigator: Navigator, data: MainData, places: TabPlaces):
         onBirth = if (data.hasTabs) ({ navigator.openPanel(Panel.Birth) }) else null,
         // Le jour d'aujourd'hui, à son premier écran. La carte de la nuit n'y montre que le sommeil.
         onJournal = if (data.hasTabs) ({ filter ->
-            places.journal = JournalPlace(filter = filter)
+            places.journal = JournalPlace(filter = filter, series = false)
             navigator.show(Tab.Journal)
         }) else null,
         // « Courbe » : la température, qu'elle soit ou non parmi les graphiques choisis.
@@ -81,6 +81,7 @@ private fun todayDoors(navigator: Navigator, data: MainData, places: TabPlaces):
                 navigator.show(Tab.Household)
             } else navigator.open(Screen.Freezer)
         },
+        onContractions = { navigator.open(Screen.Contractions(data.person.id)) },
         onEditCards = if (editable) ({ navigator.open(Screen.EditCards) }) else null,
     )
 }

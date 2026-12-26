@@ -153,6 +153,7 @@ class TodayTest {
             assertNotNull(first.night)
 
             client.setFeature(parent, adult, "contractions", true)
+            client.newEvent(parent, putRequest(adult, "contraction", "2026-03-29T01:08:00Z", "2026-03-29T01:09:00Z"))
             client.newEvent(parent, putRequest(adult, "contraction", "2026-03-29T01:20:00Z", "2026-03-29T01:21:00Z"))
             val pills = client.newMedication(parent, adult, paracetamol.copy(doseAmount = 1.0, doseUnit = "g"))
             client.newEvent(parent, putRequest(adult, "medication", "2026-03-29T01:00:00Z", medicationId = pills.id))
@@ -161,7 +162,9 @@ class TodayTest {
             assertEquals(listOf("contractionsLastHour", "medications", "last24h"), mine.cards)
             assertEquals("2026-03-29T07:00:00Z", mine.medications?.single()?.state?.nextPossibleAt)
             assertEquals(listOf(pills.id to pills.name), mine.last24h?.medicationNames?.map { it.id to it.name })
-            assertEquals(1 to 1, mine.contractionsLastHour?.lastHour?.count to mine.contractionsLastHour?.seriesCount)
+            assertEquals(2 to 2, mine.contractionsLastHour?.lastHour?.count to mine.contractionsLastHour?.seriesCount)
+            // « écart 12 min » : de début à début.
+            assertEquals(720L, mine.contractionsLastHour?.seriesGaps?.lastSeconds)
             assertEquals(listOf("medication", "temperature", "contraction"), mine.quickEntry.types)
         }
     }

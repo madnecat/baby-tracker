@@ -55,7 +55,7 @@ private val HandleWidth = 10.dp
 private val HandleHeight = 38.dp
 
 /**
- * La frise agrandie autour d'un créneau, avec ses deux poignées (planches H3.6 et H2.12). [others] : les saisies voisines.
+ * La frise agrandie autour d'un créneau, avec ses deux poignées (planches H3.6 et H2.12) ; une seule pour une contraction. [others] : les saisies voisines.
  * [title] : `null` quand il est déjà écrit au-dessus. [adding] : le créneau n'est pas encore noté, il n'a qu'un voile. [movable] : faux avec des pauses, que déplacer d'un bloc effacerait. Pour le lecteur d'écran, les heures se règlent dessous.
  */
 @Composable
@@ -107,7 +107,7 @@ private fun DrawScope.drawSlot(slot: Slot, span: DaySpan, now: Instant, adding: 
         drawMark(slot.kind, from, to, data)
     }
     drawHandle(from, line, handle)
-    if (slot.end != null) drawHandle(to, line, handle)
+    if (slot.end != null && !slot.byLength) drawHandle(to, line, handle)
 }
 
 private fun DrawScope.drawHandle(x: Float, line: Color, fill: Color) {
@@ -143,6 +143,7 @@ private fun Modifier.handles(slot: Slot, span: DaySpan, now: Instant, movable: B
                 val quarter = (end - start) / 4
                 grip = when {
                     from.end == null -> Grip.Start
+                    from.byLength -> Grip.Whole
                     movable && x in start + quarter..end - quarter && end - start > 4 * HandleWidth.toPx() -> Grip.Whole
                     abs(x - start) <= abs(x - end) -> Grip.Start
                     else -> Grip.End

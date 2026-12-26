@@ -5,6 +5,7 @@ import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.TodayCardsPreferences
 import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.child.ChildForm
+import fr.candelaresi.serelina.ui.contraction.Contractions
 import fr.candelaresi.serelina.ui.freezer.stock.FreezerSession
 import fr.candelaresi.serelina.ui.growth.GrowthSession
 import fr.candelaresi.serelina.ui.household.HouseholdSession
@@ -28,6 +29,7 @@ internal class MainData(
     val today: TodayState,
     val log: LogSession,
     val journal: JournalSession,
+    val contractions: Contractions,
     val trends: TrendsSession,
     /** Pour les feuilles : celle de la personne pour qui l'on note, comme [log]. */
     val growth: GrowthSession,

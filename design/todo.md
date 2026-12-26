@@ -27,6 +27,7 @@ Les détails relevés pendant les essais, à reprendre avant la sortie.
 
 - (C-206, essai de Thomas sur iPhone, 23 déc.) la roue de la température : son animation est un peu sèche, à adoucir.
 - (C-207) un biberon, une couche, une température ou une prise de plus de 24 h ne peuvent pas s'ajouter : la roue de « Quand » s'arrête à 24 h, et « Ajouter après coup » ne dessine que des durées. À ouvrir si le besoin se confirme.
+- (C-211) une contraction oubliée ne peut pas s'ajouter après coup : la frise va par pas de 5 min, plus long qu'une contraction. À ouvrir si le besoin se confirme.
 - (C-210) à l'inscription depuis les États-Unis, le Liberia ou la Birmanie, choisir d'office les unités impériales. Pour l'instant, tout le monde commence en métrique.
 
 #### C-212 (Minuteur sur l'écran verrouillé)
@@ -50,15 +51,6 @@ Les détails relevés pendant les essais, à reprendre avant la sortie.
 - (C-204) `AppLink.parse` et `AppLink.area()` savent déjà quel écran ouvrir ; il reste à recevoir le lien sur iPhone et Android (`AppPlatform.openedLink`, lu à l'ouverture seulement) et à servir l'app web à ces adresses. En attendant, un lien d'e-mail se colle dans « Une invitation ? ».
 - (C-204) Aperçu du lien d'invitation dans une messagerie (demande de Thomas du 23 déc.) : titre, courte description et image de la marque, à dessiner. Ils se lisent dans la page web (balises Open Graph, présentes dans le HTML servi : un aperçu n'exécute pas l'app). Les mêmes pour toutes les invitations : le jeton est derrière le `#`, le serveur ne le voit pas ; donc ni nom ni enfant dans l'aperçu.
 - (C-204) Sur le web, « Lien copié » s'affiche même si le navigateur a refusé la copie : ne le dire qu'après la réussite.
-
-#### C-211 (Contractions)
-
-- (C-207) le Journal d'un parent liste ses contractions une par une ; les séries restent à faire ici.
-- (C-206) la tuile « Contraction » de « Noter » lance un minuteur simple : la brancher sur l'écran des contractions.
-- (C-205) la carte Contractions d'Aujourd'hui montre les chiffres, sans destination ni bouton de démarrage : les brancher ici (`TodayDoors`).
-- (C-202) H8.3 « Après » se ferme seule (« 7 s » sur le dessin, « 10 s » dans le texte), alors que Thomas a retiré cette fermeture à l'arrêt d'une tétée le 22 déc. À trancher avec lui.
-- (B-111) H8.4 onglets « 1 h / 2 h / Depuis 02:15 » : les onglets 1 h et 2 h comptent les contractions de la série la plus récente **commencées** dans la fenêtre (une fenêtre de 2 h qui touche la fin d'une série précédente ne la compte pas) ; « Depuis 02:15 » est la série ouverte. Préciser dans la légende ; dessiner ce que montrent les onglets 1 h et 2 h quand on ouvre une série passée depuis H8.6 (ils parlent de maintenant).
-- (B-111) états vides et cas limites des contractions, aucun dessiné : carte « Dernière heure » (H8.1, H8.7) sans contraction dans l'heure ou avec une seule (pas d'écart moyen), aucune contraction du tout (H8.1, H8.4, H8.6), ligne « Depuis 02:15 · 18 contractions » quand aucune série n'est en cours (à masquer ?), une série passée ouverte depuis H8.6 (« un appui ouvre la série dans la vue 4 / 5 ») : les onglets 1 h et 2 h parlent de maintenant, pas de cette série (n'afficher que la série ?).
 
 #### C-217 (Écrans d'administration)
 

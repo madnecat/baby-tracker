@@ -49,9 +49,10 @@ internal val EventResponse.doseUnit: String? get() = field("doseUnit")?.content
 /** Le côté donné en premier. Connu même quand le temps de chaque côté ne l'est pas. */
 internal val EventResponse.firstSide: Side? get() = Side.of(field("firstSide")?.content)
 
-/** Les codes de ce qu'on a dit d'une tétée ou d'une couche. */
+/** Les codes de ce qu'on a dit d'une tétée, d'une couche ou d'une contraction. */
 internal val EventResponse.quality: String? get() = field("quality")?.content
 internal val EventResponse.afterFeed: String? get() = field("afterFeed")?.content
+internal val EventResponse.intensity: String? get() = field("intensity")?.content
 internal val EventResponse.consistency: String? get() = field("consistency")?.content
 
 internal val EventResponse.location: String? get() = field("location")?.content

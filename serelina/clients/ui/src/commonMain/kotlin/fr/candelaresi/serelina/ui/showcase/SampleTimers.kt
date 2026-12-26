@@ -49,6 +49,7 @@ internal class SampleTimers(
     private val onTimers: (List<EventResponse>) -> Unit,
     private val personId: String,
     private val clock: HouseholdClock,
+    private val contractions: SampleContractions,
 ) : TodayActions {
     override var endedFeed by mutableStateOf<EventResponse?>(null)
         private set
@@ -58,6 +59,7 @@ internal class SampleTimers(
     }
 
     override fun timer(event: EventResponse, action: TimerAction) {
+        if (event.kind == EventKind.Contraction) return contractions.stop()
         val now = clock.now()
         val counted = Side.entries.associateWith { event.timeOn(it, now) }
         val side = event.currentSide ?: Side.Left
@@ -82,6 +84,8 @@ internal class SampleTimers(
         onTimers(timers().map { if (it.id == event.id) it.copy(details = details) else it })
 
     override fun startFeed(side: Side) = onTimers(timers() + feed(personId, clock.now(), side))
+    override fun startContraction() = contractions.start()
+    override fun cancel(event: EventResponse) = contractions.cancel()
     override fun answerSuggestion(accept: Boolean) = Unit
     override fun retry() = Unit
 }

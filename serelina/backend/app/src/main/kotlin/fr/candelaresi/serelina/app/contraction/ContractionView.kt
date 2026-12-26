@@ -52,7 +52,7 @@ private fun ContractionSeries.toResponse(now: Instant) = ContractionSeriesRespon
     durations = durations?.toResponse(),
 )
 
-private fun Spread.toResponse() = ContractionSpreadResponse(first.seconds, last.seconds, min.seconds, max.seconds, mean.seconds)
+internal fun Spread.toResponse() = ContractionSpreadResponse(first.seconds, last.seconds, min.seconds, max.seconds, mean.seconds)
 
 internal fun ContractionWindow.toResponse() = ContractionWindowResponse(
     minutes = length.toMinutes().toInt(),

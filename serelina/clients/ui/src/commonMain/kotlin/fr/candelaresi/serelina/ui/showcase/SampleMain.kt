@@ -16,6 +16,7 @@ import fr.candelaresi.serelina.ui.main.MainScreen
 import fr.candelaresi.serelina.ui.main.People
 import fr.candelaresi.serelina.ui.main.isChild
 import fr.candelaresi.serelina.ui.main.nightTrialChoice
+import fr.candelaresi.serelina.ui.main.followsContractions
 import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
 import fr.candelaresi.serelina.ui.platform.AppLanguage
@@ -70,19 +71,21 @@ internal fun SampleMain(
     val people = People(children, if (case.caregiver) emptyList() else parents, ME, CAREGIVER.takeIf { case.caregiver })
     val person = people.shown(personId)
     val noted = people.all.find { it.id == navigator.notedPersonId } ?: person
-    val today = remember(case, person, clock) { sampleToday(person, case.copy(moment = moment), clock.now()) }
+    val contractions = remember(clock) { SampleContractions(clock) }
+    // Pas de `remember` : le grand bouton des contractions change aussi la réponse.
+    val today = sampleToday(person, case.copy(moment = moment), remember(case, person, clock) { clock.now() }, contractions)
     val notedToday = remember(case, noted, person, clock) {
-        if (noted == person) today else sampleToday(noted, case.copy(moment = moment, timers = emptyList()), clock.now())
+        if (noted == person) today else sampleToday(noted, case.copy(moment = moment, timers = emptyList()), clock.now(), contractions)
     }
     val household = remember(clock) { SampleHousehold(persons, ME, clock) }
     val freezer = remember(clock, case.emptyFreezer) { SampleFreezer(clock, case.emptyFreezer) }
-    val log = rememberSampleLog(noted, TodayState(notedToday), clock, freezer) { case = case.copy(timers = case.timers + it) }
+    val log = rememberSampleLog(noted, TodayState(notedToday), clock, freezer, contractions::start) { case = case.copy(timers = case.timers + it) }
 
-    val journal = remember(person.id, clock) { SampleJournal(person, clock, Authors) }
+    val journal = remember(person.id, clock) { SampleJournal(person, clock, Authors, contractions.takeIf { person.followsContractions }) }
     val trends = remember(person.id, clock) { SampleTrends(person, clock) }
     val growth = remember(noted.id, trends) { if (noted.id == person.id) trends.session.growth else SampleGrowth(noted, clock).session }
     val currentCase by rememberUpdatedState(case)
-    val timers = remember(person.id, clock) { SampleTimers({ currentCase.timers }, { case = currentCase.copy(timers = it) }, person.id, clock) }
+    val timers = remember(person.id, clock) { SampleTimers({ currentCase.timers }, { case = currentCase.copy(timers = it) }, person.id, clock, contractions) }
 
     // La page des composants montre aussi la nuit comme un thème : ici, c'est un essai à part.
     var nightTrial by rememberSaveable { mutableStateOf(mode == ThemeMode.Night) }
@@ -113,6 +116,7 @@ internal fun SampleMain(
             TodayState(today),
             log,
             journal.session,
+            contractions,
             trends.session,
             growth,
             household.session,

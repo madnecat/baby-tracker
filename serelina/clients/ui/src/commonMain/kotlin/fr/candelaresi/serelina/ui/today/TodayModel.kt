@@ -21,6 +21,7 @@ import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.Side
 import fr.candelaresi.serelina.ui.event.TimerAction
 import fr.candelaresi.serelina.ui.event.kind
+import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.live.LiveUpdates
 import fr.candelaresi.serelina.ui.time.HouseholdClock
 import kotlin.time.Duration
@@ -30,6 +31,7 @@ import kotlin.uuid.Uuid
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -63,8 +65,11 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
     override var endedFeed by mutableStateOf<EventResponse?>(null)
         private set
 
-    /** Le départ d'une tétée : le même identifiant à chaque essai, tant qu'aucun n'a abouti. */
-    private var feedId: String? = null
+    /** Le départ d'une tétée ou d'une contraction : le même identifiant à chaque essai, tant qu'aucun n'a abouti. */
+    private var startedId: String? = null
+
+    /** La fin d'une contraction est l'heure de l'appui, même s'il faut réessayer : elle ne dure qu'une minute. */
+    private var stoppedAt: Pair<String, Instant>? = null
 
     // En dernier : la première réponse peut arriver tout de suite, et cale l'heure ci-dessus.
     private val answer = live.resource(viewModelScope, LiveKind.EVENT, LiveKind.MEDICATION, LiveKind.FREEZER, LiveKind.HOUSEHOLD, personId = key.personId) {
@@ -96,10 +101,18 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
 
     override fun timer(event: EventResponse, action: TimerAction) =
         act(TodayButton.Timer(event.id, action)) {
-            api.timer(key.householdId, event.id, TimerActionRequest(action.code)).also {
+            val at = if (action == TimerAction.Stop && event.kind == EventKind.Contraction) stopTime(event) else null
+            api.timer(key.householdId, event.id, TimerActionRequest(action.code, at?.toString())).also {
+                if (it.problem != ApiProblem.Unreachable) stoppedAt = null
                 if (it is ApiResult.Success && action == TimerAction.Stop && event.kind == EventKind.Breastfeeding) endedFeed = it.value
             }
         }
+
+    private fun stopTime(event: EventResponse): Instant {
+        val pressed = stoppedAt?.takeIf { it.first == event.id }?.second ?: maxOf(exactNow(), event.start)
+        stoppedAt = event.id to pressed
+        return pressed
+    }
 
     override fun endedFeedShown() {
         endedFeed = null
@@ -118,17 +131,22 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
         }
     }
 
-    override fun startFeed(side: Side) = act(TodayButton.StartFeed(side)) {
-        val result = sendFeed(side)
-        // Un essai resté sans réponse avait abouti, et cette tétée est déjà finie : en démarrer une vraie.
-        if ((result as? ApiResult.Success)?.value?.endedAt != null) sendFeed(side) else result
+    override fun startFeed(side: Side) = act(TodayButton.StartFeed(side)) { start(EventKind.Breastfeeding, buildJsonObject { put("firstSide", side.code) }) }
+
+    override fun startContraction() = act(TodayButton.StartContraction) { start(EventKind.Contraction) }
+
+    override fun cancel(event: EventResponse) = act(TodayButton.Cancel(event.id)) { api.deleteEvent(key.householdId, event.id) }
+
+    private suspend fun start(kind: EventKind, details: JsonObject = JsonObject(emptyMap())): ApiResult<EventResponse> {
+        val result = sendStart(kind, details)
+        // Un essai resté sans réponse avait abouti, et ce minuteur est déjà fini : en démarrer un vrai.
+        return if ((result as? ApiResult.Success)?.value?.endedAt != null) sendStart(kind, details) else result
     }
 
-    private suspend fun sendFeed(side: Side): ApiResult<EventResponse> {
-        val id = feedId ?: Uuid.random().toString().also { feedId = it }
-        val details = buildJsonObject { put("firstSide", side.code) }
-        val feed = PutEventRequest(key.personId, EventKind.Breastfeeding.code, exactClock.now().toString(), details = details)
-        return api.putEvent(key.householdId, id, feed).also { if (it.problem != ApiProblem.Unreachable) feedId = null }
+    private suspend fun sendStart(kind: EventKind, details: JsonObject): ApiResult<EventResponse> {
+        val id = startedId ?: Uuid.random().toString().also { startedId = it }
+        val timer = PutEventRequest(key.personId, kind.code, exactClock.now().toString(), details = details)
+        return api.putEvent(key.householdId, id, timer).also { if (it.problem != ApiProblem.Unreachable) startedId = null }
     }
 
     override fun answerSuggestion(accept: Boolean) = act(TodayButton.Suggestion(accept)) { suggestion.answer(accept) }
@@ -137,9 +155,11 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
         val serverNow = Instant.parse(today.serverNow)
         clock = clock.syncedWith(serverNow)
         exactClock = clock.measuredBy(serverNow)
-        if (today.timers.orEmpty().any { it.id == feedId }) feedId = null
+        if (today.timers.orEmpty().any { it.id == startedId }) startedId = null
         if (busy == null) refused = null
     }
+
+    private fun contractionRuns() = today.value.value?.timers.orEmpty().any { it.kind == EventKind.Contraction }
 
     private fun act(button: TodayButton, call: suspend () -> ApiResult<*>) {
         if (busy != null) return
@@ -151,6 +171,8 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
                 // Un autre téléphone l'a déjà arrêté : ce n'est pas un échec, l'écran était juste en retard.
                 refused = problem.takeUnless { it.refusal in AlreadyDone }
                 answer.refresh()
+                // L'autre parent a appuyé au même moment : la contraction tourne, c'est ce qui était voulu.
+                if (problem.refusal == ErrorCode.TIMER_LIMIT_REACHED && button == TodayButton.StartContraction && contractionRuns()) refused = null
             } while (busy != sent)
             busy = null
         }
