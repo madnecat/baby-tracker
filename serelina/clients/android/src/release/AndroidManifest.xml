@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S'ajoute au manifeste de l'app publiée : les liens d'e-mail et d'invitation s'ouvrent dans l'app. Android vérifie
+     auprès du site (/.well-known/assetlinks.json, serelina/deploy/k3s/base/site). Pas en debug : un vrai lien ne doit
+     pas s'ouvrir dans une version de test. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name=".MainActivity">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="serelina.candelaresi.fr" />
+                <data android:path="/verify-email" />
+                <data android:path="/reset-password" />
+                <data android:path="/forgot-password" />
+                <data android:path="/invitation" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

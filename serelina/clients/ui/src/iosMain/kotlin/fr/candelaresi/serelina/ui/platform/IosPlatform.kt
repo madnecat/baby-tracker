@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.ui.platform
 
 import fr.candelaresi.serelina.contract.ApiHeaders
+import fr.candelaresi.serelina.ui.links.ReceivedLinks
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.darwin.Darwin
 import kotlin.experimental.ExperimentalNativeApi
@@ -11,7 +12,7 @@ private const val SIMULATOR_API = "http://localhost:8090"
 
 /** L'app iPhone. En Debug, l'adresse de l'API vient du projet Xcode (`SERELINA_TEST_API_URL`, Serelina.xcconfig). */
 @OptIn(ExperimentalNativeApi::class)
-internal fun iosPlatform(): AppPlatform {
+internal fun iosPlatform(links: ReceivedLinks): AppPlatform {
     val testBuild = Platform.isDebugBinary
     return AppPlatform(
         apiBaseUrl = if (testBuild) testApi() else PRODUCTION_API,
@@ -20,6 +21,7 @@ internal fun iosPlatform(): AppPlatform {
         tokens = KeychainTokenStore(),
         settings = IosSettings(),
         device = IosDevice(),
+        links = links,
         httpClient = ::iosHttpClient,
     )
 }

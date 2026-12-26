@@ -6,8 +6,8 @@ Ce fichier dit où on en est, quoi lire et quels pièges éviter. **Il doit rest
 
 - **0.20** : en service sur le VPS (Docker Compose). Ne jamais y toucher.
 - **API de la v1.0** : finie (lots 0, 1 et 2) et en ligne en k3s à côté de la 0.20. Aucune famille n'est migrée.
-- **Apps** (`serelina/clients/`, version 0.30.0) : le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206), l'onglet Journal (C-207), l'ouverture et le passage nuit / jour (C-219), l'onglet Tendances et la croissance (C-208), le Foyer et le congélateur (C-209), les Réglages (C-210), les Contractions (C-211). Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
-- **À déployer** : l'API en ligne n'a pas encore les changements de C-209 (décongélations d'un aidant) et de C-211 (`seriesGaps`, « écart 11 → 5 min » sur Aujourd'hui).
+- **Apps** (`serelina/clients/`, version 0.31.0) : le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206), l'onglet Journal (C-207), l'ouverture et le passage nuit / jour (C-219), l'onglet Tendances et la croissance (C-208), le Foyer et le congélateur (C-209), les Réglages (C-210), les Contractions (C-211), les liens d'e-mail et d'invitation qui ouvrent l'app (C-215). Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
+- **À déployer** : la 0.31.0, avec le site des liens (C-215) et, si ce n'est pas fait, les changements d'API de C-209 et C-211. Puis la route Cloudflare du site (`operations.md`, « 3. Le tunnel »), avant d'installer l'app chez les familles.
 - **Prochaine carte** : au choix de Thomas, C-212 (Minuteur sur l'écran verrouillé) ou C-217 (Écrans d'administration). Une carte à la fois.
 
 ## Quoi lire
@@ -45,8 +45,8 @@ section docs/v1/api.md "Compte et connexion"
 | les e-mails, les logs | `emails.md`, `logs.md` |
 | l'ordre des cartes | `plan.md` : « Les jalons » |
 | C-212 (Minuteur sur l'écran verrouillé), C-213 (Langues) | `backlog.md`, section de la carte |
-| C-214 (Stores : assets et publication) | `plan.md` : « Cartes à ajouter », « Étapes finales ». L'identifiant d'app `fr.candelaresi.serelina` est provisoire (HB-002) et ne change plus après la publication |
-| C-215 (Liens d'app et page de secours) | `emails.md`, « Les liens d'app » ; `operations.md`, « 3. Le tunnel » |
+| C-214 (Stores : assets et publication) | `plan.md` : « Cartes à ajouter », « Étapes finales ». L'identifiant d'app est définitif : `fr.candelaresi.serelina` (HB-002) |
+| les liens d'app | `emails.md`, « Les liens d'app » ; `operations.md`, « 3. Le tunnel » |
 
 ## Écrire un écran
 
@@ -88,5 +88,4 @@ Les reports d'une carte d'écran sont dans `design/todo.md`. Ceux-ci n'ont pas d
 - **PostgreSQL 19** : avant la première bascule d'une famille, si la 19.1 est sortie (`operations.md`, « Ce qui n'est pas fait ici »).
 - **Répétition à blanc de la migration** (`scripts/migrate-020.sh rehearse`) : jamais lancée sur le vrai VPS ; à refaire juste avant la première bascule.
 - **Avant d'arrêter la 0.20** : retirer `check_020` des scripts, sinon `deploy.sh` refuse de tourner (`operations.md`, « Arrêter la 0.20 »).
-- **Avant de mettre l'app web en ligne** : construire son image, et ajouter une adresse par écran, le bouton retour du navigateur et les raccourcis clavier, que Navigation 3 ne fournit pas encore.
 - **Version minimale des apps** : rien ne prévoit d'obliger une app trop ancienne à se mettre à jour. À décider avant la sortie.

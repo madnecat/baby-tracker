@@ -50,6 +50,7 @@
 - (C-205) Le résumé de la nuit n'apparaît pas tant que rien n'a jamais été noté.
 - (C-205) Pas d'heure en haut d'Aujourd'hui, de jour comme de nuit : le système l'affiche juste au-dessus (essai de Thomas du 23 déc., remplace H1.1 et H1.5).
 - (C-205) La nuit, le titre est « Nuit » et non le prénom, que l'avatar dit déjà ; le prénom s'écrit au-dessus s'il y a plusieurs enfants (Thomas, 23 déc., remplace H1.5).
+- (C-215) Le titre et l'avatar restent à la même place d'un onglet à l'autre (Thomas, 26 déc.) : la petite ligne au-dessus du titre garde sa place même vide (Journal, Nuit), et tient sur une ligne.
 - (C-205) Les heures d'une liste ont toujours deux chiffres (« 06:30 », « endormie à 01:52 ») : les planches se contredisent.
 - (C-205) Un aidant lit « éveillée depuis 1 h 35 » (H1.11), pas « réveillée à 13:50 » (H5.8) : l'heure se compte sans calcul.
 - (C-205) En large, la carte Température mène à la courbe (« Courbe › ») au lieu de « si besoin » (H9.2, H9.4).
@@ -225,6 +226,7 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - (C-204) « Ouvrir la messagerie » propose les messageries installées (demande de Thomas du 23 déc.). Sur iPhone, qui n'a pas de sélecteur : une feuille avec Mail, Gmail, Outlook, Yahoo Mail, Proton Mail et Spark, celles qui sont là ; une seule s'ouvre directement. Sur iPad aussi, une feuille du bas : les écrans de compte n'ont pas de panneau à droite. Sur Android : le sélecteur du système.
 - (C-204) Partager une invitation envoie une phrase, qui invite et à quoi, puis le lien. Rien de plus : ni description de l'app, ni durée, qui reste écrite sur l'écran (Thomas, 23 déc.). Il est dans la langue de l'app de la personne qui invite, ne tutoie ni ne vouvoie, et ne donne jamais le nom de l'enfant. Là où le partage n'existe pas, « Copier le lien » copie le lien seul.
 - (C-204) Un bouton qui envoie garde sa couleur et montre un indicateur d'attente, sans se désactiver : il clignoterait.
+- (C-215) Cible, avec P-27 (Mettre l'app web en ligne) : sur téléphone ou ordinateur, si l'app ne s'ouvre pas, le même lien se termine dans l'app web : nouveau mot de passe, confirmation, invitation (Thomas, 26 déc.). Pas de page provisoire en attendant.
 - **Changer de mot de passe (14 déc.)** : deux champs, le mot de passe actuel et le nouveau avec « Afficher », comme le mot de passe oublié.
 - Réglages par l'avatar : enfant affiché, plage de nuit, langue, unités (une seule préférence : métrique ou impérial), apparence (clair, sombre, auto par défaut), compte (mot de passe, « Me déconnecter de mes autres appareils », qui existe déjà dans le backend), données (hébergement UK, export CSV / JSON, consentement retirable), aide (e-mail pré-rempli), à propos (pas un dispositif médical, open source, source OMS).
 - Suppression du compte dans l'app, immédiate et définitive, export mis en avant, confirmation par mot de passe ; le foyer reste s'il a un autre parent.

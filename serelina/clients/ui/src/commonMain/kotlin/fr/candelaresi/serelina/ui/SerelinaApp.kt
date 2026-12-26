@@ -58,7 +58,10 @@ fun SerelinaApp(
 ) {
     val app = viewModel { AppModel(platform) }
     FollowWhileVisible(app.live)
-    val stack = rememberAreaStack(platform.openedLink?.let(AppLink::parse)?.area())
+    val stack = rememberAreaStack()
+    LaunchedEffect(stack) {
+        platform.links.addresses.collect { address -> AppLink.parse(address)?.let { stack.openLink(it.area()) } }
+    }
     val known = rememberKnownSession(app.session, stack)
     // La page de démonstration a son propre thème, sans toucher à celui du compte.
     var demoMode by rememberSaveable { mutableStateOf(ThemeMode.Light) }

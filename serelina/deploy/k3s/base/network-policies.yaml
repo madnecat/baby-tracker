@@ -1,6 +1,6 @@
 # Qui a le droit de parler à qui, à l'intérieur de k3s (pare-feu entre conteneurs).
-# Par défaut, rien n'entre ; puis on ouvre seulement les trois chemins utiles :
-#   tunnel Cloudflare → API (8080) ; API, migration, sauvegarde → base (5432) ; k3s → sondes (8081).
+# Par défaut, rien n'entre ; puis on ouvre seulement les chemins utiles :
+#   tunnel Cloudflare → API et site (8080) ; API, migration, sauvegarde → base (5432) ; k3s → sondes (8081).
 # Pourquoi c'est important : l'API croit l'en-tête CF-Connecting-IP (vraie adresse du parent) seulement
 # s'il vient d'un relais de confiance (trustedProxies = le réseau des pods, 10.42.). Seul le tunnel
 # peut joindre l'API, donc personne d'autre ne peut se faire passer pour lui.
@@ -31,6 +31,24 @@ spec:
     # Les sondes de santé, appelées par k3s depuis la machine.
     - ports:
         - port: 8081
+---
+# Le site n'a rien à protéger, mais seul le tunnel (et les sondes de k3s, depuis la machine) en a besoin.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: site-from-tunnel
+spec:
+  podSelector:
+    matchLabels:
+      app: serelina-site
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: serelina-tunnel
+      ports:
+        - port: 8080
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

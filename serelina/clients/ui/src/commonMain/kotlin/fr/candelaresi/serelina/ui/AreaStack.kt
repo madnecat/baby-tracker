@@ -26,6 +26,11 @@ internal class AreaStack(val areas: SnapshotStateList<Area>) {
         if (area != current) areas.add(area)
     }
 
+    /** Ouvre l'écran d'un lien. À la place du même écran d'un lien d'avant : il a souvent expiré, y revenir ne sert à rien. */
+    fun openLink(area: Area) {
+        if (current::class == area::class) areas[areas.lastIndex] = area else open(area)
+    }
+
     /** Ferme [from]. Sans effet s'il n'est plus affiché : l'appui venait d'un écran déjà en train de partir. */
     fun back(from: Area = current) {
         if (from == current && areas.size > 1) areas.removeAt(areas.lastIndex)
@@ -59,18 +64,20 @@ internal class AreaStack(val areas: SnapshotStateList<Area>) {
             }
             SessionState.SignedOut -> {
                 home = Area.Welcome
-                if (areas.any { it is Area.NeedsAccount }) restart(Area.Welcome)
+                if (areas.any { it is Area.NeedsAccount }) {
+                    val link = current as? Area.FromLink
+                    if (link == null) restart(Area.Welcome) else restart(Area.Welcome, link)
+                }
             }
             SessionState.Starting, is SessionState.Unavailable -> Unit
         }
     }
 }
 
-/** [opened] : l'écran du lien par lequel l'app s'est ouverte. */
 @Composable
-internal fun rememberAreaStack(opened: Area?): AreaStack {
+internal fun rememberAreaStack(): AreaStack {
     val areas = rememberSerializable(serializer = SnapshotStateListSerializer(Area.serializer())) {
-        listOfNotNull(Area.Welcome, opened).toMutableStateList()
+        listOf<Area>(Area.Welcome).toMutableStateList()
     }
     return remember(areas) { AreaStack(areas) }
 }

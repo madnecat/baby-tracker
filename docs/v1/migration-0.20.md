@@ -285,7 +285,7 @@ Le script, lui, montre à Thomas les noms de dossiers (`list`) et les identifian
 
 ### Ce qu'elles voient
 
-- **Une nouvelle adresse** : `serelina.candelaresi.fr`, et une app au nouveau nom, Serelina, avec un nouveau look.
+- **Une nouvelle app** au nouveau nom, Serelina, avec un nouveau look. Pas encore de version web.
 - **On se connecte avec son e-mail**, plus avec un identifiant. Le mot de passe reste le même.
 - **Rien à faire à la première connexion** : le compte est prêt.
 - **Tout est là** : l'historique, l'enfant, la croissance, les médicaments (qui deviennent des fiches), le congélateur.
@@ -309,7 +309,7 @@ Le script, lui, montre à Thomas les noms de dossiers (`list`) et les identifian
 >
 > Choisissez un soir. Ce soir-là, à l'heure convenue, arrêtez les minuteurs en cours et ne notez plus rien dans Baby Tracker. Je transfère vos données (une vingtaine de minutes) et je vous écris. Ensuite, ne notez plus rien dans Baby Tracker et désinstallez-le.
 >
-> Installez alors l'app avec le lien que je vous enverrai (ou allez sur serelina.candelaresi.fr), connectez-vous avec votre e-mail et votre mot de passe habituel. Si votre mot de passe ne marche pas, utilisez « Mot de passe oublié ».
+> Installez alors l'app avec le lien que je vous enverrai, connectez-vous avec votre e-mail et votre mot de passe habituel. Si votre mot de passe ne marche pas, utilisez « Mot de passe oublié ».
 >
 > Votre historique sera là, sauf les notes des températures et des sorties. Les rappels par e-mail s'arrêtent. Les premières fois ne sont pas reprises.
 >

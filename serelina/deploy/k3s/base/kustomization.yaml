@@ -4,8 +4,8 @@
 # On ne lance jamais `kubectl apply -k` à la main : deploy/k3s/scripts/deploy.sh remplace d'abord
 # l'étiquette « main » des images par le commit à déployer, pour savoir exactement ce qui tourne.
 #
-# Rien de propre à notre instance ici (ni domaine, ni secret) : les secrets sont créés sur le VPS par
-# scripts/create-secrets.sh, le nom de domaine est réglé dans Cloudflare (tunnel).
+# Ni secret ni adresse de serveur ici : les secrets sont créés sur le VPS par scripts/create-secrets.sh, le nom de
+# domaine est réglé dans Cloudflare (tunnel). Seul site/ est propre à notre app : son domaine et ses identifiants, publics.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: serelina
@@ -16,10 +16,19 @@ resources:
   - namespace.yaml
   - postgres.yaml
   - api.yaml
+  - site.yaml
   - tunnel.yaml
   - backup.yaml
   - network-policies.yaml
 configMapGenerator:
+  # Le site : ses fichiers, et la configuration de nginx (site.yaml).
+  - name: serelina-site-files
+    files:
+      - site/apple-app-site-association
+      - site/assetlinks.json
+  - name: serelina-site-config
+    files:
+      - default.conf=site/nginx.conf
   # Les scripts joués une seule fois à la création de la base (comptes, puis mots de passe).
   - name: serelina-db-init
     files:

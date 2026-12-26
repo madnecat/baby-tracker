@@ -51,7 +51,7 @@
 - **Protection contre les requêtes forgées** : `SameSite` ne suffit pas, car les autres sous-domaines de `candelaresi.fr` (dont `baby.candelaresi.fr`) sont sur le même site. Donc toute requête autre que `GET`, `HEAD` et `OPTIONS`, y compris la connexion et l'inscription, exige l'en-tête `X-Requested-With: serelina`, que seul le web autorisé par CORS peut envoyer. La règle vaut aussi avec un jeton `Bearer` : les apps envoient l'en-tête, comme le web (`tests.md`). CORS n'autorise qu'une origine exacte, `https://serelina.candelaresi.fr`. Aucun `GET` ne modifie quoi que ce soit.
 - **Pas d'expiration courte** (on ne veut pas être déconnecté à 3 h du matin) : une session dure tant qu'elle sert, et expire après 90 jours sans usage. C'est vrai aussi pour le compte de Thomas, admin et parent à la fois : les actions d'administration sont protégées par le mot de passe redemandé à chaque action.
 - **Bloquer un compte ou changer son mot de passe ferme ses sessions** immédiatement (sauf celle qui change le mot de passe).
-- **Les liens envoyés par e-mail et les invitations** portent le jeton dans le fragment de l'adresse (`https://serelina.candelaresi.fr/lien#token=…`), qui n'est ni envoyé au serveur web ni écrit dans les journaux de Cloudflare. Les liens d'app (Android App Links, iOS Universal Links) le lisent. Le web envoie `Referrer-Policy: no-referrer`.
+- **Les liens envoyés par e-mail et les invitations** portent le jeton dans le fragment de l'adresse (`https://serelina.candelaresi.fr/invitation#token=…`), qui n'est ni envoyé au serveur web ni écrit dans les journaux de Cloudflare. Les liens d'app (Android App Links, iOS Universal Links) le lisent. Le web envoie `Referrer-Policy: no-referrer`.
 
 ### Rôles et accès
 

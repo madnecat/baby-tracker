@@ -41,6 +41,14 @@ class AreaStackTest {
     }
 
     @Test
+    fun un_nouveau_lien_remplace_l_ecran_du_precedent() {
+        val stack = stack(Area.Welcome, Area.ForgotPassword())
+        stack.openLink(Area.NewPassword("expiré"))
+        stack.openLink(Area.NewPassword("neuf"))
+        assertEquals(listOf(Area.Welcome, Area.ForgotPassword(), Area.NewPassword("neuf")), stack.areas)
+    }
+
+    @Test
     fun une_session_perdue_ramene_a_bienvenue_seulement_depuis_un_ecran_du_compte() {
         val inside = stack(Area.Main, Area.Child(firstSteps = false))
         inside.follow(SessionState.SignedOut)
@@ -49,6 +57,13 @@ class AreaStackTest {
         val outside = stack(Area.Welcome, Area.Join)
         outside.follow(SessionState.SignedOut)
         assertEquals<Area>(Area.Join, outside.current)
+    }
+
+    @Test
+    fun une_session_perdue_ne_ferme_pas_le_lien_qui_vient_de_s_ouvrir() {
+        val stack = stack(Area.Main, Area.NewPassword("jeton"))
+        stack.follow(SessionState.SignedOut)
+        assertEquals(listOf(Area.Welcome, Area.NewPassword("jeton")), stack.areas)
     }
 
     @Test

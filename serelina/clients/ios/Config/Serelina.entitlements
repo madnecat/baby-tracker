@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Dans la version publiée seulement (Release) : un compte Apple gratuit ne peut pas signer avec ce droit, et les vrais
+     liens ne doivent pas s'ouvrir dans une version de test. -->
+<plist version="1.0">
+<dict>
+	<!-- Les liens d'e-mail et d'invitation s'ouvrent dans l'app. iOS vérifie auprès du site
+	     (/.well-known/apple-app-site-association, serelina/deploy/k3s/base/site). -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:serelina.candelaresi.fr</string>
+	</array>
+</dict>
+</plist>

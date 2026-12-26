@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.ui.platform
 
+import fr.candelaresi.serelina.ui.links.ReceivedLinks
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.js.Js
 import kotlin.js.ExperimentalWasmJsInterop
@@ -13,6 +14,6 @@ fun webPlatform(apiBaseUrl: String, testBuild: Boolean) = AppPlatform(
     tokens = NoTokenStore,
     settings = WebSettings,
     device = WebDevice,
-    openedLink = openedAddress(),
+    links = ReceivedLinks().apply { receive(openedAddress()) },
     httpClient = { HttpClient(Js) { engine { configureRequest { credentials = "include".toJsString() } } } },
 )

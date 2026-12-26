@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["8DRNUUB3W7.fr.candelaresi.serelina"],
+        "components": [
+          { "/": "/verify-email", "#": "token=*" },
+          { "/": "/reset-password", "#": "token=*" },
+          { "/": "/forgot-password" },
+          { "/": "/invitation", "#": "token=*" }
+        ]
+      }
+    ]
+  }
+}
