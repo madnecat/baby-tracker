@@ -50,6 +50,7 @@
 - (C-205) Le résumé de la nuit n'apparaît pas tant que rien n'a jamais été noté.
 - (C-205) Pas d'heure en haut d'Aujourd'hui, de jour comme de nuit : le système l'affiche juste au-dessus (essai de Thomas du 23 déc., remplace H1.1 et H1.5).
 - (C-205) La nuit, le titre est « Nuit » et non le prénom, que l'avatar dit déjà ; le prénom s'écrit au-dessus s'il y a plusieurs enfants (Thomas, 23 déc., remplace H1.5).
+- (C-215) Le titre et l'avatar restent à la même place d'un onglet à l'autre (Thomas, 26 déc.) : la petite ligne au-dessus du titre garde sa place même vide (Journal, Nuit), et tient sur une ligne.
 - (C-205) Les heures d'une liste ont toujours deux chiffres (« 06:30 », « endormie à 01:52 ») : les planches se contredisent.
 - (C-205) Un aidant lit « éveillée depuis 1 h 35 » (H1.11), pas « réveillée à 13:50 » (H5.8) : l'heure se compte sans calcul.
 - (C-205) En large, la carte Température mène à la courbe (« Courbe › ») au lieu de « si besoin » (H9.2, H9.4).

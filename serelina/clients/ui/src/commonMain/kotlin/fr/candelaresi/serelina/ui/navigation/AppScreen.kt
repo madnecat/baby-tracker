@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.components.Avatar
@@ -120,13 +121,22 @@ internal fun AppScreen(
 private fun ScreenHeader(title: String, overline: String?, back: BackLink?, context: ScreenContext) {
     Row(verticalAlignment = Alignment.Bottom) {
         Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
-            if (back != null) BackLine(back)
-            if (overline != null) Text(overline, color = Serelina.colors.text2, style = Serelina.type.label)
+            if (back != null) {
+                BackLine(back)
+                if (overline != null) Overline(overline)
+            } else {
+                // Toujours une ligne, même vide : d'un onglet à l'autre, ni le titre ni l'avatar ne bougent.
+                Overline(overline.orEmpty(), maxLines = 1)
+            }
             Text(title, Modifier.semantics { heading() }, style = Serelina.type.screenTitle)
         }
         if (back == null && context.person != null) AvatarButton(context.person, context.onPerson)
     }
 }
+
+@Composable
+private fun Overline(text: String, maxLines: Int = Int.MAX_VALUE) =
+    Text(text, color = Serelina.colors.text2, overflow = TextOverflow.Ellipsis, maxLines = maxLines, style = Serelina.type.label)
 
 /** La place de la ligne de retour, pour garder le titre près du haut (planche H6.1). Le doigt, lui, a toujours 48. */
 private val BackLineHeight = 28.dp
