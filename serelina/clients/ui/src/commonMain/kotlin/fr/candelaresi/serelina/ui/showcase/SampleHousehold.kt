@@ -71,7 +71,9 @@ internal class SampleHousehold(private val persons: SamplePersons, private val m
     }
 
     /** Depuis les Réglages. Le fuseau, lui, ne bouge pas : l'horloge d'exemple a le sien. */
-    fun changeNight(changes: UpdateHouseholdRequest) = update { it.copy(nightStart = changes.nightStart ?: it.nightStart, nightEnd = changes.nightEnd ?: it.nightEnd) }
+    fun change(changes: UpdateHouseholdRequest) = update {
+        it.copy(nightStart = changes.nightStart ?: it.nightStart, nightEnd = changes.nightEnd ?: it.nightEnd)
+    }
 
     val session = HouseholdSession(this, Cancel(), Profile(), Profile(), ChildLeaves(), MemberLeaves(), Features(), inviting = { remember { SampleInviting() } })
 

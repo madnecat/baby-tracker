@@ -4,6 +4,10 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.components.CardLabel
@@ -26,6 +30,7 @@ import fr.candelaresi.serelina.ui.resources.export_first
 import fr.candelaresi.serelina.ui.resources.export_intro
 import fr.candelaresi.serelina.ui.resources.export_json
 import fr.candelaresi.serelina.ui.resources.export_json_detail
+import fr.candelaresi.serelina.ui.resources.export_no_room
 import fr.candelaresi.serelina.ui.resources.export_note
 import fr.candelaresi.serelina.ui.resources.export_unreachable
 import fr.candelaresi.serelina.ui.resources.export_waiting
@@ -42,9 +47,10 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun ColumnScope.ExportSheet(export: HouseholdExport, device: Device, after: () -> Unit) {
     OwnsSending(export)
+    var noRoom by remember { mutableStateOf(false) }
     OnDone(export) {
-        device.shareFile(it)
-        after()
+        noRoom = !device.shareFile(it)
+        if (!noRoom) after()
     }
     Text(stringResource(Res.string.export_intro), style = Serelina.type.body)
     ListCard {
@@ -54,6 +60,7 @@ internal fun ColumnScope.ExportSheet(export: HouseholdExport, device: Device, af
     val problem = export.problem
     when {
         export.sending -> CardLabel(stringResource(Res.string.export_waiting))
+        noRoom -> ProblemNote(stringResource(Res.string.export_no_room))
         problem == ApiProblem.Unreachable -> ProblemNote(stringResource(Res.string.export_unreachable))
         else -> RefusedNote(problem)
     }

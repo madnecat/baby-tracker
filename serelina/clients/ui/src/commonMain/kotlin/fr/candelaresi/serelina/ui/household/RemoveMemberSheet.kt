@@ -25,11 +25,19 @@ import fr.candelaresi.serelina.ui.theme.Serelina
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * « Retirer Nounou ? » (planche H5.6), ou « Quitter le foyer ? » (planche H5.14). [onInvite] : le dernier parent doit d'abord en inviter un autre. [exportFirst] : le
- * bouton qui garde une copie avant de partir.
+ * « Retirer Nounou ? » (planche H5.6), ou « Quitter le foyer ? » (planche H5.14). [onInvite] : le dernier parent doit
+ * d'abord en inviter un autre. [exportFirst] : le bouton qui garde une copie avant de partir.
  */
 @Composable
-internal fun RemoveMemberSheet(member: HouseholdMember, form: MemberRemoval, me: Boolean, onlyParent: Boolean, onInvite: () -> Unit, close: () -> Unit, exportFirst: @Composable () -> Unit) {
+internal fun RemoveMemberSheet(
+    member: HouseholdMember,
+    form: MemberRemoval,
+    me: Boolean,
+    onlyParent: Boolean,
+    onInvite: () -> Unit,
+    close: () -> Unit,
+    exportFirst: @Composable () -> Unit,
+) {
     OwnsSending(form)
     OnDone(form) { close() }
     // L'autre parent vient de partir.

@@ -28,6 +28,6 @@ internal class FakeDevice(
     override fun copy(text: String) {
         copied += text
     }
-    override fun shareFile(file: DeviceFile) = Unit
+    override fun shareFile(file: DeviceFile) = true
     override val model = "iPhone"
 }

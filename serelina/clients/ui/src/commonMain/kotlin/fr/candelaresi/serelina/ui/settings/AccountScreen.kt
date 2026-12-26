@@ -2,7 +2,7 @@ package fr.candelaresi.serelina.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -17,7 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.child.NAME_MAX_LENGTH
 import fr.candelaresi.serelina.ui.components.Avatar
 import fr.candelaresi.serelina.ui.components.AvatarSize
@@ -37,7 +37,7 @@ import fr.candelaresi.serelina.ui.resources.account_name_note
 import fr.candelaresi.serelina.ui.resources.account_role_of
 import fr.candelaresi.serelina.ui.resources.account_saved
 import fr.candelaresi.serelina.ui.resources.field_email
-import fr.candelaresi.serelina.ui.resources.ic_mail
+import fr.candelaresi.serelina.ui.resources.settings_unreachable
 import fr.candelaresi.serelina.ui.resources.signup_name
 import fr.candelaresi.serelina.ui.text.listText
 import fr.candelaresi.serelina.ui.text.ofName
@@ -67,26 +67,23 @@ internal fun AccountScreen(place: SettingsPlace) {
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Words, autoCorrectEnabled = false, imeAction = ImeAction.Done),
             onKeyboardAction = { if (valid) form.rename(typed) },
         )
-        CardLabel(stringResource(Res.string.account_name_note))
-        ListCard { ListRow(stringResource(Res.string.field_email), detail = account.email, icon = Res.drawable.ic_mail) }
-        CardLabel(stringResource(Res.string.account_email_note))
+        HintLine(stringResource(Res.string.account_name_note))
+        ListCard { ListRow(stringResource(Res.string.field_email), detail = account.email) }
+        HintLine(stringResource(Res.string.account_email_note))
         DoneNote(stringResource(Res.string.account_saved).takeIf { saved && !changed })
-        SaveButton(form, { form.rename(typed) }, enabled = valid)
+        SaveButton(form, { form.rename(typed) }, enabled = valid, unreachable = Res.string.settings_unreachable)
     }
 }
 
 /** Son rond, son prénom, son rôle et son foyer. */
 @Composable
-private fun AccountHeader(place: SettingsPlace) = Column(Modifier.fillMaxWidth().padding(vertical = Space.s), Arrangement.spacedBy(Space.s), Alignment.CenterHorizontally) {
+private fun AccountHeader(place: SettingsPlace) = Row(Modifier.padding(horizontal = Space.xs), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
     val account = place.settings.account
     val role = roleText(if (place.isCaregiver) InviteRole.Caregiver.code else InviteRole.Parent.code)
     val names = place.people.children.mapNotNull { it.displayName }
     Avatar(account.name, size = AvatarSize.Large)
-    Text(account.name, style = Serelina.type.sheetTitle)
-    Text(
-        if (names.isEmpty()) role else stringResource(Res.string.account_role_of, role, ofName(listText(names))),
-        color = Serelina.colors.text2,
-        textAlign = TextAlign.Center,
-        style = Serelina.type.label,
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(account.name, style = Serelina.type.sheetTitle)
+        CardLabel(if (names.isEmpty()) role else stringResource(Res.string.account_role_of, role, ofName(listText(names))))
+    }
 }

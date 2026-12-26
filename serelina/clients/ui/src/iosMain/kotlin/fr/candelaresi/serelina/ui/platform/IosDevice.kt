@@ -60,11 +60,20 @@ internal class IosDevice : Device {
     override fun share(text: String) = present(text)
 
     /** Le fichier passe par le dossier temporaire : sans adresse, il partirait sans nom. Effacé quand la feuille se ferme. */
-    override fun shareFile(file: DeviceFile) {
-        val address = NSURL.fileURLWithPath(NSTemporaryDirectory() + file.name)
-        if (!file.content.toData().writeToURL(address, atomically = true)) return
-        present(address) { NSFileManager.defaultManager.removeItemAtURL(address, null) }
+    override fun shareFile(file: DeviceFile): Boolean {
+        forgetSharedFile()
+        NSFileManager.defaultManager.createDirectoryAtURL(sharedFolder, true, null, null)
+        val address = sharedFolder.URLByAppendingPathComponent(file.name) ?: return false
+        if (!file.content.toData().writeToURL(address, atomically = true)) return false
+        present(address, onClosed = ::forgetSharedFile)
+        return true
     }
+
+    override fun forgetSharedFile() {
+        NSFileManager.defaultManager.removeItemAtURL(sharedFolder, null)
+    }
+
+    private val sharedFolder get() = NSURL.fileURLWithPath(NSTemporaryDirectory() + "partage", isDirectory = true)
 
     private fun present(item: Any, onClosed: () -> Unit = {}) {
         val screen = topScreen() ?: return onClosed()

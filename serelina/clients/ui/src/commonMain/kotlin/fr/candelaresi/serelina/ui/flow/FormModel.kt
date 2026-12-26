@@ -49,6 +49,9 @@ internal abstract class FormModel<T> : ViewModel(), Sending<T> {
     private var sheet: String? = null
     private var sheetOpen = false
 
+    /** Une feuille rouverte pendant l'envoi en reçoit la réponse : la même demande, quelle que soit la feuille. */
+    protected open val resumes = false
+
     /** Le code du refus, s'il y en a un que l'app connaît. */
     val refusal: ErrorCode? get() = problem.refusal
 
@@ -63,7 +66,7 @@ internal abstract class FormModel<T> : ViewModel(), Sending<T> {
         val from = sheet
         viewModelScope.launch {
             val result = call()
-            if (from == sheet && (from == null || sheetOpen)) {
+            if ((from == sheet || resumes) && (from == null || sheetOpen)) {
                 problem = result.problem
                 if (result is ApiResult.Success) done = result.value
             } else unseen(result)

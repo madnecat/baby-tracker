@@ -5,11 +5,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
 import fr.candelaresi.serelina.ui.account.PRIVACY_URL
 import fr.candelaresi.serelina.ui.account.TERMS_URL
 import fr.candelaresi.serelina.ui.components.Card
-import fr.candelaresi.serelina.ui.components.CardLabel
 import fr.candelaresi.serelina.ui.components.CardTitle
 import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.ListRow
@@ -40,7 +38,6 @@ import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
 import fr.candelaresi.serelina.ui.time.shortDate
 import kotlin.time.Instant
-import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
 
 /** « Données et confidentialité » (planche H6.8). Exporter : aux parents. */
@@ -68,20 +65,7 @@ internal fun DataScreen(place: SettingsPlace) = SettingScreen(place, SettingKind
         LinkRow(stringResource(Res.string.data_privacy), Res.drawable.ic_shield_check, PRIVACY_URL, divider = true)
         LinkRow(stringResource(Res.string.data_terms), Res.drawable.ic_file_text, TERMS_URL)
     }
-    CardLabel(stringResource(Res.string.data_delete_note))
-}
-
-/** Une ligne qui ouvre [address] : une page du navigateur, ou un e-mail. */
-@Composable
-internal fun LinkRow(text: String, icon: DrawableResource, address: String, detail: String? = null, divider: Boolean = false) {
-    val links = LocalUriHandler.current
-    ListRow(text, detail = detail, icon = icon, divider = divider) {
-        try {
-            links.openUri(address)
-        } catch (_: IllegalArgumentException) {
-            // Un appareil sans navigateur ou sans messagerie : rien à ouvrir, et pas de quoi arrêter l'app.
-        }
-    }
+    HintLine(stringResource(Res.string.data_delete_note))
 }
 
 /** « Consentement santé » : le retirer revient à supprimer le compte. L'écran suivant dit ce qui part, et propose d'exporter. */

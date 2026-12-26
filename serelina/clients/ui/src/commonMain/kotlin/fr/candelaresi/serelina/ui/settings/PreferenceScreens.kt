@@ -19,7 +19,6 @@ import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.ListDivider
 import fr.candelaresi.serelina.ui.components.SegmentedControl
 import fr.candelaresi.serelina.ui.components.pressArea
-import fr.candelaresi.serelina.ui.loading.RefusedNote
 import fr.candelaresi.serelina.ui.navigation.SettingKind
 import fr.candelaresi.serelina.ui.platform.AppLanguage
 import fr.candelaresi.serelina.ui.platform.currentLanguage
@@ -55,7 +54,7 @@ internal fun LanguageScreen(place: SettingsPlace) = SettingScreen(place, Setting
             }
         }
     }
-    RefusedNote(place.settings.preferences.problem)
+    PreferenceNote(place.settings.preferences.problem)
 }
 
 /** « Unités » (planche H6.5) : une seule préférence. */
@@ -65,7 +64,7 @@ internal fun UnitsScreen(place: SettingsPlace) = SettingScreen(place, SettingKin
     CardLabel(stringResource(Res.string.units_intro))
     SegmentedControl(Units.entries.map { stringResource(it.label) }, preferences.units.ordinal, { preferences.choose(Units.entries[it]) }, Modifier.fillMaxWidth(), fill = true)
     CardLabel(stringResource(if (preferences.units == Units.Metric) Res.string.units_metric_list else Res.string.units_imperial_list))
-    RefusedNote(preferences.problem)
+    PreferenceNote(preferences.problem)
 }
 
 /** « Apparence » (planche H6.6). La nuit n'est pas un choix : elle suit la plage de nuit. */
@@ -73,7 +72,7 @@ internal fun UnitsScreen(place: SettingsPlace) = SettingScreen(place, SettingKin
 internal fun AppearanceScreen(place: SettingsPlace) = SettingScreen(place, SettingKind.Appearance) {
     val preferences = place.settings.preferences
     SegmentedControl(ThemeChoice.entries.map { stringResource(it.label) }, preferences.theme.ordinal, { preferences.choose(ThemeChoice.entries[it]) }, Modifier.fillMaxWidth(), fill = true)
-    RefusedNote(preferences.problem)
-    CardLabel(stringResource(Res.string.appearance_auto_note))
+    PreferenceNote(preferences.problem)
+    HintLine(stringResource(Res.string.appearance_auto_note))
     InfoNote(stringResource(Res.string.appearance_night_note), icon = Res.drawable.ic_moon)
 }

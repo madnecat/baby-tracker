@@ -10,7 +10,7 @@ import fr.candelaresi.serelina.ui.resources.ic_users
 import fr.candelaresi.serelina.ui.resources.settings_about
 import fr.candelaresi.serelina.ui.resources.settings_account
 import fr.candelaresi.serelina.ui.resources.settings_appearance
-import fr.candelaresi.serelina.ui.resources.settings_data
+import fr.candelaresi.serelina.ui.resources.data_title
 import fr.candelaresi.serelina.ui.resources.settings_delete
 import fr.candelaresi.serelina.ui.resources.settings_help
 import fr.candelaresi.serelina.ui.resources.settings_language
@@ -105,7 +105,7 @@ internal enum class SettingKind(val title: StringResource) {
     Appearance(Res.string.settings_appearance),
     Account(Res.string.settings_account),
     Password(Res.string.settings_password),
-    Data(Res.string.settings_data),
+    Data(Res.string.data_title),
     Help(Res.string.settings_help),
     About(Res.string.settings_about),
     Licences(Res.string.about_licences),

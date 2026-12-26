@@ -9,6 +9,7 @@ import fr.candelaresi.serelina.ui.api.SerelinaApi
 import fr.candelaresi.serelina.ui.api.error
 import fr.candelaresi.serelina.ui.api.json
 import fr.candelaresi.serelina.ui.api.refusal
+import fr.candelaresi.serelina.ui.time.isRegion
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
 import kotlin.test.Test
@@ -69,6 +70,23 @@ class SettingsModelsTest : ModelTest() {
         assertEquals("serelina-2025-12-02.zip", file.name)
         assertContentEquals(content, file.content)
         assertTrue("foyer" in server.requests.single().url.toString())
+    }
+
+    @Test
+    fun une_feuille_rouverte_recoit_l_export_en_cours() = runTest {
+        val ready = CompletableDeferred<Unit>()
+        val server = FakeServer {
+            ready.await()
+            respond(byteArrayOf(1))
+        }
+        val model = HouseholdExportModel(SerelinaApi(server.client), "foyer") { LocalDate(2025, 12, 2) }
+        model.opened("première")
+        model.export(ExportFormat.Json)
+        model.closed("première")
+        model.opened("seconde")
+        ready.complete(Unit)
+        await { !model.sending }
+        assertEquals("serelina-2025-12-02.json", model.done?.name)
     }
 
     @Test

@@ -16,6 +16,7 @@ import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.ModelTest
+import fr.candelaresi.serelina.ui.platform.APP_VERSION
 import fr.candelaresi.serelina.ui.showcase.SampleMain
 import fr.candelaresi.serelina.ui.theme.ThemeMode
 import kotlin.test.Test
@@ -61,7 +62,7 @@ class SettingsScreensTest : ModelTest() {
     fun retirer_son_consentement_mene_a_la_suppression_du_compte() = onSettings {
         press("Données et confidentialité", "Data and privacy")
         press("Consentement santé", "Health data consent")
-        press("Voir la suppression du compte", "See how to delete my account")
+        press("Continuer vers la suppression du compte", "Continue to account deletion")
         onNode(text("Ce qui sera supprimé", "What will be deleted")).assertIsDisplayed()
         onNode(hasClickAction() and text("Supprimer mon compte", "Delete my account")).assertIsNotEnabled()
     }

@@ -5,13 +5,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.components.Avatar
 import fr.candelaresi.serelina.ui.components.AvatarSize
 import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.ListRow
-import fr.candelaresi.serelina.ui.components.Waiting
 import fr.candelaresi.serelina.ui.flow.OwnsSending
 import fr.candelaresi.serelina.ui.flow.ProblemNote
 import fr.candelaresi.serelina.ui.loading.RefusedNote
@@ -29,7 +27,6 @@ import fr.candelaresi.serelina.ui.resources.settings_logout_others
 import fr.candelaresi.serelina.ui.resources.settings_logout_others_done
 import fr.candelaresi.serelina.ui.resources.settings_logout_unreachable
 import fr.candelaresi.serelina.ui.theme.Space
-import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
 
 /** « Compte » : qui l'on est, le mot de passe, et les autres appareils. */
@@ -66,13 +63,3 @@ internal fun LeavingGroup(place: SettingsPlace) {
     }
     if (logout.problem == ApiProblem.Unreachable) ProblemNote(stringResource(Res.string.settings_logout_unreachable)) else RefusedNote(logout.problem)
 }
-
-/** Une ligne qui agit tout de suite, sans mener ailleurs : pas de chevron. */
-@Composable
-private fun InstantRow(action: AccountAction, text: String, icon: DrawableResource, divider: Boolean = false) = ListRow(
-    text,
-    icon = icon,
-    divider = divider,
-    end = if (action.sending) ({ Waiting(busy = true) { Spacer(Modifier.size(20.dp)) } }) else null,
-    chevron = false,
-) { action.run() }

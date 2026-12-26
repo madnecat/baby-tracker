@@ -1,23 +1,11 @@
 package fr.candelaresi.serelina.ui.settings
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import fr.candelaresi.serelina.ui.components.Appear
-import fr.candelaresi.serelina.ui.components.CardLabel
-import fr.candelaresi.serelina.ui.components.Disappear
-import fr.candelaresi.serelina.ui.components.ListDivider
-import fr.candelaresi.serelina.ui.components.ListRow
 import fr.candelaresi.serelina.ui.navigation.SettingKind
+import fr.candelaresi.serelina.ui.platform.APP_VERSION
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.help_contact
 import fr.candelaresi.serelina.ui.resources.help_edit
@@ -42,7 +30,6 @@ import fr.candelaresi.serelina.ui.resources.ic_pencil
 import fr.candelaresi.serelina.ui.resources.ic_repeat
 import fr.candelaresi.serelina.ui.resources.ic_users
 import fr.candelaresi.serelina.ui.theme.Serelina
-import fr.candelaresi.serelina.ui.theme.Space
 import io.ktor.http.encodeURLParameter
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
@@ -77,26 +64,13 @@ internal fun HelpScreen(place: SettingsPlace) = SettingScreen(place, SettingKind
         )
         LinkRow(stringResource(Res.string.help_write), Res.drawable.ic_mail, mailTo(stringResource(Res.string.help_mail_question)), detail = CONTACT_EMAIL)
     }
-    CardLabel(stringResource(Res.string.help_note))
+    HintLine(stringResource(Res.string.help_note))
 }
 
 /** Une question, et sa réponse en dessous quand on la touche. */
 @Composable
 private fun Question(question: StringResource, answer: StringResource, icon: DrawableResource, divider: Boolean = false) {
     Unfolding(stringResource(question), icon = icon, divider = divider) { Text(stringResource(answer), style = Serelina.type.body, color = Serelina.colors.text2) }
-}
-
-/** Une ligne d'une [ListCard] qui se déplie sur [content]. */
-@Composable
-internal fun Unfolding(text: String, detail: String? = null, icon: DrawableResource? = null, divider: Boolean = false, content: @Composable () -> Unit) {
-    var open by rememberSaveable { mutableStateOf(false) }
-    ListRow(text, detail = detail, icon = icon, divider = divider && !open, expanded = open) { open = !open }
-    AnimatedVisibility(open, enter = Appear, exit = Disappear) {
-        Column(Modifier.fillMaxWidth()) {
-            Box(Modifier.padding(bottom = Space.m)) { content() }
-            if (divider) ListDivider()
-        }
-    }
 }
 
 /** Un e-mail à l'équipe, déjà commencé. */

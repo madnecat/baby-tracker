@@ -13,7 +13,7 @@ internal object SampleDevice : Device {
     override val canShare = false
     override fun share(text: String) = Unit
     override fun copy(text: String) = Unit
-    override fun shareFile(file: DeviceFile) = Unit
+    override fun shareFile(file: DeviceFile) = true
     override val model = "exemple"
     override val reducedMotion = false
 }

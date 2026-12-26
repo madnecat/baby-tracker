@@ -21,6 +21,7 @@ import fr.candelaresi.serelina.ui.api.PersonKey
 import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.event.Side
 import fr.candelaresi.serelina.ui.navigation.Navigator
+import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
 import fr.candelaresi.serelina.ui.opening.collectWithFade
 import fr.candelaresi.serelina.ui.opening.rememberAnswerFade
@@ -34,8 +35,9 @@ import fr.candelaresi.serelina.ui.welcome.AnnouncementModel
 
 /** Les onglets du compte connecté : les modèles, et ce qu'ils donnent à [MainScreen]. */
 @Composable
-internal fun ConnectedMain(scope: AreaScope, navigator: Navigator, me: MeResponse, household: MeHousehold) {
+internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHousehold) {
     val app = scope.app
+    val navigator = rememberNavigator()
     // Changer de compte ou de foyer repart de zéro.
     val account = "${me.id}/${household.id}"
     val people = remember(me, household) { People.of(me, household) }

@@ -14,6 +14,7 @@ import fr.candelaresi.serelina.ui.flow.OwnsSending
 import fr.candelaresi.serelina.ui.flow.SaveButton
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_info
+import fr.candelaresi.serelina.ui.resources.settings_unreachable
 import fr.candelaresi.serelina.ui.resources.timezone_differs
 import fr.candelaresi.serelina.ui.resources.timezone_effect
 import fr.candelaresi.serelina.ui.resources.timezone_keep
@@ -26,6 +27,7 @@ import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
 import fr.candelaresi.serelina.ui.time.cityName
 import fr.candelaresi.serelina.ui.time.deviceTimeZone
+import fr.candelaresi.serelina.ui.time.isRegion
 import org.jetbrains.compose.resources.stringResource
 
 /** « Fuseau du foyer » (planche H6.15) : pas de liste de villes, l'app propose le fuseau de l'appareil. */
@@ -48,11 +50,13 @@ internal fun ColumnScope.TimeZoneSheet(form: HouseholdForm, close: () -> Unit) {
             val there = ofName(cityName(device))
             Text(stringResource(Res.string.timezone_differs, here, there), style = Serelina.type.body)
             InfoNote(stringResource(Res.string.timezone_effect), icon = Res.drawable.ic_info)
-            SaveButton(form, { form.change(UpdateHouseholdRequest(timezone = device)) }, text = stringResource(Res.string.timezone_switch, there))
+            SaveButton(
+                form,
+                { form.change(UpdateHouseholdRequest(timezone = device)) },
+                text = stringResource(Res.string.timezone_switch, there),
+                unreachable = Res.string.settings_unreachable,
+            )
             SecondaryButton(stringResource(Res.string.timezone_keep, here), close, Modifier.fillMaxWidth())
         }
     }
 }
-
-/** Le serveur ne garde qu'un fuseau de région, qui suit les heures d'été : ni `UTC`, ni un décalage fixe. */
-internal fun isRegion(timeZone: String) = '/' in timeZone && !timeZone.startsWith("Etc/") && !timeZone.startsWith("SystemV/")

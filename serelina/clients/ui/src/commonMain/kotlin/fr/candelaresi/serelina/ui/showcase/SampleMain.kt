@@ -16,7 +16,6 @@ import fr.candelaresi.serelina.ui.main.MainScreen
 import fr.candelaresi.serelina.ui.main.People
 import fr.candelaresi.serelina.ui.main.isChild
 import fr.candelaresi.serelina.ui.main.nightTrialChoice
-import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
 import fr.candelaresi.serelina.ui.platform.AppLanguage
@@ -58,9 +57,9 @@ internal fun SampleMain(
     onMode: (ThemeMode) -> Unit,
     onNight: (Boolean) -> Unit = {},
     language: LanguageChoice = LanguageChoice(AppLanguage.of(currentLanguage())) {},
-    navigator: Navigator = rememberNavigator(),
     onQuit: () -> Unit,
 ) {
+    val navigator = rememberNavigator()
     var case by remember { mutableStateOf(SampleCase()) }
     var momentIndex by rememberSaveable { mutableIntStateOf(0) }
     var personId by rememberSaveable { mutableStateOf(Lea.id) }

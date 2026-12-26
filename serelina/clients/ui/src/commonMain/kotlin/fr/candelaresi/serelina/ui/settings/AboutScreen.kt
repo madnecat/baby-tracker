@@ -23,11 +23,13 @@ import fr.candelaresi.serelina.ui.navigation.SettingKind
 import fr.candelaresi.serelina.ui.opening.SymbolColors
 import fr.candelaresi.serelina.ui.opening.Turning
 import fr.candelaresi.serelina.ui.opening.TurningSymbol
+import fr.candelaresi.serelina.ui.platform.APP_VERSION
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.about_growth
 import fr.candelaresi.serelina.ui.resources.about_growth_detail
 import fr.candelaresi.serelina.ui.resources.about_licences
 import fr.candelaresi.serelina.ui.resources.about_source
+import fr.candelaresi.serelina.ui.resources.about_source_licence
 import fr.candelaresi.serelina.ui.resources.about_version_api
 import fr.candelaresi.serelina.ui.resources.about_version_app
 import fr.candelaresi.serelina.ui.resources.about_warning
@@ -54,7 +56,13 @@ internal fun AboutScreen(place: SettingsPlace, serverVersion: String?) = Setting
         Text(stringResource(Res.string.about_warning_text), style = Serelina.type.body)
     }
     ListCard {
-        LinkRow(stringResource(Res.string.about_source), Res.drawable.ic_code, "https://$SOURCE_CODE", detail = SOURCE_CODE, divider = true)
+        LinkRow(
+            stringResource(Res.string.about_source),
+            Res.drawable.ic_code,
+            "https://$SOURCE_CODE",
+            detail = stringResource(Res.string.about_source_licence, SOURCE_CODE),
+            divider = true,
+        )
         LinkRow(stringResource(Res.string.about_growth), Res.drawable.ic_chart_line, GROWTH_STANDARDS, detail = stringResource(Res.string.about_growth_detail), divider = true)
         ListRow(stringResource(Res.string.about_licences), icon = Res.drawable.ic_package) { place.navigator.open(Screen.Setting(SettingKind.Licences)) }
     }

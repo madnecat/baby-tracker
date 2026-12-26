@@ -37,7 +37,16 @@ internal class AppModel(platform: AppPlatform) : ViewModel() {
     val preferences = AccountPreferences(session, platform.settings, viewModelScope)
 
     init {
-        viewModelScope.launch { session.state.collect { if (it == SessionState.SignedOut) night.forget() } }
+        // L'app a pu être arrêtée pendant un partage.
+        platform.device.forgetSharedFile()
+        viewModelScope.launch {
+            session.state.collect {
+                if (it == SessionState.SignedOut) {
+                    night.forget()
+                    platform.device.forgetSharedFile()
+                }
+            }
+        }
     }
 
     override fun onCleared() = client.close()

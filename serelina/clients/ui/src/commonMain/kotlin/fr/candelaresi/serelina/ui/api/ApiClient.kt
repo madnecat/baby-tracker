@@ -95,7 +95,13 @@ internal class ApiClient(private val platform: AppPlatform) : AutoCloseable {
     suspend inline fun <reified R> delete(path: String): ApiResult<R> = call(HttpMethod.Delete, path)
 
     suspend fun download(path: String): ApiResult<ByteArray> =
-        call(HttpMethod.Get, path) { timeout { requestTimeoutMillis = DOWNLOAD_TIMEOUT_MILLIS } }
+        call(HttpMethod.Get, path) { 
+            timeout {
+                requestTimeoutMillis = DOWNLOAD_TIMEOUT_MILLIS
+                // Le serveur compose tout le fichier avant le premier octet : Android n'attendrait que 10 secondes.
+                socketTimeoutMillis = DOWNLOAD_TIMEOUT_MILLIS
+            }
+        }
 
     suspend inline fun <reified R> call(
         method: HttpMethod,

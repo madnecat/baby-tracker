@@ -48,7 +48,10 @@ internal class AccountPreferences(private val session: AccountSession, private v
                     // Pendant un envoi, le compte dit encore l'ancien choix.
                     is SessionState.SignedIn -> if (!sending) follow(it.me)
                     // Le prochain compte a ses propres choix. La langue, elle, est celle de l'écran de bienvenue.
-                    SessionState.SignedOut -> show(ThemeChoice.Auto)
+                    SessionState.SignedOut -> {
+                        waiting = null
+                        show(ThemeChoice.Auto)
+                    }
                     SessionState.Starting, is SessionState.Unavailable -> Unit
                 }
             }

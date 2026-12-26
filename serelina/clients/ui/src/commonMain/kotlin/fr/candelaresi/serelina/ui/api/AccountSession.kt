@@ -86,10 +86,10 @@ internal class AccountSession(private val client: ApiClient) {
 
     /** Le compte change de foyer : la réponse dit lequel, sans attendre le temps réel. */
     suspend fun acceptInvitation(token: String): ApiResult<MeResponse> =
-        keepAccount(client.post(ApiPaths.INVITATIONS_ACCEPT, InvitationTokenRequest(token)))
+        keepAccount { client.post(ApiPaths.INVITATIONS_ACCEPT, InvitationTokenRequest(token)) }
 
     /** Le prénom, la langue, les unités, l'apparence. */
-    suspend fun update(changes: UpdateMeRequest): ApiResult<MeResponse> = keepAccount(client.patch(ApiPaths.ME, changes))
+    suspend fun update(changes: UpdateMeRequest): ApiResult<MeResponse> = keepAccount { client.patch(ApiPaths.ME, changes) }
 
     /** Supprime le compte. Immédiat et définitif. */
     suspend fun delete(password: String): ApiResult<Unit> {
@@ -98,9 +98,11 @@ internal class AccountSession(private val client: ApiClient) {
         return result
     }
 
-    /** Commun aux appels qui répondent le compte. */
-    private fun keepAccount(result: ApiResult<MeResponse>): ApiResult<MeResponse> {
-        if (result is ApiResult.Success) {
+    /** Commun aux appels qui répondent le compte. Déconnecté entre-temps : la réponse ne rouvre pas la session. */
+    private suspend fun keepAccount(call: suspend () -> ApiResult<MeResponse>): ApiResult<MeResponse> {
+        val askedIn = client.sessionNumber
+        val result = call()
+        if (result is ApiResult.Success && askedIn == client.sessionNumber) {
             revision++
             current.value = SessionState.SignedIn(result.value)
         }

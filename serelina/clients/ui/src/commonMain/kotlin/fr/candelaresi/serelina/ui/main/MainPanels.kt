@@ -15,6 +15,9 @@ import fr.candelaresi.serelina.ui.navigation.PanelContents
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.birth
 import fr.candelaresi.serelina.ui.resources.entry_remove_title
+import fr.candelaresi.serelina.ui.resources.not_saved_again
+import fr.candelaresi.serelina.ui.resources.not_saved_refused
+import fr.candelaresi.serelina.ui.resources.not_saved_unsure
 import fr.candelaresi.serelina.ui.resources.people_title
 import fr.candelaresi.serelina.ui.today.BirthForm
 import org.jetbrains.compose.resources.stringResource
@@ -62,7 +65,12 @@ internal class MainPanels(private val navigator: Navigator, private val data: Ma
         is Panel.ChildName, is Panel.ChildDate, is Panel.RemoveChild, is Panel.RemoveMember -> household.Content(panel, close)
         Panel.Thaw, is Panel.Thawed, is Panel.Bag, is Panel.DiscardBag -> freezer.Content(panel, close)
         Panel.TimeZone, is Panel.Export, Panel.HealthConsent, is Panel.SettingNotSaved -> with(settings) { Content(panel, close) }
-        is Panel.NotSaved -> NotSavedSheet(title(panel.form), panel.unsure, onAgain = { navigator.openPanel(panel.form) }, close)
+        is Panel.NotSaved -> NotSavedSheet(
+            stringResource(if (panel.unsure) Res.string.not_saved_unsure else Res.string.not_saved_refused, title(panel.form)),
+            again = stringResource(Res.string.not_saved_again),
+            onAgain = { navigator.openPanel(panel.form) },
+            close,
+        )
         else -> log.Content(panel, close)
     }
 

@@ -118,6 +118,20 @@ class AccountPreferencesTest : ModelTest() {
         assertEquals(AppLanguage.French, preferences.language)
     }
 
+    /** Un réseau lent : la réponse arrive une fois déconnecté. */
+    @Test
+    fun une_reponse_en_retard_ne_reconnecte_pas() = signedIn { preferences, session ->
+        val answered = CompletableDeferred<Unit>()
+        beforeAnswer = { answered.await() }
+        preferences.choose(ThemeChoice.Light)
+        session.logout()
+        await { session.state.value == SessionState.SignedOut }
+        answered.complete(Unit)
+        await { account.theme == "light" }
+        assertEquals(SessionState.SignedOut, session.state.value)
+        assertEquals(ThemeChoice.Auto, preferences.theme)
+    }
+
     @Test
     fun sans_compte_la_langue_reste_sur_l_appareil() = runTest {
         val scope = CoroutineScope(Dispatchers.Main)

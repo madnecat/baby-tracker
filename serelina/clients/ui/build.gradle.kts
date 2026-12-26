@@ -15,7 +15,7 @@ val writeVersion by tasks.registering {
     outputs.dir(folder)
     doLast {
         folder.get().file("AppVersion.kt").asFile.writeText(
-            "package fr.candelaresi.serelina.ui.settings\n\ninternal const val APP_VERSION = \"$version\"\n",
+            "package fr.candelaresi.serelina.ui.platform\n\ninternal const val APP_VERSION = \"$version\"\n",
         )
     }
 }

@@ -37,6 +37,7 @@ import fr.candelaresi.serelina.ui.resources.night_length
 import fr.candelaresi.serelina.ui.resources.night_same
 import fr.candelaresi.serelina.ui.resources.night_saved
 import fr.candelaresi.serelina.ui.resources.night_start
+import fr.candelaresi.serelina.ui.resources.settings_unreachable
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.time.durationText
@@ -69,12 +70,13 @@ internal fun NightRangeScreen(place: SettingsPlace) {
             NightWheels(start, { start = it }, end, { end = it })
             NightLength(halfHour(start), halfHour(end))
         }
-        CardLabel(stringResource(Res.string.night_example))
+        HintLine(stringResource(Res.string.night_example))
         DoneNote(stringResource(Res.string.night_saved).takeIf { done && !changed })
         SaveButton(
             form,
             { form.change(UpdateHouseholdRequest(nightStart = "${halfHour(start)}", nightEnd = "${halfHour(end)}")) },
             enabled = changed && start != end,
+            unreachable = Res.string.settings_unreachable,
         )
     }
 }

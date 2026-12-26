@@ -10,6 +10,9 @@ import fr.candelaresi.serelina.ui.navigation.Tab
 import fr.candelaresi.serelina.ui.theme.Space
 import kotlinx.coroutines.selects.select
 
+/** Un réglage pour essayer l'app. [resetsTabs] : il retire peut-être l'onglet affiché. Ses textes ne se traduisent pas. */
+internal class TestChoice(val label: String, val options: List<String>, val selected: Int, val resetsTabs: Boolean = false, val onSelect: (Int) -> Unit)
+
 /** Tout en bas des Réglages, dans une version de test : de quoi essayer un cas sans l'attendre. */
 @Composable
 internal fun TestChoices(place: SettingsPlace) {

@@ -8,10 +8,8 @@ import fr.candelaresi.serelina.ui.account.NewPassword
 import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.flow.Sending
 import fr.candelaresi.serelina.ui.platform.AppLanguage
-import fr.candelaresi.serelina.ui.platform.DeviceFile
 import fr.candelaresi.serelina.ui.theme.ThemeChoice
 import fr.candelaresi.serelina.ui.units.Units
-import kotlinx.serialization.json.Json
 
 /** Les Réglages : le compte, et ce qu'on y change. Vient du serveur, ou de la page de démonstration. */
 internal class SettingsSession(
@@ -69,18 +67,6 @@ internal interface AccountAction : Sending<Unit> {
     fun run()
 }
 
-/** Tout le foyer dans un fichier. [format] : celui qu'on prépare. */
-internal interface HouseholdExport : Sending<DeviceFile> {
-    val format: ExportFormat?
-
-    fun export(format: ExportFormat)
-}
-
-internal enum class ExportFormat(val code: String, val extension: String, val mimeType: String) {
-    Csv("csv", "zip", "application/zip"),
-    Json("json", "json", "application/json"),
-}
-
 /** « Mot de passe oublié ? » d'un compte connecté : le lien part à son adresse. */
 internal interface PasswordReset : Sending<Unit> {
     val resend: EmailResend
@@ -102,6 +88,3 @@ internal interface AccountDeletion : Sending<Unit> {
 
     fun delete()
 }
-
-/** Un réglage pour essayer l'app. [resetsTabs] : il retire peut-être l'onglet affiché. Ses textes ne se traduisent pas. */
-internal class TestChoice(val label: String, val options: List<String>, val selected: Int, val resetsTabs: Boolean = false, val onSelect: (Int) -> Unit)

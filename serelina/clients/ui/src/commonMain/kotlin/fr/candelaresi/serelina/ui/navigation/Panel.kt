@@ -101,7 +101,7 @@ internal sealed interface Panel {
     @Serializable
     data object HealthConsent : Panel
 
-    /** Un réglage refusé alors qu'on avait quitté son écran. */
+    /** L'envoi d'un réglage a échoué, une fois son écran quitté. */
     @Serializable
     data class SettingNotSaved(val setting: UnsavedSetting) : Panel
 

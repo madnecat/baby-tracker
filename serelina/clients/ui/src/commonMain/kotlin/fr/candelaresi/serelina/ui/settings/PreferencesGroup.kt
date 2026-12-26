@@ -9,20 +9,14 @@ import fr.candelaresi.serelina.ui.navigation.SettingKind
 import fr.candelaresi.serelina.ui.platform.AppLanguage
 import fr.candelaresi.serelina.ui.platform.currentLanguage
 import fr.candelaresi.serelina.ui.resources.Res
-import fr.candelaresi.serelina.ui.resources.appearance_auto
-import fr.candelaresi.serelina.ui.resources.appearance_dark
-import fr.candelaresi.serelina.ui.resources.appearance_light
 import fr.candelaresi.serelina.ui.resources.ic_globe
 import fr.candelaresi.serelina.ui.resources.ic_languages
 import fr.candelaresi.serelina.ui.resources.ic_moon
 import fr.candelaresi.serelina.ui.resources.ic_ruler
 import fr.candelaresi.serelina.ui.resources.ic_sun_moon
-import fr.candelaresi.serelina.ui.resources.settings_night_value
+import fr.candelaresi.serelina.ui.resources.night_range
 import fr.candelaresi.serelina.ui.resources.settings_preferences
 import fr.candelaresi.serelina.ui.resources.settings_timezone
-import fr.candelaresi.serelina.ui.resources.units_imperial
-import fr.candelaresi.serelina.ui.resources.units_metric
-import fr.candelaresi.serelina.ui.theme.ThemeChoice
 import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
 import fr.candelaresi.serelina.ui.time.cityName
 import fr.candelaresi.serelina.ui.units.Units
@@ -54,7 +48,7 @@ private fun HouseholdRows(place: SettingsPlace) {
         place,
         SettingKind.NightRange,
         Res.drawable.ic_moon,
-        value = household?.let { stringResource(Res.string.settings_night_value, it.nightStart, it.nightEnd) },
+        value = household?.let { stringResource(Res.string.night_range, it.nightStart, it.nightEnd) },
     )
     ListRow(
         stringResource(Res.string.settings_timezone),
@@ -63,16 +57,3 @@ private fun HouseholdRows(place: SettingsPlace) {
         divider = true,
     ) { place.navigator.openPanel(Panel.TimeZone) }
 }
-
-internal val Units.label
-    get() = when (this) {
-        Units.Metric -> Res.string.units_metric
-        Units.Imperial -> Res.string.units_imperial
-    }
-
-internal val ThemeChoice.label
-    get() = when (this) {
-        ThemeChoice.Light -> Res.string.appearance_light
-        ThemeChoice.Dark -> Res.string.appearance_dark
-        ThemeChoice.Auto -> Res.string.appearance_auto
-    }

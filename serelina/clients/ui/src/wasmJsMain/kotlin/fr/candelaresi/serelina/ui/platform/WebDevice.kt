@@ -48,7 +48,10 @@ internal object WebDevice : Device {
     override val canShare get() = hasShareSheet()
     override fun share(text: String) = shareSheet(text)
     override fun copy(text: String) = copyText(text)
-    override fun shareFile(file: DeviceFile) = download(file.name, file.mimeType, Base64.encode(file.content))
+    override fun shareFile(file: DeviceFile): Boolean {
+        download(file.name, file.mimeType, Base64.encode(file.content))
+        return true
+    }
     override val model get() = userAgent()
     override val reducedMotion get() = prefersReducedMotion()
 }

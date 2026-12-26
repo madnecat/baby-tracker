@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
@@ -25,9 +26,7 @@ import fr.candelaresi.serelina.ui.components.endsTyping
 import fr.candelaresi.serelina.ui.components.unreachable
 import fr.candelaresi.serelina.ui.links.AppLink
 import fr.candelaresi.serelina.ui.live.FollowWhileVisible
-import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.navigation.entryDecorators
-import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.opening.LaunchGround
 import fr.candelaresi.serelina.ui.opening.Opening
 import fr.candelaresi.serelina.ui.opening.OpeningCover
@@ -37,7 +36,6 @@ import fr.candelaresi.serelina.ui.platform.AppLanguage
 import fr.candelaresi.serelina.ui.platform.AppPlatform
 import fr.candelaresi.serelina.ui.platform.currentLanguage
 import fr.candelaresi.serelina.ui.platform.provideLanguage
-import fr.candelaresi.serelina.ui.settings.AccountPreferences
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme
 import fr.candelaresi.serelina.ui.theme.ThemeMode
 import fr.candelaresi.serelina.ui.theme.mode
@@ -62,7 +60,6 @@ fun SerelinaApp(
     FollowWhileVisible(app.live)
     val stack = rememberAreaStack(platform.openedLink?.let(AppLink::parse)?.area())
     val known = rememberKnownSession(app.session, stack)
-    val navigator = tabsNavigator(stack)
     // La page de démonstration a son propre thème, sans toucher à celui du compte.
     var demoMode by rememberSaveable { mutableStateOf(ThemeMode.Light) }
     val mode = if (stack.areas.any { it is Area.Demo }) demoMode else app.preferences.theme.mode()
@@ -84,13 +81,13 @@ fun SerelinaApp(
     }
     LaunchedEffect(bars) { onSystemBars(bars) }
 
-    WithLanguage(app.preferences) { language ->
+    WithLanguage(app.preferences.language, app.preferences::choose) { language ->
         if (open) {
             Box(if (waiting || cover != null) Modifier.unreachable() else Modifier) {
                 NavDisplay(stack.areas, entryDecorators = entryDecorators(), onBack = { stack.back() }) { area ->
-                    NavEntry(area) { 
-                            AreaContent(it, AreaScope(app, platform, stack, opening, known.me, language, mode, { demoMode = it }, { night = it }, navigator))
-                        }
+                    NavEntry(area) {
+                        AreaContent(it, AreaScope(app, platform, stack, opening, known.me, language, mode, { demoMode = it }, { night = it }))
+                    }
                 }
             }
         }
@@ -121,23 +118,19 @@ private fun barsOf(area: Area, mode: ThemeMode, night: Boolean) = when {
 }
 
 /**
- * Où l'on en est dans les onglets, tant qu'ils sont dans la pile. Au-dessus de [WithLanguage], qui refait tout l'affichage :
- * changer de langue laisse sur l'écran où on l'a changée.
+ * La langue affichée. Statique : quand elle change, Compose réécrit tout ce qui est dessous, donc relit tous les textes,
+ * sans rien recréer. Un `key(language)` jetterait les modèles : à la connexion, la langue du compte arrive avant la
+ * réponse au formulaire, qui se perdrait.
  */
-@Composable
-private fun tabsNavigator(stack: AreaStack): Navigator? = stack.areas.find { it.hasTabs }?.let { key(it) { rememberNavigator() } }
+private val LocalShownLanguage = staticCompositionLocalOf { AppLanguage.English }
 
 /** La langue du compte, ou celle choisie sur l'écran de bienvenue ; sinon celle de l'appareil. */
 @Composable
-private fun WithLanguage(preferences: AccountPreferences, content: @Composable (LanguageChoice) -> Unit) {
-    val chosen = preferences.language
+internal fun WithLanguage(chosen: AppLanguage?, onChoose: (AppLanguage) -> Unit, content: @Composable (LanguageChoice) -> Unit) {
     val language = chosen ?: AppLanguage.of(currentLanguage())
     val typing = remember { TypingZone() }
-    val provided = listOfNotNull(chosen?.let { provideLanguage(it.code) }, LocalTypingZone provides typing)
-    // `key` : Compose relit tous ses textes, y compris ceux déjà affichés. Rien à refaire si le compte a la langue de l'appareil.
-    key(language) {
-        CompositionLocalProvider(*provided.toTypedArray()) {
-            Box(Modifier.endsTyping(typing)) { content(LanguageChoice(language, preferences::choose)) }
-        }
+    val provided = listOfNotNull(chosen?.let { provideLanguage(it.code) }, LocalShownLanguage provides language, LocalTypingZone provides typing)
+    CompositionLocalProvider(*provided.toTypedArray()) {
+        Box(Modifier.endsTyping(typing)) { content(LanguageChoice(language, onChoose)) }
     }
 }

@@ -10,9 +10,9 @@ import fr.candelaresi.serelina.contract.UpdateHouseholdRequest
 import fr.candelaresi.serelina.ui.account.EmailResend
 import fr.candelaresi.serelina.ui.account.NewPassword
 import fr.candelaresi.serelina.ui.api.ApiProblem
+import fr.candelaresi.serelina.ui.platform.APP_VERSION
 import fr.candelaresi.serelina.ui.platform.AppLanguage
 import fr.candelaresi.serelina.ui.platform.DeviceFile
-import fr.candelaresi.serelina.ui.settings.APP_VERSION
 import fr.candelaresi.serelina.ui.settings.Account
 import fr.candelaresi.serelina.ui.settings.AccountAction
 import fr.candelaresi.serelina.ui.settings.AccountDeletion
@@ -41,13 +41,13 @@ internal class SampleSettings(
 ) {
     val preferences = SamplePreferences(initialTheme)
     private var name by mutableStateOf("Thomas")
-    private val nightRange = Night()
-    private val timeZone = Night()
-    private val rename = Name()
-    private val logout = Action(onQuit)
-    private val logoutOthers = Action {}
-    private val export = Export()
-    private val reset = Reset()
+    private val nightRange = HouseholdChange()
+    private val timeZone = HouseholdChange()
+    private val rename = Rename()
+    private val logout = InstantAction(onQuit)
+    private val logoutOthers = InstantAction {}
+    private val export = ExportForm()
+    private val reset = ResetLink()
 
     /** [caregiver] : la nounou est connectée, à la place de Thomas. */
     fun session(caregiver: String?, tests: List<TestChoice>) = SettingsSession(
@@ -60,8 +60,8 @@ internal class SampleSettings(
         logoutOthers,
         export,
         reset,
-        password = { remember { Password() } },
-        deletion = { remember { Deletion() } },
+        password = { remember { PasswordChange() } },
+        deletion = { remember { AccountLeaves() } },
         serverVersion = { APP_VERSION },
         tests,
     )
@@ -86,42 +86,42 @@ internal class SampleSettings(
         override fun opened() = Unit
     }
 
-    private inner class Night : SampleSending<Unit>(), HouseholdForm {
+    private inner class HouseholdChange : SampleSending<Unit>(), HouseholdForm {
         override fun change(changes: UpdateHouseholdRequest) {
-            household.changeNight(changes)
+            household.change(changes)
             done = Unit
         }
     }
 
-    private inner class Name : SampleSending<Unit>(), NameForm {
+    private inner class Rename : SampleSending<Unit>(), NameForm {
         override fun rename(name: String) {
             this@SampleSettings.name = name
             done = Unit
         }
     }
 
-    private class Action(private val action: () -> Unit) : SampleSending<Unit>(), AccountAction {
+    private class InstantAction(private val action: () -> Unit) : SampleSending<Unit>(), AccountAction {
         override fun run() {
             action()
             done = Unit
         }
     }
 
-    private inner class Export : SampleSending<DeviceFile>(), HouseholdExport {
+    private inner class ExportForm : SampleSending<DeviceFile>(), HouseholdExport {
         override val format: ExportFormat? = null
 
         override fun export(format: ExportFormat) {
-            done = DeviceFile("serelina-${today()}.${format.extension}", format.mimeType, ByteArray(0))
+            done = format.file(today(), ByteArray(0))
         }
     }
 
-    private class Reset : SampleSending<Unit>(), PasswordReset {
+    private class ResetLink : SampleSending<Unit>(), PasswordReset {
         override val resend = EmailResend(MainScope())
 
         override fun request() = Unit
     }
 
-    private class Password : SampleSending<Unit>(), PasswordForm {
+    private class PasswordChange : SampleSending<Unit>(), PasswordForm {
         override val current = TextFieldState()
         override val new = NewPassword()
 
@@ -133,7 +133,7 @@ internal class SampleSettings(
         }
     }
 
-    private inner class Deletion : SampleSending<Unit>(), AccountDeletion {
+    private inner class AccountLeaves : SampleSending<Unit>(), AccountDeletion {
         override val password = TextFieldState()
 
         override fun delete() = onQuit()

@@ -17,8 +17,11 @@ internal interface Device {
 
     fun copy(text: String)
 
-    /** Donne [file] à la feuille de partage ; le navigateur, lui, le télécharge. */
-    fun shareFile(file: DeviceFile)
+    /** Donne [file] à la feuille de partage ; le navigateur, lui, le télécharge. Faux : pas de place pour l'écrire. */
+    fun shareFile(file: DeviceFile): Boolean
+
+    /** Efface la copie du dernier fichier partagé : elle ne doit pas survivre à la session. */
+    fun forgetSharedFile() = Unit
 
     /** « iPhone16,1, iOS 27.2 » : pour signaler un problème. */
     val model: String

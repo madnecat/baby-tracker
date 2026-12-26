@@ -1,6 +1,5 @@
 package fr.candelaresi.serelina.ui.settings
 
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -14,8 +13,6 @@ import fr.candelaresi.serelina.ui.components.Avatar
 import fr.candelaresi.serelina.ui.components.AvatarSize
 import fr.candelaresi.serelina.ui.components.Card
 import fr.candelaresi.serelina.ui.components.CardHint
-import fr.candelaresi.serelina.ui.components.GroupName
-import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.ListRow
 import fr.candelaresi.serelina.ui.event.SEPARATOR
 import fr.candelaresi.serelina.ui.household.activeFeatures
@@ -35,6 +32,7 @@ import fr.candelaresi.serelina.ui.navigation.ScrollingColumn
 import fr.candelaresi.serelina.ui.navigation.SettingKind
 import fr.candelaresi.serelina.ui.navigation.isBeside
 import fr.candelaresi.serelina.ui.onboarding.InviteRole
+import fr.candelaresi.serelina.ui.platform.APP_VERSION
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.app_name
 import fr.candelaresi.serelina.ui.resources.ic_info
@@ -44,6 +42,7 @@ import fr.candelaresi.serelina.ui.resources.ic_sliders_horizontal
 import fr.candelaresi.serelina.ui.resources.people_settings
 import fr.candelaresi.serelina.ui.resources.profile_features
 import fr.candelaresi.serelina.ui.resources.settings_boy
+import fr.candelaresi.serelina.ui.resources.settings_data
 import fr.candelaresi.serelina.ui.resources.settings_girl
 import fr.candelaresi.serelina.ui.resources.settings_help_detail
 import fr.candelaresi.serelina.ui.resources.settings_not_medical
@@ -55,7 +54,6 @@ import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.time.dayText
 import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Les Réglages (planches H6.1, H6.2, H6.12 et H10.9) : une ligne, un écran. */
@@ -128,34 +126,7 @@ private fun childSummary(child: MePerson): String {
 
 @Composable
 private fun SerelinaGroup(place: SettingsPlace) = SettingsGroup(stringResource(Res.string.app_name)) {
-    SettingRow(place, SettingKind.Data, Res.drawable.ic_shield_check)
+    SettingRow(place, SettingKind.Data, Res.drawable.ic_shield_check, text = stringResource(Res.string.settings_data))
     SettingRow(place, SettingKind.Help, Res.drawable.ic_life_buoy, detail = stringResource(Res.string.settings_help_detail))
     SettingRow(place, SettingKind.About, Res.drawable.ic_info, value = stringResource(Res.string.settings_version, APP_VERSION), divider = false)
-}
-
-/** Un groupe de lignes, son nom au-dessus. */
-@Composable
-internal fun SettingsGroup(title: String, rows: @Composable ColumnScope.() -> Unit) {
-    GroupName(title, Modifier.padding(start = Space.xs, top = Space.s))
-    ListCard(content = rows)
-}
-
-/** La ligne d'un réglage. [onOpen] : avant de l'ouvrir. */
-@Composable
-internal fun SettingRow(
-    place: SettingsPlace,
-    kind: SettingKind,
-    icon: DrawableResource,
-    text: String = stringResource(kind.title),
-    value: String? = null,
-    detail: String? = null,
-    divider: Boolean = true,
-    destructive: Boolean = false,
-    onOpen: () -> Unit = {},
-) {
-    val screen = Screen.Setting(kind)
-    ListRow(text, detail = detail, value = value, icon = icon, divider = divider, destructive = destructive, selected = place.navigator.isBeside(screen)) {
-        onOpen()
-        place.navigator.choose(screen)
-    }
 }

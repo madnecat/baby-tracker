@@ -17,8 +17,6 @@ Les planches HF font foi. Les planches basse fidélité (`Foyer`, `Tailles-Foyer
 
 - (C-204) phrase de marque en anglais, à valider par Thomas : « Log everything one-handed, understand it all at a glance. »
 
-- (C-210) licence du code : Bienvenue et la planche H6.10 disent « open source », mais le dépôt n'a pas de fichier `LICENSE` ; sans lui, personne n'a le droit de réutiliser le code. « À propos » montre donc seulement l'adresse du dépôt. Choisir une licence, ou ne plus dire « open source ».
-
 ### Consignes pour les cartes d'écran
 
 Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et « À trancher » juste au-dessus. Un report vers une carte d'écran s'écrit ici, dans sa liste.
@@ -44,6 +42,7 @@ Les détails relevés pendant les essais, à reprendre avant la sortie.
 
 #### C-214 (Stores)
 
+- (C-210) Licence AGPL : vérifier avant la publication les conditions de réutilisation des tables de croissance de l'OMS, et celles du scanner de QR code de Google sur Android, qui n'est pas libre.
 - (C-204) badges App Store et Google Play, et liens légaux, au pied de la connexion en grand écran (H10.16) : pas affichés.
 
 #### C-215 (Liens d'app)
