@@ -11,6 +11,9 @@ import fr.candelaresi.serelina.contract.DisplayPreferencesBody
 import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.contract.FreezerBagResponse
 import fr.candelaresi.serelina.contract.FreezerResponse
+import fr.candelaresi.serelina.contract.GrowthMeasurementRequest
+import fr.candelaresi.serelina.contract.GrowthMeasurementResponse
+import fr.candelaresi.serelina.contract.GrowthResponse
 import fr.candelaresi.serelina.contract.HouseholdResponse
 import fr.candelaresi.serelina.contract.InvitationInspectResponse
 import fr.candelaresi.serelina.contract.InvitationTokenRequest
@@ -30,6 +33,8 @@ import fr.candelaresi.serelina.contract.SetFeatureRequest
 import fr.candelaresi.serelina.contract.SignupRequest
 import fr.candelaresi.serelina.contract.TimerActionRequest
 import fr.candelaresi.serelina.contract.TodayResponse
+import fr.candelaresi.serelina.contract.TrendsResponse
+import fr.candelaresi.serelina.contract.UpdateChildRequest
 import fr.candelaresi.serelina.contract.UpdateFreezerBagRequest
 import fr.candelaresi.serelina.contract.VersionResponse
 
@@ -113,6 +118,26 @@ internal class SerelinaApi(private val client: ApiClient) {
 
     suspend fun journalMonth(householdId: String, personId: String, start: String, measure: String): ApiResult<JournalPeriodResponse> =
         client.get(ApiPaths.HOUSEHOLD_PERSON_JOURNAL_PERIOD.with(householdId, personId) + "?view=month&start=$start&measure=$measure")
+
+    // Les Tendances et la croissance. Parents seulement.
+    /** [chart] : ce graphique seul ; `null`, ceux que ce compte a choisis. */
+    suspend fun trends(householdId: String, personId: String, period: String, chart: String? = null): ApiResult<TrendsResponse> =
+        client.get(ApiPaths.HOUSEHOLD_PERSON_TRENDS.with(householdId, personId) + "?period=$period" + chart?.let { "&chart=$it" }.orEmpty())
+
+    suspend fun growth(householdId: String, personId: String): ApiResult<GrowthResponse> =
+        client.get(ApiPaths.HOUSEHOLD_PERSON_GROWTH.with(householdId, personId))
+
+    suspend fun addMeasurement(householdId: String, personId: String, measurement: GrowthMeasurementRequest): ApiResult<GrowthMeasurementResponse> =
+        client.post(ApiPaths.HOUSEHOLD_PERSON_GROWTH.with(householdId, personId), measurement)
+
+    suspend fun changeMeasurement(householdId: String, personId: String, measurementId: String, measurement: GrowthMeasurementRequest): ApiResult<GrowthMeasurementResponse> =
+        client.put(ApiPaths.HOUSEHOLD_PERSON_GROWTH_MEASUREMENT.with(householdId, personId, measurementId), measurement)
+
+    suspend fun removeMeasurement(householdId: String, personId: String, measurementId: String): ApiResult<Unit> =
+        client.delete(ApiPaths.HOUSEHOLD_PERSON_GROWTH_MEASUREMENT.with(householdId, personId, measurementId))
+
+    suspend fun changeChild(householdId: String, personId: String, changes: UpdateChildRequest): ApiResult<MePerson> =
+        client.patch(ApiPaths.HOUSEHOLD_PERSON.with(householdId, personId), changes)
 
     // Les médicaments d'une personne. Les changer : parents seulement.
     suspend fun medications(householdId: String, personId: String): ApiResult<List<MedicationResponse>> =

@@ -16,10 +16,11 @@ import androidx.navigation3.scene.SceneStrategyScope
 import fr.candelaresi.serelina.ui.theme.Space
 
 private const val IS_LIST = "serelina.list"
+private const val IS_WIDE_LIST = "serelina.wideList"
 private const val IS_DETAIL = "serelina.detail"
 
 /** Ce que [ListDetailStrategy] a besoin de savoir d'un écran. Navigation 3 ne lui montre pas la route elle-même. */
-internal fun paneMetadata(screen: Screen): Map<String, Any> = mapOf(IS_LIST to screen.isList, IS_DETAIL to screen.isDetail)
+internal fun paneMetadata(screen: Screen): Map<String, Any> = mapOf(IS_LIST to screen.isList, IS_WIDE_LIST to screen.isWideList, IS_DETAIL to screen.isDetail)
 
 private fun NavEntry<*>.has(flag: String) = metadata[flag] == true
 
@@ -32,17 +33,21 @@ private val LocalSidePane = compositionLocalOf<SidePane?> { null }
 /** Vrai dans un détail affiché à côté de sa liste : ni titre d'écran, ni retour. */
 internal val LocalInSidePane = compositionLocalOf { false }
 
+/** Vrai dans une liste dont le détail est affiché à côté. */
+internal val LocalBesideDetail = compositionLocalOf { false }
+
 /**
  * Réunit une liste et son détail en un seul affichage quand [twoPanes]. Sinon, chacun prend tout l'écran.
+ * [large] : la fenêtre est large, voir [isWideList].
  *
  * La pile ne change pas d'un cas à l'autre : ouvrir un pliant fait passer le détail à droite, sans rien perdre.
  */
-internal class ListDetailStrategy(private val twoPanes: Boolean) : SceneStrategy<Screen> {
+internal class ListDetailStrategy(private val twoPanes: Boolean, private val large: Boolean) : SceneStrategy<Screen> {
     override fun SceneStrategyScope<Screen>.calculateScene(entries: List<NavEntry<Screen>>): Scene<Screen>? {
         if (!twoPanes) return null
         val detail = entries.last().takeIf { it.has(IS_DETAIL) }
         val before = if (detail == null) entries else entries.dropLast(1)
-        val list = before.lastOrNull()?.takeIf { it.has(IS_LIST) } ?: return null
+        val list = before.lastOrNull()?.takeIf { it.has(IS_LIST) || large && it.has(IS_WIDE_LIST) } ?: return null
         return ListDetailScene(list, detail, previousEntries = before.dropLast(1))
     }
 }
@@ -64,18 +69,20 @@ private data class ListDetailScene(
 /**
  * Le contenu d'un écran à liste : [list] seule, ou [list] à gauche et le détail choisi à droite. L'écran garde ainsi son
  * titre au-dessus des deux (planches H9.9 et H10.5). [placeholder] : rien n'est encore choisi.
+ * [detailWeight] : la largeur du détail, pour 1 à la liste.
  */
 @Composable
 internal fun ListDetail(
     modifier: Modifier = Modifier,
+    detailWeight: Float = 1.1f,
     placeholder: @Composable () -> Unit = {},
     list: @Composable () -> Unit,
 ) {
     val side = LocalSidePane.current
     Row(modifier.fillMaxSize(), Arrangement.spacedBy(Space.l)) {
-        Box(Modifier.weight(1f).fillMaxHeight()) { list() }
+        Box(Modifier.weight(1f).fillMaxHeight()) { CompositionLocalProvider(LocalBesideDetail provides (side != null), content = list) }
         if (side != null) {
-            Box(Modifier.weight(1.1f).fillMaxHeight()) {
+            Box(Modifier.weight(detailWeight).fillMaxHeight()) {
                 if (side.detail == null) placeholder()
                 else CompositionLocalProvider(LocalInSidePane provides true) { side.detail.Content() }
             }

@@ -2,12 +2,9 @@ package fr.candelaresi.serelina.ui.main
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import fr.candelaresi.serelina.ui.child.LocalChildSex
 import fr.candelaresi.serelina.ui.child.childSex
 import fr.candelaresi.serelina.ui.components.Owner
-import fr.candelaresi.serelina.ui.flow.NotSavedSheet
 import fr.candelaresi.serelina.ui.freezer.BagFrozenSheet
 import fr.candelaresi.serelina.ui.freezer.FreezeBagSheet
 import fr.candelaresi.serelina.ui.loading.NothingYet
@@ -72,7 +69,6 @@ internal class LogPanels(private val navigator: Navigator, private val data: Mai
                 onAnother = { navigator.openPanel(Panel.FreezeBag) },
                 close,
             )
-            is Panel.NotSaved -> NotSavedSheet(title(panel.form), panel.unsure, onAgain = { navigator.openPanel(panel.form) }, close)
             else -> Unit
         }
     }

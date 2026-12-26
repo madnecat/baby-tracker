@@ -10,7 +10,9 @@ import kotlinx.datetime.toLocalDateTime
  * l'ouverture prend tout de suite les bonnes couleurs. Dès sa réponse, c'est le serveur qui le dit.
  */
 internal class KnownNight(private val settings: LocalSettings) {
-    private var range = settings.read(SettingKeys.NIGHT_RANGE)?.let(NightRange::restore)
+    /** La dernière reçue ; `null` : aucune, ou un aidant, qui n'y a pas accès. */
+    var range = settings.read(SettingKeys.NIGHT_RANGE)?.let(NightRange::restore)
+        private set
 
     fun isNight(clock: Clock = Clock.System): Boolean = range?.contains(clock.now()) ?: guess(clock)
 

@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.runtime.setValue
 import fr.candelaresi.serelina.contract.EventResponse
@@ -15,6 +16,7 @@ import fr.candelaresi.serelina.ui.event.chrono
 import fr.candelaresi.serelina.ui.event.inTimerOrder
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.event.shortTimerTitle
+import fr.candelaresi.serelina.ui.growth.GrowthScreen
 import fr.candelaresi.serelina.ui.journal.JournalPlace
 import fr.candelaresi.serelina.ui.journal.entry.EntryScreen
 import fr.candelaresi.serelina.ui.journal.slot.AddScreen
@@ -34,13 +36,16 @@ import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
 import fr.candelaresi.serelina.ui.today.EditCardsScreen
 import fr.candelaresi.serelina.ui.today.TodayActions
 import fr.candelaresi.serelina.ui.today.isBusy
+import fr.candelaresi.serelina.ui.trends.TrendPeriod
+import fr.candelaresi.serelina.ui.trends.customize.CustomizeScreen
+import fr.candelaresi.serelina.ui.trends.detail.TrendChartScreen
 import fr.candelaresi.serelina.ui.units.LocalUnits
 
 /**
  * Les onglets, une fois connecté : quel écran pour chaque destination. Sans appel : la page de démonstration l'affiche
  * avec ses exemples, comme [ConnectedMain] avec le serveur.
  *
- * Aujourd'hui, la saisie et le Journal sont vrais. Le reste (paquet `provisional`) attend C-208 à C-211.
+ * Aujourd'hui, la saisie, le Journal et les Tendances sont vrais. Le reste (paquet `provisional`) attend C-209 à C-211.
  *
  * [onNight] : les barres du système suivent le thème Nuit. [opening] : la fleur de l'ouverture, qui peut cacher tout ça.
  * [banner] : l'annonce en cours, en tête d'Aujourd'hui.
@@ -66,6 +71,8 @@ internal fun MainScreen(
             // Pour tous les écrans du Journal. Une autre personne : il repart d'aujourd'hui.
             var place by rememberSerializable(data.person.id, stateSerializer = JournalPlace.serializer()) { mutableStateOf(JournalPlace()) }
             val journal = place.within(data.journal.groups)
+            // Gardée d'un graphique à l'autre, et d'une personne à l'autre.
+            var period by rememberSaveable { mutableStateOf(TrendPeriod.Week) }
             val timers = data.today.today?.timers.orEmpty()
             val today = rememberShownToday(data, night)
             MainShell(
@@ -79,10 +86,13 @@ internal fun MainScreen(
                 note = { UpdatingNote(opening.updating, it) },
             ) { screen ->
                 when (screen) {
-                    is Screen.Root -> RootScreen(screen.tab, navigator, data, today, actions, journal, night, { place = it }, banner)
+                    is Screen.Root -> RootScreen(screen.tab, navigator, data, today, actions, journal, night, { place = it }, period, { period = it }, banner)
                     Screen.EditCards -> EditCardsScreen(data.cards, data.cardsProblem, actions.onCards, actions.onRetryCards) { navigator.back(screen) }
                     is Screen.JournalEntry -> EntryScreen(screen.eventId, navigator, data.journal, journal)
                     is Screen.JournalAdd -> AddScreen(screen, navigator, data.journal, journal)
+                    is Screen.TrendChart -> TrendChartScreen(screen, navigator, data.trends, period) { period = it }
+                    Screen.CustomizeTrends -> CustomizeScreen(data.trends, period) { navigator.back(screen) }
+                    Screen.Growth -> GrowthScreen(navigator, data.trends.growth)
                     is Screen.Member -> MemberScreen(screen.index) { navigator.back(screen) }
                     Screen.Settings -> SettingsScreen(settings, navigator)
                 }

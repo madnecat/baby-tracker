@@ -103,6 +103,7 @@ internal fun MainShell(
                 TabScreens(
                     navigator,
                     twoPanes,
+                    large = layout.window == WindowClass.Large,
                     context = { tab ->
                         // Sur téléphone, le rappel est juste au-dessus de la barre d'onglets.
                         val topTimers = remindersOn(tab).takeIf { layout.navigation == NavigationKind.Rail }.orEmpty()

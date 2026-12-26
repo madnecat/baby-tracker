@@ -29,10 +29,11 @@ import kotlin.time.Instant
 private const val ME = "thomas"
 private const val CAREGIVER = "Nounou"
 
-private val ChildFeatures = listOf("breastfeeding", "bottle", "diapers", "sleep", "outings", "tummy_time", "medication_temperature")
+private val ChildFeatures = listOf("breastfeeding", "bottle", "diapers", "sleep", "outings", "tummy_time", "medication_temperature", "growth")
 
 private val Lea = MePerson("lea", "child", "Léa", "female", birthDate = "2025-09-14", features = ChildFeatures)
-private val Tom = MePerson("tom", "child", "Tom", "male", birthDate = "2023-03-02", features = ChildFeatures)
+private val Tom = MePerson("tom", "child", "Tom", "male", birthDate = "2023-03-02", features = ChildFeatures + "night_and_naps")
+private val Charlie = MePerson("charlie", "child", "Charlie", "unspecified", birthDate = "2025-10-20", features = ChildFeatures)
 private val Expected = MePerson("expected", "child", dueDate = "2026-01-14", features = emptyList())
 private val Thomas = MePerson(ME, "adult", "Thomas", accountId = ME, features = listOf("medication_temperature"))
 private val Mom = MePerson("mom", "adult", "Maman", accountId = "mom", features = listOf("medication_temperature", "contractions"))
@@ -51,7 +52,7 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
     var personId by rememberSaveable { mutableStateOf(Lea.id) }
     val moment = SampleMoment.entries[momentIndex]
     val clock = remember(moment) { clockAt(moment) }
-    val people = People(listOf(Lea, Tom, Expected), if (case.caregiver) emptyList() else listOf(Thomas, Mom), ME, CAREGIVER.takeIf { case.caregiver })
+    val people = People(listOf(Lea, Tom, Charlie, Expected), if (case.caregiver) emptyList() else listOf(Thomas, Mom), ME, CAREGIVER.takeIf { case.caregiver })
     val person = people.shown(personId)
     val navigator = rememberNavigator()
     val noted = people.all.find { it.id == navigator.notedPersonId } ?: person
@@ -62,6 +63,8 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
     val log = rememberSampleLog(noted, TodayState(notedToday), clock) { case = case.copy(timers = case.timers + it) }
 
     val journal = remember(person.id, clock) { SampleJournal(person, clock, Authors) }
+    val trends = remember(person.id, clock) { SampleTrends(person, clock) }
+    val growth = remember(noted.id, trends) { if (noted.id == person.id) trends.session.growth else SampleGrowth(noted, clock).session }
     val currentCase by rememberUpdatedState(case)
     val timers = remember(person.id, clock) { SampleTimers({ currentCase.timers }, { case = currentCase.copy(timers = it) }, person.id, clock) }
 
@@ -69,7 +72,7 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
         case = case.copy(timers = sampleTimers(person.id, clock.now()).take(count))
     }
     MainScreen(
-        MainData(people, person, TodayState(today), log, journal.session, clock, Units.Metric, case.cards),
+        MainData(people, person, TodayState(today), log, journal.session, trends.session, growth, clock, Units.Metric, case.cards, nightAtHome = moment == SampleMoment.Night),
         MainActions(
             timers,
             onPerson = { personId = it.id },

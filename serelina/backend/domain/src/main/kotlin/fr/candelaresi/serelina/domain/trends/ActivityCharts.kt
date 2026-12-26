@@ -58,9 +58,10 @@ internal object ActivityCharts {
         )
     }
 
-    /** « Côtés de tétée » : minutes à gauche et à droite par jour ; part de chaque côté, durée moyenne d'une tétée. */
+    /** « Côtés de tétée » : minutes à gauche et à droite par jour ; part de chaque côté, durée moyenne d'une tétée, et combien n'ont pas de répartition. */
     fun breastSides(input: TrendInput): TrendChartData {
-        fun feeds(day: CalendarDay) = input.startedOn(day).mapNotNull { (it.details as? BreastfeedingDetails)?.sides }
+        fun breastfeeds(day: CalendarDay) = input.startedOn(day).mapNotNull { it.details as? BreastfeedingDetails }
+        fun feeds(day: CalendarDay) = breastfeeds(day).mapNotNull { it.sides }
         val left = input.days.series("leftMinutes", TrendUnit.MINUTES) { day -> Math.round(feeds(day).sumOf { it.leftSeconds } / 60.0) }
         val right = input.days.series("rightMinutes", TrendUnit.MINUTES) { day -> Math.round(feeds(day).sumOf { it.rightSeconds } / 60.0) }
         val all = input.days.countedDays().flatMap(::feeds)
@@ -72,6 +73,7 @@ internal object ActivityCharts {
                 TrendFigure("leftPercent", TrendUnit.PERCENT, if (total > 0) 100.0 * all.sumOf { it.leftSeconds } / total else null),
                 TrendFigure("rightPercent", TrendUnit.PERCENT, if (total > 0) 100.0 * all.sumOf { it.rightSeconds } / total else null),
                 TrendFigure("averageFeedMinutes", TrendUnit.MINUTES, all.takeIf { it.isNotEmpty() }?.map { it.totalSeconds / 60.0 }?.average()),
+                TrendFigure("feedsWithoutSides", TrendUnit.COUNT, input.days.countedDays().flatMap(::breastfeeds).count { it.sides == null }.toDouble()),
             ),
         )
     }

@@ -124,7 +124,7 @@ private class ReorderState<T : Any>(private val coroutines: CoroutineScope) {
     fun dragBy(amount: Float) {
         val item = dragged ?: return
         val height = heights[item] ?: return
-        val top = (dragTop + amount).coerceIn(0f, (heights.values.sum() - height).toFloat())
+        val top = (dragTop + amount).coerceIn(0f, (order.sumOf { heights[it] ?: 0 } - height).toFloat())
         dragTop = top
         // Elle prend la place d'une voisine dès qu'elle en a passé le milieu.
         val index = order.indexOf(item)

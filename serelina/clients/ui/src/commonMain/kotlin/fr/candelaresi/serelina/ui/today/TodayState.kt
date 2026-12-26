@@ -21,7 +21,7 @@ internal data class TodayState(
     val problem: ApiProblem? = null,
     val refused: ApiProblem? = null,
 ) {
-    /** La plage de nuit, pour un enfant né : l'écran passe en Nuit. La fiche d'un parent garde le thème choisi (H8.1). */
+    /** La plage de nuit, pour un enfant né : l'écran passe en Nuit. Un parent n'a pas ce bloc : il garde son écran de jour, aux couleurs de nuit. */
     val night: Boolean get() = today?.night != null
 }
 
@@ -71,7 +71,8 @@ internal class TodayDoors(
     val onBirth: (() -> Unit)? = null,
     /** Le Journal d'aujourd'hui, entier ou filtré. */
     val onJournal: ((JournalGroup?) -> Unit)? = null,
-    val onTrends: (() -> Unit)? = null,
+    /** La courbe des températures. */
+    val onCurve: (() -> Unit)? = null,
     val onFreezer: (() -> Unit)? = null,
     val onEditCards: (() -> Unit)? = null,
 )

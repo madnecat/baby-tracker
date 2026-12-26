@@ -16,10 +16,11 @@ import fr.candelaresi.serelina.ui.Area
 import fr.candelaresi.serelina.ui.AreaScope
 import fr.candelaresi.serelina.ui.api.PersonKey
 import fr.candelaresi.serelina.ui.api.problem
+import fr.candelaresi.serelina.ui.event.Side
 import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
-import fr.candelaresi.serelina.ui.opening.rememberAnswerFade
 import fr.candelaresi.serelina.ui.opening.collectWithFade
+import fr.candelaresi.serelina.ui.opening.rememberAnswerFade
 import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
 import fr.candelaresi.serelina.ui.resources.language
 import fr.candelaresi.serelina.ui.time.timeZones
@@ -61,7 +62,7 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
 
     RefreshWhileVisible(today)
     OpeningWhileLoading(opening, today)
-    OpeningOnReturn(opening, today, fade, app.night, person.isBorn, scope.mode, writing = { navigator.writing })
+    OpeningOnReturn(opening, today, fade, app.night, scope.mode, writing = { navigator.writing })
     Box(fade.modifier) {
         MainScreen(
             MainData(
@@ -71,13 +72,15 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
                 today = TodayState(answer.value, answer.problem.takeUnless { opening.updating }, today.refused),
                 log = connectedLog(app, account, household, noted) { unseen.panel = it },
                 journal = connectedJournal(app, account, household, person),
+                trends = connectedTrends(app, account, household, person, today, Side.of(answer.value?.quickEntry?.suggestedSide)) { unseen.panel = it },
+                growth = connectedGrowth(app, account, household, noted) { unseen.panel = it },
                 clock = today.clock,
                 units = Units.of(me.units),
                 cards = display.cards,
                 cardsProblem = display.problem,
                 birth = BirthSending(birth.sending, birth.problem),
                 unseen = unseen.panel,
-                nightBeforeAnswer = app.night.isNight(today.clock),
+                nightAtHome = app.night.isNight(today.clock),
             ),
             MainActions(
                 today = today,

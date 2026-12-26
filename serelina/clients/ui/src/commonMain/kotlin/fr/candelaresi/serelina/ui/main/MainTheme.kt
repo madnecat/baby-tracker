@@ -11,13 +11,14 @@ import fr.candelaresi.serelina.ui.provisional.asAtNight
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme
 import fr.candelaresi.serelina.ui.theme.ThemeMode
 import fr.candelaresi.serelina.ui.today.TodayState
+import fr.candelaresi.serelina.ui.trends.chart.BubbleArea
 
 /** Les couleurs des onglets : le thème choisi, ou Nuit pendant la plage de nuit, avec le passage de l'un à l'autre. */
 @Composable
 internal fun MainTheme(passage: NightPassage, mode: ThemeMode, content: @Composable () -> Unit) {
     val dayMode = rememberDayMode(mode)
     SerelinaTheme(if (passage.night) ThemeMode.Night else dayMode) {
-        NightPassageScreen(passage, (if (passage.ground) ThemeMode.Night else dayMode).colors.page.background, content)
+        NightPassageScreen(passage, (if (passage.ground) ThemeMode.Night else dayMode).colors.page.background) { BubbleArea(content) }
     }
 }
 

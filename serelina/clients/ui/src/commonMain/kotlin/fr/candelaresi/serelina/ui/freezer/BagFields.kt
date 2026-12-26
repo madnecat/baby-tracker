@@ -18,7 +18,7 @@ import fr.candelaresi.serelina.ui.components.DayWheel
 import fr.candelaresi.serelina.ui.components.GroupName
 import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.ListRow
-import fr.candelaresi.serelina.ui.components.SingleChoiceChips
+import fr.candelaresi.serelina.ui.components.RecentDayChips
 import fr.candelaresi.serelina.ui.components.Stepper
 import fr.candelaresi.serelina.ui.components.TextField
 import fr.candelaresi.serelina.ui.components.Typing
@@ -30,9 +30,6 @@ import fr.candelaresi.serelina.ui.resources.bag_label
 import fr.candelaresi.serelina.ui.resources.bag_note
 import fr.candelaresi.serelina.ui.resources.bag_optional
 import fr.candelaresi.serelina.ui.resources.bag_reference
-import fr.candelaresi.serelina.ui.resources.child_today
-import fr.candelaresi.serelina.ui.resources.child_yesterday
-import fr.candelaresi.serelina.ui.resources.log_other
 import fr.candelaresi.serelina.ui.theme.Space
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -48,28 +45,10 @@ private const val EXPIRY_AHEAD_MONTHS = 12
 
 /** « Congelée le » : aujourd'hui, hier, ou un jour de la roue. */
 @Composable
-internal fun FrozenOnFields(bag: BagDraft, today: LocalDate, onChange: (BagDraft) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
-    val title = stringResource(Res.string.bag_frozen_on)
-    GroupName(title)
-    val yesterday = today.minus(1, DateTimeUnit.DAY)
-    Column {
-        SingleChoiceChips(
-            listOf(stringResource(Res.string.child_today), stringResource(Res.string.child_yesterday), stringResource(Res.string.log_other)),
-            when {
-                bag.otherDay -> 2
-                bag.frozenOn == today -> 0
-                bag.frozenOn == yesterday -> 1
-                else -> null
-            },
-            { index -> onChange(bag.frozenOn(if (index == 0) today else if (index == 1) yesterday else bag.frozenOn, other = index == 2, today)) },
-        )
-        Appearing(bag.frozenOn.takeIf { bag.otherDay }) { day ->
-            DayWheel(day, today.minus(FROZEN_BACK_MONTHS, DateTimeUnit.MONTH)..today, title, Modifier.padding(top = Space.m)) {
-                if (bag.otherDay) onChange(bag.frozenOn(it, other = true, today))
-            }
-        }
+internal fun FrozenOnFields(bag: BagDraft, today: LocalDate, onChange: (BagDraft) -> Unit) =
+    RecentDayChips(stringResource(Res.string.bag_frozen_on), bag.frozenOn, bag.otherDay, today.minus(FROZEN_BACK_MONTHS, DateTimeUnit.MONTH), today) { day, other ->
+        onChange(bag.frozenOn(day, other, today))
     }
-}
 
 /** Ce qu'on change rarement, replié : le numéro et la date limite, puis la note. [onComplete] : voir [Typing]. */
 @Composable

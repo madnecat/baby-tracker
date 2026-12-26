@@ -121,7 +121,7 @@ class MainShellTest : ModelTest() {
         show(Phone)
         openJournalEntry()
         tab("Tendances", "Trends").performClick()
-        onNodeWithText("Graphique d’exemple 1").assertIsDisplayed()
+        onNode(hasText("Sommeil par jour") or hasText("Sleep per day")).assertIsDisplayed()
         tab("Journal", "Journal").performClick()
         entryAuthor().assertIsDisplayed()
         tab("Journal", "Journal").performClick()

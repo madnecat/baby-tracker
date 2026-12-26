@@ -17,12 +17,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.components.Appearing
+import fr.candelaresi.serelina.ui.components.ShortestColumns
 import fr.candelaresi.serelina.ui.theme.Space
 
 /** Le nombre de colonnes, d'après la place qu'il reste à l'écran : le panneau de droite en prend (planches H9.2 à H9.5). */
@@ -81,31 +79,4 @@ private fun Appearing(shown: ShownCard, gap: Dp, content: @Composable () -> Unit
         enter = fadeIn(tween(CARD_MILLIS)) + expandVertically(tween(CARD_MILLIS)),
         exit = fadeOut(tween(CARD_MILLIS)) + shrinkVertically(tween(CARD_MILLIS)),
     ) { Box(Modifier.fillMaxWidth().padding(bottom = gap), propagateMinConstraints = true) { content() } }
-}
-
-/** Chaque élément va dans la colonne la plus courte, la première en cas d'égalité. */
-@Composable
-private fun ShortestColumns(columns: Int, gap: Dp, content: @Composable () -> Unit) = Layout(content) { elements, constraints ->
-    val space = gap.roundToPx()
-    val width = (constraints.maxWidth - space * (columns - 1)) / columns
-    val placed = elements.map { it.measure(Constraints(minWidth = width, maxWidth = width)) }
-    val places = placeInColumns(placed.map { it.height }, columns)
-    layout(constraints.maxWidth, places.heights.max()) {
-        placed.forEachIndexed { index, element ->
-            val (column, y) = places.places[index]
-            element.placeRelative(column * (width + space), y)
-        }
-    }
-}
-
-/** Pour chaque élément, sa colonne et sa hauteur de départ ; et la hauteur finale de chaque colonne. */
-internal class ColumnPlaces(val places: List<Pair<Int, Int>>, val heights: List<Int>)
-
-internal fun placeInColumns(elementHeights: List<Int>, columns: Int): ColumnPlaces {
-    val heights = MutableList(columns) { 0 }
-    val places = elementHeights.map { height ->
-        val column = heights.indices.minBy { heights[it] }
-        (column to heights[column]).also { heights[column] += height }
-    }
-    return ColumnPlaces(places, heights)
 }

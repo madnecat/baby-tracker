@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La croissance (paquet growth ; planches H4.6 à H4.12 et H10.4). -->
+<resources>
+    <!-- Les trois mesures, et leurs unités. -->
+    <string name="growth_weight">Weight</string>
+    <string name="growth_length">Length</string>
+    <string name="growth_head">Head</string>
+    <string name="growth_head_value">head %1$s</string>
+    <string name="weight_kg">%1$s\u00A0kg</string>
+    <string name="weight_lb_oz">%1$s\u00A0lb\u00A0%2$s\u00A0oz</string>
+    <string name="length_cm">%1$s\u00A0cm</string>
+    <string name="length_in">%1$s\u00A0in</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_lb">lb</string>
+    <string name="unit_cm">cm</string>
+    <string name="unit_in">in</string>
+    <string name="growth_step_g">%1$s\u00A0g</string>
+    <!-- La carte des Tendances, et l’écran. -->
+    <string name="growth_none">No measurements</string>
+    <string name="growth_latest">last measured on %1$s</string>
+    <string name="growth_add">measurement</string>
+    <string name="growth_add_spoken">Add a measurement</string>
+    <string name="growth_measures">Measurements</string>
+    <string name="growth_overline">%1$s · WHO curves</string>
+    <string name="growth_birth">birth</string>
+    <string name="growth_expected">Measurements start at birth.</string>
+    <string name="growth_empty">The first measurement will appear on the curves.</string>
+    <string name="growth_home_weight">Weighing at home is imprecise: the trend matters more than one point.</string>
+    <string name="growth_home_other">Measuring at home is imprecise: the trend matters more than one point.</string>
+    <string name="growth_curves_girls">Curves: WHO, girls.</string>
+    <string name="growth_curves_boys">Curves: WHO, boys.</string>
+    <string name="growth_curves_end">The WHO curves stop here at %1$s. After that, only the measurements are shown.</string>
+    <string name="growth_no_reference">The curves appear once the reference is chosen.</string>
+    <string name="growth_choose_reference">Choose the reference</string>
+    <string name="growth_chart_spoken">%1$s, growth curve</string>
+    <!-- « Quelle référence ? » -->
+    <string name="reference_title">Which reference?</string>
+    <string name="reference_text">WHO curves differ for girls and boys. As the sex is not specified, choose which reference to show.</string>
+    <string name="reference_girls">Girls</string>
+    <string name="reference_boys">Boys</string>
+    <string name="reference_later">Can be changed later in %1$s’s profile.</string>
+    <!-- Ajouter, corriger et supprimer une mesure. -->
+    <string name="measure_new">New measurement</string>
+    <string name="measure_of">Measured on %1$s</string>
+    <string name="measure_date">Measured on</string>
+    <string name="measure_date_row">Date</string>
+    <string name="measure_from_last">Starts from the last measurement (%2$s): %1$s. Tap the number to type it.</string>
+    <string name="measure_from_nothing">A starting value, to adjust. Tap the number to type it.</string>
+    <string name="measure_untouched">%1$s: not saved until you change it.</string>
+    <string name="measure_last">%1$s on %2$s</string>
+    <string name="measure_missing">not measured</string>
+    <string name="measure_add">Add</string>
+    <string name="measure_remove_value">Remove</string>
+    <string name="measure_note">Note: %1$s</string>
+    <string name="measure_remove">Delete this measurement</string>
+    <string name="measure_remove_title">Delete this measurement?</string>
+    <string name="measure_remove_text">The measurement of %1$s (%2$s) disappears from the curves and the list, for every parent. This cannot be undone.</string>
+    <string name="measure_remove_confirm">Delete</string>
+</resources>
