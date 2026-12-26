@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class NavigatorTest {
     private val navigator = Navigator(mutableStateOf(Tab.Household), mutableStateOf(null), Tab.entries.associateWith { mutableStateListOf(Screen.Root(it)) })
@@ -46,6 +47,39 @@ class NavigatorTest {
         assertNull(navigator.panel)
         assertEquals(Screen.Root(Tab.Today), navigator.current)
         navigator.show(Tab.Household)
+        assertEquals(Screen.Root(Tab.Household), navigator.current)
+    }
+
+    /** Sur une grande fenêtre, la liste reste à côté : la ligne touchée prend la place des fonctions, sans s'empiler dessus. */
+    @Test
+    fun une_ligne_remplace_tout_ce_qui_etait_ouvert_a_cote() {
+        navigator.choose(lea)
+        navigator.open(features)
+        navigator.choose(Screen.Member("maman"))
+        navigator.back()
+        assertEquals(Screen.Root(Tab.Household), navigator.current)
+    }
+
+    @Test
+    fun les_reglages_ouverts_par_dessus_un_profil_y_ramenent() {
+        navigator.open(lea)
+        navigator.openSettings()
+        navigator.choose(Screen.Setting(SettingKind.Units))
+        assertTrue(navigator.isChosen(Screen.Setting(SettingKind.Units)))
+        navigator.choose(Screen.Setting(SettingKind.About))
+        navigator.back()
+        assertEquals(Screen.Settings, navigator.current)
+        navigator.back()
+        assertEquals(lea, navigator.current)
+    }
+
+    @Test
+    fun rouvrir_les_reglages_revient_a_leur_liste() {
+        navigator.openSettings()
+        navigator.choose(Screen.Setting(SettingKind.Units))
+        navigator.openSettings()
+        assertEquals(Screen.Settings, navigator.current)
+        navigator.back()
         assertEquals(Screen.Root(Tab.Household), navigator.current)
     }
 }

@@ -2,10 +2,21 @@ package fr.candelaresi.serelina.ui.navigation
 
 import fr.candelaresi.serelina.ui.journal.lane.Slot
 import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.about_licences
 import fr.candelaresi.serelina.ui.resources.ic_calendar
 import fr.candelaresi.serelina.ui.resources.ic_chart_line
 import fr.candelaresi.serelina.ui.resources.ic_sun
 import fr.candelaresi.serelina.ui.resources.ic_users
+import fr.candelaresi.serelina.ui.resources.settings_about
+import fr.candelaresi.serelina.ui.resources.settings_account
+import fr.candelaresi.serelina.ui.resources.settings_appearance
+import fr.candelaresi.serelina.ui.resources.data_title
+import fr.candelaresi.serelina.ui.resources.settings_delete
+import fr.candelaresi.serelina.ui.resources.settings_help
+import fr.candelaresi.serelina.ui.resources.settings_language
+import fr.candelaresi.serelina.ui.resources.settings_night
+import fr.candelaresi.serelina.ui.resources.settings_password
+import fr.candelaresi.serelina.ui.resources.settings_units
 import fr.candelaresi.serelina.ui.resources.tab_household
 import fr.candelaresi.serelina.ui.resources.tab_journal
 import fr.candelaresi.serelina.ui.resources.tab_today
@@ -37,6 +48,10 @@ internal sealed interface Screen {
 
     @Serializable
     data object Settings : Screen
+
+    /** Un réglage : une ligne des Réglages, un écran. */
+    @Serializable
+    data class Setting(val kind: SettingKind) : Screen
 
     /** « Modifier les cartes » d'Aujourd'hui. */
     @Serializable
@@ -83,15 +98,33 @@ internal sealed interface Screen {
     data object Freezer : Screen
 }
 
+internal enum class SettingKind(val title: StringResource) {
+    NightRange(Res.string.settings_night),
+    Language(Res.string.settings_language),
+    Units(Res.string.settings_units),
+    Appearance(Res.string.settings_appearance),
+    Account(Res.string.settings_account),
+    Password(Res.string.settings_password),
+    Data(Res.string.data_title),
+    Help(Res.string.settings_help),
+    About(Res.string.settings_about),
+    Licences(Res.string.about_licences),
+    DeleteAccount(Res.string.settings_delete),
+}
+
+/** On y tape quelque chose, que rien ne doit faire perdre. */
+internal val SettingKind.isForm get() = this == SettingKind.Account || this == SettingKind.Password || this == SettingKind.DeleteAccount
+
 /** Le détail d'une ligne d'une liste : plein écran sur téléphone, à côté de la liste quand la place le permet. */
 internal val Screen.isDetail
-    get() = this is Screen.JournalEntry || this is Screen.TrendChart || this is Screen.Child || this is Screen.Member || this is Screen.Features || this == Screen.Invite
+    get() = this is Screen.JournalEntry || this is Screen.TrendChart || this is Screen.Child || this is Screen.Member || this is Screen.Features ||
+        this == Screen.Invite || this is Screen.Setting
 
 /** Un détail ouvert depuis un autre : il s'empile dessus, et « Retour » y ramène. */
-internal val Screen.isSubDetail get() = this is Screen.Features
+internal val Screen.isSubDetail get() = this is Screen.Features || this == Screen.Setting(SettingKind.Licences)
 
 /** Un écran dont la liste reste à gauche quand son détail est ouvert. */
-internal val Screen.isList get() = this is Screen.Root && (tab == Tab.Journal || tab == Tab.Household)
+internal val Screen.isList get() = this is Screen.Root && (tab == Tab.Journal || tab == Tab.Household) || this == Screen.Settings
 
 /** Une liste qui ne reste à côté de son détail qu'en grande largeur : en moyen, les Tendances sont une grille (planche H10.1). */
 internal val Screen.isWideList get() = this == Screen.Root(Tab.Trends)

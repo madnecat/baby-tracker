@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Le seul dossier que l'app prête à une autre : le fichier qu'on vient d'exporter (AndroidDevice.kt). -->
+<paths>
+    <cache-path name="shared" path="shared/" />
+</paths>

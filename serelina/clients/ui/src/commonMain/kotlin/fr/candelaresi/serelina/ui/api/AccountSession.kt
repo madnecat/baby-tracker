@@ -1,12 +1,14 @@
 package fr.candelaresi.serelina.ui.api
 
 import fr.candelaresi.serelina.contract.ApiPaths
+import fr.candelaresi.serelina.contract.DeleteAccountRequest
 import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.contract.InvitationTokenRequest
 import fr.candelaresi.serelina.contract.LoginRequest
 import fr.candelaresi.serelina.contract.MeResponse
 import fr.candelaresi.serelina.contract.PasswordResetConfirmRequest
 import fr.candelaresi.serelina.contract.SessionResponse
+import fr.candelaresi.serelina.contract.UpdateMeRequest
 import fr.candelaresi.serelina.contract.VerifyEmailRequest
 import fr.candelaresi.serelina.ui.time.deviceTimeZone
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -83,9 +85,24 @@ internal class AccountSession(private val client: ApiClient) {
         keepSession(client.post(ApiPaths.AUTH_PASSWORD_RESET_CONFIRM, PasswordResetConfirmRequest(token, password, deviceTimeZone())))
 
     /** Le compte change de foyer : la réponse dit lequel, sans attendre le temps réel. */
-    suspend fun acceptInvitation(token: String): ApiResult<MeResponse> {
-        val result = client.post<_, MeResponse>(ApiPaths.INVITATIONS_ACCEPT, InvitationTokenRequest(token))
-        if (result is ApiResult.Success) {
+    suspend fun acceptInvitation(token: String): ApiResult<MeResponse> =
+        keepAccount { client.post(ApiPaths.INVITATIONS_ACCEPT, InvitationTokenRequest(token)) }
+
+    /** Le prénom, la langue, les unités, l'apparence. */
+    suspend fun update(changes: UpdateMeRequest): ApiResult<MeResponse> = keepAccount { client.patch(ApiPaths.ME, changes) }
+
+    /** Supprime le compte. Immédiat et définitif. */
+    suspend fun delete(password: String): ApiResult<Unit> {
+        val result = client.post<_, Unit>(ApiPaths.ME_DELETE, DeleteAccountRequest(password))
+        if (result is ApiResult.Success) forget()
+        return result
+    }
+
+    /** Commun aux appels qui répondent le compte. Déconnecté entre-temps : la réponse ne rouvre pas la session. */
+    private suspend fun keepAccount(call: suspend () -> ApiResult<MeResponse>): ApiResult<MeResponse> {
+        val askedIn = client.sessionNumber
+        val result = call()
+        if (result is ApiResult.Success && askedIn == client.sessionNumber) {
             revision++
             current.value = SessionState.SignedIn(result.value)
         }

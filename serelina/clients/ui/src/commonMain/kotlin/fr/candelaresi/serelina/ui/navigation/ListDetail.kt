@@ -97,3 +97,7 @@ internal fun ListDetail(
         }
     }
 }
+
+/** Ce détail est ouvert, à côté de la liste : sa ligne est mise en évidence. */
+@Composable
+internal fun Navigator.isBeside(screen: Screen) = LocalBesideDetail.current && isChosen(screen)

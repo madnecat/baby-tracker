@@ -7,6 +7,19 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+// La version de l'app, pour « À propos » et les e-mails à l'équipe : celle de gradle.properties, sans la recopier.
+val writeVersion by tasks.registering {
+    val version = project.version.toString()
+    val folder = layout.buildDirectory.dir("generated/version")
+    inputs.property("version", version)
+    outputs.dir(folder)
+    doLast {
+        folder.get().file("AppVersion.kt").asFile.writeText(
+            "package fr.candelaresi.serelina.ui.platform\n\ninternal const val APP_VERSION = \"$version\"\n",
+        )
+    }
+}
+
 kotlin {
     android {
         namespace = "fr.candelaresi.serelina.ui"
@@ -31,6 +44,7 @@ kotlin {
     jvm()
 
     sourceSets {
+        commonMain { kotlin.srcDir(writeVersion) }
         commonMain.dependencies {
             implementation(projects.shared.apiContract)
             implementation(libs.compose.runtime)

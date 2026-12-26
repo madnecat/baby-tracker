@@ -14,7 +14,6 @@ import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.UpdateChildRequest
 import fr.candelaresi.serelina.ui.child.ChildSex
 import fr.candelaresi.serelina.ui.child.SexChoice
-import fr.candelaresi.serelina.ui.child.ShownFeatures
 import fr.candelaresi.serelina.ui.child.childSex
 import fr.candelaresi.serelina.ui.components.Avatar
 import fr.candelaresi.serelina.ui.components.AvatarSize
@@ -30,11 +29,11 @@ import fr.candelaresi.serelina.ui.main.isExpected
 import fr.candelaresi.serelina.ui.main.nameOf
 import fr.candelaresi.serelina.ui.main.shownPerson
 import fr.candelaresi.serelina.ui.navigation.AppScreen
-import fr.candelaresi.serelina.ui.navigation.BackLink
 import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.navigation.Panel
 import fr.candelaresi.serelina.ui.navigation.Screen
 import fr.candelaresi.serelina.ui.navigation.ScrollingColumn
+import fr.candelaresi.serelina.ui.navigation.backToList
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.bag_optional
 import fr.candelaresi.serelina.ui.resources.birth_ask
@@ -48,7 +47,6 @@ import fr.candelaresi.serelina.ui.resources.ic_info
 import fr.candelaresi.serelina.ui.resources.ic_sliders_horizontal
 import fr.candelaresi.serelina.ui.resources.ic_trash_2
 import fr.candelaresi.serelina.ui.resources.profile_features
-import fr.candelaresi.serelina.ui.resources.profile_features_on
 import fr.candelaresi.serelina.ui.resources.profile_reference
 import fr.candelaresi.serelina.ui.resources.profile_remove
 import fr.candelaresi.serelina.ui.resources.profile_remove_expected
@@ -58,13 +56,11 @@ import fr.candelaresi.serelina.ui.resources.profile_sex_note_m
 import fr.candelaresi.serelina.ui.resources.profile_title
 import fr.candelaresi.serelina.ui.resources.reference_boys
 import fr.candelaresi.serelina.ui.resources.reference_girls
-import fr.candelaresi.serelina.ui.resources.tab_household
 import fr.candelaresi.serelina.ui.text.ofName
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.time.shortDate
 import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Le profil d'un enfant (planches H5.3 et H5.18) : ce qui sert aux calculs, ses fonctions, et sa suppression. */
@@ -75,7 +71,7 @@ internal fun ChildProfileScreen(personId: String, navigator: Navigator, people: 
     // Supprimé, d'ici ou par l'autre parent.
     LaunchedEffect(child == null) { if (child == null) navigator.back(screen) }
     if (child == null) return
-    AppScreen(stringResource(Res.string.profile_title), back = BackLink(stringResource(Res.string.tab_household)) { navigator.back(screen) }) {
+    AppScreen(stringResource(Res.string.profile_title), back = navigator.backToList(screen)) {
         ScrollingColumn {
             Row(Modifier.padding(horizontal = Space.xs), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
                 Avatar(shownPerson(child), size = AvatarSize.Large)
@@ -143,11 +139,10 @@ private fun GrowthReferenceRow(child: MePerson, navigator: Navigator) {
 
 @Composable
 internal fun FeaturesRow(person: MePerson, navigator: Navigator) = ListCard {
-    val count = person.features.count { it in ShownFeatures }
     ListRow(
         stringResource(Res.string.profile_features),
         icon = Res.drawable.ic_sliders_horizontal,
-        value = pluralStringResource(Res.plurals.profile_features_on, count, count),
+        value = activeFeatures(person),
     ) { navigator.open(Screen.Features(person.id)) }
 }
 

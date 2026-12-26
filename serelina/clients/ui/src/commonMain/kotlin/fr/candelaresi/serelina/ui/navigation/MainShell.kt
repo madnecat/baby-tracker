@@ -66,7 +66,7 @@ internal fun MainShell(
     fun remindersOn(tab: Tab) = timers.takeIf { navigator.stack(tab).last() != Screen.Root(Tab.Today) }.orEmpty()
     val reminders = remindersOn(navigator.tab)
     // Sur téléphone, les Réglages prennent tout l'écran : on en sort par le retour, pas par un onglet.
-    val tabBar = layout.navigation == NavigationKind.TabBar && Screen.Settings !in navigator.stack(navigator.tab)
+    val tabBar = layout.navigation == NavigationKind.TabBar && !navigator.inSettings
     val barBelow = tabBar || (layout.navigation == NavigationKind.TabBar && reminders.isNotEmpty())
     val currentOnStop by rememberUpdatedState(onStopTimer)
     val onTimer = navigator::showToday
@@ -87,7 +87,8 @@ internal fun MainShell(
         if (layout.navigation == NavigationKind.Rail) NavRail(navigator.tab, navigator::select, onLog, night)
         if (layout.navigation == NavigationKind.Sidebar) {
             Sidebar(
-                navigator.tab,
+                // Les Réglages, ouverts depuis la personne, ne sont dans aucun onglet (planche H10.9).
+                navigator.tab.takeUnless { navigator.inSettings },
                 navigator::select,
                 onLog,
                 person,

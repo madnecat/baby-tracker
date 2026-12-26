@@ -29,6 +29,7 @@ import fr.candelaresi.serelina.ui.main.People
 import fr.candelaresi.serelina.ui.main.shownPerson
 import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.navigation.Screen
+import fr.candelaresi.serelina.ui.navigation.isBeside
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.household_invite
 import fr.candelaresi.serelina.ui.resources.household_members

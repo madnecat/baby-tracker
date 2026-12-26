@@ -22,6 +22,7 @@ import androidx.compose.ui.test.hasTextExactly
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -97,6 +98,9 @@ class MainShellTest : ModelTest() {
 
     private fun ComposeUiTest.logTile() = onNode(hasText("Temps sur le ventre") or hasText("Tummy time"))
 
+    /** Une ligne des Réglages. */
+    private fun ComposeUiTest.appearance() = onNode(hasClickAction() and (hasText("Apparence") or hasText("Appearance")))
+
     /** Par l'avatar : à appeler en largeur de téléphone ou de tablette. */
     private fun ComposeUiTest.openSettings() {
         onNode(hasContentDescription("Léa", substring = true) and hasClickAction()).performClick()
@@ -144,10 +148,10 @@ class MainShellTest : ModelTest() {
         show(Tablet)
         tab("Journal", "Journal").performClick()
         openSettings()
-        onNodeWithText("Apparence").assertExists()
+        appearance().assertExists()
         tab("Tendances", "Trends").performClick()
         tab("Journal", "Journal").performClick()
-        onNodeWithText("Apparence").assertDoesNotExist()
+        appearance().assertDoesNotExist()
         journalList().assertExists()
     }
 
@@ -230,7 +234,7 @@ class MainShellTest : ModelTest() {
     fun un_aidant_n_a_ni_onglets_ni_parents_mais_garde_les_reglages() = onLargeWindow {
         show(Phone)
         openSettings()
-        onNodeWithText("Aidant").performClick()
+        onNodeWithText("Aidant").performScrollTo().performClick()
         tab("Journal", "Journal").assertDoesNotExist()
         log().assertDoesNotExist()
         back()
@@ -248,7 +252,7 @@ class MainShellTest : ModelTest() {
     fun le_rappel_du_minuteur_suit_partout_sauf_dans_aujourd_hui() = onLargeWindow {
         show(Phone)
         openSettings()
-        onNodeWithText("Un").performClick()
+        onNodeWithText("Un").performScrollTo().performClick()
         listOf(Phone, Tablet, Computer).forEach {
             resize(it)
             reminder().assertIsDisplayed()

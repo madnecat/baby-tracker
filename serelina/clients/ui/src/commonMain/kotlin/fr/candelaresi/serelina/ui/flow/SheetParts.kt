@@ -23,27 +23,31 @@ import fr.candelaresi.serelina.ui.resources.action_close
 import fr.candelaresi.serelina.ui.resources.ic_circle_alert
 import fr.candelaresi.serelina.ui.resources.log_save
 import fr.candelaresi.serelina.ui.resources.log_unreachable
-import fr.candelaresi.serelina.ui.resources.not_saved_again
-import fr.candelaresi.serelina.ui.resources.not_saved_refused
-import fr.candelaresi.serelina.ui.resources.not_saved_unsure
 import fr.candelaresi.serelina.ui.theme.Serelina
 import kotlin.uuid.Uuid
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 // Les morceaux communs aux feuilles qui envoient quelque chose.
 
 /** Le bouton du bas, et au-dessus ce qui a empêché le dernier envoi. */
 @Composable
-internal fun SaveButton(sending: Sending<*>, onClick: () -> Unit, enabled: Boolean = true, text: String = stringResource(Res.string.log_save)) {
-    NotSavedNote(sending.problem)
+internal fun SaveButton(
+    sending: Sending<*>,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    text: String = stringResource(Res.string.log_save),
+    unreachable: StringResource = Res.string.log_unreachable,
+) {
+    NotSavedNote(sending.problem, unreachable)
     PrimaryButton(text, onClick, Modifier.fillMaxWidth(), enabled = enabled, busy = sending.sending)
 }
 
 /** Pourquoi la saisie n'est pas partie. Elle reste à l'écran : « Enregistrer » la renvoie, sans jamais la doubler. */
 @Composable
-internal fun NotSavedNote(problem: ApiProblem?) = Appearing(problem) { shown ->
+internal fun NotSavedNote(problem: ApiProblem?, unreachable: StringResource = Res.string.log_unreachable) = Appearing(problem) { shown ->
     InfoNote(
-        if (shown == ApiProblem.Unreachable) stringResource(Res.string.log_unreachable) else problemText(shown),
+        if (shown == ApiProblem.Unreachable) stringResource(unreachable) else problemText(shown),
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         icon = Res.drawable.ic_circle_alert,
     )
@@ -64,9 +68,9 @@ internal fun OwnsSending(vararg sendings: Sending<*>) {
 
 /** Un envoi a échoué après la fermeture de sa feuille : dire lequel, [form], et proposer de recommencer. [unsure] : il a pu passer. */
 @Composable
-internal fun NotSavedSheet(form: String, unsure: Boolean, onAgain: () -> Unit, close: () -> Unit) {
-    Text(stringResource(if (unsure) Res.string.not_saved_unsure else Res.string.not_saved_refused, form), style = Serelina.type.body)
-    PrimaryButton(stringResource(Res.string.not_saved_again), onAgain, Modifier.fillMaxWidth())
+internal fun NotSavedSheet(text: String, again: String, onAgain: () -> Unit, close: () -> Unit) {
+    Text(text, style = Serelina.type.body)
+    PrimaryButton(again, onAgain, Modifier.fillMaxWidth())
     TextAction(stringResource(Res.string.action_close), close, Modifier.fillMaxWidth())
 }
 

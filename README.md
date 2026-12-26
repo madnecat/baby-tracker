@@ -82,3 +82,10 @@ npm run dev
 
 There is no automatic deployment: GitHub only tests pull requests. Updating a
 server is described in [docs/operations.md](docs/operations.md).
+
+## License
+
+Open source under the [GNU Affero General Public License, version 3](LICENSE).
+Copyright (C) 2026 madnecat. This covers both versions. Third-party work keeps
+its own license, and the WHO growth tables belong to the World Health
+Organization.

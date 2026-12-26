@@ -6,9 +6,9 @@ Ce fichier dit où on en est, quoi lire et quels pièges éviter. **Il doit rest
 
 - **0.20** : en service sur le VPS (Docker Compose). Ne jamais y toucher.
 - **API de la v1.0** : finie (lots 0, 1 et 2) et en ligne en k3s à côté de la 0.20. Aucune famille n'est migrée.
-- **Apps** (`serelina/clients/`, version 0.28.0) : le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206), l'onglet Journal (C-207), l'ouverture et le passage nuit / jour (C-219), l'onglet Tendances et la croissance (C-208), le Foyer et le congélateur (C-209). Les Réglages sont encore provisoires. Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
-- **À déployer** : l'API en ligne n'a pas encore les changements de C-207, C-208 et C-209.
-- **Prochaine carte** : C-210 (Réglages), sur feu vert de Thomas. Une carte à la fois.
+- **Apps** (`serelina/clients/`, version 0.29.0) : le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206), l'onglet Journal (C-207), l'ouverture et le passage nuit / jour (C-219), l'onglet Tendances et la croissance (C-208), le Foyer et le congélateur (C-209), les Réglages (C-210). Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
+- **À déployer** : l'API en ligne n'a pas encore le changement de C-209 (décongélations d'un aidant).
+- **Prochaine carte** : C-211 (Contractions), sur feu vert de Thomas. Une carte à la fois.
 
 ## Quoi lire
 
@@ -21,7 +21,7 @@ section docs/v1/api.md "Compte et connexion"
 
 **Toute carte** : ce fichier, et la description de la carte sur le board.
 
-**Une carte d'écran** (C-210, C-211, C-217) :
+**Une carte d'écran** (C-211, C-217) :
 
 1. `design/todo.md` : la section de la carte, et « À trancher ».
 2. `docs/v1/api.md` : « Format », « Rôles et accès », « Erreurs », et les sections du tableau. Pour savoir quel écran appelle quoi : `grep '^|.*H7\.' docs/v1/api.md` ; pour un code d'erreur : `grep` son nom.
@@ -30,7 +30,6 @@ section docs/v1/api.md "Compte et connexion"
 
 | Carte | Écrans | `api.md` | `decisions.md` |
 |---|---|---|---|
-| C-210 (Réglages) | H6 | Compte et connexion ; Données ; Personnes et fonctions ; Foyer, membres, invitations (plage de nuit) | Compte, onboarding, réglages |
 | C-211 (Contractions) | H8 | Journal (« Fait en B-111 ») ; Saisies et minuteurs ; Aujourd'hui | Contractions |
 | C-217 (Écrans d'administration) | H10.17 à H10.19 | Administration ; Annonce | (aucune) |
 
@@ -57,14 +56,15 @@ Le code commun est dans `serelina/clients/ui`. Lancer les apps, foyer de démo :
 - **Apparence** : les composants de `components`, les couleurs par `Serelina.colors` et `Serelina.surface`. Jamais un composant Material nu ni une couleur en dur.
 - **Effet d'appui** : `clickable` s'écrit avant `background`, sinon l'effet ne se voit pas.
 - **Fermer une feuille depuis un de ses boutons** : appeler le `close` reçu par son contenu, jamais `onDismiss`, sinon elle disparaît d'un coup.
-- **Un écran à onglets** : ajouter sa route à `Screen` (`Destinations.kt`), le dessiner dans `AppScreen` avec `ScrollingColumn` ou `ListDetail`, l'ouvrir par `navigator.open(…)`. Il ne regarde jamais la largeur de la fenêtre. Il remplace son écran provisoire (paquet `provisional`). `MainScreen` sert à la fois le vrai foyer (`ConnectedMain`) et la page de démonstration (`SampleMain`) : donner aussi au nouvel écran des données d'exemple. Modèle à copier : le paquet `today`. Premier chargement, échec, réponse plus à jour : les notes de `loading`.
+- **Un écran à onglets** : ajouter sa route à `Screen` (`Destinations.kt`), le dessiner dans `AppScreen` avec `ScrollingColumn` ou `ListDetail`, l'ouvrir par `navigator.open(…)`. Il ne regarde jamais la largeur de la fenêtre. `MainScreen` sert à la fois le vrai foyer (`ConnectedMain`) et la page de démonstration (`SampleMain`) : donner aussi au nouvel écran des données d'exemple. Modèle à copier : le paquet `today`. Premier chargement, échec, réponse plus à jour : les notes de `loading`.
 - **Un écran hors des onglets** (compte, premiers pas) : une route dans `Area`, son branchement dans `EntranceAreas` ou `AccountAreas`, et le gabarit `FlowScreen`, qui gère les trois tailles, le retour et le clavier. `AppScreen` et `ScrollingColumn` plantent hors de `MainShell`.
 - **Un formulaire** : un modèle qui hérite de `FormModel` (envoi, échec, réussite), et `OnDone` pour passer à la suite. Modèles à copier : `account/LoginModel.kt` et `LoginScreen.kt`. Échec commun : `flowProblemText` dans un `ProblemNote`.
 - **Dates, heures, unités** : les paquets `time` (fuseau du foyer, heure du serveur, chronos) et `units`. Noms, couleurs et phrases des saisies : `event`.
-- **Une feuille ou un panneau** : une entrée dans `Panel`, son contenu dans `LogPanels`, `EntryPanels`, `MedicationPanels`, `GrowthPanels`, `HouseholdPanels` ou `FreezerPanels` (paquet `main`). Le même contenu s'affiche en feuille ou dans le panneau de droite. Modèle à copier : le paquet `log` (`BottleSheet`). Un envoi passe par `Sending`, suivi par `OwnsSending` : un échec arrivé après la fermeture s'affiche quand même ; une saisie garde son identifiant quand on réessaie (`EntrySender`), pour ne jamais compter double.
+- **Une feuille ou un panneau** : une entrée dans `Panel`, son contenu dans `LogPanels`, `EntryPanels`, `MedicationPanels`, `GrowthPanels`, `HouseholdPanels`, `FreezerPanels` ou `SettingsPanels` (paquet `main`). Le même contenu s'affiche en feuille ou dans le panneau de droite. Modèle à copier : le paquet `log` (`BottleSheet`). Un envoi passe par `Sending`, suivi par `OwnsSending` : un échec arrivé après la fermeture s'affiche quand même ; une saisie garde son identifiant quand on réessaie (`EntrySender`), pour ne jamais compter double.
 - **État** : `rememberSaveable` pour ce que la personne a tapé ou choisi (sauf un mot de passe), jamais `remember` seul, sinon ouvrir un pliant ou changer d'onglet l'efface. Dans un détail, le poser hors de l'`AppScreen` : à côté de la liste, son contenu change de place et repartirait de zéro.
 - **Appeler l'API** : une ligne dans `SerelinaApi`. Un appel ne lève jamais d'exception, il rend un `ApiResult`. L'écran traite les codes de son appel, puis `problemText` donne le texte des échecs communs.
 - **Charger un écran** : un `ViewModel` et `app.live.resource(…)` (exemple dans `LiveUpdates.kt`). Il recharge aux avis du temps réel et à chaque reconnexion, et garde la dernière réponse en cas d'échec. Un bouton reste occupé (`busy`) jusqu'à la nouvelle lecture (`TodayModel.act`).
+- **Essayer un cas rare** (la nuit en plein jour) : un `TestChoice`, en bas des Réglages des versions de test.
 - **Ouverture, retour dans l'app, passage nuit / jour** : paquet `opening`.
 - **Graphiques** : `trends/chart`. Un écran à plusieurs périodes ou jours : `LiveAnswers`.
 - **Session** : `AccountSession`, une seule pour l'app (`Starting`, `SignedOut`, `Unavailable`, `SignedIn`). Une panne ne déconnecte jamais.

@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.ui.showcase
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -14,15 +15,19 @@ import fr.candelaresi.serelina.ui.main.MainData
 import fr.candelaresi.serelina.ui.main.MainScreen
 import fr.candelaresi.serelina.ui.main.People
 import fr.candelaresi.serelina.ui.main.isChild
+import fr.candelaresi.serelina.ui.main.nightTrialChoice
 import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
-import fr.candelaresi.serelina.ui.provisional.DemoChoice
-import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
+import fr.candelaresi.serelina.ui.platform.AppLanguage
+import fr.candelaresi.serelina.ui.platform.currentLanguage
+import fr.candelaresi.serelina.ui.settings.TestChoice
+import fr.candelaresi.serelina.ui.theme.ThemeChoice
 import fr.candelaresi.serelina.ui.theme.ThemeMode
+import fr.candelaresi.serelina.ui.theme.mode
 import fr.candelaresi.serelina.ui.time.HouseholdClock
 import fr.candelaresi.serelina.ui.time.timeZones
 import fr.candelaresi.serelina.ui.today.TodayState
-import fr.candelaresi.serelina.ui.units.Units
+import fr.candelaresi.serelina.ui.welcome.LanguageChoice
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -47,7 +52,14 @@ private val Authors = mapOf(ME to "Thomas", "mom" to "Maman")
  * Réglages. Rien ne part au serveur, mais les minuteurs répondent.
  */
 @Composable
-internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (Boolean) -> Unit = {}, onQuit: () -> Unit) {
+internal fun SampleMain(
+    mode: ThemeMode,
+    onMode: (ThemeMode) -> Unit,
+    onNight: (Boolean) -> Unit = {},
+    language: LanguageChoice = LanguageChoice(AppLanguage.of(currentLanguage())) {},
+    onQuit: () -> Unit,
+) {
+    val navigator = rememberNavigator()
     var case by remember { mutableStateOf(SampleCase()) }
     var momentIndex by rememberSaveable { mutableIntStateOf(0) }
     var personId by rememberSaveable { mutableStateOf(Lea.id) }
@@ -57,7 +69,6 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
     val (children, parents) = persons.all.partition { it.isChild }
     val people = People(children, if (case.caregiver) emptyList() else parents, ME, CAREGIVER.takeIf { case.caregiver })
     val person = people.shown(personId)
-    val navigator = rememberNavigator()
     val noted = people.all.find { it.id == navigator.notedPersonId } ?: person
     val today = remember(case, person, clock) { sampleToday(person, case.copy(moment = moment), clock.now()) }
     val notedToday = remember(case, noted, person, clock) {
@@ -73,11 +84,46 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
     val currentCase by rememberUpdatedState(case)
     val timers = remember(person.id, clock) { SampleTimers({ currentCase.timers }, { case = currentCase.copy(timers = it) }, person.id, clock) }
 
+    // La page des composants montre aussi la nuit comme un thème : ici, c'est un essai à part.
+    var nightTrial by rememberSaveable { mutableStateOf(mode == ThemeMode.Night) }
+    val settings = remember(household) {
+        SampleSettings(language, household, if (mode == ThemeMode.Dark) ThemeChoice.Dark else ThemeChoice.Light, clock::today, onQuit)
+    }
+    val shownMode = settings.preferences.theme.mode()
+    LaunchedEffect(shownMode) { onMode(shownMode) }
+
     fun setTimers(count: Int) {
         case = case.copy(timers = sampleTimers(person.id, clock.now()).take(count))
     }
+    val tests = listOf(
+        nightTrialChoice(nightTrial) { nightTrial = it },
+        TestChoice("Rôle", listOf("Parent", "Aidant"), if (case.caregiver) 1 else 0, resetsTabs = true) { case = case.copy(caregiver = it == 1) },
+        TestChoice("Moment", SampleMoment.entries.map { it.label }, momentIndex) {
+            momentIndex = it
+            case = case.copy(timers = emptyList())
+        },
+        TestChoice("Minuteurs en cours", listOf("Aucun", "Un", "Deux"), case.timers.size, onSelect = ::setTimers),
+        TestChoice("Congélateur", listOf("7 poches", "Vide"), if (case.emptyFreezer) 1 else 0) { case = case.copy(emptyFreezer = it == 1) },
+        TestChoice("Température récente", listOf("Non", "Oui"), if (case.fever) 1 else 0) { case = case.copy(fever = it == 1) },
+    )
     MainScreen(
-        MainData(people, person, TodayState(today), log, journal.session, trends.session, growth, household.session, freezer.session, clock, Units.Metric, case.cards, nightAtHome = moment == SampleMoment.Night),
+        MainData(
+            people,
+            person,
+            TodayState(today),
+            log,
+            journal.session,
+            trends.session,
+            growth,
+            household.session,
+            freezer.session,
+            settings.session(people.caregiver, tests),
+            clock,
+            settings.preferences.units,
+            case.cards,
+            nightAtHome = moment == SampleMoment.Night,
+            nightTrial = nightTrial,
+        ),
         MainActions(
             timers,
             onPerson = { personId = it.id },
@@ -87,22 +133,7 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
             NoChildActions(canManage = !case.caregiver, onAddChild = {}, onJoin = {}, onInvite = {}),
             SampleDevice,
         ),
-        mode,
-        ProvisionalSettings(
-            mode,
-            onMode,
-            onQuit,
-            listOf(
-                DemoChoice("Rôle", listOf("Parent", "Aidant"), if (case.caregiver) 1 else 0, resetsTabs = true) { case = case.copy(caregiver = it == 1) },
-                DemoChoice("Moment", SampleMoment.entries.map { it.label }, momentIndex) {
-                    momentIndex = it
-                    case = case.copy(timers = emptyList())
-                },
-                DemoChoice("Minuteurs en cours", listOf("Aucun", "Un", "Deux"), case.timers.size, onSelect = ::setTimers),
-                DemoChoice("Congélateur", listOf("7 poches", "Vide"), if (case.emptyFreezer) 1 else 0) { case = case.copy(emptyFreezer = it == 1) },
-                DemoChoice("Température récente", listOf("Non", "Oui"), if (case.fever) 1 else 0) { case = case.copy(fever = it == 1) },
-            ),
-        ),
+        shownMode,
         onNight,
         navigator,
     )

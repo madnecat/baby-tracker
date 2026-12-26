@@ -3,6 +3,7 @@ package fr.candelaresi.serelina.ui.account
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.KeyboardActionHandler
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +34,12 @@ internal class NewPassword {
         val longEnough = state.text.length >= PASSWORD_MIN_LENGTH
         if (!longEnough) triedTooShort = true
         return longEnough
+    }
+
+    /** Il a servi : le champ repart de zéro. */
+    fun clear() {
+        state.clearText()
+        triedTooShort = false
     }
 }
 

@@ -1,4 +1,4 @@
-package fr.candelaresi.serelina.ui.provisional
+package fr.candelaresi.serelina.ui.main
 
 import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.contract.Last24hCard

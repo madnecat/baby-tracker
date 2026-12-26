@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Les Réglages (paquet settings ; C-210, planches H6.1 à H6.15). -->
+<resources>
+    <!-- La liste (H6.1, H6.2, H6.12). -->
+    <string name="settings_profile_of">%1$s’s profile</string>
+    <string name="settings_girl">girl</string>
+    <string name="settings_boy">boy</string>
+    <string name="settings_preferences">Preferences</string>
+    <string name="settings_night">Night hours</string>
+    <string name="settings_timezone">Household time zone</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_units">Units</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_account">Account</string>
+    <string name="settings_password">Password</string>
+    <string name="settings_logout_others">Log out my other devices</string>
+    <string name="settings_logout_others_done">Your other devices are logged out.</string>
+    <string name="settings_data">Data and privacy</string>
+    <string name="settings_help">Help and contact</string>
+    <string name="settings_help_detail">questions, report a problem</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">v%1$s</string>
+    <string name="settings_logout">Log out</string>
+    <string name="settings_logout_unreachable">Can’t log out without a connection: you are still logged in.</string>
+    <string name="settings_delete">Delete my account</string>
+    <string name="settings_not_medical">Serelina is not a medical device.</string>
+    <string name="settings_pick">Choose a setting.</string>
+    <!-- Un réglage quitté avant la réponse, qui n’a pas été enregistré. -->
+    <string name="settings_not_saved">Not saved</string>
+    <string name="settings_not_saved_text">%1$s: the change could not be saved.</string>
+    <string name="settings_unreachable">Not saved: the server is not responding. Try again in a moment.</string>
+    <string name="settings_choice_back">The server is not responding: your previous choice is back.</string>
+    <!-- Plage de nuit (H6.4). -->
+    <string name="night_intro">One range for the whole household. It sets the morning summary, the night colors and the order of the cards.</string>
+    <string name="night_start">Start</string>
+    <string name="night_end">End</string>
+    <string name="night_length">%1$s of night · from %2$s to %3$s</string>
+    <string name="night_same">The start and the end must be different.</string>
+    <string name="night_example">Example: if you work nights → from 08:00 to 16:00.</string>
+    <string name="night_saved">Night hours saved.</string>
+    <!-- Fuseau du foyer (H6.15). -->
+    <string name="timezone_differs">The household is on %1$s time. This device is on %2$s time.</string>
+    <string name="timezone_effect">Changing it moves every time shown, for all members, including in past entries. Days, nights and totals are recalculated.</string>
+    <string name="timezone_switch">Switch to %1$s time</string>
+    <string name="timezone_keep">Stay on %1$s time</string>
+    <string name="timezone_same">The household is on %1$s time, like this device.</string>
+    <string name="timezone_same_hint">To change it, open this page from a device set to the new time zone.</string>
+    <string name="timezone_unknown">The household is on %1$s time. This device’s time zone can’t be used for a household.</string>
+    <!-- Unités (H6.5). -->
+    <string name="units_intro">Values already logged are converted when shown.</string>
+    <string name="units_metric">Metric</string>
+    <string name="units_imperial">Imperial</string>
+    <string name="units_metric_list">ml, kg, cm, °C</string>
+    <string name="units_imperial_list">oz, lb, in, °F</string>
+    <!-- Apparence (H6.6). -->
+    <string name="appearance_light">Light</string>
+    <string name="appearance_dark">Dark</string>
+    <string name="appearance_auto">Auto</string>
+    <string name="appearance_auto_note">Auto follows the setting of your device.</string>
+    <string name="appearance_night_note">Night is separate: during night hours the screen turns very dark, whatever you choose here.</string>
+    <!-- Compte (H6.14). -->
+    <string name="account_role_of">%1$s · %2$s’s household</string>
+    <string name="account_name_note">This is the name the other household members see.</string>
+    <string name="account_email_note">Your address is used to log in. It can’t be changed.</string>
+    <string name="account_saved">First name saved.</string>
+    <!-- Mot de passe (H6.7). -->
+    <string name="password_current">Current password</string>
+    <string name="password_wrong">Wrong password</string>
+    <string name="password_save">Change password</string>
+    <string name="password_saved">Password changed. Your other devices have been logged out.</string>
+    <string name="password_too_many">Too many attempts. Try again in 15 minutes.</string>
+    <string name="password_forgot_note">“Forgot your password?” sends an email to %1$s, with a link to choose a new one.</string>
+    <string name="password_forgot_sent">Email sent to %1$s. The link is valid for 1 hour.</string>
+    <!-- Données et confidentialité (H6.8). -->
+    <string name="data_title">Data</string>
+    <string name="data_where">Where your data is</string>
+    <string name="data_where_text">On Serelina’s server, in the United Kingdom (UK GDPR). A single database, where each household is kept apart from the others, backed up and encrypted every night. No ads, no tracking, no resale.</string>
+    <string name="data_export">Export</string>
+    <string name="data_export_detail">the whole household, at any time</string>
+    <string name="data_consent">Health data consent</string>
+    <string name="data_consent_given">given on %1$s · can be withdrawn</string>
+    <string name="data_consent_detail">can be withdrawn</string>
+    <string name="data_privacy">Privacy policy</string>
+    <string name="data_terms">Terms of use</string>
+    <string name="data_delete_note">To delete your account, see the bottom of Settings.</string>
+    <string name="consent_text">Serelina stores health data: feeds, sleep, medicines, temperature… Without your consent, it can’t work.</string>
+    <string name="consent_withdraw_text">Withdrawing it means deleting your account. The next page shows what will be deleted and asks for your password.</string>
+    <string name="consent_withdraw">Continue to account deletion</string>
+    <!-- Exporter le foyer (H6.8). -->
+    <string name="export_title">Export the household</string>
+    <string name="export_intro">Everything your household has logged, in one file to keep or share.</string>
+    <string name="export_csv">For a spreadsheet</string>
+    <string name="export_csv_detail">CSV · a ZIP file with one table per subject</string>
+    <string name="export_json">Full copy</string>
+    <string name="export_json_detail">JSON · a single file, with every detail</string>
+    <string name="export_note">Column titles are in English and values are metric.</string>
+    <string name="export_waiting">Preparing the file…</string>
+    <string name="export_unreachable">The file could not be downloaded. Check your network, then try again.</string>
+    <string name="export_no_room">The file could not be saved on this device. Free up some space, then try again.</string>
+    <string name="export_first">Export first</string>
+    <!-- Aide et contact (H6.9). -->
+    <string name="help_questions">Frequently asked questions</string>
+    <string name="help_edit">Correct an entry</string>
+    <string name="help_edit_answer">In Journal, open the day, then the entry: its time, its details and its deletion are there.</string>
+    <string name="help_edit_answer_caregiver">Only a parent can correct a past entry. Tell them what to change.</string>
+    <string name="help_share">Share with the other parent</string>
+    <string name="help_share_answer">In Household, choose “Invite a parent or a caregiver”, then send the link or show the QR code. Each parent has their own account.</string>
+    <string name="help_switch">Switch child</string>
+    <string name="help_switch_answer">Go back to Today, tap the circle at the top right, then choose the child. On a large screen, tap the name at the bottom left.</string>
+    <string name="help_switch_answer_caregiver">Go back to Today, tap the circle at the top right, then choose the child.</string>
+    <string name="help_contact">Contact</string>
+    <string name="help_report">Report a problem</string>
+    <string name="help_report_detail">pre-filled email</string>
+    <string name="help_write">Write to the team</string>
+    <string name="help_note">Only the app version and your device model are added to the email.</string>
+    <string name="help_mail_problem">Serelina: a problem</string>
+    <string name="help_mail_question">Serelina: a question</string>
+    <string name="help_mail_body">What happened:\n\n\nWhat I expected:\n\n\n—\nSerelina %1$s · %2$s</string>
+    <!-- À propos (H6.10). -->
+    <string name="about_warning">Warning</string>
+    <string name="about_warning_text">Serelina is not a medical device. It helps you log and see, it does not diagnose. If in doubt, call a doctor or the emergency services.</string>
+    <string name="about_source">Source code</string>
+    <string name="about_source_licence">open source, AGPL licence\n%1$s</string>
+    <string name="about_growth">Growth curves</string>
+    <string name="about_growth_detail">source: WHO</string>
+    <string name="about_licences">Third-party libraries</string>
+    <string name="about_licences_intro">Serelina is built with these works, whose authors we thank.</string>
+    <string name="about_version_app">App version %1$s</string>
+    <string name="about_version_api">Server version %1$s</string>
+    <!-- Supprimer le compte (H6.11). -->
+    <string name="delete_what">What will be deleted</string>
+    <string name="delete_one_parent">%1$s’s account and profile: contractions, medicines, temperatures. The household stays, for its other parent. What %1$s logged for others stays, without a name.</string>
+    <string name="delete_last_parent">%1$s’s account and the whole household: people, entries, medicines, measurements, freezer. Caregivers lose access.</string>
+    <string name="delete_caregiver">%1$s’s account. The household stays, and so do the entries %1$s logged, without a name.</string>
+    <string name="delete_password">Password to confirm</string>
+    <string name="delete_final">Immediate and permanent, it can’t be undone. Encrypted backups keep a copy, for one year at most.</string>
+</resources>

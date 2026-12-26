@@ -3,6 +3,7 @@ package fr.candelaresi.serelina.ui.household
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import fr.candelaresi.serelina.contract.MePerson
@@ -27,6 +28,7 @@ import fr.candelaresi.serelina.ui.navigation.LocalInSidePane
 import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.navigation.Screen
 import fr.candelaresi.serelina.ui.navigation.ScrollingColumn
+import fr.candelaresi.serelina.ui.navigation.backToList
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.features_before_birth
 import fr.candelaresi.serelina.ui.resources.features_child
@@ -56,12 +58,14 @@ internal fun FeaturesListScreen(personId: String, navigator: Navigator, people: 
     LaunchedEffect(Unit) { switches.opened() }
     if (person == null) return
     val name = if (person.isChild) childName(person, people) else nameOf(person)
-    val back = BackLink(name) { navigator.back(screen) }
+    // Depuis la fiche, le retour y ramène ; depuis les Réglages, il mène à leur liste.
+    val fromProfile = remember { !navigator.isChosen(screen) }
+    val back = if (fromProfile) BackLink(name) { navigator.back(screen) } else navigator.backToList(screen)
     AppScreen(stringResource(Res.string.features_screen), back = back) {
         ScrollingColumn {
             // À côté de la liste, l'écran n'a pas d'en-tête : le retour mène à la fiche, au même endroit.
             if (LocalInSidePane.current) {
-                BackLine(back)
+                if (fromProfile) BackLine(back)
                 CardTitle(stringResource(Res.string.features_screen))
             }
             CardLabel(stringResource(if (person.isChild) Res.string.features_child else Res.string.features_parent, name))

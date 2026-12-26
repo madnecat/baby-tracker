@@ -23,8 +23,9 @@ internal class AreaScope(
     val opening: Opening,
     val me: MeResponse?,
     val language: LanguageChoice,
+    /** Le thème choisi, ou celui de la page de démonstration. */
     val mode: ThemeMode,
-    val onMode: (ThemeMode) -> Unit,
+    val onDemoMode: (ThemeMode) -> Unit,
     val onNight: (Boolean) -> Unit,
 )
 
@@ -33,10 +34,10 @@ internal class AreaScope(
 internal fun AreaContent(area: Area, scope: AreaScope) = when (area) {
     Area.Showcase -> with(scope) {
         // Remplace tout : dans la navigation, glisser depuis le bord ne doit pas en sortir.
-        ShowcaseScreen(mode, onMode, onClose = { stack.back() }, onOpenNavigation = { stack.restart(Area.ShowcaseNavigation) })
+        ShowcaseScreen(mode, onDemoMode, onClose = { stack.back() }, onOpenNavigation = { stack.restart(Area.ShowcaseNavigation) })
     }
     Area.ShowcaseNavigation -> with(scope) {
-        SampleMain(mode, onMode, onNight, onQuit = { stack.restart(Area.Welcome, Area.Showcase) })
+        SampleMain(mode, onDemoMode, onNight, language, onQuit = { stack.restart(Area.Welcome, Area.Showcase) })
     }
     // Le dégradé est hors des thèmes ; sur une grande fenêtre, la page à côté est claire.
     Area.Welcome -> SerelinaTheme { Welcome(scope) }

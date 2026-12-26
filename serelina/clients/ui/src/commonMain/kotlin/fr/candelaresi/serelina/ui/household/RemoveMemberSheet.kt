@@ -8,6 +8,7 @@ import fr.candelaresi.serelina.contract.HouseholdMember
 import fr.candelaresi.serelina.ui.components.AlertButton
 import fr.candelaresi.serelina.ui.components.InfoNote
 import fr.candelaresi.serelina.ui.components.SecondaryButton
+import fr.candelaresi.serelina.ui.components.TextAction
 import fr.candelaresi.serelina.ui.flow.NotSavedNote
 import fr.candelaresi.serelina.ui.flow.OnDone
 import fr.candelaresi.serelina.ui.flow.OwnsSending
@@ -23,9 +24,20 @@ import fr.candelaresi.serelina.ui.resources.member_remove_text
 import fr.candelaresi.serelina.ui.theme.Serelina
 import org.jetbrains.compose.resources.stringResource
 
-/** « Retirer Nounou ? » (planche H5.6), ou « Quitter le foyer ? » (planche H5.14). [onInvite] : le dernier parent doit d'abord en inviter un autre. */
+/**
+ * « Retirer Nounou ? » (planche H5.6), ou « Quitter le foyer ? » (planche H5.14). [onInvite] : le dernier parent doit
+ * d'abord en inviter un autre. [exportFirst] : le bouton qui garde une copie avant de partir.
+ */
 @Composable
-internal fun RemoveMemberSheet(member: HouseholdMember, form: MemberRemoval, me: Boolean, onlyParent: Boolean, onInvite: () -> Unit, close: () -> Unit) {
+internal fun RemoveMemberSheet(
+    member: HouseholdMember,
+    form: MemberRemoval,
+    me: Boolean,
+    onlyParent: Boolean,
+    onInvite: () -> Unit,
+    close: () -> Unit,
+    exportFirst: @Composable () -> Unit,
+) {
     OwnsSending(form)
     OnDone(form) { close() }
     // L'autre parent vient de partir.
@@ -39,5 +51,8 @@ internal fun RemoveMemberSheet(member: HouseholdMember, form: MemberRemoval, me:
         Modifier.fillMaxWidth(),
         busy = form.sending,
     )
-    SecondaryButton(stringResource(Res.string.log_cancel), close, Modifier.fillMaxWidth())
+    if (me) {
+        exportFirst()
+        TextAction(stringResource(Res.string.log_cancel), close, Modifier.fillMaxWidth())
+    } else SecondaryButton(stringResource(Res.string.log_cancel), close, Modifier.fillMaxWidth())
 }

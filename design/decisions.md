@@ -98,7 +98,7 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - (C-207, Thomas, 25 déc. 2026) La nuit, la barre du téléphone est la même sur tous les onglets : sans fond ni libellés, + en contour (H1.5). L'icône de l'onglet affiché ressort un peu.
 - (C-207, Thomas, 25 déc. 2026) Plus long sommeil de nuit : un sommeil qui touche les heures de nuit du foyer compte en entier, et un réveil de moins de 10 min ne le coupe pas (comme la 0.20). Même calcul dans le Journal, les Tendances et le résumé de la nuit d'Aujourd'hui.
 - (C-207, Thomas, 25 déc. 2026) Sur téléphone, les Réglages s'ouvrent sans la barre d'onglets (contrairement à H6.1) : on en sort par le retour, vers l'onglet d'où on vient. À toutes les tailles, quitter les Réglages par un onglet les ferme : y revenir ne les rouvre pas.
-- (C-207, Thomas, 25 déc. 2026) « Nuit », dans les Réglages provisoires, donne tout le rendu de la vraie nuit à n'importe quelle heure, pour l'essayer. Les vrais Réglages (C-210) n'ont que clair, sombre et auto : y garder un moyen d'essayer la nuit dans les versions de test.
+- (C-207, Thomas, 25 déc. 2026) « Nuit », dans les Réglages provisoires, donne tout le rendu de la vraie nuit à n'importe quelle heure, pour l'essayer. Depuis C-210, ce choix est tout en bas des vrais Réglages, dans les versions de test seulement.
 - (C-207, Thomas, 25 déc. 2026) Frise agrandie : son cadre s'arrête à maintenant, avec le même trait que dans le jour, et elle montre au plus une heure et demie à venir. Une saisie ne finit jamais plus tard que maintenant.
 - (C-207, Thomas, 25 déc. 2026) Sur toutes les frises (jour, frise agrandie, semaine, dernières 24 h), une tétée est une barre à sa vraie durée, au lieu d'un trait à son début. Un biberon, instantané, reste un trait.
 - (C-207, Thomas, 25 déc. 2026) Les heures d'une saisie se corrigent dans son détail : la frise agrandie, ses poignées, Début et Fin y remplacent la frise du jour et « Modifier les heures » (H3.5, H3.6, H2.11, H9.9, H9.10). Un seul « Enregistrer », à côté de « Supprimer », apparaît après un changement et envoie tout. Durée et côtés suivent la poignée.
@@ -229,6 +229,24 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - Réglages par l'avatar : enfant affiché, plage de nuit, langue, unités (une seule préférence : métrique ou impérial), apparence (clair, sombre, auto par défaut), compte (mot de passe, « Me déconnecter de mes autres appareils », qui existe déjà dans le backend), données (hébergement UK, export CSV / JSON, consentement retirable), aide (e-mail pré-rempli), à propos (pas un dispositif médical, open source, source OMS).
 - Suppression du compte dans l'app, immédiate et définitive, export mis en avant, confirmation par mot de passe ; le foyer reste s'il a un autre parent.
 - **Supprimer son compte emporte sa fiche (21 déc.)** : quand un parent supprime son compte et que le foyer reste, sa fiche adulte part avec ses contractions, ses médicaments et ses températures, comme ses anciennes fiches (foyer quitté, ou avant d'y devenir aidant). Conséquence dans le code : ses saisies pour les autres personnes (enfants, autre parent) restent, sans auteur (« ancien membre ») ; si c'était le dernier parent, tout le foyer part et chaque aidant retrouve un foyer vide à lui (suite de la décision du 20 déc.).
+- (C-210) Réglages : une ligne, un écran. « Langue » et « Apparence » sont séparées (H6.6 les réunissait) ; « Soutenir Serelina » n'y est plus. Sur une grande fenêtre, la liste reste à côté et aucun onglet n'est allumé (H10.9).
+- (C-210) Langue, unités et apparence s'appliquent tout de suite, sans « Enregistrer ». Sans réseau, l'ancien choix revient et une note le dit.
+- (C-210) Langue, unités et apparence suivent le compte : à la connexion, elles remplacent celles de l'appareil. À la déconnexion, la langue reste, l'apparence redevient « Auto ».
+- (C-210) La plage de nuit se choisit de demi-heure en demi-heure et ne s'applique qu'avec « Enregistrer » : elle change l'écran de tout le foyer.
+- (C-210) Fuseau : on ne propose que celui de l'appareil, et rien s'il est le même. Une liste de villes n'apporterait rien : on change de fuseau en voyageant ou en déménageant.
+- (C-210) « Mot de passe oublié ? » envoie l'e-mail d'un appui, à l'adresse du compte, écrite dessous ; puis une minute d'attente. Aussi sur « Supprimer mon compte », sinon on ne pourrait plus le supprimer.
+- (C-210) L'export choisit d'abord un format (« Pour un tableur » ou « Copie complète »), puis ouvre la feuille de partage. « Exporter d'abord » l'ouvre avant de supprimer un profil, de quitter le foyer ou de supprimer son compte ; parents seulement.
+- (C-210) Retirer le consentement santé, c'est supprimer son compte : sa feuille le dit et mène à cet écran.
+- (C-210) Supprimer son compte attend de savoir s'il y a un autre parent : le texte n'est pas le même quand tout le foyer part.
+- (C-210) Les réponses de l'aide et les licences se déplient sur place.
+- (C-210, Thomas, 25 déc.) « À propos » finit par la version de l'app et celle du serveur ; sans réseau, celle de l'app seule.
+- (C-210) L'avertissement médical anglais dit « the emergency services », pas « 15 » : le numéro dépend du pays.
+- (C-210) Un aidant n'a ni la personne affichée, ni la plage de nuit, le fuseau ou l'export. Aucune planche ne le montrait.
+- (C-210, Thomas, 26 déc.) Licence du code : **AGPL version 3**, fichier `LICENSE` à la racine, pour les deux versions. Chacun peut lire et réutiliser le code ; qui publie sa version, ou la fait tourner en ligne, partage aussi son code. « Open source », sur Bienvenue et dans « À propos », est donc exact. Titulaire : le compte GitHub madnecat.
+- (C-210) L'adresse e-mail s'écrit sous « E-mail », pas à droite (H6.14) : une longue adresse n'y tiendrait pas. « Données et confidentialité » garde le titre court « Données » dans son écran.
+- (C-210) « Mentions légales » (H6.10) n'est pas affiché : la page n'existe pas encore (P-14).
+- (C-210) Changer de langue garde l'écran ouvert et ce qui est en cours.
+- (C-210) Le rendu de nuit à toute heure reste dans les versions de test, tout en bas des Réglages.
 
 ## Contractions
 

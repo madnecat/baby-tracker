@@ -24,11 +24,11 @@ import fr.candelaresi.serelina.ui.event.SEPARATOR
 import fr.candelaresi.serelina.ui.loading.NothingYet
 import fr.candelaresi.serelina.ui.main.People
 import fr.candelaresi.serelina.ui.navigation.AppScreen
-import fr.candelaresi.serelina.ui.navigation.BackLink
 import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.navigation.Panel
 import fr.candelaresi.serelina.ui.navigation.Screen
 import fr.candelaresi.serelina.ui.navigation.ScrollingColumn
+import fr.candelaresi.serelina.ui.navigation.backToList
 import fr.candelaresi.serelina.ui.onboarding.InviteRole
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_eye
@@ -46,7 +46,6 @@ import fr.candelaresi.serelina.ui.resources.member_role_note
 import fr.candelaresi.serelina.ui.resources.member_since
 import fr.candelaresi.serelina.ui.resources.member_title
 import fr.candelaresi.serelina.ui.resources.people_you
-import fr.candelaresi.serelina.ui.resources.tab_household
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
@@ -65,7 +64,7 @@ internal fun MemberScreen(accountId: String, navigator: Navigator, people: Peopl
     // Retiré, d'ici ou par l'autre parent.
     val gone = household != null && member == null
     LaunchedEffect(gone) { if (gone) navigator.back(screen) }
-    AppScreen(stringResource(Res.string.member_title), back = BackLink(stringResource(Res.string.tab_household)) { navigator.back(screen) }) {
+    AppScreen(stringResource(Res.string.member_title), back = navigator.backToList(screen)) {
         ScrollingColumn {
             if (household == null) return@ScrollingColumn NothingYet(answer.problem, session.reader::retry)
             if (member == null) return@ScrollingColumn
