@@ -38,14 +38,17 @@ internal abstract class BagModel<T>(protected val api: SerelinaApi, protected va
     }
 }
 
-/** Corrige une poche. Renvoyer les mêmes valeurs ne change rien : un second essai est sans risque. */
+/** Corrige une poche. Envoyer les mêmes valeurs ne change rien : un second essai est sans risque. */
 internal class BagChangesModel(api: SerelinaApi, householdId: String, onChanged: suspend () -> Unit, private val onUnseen: (Panel) -> Unit) :
     BagModel<Unit>(api, householdId, onChanged), BagChanges {
     private var bagId: String? = null
+    override var reference by mutableStateOf<Int?>(null)
+        private set
 
     override fun save(bagId: String, bag: UpdateFreezerBagRequest) {
         if (sending) return
         this.bagId = bagId
+        reference = bag.reference
         change(bag, alreadyDone = { null }) { api.changeBag(householdId, bagId, bag).map { } }
     }
 
@@ -73,14 +76,40 @@ internal class BagDiscardModel(api: SerelinaApi, householdId: String, onChanged:
 
 internal class ThawingModel(api: SerelinaApi, householdId: String, onChanged: suspend () -> Unit, private val onUnseen: (Panel) -> Unit) :
     BagModel<List<FreezerBagResponse>>(api, householdId, onChanged), Thawing {
-    override var chosen by mutableStateOf(emptySet<String>())
+    private var form: Panel = Panel.Thaw
 
-    override fun thaw(bagIds: List<String>) = change(bagIds.toSet(), alreadyDone = { freezer ->
-        freezer.history.filter { it.id in bagIds && it.status == USED }.takeIf { it.size == bagIds.size }
-    }) { api.thawBags(householdId, bagIds).map { it.bags } }
+    /** Demandées par cette feuille, sans réponse : elles sont peut-être déjà sorties. */
+    private var unanswered: List<String>? = null
+
+    override fun thaw(bagIds: List<String>, form: Panel) {
+        if (sending) return
+        this.form = form
+        change(bagIds.toSet(), alreadyDone = { it.thawed(bagIds) }) {
+            // Le stock relu, les options ne sont plus les mêmes : ne pas en sortir d'autres en plus.
+            val before = unanswered?.takeIf { it.toSet() != bagIds.toSet() }
+            if (before != null) when (val stock = api.freezer(householdId)) {
+                is ApiResult.Failure -> return@change stock
+                is ApiResult.Success -> stock.value.thawed(before)?.let {
+                    unanswered = null
+                    return@change ApiResult.Success(it)
+                }
+            }
+            val result = api.thawBags(householdId, bagIds).map { it.bags }
+            unanswered = bagIds.takeIf { result.problem == ApiProblem.Unreachable }
+            result
+        }
+    }
+
+    /** [bagIds], si elles sont toutes sorties. */
+    private fun FreezerResponse.thawed(bagIds: List<String>) = history.filter { it.id in bagIds && it.status == USED }.takeIf { it.size == bagIds.size }
+
+    override fun forget() {
+        super.forget()
+        unanswered = null
+    }
 
     override fun unseen(result: ApiResult<List<FreezerBagResponse>>) {
-        notSaved(Panel.Thaw, result)?.let(onUnseen)
+        notSaved(form, result)?.let(onUnseen)
     }
 }
 

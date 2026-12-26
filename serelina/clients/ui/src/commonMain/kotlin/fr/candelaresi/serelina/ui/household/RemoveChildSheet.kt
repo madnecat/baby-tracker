@@ -9,16 +9,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import fr.candelaresi.serelina.contract.MePerson
+import fr.candelaresi.serelina.ui.child.CONTRACTIONS
 import fr.candelaresi.serelina.ui.components.AlertButton
 import fr.candelaresi.serelina.ui.components.Checkbox
 import fr.candelaresi.serelina.ui.components.InfoNote
 import fr.candelaresi.serelina.ui.components.SecondaryButton
 import fr.candelaresi.serelina.ui.components.SwitchRow
 import fr.candelaresi.serelina.ui.flow.NotSavedNote
+import fr.candelaresi.serelina.ui.flow.OnDone
+import fr.candelaresi.serelina.ui.flow.OwnsSending
 import fr.candelaresi.serelina.ui.flow.SaveButton
 import fr.candelaresi.serelina.ui.main.People
 import fr.candelaresi.serelina.ui.main.isExpected
-import fr.candelaresi.serelina.ui.onboarding.CONTRACTIONS
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_info
 import fr.candelaresi.serelina.ui.resources.log_cancel
@@ -36,6 +38,8 @@ import org.jetbrains.compose.resources.stringResource
 /** « Supprimer le profil de Charlie ? » (planche H5.17), le geste le plus lourd du Foyer : une case à cocher, et du rouge. */
 @Composable
 internal fun RemoveChildSheet(child: MePerson, form: ChildRemoval, close: () -> Unit) {
+    OwnsSending(form)
+    OnDone(form) { close() }
     var agreed by rememberSaveable { mutableStateOf(false) }
     Text(stringResource(Res.string.profile_remove_text), style = Serelina.type.body)
     InfoNote(stringResource(Res.string.profile_remove_backups), icon = Res.drawable.ic_info)
@@ -48,6 +52,8 @@ internal fun RemoveChildSheet(child: MePerson, form: ChildRemoval, close: () -> 
 /** « Retirer ce profil ? » d'un enfant à venir (planche H5.19) : une grossesse peut s'arrêter, l'écran reste sobre. */
 @Composable
 internal fun RemoveExpectedSheet(child: MePerson, people: People, form: ChildRemoval, close: () -> Unit) {
+    OwnsSending(form)
+    OnDone(form) { close() }
     // Plus d'enfant à venir : la fonction n'a peut-être plus de raison d'être.
     val tracking = people.parents.filter { CONTRACTIONS in it.features }.map { it.id }
         .takeIf { people.children.none { other -> other.isExpected && other.id != child.id } }.orEmpty()

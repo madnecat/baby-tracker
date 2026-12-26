@@ -11,6 +11,7 @@ import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.PendingInvitation
 import fr.candelaresi.serelina.contract.UpdateChildRequest
 import fr.candelaresi.serelina.ui.api.ApiProblem
+import fr.candelaresi.serelina.ui.child.CONTRACTIONS
 import fr.candelaresi.serelina.ui.household.ChildRemoval
 import fr.candelaresi.serelina.ui.household.FeatureSwitches
 import fr.candelaresi.serelina.ui.household.HouseholdReader
@@ -19,12 +20,8 @@ import fr.candelaresi.serelina.ui.household.InvitationCancel
 import fr.candelaresi.serelina.ui.household.MemberRemoval
 import fr.candelaresi.serelina.ui.household.ProfileForm
 import fr.candelaresi.serelina.ui.live.Resource
-import fr.candelaresi.serelina.ui.onboarding.CONTRACTIONS
 import fr.candelaresi.serelina.ui.onboarding.InviteRole
 import fr.candelaresi.serelina.ui.onboarding.Inviting
-import fr.candelaresi.serelina.ui.platform.Device
-import fr.candelaresi.serelina.ui.platform.MailApp
-import fr.candelaresi.serelina.ui.platform.ScanResult
 import fr.candelaresi.serelina.ui.time.HouseholdClock
 import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -142,15 +139,4 @@ private class SampleInviting : Inviting {
     override fun keepShared() = Unit
 
     override fun renew() = Unit
-}
-
-/** Rien ne sort de la page de démonstration. */
-internal object SampleDevice : Device {
-    override fun mailApps(): List<MailApp> = emptyList()
-    override val canScan = false
-    override suspend fun scanQrCode(): ScanResult = ScanResult.Cancelled
-    override val canShare = false
-    override fun share(text: String) = Unit
-    override fun copy(text: String) = Unit
-    override val reducedMotion = false
 }

@@ -39,9 +39,17 @@ internal data class BagDraft(val quantityMl: Int, val frozenOn: LocalDate, val o
         note.trim().take(NOTE_MAX_LENGTH).ifEmpty { null },
     )
 
-    /** Pour corriger la poche [ownReference] : tous ses champs, et une note vide efface l'ancienne. */
-    fun toChanges(ownReference: Int, note: String) =
-        UpdateFreezerBagRequest(quantityMl, frozenOn.toString(), expiry.toString(), reference ?: ownReference, note.trim().take(NOTE_MAX_LENGTH))
+    /**
+     * Pour corriger la poche, telle qu'elle était à l'ouverture ([before]) : seulement ce qui a changé, pour ne pas écraser ce que
+     * l'autre parent vient de corriger. Une note vide efface l'ancienne.
+     */
+    fun toChanges(before: FreezerBagResponse, note: String) = UpdateFreezerBagRequest(
+        quantityMl.takeIf { it != before.quantityMl },
+        "$frozenOn".takeIf { it != before.frozenOn },
+        "$expiry".takeIf { it != before.expiresOn },
+        reference?.takeIf { it != before.reference },
+        note.trim().take(NOTE_MAX_LENGTH).takeIf { it != before.notes.orEmpty() },
+    )
 
     companion object {
         /** Sa date limite ne suit la congélation que si personne ne l'a choisie. */

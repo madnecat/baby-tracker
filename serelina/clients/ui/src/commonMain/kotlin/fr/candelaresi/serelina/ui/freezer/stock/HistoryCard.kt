@@ -1,7 +1,6 @@
 package fr.candelaresi.serelina.ui.freezer.stock
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -9,15 +8,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import fr.candelaresi.serelina.contract.FreezerBagResponse
 import fr.candelaresi.serelina.contract.FreezerResponse
 import fr.candelaresi.serelina.ui.components.GroupName
 import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.ListRow
-import fr.candelaresi.serelina.ui.components.TextAction
+import fr.candelaresi.serelina.ui.components.RowAction
 import fr.candelaresi.serelina.ui.flow.OnDone
+import fr.candelaresi.serelina.ui.flow.OwnsSending
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.history_all
 import fr.candelaresi.serelina.ui.resources.history_less
@@ -43,6 +40,7 @@ internal fun HistoryCard(freezer: FreezerResponse, undo: ThawUndo) {
     val now = currentMinute()
     val shown = if (all) freezer.history else freezer.history.take(HISTORY_SHOWN)
     val more = freezer.history.size > HISTORY_SHOWN
+    OwnsSending(undo)
     OnDone(undo) {}
     GroupName(stringResource(Res.string.history_title), Modifier.padding(start = Space.xs, top = Space.s))
     StockProblemNote(undo.problem)
@@ -55,15 +53,17 @@ internal fun HistoryCard(freezer: FreezerResponse, undo: ThawUndo) {
                 mark = { ReferenceMark(bag.reference, pale = true) },
                 pale = true,
                 divider = more || index < shown.lastIndex,
-                end = if (undoable) ({ UndoButton(bag) { undo.undo(listOf(bag.id)) } }) else null,
+                end = if (undoable) ({
+                    // Un seul envoi à la fois : un second appui se perdrait.
+                    RowAction(
+                        stringResource(Res.string.history_undo),
+                        stringResource(Res.string.history_undo_spoken, bag.reference),
+                        { undo.undo(listOf(bag.id)) },
+                        enabled = !undo.sending,
+                    )
+                }) else null,
             )
         }
-        if (more) ListRow(stringResource(if (all) Res.string.history_less else Res.string.history_all)) { all = !all }
+        if (more) ListRow(stringResource(if (all) Res.string.history_less else Res.string.history_all), expanded = all) { all = !all }
     }
-}
-
-@Composable
-private fun UndoButton(bag: FreezerBagResponse, onUndo: () -> Unit) {
-    val spoken = stringResource(Res.string.history_undo_spoken, bag.reference)
-    TextAction(stringResource(Res.string.history_undo), onUndo, Modifier.offset(x = Space.s).semantics { contentDescription = spoken })
 }

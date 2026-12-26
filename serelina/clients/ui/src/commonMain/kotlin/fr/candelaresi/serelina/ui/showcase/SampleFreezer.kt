@@ -1,8 +1,6 @@
 package fr.candelaresi.serelina.ui.showcase
 
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import fr.candelaresi.serelina.contract.FreezerBagResponse
 import fr.candelaresi.serelina.contract.FreezerResponse
 import fr.candelaresi.serelina.contract.FreezerSummary
@@ -18,6 +16,7 @@ import fr.candelaresi.serelina.ui.freezer.stock.ThawUndo
 import fr.candelaresi.serelina.ui.freezer.stock.Thawing
 import fr.candelaresi.serelina.ui.freezer.stock.expiry
 import fr.candelaresi.serelina.ui.live.Resource
+import fr.candelaresi.serelina.ui.navigation.Panel
 import fr.candelaresi.serelina.ui.time.HouseholdClock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -41,7 +40,7 @@ internal class SampleFreezer(private val clock: HouseholdClock, empty: Boolean =
 
     override fun plan(targetMl: Int): StateFlow<Resource<ThawPlanResponse>> = MutableStateFlow(Resource(planOf(targetMl)))
 
-    val session = FreezerSession(this, Changes(), Discard(), Thaw(), Undo(), Undo())
+    val session = FreezerSession(this, mutableStateOf(emptySet()), Changes(), Discard(), Thaw(), Undo(), Undo())
 
     /** Une poche de plus, depuis « Congeler une poche ». */
     fun add(bag: FreezerBagResponse) = change(current.bags + bag, current.history)
@@ -90,6 +89,8 @@ internal class SampleFreezer(private val clock: HouseholdClock, empty: Boolean =
     }
 
     private inner class Changes : SampleSending<Unit>(), BagChanges {
+        override val reference: Int? = null
+
         override fun save(bagId: String, bag: UpdateFreezerBagRequest) {
             change(current.bags.map { if (it.id == bagId) it.with(bag) else it }, current.history)
             done = Unit
@@ -101,7 +102,7 @@ internal class SampleFreezer(private val clock: HouseholdClock, empty: Boolean =
         quantityMl = bag.quantityMl ?: quantityMl,
         frozenOn = bag.frozenOn ?: frozenOn,
         expiresOn = bag.expiresOn ?: expiresOn,
-        notes = bag.notes?.ifEmpty { null },
+        notes = (bag.notes ?: notes)?.ifEmpty { null },
     )
 
     /** Les poches [ids] passent dans l'historique. */
@@ -120,9 +121,7 @@ internal class SampleFreezer(private val clock: HouseholdClock, empty: Boolean =
     }
 
     private inner class Thaw : SampleSending<List<FreezerBagResponse>>(), Thawing {
-        override var chosen by mutableStateOf(emptySet<String>())
-
-        override fun thaw(bagIds: List<String>) {
+        override fun thaw(bagIds: List<String>, form: Panel) {
             done = takeOut(bagIds) { it.copy(status = "used", statusAt = "${clock.now()}", undoableUntil = "${clock.now() + 1.hours}") }
         }
     }

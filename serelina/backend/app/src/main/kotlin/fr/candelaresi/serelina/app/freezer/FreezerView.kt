@@ -26,7 +26,7 @@ internal class FreezerSnapshot(
     rows: List<FreezerBagRow>,
     timezone: HouseholdTimezone,
     now: Instant,
-    private val canUndoThawBy: (AccountId?) -> Boolean = { true },
+    private val canUndoThawBy: (AccountId?) -> Boolean,
 ) {
     val freezer = Freezer(rows.map { it.bag }, timezone, now)
 

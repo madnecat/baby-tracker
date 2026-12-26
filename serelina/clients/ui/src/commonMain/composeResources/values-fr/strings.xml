@@ -69,4 +69,7 @@
         <item>novembre</item>
         <item>décembre</item>
     </string-array>
+    <!-- Une ligne qui ouvre son réglage dessous, pour le lecteur d’écran. -->
+    <string name="row_expanded">déplié</string>
+    <string name="row_collapsed">replié</string>
 </resources>

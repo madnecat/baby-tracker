@@ -20,7 +20,6 @@ import fr.candelaresi.serelina.contract.GrowthResponse
 import fr.candelaresi.serelina.ui.growth.MeasureKind
 import fr.candelaresi.serelina.ui.growth.ageMonths
 import fr.candelaresi.serelina.ui.growth.date
-import fr.candelaresi.serelina.ui.growth.measureDay
 import fr.candelaresi.serelina.ui.growth.measureText
 import fr.candelaresi.serelina.ui.journal.lane.AxisHour
 import fr.candelaresi.serelina.ui.journal.lane.HourAxis
@@ -32,6 +31,7 @@ import fr.candelaresi.serelina.ui.resources.growth_chart_spoken
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
+import fr.candelaresi.serelina.ui.time.dayText
 import fr.candelaresi.serelina.ui.trends.chart.BubbleText
 import fr.candelaresi.serelina.ui.trends.chart.Plot
 import fr.candelaresi.serelina.ui.trends.chart.WithBubble
@@ -72,7 +72,7 @@ internal fun GrowthChart(kind: MeasureKind, growth: GrowthResponse, ageMonths: F
     val measured = remember(kind, growth) { growth.measurements.filter { kind.of(it) != null } }
     val touch = rememberChartTouch(kind)
     val touched = touch.shown?.let(measured::getOrNull)
-    val described = (touched ?: measured.lastOrNull())?.let { BubbleText(measureText(kind, kind.of(it)!!), measureDay(it.date)) }
+    val described = (touched ?: measured.lastOrNull())?.let { BubbleText(measureText(kind, kind.of(it)!!), dayText(it.date)) }
     val spoken = stringResource(Res.string.growth_chart_spoken, stringResource(kind.label))
     Column(Modifier.chartSemantics(touch, measured.size, spoken, described), Arrangement.spacedBy(Space.xs)) {
         Box {

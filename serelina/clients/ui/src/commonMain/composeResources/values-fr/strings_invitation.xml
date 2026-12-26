@@ -12,7 +12,6 @@
     <string name="invitation_from">%1$s invite à rejoindre son foyer.</string>
     <string name="invitation_children">Invitation à rejoindre le foyer %1$s.</string>
     <string name="invitation_plain">Invitation à rejoindre un foyer.</string>
-    <string name="invitation_names_and">%1$s et %2$s</string>
     <string name="invitation_role">Rôle</string>
     <string name="invitation_role_parent">Parent</string>
     <string name="invitation_role_parent_detail">Tout voir et tout noter, à égalité.</string>

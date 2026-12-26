@@ -6,6 +6,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import fr.candelaresi.serelina.contract.MePerson
+import fr.candelaresi.serelina.ui.child.CONTRACTIONS
+import fr.candelaresi.serelina.ui.child.PersonFeature
 import fr.candelaresi.serelina.ui.components.CardLabel
 import fr.candelaresi.serelina.ui.components.CardTitle
 import fr.candelaresi.serelina.ui.components.GroupName
@@ -25,21 +27,7 @@ import fr.candelaresi.serelina.ui.navigation.LocalInSidePane
 import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.navigation.Screen
 import fr.candelaresi.serelina.ui.navigation.ScrollingColumn
-import fr.candelaresi.serelina.ui.onboarding.CONTRACTIONS
 import fr.candelaresi.serelina.ui.resources.Res
-import fr.candelaresi.serelina.ui.resources.feature_bottle
-import fr.candelaresi.serelina.ui.resources.feature_breastfeeding
-import fr.candelaresi.serelina.ui.resources.feature_breastfeeding_detail
-import fr.candelaresi.serelina.ui.resources.feature_contractions
-import fr.candelaresi.serelina.ui.resources.feature_diapers
-import fr.candelaresi.serelina.ui.resources.feature_growth
-import fr.candelaresi.serelina.ui.resources.feature_growth_detail
-import fr.candelaresi.serelina.ui.resources.feature_medication
-import fr.candelaresi.serelina.ui.resources.feature_night_and_naps
-import fr.candelaresi.serelina.ui.resources.feature_night_and_naps_detail
-import fr.candelaresi.serelina.ui.resources.feature_outings
-import fr.candelaresi.serelina.ui.resources.feature_sleep
-import fr.candelaresi.serelina.ui.resources.feature_tummy_time
 import fr.candelaresi.serelina.ui.resources.features_before_birth
 import fr.candelaresi.serelina.ui.resources.features_child
 import fr.candelaresi.serelina.ui.resources.features_daily
@@ -50,30 +38,8 @@ import fr.candelaresi.serelina.ui.resources.features_parent
 import fr.candelaresi.serelina.ui.resources.features_screen
 import fr.candelaresi.serelina.ui.resources.ic_info
 import fr.candelaresi.serelina.ui.theme.Space
-import fr.candelaresi.serelina.ui.trends.TrendKind.Diapers
-import fr.candelaresi.serelina.ui.trends.TrendKind.Growth
-import fr.candelaresi.serelina.ui.trends.TrendKind.Sleep
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-
-private const val SLEEP = "sleep"
-
-/** Une fonction à la carte, avec son code dans l'API. [needs] : sans elle, cette fonction n'a rien à montrer. */
-private enum class PersonFeature(val code: String, val label: StringResource, val detail: StringResource? = null, val needs: String? = null) {
-    Breastfeeding("breastfeeding", Res.string.feature_breastfeeding, Res.string.feature_breastfeeding_detail),
-    Bottle("bottle", Res.string.feature_bottle),
-    Diapers("diapers", Res.string.feature_diapers),
-    Sleep(SLEEP, Res.string.feature_sleep),
-    NightAndNaps("night_and_naps", Res.string.feature_night_and_naps, Res.string.feature_night_and_naps_detail, needs = SLEEP),
-    Outings("outings", Res.string.feature_outings),
-    TummyTime("tummy_time", Res.string.feature_tummy_time),
-    Medication("medication_temperature", Res.string.feature_medication),
-    Growth("growth", Res.string.feature_growth, Res.string.feature_growth_detail),
-    Contractions(CONTRACTIONS, Res.string.feature_contractions),
-}
-
-/** Celles que compte « 7 actives ». */
-internal val ShownFeatures: Set<String> = PersonFeature.entries.map { it.code }.toSet()
 
 private val ChildGroups = listOf(
     Res.string.features_meals to listOf(PersonFeature.Breastfeeding, PersonFeature.Bottle),

@@ -26,8 +26,6 @@ import org.jetbrains.compose.resources.stringResource
 /** Les deux vues du Foyer. */
 internal enum class HouseholdView { People, Freezer }
 
-
-
 /** Le Foyer (planches H5.1, H5.9 et H10.5 à H10.7) : les personnes, ou le congélateur. */
 @Composable
 internal fun HouseholdScreen(navigator: Navigator, people: People, session: HouseholdSession, freezer: FreezerSession, view: HouseholdView, onView: (HouseholdView) -> Unit, onAddChild: () -> Unit) =

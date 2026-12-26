@@ -10,14 +10,14 @@ import fr.candelaresi.serelina.ui.navigation.Panel
 import fr.candelaresi.serelina.ui.navigation.notSaved
 
 /**
- * Retire un membre, ou quitte le foyer. [onQuit] : c'est voulu, Aujourd'hui ne doit pas dire que l'accès a pris fin.
- * [onSaved] : relit la liste et le compte, qui a peut-être un autre foyer maintenant.
+ * Retire un membre, ou quitte le foyer. [onQuit] : c'est voulu, Aujourd'hui ne doit pas dire que l'accès a pris fin ; le
+ * compte se relit, il a un autre foyer. La liste de l'ancien, elle, ne répond plus. [onSaved] : relit la liste et le compte.
  */
 internal class MemberRemovalModel(
     private val api: SerelinaApi,
     private val householdId: String,
     private val myAccountId: String,
-    private val onQuit: () -> Unit,
+    private val onQuit: suspend () -> Unit,
     private val onSaved: suspend () -> Unit,
     private val onUnseen: (Panel) -> Unit,
 ) : FormModel<Unit>(), MemberRemoval {
@@ -29,7 +29,10 @@ internal class MemberRemovalModel(
         send {
             val result = api.removeMember(householdId, accountId)
             val gone = result is ApiResult.Success || result.problem.refusal == ErrorCode.NOT_FOUND
-            if (gone && accountId == myAccountId) onQuit()
+            if (gone && accountId == myAccountId) {
+                onQuit()
+                return@send ApiResult.Success(Unit)
+            }
             // Dernier parent : l'autre vient de partir, et la liste relue le montre (planche H5.15).
             if (gone || result.problem.refusal == ErrorCode.LAST_PARENT) onSaved()
             if (gone) ApiResult.Success(Unit) else result

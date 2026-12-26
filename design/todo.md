@@ -25,7 +25,7 @@ Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et 
 
 - (C-203) H6.2 montre encore « Soutenir Serelina », retiré de la v1.0.
 - (C-209) « Fonctions à la carte » existe : ouvrir `Screen.Features` depuis les Réglages. Diversification n'y est pas (rien dans l'API).
-- (C-209) « Exporter d'abord », avant de supprimer un enfant (H5.14) ou de quitter le foyer (H5.17) : pas affiché, faute d'export. À ajouter dans `RemoveChildSheet` et `RemoveMemberSheet` avec H6.8.
+- (C-209) « Exporter d'abord », avant de supprimer un enfant (H5.17) ou de quitter le foyer (H5.14) : pas affiché, faute d'export. À ajouter dans `RemoveChildSheet` et `RemoveMemberSheet` avec H6.8.
 - (C-204) la langue choisie sur Bienvenue reste sur l'appareil ; à la connexion, celle du compte n'est pas appliquée. À régler avec le choix de la langue dans les Réglages.
 - (C-216) états que l'app sait distinguer, pas encore dessinés : déconnexion impossible sans réseau, la personne reste connectée.
 - (C-202) thème « Auto » qui suit le téléphone : sur l'iPhone, `SerelinaApp.swift` impose le thème pour colorer l'heure et la batterie, donc Compose ne voit pas le réglage du téléphone.

@@ -3,20 +3,16 @@ package fr.candelaresi.serelina.ui.main
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.candelaresi.serelina.contract.HouseholdMember
 import fr.candelaresi.serelina.contract.MePerson
-import fr.candelaresi.serelina.ui.flow.OnDone
-import fr.candelaresi.serelina.ui.flow.OwnsSending
+import fr.candelaresi.serelina.ui.flow.rememberLast
 import fr.candelaresi.serelina.ui.household.ChildDateSheet
 import fr.candelaresi.serelina.ui.household.ChildNameSheet
 import fr.candelaresi.serelina.ui.household.RemoveChildSheet
 import fr.candelaresi.serelina.ui.household.RemoveExpectedSheet
 import fr.candelaresi.serelina.ui.household.RemoveMemberSheet
-import fr.candelaresi.serelina.ui.household.isParent
-import fr.candelaresi.serelina.ui.household.ofName
+import fr.candelaresi.serelina.ui.household.hasOnlyOneParent
 import fr.candelaresi.serelina.ui.loading.NothingYet
 import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.navigation.Panel
@@ -29,6 +25,7 @@ import fr.candelaresi.serelina.ui.resources.member_quit_title
 import fr.candelaresi.serelina.ui.resources.member_remove_title
 import fr.candelaresi.serelina.ui.resources.profile_remove_expected_title
 import fr.candelaresi.serelina.ui.resources.profile_remove_title
+import fr.candelaresi.serelina.ui.text.ofName
 import org.jetbrains.compose.resources.stringResource
 
 /** Les feuilles du Foyer : le profil d'un enfant, et les départs. */
@@ -56,12 +53,8 @@ internal class HouseholdPanels(private val navigator: Navigator, private val dat
         when (panel) {
             is Panel.ChildName -> WithChild(panel.childId, close) { ChildNameSheet(it, session.profile, close) }
             is Panel.ChildDate -> WithChild(panel.childId, close) { ChildDateSheet(it, session.profile, close) }
-            is Panel.RemoveChild -> {
-                OwnsSending(session.childRemoval)
-                OnDone(session.childRemoval) { close() }
-                WithChild(panel.childId, close) {
-                    if (it.isExpected) RemoveExpectedSheet(it, data.people, session.childRemoval, close) else RemoveChildSheet(it, session.childRemoval, close)
-                }
+            is Panel.RemoveChild -> WithChild(panel.childId, close) {
+                if (it.isExpected) RemoveExpectedSheet(it, data.people, session.childRemoval, close) else RemoveChildSheet(it, session.childRemoval, close)
             }
             is Panel.RemoveMember -> RemoveMember(panel.accountId, close)
             else -> Unit
@@ -87,8 +80,6 @@ internal class HouseholdPanels(private val navigator: Navigator, private val dat
 
     @Composable
     private fun RemoveMember(accountId: String, close: () -> Unit) {
-        OwnsSending(session.memberRemoval)
-        OnDone(session.memberRemoval) { close() }
         val answer by session.reader.household.collectAsStateWithLifecycle()
         val household = answer.value ?: return NothingYet(answer.problem, session.reader::retry)
         val gone = household.members.none { it.accountId == accountId }
@@ -98,7 +89,7 @@ internal class HouseholdPanels(private val navigator: Navigator, private val dat
             member,
             session.memberRemoval,
             me = accountId == data.people.accountId,
-            onlyParent = household.members.count { it.isParent } == 1,
+            onlyParent = household.hasOnlyOneParent,
             onInvite = {
                 navigator.open(Screen.Invite)
                 close()
@@ -106,12 +97,4 @@ internal class HouseholdPanels(private val navigator: Navigator, private val dat
             close,
         )
     }
-}
-
-/** La dernière valeur connue de [key] : ce qui vient de disparaître reste affiché le temps d'en sortir. */
-@Composable
-private fun <T : Any> rememberLast(key: Any, value: T?): T? {
-    val last = remember(key) { mutableStateOf(value) }
-    if (value != null) last.value = value
-    return last.value
 }

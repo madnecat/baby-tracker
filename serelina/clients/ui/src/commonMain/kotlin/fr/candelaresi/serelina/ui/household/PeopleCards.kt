@@ -3,16 +3,12 @@ package fr.candelaresi.serelina.ui.household
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.candelaresi.serelina.contract.PendingInvitation
@@ -22,9 +18,10 @@ import fr.candelaresi.serelina.ui.components.GroupName
 import fr.candelaresi.serelina.ui.components.Icon
 import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.ListRow
-import fr.candelaresi.serelina.ui.components.TextAction
+import fr.candelaresi.serelina.ui.components.RowAction
 import fr.candelaresi.serelina.ui.event.SEPARATOR
 import fr.candelaresi.serelina.ui.flow.OnDone
+import fr.candelaresi.serelina.ui.flow.OwnsSending
 import fr.candelaresi.serelina.ui.invitation.daysLeft
 import fr.candelaresi.serelina.ui.loading.NothingYet
 import fr.candelaresi.serelina.ui.loading.RefusedNote
@@ -73,10 +70,8 @@ internal fun MembersCard(navigator: Navigator, people: People, session: Househol
     val answer by session.reader.household.collectAsStateWithLifecycle()
     val household = answer.value ?: return NothingYet(answer.problem, session.reader::retry)
     val cancel = session.invitations
-    OnDone(cancel) {
-        // Le QR code affiché à côté est peut-être celui qu'on vient d'annuler.
-        navigator.back(Screen.Invite)
-    }
+    OwnsSending(cancel)
+    OnDone(cancel) {}
     RefusedNote(answer.problem, session.reader::retry)
     PeopleGroup(stringResource(Res.string.household_members)) {
         household.members.forEach { member ->
@@ -89,7 +84,7 @@ internal fun MembersCard(navigator: Navigator, people: People, session: Househol
                 selected = navigator.isBeside(screen),
             ) { navigator.open(screen) }
         }
-        household.invitations.forEach { InvitationRow(it) { cancel.cancel(it.id) } }
+        household.invitations.forEach { InvitationRow(it, enabled = !cancel.sending) { cancel.cancel(it.id) } }
         ListRow(
             stringResource(Res.string.household_invite),
             icon = Res.drawable.ic_plus,
@@ -102,7 +97,7 @@ internal fun MembersCard(navigator: Navigator, people: People, session: Househol
 
 /** Une invitation en attente : son rôle et sa durée, pas de nom. Son QR code ne se remontre pas, seul « Annuler » sert : pas de fiche. */
 @Composable
-private fun InvitationRow(invitation: PendingInvitation, onCancel: () -> Unit) {
+private fun InvitationRow(invitation: PendingInvitation, enabled: Boolean, onCancel: () -> Unit) {
     val role = roleText(invitation.role)
     val left = daysLeft(invitation.expiresAt, currentMinute())?.let { stringResource(Res.string.invitation_expires_in, it) }
     val spoken = stringResource(Res.string.invitation_cancel_spoken, role)
@@ -115,8 +110,8 @@ private fun InvitationRow(invitation: PendingInvitation, onCancel: () -> Unit) {
             }
         },
         divider = true,
-        // Décalé de sa marge : le mot s'aligne sur les chevrons.
-        end = { TextAction(stringResource(Res.string.invitation_cancel), onCancel, Modifier.offset(x = Space.s).semantics { contentDescription = spoken }) },
+        // Un seul envoi à la fois : un second appui se perdrait.
+        end = { RowAction(stringResource(Res.string.invitation_cancel), spoken, onCancel, enabled) },
     )
 }
 

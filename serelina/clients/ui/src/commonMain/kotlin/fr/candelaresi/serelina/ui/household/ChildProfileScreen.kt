@@ -14,6 +14,7 @@ import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.UpdateChildRequest
 import fr.candelaresi.serelina.ui.child.ChildSex
 import fr.candelaresi.serelina.ui.child.SexChoice
+import fr.candelaresi.serelina.ui.child.ShownFeatures
 import fr.candelaresi.serelina.ui.child.childSex
 import fr.candelaresi.serelina.ui.components.Avatar
 import fr.candelaresi.serelina.ui.components.AvatarSize
@@ -22,6 +23,7 @@ import fr.candelaresi.serelina.ui.components.GroupName
 import fr.candelaresi.serelina.ui.components.InfoNote
 import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.ListRow
+import fr.candelaresi.serelina.ui.flow.OwnsSending
 import fr.candelaresi.serelina.ui.loading.RefusedNote
 import fr.candelaresi.serelina.ui.main.People
 import fr.candelaresi.serelina.ui.main.isExpected
@@ -57,6 +59,7 @@ import fr.candelaresi.serelina.ui.resources.profile_title
 import fr.candelaresi.serelina.ui.resources.reference_boys
 import fr.candelaresi.serelina.ui.resources.reference_girls
 import fr.candelaresi.serelina.ui.resources.tab_household
+import fr.candelaresi.serelina.ui.text.ofName
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.time.shortDate
@@ -107,6 +110,7 @@ private fun NameAndDate(child: MePerson, navigator: Navigator) = ListCard {
 /** Le sexe se change sur place : le choix est entier dans la ligne. */
 @Composable
 private fun SexOfChild(child: MePerson, form: ProfileForm) {
+    OwnsSending(form)
     val mine = form.sentFor == child.id
     val sex = form.sent?.sex?.takeIf { mine && form.sending }?.let { code -> ChildSex.entries.find { it.code == code } } ?: child.childSex
     GroupName(stringResource(Res.string.child_sex), Modifier.padding(start = Space.xs))
@@ -154,5 +158,6 @@ private fun RemoveRow(child: MePerson, navigator: Navigator) = ListCard {
         if (child.isExpected) stringResource(Res.string.profile_remove_expected) else stringResource(Res.string.profile_remove, ofName(nameOf(child))),
         icon = Res.drawable.ic_trash_2,
         destructive = !child.isExpected,
+        chevron = false,
     ) { navigator.openPanel(Panel.RemoveChild(child.id)) }
 }

@@ -27,7 +27,7 @@
     <string name="stock_last_day">no.\u00A0%1$d: last day to use it</string>
     <string name="stock_until">no.\u00A0%1$d: use by %2$s</string>
     <string name="stock_thaw">Thaw some milk</string>
-    <string name="stock_bags">In the freezer · closest use-by date first</string>
+    <string name="stock_bags">In the freezer · most urgent first</string>
     <string name="stock_frozen_on">frozen %1$s</string>
     <string name="stock_day_last">last day</string>
     <string name="stock_empty_title">No bags in the freezer</string>
@@ -76,7 +76,6 @@
     <string name="thaw_confirm">Thaw %1$s</string>
     <string name="thaw_confirm_all">Thaw the whole stock</string>
     <string name="thaw_reference">no.\u00A0%1$d</string>
-    <string name="thaw_and">%1$s and %2$s</string>
     <string name="thaw_moved">One of these bags is no longer in the freezer. Please choose again.</string>
     <!-- Décongelées (H5.12). -->
     <string name="thawed_title_one">Thawed</string>

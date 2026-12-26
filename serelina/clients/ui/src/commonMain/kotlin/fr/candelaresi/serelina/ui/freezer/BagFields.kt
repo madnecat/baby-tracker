@@ -22,7 +22,6 @@ import fr.candelaresi.serelina.ui.components.RecentDayChips
 import fr.candelaresi.serelina.ui.components.Stepper
 import fr.candelaresi.serelina.ui.components.TextField
 import fr.candelaresi.serelina.ui.components.Typing
-import fr.candelaresi.serelina.ui.freezer.stock.expiry
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.bag_change
 import fr.candelaresi.serelina.ui.resources.bag_expires_on

@@ -21,7 +21,6 @@ import fr.candelaresi.serelina.ui.freezer.ExpiryWheel
 import fr.candelaresi.serelina.ui.freezer.NoteField
 import fr.candelaresi.serelina.ui.freezer.ReferenceStepper
 import fr.candelaresi.serelina.ui.freezer.firstFrozenOn
-import fr.candelaresi.serelina.ui.growth.measureDay
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.bag_frozen_on
 import fr.candelaresi.serelina.ui.resources.bag_note
@@ -30,6 +29,7 @@ import fr.candelaresi.serelina.ui.resources.bag_reference
 import fr.candelaresi.serelina.ui.resources.bag_reference_max
 import fr.candelaresi.serelina.ui.resources.bag_until_label
 import fr.candelaresi.serelina.ui.theme.Space
+import fr.candelaresi.serelina.ui.time.dayText
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -44,7 +44,7 @@ internal fun BagRows(bag: BagDraft, reference: Int, next: Int, today: LocalDate,
 
     @Composable
     fun Row(row: BagRow, label: String, value: String, setting: @Composable () -> Unit) {
-        ListRow(label, value = value, divider = open != row && row != BagRow.Note) { open = row.takeIf { it != open } }
+        ListRow(label, value = value, divider = open != row && row != BagRow.Note, expanded = open == row) { open = row.takeIf { it != open } }
         Appearing(Unit.takeIf { open == row }) {
             Column {
                 Column(Modifier.padding(vertical = Space.m), Arrangement.spacedBy(Space.m)) { setting() }
@@ -59,11 +59,11 @@ internal fun BagRows(bag: BagDraft, reference: Int, next: Int, today: LocalDate,
             CardLabel(stringResource(Res.string.bag_reference_max, BagDraft.references(next).last))
         }
         val frozenOn = stringResource(Res.string.bag_frozen_on)
-        Row(BagRow.FrozenOn, frozenOn, measureDay(bag.frozenOn, today)) {
+        Row(BagRow.FrozenOn, frozenOn, dayText(bag.frozenOn, today)) {
             // Une vieille poche garde sa date, même si la roue d'une nouvelle ne remonte pas si loin.
             DayWheel(bag.frozenOn, minOf(bag.frozenOn, firstFrozenOn(today))..today, frozenOn) { onChange(bag.frozenOn(it, true, today)) }
         }
-        Row(BagRow.Expiry, stringResource(Res.string.bag_until_label), measureDay(bag.expiry, today)) { ExpiryWheel(bag, today, onChange) }
+        Row(BagRow.Expiry, stringResource(Res.string.bag_until_label), dayText(bag.expiry, today)) { ExpiryWheel(bag, today, onChange) }
         Row(BagRow.Note, stringResource(Res.string.bag_note), note.text.toString().ifBlank { stringResource(Res.string.bag_optional) }) { NoteField(note) }
     }
 }

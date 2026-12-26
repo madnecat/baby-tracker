@@ -20,7 +20,6 @@ import fr.candelaresi.serelina.ui.today.TodayPerson
 import fr.candelaresi.serelina.ui.today.TodayScreen
 import fr.candelaresi.serelina.ui.today.TodayState
 import fr.candelaresi.serelina.ui.trends.TrendKind
-import fr.candelaresi.serelina.ui.trends.Trends
 import fr.candelaresi.serelina.ui.trends.TrendsScreen
 
 /** Le premier écran de chaque onglet. [today] : la réponse à montrer, de jour ou de nuit. */

@@ -159,6 +159,8 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - (C-209) Avec assez de largeur, l'historique passe à droite des poches. « Tout l'historique » se déplie sur place.
 - (C-209) « Décongeler du lait » part du dernier biberon de la personne affichée, sinon de 120 ml, et le dit. À côté de la liste, les poches de l'option choisie y sont mises en évidence.
 - (C-209) La feuille d'une poche ouvre un réglage à la fois. Changer la congélation déplace la date limite, sauf si elle a été choisie à la main. Tant que rien n'est changé, le bouton principal est « Décongeler cette poche » ; ensuite, « Enregistrer ». Une poche partie entre-temps : « Cette poche n'est plus au congélateur ».
+- (C-209) Une ligne qui se déplie sur place a un chevron vers le bas, puis vers le haut ; vers la droite, il mène ailleurs. Sur une grande fenêtre, la poche ouverte à côté est marquée dans la liste.
+- (C-209) Corriger une poche n'envoie que ce qui a changé : deux parents ne s'écrasent pas.
 
 ## Tendances
 

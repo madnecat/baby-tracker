@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,8 +41,8 @@ import fr.candelaresi.serelina.ui.components.VolumeStepper
 import fr.candelaresi.serelina.ui.components.insetSurface
 import fr.candelaresi.serelina.ui.flow.OnDone
 import fr.candelaresi.serelina.ui.flow.OwnsSending
-import fr.candelaresi.serelina.ui.household.ofName
 import fr.candelaresi.serelina.ui.loading.NothingYet
+import fr.candelaresi.serelina.ui.loading.RefusedNote
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_circle_alert
 import fr.candelaresi.serelina.ui.resources.ic_info
@@ -59,6 +60,7 @@ import fr.candelaresi.serelina.ui.resources.thaw_suggested
 import fr.candelaresi.serelina.ui.resources.thaw_total_exact
 import fr.candelaresi.serelina.ui.resources.thaw_total_more
 import fr.candelaresi.serelina.ui.resources.thaw_whole_bags
+import fr.candelaresi.serelina.ui.text.ofName
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Sizes
@@ -90,7 +92,7 @@ internal fun ThawSheet(start: ThawStart, session: FreezerSession, onThawed: (Lis
     val (plan, problem) = rememberPlan(target, session.reader)
     var index by rememberSaveable { mutableIntStateOf(0) }
     val option = plan?.options?.getOrNull(index) ?: plan?.options?.firstOrNull()
-    ShowsChosen(form, option)
+    ShowsChosen(session.highlighted, option)
 
     val size = stringResource(Res.string.thaw_size)
     Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
@@ -109,7 +111,8 @@ internal fun ThawSheet(start: ThawStart, session: FreezerSession, onThawed: (Lis
         }
     }
     InfoNote(stringResource(Res.string.thaw_whole_bags), icon = Res.drawable.ic_info)
-    StockProblemNote(form.problem ?: problem)
+    RefusedNote(problem, session.reader::retry)
+    StockProblemNote(form.problem)
     PrimaryButton(
         if (plan.enough) stringResource(Res.string.thaw_confirm, referencesText(option.bags.map { it.reference })) else stringResource(Res.string.thaw_confirm_all),
         { form.thaw(option.bags.map { it.id }) },
@@ -136,9 +139,9 @@ private fun rememberPlan(target: Int, reader: FreezerReader): Pair<ThawPlanRespo
 
 /** Sur une grande fenêtre, les poches choisies ressortent dans la liste, à gauche (planche H10.7). */
 @Composable
-private fun ShowsChosen(form: Thawing, option: ThawOptionResponse?) {
-    LaunchedEffect(option) { form.chosen = option?.bags.orEmpty().map { it.id }.toSet() }
-    DisposableEffect(Unit) { onDispose { form.chosen = emptySet() } }
+private fun ShowsChosen(highlighted: MutableState<Set<String>>, option: ThawOptionResponse?) {
+    LaunchedEffect(option) { highlighted.value = option?.bags.orEmpty().map { it.id }.toSet() }
+    DisposableEffect(Unit) { onDispose { highlighted.value = emptySet() } }
 }
 
 /** Des poches entières à sortir ensemble, ce qu'elles donnent, et ce qu'elles laissent se perdre. */

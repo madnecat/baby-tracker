@@ -61,4 +61,6 @@
     <string name="volume_oz">%1$s\u00A0oz</string>
     <string name="temperature_c">%1$s\u00A0°C</string>
     <string name="temperature_f">%1$s\u00A0°F</string>
+    <!-- « Léa, Tom et Zoé », « n°3 et n°4 ». -->
+    <string name="list_and">%1$s et %2$s</string>
 </resources>

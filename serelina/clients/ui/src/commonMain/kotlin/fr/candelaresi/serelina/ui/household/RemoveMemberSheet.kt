@@ -9,6 +9,8 @@ import fr.candelaresi.serelina.ui.components.AlertButton
 import fr.candelaresi.serelina.ui.components.InfoNote
 import fr.candelaresi.serelina.ui.components.SecondaryButton
 import fr.candelaresi.serelina.ui.flow.NotSavedNote
+import fr.candelaresi.serelina.ui.flow.OnDone
+import fr.candelaresi.serelina.ui.flow.OwnsSending
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_info
 import fr.candelaresi.serelina.ui.resources.log_cancel
@@ -24,6 +26,8 @@ import org.jetbrains.compose.resources.stringResource
 /** « Retirer Nounou ? » (planche H5.6), ou « Quitter le foyer ? » (planche H5.14). [onInvite] : le dernier parent doit d'abord en inviter un autre. */
 @Composable
 internal fun RemoveMemberSheet(member: HouseholdMember, form: MemberRemoval, me: Boolean, onlyParent: Boolean, onInvite: () -> Unit, close: () -> Unit) {
+    OwnsSending(form)
+    OnDone(form) { close() }
     // L'autre parent vient de partir.
     if (me && onlyParent) return OnlyParent(onInvite)
     Text(stringResource(if (me) Res.string.member_quit_text else Res.string.member_remove_text), style = Serelina.type.body)

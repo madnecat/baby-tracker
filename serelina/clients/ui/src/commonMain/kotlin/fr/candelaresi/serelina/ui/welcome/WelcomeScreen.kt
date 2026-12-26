@@ -32,7 +32,6 @@ import fr.candelaresi.serelina.ui.components.SecondaryButton
 import fr.candelaresi.serelina.ui.components.TextAction
 import fr.candelaresi.serelina.ui.flow.BRAND_SHARE
 import fr.candelaresi.serelina.ui.flow.BrandMark
-import fr.candelaresi.serelina.ui.flow.FormWidth
 import fr.candelaresi.serelina.ui.navigation.WindowClass
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_qr_code
@@ -44,6 +43,7 @@ import fr.candelaresi.serelina.ui.resources.welcome_tagline
 import fr.candelaresi.serelina.ui.theme.BrandColors
 import fr.candelaresi.serelina.ui.theme.BrandColors.Cream
 import fr.candelaresi.serelina.ui.theme.BrandColors.Indigo
+import fr.candelaresi.serelina.ui.theme.FormWidth
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 import fr.candelaresi.serelina.ui.theme.Sizes

@@ -27,7 +27,7 @@
     <string name="stock_last_day">n°%1$d : dernier jour pour la donner</string>
     <string name="stock_until">n°%1$d : à donner jusqu’au %2$s</string>
     <string name="stock_thaw">Décongeler du lait</string>
-    <string name="stock_bags">Au congélateur · la plus proche de sa date en premier</string>
+    <string name="stock_bags">Au congélateur · la plus urgente d’abord</string>
     <string name="stock_frozen_on">congelée le %1$s</string>
     <string name="stock_day_last">dernier jour</string>
     <string name="stock_empty_title">Aucune poche au congélateur</string>
@@ -76,7 +76,6 @@
     <string name="thaw_confirm">Décongeler %1$s</string>
     <string name="thaw_confirm_all">Décongeler tout le stock</string>
     <string name="thaw_reference">n°%1$d</string>
-    <string name="thaw_and">%1$s et %2$s</string>
     <string name="thaw_moved">Une de ces poches n’est plus au congélateur. Choisir à nouveau.</string>
     <!-- Décongelées (H5.12). -->
     <string name="thawed_title_one">Décongelée</string>

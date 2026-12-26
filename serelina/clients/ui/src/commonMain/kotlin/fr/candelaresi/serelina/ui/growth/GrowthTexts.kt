@@ -10,13 +10,10 @@ import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.growth_head_value
 import fr.candelaresi.serelina.ui.resources.growth_latest
 import fr.candelaresi.serelina.ui.resources.growth_none
-import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
-import fr.candelaresi.serelina.ui.time.dayAndMonth
-import fr.candelaresi.serelina.ui.time.shortDate
+import fr.candelaresi.serelina.ui.time.dayText
 import fr.candelaresi.serelina.ui.trends.Headline
 import fr.candelaresi.serelina.ui.units.lengthText
 import fr.candelaresi.serelina.ui.units.weightText
-import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
 /** « 5,9 kg · 60 cm · tête 40 cm » : tout ce qui a été mesuré ce jour-là. */
@@ -26,10 +23,6 @@ internal fun valuesText(measurement: GrowthMeasurementResponse): String = listOf
     measurement.lengthMm?.let { lengthText(it) },
     measurement.headCircumferenceMm?.let { stringResource(Res.string.growth_head_value, lengthText(it)) },
 ).joinToString(SEPARATOR)
-
-/** « 2 déc. », et l'année quand ce n'est pas celle-ci. */
-@Composable
-internal fun measureDay(date: LocalDate, today: LocalDate = LocalHouseholdClock.current.today()): String = if (date.year == today.year) dayAndMonth(date) else shortDate(date)
 
 /** Le chiffre de la croissance dans la liste des Tendances. */
 @Composable
@@ -48,5 +41,5 @@ internal fun latestHeadline(growth: GrowthResponse): Headline {
         val text = measureText(kind, kind.of(measurement)!!)
         if (kind == MeasureKind.Head) stringResource(Res.string.growth_head_value, text) else text
     }
-    return Headline(values.joinToString(SEPARATOR), stringResource(Res.string.growth_latest, measureDay(latest.maxOf { it.second.date })))
+    return Headline(values.joinToString(SEPARATOR), stringResource(Res.string.growth_latest, dayText(latest.maxOf { it.second.date })))
 }

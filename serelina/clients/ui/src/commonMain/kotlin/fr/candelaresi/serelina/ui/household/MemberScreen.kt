@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.candelaresi.serelina.contract.HouseholdMember
+import fr.candelaresi.serelina.contract.HouseholdResponse
 import fr.candelaresi.serelina.ui.components.Avatar
 import fr.candelaresi.serelina.ui.components.AvatarSize
 import fr.candelaresi.serelina.ui.components.InfoNote
@@ -20,7 +21,6 @@ import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.ListRow
 import fr.candelaresi.serelina.ui.components.SecondaryButton
 import fr.candelaresi.serelina.ui.event.SEPARATOR
-import fr.candelaresi.serelina.ui.growth.measureDay
 import fr.candelaresi.serelina.ui.loading.NothingYet
 import fr.candelaresi.serelina.ui.main.People
 import fr.candelaresi.serelina.ui.navigation.AppScreen
@@ -50,6 +50,7 @@ import fr.candelaresi.serelina.ui.resources.tab_household
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
+import fr.candelaresi.serelina.ui.time.dayText
 import kotlin.time.Instant
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -71,10 +72,11 @@ internal fun MemberScreen(accountId: String, navigator: Navigator, people: Peopl
             MemberHeader(member, me = accountId == people.accountId)
             ListCard { ListRow(stringResource(Res.string.invite_role), value = roleText(member.role)) }
             if (accountId != people.accountId) InfoNote(stringResource(Res.string.member_role_note), icon = Res.drawable.ic_info)
+            val stuck = accountId == people.accountId && household.hasOnlyOneParent
+            if (stuck) OnlyParent { navigator.open(Screen.Invite) }
             if (member.isParent) people.parents.find { it.accountId == accountId }?.let { FeaturesRow(it, navigator) }
             else ListCard { ListRow(stringResource(Res.string.member_caregiver_sees), detail = stringResource(Res.string.member_caregiver_detail), icon = Res.drawable.ic_eye) }
-            if (accountId == people.accountId && household.members.count { it.isParent } == 1) OnlyParent { navigator.open(Screen.Invite) }
-            else ListCard {
+            if (!stuck) ListCard {
                 ListRow(
                     stringResource(if (accountId == people.accountId) Res.string.member_quit else Res.string.member_remove),
                     icon = Res.drawable.ic_user_minus,
@@ -86,6 +88,9 @@ internal fun MemberScreen(accountId: String, navigator: Navigator, people: Peopl
 }
 
 internal val HouseholdMember.isParent get() = role == InviteRole.Parent.code
+
+/** Un foyer garde toujours un parent : le dernier ne peut pas partir. */
+internal val HouseholdResponse.hasOnlyOneParent get() = members.count { it.isParent } == 1
 
 @Composable
 private fun MemberHeader(member: HouseholdMember, me: Boolean) = Column(
@@ -99,7 +104,7 @@ private fun MemberHeader(member: HouseholdMember, me: Boolean) = Column(
     Text(
         listOfNotNull(
             stringResource(Res.string.people_you).takeIf { me },
-            stringResource(Res.string.member_since, measureDay(joined)),
+            stringResource(Res.string.member_since, dayText(joined)),
             pluralStringResource(Res.plurals.member_entries, member.entryCount, member.entryCount),
         ).joinToString(SEPARATOR),
         color = Serelina.colors.text2,

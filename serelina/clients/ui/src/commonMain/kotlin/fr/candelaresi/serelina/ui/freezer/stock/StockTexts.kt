@@ -11,7 +11,6 @@ import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.api.refusal
 import fr.candelaresi.serelina.ui.components.InfoNote
 import fr.candelaresi.serelina.ui.flow.NotSavedNote
-import fr.candelaresi.serelina.ui.growth.measureDay
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.age_days
 import fr.candelaresi.serelina.ui.resources.age_months
@@ -22,11 +21,12 @@ import fr.candelaresi.serelina.ui.resources.history_thawed_at
 import fr.candelaresi.serelina.ui.resources.history_thawed_on
 import fr.candelaresi.serelina.ui.resources.ic_circle_alert
 import fr.candelaresi.serelina.ui.resources.stock_day_last
-import fr.candelaresi.serelina.ui.resources.thaw_and
 import fr.candelaresi.serelina.ui.resources.thaw_moved
 import fr.candelaresi.serelina.ui.resources.thaw_reference
 import fr.candelaresi.serelina.ui.resources.thawed_too_late
+import fr.candelaresi.serelina.ui.text.listText
 import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
+import fr.candelaresi.serelina.ui.time.dayText
 import fr.candelaresi.serelina.ui.time.listTime
 import kotlin.math.roundToInt
 import kotlin.time.Instant
@@ -60,18 +60,15 @@ internal fun historyText(bag: FreezerBagResponse, today: LocalDate): String {
     val day = at?.let { LocalHouseholdClock.current.local(it).date }
     return when {
         bag.status == USED && at != null && day == today -> stringResource(Res.string.history_thawed_at, listTime(at))
-        bag.status == USED && day != null -> stringResource(Res.string.history_thawed_on, measureDay(day, today))
-        bag.status == DISCARDED -> if (day == null) stringResource(Res.string.history_discarded) else stringResource(Res.string.history_discarded_on, measureDay(day, today))
-        else -> stringResource(Res.string.history_expired_on, measureDay(bag.expiry, today))
+        bag.status == USED && day != null -> stringResource(Res.string.history_thawed_on, dayText(day, today))
+        bag.status == DISCARDED -> if (day == null) stringResource(Res.string.history_discarded) else stringResource(Res.string.history_discarded_on, dayText(day, today))
+        else -> stringResource(Res.string.history_expired_on, dayText(bag.expiry, today))
     }
 }
 
 /** « n°3 et n°4 », « n°3, n°4 et n°5 ». */
 @Composable
-internal fun referencesText(references: List<Int>): String {
-    val names = references.map { stringResource(Res.string.thaw_reference, it) }
-    return if (names.size < 2) names.firstOrNull().orEmpty() else stringResource(Res.string.thaw_and, names.dropLast(1).joinToString(", "), names.last())
-}
+internal fun referencesText(references: List<Int>): String = listText(references.map { stringResource(Res.string.thaw_reference, it) })
 
 /** Les refus propres au congélateur ; `null` : un échec ordinaire. */
 @Composable

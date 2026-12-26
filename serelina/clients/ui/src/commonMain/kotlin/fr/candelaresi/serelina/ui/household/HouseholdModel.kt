@@ -2,14 +2,9 @@ package fr.candelaresi.serelina.ui.household
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.contract.HouseholdResponse
 import fr.candelaresi.serelina.contract.LiveKind
-import fr.candelaresi.serelina.ui.api.ApiResult
 import fr.candelaresi.serelina.ui.api.SerelinaApi
-import fr.candelaresi.serelina.ui.api.problem
-import fr.candelaresi.serelina.ui.api.refusal
-import fr.candelaresi.serelina.ui.flow.FormModel
 import fr.candelaresi.serelina.ui.live.LiveAnswers
 import fr.candelaresi.serelina.ui.live.LiveUpdates
 import fr.candelaresi.serelina.ui.live.Resource
@@ -26,18 +21,5 @@ internal class HouseholdModel(private val api: SerelinaApi, live: LiveUpdates, p
     /** Après un changement : attend la nouvelle liste. */
     suspend fun refresh() {
         answers.refresh()
-    }
-}
-
-/** [onDone] : relit la liste. */
-internal class InvitationCancelModel(private val api: SerelinaApi, private val householdId: String, private val onDone: suspend () -> Unit) :
-    FormModel<String>(), InvitationCancel {
-    override fun cancel(invitationId: String) = send {
-        val result = api.cancelInvitation(householdId, invitationId)
-        // Déjà utilisée, annulée ou expirée : la liste relue le montre.
-        if (result is ApiResult.Success || result.problem.refusal == ErrorCode.NOT_FOUND) {
-            onDone()
-            ApiResult.Success(invitationId)
-        } else ApiResult.Failure(result.problem!!)
     }
 }

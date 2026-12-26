@@ -41,12 +41,13 @@ class HouseholdModelsTest : ModelTest() {
     }
 
     @Test
-    fun quitter_soi_meme_se_retient_avant_de_relire_le_compte() = runTest {
+    fun quitter_soi_meme_ne_relit_pas_la_liste_de_l_ancien_foyer() = runTest {
         val model = removal(FakeServer { json("", HttpStatusCode.NoContent) })
         model.remove("moi")
         await { !model.sending }
+        assertNotNull(model.done)
         assertEquals(1, quits)
-        assertEquals(1, reads)
+        assertEquals(0, reads)
     }
 
     /** L'autre parent est parti entre-temps : la liste relue montre pourquoi c'est refusé. */
@@ -97,6 +98,8 @@ class HouseholdModelsTest : ModelTest() {
         awaitIdle(model, loops = 0)
         assertFalse(model.isOn(lea, "diapers"))
         assertNull(model.problem)
+        // Le compte relu plus tard fait foi : l'autre parent a pu la rallumer.
+        assertTrue(model.isOn(lea.copy(), "diapers"))
     }
 
     @Test

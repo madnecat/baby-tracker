@@ -35,7 +35,6 @@ import fr.candelaresi.serelina.ui.event.SEPARATOR
 import fr.candelaresi.serelina.ui.flow.NotSavedNote
 import fr.candelaresi.serelina.ui.flow.OnDone
 import fr.candelaresi.serelina.ui.flow.OwnsSending
-import fr.candelaresi.serelina.ui.freezer.stock.expiry
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.age_months
 import fr.candelaresi.serelina.ui.resources.bag_another

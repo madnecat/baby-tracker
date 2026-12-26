@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -66,4 +68,12 @@ internal fun NotSavedSheet(form: String, unsure: Boolean, onAgain: () -> Unit, c
     Text(stringResource(if (unsure) Res.string.not_saved_unsure else Res.string.not_saved_refused, form), style = Serelina.type.body)
     PrimaryButton(stringResource(Res.string.not_saved_again), onAgain, Modifier.fillMaxWidth())
     TextAction(stringResource(Res.string.action_close), close, Modifier.fillMaxWidth())
+}
+
+/** La dernière valeur connue de [key] : ce qui vient de disparaître reste affiché le temps d'en sortir. */
+@Composable
+internal fun <T : Any> rememberLast(key: Any, value: T?): T? {
+    val last = remember(key) { mutableStateOf(value) }
+    if (value != null) last.value = value
+    return last.value
 }

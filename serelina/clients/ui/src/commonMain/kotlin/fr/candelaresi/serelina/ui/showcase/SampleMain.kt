@@ -18,7 +18,6 @@ import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
 import fr.candelaresi.serelina.ui.provisional.DemoChoice
 import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
-import fr.candelaresi.serelina.ui.theme.BrandColors.Night
 import fr.candelaresi.serelina.ui.theme.ThemeMode
 import fr.candelaresi.serelina.ui.time.HouseholdClock
 import fr.candelaresi.serelina.ui.time.timeZones

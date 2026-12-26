@@ -31,7 +31,6 @@ import fr.candelaresi.serelina.ui.medication.QuickDose
 import fr.candelaresi.serelina.ui.medication.doses
 import fr.candelaresi.serelina.ui.time.HouseholdClock
 import fr.candelaresi.serelina.ui.today.TodayState
-import fr.candelaresi.serelina.ui.trends.TrendKind.Sleep
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes

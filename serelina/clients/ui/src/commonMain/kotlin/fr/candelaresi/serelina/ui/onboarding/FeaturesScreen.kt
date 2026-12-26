@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import fr.candelaresi.serelina.ui.child.PersonFeature
 import fr.candelaresi.serelina.ui.components.APPEAR_MILLIS
 import fr.candelaresi.serelina.ui.components.GroupName
 import fr.candelaresi.serelina.ui.components.ListCard
@@ -32,15 +33,8 @@ import fr.candelaresi.serelina.ui.flow.OnDone
 import fr.candelaresi.serelina.ui.flow.ProblemNote
 import fr.candelaresi.serelina.ui.flow.flowProblemText
 import fr.candelaresi.serelina.ui.resources.Res
-import fr.candelaresi.serelina.ui.resources.feature_bottle
-import fr.candelaresi.serelina.ui.resources.feature_breastfeeding
 import fr.candelaresi.serelina.ui.resources.feature_contractions
 import fr.candelaresi.serelina.ui.resources.feature_contractions_detail
-import fr.candelaresi.serelina.ui.resources.feature_diapers
-import fr.candelaresi.serelina.ui.resources.feature_growth
-import fr.candelaresi.serelina.ui.resources.feature_medication
-import fr.candelaresi.serelina.ui.resources.feature_outings
-import fr.candelaresi.serelina.ui.resources.feature_sleep
 import fr.candelaresi.serelina.ui.resources.features_essentials
 import fr.candelaresi.serelina.ui.resources.features_from_birth
 import fr.candelaresi.serelina.ui.resources.features_intro
@@ -117,20 +111,7 @@ internal fun FeaturesScreen(model: FeaturesModel, firstSteps: Boolean, onBack: (
 private class Tracked(val key: String, val name: String, val detail: String? = null)
 
 @Composable
-private fun feature(code: String) = Tracked(
-    code,
-    stringResource(
-        when (code) {
-            "breastfeeding" -> Res.string.feature_breastfeeding
-            "bottle" -> Res.string.feature_bottle
-            "diapers" -> Res.string.feature_diapers
-            "sleep" -> Res.string.feature_sleep
-            "medication_temperature" -> Res.string.feature_medication
-            "outings" -> Res.string.feature_outings
-            else -> Res.string.feature_growth
-        },
-    ),
-)
+private fun feature(code: String) = Tracked(code, stringResource(PersonFeature.of(code).label))
 
 @Composable
 private fun TrackedGroup(title: String, rows: List<Tracked>, chosen: List<String>, onToggle: (String, Boolean) -> Unit) = Column(

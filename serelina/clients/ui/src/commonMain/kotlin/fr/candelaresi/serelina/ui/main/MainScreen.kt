@@ -30,13 +30,11 @@ import fr.candelaresi.serelina.ui.opening.UpdatingNote
 import fr.candelaresi.serelina.ui.opening.rememberNightPassage
 import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
 import fr.candelaresi.serelina.ui.provisional.SettingsScreen
-import fr.candelaresi.serelina.ui.theme.BrandColors.Night
 import fr.candelaresi.serelina.ui.theme.ThemeMode
 import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
 import fr.candelaresi.serelina.ui.today.EditCardsScreen
 import fr.candelaresi.serelina.ui.today.TodayActions
 import fr.candelaresi.serelina.ui.today.isBusy
-import fr.candelaresi.serelina.ui.trends.TrendKind.Growth
 import fr.candelaresi.serelina.ui.trends.customize.CustomizeScreen
 import fr.candelaresi.serelina.ui.trends.detail.TrendChartScreen
 import fr.candelaresi.serelina.ui.units.LocalUnits
@@ -97,7 +95,7 @@ internal fun MainScreen(
                     }
                     is Screen.Member -> MemberScreen(screen.accountId, navigator, data.people, data.household)
                     is Screen.Features -> FeaturesListScreen(screen.personId, navigator, data.people, data.household.features)
-                    Screen.Invite -> InviteMemberScreen(navigator, data.household.inviting(), actions.device, data.people.myName)
+                    Screen.Invite -> InviteMemberScreen(navigator, data.household.inviting(), data.household, actions.device, data.people.myName)
                     Screen.Freezer -> FreezerScreen(navigator, data.freezer)
                     Screen.Settings -> SettingsScreen(settings, navigator)
                 }

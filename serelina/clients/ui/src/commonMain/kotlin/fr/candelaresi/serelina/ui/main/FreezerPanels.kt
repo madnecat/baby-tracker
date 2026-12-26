@@ -44,7 +44,7 @@ internal class FreezerPanels(private val navigator: Navigator, private val data:
     @Composable
     fun Content(panel: Panel, close: () -> Unit) = when (panel) {
         Panel.Thaw -> ThawSheet(ThawStart(data.today.today?.quickEntry?.lastBottleMl, nameOf(data.person)), session, ::showThawed)
-        is Panel.Thawed -> ThawedSheet(panel.bagIds, panel.references, session.undo, close)
+        is Panel.Thawed -> ThawedSheet(panel.bagIds, panel.references, session, close)
         is Panel.Bag -> BagSheet(panel.bagId, session, canManage = data.hasTabs, ::showThawed, onDiscard = { navigator.openPanel(Panel.DiscardBag(panel.bagId)) }, close)
         is Panel.DiscardBag -> DiscardBagSheet(panel.bagId, session, close)
         else -> Unit

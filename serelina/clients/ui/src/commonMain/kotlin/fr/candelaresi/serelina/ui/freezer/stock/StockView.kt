@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,22 +22,24 @@ import fr.candelaresi.serelina.contract.FreezerBagResponse
 import fr.candelaresi.serelina.contract.FreezerResponse
 import fr.candelaresi.serelina.ui.components.Card
 import fr.candelaresi.serelina.ui.components.CardLabel
+import fr.candelaresi.serelina.ui.components.EmptyMessage
 import fr.candelaresi.serelina.ui.components.GroupName
 import fr.candelaresi.serelina.ui.components.ListCard
 import fr.candelaresi.serelina.ui.components.ListRow
 import fr.candelaresi.serelina.ui.components.PrimaryButton
 import fr.candelaresi.serelina.ui.components.RowMark
-import fr.candelaresi.serelina.ui.growth.measureDay
 import fr.candelaresi.serelina.ui.loading.NothingYet
 import fr.candelaresi.serelina.ui.loading.RefusedNote
 import fr.candelaresi.serelina.ui.navigation.AppScreen
 import fr.candelaresi.serelina.ui.navigation.BackLink
 import fr.candelaresi.serelina.ui.navigation.DETAIL_WEIGHT
+import fr.candelaresi.serelina.ui.navigation.LocalScreenContext
 import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.navigation.Panel
 import fr.candelaresi.serelina.ui.navigation.Screen
 import fr.candelaresi.serelina.ui.navigation.ScrollingColumn
-import fr.candelaresi.serelina.ui.nochild.EmptyMessage
+import fr.candelaresi.serelina.ui.navigation.WindowClass
+import fr.candelaresi.serelina.ui.nochild.FullHeight
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.freezer
 import fr.candelaresi.serelina.ui.resources.freezer_stock
@@ -55,6 +59,7 @@ import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.theme.tabular
 import fr.candelaresi.serelina.ui.time.dayAndMonth
+import fr.candelaresi.serelina.ui.time.dayText
 import fr.candelaresi.serelina.ui.units.volumeText
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.pluralStringResource
@@ -81,6 +86,16 @@ internal fun StockView(navigator: Navigator, session: FreezerSession, canManage:
     val wide = maxWidth >= SideBySide
     val beside = wide && !freezer?.history.isNullOrEmpty()
     val onFreeze = { navigator.openPanel(Panel.FreezeBag) }.takeIf { canManage }
+    // Sur téléphone, une feuille cache la liste : rien à y marquer.
+    val open = (navigator.panel as? Panel.Bag)?.bagId.takeIf { LocalScreenContext.current.window != WindowClass.Compact }
+    if (freezer != null && freezer.bags.isEmpty() && freezer.history.isEmpty()) return@BoxWithConstraints FullHeight { visible ->
+        Column(Modifier.heightIn(min = visible.height), Arrangement.SpaceBetween) {
+            top()
+            EmptyStock(onFreeze)
+            // Le message reste au milieu de ce que le sélecteur laisse.
+            Spacer(Modifier)
+        }
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(Space.l)) {
         ScrollingColumn(Modifier.weight(1f)) {
             top()
@@ -88,7 +103,7 @@ internal fun StockView(navigator: Navigator, session: FreezerSession, canManage:
             RefusedNote(answer.problem, session.reader::retry)
             if (freezer.bags.isEmpty()) EmptyStock(onFreeze) else {
                 StockSummary(freezer) { navigator.openPanel(Panel.Thaw) }
-                BagsCard(freezer, session.thawing.chosen) { navigator.openPanel(Panel.Bag(it.id)) }
+                BagsCard(freezer, session.highlighted.value, open) { navigator.openPanel(Panel.Bag(it.id)) }
             }
             if (!beside) HistoryCard(freezer, session.historyUndo)
         }
@@ -110,9 +125,9 @@ private fun StockSummary(freezer: FreezerResponse, onThaw: () -> Unit) = Card(Mo
     PrimaryButton(stringResource(Res.string.stock_thaw), onThaw, Modifier.fillMaxWidth().padding(top = Space.s))
 }
 
-/** Les poches, de la plus urgente à la moins. [chosen] : celles de l'option choisie dans « Décongeler du lait », ouvert à côté. */
+/** Les poches, de la plus urgente à la moins. [chosen] : celles de l'option choisie dans « Décongeler du lait », ouvert à côté ; [open] : celle dont la fiche l'est. */
 @Composable
-private fun BagsCard(freezer: FreezerResponse, chosen: Set<String>, onOpen: (FreezerBagResponse) -> Unit) {
+private fun BagsCard(freezer: FreezerResponse, chosen: Set<String>, open: String?, onOpen: (FreezerBagResponse) -> Unit) {
     val today = LocalDate.parse(freezer.today)
     GroupName(stringResource(Res.string.stock_bags), Modifier.padding(start = Space.xs, top = Space.s))
     ListCard {
@@ -120,9 +135,10 @@ private fun BagsCard(freezer: FreezerResponse, chosen: Set<String>, onOpen: (Fre
             val last = bag.expiresOn == freezer.today
             ListRow(
                 volumeText(bag.quantityMl),
-                detail = stringResource(Res.string.stock_frozen_on, measureDay(LocalDate.parse(bag.frozenOn), today)),
+                detail = stringResource(Res.string.stock_frozen_on, dayText(LocalDate.parse(bag.frozenOn), today)),
                 mark = { ReferenceMark(bag.reference, filled = bag.id in chosen) },
                 divider = index < freezer.bags.lastIndex,
+                selected = bag.id == open,
                 end = {
                     Text(
                         leftText(bag, today),
