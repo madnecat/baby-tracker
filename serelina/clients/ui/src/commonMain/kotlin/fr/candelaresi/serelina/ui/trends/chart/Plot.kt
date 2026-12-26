@@ -51,10 +51,10 @@ internal fun rememberPlotText(): PlotText {
     return remember(measurer, style) { PlotText(measurer, style) }
 }
 
-/** Un filet à cette hauteur, et sa valeur à gauche. */
-internal fun DrawScope.drawLevel(plot: Plot, value: Float, text: String, texts: PlotText, line: Color) {
+/** Un filet à cette hauteur, de [from] à [to], et sa valeur à gauche. */
+internal fun DrawScope.drawLevel(plot: Plot, value: Float, text: String, texts: PlotText, line: Color, from: Float = plot.left, to: Float = plot.end) {
     val y = plot.y(value)
-    drawLine(line, Offset(plot.left, y), Offset(plot.end, y), Sizes.hairline.toPx())
+    drawLine(line, Offset(from, y), Offset(to, y), Sizes.hairline.toPx())
     val label = texts.measurer.measure(text, texts.style)
     drawText(label, topLeft = Offset(0f, (y - label.size.height / 2).coerceIn(0f, size.height - label.size.height)))
 }

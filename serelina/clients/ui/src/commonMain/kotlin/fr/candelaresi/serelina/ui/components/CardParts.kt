@@ -55,12 +55,12 @@ internal fun CardTitle(text: String) = Text(text, style = Serelina.type.sheetTit
 /** Un compteur : son chiffre, et ce qu'il compte dessous. */
 internal class Counter(val value: String, val label: String)
 
-/** Trois compteurs, un par tiers de la largeur, comme la légende de la frise. [large] : le premier, un nombre seul, laisse de la place aux durées. */
+/** Trois compteurs, un par tiers de la largeur, comme la légende de la frise. [firstWeight] : moins de 1 quand le premier, un nombre seul, laisse de la place aux deux autres. */
 @Composable
-internal fun Counters(vararg counters: Counter, large: Boolean = false) =
+internal fun Counters(vararg counters: Counter, large: Boolean = false, firstWeight: Float = 1f) =
     Row(Modifier.fillMaxWidth().padding(top = Space.xs), Arrangement.spacedBy(Space.s)) {
         counters.forEachIndexed { index, counter ->
-            Column(Modifier.weight(if (large && index == 0) 0.8f else 1f).semantics(mergeDescendants = true) {}) {
+            Column(Modifier.weight(if (index == 0) firstWeight else 1f).semantics(mergeDescendants = true) {}) {
                 Text(counter.value, style = if (large) Serelina.type.sheetTitle else Serelina.type.figureSmall)
                 Text(counter.label, color = Serelina.colors.text2, style = Serelina.type.caption)
             }

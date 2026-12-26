@@ -3,6 +3,7 @@ package fr.candelaresi.serelina.ui.today
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,7 +25,6 @@ import fr.candelaresi.serelina.ui.components.Fading
 import fr.candelaresi.serelina.ui.components.Icon
 import fr.candelaresi.serelina.ui.components.ShownPerson
 import fr.candelaresi.serelina.ui.components.cardSurface
-import fr.candelaresi.serelina.ui.contraction.ContractionPad
 import fr.candelaresi.serelina.ui.contraction.Contractions
 import fr.candelaresi.serelina.ui.loading.NothingYet
 import fr.candelaresi.serelina.ui.loading.RefusedNote
@@ -88,7 +88,7 @@ internal fun TodayScreen(
 private fun DayScreen(person: TodayPerson, state: TodayState, now: Instant, actions: TodayActions, doors: TodayDoors, banner: @Composable () -> Unit) =
     AppScreen(stringResource(Res.string.tab_today), overline = todayOverline(person.reader(), now)) {
         Column(Modifier.fillMaxSize()) {
-            ScrollingColumn(Modifier.weight(1f)) {
+            val cards: @Composable ColumnScope.() -> Unit = {
                 if (person.caregiver != null) CaregiverTag(person.caregiver)
                 banner()
                 RefusedNote(state.refused ?: person.contractions?.refused)
@@ -97,7 +97,8 @@ private fun DayScreen(person: TodayPerson, state: TodayState, now: Instant, acti
                     if (shown.today == null) NothingYet(shown.problem, actions::retry) else DayCards(person, shown.today, now, actions, doors)
                 }
             }
-            if (person.contractions != null && state.today != null) ContractionPad(state.today, now, actions, person.contractions)
+            if (person.contractions == null) ScrollingColumn(Modifier.weight(1f), cards)
+            else WithContractionPad(state.today, now, actions, person.contractions, doors.onContractions, Modifier.weight(1f), cards)
             val firstDay = state.today?.let { TodayCard.FirstDay in TodayCard.shownIn(it) } ?: false
             if (LocalScreenContext.current.window == WindowClass.Compact && person.caregiver == null) {
                 Appearing(Unit.takeIf { firstDay }) { ArrowToLog() }
@@ -111,7 +112,8 @@ private fun DayCards(person: TodayPerson, today: TodayResponse, now: Instant, ac
     Arrangement.spacedBy(Space.m),
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = columnsFor(maxWidth)
+        // À côté du grand bouton, deux colonnes seraient trop étroites pour « Dernière heure ».
+        val columns = if (person.contractions != null) 1 else columnsFor(maxWidth)
         CardGrid(rememberShownCards(today), columns, stripInColumn = person.caregiver != null) {
             TodayCardContent(it, person.reader(), now, actions, doors)
         }

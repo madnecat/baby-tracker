@@ -21,24 +21,29 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.contract.ContractionSeriesDetailResponse
 import fr.candelaresi.serelina.ui.components.Card
+import fr.candelaresi.serelina.ui.components.CardHeader
+import fr.candelaresi.serelina.ui.components.CardLabel
+import fr.candelaresi.serelina.ui.components.CardLink
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.contractions_legend_gap
 import fr.candelaresi.serelina.ui.resources.contractions_legend_intensity
 import fr.candelaresi.serelina.ui.resources.contractions_legend_length
+import fr.candelaresi.serelina.ui.resources.contractions_since
 import fr.candelaresi.serelina.ui.resources.duration_minutes
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
+import fr.candelaresi.serelina.ui.time.durationText
 import fr.candelaresi.serelina.ui.time.listTime
 import fr.candelaresi.serelina.ui.trends.chart.Plot
 import fr.candelaresi.serelina.ui.trends.chart.drawCurve
+import fr.candelaresi.serelina.ui.trends.chart.drawLevel
 import fr.candelaresi.serelina.ui.trends.chart.rememberPlotText
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -54,26 +59,30 @@ private val Edge = 8.dp
 /** Un gros point ne sort pas du graphique. */
 private val Reach = 7.dp
 
-/** Le graphique d'une série (planche H8.5) : l'écart en courbe, la durée en barres. Aucun seuil. Sans deux écarts, il n'y a pas de courbe à montrer. */
+/**
+ * Le graphique d'une série (planche H8.5) : l'écart en courbe, la durée en barres. Aucun seuil. Sans deux écarts, il n'y a pas de
+ * courbe à montrer. [onOpen] : sur Aujourd'hui en large (planche 36.4), avec son titre, le résumé à la place de la légende, et un appui
+ * qui mène à la vue.
+ */
 @Composable
-internal fun SeriesChartCard(series: ContractionSeriesDetailResponse, now: Instant) {
+internal fun SeriesChartCard(series: ContractionSeriesDetailResponse, now: Instant, onOpen: (() -> Unit)? = null) {
     if (series.contractions.count { it.gapSeconds != null } < 2) return
-    Card(Modifier.fillMaxWidth()) {
-        val summary = summaryText(series.summary)
-        SeriesChart(series, now, Modifier.fillMaxWidth().semantics { contentDescription = summary })
+    Card(Modifier.fillMaxWidth(), onOpen) {
+        if (onOpen != null) CardHeader(stringResource(Res.string.contractions_since, listTime(series.summary.start))) { CardLink() }
+        SeriesChart(series, now, Modifier.fillMaxWidth())
         Spacer(Modifier.height(Space.xs))
-        SeriesLegend(intensities = series.contractions.any { it.intensity != null })
+        if (onOpen != null) CardLabel(summaryText(series.summary)) else SeriesLegend(intensities = series.contractions.any { it.intensity != null })
     }
 }
 
 @Composable
 private fun SeriesChart(series: ContractionSeriesDetailResponse, now: Instant, modifier: Modifier) {
     val contractions = series.contractions
-    val from = Instant.parse(series.summary.startedAt)
-    val to = maxOf(series.summary.endedAt?.let(Instant::parse) ?: now, Instant.parse(contractions.last().startedAt), from + 1.minutes)
+    val from = series.summary.start
+    val to = maxOf(series.summary.end ?: now, contractions.last().start, from + 1.minutes)
     val scale = remember(contractions) { GapScale(contractions.maxOf { it.gapSeconds ?: 0 }.seconds) }
     val texts = rememberPlotText()
-    val levels = scale.levels.map { it to stringResource(Res.string.duration_minutes, it.inWholeMinutes) }
+    val levels = scale.levels.map { it to if (it < 2.hours) stringResource(Res.string.duration_minutes, it.inWholeMinutes) else durationText(it) }
     val hours = hoursBetween(from, to).map { it to listTime(it) }
     val colors = Serelina.colors
     val background = Serelina.surface.background
@@ -84,26 +93,31 @@ private fun SeriesChart(series: ContractionSeriesDetailResponse, now: Instant, m
         fun x(time: Instant) = plot.x(((time - from) / (to - from)).toFloat())
 
         for ((level, text) in levels) {
-            val y = plot.y((level / scale.top).toFloat())
-            drawLine(colors.line, Offset(left - Reach.toPx(), y), Offset(size.width, y), Sizes.hairline.toPx())
-            val label = texts.measurer.measure(text, texts.style)
-            drawText(label, topLeft = Offset(0f, y - label.size.height / 2))
+            drawLevel(plot, (level / scale.top).toFloat(), text, texts, colors.line, from = left - Reach.toPx(), to = size.width)
         }
-        val points = contractions.filter { it.gapSeconds != null }.map { Offset(x(Instant.parse(it.startedAt)), plot.y((it.gapSeconds!!.seconds / scale.top).toFloat())) to Intensity.of(it.intensity) }
-        drawCurve(points.map { it.first }, colors.data.other, 2.dp)
-        points.forEach { (point, intensity) -> drawIntensity(point, intensity, colors.data.other, background) }
-
+        drawGaps(contractions.mapNotNull { one -> one.gapSeconds?.let { Offset(x(one.start), plot.y((it.seconds / scale.top).toFloat())) to one.intensity } }, colors.data.other, background)
         val base = GapsHeight.toPx() + LengthsHeight.toPx()
         drawLine(colors.text3, Offset(left - Reach.toPx(), base), Offset(size.width, base), Sizes.hairline.toPx())
-        val longest = contractions.maxOf { it.durationSeconds ?: 0 }.coerceAtLeast(1)
-        contractions.forEach {
-            val height = (it.durationSeconds ?: return@forEach).toFloat() / longest * (LengthsHeight - Space.s).toPx()
-            drawRoundRect(colors.text3, Offset(x(Instant.parse(it.startedAt)) - BarWidth.toPx() / 2, base - height), Size(BarWidth.toPx(), height), CornerRadius(2.dp.toPx()))
-        }
+        drawLengths(contractions.mapNotNull { one -> one.durationSeconds?.let { x(one.start) to it } }, base, colors.text3)
         for ((hour, text) in hours) {
             val label = texts.measurer.measure(text, texts.style)
             drawText(label, topLeft = Offset((x(hour) - label.size.width / 2).coerceIn(0f, size.width - label.size.width), base + Space.xs.toPx()))
         }
+    }
+}
+
+/** L'écart de chaque contraction, et son intensité. */
+private fun DrawScope.drawGaps(points: List<Pair<Offset, String?>>, color: Color, background: Color) {
+    drawCurve(points.map { it.first }, color, 2.dp)
+    points.forEach { (point, intensity) -> drawIntensity(point, Intensity.of(intensity), color, background) }
+}
+
+/** Une barre par contraction finie, posée sur [base] : sa place, sa durée. La plus longue donne l'échelle. */
+private fun DrawScope.drawLengths(bars: List<Pair<Float, Long>>, base: Float, color: Color) {
+    val longest = (bars.maxOfOrNull { it.second } ?: 0).coerceAtLeast(1)
+    bars.forEach { (x, seconds) ->
+        val height = seconds.toFloat() / longest * (LengthsHeight - Space.s).toPx()
+        drawRoundRect(color, Offset(x - BarWidth.toPx() / 2, base - height), Size(BarWidth.toPx(), height), CornerRadius(2.dp.toPx()))
     }
 }
 

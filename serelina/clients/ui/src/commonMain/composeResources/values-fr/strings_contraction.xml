@@ -26,19 +26,21 @@
     <string name="intensity_strong">Forte</string>
     <!-- Un écart, une durée : « %1$s » est déjà mis en forme (« 11 », « 5 min »). -->
     <string name="gap_one">écart %1$s</string>
-    <string name="gap_change">écart %1$s → %2$s</string>
+    <string name="gap_change">écart %1$s\u00A0→\u00A0%2$s</string>
     <string name="gap_range">écart %1$s à %2$s</string>
     <string name="length_one">durée %1$s</string>
-    <string name="length_change">durée %1$s → %2$s</string>
+    <string name="length_change">durée %1$s\u00A0→\u00A0%2$s</string>
     <!-- La vue contractions (H8.4, H8.5). -->
     <string name="contractions_since">Depuis %1$s</string>
     <string name="contractions_now">maintenant</string>
     <string name="contractions_sentence">Toutes les %1$s environ, %2$s chacune, depuis %3$s.</string>
+    <!-- La même, avec l’heure du début : « depuis 02:15 ». -->
+    <string name="contractions_sentence_since">Toutes les %1$s environ, %2$s chacune, depuis %3$s.</string>
     <string name="contractions_blocks">Chaque bloc est une contraction (largeur\u00A0: durée), l’espace entre deux\u00A0: l’écart.</string>
     <string name="contractions_legend_gap">écart entre deux débuts (courbe)</string>
     <string name="contractions_legend_intensity">point plus gros\u00A0: plus forte</string>
     <string name="contractions_legend_length">durée (barres)</string>
-    <plurals name="contractions_count">
+    <plurals name="contractions_number">
         <item quantity="one">%1$d\u00A0contraction</item>
         <item quantity="other">%1$d\u00A0contractions</item>
     </plurals>

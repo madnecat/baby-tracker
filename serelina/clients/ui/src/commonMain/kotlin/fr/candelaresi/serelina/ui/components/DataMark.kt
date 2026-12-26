@@ -13,6 +13,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
@@ -32,7 +33,7 @@ internal fun DataMark(kind: TimerKind) {
         TimerKind.Contraction, TimerKind.Other -> data.other
     }
     if (kind == TimerKind.Contraction) {
-        Box(Modifier.size(width = 12.dp, height = 8.dp).background(color, RoundedCornerShape(2.dp)))
+        BlockMark(12.dp)
         return
     }
     if (kind != TimerKind.Outing) {
@@ -41,6 +42,10 @@ internal fun DataMark(kind: TimerKind) {
     }
     Canvas(Modifier.size(width = 14.dp, height = 8.dp).clip(RoundedCornerShape(2.dp))) { hatch(color, Offset.Zero, size) }
 }
+
+/** Le repère d'une contraction : un bloc. Sans sémantique. */
+@Composable
+internal fun BlockMark(width: Dp) = Box(Modifier.size(width, height = 8.dp).background(Serelina.colors.data.other, RoundedCornerShape(2.dp)))
 
 /** La bande hachurée d'une sortie, dans le rectangle donné. */
 internal fun DrawScope.hatch(color: Color, topLeft: Offset, size: Size) =

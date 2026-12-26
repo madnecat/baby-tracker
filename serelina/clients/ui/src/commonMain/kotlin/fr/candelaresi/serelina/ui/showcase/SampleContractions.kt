@@ -12,9 +12,9 @@ import fr.candelaresi.serelina.contract.ContractionsLastHourCard
 import fr.candelaresi.serelina.contract.ContractionsResponse
 import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.ui.api.ApiProblem
-import fr.candelaresi.serelina.ui.contraction.ChosenIntensity
 import fr.candelaresi.serelina.ui.contraction.Contractions
 import fr.candelaresi.serelina.ui.contraction.Intensity
+import fr.candelaresi.serelina.ui.contraction.start
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.live.Resource
 import fr.candelaresi.serelina.ui.time.HouseholdClock
@@ -36,21 +36,23 @@ internal class SampleContractions(private val clock: HouseholdClock) : Contracti
     private val past = listOf(series("hier", clock.now() - 17.hours, List(6) { 8.0 + 2 * it }), series("lundi", clock.now() - 3.days, listOf(12.0, 13.0, 14.0)))
     private val answers = mutableMapOf<String?, MutableStateFlow<Resource<ContractionsResponse>>>()
 
-    override val chosen: ChosenIntensity? = null
+    override val chosen: Map<String, Intensity?> = emptyMap()
     override val refused: ApiProblem? = null
 
-    override fun retry() = Unit
+    override fun reload() = Unit
     override fun answer(seriesId: String?): StateFlow<Resource<ContractionsResponse>> = answers.getOrPut(seriesId) { MutableStateFlow(Resource(compute(seriesId))) }
 
     override fun choose(contractionId: String, intensity: Intensity?) = change { list -> list.map { if (it.id == contractionId) it.copy(intensity = intensity?.code) else it } }
 
-    fun start() = change { it + ContractionResponse("contraction-${it.size}", "${clock.now()}", gapSeconds = it.lastOrNull()?.let { last -> (clock.now() - Instant.parse(last.startedAt)).inWholeSeconds }) }
-    fun stop() = change { it.dropLast(1) + it.last().let { last -> last.copy(endedAt = "${clock.now()}", durationSeconds = (clock.now() - Instant.parse(last.startedAt)).inWholeSeconds) } }
+    fun start() = change { it + ContractionResponse("contraction-${it.size}", "${clock.now()}", gapSeconds = secondsSince(it.last())) }
+    fun stop() = change { it.dropLast(1) + it.last().copy(endedAt = "${clock.now()}", durationSeconds = secondsSince(it.last())) }
     fun cancel() = change { it.dropLast(1) }
+
+    private fun secondsSince(contraction: ContractionResponse) = (clock.now() - contraction.start).inWholeSeconds
 
     /** Celle qui tourne, comme un minuteur d'Aujourd'hui. */
     fun running(personId: String): EventResponse? =
-        ongoing.last().takeIf { it.endedAt == null }?.let { sampleEvent(it.id, personId, EventKind.Contraction.code, Instant.parse(it.startedAt), end = null) }
+        ongoing.last().takeIf { it.endedAt == null }?.let { sampleEvent(it.id, personId, EventKind.Contraction.code, it.start, end = null) }
 
     fun card() = summary(ongoing).let { ContractionsLastHourCard(window(1.hours), it.startedAt, it.count, it.gaps, ongoing.last()) }
 
@@ -66,7 +68,7 @@ internal class SampleContractions(private val clock: HouseholdClock) : Contracti
     }
 
     private fun window(length: Duration): ContractionWindowResponse {
-        val shown = ongoing.filter { Instant.parse(it.startedAt) > clock.now() - length }
+        val shown = ongoing.filter { it.start > clock.now() - length }
         return ContractionWindowResponse(length.inWholeMinutes.toInt(), shown.size, spread(shown.drop(1).mapNotNull { it.gapSeconds })?.meanSeconds, spread(shown.mapNotNull { it.durationSeconds })?.meanSeconds)
     }
 

@@ -22,10 +22,10 @@ import fr.candelaresi.serelina.contract.TodayCardsPreferences
 import fr.candelaresi.serelina.contract.TodayResponse
 import fr.candelaresi.serelina.contract.UpcomingDose
 import fr.candelaresi.serelina.ui.api.with
-import fr.candelaresi.serelina.ui.child.CONTRACTIONS
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.end
 import fr.candelaresi.serelina.ui.event.start
+import fr.candelaresi.serelina.ui.main.followsContractions
 import fr.candelaresi.serelina.ui.main.isChild
 import fr.candelaresi.serelina.ui.theme.BrandColors.Night
 import kotlin.time.Duration.Companion.hours
@@ -58,7 +58,7 @@ internal data class SampleCase(
 
 internal fun sampleToday(person: MePerson, case: SampleCase, now: Instant, contractions: SampleContractions): TodayResponse = with(SampleDay(person.id, now)) {
     when {
-        !person.isChild -> forEntry(adult(contractions.takeIf { CONTRACTIONS in person.features }), if (CONTRACTIONS in person.features) ParentTypes else ParentTypes - EventKind.Contraction)
+        !person.isChild -> forEntry(adult(contractions.takeIf { person.followsContractions }), if (person.followsContractions) ParentTypes else ParentTypes - EventKind.Contraction)
         person.birthDate == null -> response(listOf("birth"), case.timers).copy(birth = BirthCard("2026-01-14"))
         case.moment == SampleMoment.Night -> forEntry(night(case.timers, case.caregiver), ChildTypes)
         else -> forEntry(child(case), ChildTypes)

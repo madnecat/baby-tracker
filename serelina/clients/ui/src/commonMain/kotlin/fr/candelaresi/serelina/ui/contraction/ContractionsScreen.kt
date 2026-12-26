@@ -14,9 +14,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
 import fr.candelaresi.serelina.contract.ContractionSeriesDetailResponse
 import fr.candelaresi.serelina.contract.ContractionSeriesResponse
 import fr.candelaresi.serelina.contract.ContractionsResponse
@@ -39,9 +36,7 @@ import fr.candelaresi.serelina.ui.time.durationText
 import fr.candelaresi.serelina.ui.time.listTime
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
-import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
 /** « 1 h » et « 2 h » jusqu'à maintenant, ou toute la série. */
@@ -65,37 +60,26 @@ internal fun ContractionsScreen(screen: Screen.Contractions, navigator: Navigato
     // Toutes ses contractions ont été effacées.
     val gone = answer.problem.refusal == ErrorCode.NOT_FOUND || response != null && response.selected == null
     LaunchedEffect(gone) { if (gone) navigator.back(screen) }
-    var view by rememberSaveable { mutableStateOf(SeriesView.LastHour) }
+    var chosen by rememberSaveable { mutableStateOf<SeriesView?>(null) }
     AppScreen(stringResource(Res.string.group_contractions), back = navigator.backToList(screen)) {
         ScrollingColumn {
-            val series = response?.selected ?: return@ScrollingColumn NothingYet(answer.problem.takeUnless { gone }, contractions::retry)
-            StaleNote(Instant.parse(response.serverNow), answer.problem, contractions::retry)
+            val series = response?.selected ?: return@ScrollingColumn NothingYet(answer.problem.takeUnless { gone }, contractions::reload)
+            StaleNote(Instant.parse(response.serverNow), answer.problem, contractions::reload)
+            // Une contraction qui dure depuis plus d'une heure, sans doute oubliée : « 1 h » serait vide alors qu'elle tourne.
+            val first = if (response.lastHour.count == 0) SeriesView.Whole else SeriesView.LastHour
+            val view = if (series.summary.ongoing) chosen ?: first else SeriesView.Whole
             if (series.summary.ongoing) {
-                EveryMinute(contractions)
-                Views(series.summary, view) { view = it }
+                ReloadEveryMinute(contractions)
+                Views(series.summary, view) { chosen = it }
             }
-            SeriesContent(response, series, if (series.summary.ongoing) view else SeriesView.Whole)
-        }
-    }
-}
-
-/** « 1 h » se compte jusqu'à maintenant : sans nouvelle contraction, le temps qui passe change quand même les chiffres. */
-@Composable
-private fun EveryMinute(contractions: Contractions) {
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(lifecycle, contractions) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                delay(1.minutes)
-                contractions.retry()
-            }
+            SeriesContent(response, series, view)
         }
     }
 }
 
 @Composable
 private fun Views(series: ContractionSeriesResponse, view: SeriesView, onView: (SeriesView) -> Unit) = SegmentedControl(
-    SeriesView.entries.map { it.window?.let { window -> durationText(window) } ?: stringResource(Res.string.contractions_since, listTime(Instant.parse(series.startedAt))) },
+    SeriesView.entries.map { it.window?.let { window -> durationText(window) } ?: stringResource(Res.string.contractions_since, listTime(series.start)) },
     view.ordinal,
     { onView(SeriesView.entries[it]) },
     Modifier.fillMaxWidth(),
@@ -106,7 +90,7 @@ private fun Views(series: ContractionSeriesResponse, view: SeriesView, onView: (
 private fun SeriesContent(response: ContractionsResponse, series: ContractionSeriesDetailResponse, view: SeriesView) {
     // L'heure de la réponse, et non celle de l'écran : les blocs dessinés sont ceux que les chiffres comptent.
     val now = Instant.parse(response.serverNow)
-    val shown = view.window?.let { window -> series.contractions.filter { Instant.parse(it.startedAt) > now - window } } ?: series.contractions
+    val shown = view.window?.let { window -> series.contractions.filter { it.start > now - window } } ?: series.contractions
     val figures: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
             when (view) {

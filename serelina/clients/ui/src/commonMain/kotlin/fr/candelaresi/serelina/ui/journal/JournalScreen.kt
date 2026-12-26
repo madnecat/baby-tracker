@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import fr.candelaresi.serelina.ui.child.CONTRACTIONS
 import fr.candelaresi.serelina.ui.components.SegmentedControl
 import fr.candelaresi.serelina.ui.contraction.Contractions
 import fr.candelaresi.serelina.ui.contraction.SeriesList
@@ -17,6 +16,7 @@ import fr.candelaresi.serelina.ui.journal.day.DayZoom
 import fr.candelaresi.serelina.ui.journal.period.MonthZoom
 import fr.candelaresi.serelina.ui.journal.period.WeekZoom
 import fr.candelaresi.serelina.ui.loading.RefusedNote
+import fr.candelaresi.serelina.ui.main.followsContractions
 import fr.candelaresi.serelina.ui.main.isChild
 import fr.candelaresi.serelina.ui.navigation.AppScreen
 import fr.candelaresi.serelina.ui.navigation.Navigator
@@ -44,7 +44,7 @@ private val ShownFor = 2.seconds
 internal fun JournalScreen(navigator: Navigator, session: JournalSession, contractions: Contractions, place: JournalPlace, onPlace: (JournalPlace) -> Unit) = AppScreen(stringResource(Tab.Journal.label)) {
     val now = currentMinute()
     val today = LocalHouseholdClock.current.local(now).date
-    val follows = CONTRACTIONS in session.person.features
+    val follows = session.person.followsContractions
     // Après la naissance, la fonction se masque, mais ses séries restent ici.
     val hasSeries = follows || !session.person.isChild && !contractions.read().value?.series.isNullOrEmpty()
     val onSeries = hasSeries && (place.series ?: follows)

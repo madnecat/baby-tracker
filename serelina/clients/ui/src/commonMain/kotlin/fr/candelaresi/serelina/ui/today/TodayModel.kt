@@ -21,6 +21,7 @@ import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.Side
 import fr.candelaresi.serelina.ui.event.TimerAction
 import fr.candelaresi.serelina.ui.event.kind
+import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.live.LiveUpdates
 import fr.candelaresi.serelina.ui.time.HouseholdClock
 import kotlin.time.Duration
@@ -67,6 +68,9 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
     /** Le départ d'une tétée ou d'une contraction : le même identifiant à chaque essai, tant qu'aucun n'a abouti. */
     private var startedId: String? = null
 
+    /** La fin d'une contraction est l'heure de l'appui, même s'il faut réessayer : elle ne dure qu'une minute. */
+    private var stoppedAt: Pair<String, Instant>? = null
+
     // En dernier : la première réponse peut arriver tout de suite, et cale l'heure ci-dessus.
     private val answer = live.resource(viewModelScope, LiveKind.EVENT, LiveKind.MEDICATION, LiveKind.FREEZER, LiveKind.HOUSEHOLD, personId = key.personId) {
         api.today(key.householdId, key.personId).also { if (it is ApiResult.Success) received(it.value) }
@@ -97,10 +101,18 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
 
     override fun timer(event: EventResponse, action: TimerAction) =
         act(TodayButton.Timer(event.id, action)) {
-            api.timer(key.householdId, event.id, TimerActionRequest(action.code)).also {
+            val at = if (action == TimerAction.Stop && event.kind == EventKind.Contraction) stopTime(event) else null
+            api.timer(key.householdId, event.id, TimerActionRequest(action.code, at?.toString())).also {
+                if (it.problem != ApiProblem.Unreachable) stoppedAt = null
                 if (it is ApiResult.Success && action == TimerAction.Stop && event.kind == EventKind.Breastfeeding) endedFeed = it.value
             }
         }
+
+    private fun stopTime(event: EventResponse): Instant {
+        val pressed = stoppedAt?.takeIf { it.first == event.id }?.second ?: maxOf(exactNow(), event.start)
+        stoppedAt = event.id to pressed
+        return pressed
+    }
 
     override fun endedFeedShown() {
         endedFeed = null
@@ -147,6 +159,8 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
         if (busy == null) refused = null
     }
 
+    private fun contractionRuns() = today.value.value?.timers.orEmpty().any { it.kind == EventKind.Contraction }
+
     private fun act(button: TodayButton, call: suspend () -> ApiResult<*>) {
         if (busy != null) return
         busy = button
@@ -157,6 +171,8 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
                 // Un autre téléphone l'a déjà arrêté : ce n'est pas un échec, l'écran était juste en retard.
                 refused = problem.takeUnless { it.refusal in AlreadyDone }
                 answer.refresh()
+                // L'autre parent a appuyé au même moment : la contraction tourne, c'est ce qui était voulu.
+                if (problem.refusal == ErrorCode.TIMER_LIMIT_REACHED && button == TodayButton.StartContraction && contractionRuns()) refused = null
             } while (busy != sent)
             busy = null
         }

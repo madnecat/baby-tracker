@@ -24,45 +24,54 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** Les contractions d'une personne, tenues à jour par le temps réel. [refreshToday] : relit Aujourd'hui, et attend la réponse. */
-internal class ContractionsModel(private val api: SerelinaApi, live: LiveUpdates, private val key: PersonKey, private val refreshToday: suspend () -> Unit) :
-    ViewModel(), Contractions {
+/**
+ * Les contractions d'une personne, tenues à jour par le temps réel. [refreshToday] relit Aujourd'hui et attend la réponse ;
+ * [todayRead] dit de quand date celle qu'il affiche.
+ */
+internal class ContractionsModel(
+    private val api: SerelinaApi,
+    live: LiveUpdates,
+    private val key: PersonKey,
+    private val refreshToday: suspend () -> Unit,
+    private val todayRead: () -> String?,
+) : ViewModel(), Contractions {
+    private class Failure(val problem: ApiProblem, val todayRead: String?)
+
     private val answers = LiveAnswers(viewModelScope, live, LiveKind.EVENT, personId = key.personId)
 
-    override var chosen by mutableStateOf<ChosenIntensity?>(null)
+    override var chosen by mutableStateOf(emptyMap<String, Intensity?>())
         private set
 
-    override var refused by mutableStateOf<ApiProblem?>(null)
-        private set
+    private var failure by mutableStateOf<Failure?>(null)
+
+    /** Une lecture d'Aujourd'hui qui réussit ensuite l'efface : l'écran est de nouveau vrai. */
+    override val refused get() = failure?.takeIf { it.todayRead == todayRead() }?.problem
 
     /** Une à la fois, dans l'ordre des appuis. */
     private val sending = Mutex()
 
-    // Un tableau d'une valeur : `null` (la plus récente) n'est pas une clé.
+    // Une liste d'une valeur : `null` (la plus récente) n'est pas une clé.
     override fun answer(seriesId: String?): StateFlow<Resource<ContractionsResponse>> =
         answers.answer(listOf(seriesId)) { api.contractions(key.householdId, key.personId, seriesId) }
 
     /** Ne bloque rien : la contraction suivante peut commencer pendant l'envoi. Se raviser compte, le dernier appui l'emporte. */
     override fun choose(contractionId: String, intensity: Intensity?) {
-        val choice = ChosenIntensity(contractionId, intensity)
-        chosen = choice
-        refused = null
+        fun isLastChoice() = contractionId in chosen && chosen[contractionId] == intensity
+        chosen = chosen + (contractionId to intensity)
+        failure = null
         viewModelScope.launch {
             sending.withLock {
-                if (chosen != choice) return@withLock
+                if (!isLastChoice()) return@withLock
                 val details = buildJsonObject { put("intensity", intensity?.code) }
                 val problem = api.patchEvent(key.householdId, contractionId, PatchEventRequest(details = details)).problem
-                // Annulée entre-temps sur un autre téléphone : il n'y a plus rien à dire.
-                refused = problem.takeUnless { it.refusal == ErrorCode.NOT_FOUND }
                 refreshToday()
+                // Annulée entre-temps sur un autre téléphone : il n'y a plus rien à dire.
+                if (problem != null && problem.refusal != ErrorCode.NOT_FOUND) failure = Failure(problem, todayRead())
                 answers.refresh()
-                if (chosen == choice) chosen = null
+                if (isLastChoice()) chosen = chosen - contractionId
             }
         }
     }
 
-    override fun retry() {
-        refused = null
-        answers.reload()
-    }
+    override fun reload() = answers.reload()
 }

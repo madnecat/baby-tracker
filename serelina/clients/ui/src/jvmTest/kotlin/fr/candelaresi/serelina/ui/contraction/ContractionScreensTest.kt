@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
@@ -42,27 +43,41 @@ class ContractionScreensTest : ModelTest() {
     private fun ComposeUiTest.start() = onNode(either("un appui au début", "press when it starts") and hasClickAction())
     private fun ComposeUiTest.end() = onNode(either("un appui à la fin", "press when it ends") and hasClickAction())
 
+    /** Le second appui d'un double appui ne compte pas : on attend, comme un doigt. */
+    private fun ComposeUiTest.press(button: SemanticsNodeInteraction) {
+        button.performClick()
+        waitForIdle()
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+    }
+
+    @Test
+    fun un_double_appui_ne_termine_pas_la_contraction() = onPhone {
+        showMom()
+        start().performClick()
+        waitForIdle()
+        end().performClick()
+        waitForIdle()
+        end().assertIsDisplayed()
+    }
+
     @Test
     fun le_grand_bouton_ne_bouge_pas_entre_le_debut_et_la_fin() = onPhone {
         showMom()
         val before = start().getBoundsInRoot()
-        start().performClick()
-        waitForIdle()
+        press(start())
         assertEquals(before, end().getBoundsInRoot())
-        end().performClick()
-        waitForIdle()
+        press(end())
         assertEquals(before, start().getBoundsInRoot())
     }
 
     @Test
     fun l_intensite_se_dit_en_un_appui_sans_rien_ouvrir() = onPhone {
         showMom()
-        start().performClick()
-        waitForIdle()
+        press(start())
         // Pendant, elle ne se demande pas.
         onNode(either("Légère", "Mild")).assertDoesNotExist()
-        end().performClick()
-        waitForIdle()
+        press(end())
         onNode(either("Légère", "Mild")).performClick()
         waitForIdle()
         onNode(either("Légère", "Mild")).assertIsSelected()
@@ -72,8 +87,7 @@ class ContractionScreensTest : ModelTest() {
     @Test
     fun un_appui_par_erreur_s_annule() = onPhone {
         showMom()
-        start().performClick()
-        waitForIdle()
+        press(start())
         onNode(either("Annuler (appui par erreur)", "Cancel (pressed by mistake)")).performClick()
         waitForIdle()
         start().assertIsDisplayed()

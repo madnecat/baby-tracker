@@ -2,7 +2,6 @@ package fr.candelaresi.serelina.ui.main
 
 import androidx.compose.runtime.Composable
 import fr.candelaresi.serelina.ui.api.with
-import fr.candelaresi.serelina.ui.child.CONTRACTIONS
 import fr.candelaresi.serelina.ui.child.childSex
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.household.HouseholdScreen
@@ -55,7 +54,7 @@ private fun NoChildTab(tab: Tab, data: MainData, actions: MainActions) = when (t
 
 @Composable
 private fun todayPerson(data: MainData) = with(data.person) {
-    TodayPerson(shownPerson(this), adult = !isChild, childSex, data.people.caregiver, severalChildren = data.people.children.size > 1, contractions = data.contractions.takeIf { !isChild && CONTRACTIONS in features })
+    TodayPerson(shownPerson(this), adult = !isChild, childSex, data.people.caregiver, severalChildren = data.people.children.size > 1, contractions = data.contractions.takeIf { followsContractions })
 }
 
 /** Un aidant n'a que cet écran : ses cartes ne mènent nulle part, sauf au congélateur. */

@@ -12,8 +12,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.contract.ContractionResponse
 import fr.candelaresi.serelina.contract.ContractionSeriesResponse
@@ -28,6 +26,7 @@ import fr.candelaresi.serelina.ui.resources.contractions_duration
 import fr.candelaresi.serelina.ui.resources.contractions_gap
 import fr.candelaresi.serelina.ui.resources.contractions_now
 import fr.candelaresi.serelina.ui.resources.contractions_sentence
+import fr.candelaresi.serelina.ui.resources.contractions_sentence_since
 import fr.candelaresi.serelina.ui.resources.count_contractions
 import fr.candelaresi.serelina.ui.resources.duration_minutes
 import fr.candelaresi.serelina.ui.theme.Serelina
@@ -51,11 +50,12 @@ private val ThinnestBlock = 3.dp
 internal fun WindowCard(window: ContractionWindowResponse, series: ContractionSeriesResponse, shown: List<ContractionResponse>, now: Instant) = Card(Modifier.fillMaxWidth()) {
     WindowCounters(window)
     val length = window.minutes.minutes
-    val sentence = sentenceOf(window, Instant.parse(series.startedAt), now)
-    Strip(shown, now, length, Modifier.fillMaxWidth().height(48.dp).semantics { if (sentence != null) contentDescription = sentence })
+    val sentence = sentenceOf(window, series.start, shown.lastOrNull()?.start, now)
+    // Sans description : la phrase et la liste disent déjà tout.
+    Strip(shown, now, length, Modifier.fillMaxWidth().height(48.dp))
     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-        StripLabel(minutesAgo(length))
-        StripLabel(minutesAgo(length / 2))
+        StripLabel(ago(length, length))
+        StripLabel(ago(length / 2, length))
         Text(stringResource(Res.string.contractions_now), style = Serelina.type.caption)
     }
     if (sentence != null) Text(sentence, style = Serelina.type.body)
@@ -66,30 +66,36 @@ internal fun WindowCard(window: ContractionWindowResponse, series: ContractionSe
 @Composable
 internal fun WindowCounters(window: ContractionWindowResponse) = Counters(
     Counter("${window.count}", pluralStringResource(Res.plurals.count_contractions, window.count)),
-    Counter(window.meanGapSeconds.orDash(), stringResource(Res.string.contractions_gap)),
-    Counter(window.meanDurationSeconds.orDash(), stringResource(Res.string.contractions_duration)),
+    Counter(window.meanGapSeconds?.seconds?.about().orDash(), stringResource(Res.string.contractions_gap)),
+    Counter(window.meanDurationSeconds?.seconds?.toFiveSeconds().orDash(), stringResource(Res.string.contractions_duration)),
     large = true,
+    firstWeight = 0.8f,
 )
 
 @Composable
-private fun Long?.orDash(): String = this?.let { preciseDurationText(it.seconds) } ?: "–"
+private fun Duration?.orDash(): String = this?.let { preciseDurationText(it) } ?: "–"
 
-/** « Toutes les 5 min environ, 1 min chacune, depuis 1 h. » Une série plus courte que la fenêtre dit depuis quand elle dure. */
+/**
+ * « Toutes les 5 min environ, 1 min chacune, depuis 1 h. » Une série plus courte que la fenêtre dit depuis
+ * quand elle dure. Rien si la dernière est loin : « toutes les 5 min » ne serait plus vrai.
+ */
 @Composable
-private fun sentenceOf(window: ContractionWindowResponse, seriesStart: Instant, now: Instant): String? {
+private fun sentenceOf(window: ContractionWindowResponse, seriesStart: Instant, last: Instant?, now: Instant): String? {
     val gap = window.meanGapSeconds?.seconds ?: return null
     val length = window.meanDurationSeconds?.seconds ?: return null
-    val since = if (seriesStart > now - window.minutes.minutes) listTime(seriesStart) else durationText(window.minutes.minutes)
-    return stringResource(Res.string.contractions_sentence, preciseDurationText(gap.about()), preciseDurationText(length.toFiveSeconds()), since)
+    if (last == null || now - last > gap * 2) return null
+    val texts = arrayOf(preciseDurationText(gap.about()), preciseDurationText(length.toFiveSeconds()))
+    return if (seriesStart > now - window.minutes.minutes) stringResource(Res.string.contractions_sentence_since, *texts, listTime(seriesStart))
+    else stringResource(Res.string.contractions_sentence, *texts, durationText(window.minutes.minutes))
 }
 
 @Composable
 private fun StripLabel(text: String) = Text(text, color = Serelina.colors.text2, style = Serelina.type.caption)
 
-/** « il y a 60 min » plutôt que « il y a 1 h » : à côté de « il y a 30 min », il se compare. */
+/** Dans la même unité sur toute la frise ([length]) : « il y a 60 min » à côté de « il y a 30 min », « il y a 2 h » à côté de « il y a 1 h ». */
 @Composable
-private fun minutesAgo(length: Duration): String =
-    stringResource(Res.string.ago, if (length <= 1.hours) stringResource(Res.string.duration_minutes, length.inWholeMinutes) else durationText(length))
+private fun ago(time: Duration, length: Duration): String =
+    stringResource(Res.string.ago, if (length <= 1.hours) stringResource(Res.string.duration_minutes, time.inWholeMinutes) else durationText(time))
 
 /** Chaque bloc est une contraction, à sa place dans [length] ; sa largeur est sa durée. Le trait de droite : maintenant. */
 @Composable
@@ -102,8 +108,8 @@ private fun Strip(shown: List<ContractionResponse>, now: Instant, length: Durati
         fun x(time: Instant) = (1 - ((now - time) / length).toFloat()).coerceIn(0f, 1f) * size.width
         val top = 12.dp.toPx()
         for (contraction in shown) {
-            val from = x(Instant.parse(contraction.startedAt))
-            val width = maxOf(x(contraction.endedAt?.let(Instant::parse) ?: now) - from, ThinnestBlock.toPx())
+            val from = x(contraction.start)
+            val width = maxOf(x(contraction.end ?: now) - from, ThinnestBlock.toPx())
             // Celle qui commence tout juste reste dans la frise.
             drawRoundRect(color, Offset(minOf(from, size.width - width), top), Size(width, size.height - 2 * top), CornerRadius(minOf(width / 2, 2.5.dp.toPx())))
         }

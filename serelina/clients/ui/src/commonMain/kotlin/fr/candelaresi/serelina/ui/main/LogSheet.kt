@@ -56,7 +56,7 @@ internal class LogDoors(
     val onPerson: (MePerson) -> Unit,
     val onEntry: (EventKind) -> Unit,
     val onMedications: () -> Unit,
-    val onTimers: () -> Unit,
+    val onToday: () -> Unit,
     val onFreeze: (() -> Unit)?,
     val onBirth: (() -> Unit)?,
     val onAddChild: (() -> Unit)?,
@@ -102,7 +102,7 @@ private fun Tiles(session: LogSession, today: TodayResponse, doors: LogDoors) {
                 onClick = {
                     when {
                         // Le grand bouton d'Aujourd'hui fait tout : il n'y a pas de feuille.
-                        running || kind == EventKind.Contraction -> doors.onTimers()
+                        running || kind == EventKind.Contraction -> doors.onToday()
                         kind == EventKind.Medication -> doors.onMedications()
                         else -> doors.onEntry(kind)
                     }

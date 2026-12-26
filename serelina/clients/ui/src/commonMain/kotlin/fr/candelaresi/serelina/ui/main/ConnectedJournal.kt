@@ -16,7 +16,9 @@ import fr.candelaresi.serelina.ui.today.TodayModel
 /** Les contractions de [person] : la personne affichée. */
 @Composable
 internal fun connectedContractions(app: AppModel, account: String, household: MeHousehold, person: MePerson, today: TodayModel): Contractions =
-    viewModel(key = "contractions/$account/${person.id}/${household.timezone}") { ContractionsModel(app.api, app.live, PersonKey(household.id, person.id), today::refresh) }
+    viewModel(key = "contractions/$account/${person.id}/${household.timezone}") {
+        ContractionsModel(app.api, app.live, PersonKey(household.id, person.id), today::refresh) { today.today.value.value?.serverNow }
+    }
 
 /** Les modèles du Journal, pour [person] : la personne affichée. */
 @Composable

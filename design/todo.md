@@ -28,6 +28,7 @@ Les détails relevés pendant les essais, à reprendre avant la sortie.
 - (C-206, essai de Thomas sur iPhone, 23 déc.) la roue de la température : son animation est un peu sèche, à adoucir.
 - (C-207) un biberon, une couche, une température ou une prise de plus de 24 h ne peuvent pas s'ajouter : la roue de « Quand » s'arrête à 24 h, et « Ajouter après coup » ne dessine que des durées. À ouvrir si le besoin se confirme.
 - (C-211) une contraction oubliée ne peut pas s'ajouter après coup : la frise va par pas de 5 min, plus long qu'une contraction. À ouvrir si le besoin se confirme.
+- (C-211) une contraction dont on a oublié d'arrêter le chrono garde sa longue durée, qui fausse les moyennes : le Journal ne la raccourcit pas sous 5 min, il faut l'effacer. Proposer de dire sa vraie durée.
 - (C-210) à l'inscription depuis les États-Unis, le Liberia ou la Birmanie, choisir d'office les unités impériales. Pour l'instant, tout le monde commence en métrique.
 
 #### C-212 (Minuteur sur l'écran verrouillé)
