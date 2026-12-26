@@ -6,9 +6,17 @@ import fr.candelaresi.serelina.contract.MeHousehold
 import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.ui.AppModel
 import fr.candelaresi.serelina.ui.api.PersonKey
+import fr.candelaresi.serelina.ui.contraction.Contractions
+import fr.candelaresi.serelina.ui.contraction.ContractionsModel
 import fr.candelaresi.serelina.ui.journal.JournalFormModel
 import fr.candelaresi.serelina.ui.journal.JournalModel
 import fr.candelaresi.serelina.ui.journal.JournalSession
+import fr.candelaresi.serelina.ui.today.TodayModel
+
+/** Les contractions de [person] : la personne affichée. */
+@Composable
+internal fun connectedContractions(app: AppModel, account: String, household: MeHousehold, person: MePerson, today: TodayModel): Contractions =
+    viewModel(key = "contractions/$account/${person.id}/${household.timezone}") { ContractionsModel(app.api, app.live, PersonKey(household.id, person.id), today::refresh) }
 
 /** Les modèles du Journal, pour [person] : la personne affichée. */
 @Composable

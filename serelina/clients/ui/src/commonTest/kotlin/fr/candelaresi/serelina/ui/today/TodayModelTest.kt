@@ -243,4 +243,17 @@ class TodayModelTest : ModelTest() {
         assertNull(model.busy)
         assertEquals(ApiProblem.Unreachable, model.refused)
     }
+
+    @Test
+    fun le_grand_bouton_demarre_une_contraction_et_un_appui_par_erreur_l_efface() = runTest {
+        awaitRead(1)
+        repeat(2) { model.startContraction() }
+        awaitRead(2)
+        val started = ApiJson.decodeFromString<PutEventRequest>(body(0))
+        assertEquals("contraction" to null, started.type to started.endedAt)
+        model.cancel(feed.copy(id = "contraction"))
+        awaitRead(3)
+        assertEquals("DELETE contraction", calls().last())
+        assertEquals(2, sent.size)
+    }
 }

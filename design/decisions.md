@@ -134,7 +134,7 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - (C-206) Fiche d'un médicament : aucune valeur proposée. Les roues de « Autre… » partent du plus prudent (24 h entre deux doses, 1 dose par jour).
 - (C-206) « Noter » : choisir une autre personne dans la feuille ne change pas la personne affichée dessous, sauf si on lance un minuteur pour elle (sa carte est sur son Aujourd'hui). La tuile « Plus… » de H2.1 n'est pas faite : elle ne menait à rien.
 - (C-206) Un minuteur déjà en cours : sa tuile dit « en cours » et y mène. Avec deux minuteurs, la feuille l'explique et propose « Voir les minuteurs », au lieu d'un refus.
-- (C-206) Sortie et Temps sur le ventre : même feuille que Sommeil. La tuile Contraction lance un minuteur simple, en attendant C-211 (Contractions).
+- (C-206) Sortie et Temps sur le ventre : même feuille que Sommeil. La tuile Contraction n'ouvre pas de feuille : elle mène au grand bouton, sur Aujourd'hui de cette personne (C-211).
 - (C-206) Points de départ sans saisie d'avant : 100 ml pour un biberon, 37,0 °C pour une température. « Quand » : à l'instant, il y a 10 min, il y a 30 min, ou une roue sur 24 h par pas de 5 min.
 - (C-206) La quantité se tape aussi au clavier en touchant le nombre (souligné de points), en plus de − / +. Un nombre trop grand ne se tape pas ; un nombre vide bloque « Enregistrer ».
 - (C-206) Un nom suggéré tapé sous « Autre… » (« paracetamol ») ouvre la fiche existante, ou crée la fiche suggérée : jamais deux fiches pour un même médicament.
@@ -251,8 +251,12 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 ## Contractions
 
 - Fonction de la personne enceinte, avant la naissance ; n'importe quel parent peut noter pour elle.
-- Un très grand bouton (pilule de 120), intensité facultative à l'arrêt, fermeture seule après 10 s ; carte « Dernière heure » ; graphique de série ; nouvelle série après 1 h sans contraction.
+- Un très grand bouton (pilule de 120), intensité facultative à l'arrêt ; carte « Dernière heure » ; graphique de série ; nouvelle série après 1 h sans contraction.
 - Totalement neutre : aucun repère, aucune consigne, aucun bouton d'appel.
+- (C-211) **Intensité sur l'écran, sans feuille** (Thomas, 26 déc.) : trois choix juste au-dessus du grand bouton, un appui enregistre, un second appui l'enlève. Ils restent 10 min après la fin, ou jusqu'à la contraction suivante. Rien ne se ferme tout seul. Elle se corrige aussi dans le détail, au Journal.
+- (C-211) Le grand bouton reste au même endroit du début à la fin, en bas d'Aujourd'hui, dès que la personne suit ses contractions, même avant la première. « Annuler (appui par erreur) » efface la contraction en cours.
+- (C-211) Vue Contractions : les onglets 1 h / 2 h / « Depuis 02:15 » n'existent que pour une série en cours ; une série passée montre son graphique et son résumé. La liste des contractions est sous chaque vue. Graphique à partir de deux écarts ; une intensité non dite y est un petit cercle vide.
+- (C-211) Journal d'un parent : « Contractions / Jour » au lieu de « Jour / Semaine / Mois ». Il s'ouvre sur les séries pour qui suit ses contractions ; après la naissance, l'historique y reste.
 
 ## Tablettes, pliants, web
 

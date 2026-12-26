@@ -93,7 +93,8 @@ class LanguageTest : ModelTest() {
         onAllNodes(hasSetTextAction())[1].performTextInput("douze caracteres")
         onAllNodes(hasClickAction() and hasText("Log in")).onLast().performScrollTo()
         press("Log in")
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithText("Tendances").fetchSemanticsNodes().isNotEmpty() }
+        // La nuit, l'onglet n'a plus de libellé : son nom reste pour un lecteur d'écran.
+        waitUntil(timeoutMillis = 10_000) { onAllNodes(hasText("Tendances") or hasContentDescription("Tendances")).fetchSemanticsNodes().isNotEmpty() }
         assertEquals(1, logins)
     }
 }

@@ -55,16 +55,17 @@ internal fun CardTitle(text: String) = Text(text, style = Serelina.type.sheetTit
 /** Un compteur : son chiffre, et ce qu'il compte dessous. */
 internal class Counter(val value: String, val label: String)
 
-/** Trois compteurs, un par tiers de la largeur, comme la légende de la frise. */
+/** Trois compteurs, un par tiers de la largeur, comme la légende de la frise. [large] : le premier, un nombre seul, laisse de la place aux durées. */
 @Composable
-internal fun Counters(vararg counters: Counter, large: Boolean = false) = Row(Modifier.fillMaxWidth().padding(top = Space.xs)) {
-    counters.forEach {
-        Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-            Text(it.value, style = if (large) Serelina.type.sheetTitle else Serelina.type.figureSmall)
-            Text(it.label, color = Serelina.colors.text2, style = Serelina.type.caption)
+internal fun Counters(vararg counters: Counter, large: Boolean = false) =
+    Row(Modifier.fillMaxWidth().padding(top = Space.xs), Arrangement.spacedBy(Space.s)) {
+        counters.forEachIndexed { index, counter ->
+            Column(Modifier.weight(if (large && index == 0) 0.8f else 1f).semantics(mergeDescendants = true) {}) {
+                Text(counter.value, style = if (large) Serelina.type.sheetTitle else Serelina.type.figureSmall)
+                Text(counter.label, color = Serelina.colors.text2, style = Serelina.type.caption)
+            }
         }
     }
-}
 
 /** Une ligne d'une carte : « Tétée » et « droite · il y a 40 min ». La valeur passe dessous si elle ne tient pas à côté. */
 internal class CardLine(val text: String, val value: String?, val icon: DrawableResource? = null)

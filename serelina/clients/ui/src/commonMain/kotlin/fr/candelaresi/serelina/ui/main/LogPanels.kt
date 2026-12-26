@@ -94,7 +94,7 @@ internal class LogPanels(private val navigator: Navigator, private val data: Mai
         } else null,
     )
 
-    /** Le minuteur qui tourne est sur Aujourd'hui de cette personne : y aller. */
+    /** Le minuteur qui tourne, ou le grand bouton des contractions, est sur Aujourd'hui de cette personne : y aller. */
     private fun showTimers(close: () -> Unit) {
         actions.onPerson(person)
         navigator.showToday()

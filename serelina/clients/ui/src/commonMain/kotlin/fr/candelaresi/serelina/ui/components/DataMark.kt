@@ -19,9 +19,9 @@ import fr.candelaresi.serelina.ui.theme.Shapes
 import kotlin.math.sqrt
 
 /** Ce que mesure un minuteur. */
-internal enum class TimerKind { Sleep, Feeding, Outing, Other }
+internal enum class TimerKind { Sleep, Feeding, Outing, Contraction, Other }
 
-/** Le repère de type devant un minuteur : un point, ou une bande hachurée pour une sortie. Sans sémantique. */
+/** Le repère de type devant un minuteur : un point, une bande hachurée pour une sortie, un bloc pour une contraction. Sans sémantique. */
 @Composable
 internal fun DataMark(kind: TimerKind) {
     val data = Serelina.colors.data
@@ -29,7 +29,11 @@ internal fun DataMark(kind: TimerKind) {
         TimerKind.Sleep -> data.sleep
         TimerKind.Feeding -> data.feeding
         TimerKind.Outing -> data.outing
-        TimerKind.Other -> data.other
+        TimerKind.Contraction, TimerKind.Other -> data.other
+    }
+    if (kind == TimerKind.Contraction) {
+        Box(Modifier.size(width = 12.dp, height = 8.dp).background(color, RoundedCornerShape(2.dp)))
+        return
     }
     if (kind != TimerKind.Outing) {
         Box(Modifier.size(8.dp).background(color, Shapes.pill))

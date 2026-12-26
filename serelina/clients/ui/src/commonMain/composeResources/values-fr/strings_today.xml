@@ -109,18 +109,6 @@
     <string name="freezer_thaw">décongeler du lait</string>
     <string name="freezer_empty">Aucune poche</string>
     <string name="freezer_undo">annuler la décongélation</string>
-    <!-- Contractions (H8.1). -->
-    <string name="contractions_last_hour">Dernière heure</string>
-    <plurals name="count_contractions">
-        <item quantity="one">contraction</item>
-        <item quantity="other">contractions</item>
-    </plurals>
-    <string name="contractions_gap">écart moyen</string>
-    <string name="contractions_duration">durée moyenne</string>
-    <plurals name="contractions_series">
-        <item quantity="one">Depuis %2$s · %1$d\u00A0contraction</item>
-        <item quantity="other">Depuis %2$s · %1$d\u00A0contractions</item>
-    </plurals>
     <!-- Le premier jour (H7.7), une fonction à proposer (H1.6). -->
     <string name="first_day">Première saisie</string>
     <string name="first_day_title">Tout commence avec le\u00A0+</string>

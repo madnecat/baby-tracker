@@ -101,7 +101,8 @@ private fun Tiles(session: LogSession, today: TodayResponse, doors: LogDoors) {
                 stringResource(kind.label),
                 onClick = {
                     when {
-                        running -> doors.onTimers()
+                        // Le grand bouton d'Aujourd'hui fait tout : il n'y a pas de feuille.
+                        running || kind == EventKind.Contraction -> doors.onTimers()
                         kind == EventKind.Medication -> doors.onMedications()
                         else -> doors.onEntry(kind)
                     }

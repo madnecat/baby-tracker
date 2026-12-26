@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.contract.PatchEventRequest
+import fr.candelaresi.serelina.ui.contraction.Intensity
 import fr.candelaresi.serelina.ui.event.end
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.event.start
@@ -75,6 +76,8 @@ internal data class EntryEdits(val saved: EventResponse, private val changes: En
     fun withQuality(quality: FeedQuality?) = withChoice("quality", quality?.code)
 
     fun withAfterFeed(after: AfterFeed?) = withChoice("afterFeed", after?.code)
+
+    fun withIntensity(intensity: Intensity?) = withChoice("intensity", intensity?.code)
 
     fun withVolume(ml: Int) = with("volumeMl" to JsonPrimitive(ml))
 

@@ -42,8 +42,8 @@ internal class EntryPanels(private val data: MainData, private val actions: Main
                 val last = today.fever?.takeIf { it.tenthsC == quick.lastTemperatureTenthsC }
                 TemperatureSheet(quick.lastTemperatureTenthsC, last?.let { Instant.parse(it.measuredAt) }, entries, close)
             }
-            EventKind.Medication -> Unit
-            EventKind.Breastfeeding, EventKind.Sleep, EventKind.Outing, EventKind.TummyTime, EventKind.Contraction -> Timer(kind, today, close)
+            EventKind.Medication, EventKind.Contraction -> Unit
+            EventKind.Breastfeeding, EventKind.Sleep, EventKind.Outing, EventKind.TummyTime -> Timer(kind, today, close)
         }
     }
 

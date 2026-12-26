@@ -30,6 +30,7 @@ import kotlin.uuid.Uuid
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -63,8 +64,8 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
     override var endedFeed by mutableStateOf<EventResponse?>(null)
         private set
 
-    /** Le départ d'une tétée : le même identifiant à chaque essai, tant qu'aucun n'a abouti. */
-    private var feedId: String? = null
+    /** Le départ d'une tétée ou d'une contraction : le même identifiant à chaque essai, tant qu'aucun n'a abouti. */
+    private var startedId: String? = null
 
     // En dernier : la première réponse peut arriver tout de suite, et cale l'heure ci-dessus.
     private val answer = live.resource(viewModelScope, LiveKind.EVENT, LiveKind.MEDICATION, LiveKind.FREEZER, LiveKind.HOUSEHOLD, personId = key.personId) {
@@ -118,17 +119,22 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
         }
     }
 
-    override fun startFeed(side: Side) = act(TodayButton.StartFeed(side)) {
-        val result = sendFeed(side)
-        // Un essai resté sans réponse avait abouti, et cette tétée est déjà finie : en démarrer une vraie.
-        if ((result as? ApiResult.Success)?.value?.endedAt != null) sendFeed(side) else result
+    override fun startFeed(side: Side) = act(TodayButton.StartFeed(side)) { start(EventKind.Breastfeeding, buildJsonObject { put("firstSide", side.code) }) }
+
+    override fun startContraction() = act(TodayButton.StartContraction) { start(EventKind.Contraction) }
+
+    override fun cancel(event: EventResponse) = act(TodayButton.Cancel(event.id)) { api.deleteEvent(key.householdId, event.id) }
+
+    private suspend fun start(kind: EventKind, details: JsonObject = JsonObject(emptyMap())): ApiResult<EventResponse> {
+        val result = sendStart(kind, details)
+        // Un essai resté sans réponse avait abouti, et ce minuteur est déjà fini : en démarrer un vrai.
+        return if ((result as? ApiResult.Success)?.value?.endedAt != null) sendStart(kind, details) else result
     }
 
-    private suspend fun sendFeed(side: Side): ApiResult<EventResponse> {
-        val id = feedId ?: Uuid.random().toString().also { feedId = it }
-        val details = buildJsonObject { put("firstSide", side.code) }
-        val feed = PutEventRequest(key.personId, EventKind.Breastfeeding.code, exactClock.now().toString(), details = details)
-        return api.putEvent(key.householdId, id, feed).also { if (it.problem != ApiProblem.Unreachable) feedId = null }
+    private suspend fun sendStart(kind: EventKind, details: JsonObject): ApiResult<EventResponse> {
+        val id = startedId ?: Uuid.random().toString().also { startedId = it }
+        val timer = PutEventRequest(key.personId, kind.code, exactClock.now().toString(), details = details)
+        return api.putEvent(key.householdId, id, timer).also { if (it.problem != ApiProblem.Unreachable) startedId = null }
     }
 
     override fun answerSuggestion(accept: Boolean) = act(TodayButton.Suggestion(accept)) { suggestion.answer(accept) }
@@ -137,7 +143,7 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
         val serverNow = Instant.parse(today.serverNow)
         clock = clock.syncedWith(serverNow)
         exactClock = clock.measuredBy(serverNow)
-        if (today.timers.orEmpty().any { it.id == feedId }) feedId = null
+        if (today.timers.orEmpty().any { it.id == startedId }) startedId = null
         if (busy == null) refused = null
     }
 

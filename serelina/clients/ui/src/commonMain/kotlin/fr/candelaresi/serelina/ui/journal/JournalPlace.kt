@@ -34,6 +34,8 @@ internal data class JournalPlace(
     /** Les types de la semaine : toujours au moins un. */
     val weekGroups: Set<JournalGroup> = setOf(JournalGroup.Sleep, JournalGroup.Feeds),
     val measure: JournalGroup = JournalGroup.Sleep,
+    /** Les séries de contractions plutôt que les jours. `null` : pas choisi, les séries d'abord pour qui les suit. */
+    val series: Boolean? = null,
 ) {
     fun dateOr(today: LocalDate) = date ?: today
 

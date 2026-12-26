@@ -24,6 +24,8 @@ import fr.candelaresi.serelina.ui.components.Fading
 import fr.candelaresi.serelina.ui.components.Icon
 import fr.candelaresi.serelina.ui.components.ShownPerson
 import fr.candelaresi.serelina.ui.components.cardSurface
+import fr.candelaresi.serelina.ui.contraction.ContractionPad
+import fr.candelaresi.serelina.ui.contraction.Contractions
 import fr.candelaresi.serelina.ui.loading.NothingYet
 import fr.candelaresi.serelina.ui.loading.RefusedNote
 import fr.candelaresi.serelina.ui.loading.StaleNote
@@ -47,8 +49,16 @@ import org.jetbrains.compose.resources.stringResource
 
 /** La personne affichée, telle que l'écran en a besoin. [caregiver] : le nom de l'aidant, si c'est lui qui est connecté. */
 @Immutable
-internal class TodayPerson(val shown: ShownPerson, val adult: Boolean, val sex: ChildSex, val caregiver: String? = null, val severalChildren: Boolean = false) {
-    fun reader() = CardReader(shown.name, adult, caregiver != null)
+internal class TodayPerson(
+    val shown: ShownPerson,
+    val adult: Boolean,
+    val sex: ChildSex,
+    val caregiver: String? = null,
+    val severalChildren: Boolean = false,
+    /** Les contractions qu'elle suit. `null` : elle ne les suit pas. */
+    val contractions: Contractions? = null,
+) {
+    fun reader() = CardReader(shown.name, adult, caregiver != null, contractions != null)
 }
 
 /**
@@ -81,12 +91,13 @@ private fun DayScreen(person: TodayPerson, state: TodayState, now: Instant, acti
             ScrollingColumn(Modifier.weight(1f)) {
                 if (person.caregiver != null) CaregiverTag(person.caregiver)
                 banner()
-                RefusedNote(state.refused)
+                RefusedNote(state.refused ?: person.contractions?.refused)
                 state.today?.let { StaleNote(Instant.parse(it.serverNow), state.problem, actions::retry) }
                 Fading(state, key = { it.today != null }) { shown ->
                     if (shown.today == null) NothingYet(shown.problem, actions::retry) else DayCards(person, shown.today, now, actions, doors)
                 }
             }
+            if (person.contractions != null && state.today != null) ContractionPad(state.today, now, actions, person.contractions)
             val firstDay = state.today?.let { TodayCard.FirstDay in TodayCard.shownIn(it) } ?: false
             if (LocalScreenContext.current.window == WindowClass.Compact && person.caregiver == null) {
                 Appearing(Unit.takeIf { firstDay }) { ArrowToLog() }
