@@ -41,5 +41,8 @@
 		<key>UIColorName</key>
 		<string>FondLancement</string>
 	</dict>
+	<!-- Seulement le HTTPS et le trousseau d'iOS, pas de chiffrement à nous : Apple ne pose plus la question à chaque envoi. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>

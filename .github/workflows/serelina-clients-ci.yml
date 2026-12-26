@@ -111,11 +111,21 @@ jobs:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v6
-      - name: Compile pour un vrai iPhone, sans signature
+      # Release : la version envoyée à TestFlight, pas celle des essais.
+      - name: Archive pour un vrai iPhone, sans signature
         run: >
-          xcodebuild build
+          xcodebuild archive
           -project clients/ios/Serelina.xcodeproj
           -scheme Serelina
-          -configuration Debug
+          -configuration Release
           -destination 'generic/platform=iOS'
+          -archivePath "$RUNNER_TEMP/Serelina.xcarchive"
           CODE_SIGNING_ALLOWED=NO
+      - name: Ce que contient l'app
+        run: |
+          app="$RUNNER_TEMP/Serelina.xcarchive/Products/Applications/Serelina.app"
+          test -f "$app/PrivacyInfo.xcprivacy"
+          plutil -lint "$app/PrivacyInfo.xcprivacy"
+          test "$(plutil -extract SerelinaTestApiUrl raw "$app/Info.plist")" = ""
+          test "$(plutil -extract ITSAppUsesNonExemptEncryption raw "$app/Info.plist")" = "false"
+          plutil -extract CFBundleIdentifier raw "$app/Info.plist"

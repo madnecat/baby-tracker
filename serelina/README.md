@@ -100,6 +100,15 @@ En debug, l'identifiant des apps finit par `.dev`.
 
 **Sur un vrai iPhone** : copier `clients/ios/Config/Signature.local.xcconfig.exemple` en `Signature.local.xcconfig` et y mettre l'identifiant de son équipe Apple et l'adresse de l'API de test. Ce fichier est ignoré par git. Avec un compte Apple gratuit, l'app cesse de s'ouvrir au bout de 7 jours : il suffit de la relancer depuis Xcode.
 
+**Envoyer sur TestFlight** (Mac, compte Apple payant ajouté dans Xcode > Settings > Apple Accounts) : mettre dans `Signature.local.xcconfig` l'identifiant de l'équipe **payante** (celui de l'équipe « Personal Team » gratuite est différent), puis :
+
+```sh
+clients/ios/testflight.sh             # construit la version Release et la vérifie, n'envoie rien
+clients/ios/testflight.sh --envoyer   # l'envoie à Apple
+```
+
+L'identifiant de l'app (`SERELINA_BUNDLE_ID`) doit être celui choisi dans App Store Connect. Xcode choisit le numéro de build. Une version envoyée ainsi va aux testeurs internes seulement et s'arrête au bout de 90 jours : en envoyer une autre avant.
+
 **La page de démonstration du design system** : dans une version de test (debug, ou le web sur localhost), appui long sur le logo de l'écran de bienvenue. Sa première ligne, « Onglets, retour et panneau », ouvre les onglets avec des données d'exemple (parent ou aidant, jour, matin ou nuit, minuteurs) ; « Clair », « Sombre » et « Nuit » s'appliquent aussi aux vrais écrans une fois la page fermée. Pour ouvrir le foyer de démo, passer par « Se connecter ».
 
 **Le build du web échoue sur `kotlinWasmStoreYarnLock`** : les versions des paquets npm ont changé. `./gradlew kotlinWasmUpgradeYarnLock` réécrit `kotlin-js-store/wasm/yarn.lock`, à commiter avec le changement qui en est la cause.
