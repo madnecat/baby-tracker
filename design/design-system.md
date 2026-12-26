@@ -119,6 +119,8 @@ Une icône seulement si elle distingue (pas d'icône répétée sur trois bouton
 
 **Dans le code** : tout est dans `serelina/clients/ui`, paquets `theme` (jetons) et `components`. La page de démonstration (`showcase`) les montre tous : dans une version de test, appui long sur le logo de l'écran de bienvenue. Les icônes se régénèrent avec `serelina/clients/ui/tools/icones.py`.
 
+Une note avec une icône (« Le rôle est choisi à l'invitation… ») a toujours son cadre dans l'app, même quand une planche la montre sans. Une ligne qui se déplie sur place a un chevron vers le bas, puis vers le haut ; vers la droite, il mène ailleurs.
+
 ## 6. Logo
 
 Le logo n'apparaît pas dans l'interface au quotidien (règle d'Apple) : ouverture de l'app (la fleur et les points tournent en sens inverse, `decisions.md`, « Ouverture de l'app »), bienvenue, À propos, barre latérale du web, site, icône d'app. Le + reste un +. Fichiers dans `assets/svg/`.
