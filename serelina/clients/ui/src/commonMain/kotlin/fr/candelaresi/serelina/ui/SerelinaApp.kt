@@ -9,9 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -82,12 +82,12 @@ fun SerelinaApp(
     LaunchedEffect(bars) { onSystemBars(bars) }
 
     WithLanguage(app.preferences.language, app.preferences::choose) { language ->
+        // Navigation 3 garde le contenu de l'étape ouverte : ce qu'il a reçu au départ, thème et langue compris. Il relit donc ici.
+        val scope by rememberUpdatedState(AreaScope(app, platform, stack, opening, known.me, language, mode, { demoMode = it }, { night = it }))
         if (open) {
             Box(if (waiting || cover != null) Modifier.unreachable() else Modifier) {
                 NavDisplay(stack.areas, entryDecorators = entryDecorators(), onBack = { stack.back() }) { area ->
-                    NavEntry(area) {
-                        AreaContent(it, AreaScope(app, platform, stack, opening, known.me, language, mode, { demoMode = it }, { night = it }))
-                    }
+                    NavEntry(area) { AreaContent(it, scope) }
                 }
             }
         }
