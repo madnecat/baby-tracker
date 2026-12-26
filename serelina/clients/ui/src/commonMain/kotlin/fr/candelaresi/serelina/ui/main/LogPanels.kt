@@ -78,6 +78,10 @@ internal class LogPanels(private val navigator: Navigator, private val data: Mai
         onEntry = { navigator.openPanel(Panel.Entry(it, person.id)) },
         onMedications = { navigator.openPanel(Panel.Medications(person.id)) },
         onToday = { showTimers(close) },
+        onContraction = {
+            session.onStartContraction()
+            showTimers(close)
+        },
         onFreeze = if (data.hasTabs) ({ navigator.openPanel(Panel.FreezeBag) }) else null,
         onBirth = if (data.hasTabs) {
             {

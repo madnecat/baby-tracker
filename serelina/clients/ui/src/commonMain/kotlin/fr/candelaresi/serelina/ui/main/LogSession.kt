@@ -21,4 +21,6 @@ internal class LogSession(
     val doses: DoseForm,
     val cards: MedicationCardForm,
     val bags: BagForm,
+    /** Sans feuille : la contraction commence à l'appui. */
+    val onStartContraction: () -> Unit,
 )

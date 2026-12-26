@@ -41,12 +41,12 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /** Les feuilles de saisie de la page de démonstration : rien ne part au serveur, mais les médicaments retiennent leurs doses. */
 @Composable
-internal fun rememberSampleLog(person: MePerson, today: TodayState, clock: HouseholdClock, freezer: SampleFreezer, onTimer: (EventResponse) -> Unit): LogSession {
+internal fun rememberSampleLog(person: MePerson, today: TodayState, clock: HouseholdClock, freezer: SampleFreezer, onStartContraction: () -> Unit, onTimer: (EventResponse) -> Unit): LogSession {
     val medications = remember(person.id, clock) { SampleMedications(person, clock) }
     val currentOnTimer by rememberUpdatedState(onTimer)
     val entries = remember(person.id, clock) { SampleEntries(person.id, clock) { currentOnTimer(it) } }
     val bags = remember(freezer) { SampleBags(freezer) }
-    return LogSession(person, today, onRetryToday = {}, entries, medications, medications.doseForm, medications.cardForm, bags)
+    return LogSession(person, today, onRetryToday = {}, entries, medications, medications.doseForm, medications.cardForm, bags, onStartContraction)
 }
 
 private class SampleEntries(private val personId: String, private val clock: HouseholdClock, private val onTimer: (EventResponse) -> Unit) :

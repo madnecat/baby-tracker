@@ -13,7 +13,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
@@ -93,15 +92,28 @@ class ContractionScreensTest : ModelTest() {
         start().assertIsDisplayed()
     }
 
-    @Test
-    fun la_tuile_de_noter_mene_au_grand_bouton_de_la_personne() = onPhone {
+    private fun ComposeUiTest.logContraction() {
         onNode(hasContentDescription("Noter") or hasContentDescription("Log")).performClick()
         waitForIdle()
-        onAllNodes(hasText("Maman")).onLast().performClick()
+        onAllNodes(hasText("Maman") and (hasClickAction() or isSelectable())).onLast().performClick()
         waitForIdle()
-        onAllNodes(hasText("Contraction") and hasClickAction()).onFirst().performClick()
-        waitForIdle()
-        start().assertIsDisplayed()
+        press(onAllNodes(hasText("Contraction") and hasClickAction()).onLast())
+    }
+
+    @Test
+    fun la_tuile_de_noter_demarre_la_contraction_depuis_une_autre_personne() = onPhone {
+        logContraction()
+        end().assertIsDisplayed()
+    }
+
+    @Test
+    fun la_tuile_de_noter_demarre_la_contraction_sur_son_propre_ecran() = onPhone {
+        showMom()
+        logContraction()
+        end().assertIsDisplayed()
+        // Elle tourne déjà : la tuile y mène, sans l'arrêter ni en démarrer une autre.
+        logContraction()
+        end().assertIsDisplayed()
     }
 
     @Test

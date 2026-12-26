@@ -134,7 +134,7 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - (C-206) Fiche d'un médicament : aucune valeur proposée. Les roues de « Autre… » partent du plus prudent (24 h entre deux doses, 1 dose par jour).
 - (C-206) « Noter » : choisir une autre personne dans la feuille ne change pas la personne affichée dessous, sauf si on lance un minuteur pour elle (sa carte est sur son Aujourd'hui). La tuile « Plus… » de H2.1 n'est pas faite : elle ne menait à rien.
 - (C-206) Un minuteur déjà en cours : sa tuile dit « en cours » et y mène. Avec deux minuteurs, la feuille l'explique et propose « Voir les minuteurs », au lieu d'un refus.
-- (C-206) Sortie et Temps sur le ventre : même feuille que Sommeil. La tuile Contraction n'ouvre pas de feuille : elle mène au grand bouton, sur Aujourd'hui de cette personne (C-211).
+- (C-206) Sortie et Temps sur le ventre : même feuille que Sommeil. La tuile Contraction n'ouvre pas de feuille : la contraction commence à l'appui, et l'app montre Aujourd'hui de cette personne, avec « Terminée » (C-211, essai de Thomas du 26 déc.).
 - (C-206) Points de départ sans saisie d'avant : 100 ml pour un biberon, 37,0 °C pour une température. « Quand » : à l'instant, il y a 10 min, il y a 30 min, ou une roue sur 24 h par pas de 5 min.
 - (C-206) La quantité se tape aussi au clavier en touchant le nombre (souligné de points), en plus de − / +. Un nombre trop grand ne se tape pas ; un nombre vide bloque « Enregistrer ».
 - (C-206) Un nom suggéré tapé sous « Autre… » (« paracetamol ») ouvre la fiche existante, ou crée la fiche suggérée : jamais deux fiches pour un même médicament.

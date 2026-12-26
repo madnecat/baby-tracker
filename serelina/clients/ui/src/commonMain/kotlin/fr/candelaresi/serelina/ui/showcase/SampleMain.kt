@@ -78,7 +78,7 @@ internal fun SampleMain(
     }
     val household = remember(clock) { SampleHousehold(persons, ME, clock) }
     val freezer = remember(clock, case.emptyFreezer) { SampleFreezer(clock, case.emptyFreezer) }
-    val log = rememberSampleLog(noted, TodayState(notedToday), clock, freezer) { case = case.copy(timers = case.timers + it) }
+    val log = rememberSampleLog(noted, TodayState(notedToday), clock, freezer, contractions::start) { case = case.copy(timers = case.timers + it) }
 
     val journal = remember(person.id, clock) { SampleJournal(person, clock, Authors) }
     val trends = remember(person.id, clock) { SampleTrends(person, clock) }
