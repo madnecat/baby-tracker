@@ -24,6 +24,7 @@ import fr.candelaresi.serelina.ui.resources.growth_measures
 import fr.candelaresi.serelina.ui.resources.ic_plus
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
+import fr.candelaresi.serelina.ui.time.dayText
 import org.jetbrains.compose.resources.stringResource
 
 /** Toutes les mesures, la dernière en tête. En toucher une la corrige. */
@@ -35,7 +36,7 @@ internal fun MeasuresCard(growth: GrowthResponse, onAdd: () -> Unit, onOpen: (Gr
     }
     if (growth.measurements.isEmpty()) return@ListCard Box(Modifier.padding(bottom = Space.m)) { CardHint(stringResource(Res.string.growth_empty)) }
     growth.measurements.asReversed().forEachIndexed { index, measurement ->
-        ListRow(valuesText(measurement), detail = measureDay(measurement.date), divider = index < growth.measurements.lastIndex) { onOpen(measurement) }
+        ListRow(valuesText(measurement), detail = dayText(measurement.date), divider = index < growth.measurements.lastIndex) { onOpen(measurement) }
     }
 }
 

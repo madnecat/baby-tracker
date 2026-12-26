@@ -33,7 +33,6 @@ import fr.candelaresi.serelina.ui.growth.GrowthSession
 import fr.candelaresi.serelina.ui.growth.MeasureKind
 import fr.candelaresi.serelina.ui.growth.ageInMonths
 import fr.candelaresi.serelina.ui.growth.date
-import fr.candelaresi.serelina.ui.growth.measureDay
 import fr.candelaresi.serelina.ui.growth.measureText
 import fr.candelaresi.serelina.ui.loading.NothingYet
 import fr.candelaresi.serelina.ui.resources.Res
@@ -49,6 +48,7 @@ import fr.candelaresi.serelina.ui.resources.measure_untouched
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
+import fr.candelaresi.serelina.ui.time.dayText
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -104,7 +104,7 @@ private fun StartNote(kind: MeasureKind, growth: GrowthResponse) {
     val latest = kind.latest(growth)
     InfoNote(
         if (latest == null) stringResource(Res.string.measure_from_nothing)
-        else stringResource(Res.string.measure_from_last, measureText(kind, kind.of(latest)!!), measureDay(latest.date)),
+        else stringResource(Res.string.measure_from_last, measureText(kind, kind.of(latest)!!), dayText(latest.date)),
     )
 }
 
@@ -115,7 +115,7 @@ private fun MissingRow(kind: MeasureKind, growth: GrowthResponse?, last: Boolean
     val detail = when {
         growth == null -> stringResource(Res.string.measure_missing)
         latest == null -> null
-        else -> stringResource(Res.string.measure_last, measureText(kind, kind.of(latest)!!), measureDay(latest.date))
+        else -> stringResource(Res.string.measure_last, measureText(kind, kind.of(latest)!!), dayText(latest.date))
     }
     val name = stringResource(kind.label)
     val add = stringResource(Res.string.measure_add)

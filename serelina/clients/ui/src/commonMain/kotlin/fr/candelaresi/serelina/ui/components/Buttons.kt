@@ -74,7 +74,7 @@ internal fun ChoiceTile(text: String, selected: Boolean, onClick: () -> Unit, mo
     padding = PaddingValues(Space.s),
 ) { Text(text, style = Serelina.type.title, textAlign = TextAlign.Center) }
 
-/** Le bouton rouge : seulement pour une action définitive (la liste est dans design-system.md, § 1). */
+/** Le bouton rouge : seulement pour une action définitive (la liste est dans design-system.md, § 1). [busy] : comme [PrimaryButton]. */
 @Composable
 internal fun AlertButton(
     text: String,
@@ -82,7 +82,8 @@ internal fun AlertButton(
     modifier: Modifier = Modifier,
     size: ButtonSize = ButtonSize.Sheet,
     enabled: Boolean = true,
-) = PillButton(text, onClick, modifier, size, enabled, ButtonLook(Serelina.colors.onAlert, fill = Serelina.colors.alert))
+    busy: Boolean = false,
+) = PillButton(text, onClick, modifier, size, enabled, ButtonLook(Serelina.colors.onAlert, fill = Serelina.colors.alert), busy = busy)
 
 /** Un bouton sans fond ni contour : « Plus tard ». */
 @Composable

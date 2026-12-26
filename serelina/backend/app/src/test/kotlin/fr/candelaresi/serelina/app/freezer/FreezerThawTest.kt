@@ -49,6 +49,9 @@ class FreezerThawTest {
             // L'aidant n'annule que sa propre décongélation (décision de Thomas du 21 déc.).
             client.thaw(parent, third.id)
             assertEquals(ErrorCode.FORBIDDEN_ROLE, client.unthaw(aidant, third.id).errorCode())
+            // Sa vue ne propose donc « Annuler » que pour les siennes (H5.21).
+            assertEquals(setOf(a.id, b.id), client.freezerOf(aidant).history.filter { it.undoableUntil != null }.map { it.id }.toSet())
+            assertEquals(3, client.freezerOf(parent).history.count { it.undoableUntil != null })
             assertEquals(200, client.unthaw(parent, third.id).status.value)
 
             clock.advance(Duration.ofMinutes(59))

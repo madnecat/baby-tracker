@@ -15,7 +15,6 @@ import fr.candelaresi.serelina.ui.flow.OwnsSending
 import fr.candelaresi.serelina.ui.flow.SaveButton
 import fr.candelaresi.serelina.ui.growth.GrowthSession
 import fr.candelaresi.serelina.ui.growth.date
-import fr.candelaresi.serelina.ui.growth.measureDay
 import fr.candelaresi.serelina.ui.growth.valuesText
 import fr.candelaresi.serelina.ui.loading.NothingYet
 import fr.candelaresi.serelina.ui.resources.Res
@@ -23,6 +22,7 @@ import fr.candelaresi.serelina.ui.resources.log_cancel
 import fr.candelaresi.serelina.ui.resources.measure_remove_confirm
 import fr.candelaresi.serelina.ui.resources.measure_remove_text
 import fr.candelaresi.serelina.ui.theme.Serelina
+import fr.candelaresi.serelina.ui.time.dayText
 import org.jetbrains.compose.resources.stringResource
 
 /** « Supprimer la mesure ? » (planche H4.10). Elle se renote : pas de rouge. */
@@ -36,7 +36,7 @@ internal fun RemoveMeasureSheet(id: String, session: GrowthSession, close: () ->
     val gone = growth.find(id) == null
     LaunchedEffect(gone) { if (gone) close() }
     val measurement = remember { growth.find(id) } ?: return
-    Text(stringResource(Res.string.measure_remove_text, measureDay(measurement.date), valuesText(measurement)), style = Serelina.type.body)
+    Text(stringResource(Res.string.measure_remove_text, dayText(measurement.date), valuesText(measurement)), style = Serelina.type.body)
     SaveButton(session.removal, { session.removal.remove(id) }, text = stringResource(Res.string.measure_remove_confirm))
     SecondaryButton(stringResource(Res.string.log_cancel), close, Modifier.fillMaxWidth())
 }

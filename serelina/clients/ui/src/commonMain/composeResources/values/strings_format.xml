@@ -61,4 +61,5 @@
     <string name="volume_oz">%1$s\u00A0oz</string>
     <string name="temperature_c">%1$s\u00A0°C</string>
     <string name="temperature_f">%1$s\u00A0°F</string>
+    <string name="list_and">%1$s and %2$s</string>
 </resources>

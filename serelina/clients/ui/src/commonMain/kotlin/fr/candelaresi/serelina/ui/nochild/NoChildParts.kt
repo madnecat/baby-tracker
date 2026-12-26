@@ -3,7 +3,6 @@ package fr.candelaresi.serelina.ui.nochild
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,14 +17,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.components.Card
 import fr.candelaresi.serelina.ui.components.Icon
 import fr.candelaresi.serelina.ui.components.PrimaryButton
 import fr.candelaresi.serelina.ui.components.SecondaryButton
-import fr.candelaresi.serelina.ui.flow.FormWidth
 import fr.candelaresi.serelina.ui.navigation.LocalScreenContext
 import fr.candelaresi.serelina.ui.navigation.ScrollingColumn
 import fr.candelaresi.serelina.ui.navigation.barInsets
@@ -41,11 +38,10 @@ import fr.candelaresi.serelina.ui.resources.nochild_title
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
-import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
 
 /** La largeur d'une carte d'Aujourd'hui sur une grande fenêtre. */
-private val CardMaxWidth = 343.dp
+internal val CardMaxWidth = 343.dp
 
 /**
  * Un contenu qui défile, mais qui sait la place visible : de quoi le centrer tant qu'il y tient. [content] reçoit cette
@@ -58,27 +54,25 @@ internal fun FullHeight(content: @Composable (DpSize) -> Unit) =
         ScrollingColumn { content(visible) }
     }
 
-/** Un onglet vide : une icône pâle, un titre, une phrase, et [buttons] dessous. */
-@Composable
-internal fun EmptyMessage(
-    icon: DrawableResource,
-    title: String,
-    text: String,
-    buttons: @Composable ColumnScope.() -> Unit = {},
-) = Column(
-    Modifier.widthIn(max = FormWidth).fillMaxWidth().padding(horizontal = Space.m),
-    Arrangement.spacedBy(14.dp),
-    Alignment.CenterHorizontally,
-) {
-    Icon(icon, label = null, size = 40.dp, color = Serelina.colors.text3)
-    Text(title, Modifier.semantics { heading() }, textAlign = TextAlign.Center, style = Serelina.type.sheetTitle)
-    Text(text, color = Serelina.colors.text2, textAlign = TextAlign.Center, style = Serelina.type.body)
-    Column(Modifier.fillMaxWidth().padding(top = 6.dp), Arrangement.spacedBy(10.dp), content = buttons)
-}
-
 @Composable
 internal fun AddChildButton(actions: NoChildActions) =
     PrimaryButton(stringResource(Res.string.nochild_add_child), actions.onAddChild, Modifier.fillMaxWidth())
+
+/**
+ * Les deux façons de remplir ce foyer. Après la perte du précédent, l'invitation d'abord : dès qu'un enfant est ajouté ici,
+ * le serveur refuse de rejoindre un autre foyer (planche H5.16).
+ */
+@Composable
+internal fun AddOrJoin(actions: NoChildActions) {
+    val scan = stringResource(Res.string.nochild_scan)
+    if (actions.onLostSeen == null) {
+        AddChildButton(actions)
+        SecondaryButton(scan, actions.onJoin, Modifier.fillMaxWidth())
+    } else {
+        PrimaryButton(scan, actions.onJoin, Modifier.fillMaxWidth())
+        SecondaryButton(stringResource(Res.string.nochild_add_child), actions.onAddChild, Modifier.fillMaxWidth())
+    }
+}
 
 /** Les deux cartes côte à côte (planche H10.14), aux textes plus courts qu'au téléphone. */
 @Composable
@@ -87,8 +81,7 @@ internal fun NoChildCards(actions: NoChildActions) = Row(horizontalArrangement =
         Text(stringResource(Res.string.nochild_title), Modifier.semantics { heading() }, style = Serelina.type.sheetTitle)
         Text(stringResource(Res.string.nochild_ready), color = Serelina.colors.text2, style = Serelina.type.body)
         Column(Modifier.fillMaxWidth().padding(top = Space.m), Arrangement.spacedBy(Space.s)) {
-            AddChildButton(actions)
-            SecondaryButton(stringResource(Res.string.nochild_scan), actions.onJoin, Modifier.fillMaxWidth())
+            AddOrJoin(actions)
         }
     }
     HouseholdCard(

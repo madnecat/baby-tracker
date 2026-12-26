@@ -59,3 +59,6 @@ internal object Sizes {
     /** Le contour d'un champ actif ou en erreur. */
     val focusLine = 2.dp
 }
+
+/** La colonne d'un formulaire sur une fenêtre large (planche H10.21). */
+internal val FormWidth = 420.dp

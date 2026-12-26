@@ -155,6 +155,13 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - Pas de séances de tire-lait (absentes de la 0.20).
 - (C-206) La date limite d'une poche se règle jusqu'à 12 mois après le jour de congélation.
 - (C-206, essai de Thomas) Clavier : toucher hors d'un champ ou tirer le contenu vers le bas le ferme, partout dans l'app. Dans une feuille, ce premier geste ne ferme que le clavier, la saisie reste. Pas de bouton « OK » au-dessus du clavier des chiffres de l'iPhone, qui n'a pas de touche pour valider : toucher ailleurs suffit (Thomas, 23 déc.).
+- (C-209) Un aidant voit l'historique, avec « Annuler » seulement sur ce qu'il a décongelé lui-même : le serveur le dit (`undoableUntil`). Congélateur vide : ni « Décongeler du lait » ni « Congeler une poche » pour lui.
+- (C-209) Avec assez de largeur, l'historique passe à droite des poches. « Tout l'historique » se déplie sur place.
+- (C-209) « Décongeler du lait » part du dernier biberon de la personne affichée, sinon de 120 ml, et le dit. À côté de la liste, les poches de l'option choisie y sont mises en évidence.
+- (C-209) La feuille d'une poche ouvre un réglage à la fois. Changer la congélation déplace la date limite, sauf si elle a été choisie à la main. Tant que rien n'est changé, le bouton principal est « Décongeler cette poche » ; ensuite, « Enregistrer ». Une poche partie entre-temps : « Cette poche n'est plus au congélateur ».
+- (C-209) Pour un enfant à venir, la carte d'Aujourd'hui et son profil demandent « Bébé est né ? », avec « Noter la date, le prénom et le sexe » dessous : « Enregistrer la naissance » se comprenait mal (Thomas, à l'essai, 26 déc.). La carte reste toujours visible.
+- (C-209) Une ligne qui se déplie sur place a un chevron vers le bas, puis vers le haut ; vers la droite, il mène ailleurs. Sur une grande fenêtre, la poche ouverte à côté est marquée dans la liste.
+- (C-209) Corriger une poche n'envoie que ce qui a changé : deux parents ne s'écrasent pas.
 
 ## Tendances
 
@@ -187,6 +194,13 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - Pas de nom de foyer ; jamais de photo d'enfant. La référence OMS reste dans la fiche de l'enfant, visible seulement si le sexe est « non précisé ».
 - **On supprime un profil, pas un enfant (22 déc.)** : « Supprimer le profil de Léa », jamais « Supprimer cet enfant ». Pour un enfant à venir : « Retirer ce profil », sans rouge.
 - Ajouter un enfant : uniquement dans Foyer. Sexe : fille, garçon ou non précisé.
+- (C-209) Une invitation en attente tient sur sa ligne, avec « Annuler », à toutes les tailles : son QR code ne se remontre pas, une fiche n'apporterait rien (`Tailles-Foyer` 40.1).
+- (C-209) « Inviter » s'ouvre dans le Foyer, à droite de la liste en grand ; chaque ouverture fait un nouveau QR code. « Ajouter un enfant » reprend l'écran des premiers pas, pas la feuille de H5.4.
+- (C-209) Le sexe se change sur place dans le profil. Prénom et date ont leur feuille.
+- (C-209) « Fonctions » d'une personne s'ouvre par-dessus sa fiche, et « Retour » y ramène, aussi en grand. Chaque interrupteur s'applique tout de suite. « Nuit et siestes séparées » ne se touche pas sans Sommeil.
+- (C-209) Pas de « Nom du foyer » (H7.3 quinquies) : il s'écrit avec les prénoms des enfants.
+- (C-209) « L'accès au foyer a pris fin » (H5.16) ne nomme pas l'enfant : l'appareil ne garde aucune donnée sur une personne. Pas affiché à qui part de lui-même.
+- (C-209) Une personne qui a déjà noté quelque chose dans son foyer ne peut pas en rejoindre un autre : c'est voulu (Thomas, 26 déc.). L'invitation refusée le dit.
 
 ## Compte, onboarding, réglages
 

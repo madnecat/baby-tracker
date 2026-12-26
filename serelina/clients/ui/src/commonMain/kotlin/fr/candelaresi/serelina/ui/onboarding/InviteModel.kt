@@ -15,27 +15,42 @@ import kotlinx.coroutines.launch
 /** L'ordre des deux segments, avec la valeur de l'API. */
 internal enum class InviteRole(val code: String) { Parent("parent"), Caregiver("caregiver") }
 
+/** L'invitation affichée, et le rôle qu'elle donne. Vient du serveur, ou de la page de démonstration. */
+internal interface Inviting {
+    val role: InviteRole
+
+    /** `null` pendant la création, et après un échec. */
+    val invitation: CreateInvitationResponse?
+    val problem: ApiProblem?
+
+    fun choose(role: InviteRole)
+
+    /** Quelqu'un a reçu le lien affiché : changer de rôle ne doit plus l'annuler. */
+    fun keepShared()
+
+    /** Aussi « Réessayer ». */
+    fun renew()
+}
+
 /**
  * L'invitation affichée : créée à l'ouverture, refaite à chaque changement de rôle.
  *
  * Une seule boucle parle au serveur, et un appel parti n'est jamais abandonné : deux changements rapides ne laissent
  * donc pas deux invitations en attente. Une invitation déjà partagée reste valable.
  */
-internal class InviteModel(private val api: SerelinaApi, private val householdId: String) : ViewModel() {
-    var role by mutableStateOf(InviteRole.Parent)
+internal class InviteModel(private val api: SerelinaApi, private val householdId: String) : ViewModel(), Inviting {
+    override var role by mutableStateOf(InviteRole.Parent)
         private set
 
-    /** `null` pendant la création, et après un échec. */
-    var invitation by mutableStateOf<CreateInvitationResponse?>(null)
+    override var invitation by mutableStateOf<CreateInvitationResponse?>(null)
         private set
-    var problem by mutableStateOf<ApiProblem?>(null)
+    override var problem by mutableStateOf<ApiProblem?>(null)
         private set
 
     /** Celle qui est en attente sur le serveur. */
     private var pending: String? = null
 
-    /** Quelqu'un a reçu le lien affiché : changer de rôle ne doit plus l'annuler. */
-    fun keepShared() {
+    override fun keepShared() {
         pending = null
     }
 
@@ -45,14 +60,13 @@ internal class InviteModel(private val api: SerelinaApi, private val householdId
         renew()
     }
 
-    fun choose(role: InviteRole) {
+    override fun choose(role: InviteRole) {
         if (role == this.role) return
         this.role = role
         renew()
     }
 
-    /** Aussi « Réessayer ». */
-    fun renew() {
+    override fun renew() {
         invitation = null
         problem = null
         if (working) return

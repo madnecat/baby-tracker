@@ -43,10 +43,13 @@ private const val FROZEN_BACK_MONTHS = KEEP_MONTHS
 /** Jusqu'où va la date limite : un congélateur à part garde le lait plus longtemps, sur avis de la maternité. */
 private const val EXPIRY_AHEAD_MONTHS = 12
 
+/** La plus vieille poche qu'on puisse encore noter. */
+internal fun firstFrozenOn(today: LocalDate) = today.minus(FROZEN_BACK_MONTHS, DateTimeUnit.MONTH)
+
 /** « Congelée le » : aujourd'hui, hier, ou un jour de la roue. */
 @Composable
 internal fun FrozenOnFields(bag: BagDraft, today: LocalDate, onChange: (BagDraft) -> Unit) =
-    RecentDayChips(stringResource(Res.string.bag_frozen_on), bag.frozenOn, bag.otherDay, today.minus(FROZEN_BACK_MONTHS, DateTimeUnit.MONTH), today) { day, other ->
+    RecentDayChips(stringResource(Res.string.bag_frozen_on), bag.frozenOn, bag.otherDay, firstFrozenOn(today), today) { day, other ->
         onChange(bag.frozenOn(day, other, today))
     }
 
@@ -59,39 +62,51 @@ internal fun BagDetails(bag: BagDraft, next: Int, today: LocalDate, note: TextFi
         ListRow(stringResource(Res.string.bag_label), value = stringResource(Res.string.bag_change), divider = !labelOpen) { labelOpen = !labelOpen }
         Appearing(Unit.takeIf { labelOpen }) {
             Column(Modifier.padding(vertical = Space.m), Arrangement.spacedBy(Space.m)) {
-                val references = BagDraft.references(next)
-                val number = bag.reference ?: next
-                val label = stringResource(Res.string.bag_reference)
-                GroupName(label)
-                Stepper(
-                    "$number",
-                    "",
-                    "1",
-                    label,
-                    { onChange(bag.copy(reference = number - 1)) },
-                    { onChange(bag.copy(reference = number + 1)) },
-                    canDecrease = number > references.first,
-                    canIncrease = number < references.last,
-                    typing = Typing(fits = { (it.toIntOrNull() ?: Int.MAX_VALUE) <= references.last }, onComplete) { typed ->
-                        val read = typed.toIntOrNull()?.takeIf { it in references }
-                        if (read != null) onChange(bag.copy(reference = read))
-                        read != null
-                    },
-                )
-                val limit = stringResource(Res.string.bag_expires_on)
-                GroupName(limit)
-                val first = maxOf(today, bag.frozenOn)
-                DayWheel(bag.expiry, first..first.plus(EXPIRY_AHEAD_MONTHS, DateTimeUnit.MONTH), limit) { onChange(bag.copy(expiresOn = it)) }
+                GroupName(stringResource(Res.string.bag_reference))
+                ReferenceStepper(bag.reference ?: next, next, onComplete) { onChange(bag.copy(reference = it)) }
+                GroupName(stringResource(Res.string.bag_expires_on))
+                ExpiryWheel(bag, today, onChange)
             }
         }
         ListRow(stringResource(Res.string.bag_note), value = stringResource(Res.string.bag_optional)) { noteOpen = !noteOpen }
         Appearing(Unit.takeIf { noteOpen }) {
-            TextField(
-                note,
-                stringResource(Res.string.bag_note),
-                Modifier.padding(vertical = Space.m),
-                keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-            )
+            NoteField(note, Modifier.padding(vertical = Space.m))
         }
     }
 }
+
+/** Le numéro écrit sur la poche, jusqu'à dix de plus que le plus grand. [next] : le prochain libre. [onComplete] : voir [Typing]. */
+@Composable
+internal fun ReferenceStepper(number: Int, next: Int, onComplete: (Boolean) -> Unit, onChange: (Int) -> Unit) {
+    val references = BagDraft.references(next)
+    Stepper(
+        "$number",
+        "",
+        "1",
+        stringResource(Res.string.bag_reference),
+        { onChange(number - 1) },
+        { onChange(number + 1) },
+        canDecrease = number > references.first,
+        canIncrease = number < references.last,
+        typing = Typing(fits = { (it.toIntOrNull() ?: Int.MAX_VALUE) <= references.last }, onComplete) { typed ->
+            val read = typed.toIntOrNull()?.takeIf { it in references }
+            read?.let(onChange)
+            read != null
+        },
+    )
+}
+
+/** La date limite : au plus tôt aujourd'hui, une poche périmée ne se note pas. */
+@Composable
+internal fun ExpiryWheel(bag: BagDraft, today: LocalDate, onChange: (BagDraft) -> Unit) {
+    val first = maxOf(today, bag.frozenOn)
+    DayWheel(bag.expiry, first..first.plus(EXPIRY_AHEAD_MONTHS, DateTimeUnit.MONTH), stringResource(Res.string.bag_expires_on)) { onChange(bag.copy(expiresOn = it)) }
+}
+
+@Composable
+internal fun NoteField(note: TextFieldState, modifier: Modifier = Modifier) = TextField(
+    note,
+    stringResource(Res.string.bag_note),
+    modifier,
+    keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+)

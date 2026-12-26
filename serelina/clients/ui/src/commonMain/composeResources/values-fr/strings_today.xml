@@ -134,6 +134,8 @@
     <string name="suggestion_enable">Activer</string>
     <!-- La naissance (H7.10). -->
     <string name="birth">La naissance</string>
+    <string name="birth_ask">Bébé est né ?</string>
+    <string name="birth_ask_detail">Noter la date, le prénom et le sexe</string>
     <string name="birth_save">Enregistrer la naissance</string>
     <string name="birth_due">prévue le %1$s</string>
     <string name="birth_note">« Grossesse et contractions » se masque s’il n’y a plus d’enfant à venir. L’historique reste.</string>

@@ -1,6 +1,6 @@
 # Ouvert et à faire — Serelina v1.0
 
-État au 24 décembre 2026.
+État au 26 décembre 2026.
 
 ## Design
 
@@ -10,8 +10,6 @@ Les planches HF font foi. Les planches basse fidélité (`Foyer`, `Tailles-Foyer
 
 ### À trancher
 
-
-- (B-119) une personne retirée qui note quelque chose dans son nouveau foyer vide ne peut plus être réinvitée (`ALREADY_IN_HOUSEHOLD`), même si elle efface tout : une poche jetée ou un médicament retiré compte encore.
 
 - (C-202) en sombre, l'icône rouge d'une ligne destructive (`#B3261E`, voulue par la charte) est à 2,5 à 2,8 pour 1 sur le fond, sous les 3 pour 1 conseillés pour une icône. Le texte à côté, en Crème, se lit bien.
 
@@ -23,18 +21,11 @@ Les planches HF font foi. Les planches basse fidélité (`Foyer`, `Tailles-Foyer
 
 Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et « À trancher » juste au-dessus. Un report vers une carte d'écran s'écrit ici, dans sa liste.
 
-#### C-209 (Foyer et congélateur)
-
-- (C-205) la carte Congélateur d'Aujourd'hui ne réagit pas à l'appui : l'ouvrir sur le congélateur (`TodayDoors`), aussi pour un aidant.
-- (C-203) H6.2 montre encore « Soutenir Serelina », retiré de la v1.0 (vaut pour C-210, Réglages).
-- (C-204) H7.3 quinquies « Le Foyer sans enfant » : à faire ici. « Inviter » et « Ajouter un enfant » existent déjà : `Area.Invite` et `Area.Child`, avec `firstSteps = false`.
-- (B-119) à régler avant de coder : la personne retirée qu'on ne peut plus réinviter (« À trancher », plus haut).
-- (C-203) le Foyer se sépare en liste et détail dès 500 de large. Champs et clavier : `FlowScreen` gère déjà le clavier.
-- (B-119) H5.22 (aidant) avec un congélateur vide : l'historique et « Annuler », sans « Décongeler du lait » ni « Congeler une poche ». H5.2 et H10.5 disent ce que voit un aidant : reprendre le texte de H5.5.
-- (B-105) `Tailles-Foyer` 40.1 montre « l'invitation à droite » quand on la choisit dans la liste : le lien et le QR code ne se remontrent pas (le jeton n'est donné qu'à la création, seul son hachage est gardé). Le détail d'une invitation en attente : son rôle, « expire dans 5 j » et « Annuler », comme H5.1 ; pour un nouveau QR code, « Inviter ».
-
 #### C-210 (Réglages)
 
+- (C-203) H6.2 montre encore « Soutenir Serelina », retiré de la v1.0.
+- (C-209) « Fonctions à la carte » existe : ouvrir `Screen.Features` depuis les Réglages. Diversification n'y est pas (rien dans l'API).
+- (C-209) « Exporter d'abord », avant de supprimer un enfant (H5.17) ou de quitter le foyer (H5.14) : pas affiché, faute d'export. À ajouter dans `RemoveChildSheet` et `RemoveMemberSheet` avec H6.8.
 - (C-204) la langue choisie sur Bienvenue reste sur l'appareil ; à la connexion, celle du compte n'est pas appliquée. À régler avec le choix de la langue dans les Réglages.
 - (C-216) états que l'app sait distinguer, pas encore dessinés : déconnexion impossible sans réseau, la personne reste connectée.
 - (C-202) thème « Auto » qui suit le téléphone : sur l'iPhone, `SerelinaApp.swift` impose le thème pour colorer l'heure et la batterie, donc Compose ne voit pas le réglage du téléphone.

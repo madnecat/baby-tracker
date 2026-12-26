@@ -10,13 +10,14 @@ import fr.candelaresi.serelina.ui.api.ApiProblem
 import fr.candelaresi.serelina.ui.api.ApiResult
 import fr.candelaresi.serelina.ui.api.SerelinaApi
 import fr.candelaresi.serelina.ui.api.SessionState
+import fr.candelaresi.serelina.ui.child.CONTRACTIONS
 import fr.candelaresi.serelina.ui.child.ChildDraft
+import fr.candelaresi.serelina.ui.child.PersonFeature
 import fr.candelaresi.serelina.ui.flow.FormModel
 
-// Les codes des fonctions à la carte (api.md).
-internal val EssentialFeatures = listOf("breastfeeding", "bottle", "diapers", "sleep", "medication_temperature")
-internal val OptionalFeatures = listOf("outings", "growth")
-internal const val CONTRACTIONS = "contractions"
+// Ce que propose la création d'un enfant : des codes de fonctions.
+internal val EssentialFeatures = listOf(PersonFeature.Breastfeeding, PersonFeature.Bottle, PersonFeature.Diapers, PersonFeature.Sleep, PersonFeature.Medication).map { it.code }
+internal val OptionalFeatures = listOf(PersonFeature.Outings, PersonFeature.Growth).map { it.code }
 
 /**
  * Crée l'enfant, puis règle ce qui sera suivi.

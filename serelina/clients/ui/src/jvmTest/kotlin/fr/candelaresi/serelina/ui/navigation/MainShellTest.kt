@@ -223,7 +223,7 @@ class MainShellTest : ModelTest() {
         logTile().assertIsDisplayed()
         back()
         logTile().assertDoesNotExist()
-        onNodeWithText("Retirer du foyer").assertIsDisplayed()
+        onNode(hasText("Retirer du foyer") or hasText("Remove from the household")).assertIsDisplayed()
     }
 
     @Test

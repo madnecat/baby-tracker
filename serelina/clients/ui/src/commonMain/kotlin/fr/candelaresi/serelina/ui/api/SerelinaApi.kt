@@ -9,7 +9,9 @@ import fr.candelaresi.serelina.contract.CreateInvitationRequest
 import fr.candelaresi.serelina.contract.CreateInvitationResponse
 import fr.candelaresi.serelina.contract.DisplayPreferencesBody
 import fr.candelaresi.serelina.contract.EventResponse
+import fr.candelaresi.serelina.contract.FreezerBagIdsRequest
 import fr.candelaresi.serelina.contract.FreezerBagResponse
+import fr.candelaresi.serelina.contract.FreezerBagsResponse
 import fr.candelaresi.serelina.contract.FreezerResponse
 import fr.candelaresi.serelina.contract.GrowthMeasurementRequest
 import fr.candelaresi.serelina.contract.GrowthMeasurementResponse
@@ -31,6 +33,7 @@ import fr.candelaresi.serelina.contract.PutEventRequest
 import fr.candelaresi.serelina.contract.ResendVerificationRequest
 import fr.candelaresi.serelina.contract.SetFeatureRequest
 import fr.candelaresi.serelina.contract.SignupRequest
+import fr.candelaresi.serelina.contract.ThawPlanResponse
 import fr.candelaresi.serelina.contract.TimerActionRequest
 import fr.candelaresi.serelina.contract.TodayResponse
 import fr.candelaresi.serelina.contract.TrendsResponse
@@ -85,6 +88,14 @@ internal class SerelinaApi(private val client: ApiClient) {
 
     suspend fun cancelInvitation(householdId: String, invitationId: String): ApiResult<Unit> =
         client.delete(ApiPaths.HOUSEHOLD_INVITATION.with(householdId, invitationId))
+
+    /** Retirer un membre, ou quitter le foyer. Sans effet sur le dernier parent. */
+    suspend fun removeMember(householdId: String, accountId: String): ApiResult<Unit> =
+        client.delete(ApiPaths.HOUSEHOLD_MEMBER.with(householdId, accountId))
+
+    /** Supprime le profil d'un enfant et toutes ses données. */
+    suspend fun removeChild(householdId: String, personId: String): ApiResult<Unit> =
+        client.delete(ApiPaths.HOUSEHOLD_PERSON.with(householdId, personId))
 
     // Aujourd'hui, et ce que ce compte choisit d'y voir.
     suspend fun today(householdId: String, personId: String): ApiResult<TodayResponse> =
@@ -160,4 +171,17 @@ internal class SerelinaApi(private val client: ApiClient) {
 
     suspend fun changeBag(householdId: String, bagId: String, changes: UpdateFreezerBagRequest): ApiResult<FreezerBagResponse> =
         client.patch(ApiPaths.HOUSEHOLD_FREEZER_BAG.with(householdId, bagId), changes)
+
+    suspend fun discardBag(householdId: String, bagId: String): ApiResult<FreezerBagResponse> =
+        client.post(ApiPaths.HOUSEHOLD_FREEZER_BAG_DISCARD.with(householdId, bagId))
+
+    /** Quelles poches sortir pour un biberon de [targetMl]. */
+    suspend fun thawPlan(householdId: String, targetMl: Int): ApiResult<ThawPlanResponse> =
+        client.get(ApiPaths.HOUSEHOLD_FREEZER_THAW_PLAN.with(householdId) + "?targetMl=$targetMl")
+
+    suspend fun thawBags(householdId: String, bagIds: List<String>): ApiResult<FreezerBagsResponse> =
+        client.post(ApiPaths.HOUSEHOLD_FREEZER_THAW.with(householdId), FreezerBagIdsRequest(bagIds))
+
+    suspend fun unthawBags(householdId: String, bagIds: List<String>): ApiResult<FreezerBagsResponse> =
+        client.post(ApiPaths.HOUSEHOLD_FREEZER_UNTHAW.with(householdId), FreezerBagIdsRequest(bagIds))
 }

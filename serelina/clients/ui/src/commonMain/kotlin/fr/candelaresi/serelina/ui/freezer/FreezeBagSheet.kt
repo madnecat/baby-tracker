@@ -66,7 +66,6 @@ import org.jetbrains.compose.resources.stringResource
 
 /** La toute première poche : de quoi partir. */
 private const val START_ML = 100
-private const val NOTE_MAX_LENGTH = 200
 
 /** « Congeler une poche » (planches H2.20 et H2.27). [next] : son numéro. [lastMl] : la quantité de la dernière. */
 @Composable
@@ -99,7 +98,7 @@ internal fun FreezeBagSheet(next: Int, lastMl: Int?, form: BagForm, onSaved: (Fr
     if (expired) InfoNote(stringResource(Res.string.bag_expired), icon = Res.drawable.ic_circle_alert)
     PrimaryButton(
         stringResource(Res.string.bag_save),
-        { form.save(bag.toRequest(number, note.text.toString().take(NOTE_MAX_LENGTH))) },
+        { form.save(bag.toRequest(number, note.text.toString())) },
         Modifier.fillMaxWidth(),
         enabled = !expired && typed,
         busy = form.sending,

@@ -69,7 +69,8 @@ class TodayService(private val access: HouseholdAccess, private val clock: Clock
                 },
                 dosed = dosedMedications(household, history, latest, now),
                 contractions = if (Feature.CONTRACTIONS in person.features) ContractionSeries.group(contractions(household, personId)) else emptyList(),
-                freezer = FreezerSnapshot(freezerBags(household), row.timezone, now),
+                // Aujourd'hui ne montre que des poches encore au congélateur : rien à annuler.
+                freezer = FreezerSnapshot(freezerBags(household), row.timezone, now) { false },
                 preferences = displayPreferences(household, accountId),
             )
         }

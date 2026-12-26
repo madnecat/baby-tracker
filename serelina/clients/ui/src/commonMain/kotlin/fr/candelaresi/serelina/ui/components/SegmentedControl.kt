@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
@@ -19,7 +20,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.navigation.Tab
 import fr.candelaresi.serelina.ui.theme.Serelina
@@ -32,7 +32,7 @@ private val Track = RoundedCornerShape(22.dp)
 /**
  * Le sélecteur segmenté des zooms et des périodes : toujours un segment choisi.
  *
- * [fill] : les segments se partagent toute la largeur à parts égales, et passent l'un sous l'autre si un libellé n'y
+ * [fill] : les segments se partagent toute la largeur à parts égales, sans marge de trop, et passent l'un sous l'autre si un libellé n'y
  * tient plus ([EqualRow]). [small] : plus discret, en tête d'un écran (planche H3.1).
  */
 @Composable
@@ -47,7 +47,7 @@ internal fun SegmentedControl(
     val track = modifier.selectableGroup().border(Sizes.hairline, Serelina.colors.line, Track).padding(3.dp)
     val segments = @Composable {
         options.forEachIndexed { index, option ->
-            Segment(option, index == selectedIndex, verticalPadding = if (small) 6.dp else if (fill) 9.dp else 8.dp, if (small) Serelina.type.labelStrong else Serelina.type.button) { onSelect(index) }
+            Segment(option, index == selectedIndex, PaddingValues(if (fill) 6.dp else 14.dp, if (small) 6.dp else if (fill) 9.dp else 8.dp), if (small) Serelina.type.labelStrong else Serelina.type.button) { onSelect(index) }
         }
     }
     if (fill) {
@@ -58,7 +58,7 @@ internal fun SegmentedControl(
 }
 
 @Composable
-private fun Segment(text: String, selected: Boolean, verticalPadding: Dp, style: TextStyle, onClick: () -> Unit) {
+private fun Segment(text: String, selected: Boolean, padding: PaddingValues, style: TextStyle, onClick: () -> Unit) {
     val colors = Serelina.colors
     // La couleur du contenu donne aussi celle de l'onde.
     CompositionLocalProvider(LocalContentColor provides if (selected) colors.onPrimary else colors.text2) {
@@ -67,7 +67,7 @@ private fun Segment(text: String, selected: Boolean, verticalPadding: Dp, style:
                 .clip(Shapes.pill)
                 .selectable(selected, role = Role.Tab, onClick = onClick)
                 .then(if (selected) Modifier.background(colors.primary) else Modifier)
-                .padding(horizontal = 14.dp, vertical = verticalPadding),
+                .padding(padding),
             contentAlignment = Alignment.Center,
         ) { Text(text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }

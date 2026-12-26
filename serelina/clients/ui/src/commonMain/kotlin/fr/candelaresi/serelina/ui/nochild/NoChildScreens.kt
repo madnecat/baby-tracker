@@ -1,18 +1,19 @@
 package fr.candelaresi.serelina.ui.nochild
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import fr.candelaresi.serelina.ui.components.SecondaryButton
+import fr.candelaresi.serelina.ui.components.EmptyMessage
 import fr.candelaresi.serelina.ui.navigation.AppScreen
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_baby
@@ -22,7 +23,6 @@ import fr.candelaresi.serelina.ui.resources.nochild_caregiver_text
 import fr.candelaresi.serelina.ui.resources.nochild_invite_text
 import fr.candelaresi.serelina.ui.resources.nochild_journal_text
 import fr.candelaresi.serelina.ui.resources.nochild_journal_title
-import fr.candelaresi.serelina.ui.resources.nochild_scan
 import fr.candelaresi.serelina.ui.resources.nochild_title
 import fr.candelaresi.serelina.ui.resources.nochild_today_text
 import fr.candelaresi.serelina.ui.resources.nochild_trends_text
@@ -36,8 +36,17 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Ce que proposent les onglets d'un foyer sans enfant. [canManage] : faux pour un aidant, qui ne peut ni ajouter ni inviter. */
-internal class NoChildActions(val canManage: Boolean, val onAddChild: () -> Unit, val onJoin: () -> Unit, val onInvite: () -> Unit)
+/**
+ * Ce que proposent les onglets d'un foyer sans enfant. [canManage] : faux pour un aidant, qui ne peut ni ajouter ni inviter.
+ * [onLostSeen] : ce foyer vide en a remplacé un autre, à expliquer ; ferme l'explication pour de bon. `null` : rien à dire.
+ */
+internal class NoChildActions(
+    val canManage: Boolean,
+    val onAddChild: () -> Unit,
+    val onJoin: () -> Unit,
+    val onInvite: () -> Unit,
+    val onLostSeen: (() -> Unit)? = null,
+)
 
 /** Au-delà, les deux cartes d'Aujourd'hui tiennent côte à côte (planche H10.14). */
 private val SideBySide = 600.dp
@@ -58,7 +67,10 @@ internal fun NoChildToday(date: LocalDate, actions: NoChildActions) = AppScreen(
                 )
             }
         } else if (visible.width > SideBySide) {
-            NoChildCards(actions)
+            Column(verticalArrangement = Arrangement.spacedBy(Space.xl)) {
+                LostHouseholdCard(actions.onLostSeen, Modifier.widthIn(max = CardMaxWidth * 2 + Space.xl))
+                NoChildCards(actions)
+            }
         } else {
             // Le vide en tête centre le message dans la place que laisse la carte.
             Column(
@@ -66,14 +78,13 @@ internal fun NoChildToday(date: LocalDate, actions: NoChildActions) = AppScreen(
                 Arrangement.SpaceBetween,
                 Alignment.CenterHorizontally,
             ) {
-                Spacer(Modifier)
+                Box { LostHouseholdCard(actions.onLostSeen) }
                 EmptyMessage(
                     Res.drawable.ic_baby,
                     stringResource(Res.string.nochild_title),
                     stringResource(Res.string.nochild_today_text),
                 ) {
-                    AddChildButton(actions)
-                    SecondaryButton(stringResource(Res.string.nochild_scan), actions.onJoin, Modifier.fillMaxWidth())
+                    AddOrJoin(actions)
                 }
                 HouseholdCard(stringResource(Res.string.nochild_invite_text), actions.onInvite, Modifier.padding(top = Space.m))
             }

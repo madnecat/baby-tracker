@@ -41,7 +41,7 @@ class FreezerService(
     fun read(accountId: AccountId, rawHouseholdId: String?): FreezerResponse {
         val now = Instant.now(clock)
         return access.inMemberHousehold(accountId, rawHouseholdId) { membership ->
-            load(membership.householdId, now).view()
+            load(membership.householdId, accountId, membership.role, now).view()
         }
     }
 
@@ -76,7 +76,7 @@ class FreezerService(
     fun plan(accountId: AccountId, rawHouseholdId: String?, rawTargetMl: String?): ThawPlanResponse {
         val now = Instant.now(clock)
         return access.inMemberHousehold(accountId, rawHouseholdId) { membership ->
-            val snapshot = load(membership.householdId, now)
+            val snapshot = load(membership.householdId, accountId, membership.role, now)
             snapshot.plan(snapshot.freezer.plan(targetMlOf(rawTargetMl)).orThrow())
         }
     }
@@ -133,14 +133,15 @@ class FreezerService(
         return access.inMemberHousehold(accountId, rawHouseholdId) { membership ->
             val household = membership.householdId
             lockFreezer(household)
-            val before = load(household, now)
+            val before = load(household, accountId, membership.role, now)
             val changed = Writer(this, accountId, membership.role, before.thawedBy).change(household, before.freezer, now)
             freezerChanged(household)
-            val after = load(household, now)
+            val after = load(household, accountId, membership.role, now)
             changed.map { bag -> after.bag(after.freezer.bags.first { it.id == bag.id }) }
         }
     }
 
-    private fun JdbcTransaction.load(household: HouseholdId, now: Instant) =
-        FreezerSnapshot(freezerBags(household), checkNotNull(findHousehold(household)).timezone, now)
+    /** Le congélateur tel que [reader], de rôle [role], peut le lire. */
+    private fun JdbcTransaction.load(household: HouseholdId, reader: AccountId, role: Role, now: Instant) =
+        FreezerSnapshot(freezerBags(household), checkNotNull(findHousehold(household)).timezone, now) { FreezerRights.canUndoThaw(role, reader, it) }
 }

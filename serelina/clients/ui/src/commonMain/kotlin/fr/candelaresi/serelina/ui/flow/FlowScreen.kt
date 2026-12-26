@@ -37,13 +37,11 @@ import fr.candelaresi.serelina.ui.navigation.WindowClass
 import fr.candelaresi.serelina.ui.navigation.overflowVertically
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.flow_back
+import fr.candelaresi.serelina.ui.theme.FormWidth
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Sizes
 import fr.candelaresi.serelina.ui.theme.Space
 import org.jetbrains.compose.resources.stringResource
-
-/** La colonne d'un formulaire sur une fenêtre large (planche H10.21). */
-internal val FormWidth = 420.dp
 
 /** L'action en haut à droite d'une étape : « Passer ». */
 internal class FlowAction(val label: String, val onClick: () -> Unit)

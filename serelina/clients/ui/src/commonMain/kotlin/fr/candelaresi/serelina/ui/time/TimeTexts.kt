@@ -16,6 +16,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -67,3 +68,7 @@ internal fun listTime(instant: Instant): String = listTime(LocalHouseholdClock.c
 
 @Composable
 internal fun spokenTime(instant: Instant): String = spokenTime(LocalHouseholdClock.current.local(instant).time)
+
+/** « 2 déc. », et l'année quand ce n'est pas celle-ci. */
+@Composable
+internal fun dayText(date: LocalDate, today: LocalDate = LocalHouseholdClock.current.today()): String = if (date.year == today.year) dayAndMonth(date) else shortDate(date)

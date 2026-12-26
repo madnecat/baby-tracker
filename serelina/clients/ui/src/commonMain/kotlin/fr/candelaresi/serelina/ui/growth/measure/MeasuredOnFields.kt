@@ -7,11 +7,11 @@ import fr.candelaresi.serelina.ui.components.Appearing
 import fr.candelaresi.serelina.ui.components.DayWheel
 import fr.candelaresi.serelina.ui.components.ListRow
 import fr.candelaresi.serelina.ui.components.RecentDayChips
-import fr.candelaresi.serelina.ui.growth.measureDay
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.measure_date
 import fr.candelaresi.serelina.ui.resources.measure_date_row
 import fr.candelaresi.serelina.ui.theme.Space
+import fr.candelaresi.serelina.ui.time.dayText
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -24,7 +24,7 @@ internal fun MeasuredOnChips(draft: MeasureDraft, birth: LocalDate, today: Local
 @Composable
 internal fun MeasuredOnRow(draft: MeasureDraft, birth: LocalDate, today: LocalDate, last: Boolean, onChange: (MeasureDraft) -> Unit) {
     val title = stringResource(Res.string.measure_date)
-    ListRow(stringResource(Res.string.measure_date_row), value = measureDay(draft.measuredOn, today), divider = !last && !draft.otherDay) { onChange(draft.copy(otherDay = !draft.otherDay)) }
+    ListRow(stringResource(Res.string.measure_date_row), value = dayText(draft.measuredOn, today), divider = !last && !draft.otherDay) { onChange(draft.copy(otherDay = !draft.otherDay)) }
     Appearing(Unit.takeIf { draft.otherDay }) {
         DayWheel(draft.measuredOn, minOf(birth, draft.measuredOn)..today, title, Modifier.padding(bottom = Space.m)) { onChange(draft.copy(measuredOn = it)) }
     }

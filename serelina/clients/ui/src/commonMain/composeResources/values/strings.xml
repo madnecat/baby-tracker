@@ -70,4 +70,6 @@
         <item>November</item>
         <item>December</item>
     </string-array>
+    <string name="row_expanded">expanded</string>
+    <string name="row_collapsed">collapsed</string>
 </resources>

@@ -281,7 +281,7 @@ Donner une dose = créer une saisie `medication` (`PUT /events/{id}`) ; la répo
 - **Numéro** : `POST …/bags` ne rend que la poche. Pour « Congeler une autre poche » (H2.21), le numéro suivant est le plus grand de `nextReference` et du numéro de la poche créée plus un, ou l'app relit `GET …/freezer` (l'avis `freezer` arrive de toute façon). Un numéro ne sert qu'une fois (comme la 0.20) : en reprendre un à la main répond `FREEZER_REFERENCE_TAKEN`, même si sa poche est dans l'historique.
 - **Quantité** : sans `lastQuantityMl` (aucune poche encore), l'app choisit la valeur de départ de H2.20.
 - **Historique** : `statusAt` donne la date de « utilisée le… » et de « jetée le… » ; une poche jetée reprise de la 0.20 n'en a pas (la 0.20 ne la notait pas) ; une poche périmée se date par `expiresOn`. `enteredBy` (qui l'a congelée) n'est montré par aucune maquette.
-- **Annuler** : possible tant qu'une poche porte `undoableUntil`, donc aussi depuis l'historique, pas seulement depuis H5.12.
+- **Annuler** : possible tant qu'une poche porte `undoableUntil`, donc aussi depuis l'historique, pas seulement depuis H5.12. Un aidant ne le reçoit que pour ses propres décongélations (C-209).
 - **Décongeler** ne crée pas de saisie « biberon » : la poche passe seulement « utilisée ».
 - **Suggestions** (H5.11) : `leavesUrgent` compte les poches qui périment dans 3 jours ou moins, pas 7 comme la carte d'Aujourd'hui ; « utilise les poches qui périment » se calcule par l'app depuis `bags` et `daysLeft`. `enough: false` (il manque `-overshootMl` ml) et le congélateur vide (aucune option) sont deux cas à afficher. La taille du biberon (`targetMl`) va de 1 à 2000 ml ; l'API ne propose pas de valeur de départ.
 

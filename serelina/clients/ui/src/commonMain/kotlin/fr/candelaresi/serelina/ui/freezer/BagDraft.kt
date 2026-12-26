@@ -1,6 +1,8 @@
 package fr.candelaresi.serelina.ui.freezer
 
 import fr.candelaresi.serelina.contract.CreateFreezerBagRequest
+import fr.candelaresi.serelina.contract.FreezerBagResponse
+import fr.candelaresi.serelina.contract.UpdateFreezerBagRequest
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -11,6 +13,9 @@ internal const val KEEP_MONTHS = 4
 
 /** Au plus 10 numéros d'avance : au-delà, le serveur y voit une faute de frappe. */
 private const val REFERENCE_AHEAD = 9
+
+/** Le serveur n'accepte pas plus long. */
+private const val NOTE_MAX_LENGTH = 200
 
 /**
  * La saisie d'une poche. [reference], [expiresOn] : `null` tant qu'on ne les change pas, ils suivent alors le numéro
@@ -31,10 +36,28 @@ internal data class BagDraft(val quantityMl: Int, val frozenOn: LocalDate, val o
         frozenOn.toString(),
         expiry.toString(),
         reference ?: nextReference,
-        note.trim().ifEmpty { null },
+        note.trim().take(NOTE_MAX_LENGTH).ifEmpty { null },
+    )
+
+    /**
+     * Pour corriger la poche, telle qu'elle était à l'ouverture ([before]) : seulement ce qui a changé, pour ne pas écraser ce que
+     * l'autre parent vient de corriger. Une note vide efface l'ancienne.
+     */
+    fun toChanges(before: FreezerBagResponse, note: String) = UpdateFreezerBagRequest(
+        quantityMl.takeIf { it != before.quantityMl },
+        "$frozenOn".takeIf { it != before.frozenOn },
+        "$expiry".takeIf { it != before.expiresOn },
+        reference?.takeIf { it != before.reference },
+        note.trim().take(NOTE_MAX_LENGTH).takeIf { it != before.notes.orEmpty() },
     )
 
     companion object {
+        /** Sa date limite ne suit la congélation que si personne ne l'a choisie. */
+        fun of(bag: FreezerBagResponse): BagDraft {
+            val draft = BagDraft(bag.quantityMl, LocalDate.parse(bag.frozenOn))
+            return draft.copy(expiresOn = LocalDate.parse(bag.expiresOn).takeIf { it != draft.expiry })
+        }
+
         val Quantities = 1..500
 
         /** Les numéros qu'accepte le serveur. */

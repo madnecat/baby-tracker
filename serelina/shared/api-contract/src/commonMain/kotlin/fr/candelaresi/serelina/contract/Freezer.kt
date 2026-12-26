@@ -55,7 +55,7 @@ data class FreezerBagResponse(
     val statusAt: String? = null,
     /** Jours pleins avant la date limite (0 : dernier jour), pour une poche au congélateur seulement. */
     val daysLeft: Int? = null,
-    /** Jusqu'à quand « Annuler » (H5.12) marche, pour une poche décongelée depuis moins d'une heure ; absent sinon. */
+    /** Jusqu'à quand « Annuler » (H5.12) marche, pour une poche décongelée depuis moins d'une heure ; absent sinon, et pour un aidant qui ne l'a pas décongelée. */
     val undoableUntil: String? = null,
     val notes: String? = null,
     /** Le compte qui l'a congelée ; absent si ce compte a été supprimé (ou poche reprise de la 0.20 sans auteur). */
