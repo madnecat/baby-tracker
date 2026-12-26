@@ -12,14 +12,14 @@ import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 
 /** Les unités choisies par le compte. Le serveur ne connaît que le métrique : la conversion se fait à l'affichage. */
-internal enum class Units {
-    Metric,
-    Imperial,
+internal enum class Units(val code: String) {
+    Metric("metric"),
+    Imperial("imperial"),
     ;
 
     companion object {
         /** [code] : `MeResponse.units`. */
-        fun of(code: String) = if (code == "imperial") Imperial else Metric
+        fun of(code: String) = entries.find { it.code == code } ?: Metric
     }
 }
 

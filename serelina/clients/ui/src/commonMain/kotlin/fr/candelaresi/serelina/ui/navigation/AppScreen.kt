@@ -49,6 +49,7 @@ import fr.candelaresi.serelina.ui.components.ShownPerson
 import fr.candelaresi.serelina.ui.components.pressArea
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_chevron_left
+import fr.candelaresi.serelina.ui.resources.people_settings
 import fr.candelaresi.serelina.ui.resources.person_switch
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
@@ -72,6 +73,14 @@ internal val LocalScreenContext = compositionLocalOf<ScreenContext> { error("Mai
 
 /** Le retour en haut d'un écran : « ‹ Réglages ». [to] : le titre de l'écran où il mène. */
 internal class BackLink(val to: String, val onClick: () -> Unit)
+
+/** Le retour d'un détail, vers la liste d'où il vient : l'onglet, ou les Réglages. */
+@Composable
+internal fun Navigator.backToList(from: Screen): BackLink {
+    // Pendant que l'écran s'en va, on est déjà ailleurs.
+    val list = remember { if (inSettings) Res.string.people_settings else tab.label }
+    return BackLink(stringResource(list)) { back(from) }
+}
 
 /**
  * Le gabarit d'un écran : son titre en haut, qui ne bouge pas, et [content] dessous, avec les marges de la largeur

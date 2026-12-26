@@ -28,8 +28,9 @@ import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.opening.Opening
 import fr.candelaresi.serelina.ui.opening.UpdatingNote
 import fr.candelaresi.serelina.ui.opening.rememberNightPassage
-import fr.candelaresi.serelina.ui.provisional.ProvisionalSettings
-import fr.candelaresi.serelina.ui.provisional.SettingsScreen
+import fr.candelaresi.serelina.ui.settings.SettingContent
+import fr.candelaresi.serelina.ui.settings.SettingsPlace
+import fr.candelaresi.serelina.ui.settings.SettingsScreen
 import fr.candelaresi.serelina.ui.theme.ThemeMode
 import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
 import fr.candelaresi.serelina.ui.today.EditCardsScreen
@@ -43,8 +44,6 @@ import fr.candelaresi.serelina.ui.units.LocalUnits
  * Les onglets, une fois connecté : quel écran pour chaque destination. Sans appel : la page de démonstration l'affiche
  * avec ses exemples, comme [ConnectedMain] avec le serveur.
  *
- * Les Réglages (paquet `provisional`) attendent C-210.
- *
  * [onNight] : les barres du système suivent le thème Nuit. [opening] : la fleur de l'ouverture, qui peut cacher tout ça.
  * [banner] : l'annonce en cours, en tête d'Aujourd'hui.
  */
@@ -53,14 +52,12 @@ internal fun MainScreen(
     data: MainData,
     actions: MainActions,
     mode: ThemeMode,
-    settings: ProvisionalSettings,
     onNight: (Boolean) -> Unit,
     navigator: Navigator = rememberNavigator(),
     opening: Opening = remember { Opening(starting = false) },
     banner: @Composable () -> Unit = {},
 ) {
-    // Aussi quand on choisit « Nuit » dans les Réglages provisoires, pour l'essayer à toute heure.
-    val passage = rememberNightPassage(data.person.id, data.night || mode == ThemeMode.Night, wait = navigator.panel != null, opening.covered)
+    val passage = rememberNightPassage(data.person.id, data.night, wait = navigator.panel != null, opening.covered)
     val night = passage.night
     LaunchedEffect(night) { onNight(night) }
     AutomaticPanels(navigator, data, actions)
@@ -70,6 +67,7 @@ internal fun MainScreen(
             val journal = places.journal.within(data.journal.groups)
             val timers = data.today.today?.timers.orEmpty()
             val today = rememberShownToday(data, night)
+            val settings = SettingsPlace(navigator, data.people, data.person, data.household, data.settings, actions.device)
             MainShell(
                 navigator,
                 shownPerson(data.person),
@@ -97,7 +95,8 @@ internal fun MainScreen(
                     is Screen.Features -> FeaturesListScreen(screen.personId, navigator, data.people, data.household.features)
                     Screen.Invite -> InviteMemberScreen(navigator, data.household.inviting(), data.household, actions.device, data.people.myName)
                     Screen.Freezer -> FreezerScreen(navigator, data.freezer)
-                    Screen.Settings -> SettingsScreen(settings, navigator)
+                    Screen.Settings -> SettingsScreen(settings)
+                    is Screen.Setting -> SettingContent(screen.kind, settings)
                 }
             }
         }

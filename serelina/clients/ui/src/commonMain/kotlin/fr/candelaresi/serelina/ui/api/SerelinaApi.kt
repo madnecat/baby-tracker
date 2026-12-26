@@ -3,6 +3,7 @@ package fr.candelaresi.serelina.ui.api
 import fr.candelaresi.serelina.contract.AnnouncementResponse
 import fr.candelaresi.serelina.contract.ApiPaths
 import fr.candelaresi.serelina.contract.BirthRequest
+import fr.candelaresi.serelina.contract.ChangePasswordRequest
 import fr.candelaresi.serelina.contract.CreateChildRequest
 import fr.candelaresi.serelina.contract.CreateFreezerBagRequest
 import fr.candelaresi.serelina.contract.CreateInvitationRequest
@@ -39,6 +40,7 @@ import fr.candelaresi.serelina.contract.TodayResponse
 import fr.candelaresi.serelina.contract.TrendsResponse
 import fr.candelaresi.serelina.contract.UpdateChildRequest
 import fr.candelaresi.serelina.contract.UpdateFreezerBagRequest
+import fr.candelaresi.serelina.contract.UpdateHouseholdRequest
 import fr.candelaresi.serelina.contract.VersionResponse
 
 /**
@@ -67,11 +69,26 @@ internal class SerelinaApi(private val client: ApiClient) {
     suspend fun inspectPasswordReset(token: String): ApiResult<PasswordResetInspectResponse> =
         client.post(ApiPaths.AUTH_PASSWORD_RESET_INSPECT, PasswordResetInspectRequest(token))
 
+    // Le compte connecté. Le changer, le supprimer : [AccountSession].
+    /** Ferme les autres sessions du compte ; celle-ci reste ouverte. */
+    suspend fun changePassword(current: String, new: String): ApiResult<Unit> =
+        client.post(ApiPaths.ME_PASSWORD, ChangePasswordRequest(current, new))
+
+    suspend fun logoutOthers(): ApiResult<Unit> = client.post(ApiPaths.AUTH_LOGOUT_OTHERS)
+
     suspend fun inspectInvitation(token: String): ApiResult<InvitationInspectResponse> =
         client.post(ApiPaths.INVITATIONS_INSPECT, InvitationTokenRequest(token))
 
     // Le foyer. Parents seulement.
     suspend fun household(householdId: String): ApiResult<HouseholdResponse> = client.get(ApiPaths.HOUSEHOLD.with(householdId))
+
+    /** La plage de nuit, ou le fuseau. */
+    suspend fun changeHousehold(householdId: String, changes: UpdateHouseholdRequest): ApiResult<HouseholdResponse> =
+        client.patch(ApiPaths.HOUSEHOLD.with(householdId), changes)
+
+    /** Tout le foyer dans un fichier. [format] : `csv` ou `json`. */
+    suspend fun export(householdId: String, format: String): ApiResult<ByteArray> =
+        client.download(ApiPaths.HOUSEHOLD_EXPORT.with(householdId) + "?format=$format")
 
     suspend fun createChild(householdId: String, child: CreateChildRequest): ApiResult<MePerson> =
         client.post(ApiPaths.HOUSEHOLD_PERSONS.with(householdId), child)

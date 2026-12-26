@@ -56,7 +56,7 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 internal fun Sidebar(
-    selected: Tab,
+    selected: Tab?,
     onSelect: (Tab) -> Unit,
     onLog: () -> Unit,
     person: ShownPerson,

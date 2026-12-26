@@ -12,6 +12,7 @@ import fr.candelaresi.serelina.ui.journal.JournalSession
 import fr.candelaresi.serelina.ui.navigation.Panel
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
 import fr.candelaresi.serelina.ui.platform.Device
+import fr.candelaresi.serelina.ui.settings.SettingsSession
 import fr.candelaresi.serelina.ui.time.HouseholdClock
 import fr.candelaresi.serelina.ui.today.BirthSending
 import fr.candelaresi.serelina.ui.today.TodayActions
@@ -32,6 +33,7 @@ internal class MainData(
     val growth: GrowthSession,
     val household: HouseholdSession,
     val freezer: FreezerSession,
+    val settings: SettingsSession,
     val clock: HouseholdClock,
     val units: Units,
     /** « Modifier les cartes » : `null` tant que le serveur n'a pas répondu. */
@@ -45,11 +47,13 @@ internal class MainData(
      * qu'Aujourd'hui n'a pas répondu : à 3 h du matin, une seconde d'écran clair éblouit.
      */
     val nightAtHome: Boolean = false,
+    /** Dans une version de test : le rendu de nuit à toute heure. */
+    val nightTrial: Boolean = false,
 ) {
     val hasTabs get() = people.caregiver == null
 
     /** Les couleurs de nuit, dans tous les onglets et pour tout le monde : passer d'un enfant à un parent ne rallume pas l'écran. */
-    val night: Boolean get() = if (person.isBorn && today.today != null) today.night else nightAtHome
+    val night: Boolean get() = nightTrial || if (person.isBorn && today.today != null) today.night else nightAtHome
 }
 
 /** Ce que les onglets changent. */
@@ -60,7 +64,7 @@ internal class MainActions(
     val onRetryCards: () -> Unit,
     val onBirth: (ChildForm, String) -> Unit,
     val noChild: NoChildActions,
-    /** Pour partager une invitation. */
+    /** Pour partager une invitation, un export. */
     val device: Device,
     val onUnseenShown: () -> Unit = {},
 )

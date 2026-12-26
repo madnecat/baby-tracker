@@ -17,6 +17,9 @@ import org.jetbrains.compose.resources.stringResource
 /** Le fuseau de cet appareil (`Europe/Paris`), que reçoit un foyer à sa création. */
 internal expect fun deviceTimeZone(): String
 
+/** Le serveur ne garde qu'un fuseau de région, qui suit les heures d'été : ni `UTC`, ni un décalage fixe. */
+internal fun isRegion(timeZone: String) = '/' in timeZone && !timeZone.startsWith("Etc/") && !timeZone.startsWith("SystemV/")
+
 /** Les fuseaux connus : ceux du téléphone. Le web n'en fournit pas à Kotlin, l'app web embarque donc les siens. */
 internal expect val timeZones: TimeZoneContext
 

@@ -1,6 +1,7 @@
 package fr.candelaresi.serelina.ui.showcase
 
 import fr.candelaresi.serelina.ui.platform.Device
+import fr.candelaresi.serelina.ui.platform.DeviceFile
 import fr.candelaresi.serelina.ui.platform.MailApp
 import fr.candelaresi.serelina.ui.platform.ScanResult
 
@@ -12,5 +13,7 @@ internal object SampleDevice : Device {
     override val canShare = false
     override fun share(text: String) = Unit
     override fun copy(text: String) = Unit
+    override fun shareFile(file: DeviceFile) = true
+    override val model = "exemple"
     override val reducedMotion = false
 }

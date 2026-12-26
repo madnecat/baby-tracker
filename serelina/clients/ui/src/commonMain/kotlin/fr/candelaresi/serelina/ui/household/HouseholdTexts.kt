@@ -3,6 +3,7 @@ package fr.candelaresi.serelina.ui.household
 import androidx.compose.runtime.Composable
 import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.ui.child.ChildSex
+import fr.candelaresi.serelina.ui.child.ShownFeatures
 import fr.candelaresi.serelina.ui.child.childSex
 import fr.candelaresi.serelina.ui.event.SEPARATOR
 import fr.candelaresi.serelina.ui.main.People
@@ -18,6 +19,7 @@ import fr.candelaresi.serelina.ui.resources.invite_role_caregiver
 import fr.candelaresi.serelina.ui.resources.invite_role_parent
 import fr.candelaresi.serelina.ui.resources.people_due
 import fr.candelaresi.serelina.ui.resources.people_due_f
+import fr.candelaresi.serelina.ui.resources.profile_features_on
 import fr.candelaresi.serelina.ui.text.listText
 import fr.candelaresi.serelina.ui.text.ofName
 import fr.candelaresi.serelina.ui.time.Age
@@ -25,6 +27,7 @@ import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
 import fr.candelaresi.serelina.ui.time.ageText
 import fr.candelaresi.serelina.ui.time.shortDate
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** « Le foyer de Léa », au-dessus du titre ; `null` tant qu'aucun enfant n'a de prénom (planche H5.1). */
@@ -56,11 +59,15 @@ internal fun childDetail(child: MePerson, withBirth: Boolean = true): String {
     }
 }
 
-private fun bornText(sex: ChildSex) = when (sex) {
+internal fun bornText(sex: ChildSex) = when (sex) {
     ChildSex.Female -> Res.string.household_born_f
     ChildSex.Male -> Res.string.household_born_m
     ChildSex.Unspecified -> Res.string.household_born
 }
+
+/** « 7 actives » : ses fonctions à la carte. */
+@Composable
+internal fun activeFeatures(person: MePerson): String = person.features.count { it in ShownFeatures }.let { pluralStringResource(Res.plurals.profile_features_on, it, it) }
 
 /** « Parent », « Aidant ». */
 @Composable

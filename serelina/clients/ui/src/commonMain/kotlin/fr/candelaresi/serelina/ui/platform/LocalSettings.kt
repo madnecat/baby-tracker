@@ -2,7 +2,7 @@ package fr.candelaresi.serelina.ui.platform
 
 
 /**
- * De petits réglages gardés sur cet appareil : la langue choisie avant d'avoir un compte, l'annonce qu'on a fermée,
+ * De petits réglages gardés sur cet appareil : la langue, l'apparence, l'annonce qu'on a fermée,
  * la plage de nuit. Jamais une donnée sur une personne (un identifiant seul ne dit rien sans connexion), ni un secret (voir [TokenStore]).
  */
 internal interface LocalSettings {
@@ -12,6 +12,8 @@ internal interface LocalSettings {
 
 internal object SettingKeys {
     const val LANGUAGE = "language"
+    /** L'apparence du compte (`light`, `dark`, `auto`), pour ouvrir l'app dans les bonnes couleurs. */
+    const val THEME = "theme"
     const val CLOSED_ANNOUNCEMENT = "closed-announcement"
 
     /** L'identifiant de la dernière personne affichée sur cet appareil. */

@@ -28,7 +28,7 @@ import fr.candelaresi.serelina.ui.onboarding.InviteModel
 /** Les modèles du Foyer. Un changement relit le compte, d'où viennent les prénoms, les âges et les fonctions de tout l'app. */
 @Composable
 internal fun connectedHousehold(app: AppModel, account: String, me: MeResponse, household: MeHousehold, onUnseen: (Panel) -> Unit): HouseholdSession {
-    val members = viewModel(key = "household/$account") { HouseholdModel(app.api, app.live, household.id) }
+    val members = householdModel(app, account, household)
     return HouseholdSession(
         members,
         invitations = viewModel(key = "household-invitations/$account") { InvitationCancelModel(app.api, household.id, members::refresh) },
@@ -58,6 +58,11 @@ internal fun connectedHousehold(app: AppModel, account: String, me: MeResponse, 
         inviting = { viewModel { InviteModel(app.api, household.id) } },
     )
 }
+
+/** Les membres et la plage de nuit : le même modèle pour le Foyer et pour les Réglages. */
+@Composable
+internal fun householdModel(app: AppModel, account: String, household: MeHousehold): HouseholdModel =
+    viewModel(key = "household/$account") { HouseholdModel(app.api, app.live, household.id) }
 
 /** Les modèles du congélateur. [onChanged] : Aujourd'hui en montre les poches qui périment. */
 @Composable
