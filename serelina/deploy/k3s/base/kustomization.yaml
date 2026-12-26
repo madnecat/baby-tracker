@@ -24,14 +24,6 @@ configMapGenerator:
   # Le site : ses fichiers, et la configuration de nginx (site.yaml).
   - name: serelina-site-files
     files:
-      - site/index.html
-      - site/page.css
-      - site/page.js
-      - site/inter.woff2
-      - site/favicon.svg
-      - site/logo-clair.svg
-      - site/logo-sombre.svg
-      - site/apercu.jpg
       - site/apple-app-site-association
       - site/assetlinks.json
   - name: serelina-site-config

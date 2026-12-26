@@ -73,7 +73,7 @@ k rollout status deployment/serelina-api --timeout=300s \
 k rollout status deployment/serelina-tunnel --timeout=120s
 
 step "6. Vérifications"
-# Un site en panne n'arrête rien : l'API est déjà à jour, et les liens se collent dans l'app en attendant.
+# Un site en panne n'arrête rien : l'API est déjà à jour, et les apps déjà installées gardent leurs liens.
 k rollout status deployment/serelina-site --timeout=120s \
   || printf '\n\033[31mATTENTION : le site des liens (serelina-site) ne tourne pas. Voir : kubectl -n serelina describe pod -l app=serelina-site\033[0m\n'
 api_version

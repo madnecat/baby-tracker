@@ -14,7 +14,7 @@
 	<!-- L'API des versions Debug (Serelina.xcconfig). Vide dans l'app publiée, qui ne connaît que l'API en ligne. -->
 	<key>SerelinaTestApiUrl</key>
 	<string>$(SERELINA_TEST_API_URL)</string>
-	<!-- Le bouton « Ouvrir dans l'app » de la page de secours (serelina://). Les liens https, eux, sont déclarés dans
+	<!-- Le bouton « Ouvrir dans l'app » de l'app web, P-27 (serelina://). Les liens https, eux, sont déclarés dans
 	     Config/Serelina.entitlements. -->
 	<key>CFBundleURLTypes</key>
 	<array>

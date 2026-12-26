@@ -17,7 +17,7 @@ struct SerelinaApp: App {
                 .ignoresSafeArea()
                 // SwiftUI n'a pas de réglage pour ces seules icônes : elles suivent le thème, tout comme le clavier.
                 .preferredColorScheme(lightTopIcons ? .dark : .light)
-                // Lien universel, ou bouton « Ouvrir dans l'app » de la page de secours.
+                // Lien universel, ou bouton « Ouvrir dans l'app » de l'app web (P-27).
                 .onOpenURL { links.receive(address: $0.absoluteString) }
                 // Selon d'où vient le lien (QR code lu par l'appareil photo), iOS le donne par ici. Deux fois le même :
                 // l'écran ne s'ouvre qu'une fois.

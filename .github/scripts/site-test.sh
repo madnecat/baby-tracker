@@ -1,5 +1,5 @@
 #!/bin/bash
-# Lance le site des liens (serelina/deploy/k3s/base/site) comme dans k3s, et vérifie ce qu'Apple, Google et un parent
+# Lance le site des liens (serelina/deploy/k3s/base/site) comme dans k3s, et vérifie ce qu'Apple et Google
 # reçoivent (docs/v1/emails.md, « Les liens d'app »).
 #   .github/scripts/site-test.sh          avec Docker, l'image de site.yaml
 #   .github/scripts/site-test.sh <url>    contre un site déjà lancé, ou en ligne
@@ -18,15 +18,10 @@ apple=$(jq -r '.applinks.details[0].components[]."/"' "$site/apple-app-site-asso
 android=$(sed -n 's/.*android:path="\([^"]*\)".*/\1/p' clients/android/src/release/AndroidManifest.xml | sort)
 [ "$apple" = "$android" ] || fail "les liens de l'iPhone et d'Android ne sont pas les mêmes"
 android_id=$(sed -n 's/^ *applicationId = "\(.*\)"/\1/p' clients/android/build.gradle.kts)
-[ "$android_id" = "$bundle" ] && grep -q "package=$android_id;" "$site/page.js" || fail "l'identifiant de l'app Android n'est pas le même partout"
-scheme=$(sed -n 's/^SERELINA_LINK_SCHEME = //p' clients/ios/Config/Serelina.xcconfig)
-grep -q "\`$scheme://open/" "$site/page.js" || fail "page.js n'ouvre pas l'app iPhone par $scheme://"
+[ "$android_id" = "$bundle" ] || fail "l'app Android et l'app iPhone n'ont pas le même identifiant"
 listed=$(sed -n 's/^ *- .*\(site\/[^ ]*\)$/\1/p' deploy/k3s/base/kustomization.yaml | sort)
 [ "$listed" = "$(cd "$site" && printf 'site/%s\n' * | sort)" ] || fail "kustomization.yaml ne liste pas tous les fichiers de site/"
 jq -e 'type == "array"' "$site/assetlinks.json" >/dev/null || fail "assetlinks.json n'est pas une liste"
-# kubectl apply garde une copie de la ConfigMap dans une annotation, limitée à 256 Ko (les images y sont en base64).
-size=$(cat "$site"/* | base64 | tr -d "\n" | wc -c)
-[ "$size" -lt 240000 ] || fail "le site fait $size octets en base64 : kubectl apply le refuserait"
 [ "${1:-}" != files ] || { echo "Les fichiers du site et ceux des apps vont ensemble."; exit 0; }
 
 # --- Le site qui tourne ---
@@ -45,20 +40,14 @@ else
   url=http://127.0.0.1:18092
 fi
 
-expect() { # <chemin> <statut> <type>
-  local got
+expect() { # <chemin> <statut> [type]
+  local got wanted="$2 ${3:-}"
   got=$(curl -sS --retry 5 --retry-all-errors --retry-delay 1 -o /dev/null -w '%{http_code} %{content_type}' "$url$1")
-  [[ "$got" == "$2 $3"* ]] || fail "$1 répond « $got » au lieu de « $2 $3 »"
+  [[ "$got" == "$wanted"* ]] || fail "$1 répond « $got » au lieu de « $wanted »"
   echo "ok : $1 ($got)"
 }
 expect /.well-known/apple-app-site-association 200 application/json
 expect /.well-known/assetlinks.json 200 application/json
-for page in / $apple; do expect "$page" 200 text/html; done
-expect /page.js 200 application/javascript
-expect /inter.woff2 200 font/woff2
-expect /apercu.jpg 200 image/jpeg
-expect /nulle-part 404 text/html
+expect /nulle-part 404
 curl -sS "$url/.well-known/apple-app-site-association" | cmp - "$site/apple-app-site-association" || fail "le fichier d'Apple est modifié en route"
-headers=$(curl -sSI "$url/invitation")
-grep -qi '^referrer-policy: no-referrer' <<< "$headers" || fail "Referrer-Policy manque"
 echo "Le site répond comme prévu."

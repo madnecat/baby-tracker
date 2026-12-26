@@ -4,7 +4,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 
 /**
- * Les adresses par lesquelles le système ouvre l'app : lien d'un e-mail, invitation, bouton de la page de secours
+ * Les adresses par lesquelles le système ouvre l'app : lien d'un e-mail, invitation, bouton « Ouvrir dans l'app » du web
  * (docs/v1/emails.md, « Les liens d'app »). Chaque app y dépose les siennes, avant ou pendant l'affichage.
  */
 class ReceivedLinks {

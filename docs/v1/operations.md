@@ -164,7 +164,7 @@ Dans le tableau de bord Cloudflare (Zero Trust → Networks → Tunnels) :
 
 Vérifier depuis n'importe quel ordinateur, dans un clone du dépôt (avec `jq` installé) : `.github/scripts/site-test.sh https://serelina.candelaresi.fr`. Puis ce que voit Apple, qui peut mettre jusqu'à un jour à prendre un changement : `curl https://app-site-association.cdn-apple.com/a/v1/serelina.candelaresi.fr`.
 
-**Avant de donner l'app iPhone à une famille**, essayer les liens avec la version de TestFlight : la version de test ne les reçoit pas. Demander « Mot de passe oublié », vérifier que le lien de l'e-mail commence bien par `https://serelina.candelaresi.fr/` (le fournisseur d'e-mails ne doit pas le réécrire), puis le toucher depuis Mail, app fermée puis ouverte. Si la page de secours s'ouvre à la place, essayer « Ouvrir dans l'app ».
+**Avant de donner l'app iPhone à une famille**, essayer les liens avec la version de TestFlight : la version de test ne les reçoit pas. Demander « Mot de passe oublié », vérifier que le lien de l'e-mail commence bien par `https://serelina.candelaresi.fr/` (le fournisseur d'e-mails ne doit pas le réécrire), puis le toucher depuis Mail, app fermée puis ouverte.
 
 ### 4. Les images de GHCR
 
@@ -242,7 +242,7 @@ Dans la zone DNS de `candelaresi.fr` (chez Cloudflare), pour le domaine d'expéd
 - **DKIM** : la clé publique donnée par le fournisseur, en `TXT` (ou `CNAME`) sur `<sélecteur>._domainkey`.
 - **DMARC** : `TXT` sur `_dmarc` : `v=DMARC1; p=none; rua=mailto:<adresse admin>` pour commencer, puis `p=quarantine` quand les rapports sont propres.
 
-Vérifier en s'inscrivant avec une vraie adresse Gmail : l'e-mail de confirmation doit arriver en boîte de réception, et « Afficher l'original » doit dire `SPF: PASS`, `DKIM: PASS`, `DMARC: PASS`. Le lien de l'e-mail mène à `serelina.candelaresi.fr/verify-email` (`webOrigin`, `emails.md`) : il ouvre l'app, ou la page de secours (étape 3).
+Vérifier en s'inscrivant avec une vraie adresse Gmail : l'e-mail de confirmation doit arriver en boîte de réception, et « Afficher l'original » doit dire `SPF: PASS`, `DKIM: PASS`, `DMARC: PASS`. Le lien de l'e-mail mène à `serelina.candelaresi.fr/verify-email` (`webOrigin`, `emails.md`) : il ouvre l'app (étape 3).
 
 ## Mettre à jour
 

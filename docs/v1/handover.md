@@ -46,7 +46,7 @@ section docs/v1/api.md "Compte et connexion"
 | l'ordre des cartes | `plan.md` : « Les jalons » |
 | C-212 (Minuteur sur l'écran verrouillé), C-213 (Langues) | `backlog.md`, section de la carte |
 | C-214 (Stores : assets et publication) | `plan.md` : « Cartes à ajouter », « Étapes finales ». L'identifiant d'app est définitif : `fr.candelaresi.serelina` (HB-002) |
-| les liens d'app, la page de secours | `emails.md`, « Les liens d'app » ; `operations.md`, « 3. Le tunnel » |
+| les liens d'app | `emails.md`, « Les liens d'app » ; `operations.md`, « 3. Le tunnel » |
 
 ## Écrire un écran
 

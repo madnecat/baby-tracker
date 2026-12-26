@@ -8,7 +8,7 @@ CURRENT_PROJECT_VERSION = 1
 // (deploy/k3s/base/site/apple-app-site-association).
 SERELINA_BUNDLE_ID = fr.candelaresi.serelina
 
-// L'adresse du bouton « Ouvrir dans l'app » de la page de secours. Une autre en Debug : les deux apps peuvent être sur
+// L'adresse du bouton « Ouvrir dans l'app » de l'app web (P-27). Une autre en Debug : les deux apps peuvent être sur
 // le même iPhone, et un vrai lien ne doit pas s'ouvrir dans la version de test.
 SERELINA_LINK_SCHEME = serelina
 SERELINA_LINK_SCHEME[config=Debug] = serelina-dev

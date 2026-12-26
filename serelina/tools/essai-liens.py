@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Essaie les liens d'e-mail et d'invitation sur un vrai iPhone, avec l'API et la base locales (données fictives).
 
-Sert une page à ouvrir dans Safari sur l'iPhone. Chaque ligne crée un lien neuf dans l'API locale, puis ouvre la vraie
-page de secours du dépôt, dont le bouton vise l'app de test (serelina-dev://).
+Sert une page à ouvrir dans Safari sur l'iPhone. Chaque bouton crée un lien neuf dans l'API locale et l'ouvre dans l'app
+de test (serelina-dev://), qui ne reçoit pas les vrais liens.
 
     python3 serelina/tools/essai-liens.py        puis, sur l'iPhone : http://<nom-du-mac>.local:8093
 
@@ -10,13 +10,10 @@ Il faut docker compose lancé avec SERELINA_LISTEN=0.0.0.0 et le foyer de démo 
 """
 import html, json, random, re, time, urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 
 API, MAILPIT, PORT = "http://localhost:8090/v1", "http://localhost:8025/api/v1", 8093
-SITE = Path(__file__).resolve().parents[1] / "deploy/k3s/base/site"
 PASSWORD = "serelina-demo-2026"
-PAGES = {"/verify-email", "/reset-password", "/forgot-password", "/invitation"}
-TYPES = {".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".jpg": "image/jpeg"}
+APP = "serelina-dev://open"  # Serelina.xcconfig, SERELINA_LINK_SCHEME en Debug
 
 
 def call(url, body=None, token=None):
@@ -71,14 +68,12 @@ STEPS = [
     ("mot-de-passe", reset, "1. Mot de passe oublié", "Compte : Gaby. L'app ouvre « Nouveau mot de passe », pour gaby.demo@example.test. En choisir un (12 caractères) : connecté."),
     ("confirmation", verify, "2. Confirmer l'adresse", "Un compte neuf, Alix. L'app le confirme toute seule et ouvre « Et maintenant ? » : choisir « Plus tard »."),
     ("invitation", invitation, "3. Invitation", "Juste après le 2, connecté avec Alix. L'app montre l'invitation de Camille, comme aidant : « Rejoindre le foyer » ouvre celui d'Ilona."),
-    ("expire", lambda: "/reset-password#token=" + "A" * 43, "4. Lien qui ne vaut plus", "L'app ouvre « Lien expiré »."),
-    ("oublie", lambda: "/forgot-password", "5. « Vous avez déjà un compte »", "L'app ouvre « Mot de passe oublié », champ vide."),
 ]
 
 
 def menu():
     rows = "".join(f'<li><a href="/essai/{key}">{html.escape(title)}</a><p>{html.escape(seen)}</p></li>' for key, _, title, seen in STEPS)
-    return page(f"<h1>Essai des liens</h1><p>Toucher une ligne : la page de secours s'ouvre. Puis « Ouvrir dans l'app ».</p><ul>{rows}</ul>")
+    return page(f"<h1>Essai des liens</h1><p>Accepter d'ouvrir dans Serelina.</p><ul>{rows}</ul>")
 
 
 def page(content):
@@ -99,22 +94,14 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split("?")[0]
         step = next((s for s in STEPS if path == f"/essai/{s[0]}"), None)
-        file = SITE / path[1:]
         if path == "/":
             return self.send(200, "text/html; charset=utf-8", menu())
         if step:
             try:
-                return self.send(302, "text/plain", b"", Location=step[1]())
+                return self.send(302, "text/plain", b"", Location=APP + step[1]())
             except Exception as failure:  # l'essai doit dire ce qui coince, sur l'iPhone
                 detail = failure.read().decode() if isinstance(failure, urllib.error.HTTPError) else str(failure)
                 return self.send(500, "text/html; charset=utf-8", page(f'<p>{html.escape(detail)}</p><a href="/">Retour</a>'))
-        if path in PAGES:
-            return self.send(200, "text/html; charset=utf-8", (SITE / "index.html").read_bytes())
-        if "/" not in path[1:] and file.suffix in TYPES and file.is_file():
-            body = file.read_bytes()
-            if path == "/page.js":  # l'app de test a sa propre adresse (Serelina.xcconfig)
-                body = body.replace(b"serelina://", b"serelina-dev://")
-            return self.send(200, TYPES[file.suffix], body)
         self.send(404, "text/plain", b"")
 
     def log_message(self, *_):

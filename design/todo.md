@@ -44,7 +44,6 @@ Les détails relevés pendant les essais, à reprendre avant la sortie.
 #### C-214 (Stores)
 
 - (C-215) `assetlinks.json` (`serelina/deploy/k3s/base/site`) : y mettre l'empreinte SHA-256 de la clé de signature de Google Play, pas celle d'envoi. Sans elle, un lien n'ouvre pas l'app Android directement.
-- (C-215) Liens App Store et Google Play sur la page de secours, à la place de « L'installer d'abord ».
 - (C-210) Licence AGPL : vérifier avant la publication les conditions de réutilisation des tables de croissance de l'OMS, et celles du scanner de QR code de Google sur Android, qui n'est pas libre.
 - (C-204) badges App Store et Google Play, et liens légaux, au pied de la connexion en grand écran (H10.16) : pas affichés.
 
@@ -57,6 +56,8 @@ Les détails relevés pendant les essais, à reprendre avant la sortie.
 
 #### P-27 (Mettre l'app web en ligne)
 
+- (C-204) Aperçu d'un lien d'invitation dans une messagerie (demande de Thomas du 23 déc.) : titre, courte description et image de la marque, par les balises Open Graph du HTML servi. Le même pour toutes les invitations : le jeton est derrière le `#`, le serveur ne le voit pas, donc ni nom ni enfant.
+- (C-215) Sur téléphone, un bouton « Ouvrir dans l'app » par `serelina://open/…` (iPhone) ; dans Safari, un lien https vers le même site resterait dans le navigateur.
 - (C-204) « Lien copié » s'affiche même si le navigateur a refusé la copie : ne le dire qu'après la réussite.
 
 ## Petites décisions encore ouvertes

@@ -45,16 +45,14 @@ Code : `serelina/backend/app/src/main/kotlin/fr/candelaresi/serelina/app/mail/`.
 
 ## Les liens d'app (C-215)
 
-Un lien d'e-mail ou d'invitation s'ouvre **directement dans l'app** (lien universel sur iPhone, App Link sur Android). Sinon, **une page de secours** s'ouvre sur `serelina.candelaresi.fr`. Quatre adresses : `/verify-email`, `/reset-password`, `/forgot-password`, `/invitation`.
+Un lien d'e-mail ou d'invitation s'ouvre **directement dans l'app** (lien universel sur iPhone, App Link sur Android). Quatre adresses : `/verify-email`, `/reset-password`, `/forgot-password`, `/invitation`. Si l'app n'est pas là, le lien ne mène nulle part pour l'instant : il se terminera dans l'app web, sur téléphone comme sur ordinateur, avec P-27 (Mettre l'app web en ligne). En dernier recours, il se colle dans l'app, dans « Une invitation ? ».
 
 - **Comment le téléphone sait quelle app ouvrir** : l'app nomme le site (`clients/ios/Config/Serelina.entitlements`, `clients/android/src/release/AndroidManifest.xml`), et le site nomme l'app (`/.well-known/apple-app-site-association`, `/.well-known/assetlinks.json`). Il faut les deux. **iOS lit le fichier à l'installation de l'app**, par les serveurs d'Apple, qui le gardent jusqu'à un jour : le site doit être en ligne avant.
-- **Le site** : des fichiers fixes, servis par un nginx dans k3s (`serelina/deploy/k3s/base/site.yaml` et `site/`). L'app web prendra sa place, avec P-27 (Mettre l'app web en ligne) : un lien qui n'ouvre pas l'app s'y terminera, sur téléphone comme sur ordinateur.
-- **La page de secours** : elle s'affiche quand l'app n'est pas installée, sur un ordinateur, ou quand une messagerie ouvre le lien dans son propre navigateur. « Ouvrir dans l'app » passe par `serelina://open/…` sur iPhone, car Safari n'ouvre pas l'app depuis un lien https vers le site où il est déjà, et par une adresse `intent://` qui nomme notre app sur Android. Sur un ordinateur, elle dit seulement d'ouvrir le lien sur le téléphone, en attendant l'app web. En dernier recours, un lien copié depuis l'e-mail se colle dans l'app, dans « Une invitation ? ». Le jeton ne quitte pas le navigateur.
+- **Le site** : ces deux fichiers seulement, servis par un nginx dans k3s (`serelina/deploy/k3s/base/site.yaml` et `site/`). L'app web prendra sa place et devra les garder.
 - **Dans l'app** : la coquille de chaque plateforme dépose l'adresse dans `ReceivedLinks` ; `AppLink.parse` la lit et `AreaStack.openLink` ouvre l'écran, que l'app soit fermée ou déjà ouverte.
-- **Versions de test** : elles ne reçoivent pas les vrais liens. Celle de l'iPhone répond à `serelina-dev://open/…`.
-- **Aperçu dans une messagerie** : titre, phrase et image de la marque, les mêmes pour tous les liens. Le serveur ne voit pas le jeton : ni nom ni enfant.
+- **Versions de test** : elles ne reçoivent pas les vrais liens. Celle de l'iPhone répond à `serelina-dev://open/…` ; `serelina/tools/essai-liens.py` en fabrique. L'app publiée répond aussi à `serelina://open/…`, pour un bouton « Ouvrir dans l'app » de l'app web : dans Safari, un lien https vers le site où l'on est déjà n'ouvre pas l'app.
 - **Vérifier** : `.github/scripts/site-test.sh` (joué par la CI ; avec une adresse, il vérifie le site en ligne).
-- **Pas encore fait, avec C-214 (Stores)** : l'empreinte de la clé de signature de Google Play dans `assetlinks.json` (d'ici là, sur Android, un lien ouvre la page de secours), et les liens vers l'App Store et Google Play sur la page.
+- **Pas encore fait, avec C-214 (Stores)** : l'empreinte de la clé de signature de Google Play dans `assetlinks.json` (d'ici là, un lien n'ouvre pas l'app Android).
 
 ## Reste à trancher
 
