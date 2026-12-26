@@ -4,6 +4,7 @@ import fr.candelaresi.serelina.contract.AnnouncementResponse
 import fr.candelaresi.serelina.contract.ApiPaths
 import fr.candelaresi.serelina.contract.BirthRequest
 import fr.candelaresi.serelina.contract.ChangePasswordRequest
+import fr.candelaresi.serelina.contract.ContractionsResponse
 import fr.candelaresi.serelina.contract.CreateChildRequest
 import fr.candelaresi.serelina.contract.CreateFreezerBagRequest
 import fr.candelaresi.serelina.contract.CreateInvitationRequest
@@ -146,6 +147,10 @@ internal class SerelinaApi(private val client: ApiClient) {
 
     suspend fun journalMonth(householdId: String, personId: String, start: String, measure: String): ApiResult<JournalPeriodResponse> =
         client.get(ApiPaths.HOUSEHOLD_PERSON_JOURNAL_PERIOD.with(householdId, personId) + "?view=month&start=$start&measure=$measure")
+
+    /** Les séries, et celle de [seriesId] en détail ; `null`, la plus récente. */
+    suspend fun contractions(householdId: String, personId: String, seriesId: String?): ApiResult<ContractionsResponse> =
+        client.get(ApiPaths.HOUSEHOLD_PERSON_CONTRACTIONS.with(householdId, personId) + seriesId?.let { "?series=$it" }.orEmpty())
 
     // Les Tendances et la croissance. Parents seulement.
     /** [chart] : ce graphique seul ; `null`, ceux que ce compte a choisis. */

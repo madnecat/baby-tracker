@@ -8,6 +8,7 @@ import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.PatchDisplayPreferencesRequest
 import fr.candelaresi.serelina.contract.PutEventRequest
 import fr.candelaresi.serelina.contract.QuickEntryResponse
+import fr.candelaresi.serelina.contract.TimerActionRequest
 import fr.candelaresi.serelina.contract.TodayResponse
 import fr.candelaresi.serelina.ui.ModelTest
 import fr.candelaresi.serelina.ui.api.AccountSession
@@ -242,5 +243,58 @@ class TodayModelTest : ModelTest() {
         awaitRead(2)
         assertNull(model.busy)
         assertEquals(ApiProblem.Unreachable, model.refused)
+    }
+
+    @Test
+    fun le_grand_bouton_demarre_une_contraction_et_un_appui_par_erreur_l_efface() = runTest {
+        awaitRead(1)
+        held = CompletableDeferred()
+        repeat(2) { model.startContraction() }
+        held!!.complete(Unit)
+        awaitRead(2)
+        val started = ApiJson.decodeFromString<PutEventRequest>(body(0))
+        assertEquals("contraction" to null, started.type to started.endedAt)
+        model.cancel(feed.copy(id = "contraction"))
+        awaitRead(3)
+        assertEquals("DELETE contraction", calls().last())
+        assertEquals(2, sent.size)
+    }
+
+    /** Une contraction dure une minute : un nouvel essai ne doit pas l'allonger. */
+    @Test
+    fun la_fin_d_une_contraction_garde_l_heure_du_premier_appui() = runTest {
+        val contraction = feed.copy(id = "contraction", type = "contraction")
+        awaitRead(1)
+        lost = true
+        model.timer(contraction, TimerAction.Stop)
+        awaitRead(2)
+        lost = false
+        model.timer(contraction, TimerAction.Stop)
+        awaitRead(3)
+        val (first, second) = List(2) { ApiJson.decodeFromString<TimerActionRequest>(body(it)).at }
+        assertTrue(first != null && Instant.parse(first) <= Clock.System.now() + ahead)
+        assertEquals(first, second)
+    }
+
+    @Test
+    fun deux_parents_qui_appuient_en_meme_temps_ne_voient_pas_d_echec() = runTest {
+        awaitRead(1)
+        refusal = "TIMER_LIMIT_REACHED"
+        running = listOf(feed.copy(id = "de l'autre parent", type = "contraction"))
+        model.startContraction()
+        awaitRead(2)
+        assertNull(model.refused)
+    }
+
+    @Test
+    fun une_contraction_sans_reponse_repart_avec_le_meme_identifiant() = runTest {
+        awaitRead(1)
+        lost = true
+        model.startContraction()
+        awaitRead(2)
+        lost = false
+        model.startContraction()
+        awaitRead(3)
+        assertEquals(sent[0].url.encodedPath, sent[1].url.encodedPath)
     }
 }

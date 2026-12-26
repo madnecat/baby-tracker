@@ -13,15 +13,16 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 import kotlin.math.sqrt
 
 /** Ce que mesure un minuteur. */
-internal enum class TimerKind { Sleep, Feeding, Outing, Other }
+internal enum class TimerKind { Sleep, Feeding, Outing, Contraction, Other }
 
-/** Le repère de type devant un minuteur : un point, ou une bande hachurée pour une sortie. Sans sémantique. */
+/** Le repère de type devant un minuteur : un point, une bande hachurée pour une sortie, un bloc pour une contraction. Sans sémantique. */
 @Composable
 internal fun DataMark(kind: TimerKind) {
     val data = Serelina.colors.data
@@ -29,7 +30,11 @@ internal fun DataMark(kind: TimerKind) {
         TimerKind.Sleep -> data.sleep
         TimerKind.Feeding -> data.feeding
         TimerKind.Outing -> data.outing
-        TimerKind.Other -> data.other
+        TimerKind.Contraction, TimerKind.Other -> data.other
+    }
+    if (kind == TimerKind.Contraction) {
+        BlockMark(12.dp)
+        return
     }
     if (kind != TimerKind.Outing) {
         Box(Modifier.size(8.dp).background(color, Shapes.pill))
@@ -37,6 +42,10 @@ internal fun DataMark(kind: TimerKind) {
     }
     Canvas(Modifier.size(width = 14.dp, height = 8.dp).clip(RoundedCornerShape(2.dp))) { hatch(color, Offset.Zero, size) }
 }
+
+/** Le repère d'une contraction : un bloc. Sans sémantique. */
+@Composable
+private fun BlockMark(width: Dp) = Box(Modifier.size(width, height = 8.dp).background(Serelina.colors.data.other, RoundedCornerShape(2.dp)))
 
 /** La bande hachurée d'une sortie, dans le rectangle donné. */
 internal fun DrawScope.hatch(color: Color, topLeft: Offset, size: Size) =

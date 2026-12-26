@@ -119,6 +119,7 @@ internal class TodayCards(private val d: TodayData) {
             lastHour = ContractionWindow.of(latest, now, ContractionWindow.LAST_HOUR).toResponse(),
             seriesStartedAt = latest.startedAt.toString().takeIf { ongoing },
             seriesCount = latest.count.takeIf { ongoing },
+            seriesGaps = latest.gaps?.takeIf { ongoing }?.toResponse(),
             last = latest.entries.last().toResponse(),
         )
     }

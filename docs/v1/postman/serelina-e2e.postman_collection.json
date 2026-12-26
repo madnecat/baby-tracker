@@ -18737,6 +18737,62 @@
           }
         },
         {
+          "name": "Aujourd'hui : l'écart de la série en cours (H8.1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const card = pm.response.json().contractionsLastHour;",
+                  "pm.test('écart 12 → 36 min', () => pm.expect([card.seriesGaps.firstSeconds, card.seriesGaps.lastSeconds]).to.eql([720, 2160]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Client",
+                "value": "android",
+                "description": "Mode app : le jeton de session revient dans le corps (pas de cookie)."
+              },
+              {
+                "key": "CF-Connecting-IP",
+                "value": "{{clientIp}}",
+                "description": "Adresse IP fictive, propre à chaque scénario."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/households/{{householdId}}/persons/{{adultId}}/today",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "households",
+                "{{householdId}}",
+                "persons",
+                "{{adultId}}",
+                "today"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenA}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
           "name": "Ouvrir la fausse alerte (Journal, H8.6)",
           "event": [
             {

@@ -4,7 +4,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import fr.candelaresi.serelina.contract.ApiPaths
 import fr.candelaresi.serelina.ui.api.MemoryTokenStore
 import fr.candelaresi.serelina.ui.api.error

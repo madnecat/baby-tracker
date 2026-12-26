@@ -2,6 +2,7 @@ package fr.candelaresi.serelina.ui.journal.lane
 
 import androidx.compose.runtime.Immutable
 import fr.candelaresi.serelina.ui.event.EventKind
+import kotlin.math.roundToInt
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -30,14 +31,22 @@ internal data class Slot(val kind: EventKind, val start: Instant, val end: Insta
     /** Une saisie instantanée : une seule heure. */
     val single get() = end == null && !running
 
-    /** La durée la plus courte. Une contraction d'une minute ne s'allonge pas toute seule. */
+    /** Une contraction finie : elle se déplace d'un bloc, et sa durée se règle à part. Ses heures sont trop proches pour deux poignées. */
+    val byLength get() = kind == EventKind.Contraction && end != null
+
+    /** Une contraction se place à la minute, sans perdre ses secondes. Le reste, à 5 min près. */
+    val step get() = if (kind == EventKind.Contraction) 1.minutes else SlotStep
+
+    private fun snapped(time: Instant) = if (kind == EventKind.Contraction) start + step * ((time - start) / step).roundToInt() else time.rounded()
+
+    /** La durée la plus courte. Une saisie de moins de 5 min ne s'allonge pas toute seule. */
     private val shortest get() = if (end == null) SlotStep else minOf(SlotStep, end - start)
 
     fun shownEnd(now: Instant): Instant = end ?: if (running) maxOf(start, now) else start
 
     fun startingAt(time: Instant, now: Instant): Slot {
         val latest = if (end == null) now else end - shortest
-        return copy(start = minOf(time.rounded(), latest))
+        return copy(start = minOf(snapped(time), latest))
     }
 
     fun endingAt(time: Instant, now: Instant): Slot =
@@ -47,9 +56,11 @@ internal data class Slot(val kind: EventKind, val start: Instant, val end: Insta
     fun movedTo(time: Instant, now: Instant): Slot {
         if (end == null) return startingAt(time, now)
         val length = end - start
-        val moved = minOf(time.rounded(), now - length)
+        val moved = minOf(snapped(time), now - length)
         return copy(start = moved, end = moved + length)
     }
+
+    fun lasting(length: Duration, now: Instant): Slot = if (end == null) this else copy(end = minOf(start + length, now))
 
     /** Les autres saisies du même type déjà notées à ces heures-là. */
     fun overlapped(marks: List<Mark>, now: Instant): List<Mark> =

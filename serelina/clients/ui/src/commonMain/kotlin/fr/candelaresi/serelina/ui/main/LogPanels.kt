@@ -77,7 +77,11 @@ internal class LogPanels(private val navigator: Navigator, private val data: Mai
         onPerson = { navigator.openPanel(Panel.Log(it.id)) },
         onEntry = { navigator.openPanel(Panel.Entry(it, person.id)) },
         onMedications = { navigator.openPanel(Panel.Medications(person.id)) },
-        onTimers = { showTimers(close) },
+        onToday = { showTimers(close) },
+        onContraction = {
+            session.onStartContraction()
+            showTimers(close)
+        },
         onFreeze = if (data.hasTabs) ({ navigator.openPanel(Panel.FreezeBag) }) else null,
         onBirth = if (data.hasTabs) {
             {
@@ -94,7 +98,7 @@ internal class LogPanels(private val navigator: Navigator, private val data: Mai
         } else null,
     )
 
-    /** Le minuteur qui tourne est sur Aujourd'hui de cette personne : y aller. */
+    /** Le minuteur qui tourne, ou le grand bouton des contractions, est sur Aujourd'hui de cette personne : y aller. */
     private fun showTimers(close: () -> Unit) {
         actions.onPerson(person)
         navigator.showToday()

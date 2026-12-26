@@ -112,18 +112,20 @@ internal fun IconAction(
     color: Color = Serelina.colors.text,
 ) = PressableBox(onClick, modifier.size(Sizes.touch), ButtonLook(color)) { Icon(icon, label) }
 
-/** Le très grand bouton des contractions (120 de haut). */
+/** Le très grand bouton des contractions (120 de haut). [busy] : comme [PrimaryButton]. */
 @Composable
-internal fun GiantButton(text: String, hint: String, onClick: () -> Unit, modifier: Modifier = Modifier) = PressableBox(
-    onClick,
+internal fun GiantButton(text: String, hint: String, onClick: () -> Unit, modifier: Modifier = Modifier, busy: Boolean = false) = PressableBox(
+    { if (!busy) onClick() },
     modifier.heightIn(min = 120.dp),
     ButtonLook(Serelina.colors.onPrimary, fill = Serelina.colors.primary),
     shape = Shapes.giant,
     padding = PaddingValues(Space.l),
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.xs)) {
-        Text(text, style = Serelina.type.sheetTitle, textAlign = TextAlign.Center)
-        Text(hint, style = Serelina.type.label, textAlign = TextAlign.Center)
+    Waiting(busy) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+            Text(text, style = Serelina.type.figure, textAlign = TextAlign.Center)
+            Text(hint, style = Serelina.type.body, textAlign = TextAlign.Center)
+        }
     }
 }
 

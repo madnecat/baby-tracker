@@ -30,6 +30,7 @@ import fr.candelaresi.serelina.ui.journal.JournalPlace
 import fr.candelaresi.serelina.ui.journal.JournalSession
 import fr.candelaresi.serelina.ui.journal.day.entryTitle
 import fr.candelaresi.serelina.ui.journal.lane.Slot
+import fr.candelaresi.serelina.ui.journal.readDay
 import fr.candelaresi.serelina.ui.journal.shownDay
 import fr.candelaresi.serelina.ui.journal.slot.OverlapNote
 import fr.candelaresi.serelina.ui.journal.slot.SlotTimes
@@ -37,6 +38,7 @@ import fr.candelaresi.serelina.ui.journal.slot.ZoomedLane
 import fr.candelaresi.serelina.ui.journal.slot.neighbours
 import fr.candelaresi.serelina.ui.loading.NothingYet
 import fr.candelaresi.serelina.ui.navigation.AppScreen
+import fr.candelaresi.serelina.ui.navigation.BackLine
 import fr.candelaresi.serelina.ui.navigation.BackLink
 import fr.candelaresi.serelina.ui.navigation.LocalInSidePane
 import fr.candelaresi.serelina.ui.navigation.Navigator
@@ -46,6 +48,7 @@ import fr.candelaresi.serelina.ui.navigation.ScrollingColumn
 import fr.candelaresi.serelina.ui.navigation.Tab
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.entry_remove
+import fr.candelaresi.serelina.ui.resources.group_contractions
 import fr.candelaresi.serelina.ui.resources.log_save
 import fr.candelaresi.serelina.ui.resources.tab_journal
 import fr.candelaresi.serelina.ui.theme.Space
@@ -54,44 +57,48 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 import org.jetbrains.compose.resources.stringResource
 
-/** Une saisie du jour affiché (planches H3.5, H9.9, H9.10). Effacée, ou partie sur un autre jour : l'écran se ferme. */
+/** Une saisie du jour affiché (planches H3.5, H9.9, H9.10), ou d'une série de contractions. Effacée, ou partie sur un autre jour : l'écran se ferme. */
 @Composable
-internal fun EntryScreen(eventId: String, navigator: Navigator, session: JournalSession, place: JournalPlace) {
-    val (day, problem) = session.shownDay(place)
+internal fun EntryScreen(screen: Screen.JournalEntry, navigator: Navigator, session: JournalSession, place: JournalPlace) {
+    val eventId = screen.eventId
+    val (day, problem) = if (screen.day != null) session.readDay(screen.day) else session.shownDay(place)
     val found = day?.event(eventId)
     // Effacée, elle reste à l'écran le temps qu'il se ferme.
     var event by remember(eventId) { mutableStateOf(found) }
     if (found != null) event = found
-    val back = { navigator.back(Screen.JournalEntry(eventId)) }
+    val fromSeries = screen.day != null
+    val back = BackLink(stringResource(if (fromSeries) Res.string.group_contractions else Res.string.tab_journal)) { navigator.back(screen) }
     // Hors de l'`AppScreen` : à côté de la liste, il s'arrange autrement et ce qui est dedans repartirait de zéro.
     val editing = event?.let { rememberEntryEditing(it) }
-    if (day != null && found == null) LaunchedEffect(eventId) { back() }
-    AppScreen(event?.let { eventName(it, day?.medications.orEmpty()) } ?: stringResource(Tab.Journal.label), back = BackLink(stringResource(Res.string.tab_journal), back)) {
+    if (day != null && found == null) LaunchedEffect(eventId) { back.onClick() }
+    AppScreen(event?.let { eventName(it, day?.medications.orEmpty()) } ?: stringResource(Tab.Journal.label), back = back) {
         CompositionLocalProvider(LocalChildSex provides session.person.childSex) {
             ScrollingColumn(Modifier.imePadding()) {
+                // À côté de la liste, l'écran n'a pas d'en-tête : le retour mène à la série, au même endroit.
+                if (fromSeries && LocalInSidePane.current) BackLine(back)
                 if (day == null) NothingYet(problem, session.reader::retry)
-                if (day != null && editing != null) Entry(editing, day, navigator, session)
+                if (day != null && editing != null) Entry(editing, day, screen, navigator, session)
             }
         }
     }
 }
 
 @Composable
-private fun Entry(editing: EntryEditing, day: JournalDay, navigator: Navigator, session: JournalSession) {
+private fun Entry(editing: EntryEditing, day: JournalDay, screen: Screen.JournalEntry, navigator: Navigator, session: JournalSession) {
     val edits = editing.edits
     val event = edits.saved
     val now = currentMinute()
     val authors by session.reader.authors.collectAsStateWithLifecycle()
     var typed by remember { mutableStateOf(true) }
     OwnsSending(session.changes)
-    val inPane = LocalInSidePane.current
+    val stays = LocalInSidePane.current && screen.day == null
     OnDone(session.changes) {
         if (it != event.id) return@OnDone
         editing.saved()
-        // Tout est parti : retour au Journal, comme une feuille se ferme. À côté de la liste, le détail reste.
-        if (!inPane && !editing.edits.any) {
+        // Tout est parti : retour au Journal ou à la série, comme une feuille se ferme. À côté de la liste, le détail reste.
+        if (!stays && !editing.edits.any) {
             session.changes.justChanged = event.id
-            navigator.back(Screen.JournalEntry(event.id))
+            navigator.back(screen)
         }
     }
     Card(Modifier.fillMaxWidth()) {

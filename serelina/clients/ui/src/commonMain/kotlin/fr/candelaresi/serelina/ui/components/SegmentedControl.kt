@@ -32,7 +32,7 @@ private val Track = RoundedCornerShape(22.dp)
 /**
  * Le sélecteur segmenté des zooms et des périodes : toujours un segment choisi.
  *
- * [fill] : les segments se partagent toute la largeur à parts égales, sans marge de trop, et passent l'un sous l'autre si un libellé n'y
+ * [fill] : les segments se partagent toute la largeur à parts égales si possible, sans marge de trop, et passent l'un sous l'autre si un libellé n'y
  * tient plus ([EqualRow]). [small] : plus discret, en tête d'un écran (planche H3.1).
  */
 @Composable
@@ -51,7 +51,7 @@ internal fun SegmentedControl(
         }
     }
     if (fill) {
-        EqualRow(track, gap = 2.dp) { segments() }
+        EqualRow(track, gap = 2.dp, flexible = true) { segments() }
     } else {
         Row(track, horizontalArrangement = Arrangement.spacedBy(2.dp)) { segments() }
     }

@@ -109,18 +109,6 @@
     <string name="freezer_thaw">thaw some milk</string>
     <string name="freezer_empty">No bags left</string>
     <string name="freezer_undo">undo the thaw</string>
-    <!-- Contractions (H8.1). -->
-    <string name="contractions_last_hour">Last hour</string>
-    <plurals name="count_contractions">
-        <item quantity="one">contraction</item>
-        <item quantity="other">contractions</item>
-    </plurals>
-    <string name="contractions_gap">average gap</string>
-    <string name="contractions_duration">average length</string>
-    <plurals name="contractions_series">
-        <item quantity="one">Since %2$s · %1$d\u00A0contraction</item>
-        <item quantity="other">Since %2$s · %1$d\u00A0contractions</item>
-    </plurals>
     <!-- Le premier jour (H7.7), une fonction à proposer (H1.6). -->
     <string name="first_day">First entry</string>
     <string name="first_day_title">It all starts with the\u00A0+</string>

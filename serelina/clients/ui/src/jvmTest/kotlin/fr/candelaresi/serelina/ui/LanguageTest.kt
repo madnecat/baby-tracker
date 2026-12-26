@@ -93,7 +93,8 @@ class LanguageTest : ModelTest() {
         onAllNodes(hasSetTextAction())[1].performTextInput("douze caracteres")
         onAllNodes(hasClickAction() and hasText("Log in")).onLast().performScrollTo()
         press("Log in")
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithText("Tendances").fetchSemanticsNodes().isNotEmpty() }
+        // Pas la barre d'onglets : elle perd ses noms la nuit, et la plage du foyer n'est pas connue ici, donc l'heure du test compterait.
+        waitUntil(timeoutMillis = 10_000) { onAllNodesWithText("Aucun enfant pour l’instant").fetchSemanticsNodes().isNotEmpty() }
         assertEquals(1, logins)
     }
 }

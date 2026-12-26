@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import fr.candelaresi.serelina.contract.MeHousehold
 import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.MeResponse
+import fr.candelaresi.serelina.ui.child.CONTRACTIONS
 import fr.candelaresi.serelina.ui.components.ShownPerson
 import fr.candelaresi.serelina.ui.event.kind
 import fr.candelaresi.serelina.ui.resources.Res
@@ -42,6 +43,9 @@ internal data class People(val children: List<MePerson>, val parents: List<MePer
 }
 
 internal val MePerson.isChild get() = kind == "child"
+
+/** Un parent dont la fonction « Grossesse et contractions » est activée. */
+internal val MePerson.followsContractions get() = !isChild && CONTRACTIONS in features
 
 /** Un enfant à venir : sans date de naissance, et peut-être sans prénom. */
 internal val MePerson.isExpected get() = isChild && birthDate == null

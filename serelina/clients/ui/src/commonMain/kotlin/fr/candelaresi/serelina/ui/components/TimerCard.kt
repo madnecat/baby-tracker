@@ -93,7 +93,7 @@ internal fun TimerText(time: String, style: TextStyle, color: Color) {
 }
 
 @Composable
-private fun TimerTitle(kind: TimerKind, title: String, modifier: Modifier = Modifier) {
+internal fun TimerTitle(kind: TimerKind, title: String, modifier: Modifier = Modifier) {
     Row(
         modifier,
         horizontalArrangement = Arrangement.spacedBy(6.dp),

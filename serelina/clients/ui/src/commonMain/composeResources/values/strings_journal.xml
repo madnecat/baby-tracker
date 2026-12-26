@@ -79,6 +79,7 @@
     <string name="slot_zoom">zoom %1$s – %2$s</string>
     <string name="slot_start">Start</string>
     <string name="slot_end">End</string>
+    <string name="slot_length">Length</string>
     <string name="slot_running">in progress</string>
     <string name="slot_type">Type</string>
     <string name="slot_side">Side (optional)</string>

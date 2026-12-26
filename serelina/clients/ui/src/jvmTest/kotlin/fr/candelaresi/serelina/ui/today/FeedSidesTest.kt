@@ -34,6 +34,8 @@ class FeedSidesTest {
         override fun timer(event: EventResponse, action: TimerAction) { done += action }
         override fun switchSide(event: EventResponse, side: Side) { done += side }
         override fun startFeed(side: Side) { done += side }
+        override fun startContraction() = Unit
+        override fun cancel(event: EventResponse) = Unit
         override fun answerSuggestion(accept: Boolean) = Unit
         override fun retry() = Unit
     }

@@ -2,8 +2,6 @@ package fr.candelaresi.serelina.ui.showcase
 
 import androidx.compose.runtime.Immutable
 import fr.candelaresi.serelina.contract.BirthCard
-import fr.candelaresi.serelina.contract.ContractionWindowResponse
-import fr.candelaresi.serelina.contract.ContractionsLastHourCard
 import fr.candelaresi.serelina.contract.DoseResponse
 import fr.candelaresi.serelina.contract.EventResponse
 import fr.candelaresi.serelina.contract.FeverCard
@@ -27,6 +25,7 @@ import fr.candelaresi.serelina.ui.api.with
 import fr.candelaresi.serelina.ui.event.EventKind
 import fr.candelaresi.serelina.ui.event.end
 import fr.candelaresi.serelina.ui.event.start
+import fr.candelaresi.serelina.ui.main.followsContractions
 import fr.candelaresi.serelina.ui.main.isChild
 import fr.candelaresi.serelina.ui.theme.BrandColors.Night
 import kotlin.time.Duration.Companion.hours
@@ -57,9 +56,9 @@ internal data class SampleCase(
     val cards: TodayCardsPreferences = TodayCardsPreferences(),
 )
 
-internal fun sampleToday(person: MePerson, case: SampleCase, now: Instant): TodayResponse = with(SampleDay(person.id, now)) {
+internal fun sampleToday(person: MePerson, case: SampleCase, now: Instant, contractions: SampleContractions): TodayResponse = with(SampleDay(person.id, now)) {
     when {
-        !person.isChild -> forEntry(adult(contractions = "contractions" in person.features), if ("contractions" in person.features) ParentTypes else ParentTypes - EventKind.Contraction)
+        !person.isChild -> forEntry(adult(contractions.takeIf { person.followsContractions }), if (person.followsContractions) ParentTypes else ParentTypes - EventKind.Contraction)
         person.birthDate == null -> response(listOf("birth"), case.timers).copy(birth = BirthCard("2026-01-14"))
         case.moment == SampleMoment.Night -> forEntry(night(case.timers, case.caregiver), ChildTypes)
         else -> forEntry(child(case), ChildTypes)
@@ -137,8 +136,8 @@ private class SampleDay(private val personId: String, private val now: Instant) 
         )
     }
 
-    fun adult(contractions: Boolean) = response(listOfNotNull("contractionsLastHour".takeIf { contractions }, "medications", "last24h"), emptyList()).copy(
-        contractionsLastHour = ContractionsLastHourCard(ContractionWindowResponse(60, 6, 540, 52), ago(3), 18).takeIf { contractions },
+    fun adult(contractions: SampleContractions?) = response(listOfNotNull("contractionsLastHour".takeIf { contractions != null }, "medications", "last24h"), listOfNotNull(contractions?.running(personId))).copy(
+        contractionsLastHour = contractions?.card(),
         medications = listOf(
             medication("Paracétamol", "paracetamol", daily = false, given = ago(0, 15), possible = (now + 345.minutes).toString()),
             medication("Fer", "iron", daily = true),
