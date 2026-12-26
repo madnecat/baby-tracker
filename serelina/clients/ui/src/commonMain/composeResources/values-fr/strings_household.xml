@@ -32,8 +32,6 @@
         <item quantity="one">%1$d\u00A0active</item>
         <item quantity="other">%1$d\u00A0actives</item>
     </plurals>
-    <string name="profile_birth">La naissance</string>
-    <string name="profile_birth_detail">Le jour J : date, prénom, sexe</string>
     <string name="profile_remove">Supprimer le profil %1$s</string>
     <string name="profile_remove_expected">Retirer ce profil</string>
     <!-- Supprimer un profil (H5.17), ou retirer celui d’un enfant à venir (H5.19). -->

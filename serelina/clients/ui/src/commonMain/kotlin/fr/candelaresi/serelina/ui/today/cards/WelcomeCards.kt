@@ -22,8 +22,9 @@ import fr.candelaresi.serelina.ui.components.PrimaryButton
 import fr.candelaresi.serelina.ui.components.SecondaryButton
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.birth
+import fr.candelaresi.serelina.ui.resources.birth_ask
+import fr.candelaresi.serelina.ui.resources.birth_ask_detail
 import fr.candelaresi.serelina.ui.resources.birth_due
-import fr.candelaresi.serelina.ui.resources.birth_save
 import fr.candelaresi.serelina.ui.resources.first_day
 import fr.candelaresi.serelina.ui.resources.first_day_text
 import fr.candelaresi.serelina.ui.resources.first_day_title
@@ -62,9 +63,10 @@ internal fun BirthCard(birth: BirthCard, onOpen: (() -> Unit)?, modifier: Modifi
     CardHeader(stringResource(Res.string.birth), end = due?.let { { CardLabel(it) } })
     if (onOpen == null) return@Card
     Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(Res.string.birth_save), style = Serelina.type.title)
+        Text(stringResource(Res.string.birth_ask), style = Serelina.type.title)
         Icon(Res.drawable.ic_chevron_right, label = null, size = 18.dp)
     }
+    CardLabel(stringResource(Res.string.birth_ask_detail))
 }
 
 /** « Nuit et siestes », proposée une seule fois (planche H1.6). */

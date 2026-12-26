@@ -134,6 +134,8 @@
     <string name="suggestion_enable">Turn on</string>
     <!-- La naissance (H7.10). -->
     <string name="birth">The birth</string>
+    <string name="birth_ask">Is baby here?</string>
+    <string name="birth_ask_detail">Log the date, name and sex</string>
     <string name="birth_save">Save the birth</string>
     <string name="birth_due">due on %1$s</string>
     <string name="birth_note">“Pregnancy and contractions” is hidden once no child is expected. The history stays.</string>

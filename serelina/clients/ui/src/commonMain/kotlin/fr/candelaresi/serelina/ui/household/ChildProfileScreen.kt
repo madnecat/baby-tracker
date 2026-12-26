@@ -37,6 +37,8 @@ import fr.candelaresi.serelina.ui.navigation.Screen
 import fr.candelaresi.serelina.ui.navigation.ScrollingColumn
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.bag_optional
+import fr.candelaresi.serelina.ui.resources.birth_ask
+import fr.candelaresi.serelina.ui.resources.birth_ask_detail
 import fr.candelaresi.serelina.ui.resources.child_birth_date
 import fr.candelaresi.serelina.ui.resources.child_due_date
 import fr.candelaresi.serelina.ui.resources.child_name
@@ -45,8 +47,6 @@ import fr.candelaresi.serelina.ui.resources.ic_baby
 import fr.candelaresi.serelina.ui.resources.ic_info
 import fr.candelaresi.serelina.ui.resources.ic_sliders_horizontal
 import fr.candelaresi.serelina.ui.resources.ic_trash_2
-import fr.candelaresi.serelina.ui.resources.profile_birth
-import fr.candelaresi.serelina.ui.resources.profile_birth_detail
 import fr.candelaresi.serelina.ui.resources.profile_features
 import fr.candelaresi.serelina.ui.resources.profile_features_on
 import fr.candelaresi.serelina.ui.resources.profile_reference
@@ -85,7 +85,7 @@ internal fun ChildProfileScreen(personId: String, navigator: Navigator, people: 
                 }
             }
             if (child.isExpected) ListCard {
-                ListRow(stringResource(Res.string.profile_birth), detail = stringResource(Res.string.profile_birth_detail), icon = Res.drawable.ic_baby) { onBirth(child) }
+                ListRow(stringResource(Res.string.birth_ask), detail = stringResource(Res.string.birth_ask_detail), icon = Res.drawable.ic_baby) { onBirth(child) }
             }
             NameAndDate(child, navigator)
             SexOfChild(child, session.sex)
