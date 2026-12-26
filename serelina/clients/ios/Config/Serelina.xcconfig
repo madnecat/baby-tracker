@@ -4,7 +4,8 @@
 MARKETING_VERSION = 0.31.0
 CURRENT_PROJECT_VERSION = 1
 
-// À confirmer avant la première publication (HB-002, identifiant d'app).
+// Définitif : réservé chez Apple le 26 décembre 2026 (HB-002). Aussi dans le fichier d'Apple du site des liens
+// (deploy/k3s/base/site/apple-app-site-association).
 SERELINA_BUNDLE_ID = fr.candelaresi.serelina
 
 // L'adresse du bouton « Ouvrir dans l'app » de la page de secours. Une autre en Debug : les deux apps peuvent être sur

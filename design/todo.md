@@ -43,14 +43,10 @@ Les détails relevés pendant les essais, à reprendre avant la sortie.
 
 #### C-214 (Stores)
 
+- (C-215) `assetlinks.json` (`serelina/deploy/k3s/base/site`) : y mettre l'empreinte SHA-256 de la clé de signature de Google Play, pas celle d'envoi. Sans elle, un lien n'ouvre pas l'app Android directement.
+- (C-215) Liens App Store et Google Play sur la page de secours, à la place de « L'installer d'abord ».
 - (C-210) Licence AGPL : vérifier avant la publication les conditions de réutilisation des tables de croissance de l'OMS, et celles du scanner de QR code de Google sur Android, qui n'est pas libre.
 - (C-204) badges App Store et Google Play, et liens légaux, au pied de la connexion en grand écran (H10.16) : pas affichés.
-
-#### C-215 (Liens d'app)
-
-- (C-204) `AppLink.parse` et `AppLink.area()` savent déjà quel écran ouvrir ; il reste à recevoir le lien sur iPhone et Android (`AppPlatform.openedLink`, lu à l'ouverture seulement) et à servir l'app web à ces adresses. En attendant, un lien d'e-mail se colle dans « Une invitation ? ».
-- (C-204) Aperçu du lien d'invitation dans une messagerie (demande de Thomas du 23 déc.) : titre, courte description et image de la marque, à dessiner. Ils se lisent dans la page web (balises Open Graph, présentes dans le HTML servi : un aperçu n'exécute pas l'app). Les mêmes pour toutes les invitations : le jeton est derrière le `#`, le serveur ne le voit pas ; donc ni nom ni enfant dans l'aperçu.
-- (C-204) Sur le web, « Lien copié » s'affiche même si le navigateur a refusé la copie : ne le dire qu'après la réussite.
 
 #### C-217 (Écrans d'administration)
 
@@ -58,6 +54,10 @@ Les détails relevés pendant les essais, à reprendre avant la sortie.
 - (B-114) H10.18 « Serveur », en plus de la ligne sur les sauvegardes plus haut : après un échec, montrer aussi la date et la taille de la dernière réussie. Une sauvegarde « OK » vieille de plus d'un jour doit se voir. « Espace disque libre » est relevé pendant la sauvegarde : le dire.
 - (B-114) H10.19 : états manquants : compte bloqué, pas confirmé (sans foyer), administrateur (ni bloquer ni supprimer), aucun compte à cette adresse, journal vide. « Dernière connexion » devient « Dernier usage », vide sans session ouverte. Dessiner la confirmation : mot de passe de l'admin, et motif (abus, demande RGPD, autre) pour bloquer et supprimer ; erreurs « mot de passe faux » et « trop d'essais ». « Réversible : vérifié à chaque connexion » devient « Réversible. Ferme ses sessions et annule ses invitations en attente. » Journal : « demande RGPD », sans « par e-mail ». Avant de supprimer, dire si le foyer part aussi (`lastParent`).
 - (B-114) H10.18 « Annonce » : retirer les pastilles Info, Maintenance, Nouvelle version ; un champ Message par langue (l'un vide : l'autre s'affiche) ; « Du » vide = tout de suite, « Au » vide = jusqu'au retrait. Montrer l'annonce programmée, en cours ou terminée, avec « Retirer ». Publier remplace la précédente et la remontre à ceux qui l'avaient fermée : le dire. L'aperçu, fait par l'app, montre le message entier (500 caractères, plusieurs lignes). Changer l'exemple « les saisies attendent la fin » : pas de hors-ligne en v1.0.
+
+#### App web (après la v1.0)
+
+- (C-204) « Lien copié » s'affiche même si le navigateur a refusé la copie : ne le dire qu'après la réussite.
 
 ## Petites décisions encore ouvertes
 

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Serelina</title>
+  <meta name="description" content="Tout noter d’une main, tout comprendre d’un coup d’œil.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F7F3EC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1A1D3A" media="(prefers-color-scheme: dark)">
+  <!-- L'aperçu d'un lien partagé dans une messagerie. Le même pour toutes les invitations : le jeton est derrière le #,
+       le serveur ne le voit pas. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Serelina">
+  <meta property="og:title" content="Serelina">
+  <meta property="og:description" content="Tout noter d’une main, tout comprendre d’un coup d’œil.">
+  <meta property="og:image" content="https://serelina.candelaresi.fr/apercu.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/page.css">
+  <script src="/page.js" defer></script>
+</head>
+<body>
+  <main>
+    <picture>
+      <source srcset="/logo-sombre.svg" media="(prefers-color-scheme: dark)">
+      <img class="logo" src="/logo-clair.svg" alt="Serelina" width="171" height="32">
+    </picture>
+    <!-- Remplacés par page.js selon le lien et la langue. -->
+    <h1 id="title">Serelina</h1>
+    <p id="text">Ouvrir ce lien sur le téléphone où Serelina est installée.</p>
+    <div class="actions">
+      <a id="open" class="button main" hidden></a>
+      <button id="copy" class="button" type="button" hidden></button>
+      <input id="address" type="text" readonly hidden>
+      <p id="help" class="help" hidden></p>
+    </div>
+  </main>
+</body>
+</html>

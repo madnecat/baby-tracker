@@ -1,0 +1,87 @@
+# Le site serelina.candelaresi.fr (C-215) : les fichiers qui relient les liens des e-mails à l'app, et la page de
+# secours pour qui n'a pas l'app (docs/v1/emails.md, « Les liens d'app »). L'app web prendra sa place plus tard.
+#
+# Des fichiers fixes, donc pas d'image à construire : nginx (l'équivalent d'un site statique IIS) lit ceux du dossier
+# site/, que Kustomize range dans une ConfigMap. Un fichier modifié change le nom de la ConfigMap, et le pod redémarre.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: serelina-site
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: serelina-site
+  template:
+    metadata:
+      labels:
+        app: serelina-site
+    spec:
+      automountServiceAccountToken: false # ces conteneurs ne parlent jamais à k3s lui-même
+      securityContext:
+        runAsUser: 101 # l'utilisateur sans droits de l'image
+        runAsGroup: 101
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:1.30.6-alpine-slim
+          # Sans le script de démarrage de l'image, qui veut modifier sa configuration : le disque est en lecture seule.
+          command: [nginx, -g, "daemon off;"]
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet: { path: /.well-known/apple-app-site-association, port: http }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /, port: http }
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: files
+              mountPath: /site
+              readOnly: true
+            - name: config
+              mountPath: /etc/nginx/conf.d
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: files
+          configMap:
+            name: serelina-site-files
+        - name: config
+          configMap:
+            name: serelina-site-config
+        - name: tmp
+          emptyDir: {}
+---
+# Le tunnel Cloudflare envoie serelina.candelaresi.fr vers http://serelina-site.serelina:8080.
+apiVersion: v1
+kind: Service
+metadata:
+  name: serelina-site
+spec:
+  selector:
+    app: serelina-site
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

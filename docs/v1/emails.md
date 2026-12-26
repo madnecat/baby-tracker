@@ -42,11 +42,19 @@ Code : `serelina/backend/app/src/main/kotlin/fr/candelaresi/serelina/app/mail/`.
 - **B-103 (comptes et connexion par e-mail)** et **B-104 (mot de passe oublié)** : `EmailToken.generate()`, ne stocker que `EmailToken.hash(jeton)` dans `email_tokens`, avec `expires_at = maintenant + EmailLinkValidity.X`, puis appeler `deps.emails.sendAddressVerification(...)`, `sendPasswordReset(...)` ou `sendAccountExists(...)`, avec des arguments nommés. Les tests lisent le lien avec `InMemoryEmailSender.lastTokenFor`.
 - **B-104 (mot de passe oublié)** : `POST /auth/password-reset` limité à une demande par minute et par adresse (`api.md`), et même travail que le compte existe ou non (tirer et hacher un jeton dans les deux cas).
 - **B-116 (déploiement de la v1 sur le VPS)** : remplir `mail` dans le Secret des options (le même fournisseur SMTP que la 0.20 convient), et régler SPF, DKIM et DMARC du domaine d'expédition pour que les e-mails n'arrivent pas en spam. **Fait** : `scripts/create-secrets.sh` et `operations.md` (étapes 5 et 8).
-- **Les pages `/verify-email`, `/reset-password` et `/forgot-password`** : à prévoir côté clients. Voir ci-dessous.
 
-## Les liens d'app : ce qui manque
+## Les liens d'app (C-215)
 
-Le design (et `api.md`) a déjà choisi comment le lien s'ouvre : **directement dans l'app** par un lien universel iOS ou un App Link Android, **sinon sur le site** (planches Onboarding 2 bis, H7.2 bis et H7.13). Ce qui reste ouvert : le web vient après Android et iOS (décision du 14 décembre), donc le repli « sur le site » n'existe pas à la sortie des apps. Il faudra au moins, sur `serelina.candelaresi.fr`, les fichiers qui déclarent les liens d'app (`/.well-known/assetlinks.json`, `/.well-known/apple-app-site-association`) et une petite page pour qui ouvre le lien sans l'app. Cette page sert aussi quand un client mail (Gmail, Outlook) ouvre le lien dans son propre navigateur sans passer par l'app. Ces deux besoins sont dans **C-215 (Liens d'app et page de secours)**, livrée avec les apps et pas avec le web. Le format du lien ne change pas.
+Un lien d'e-mail ou d'invitation s'ouvre **directement dans l'app** (lien universel sur iPhone, App Link sur Android). Sinon, **une page de secours** s'ouvre sur `serelina.candelaresi.fr`. Quatre adresses : `/verify-email`, `/reset-password`, `/forgot-password`, `/invitation`.
+
+- **Comment le téléphone sait quelle app ouvrir** : l'app nomme le site (`clients/ios/Config/Serelina.entitlements`, `clients/android/src/release/AndroidManifest.xml`), et le site nomme l'app (`/.well-known/apple-app-site-association`, `/.well-known/assetlinks.json`). Il faut les deux. **iOS lit le fichier à l'installation de l'app**, par les serveurs d'Apple, qui le gardent jusqu'à un jour : le site doit être en ligne avant.
+- **Le site** : des fichiers fixes, servis par un nginx dans k3s (`serelina/deploy/k3s/base/site.yaml` et `site/`). L'app web prendra sa place après la v1.0.
+- **La page de secours** : elle s'affiche quand l'app n'est pas installée, sur un ordinateur, ou quand une messagerie ouvre le lien dans son propre navigateur. « Ouvrir dans l'app » passe par `serelina://open/…` sur iPhone, car Safari n'ouvre pas l'app depuis un lien https vers le site où il est déjà, et par une adresse `intent://` qui nomme notre app sur Android. « Copier le lien » reste la solution de secours : l'app l'accepte dans « Une invitation ? ». Le jeton ne quitte pas le navigateur.
+- **Dans l'app** : la coquille de chaque plateforme dépose l'adresse dans `ReceivedLinks` ; `AppLink.parse` la lit et `AreaStack.openLink` ouvre l'écran, que l'app soit fermée ou déjà ouverte.
+- **Versions de test** : elles ne reçoivent pas les vrais liens. Celle de l'iPhone répond à `serelina-dev://open/…`.
+- **Aperçu dans une messagerie** : titre, phrase et image de la marque, les mêmes pour tous les liens. Le serveur ne voit pas le jeton : ni nom ni enfant.
+- **Vérifier** : `.github/scripts/site-test.sh` (joué par la CI ; avec une adresse, il vérifie le site en ligne).
+- **Pas encore fait, avec C-214 (Stores)** : l'empreinte de la clé de signature de Google Play dans `assetlinks.json` (d'ici là, sur Android, un lien ouvre la page de secours), et les liens vers l'App Store et Google Play sur la page.
 
 ## Reste à trancher
 

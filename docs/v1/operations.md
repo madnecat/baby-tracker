@@ -73,6 +73,7 @@ serelina/deploy/
     │   ├── postgres.yaml       la base (StatefulSet), son disque, son nom serelina-db
     │   ├── postgres/           scripts joués à la création de la base (comptes, mots de passe), et pg_hba.conf : qui peut s'y connecter
     │   ├── api.yaml            l'API (Deployment, 2 copies, sondes, limites) et son nom serelina-api
+    │   ├── site.yaml           le site des liens (nginx, 1 copie), ses fichiers dans site/ (C-215)
     │   ├── tunnel.yaml         le connecteur du tunnel Cloudflare « serelina »
     │   ├── backup.yaml         la sauvegarde de la nuit (CronJob)
     │   └── network-policies.yaml  qui peut parler à qui
@@ -80,7 +81,7 @@ serelina/deploy/
     └── scripts/                ce que Thomas lance en SSH (voir plus bas)
 ```
 
-Rien de propre à notre instance dans ces fichiers (règle du dépôt public, `architecture.md`) : ni secret, ni adresse du VPS. Le nom de domaine est réglé dans Cloudflare, les secrets sont créés sur le VPS.
+Rien de propre à notre instance dans ces fichiers (règle du dépôt public, `architecture.md`) : ni secret, ni adresse du VPS. Seule exception, `base/site/` : il nomme notre app et son domaine, publics par nature ; pour sa propre instance, on remplace ces fichiers. Le nom de domaine est réglé dans Cloudflare, les secrets sont créés sur le VPS.
 
 ## Mise en place, une seule fois
 
@@ -158,7 +159,9 @@ Dans le tableau de bord Cloudflare (Zero Trust → Networks → Tunnels) :
 2. Copier le **jeton** du connecteur (la longue valeur après `--token`). Il sert à l'étape 5.
 3. Le bouton « Next » reste bloqué tant qu'aucun connecteur n'est branché (le nôtre ne démarre qu'à l'étape 6) : quitter l'assistant, ouvrir le tunnel, onglet **Published application routes** → ajouter **`api-serelina.candelaresi.fr`** → service **`http://serelina-api.serelina:8080`** (le formulaire exige le préfixe `http://`). Le tunnel reste « Inactive » jusqu'au premier déploiement, c'est normal.
 
-`serelina.candelaresi.fr` (le site web, les fichiers `.well-known` des liens d'app) sera ajouté au même tunnel plus tard, avec C-201 (projet Kotlin Multiplatform) et C-215 (liens d'app et page de secours).
+4. Au même endroit, une seconde route pour le site des liens (C-215) : **`serelina.candelaresi.fr`** → service **`http://serelina-site.serelina:8080`**. À ajouter une fois `scripts/deploy.sh` passé avec une version qui a le site (0.31.0 ou plus). Rien ne doit se mettre devant ce nom : ni Cloudflare Access, ni redirection, ni page de vérification (« Bot Fight Mode »), sinon Apple ne peut pas lire son fichier.
+
+Vérifier depuis n'importe quel ordinateur, dans un clone du dépôt : `.github/scripts/site-test.sh https://serelina.candelaresi.fr`. Puis ce que voit Apple, qui peut mettre jusqu'à un jour à prendre un changement : `curl https://app-site-association.cdn-apple.com/a/v1/serelina.candelaresi.fr`.
 
 ### 4. Les images de GHCR
 
@@ -236,7 +239,7 @@ Dans la zone DNS de `candelaresi.fr` (chez Cloudflare), pour le domaine d'expéd
 - **DKIM** : la clé publique donnée par le fournisseur, en `TXT` (ou `CNAME`) sur `<sélecteur>._domainkey`.
 - **DMARC** : `TXT` sur `_dmarc` : `v=DMARC1; p=none; rua=mailto:<adresse admin>` pour commencer, puis `p=quarantine` quand les rapports sont propres.
 
-Vérifier en s'inscrivant avec une vraie adresse Gmail : l'e-mail de confirmation doit arriver en boîte de réception, et « Afficher l'original » doit dire `SPF: PASS`, `DKIM: PASS`, `DMARC: PASS`. Le lien de l'e-mail mène à `serelina.candelaresi.fr/verify-email` (`webOrigin`, `emails.md`) : cette adresse ne répond pas encore (voir l'étape 3, C-201 et C-215), c'est normal ; on vérifie ici seulement que l'e-mail arrive.
+Vérifier en s'inscrivant avec une vraie adresse Gmail : l'e-mail de confirmation doit arriver en boîte de réception, et « Afficher l'original » doit dire `SPF: PASS`, `DKIM: PASS`, `DMARC: PASS`. Le lien de l'e-mail mène à `serelina.candelaresi.fr/verify-email` (`webOrigin`, `emails.md`) : il ouvre l'app, ou la page de secours (étape 3).
 
 ## Mettre à jour
 
@@ -515,7 +518,7 @@ Ce que le serveur envoie, et quand il ferme la connexion : `api.md`, « Temps r�
 
 - **Environnement de test en ligne** : non (`architecture.md` : seulement s'il reste simple). Les essais se font en local (`docker compose up`) ; un namespace de test pourra s'ajouter avec les mêmes manifestes.
 - **Déploiement automatique depuis GitHub Actions** : non. Thomas lance `deploy.sh` en SSH. Raisons : aucune clé SSH du VPS dans un dépôt public, et chaque étape reste visible pendant qu'on apprend k3s. Un outil qui suit le dépôt (Flux, Argo CD) pourra venir après la v1.0.
-- **Le site web et les liens d'app** (`serelina.candelaresi.fr`, `.well-known`) : avec C-201 (projet Kotlin Multiplatform) et C-215 (liens d'app et page de secours), sur le même tunnel.
+- **L'app web** : après la v1.0. Elle prendra la place du site des liens (`base/site.yaml`) sur `serelina.candelaresi.fr`, et devra continuer à servir ses fichiers `.well-known`.
 - **Surveillance externe et historique des logs** : après la v1.0 (P-05, P-06, `logs.md`).
 - **Alerte « la sauvegarde n'a pas tourné du tout »** (CronJob suspendu, pod qui ne démarre pas) : l'e-mail d'échec ne part que si le script tourne. Un signal externe (type Healthchecks.io) vient avec P-06 ; en attendant, `scripts/status.sh` montre la date de la dernière sauvegarde.
 - **PostgreSQL 19** : `veille.md` prévoit d'attendre sa première ou deuxième version corrective. Au 22 décembre 2026, seule la 19.0 existe : B-117 ne l'a donc pas fait. La base de prod reste sans vraie famille jusqu'à la première bascule : le changement reste simple jusque-là (une PR qui change l'image partout, puis recréer la base vide). À faire avant de migrer le foyer pilote si la 19.1 est sortie ; sinon, le pilote se fait en 18 (supportée cinq ans) et le passage en 19 devient une vraie mise à jour de la base.

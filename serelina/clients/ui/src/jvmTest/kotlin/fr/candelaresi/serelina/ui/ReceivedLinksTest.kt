@@ -30,8 +30,11 @@ class ReceivedLinksTest : ModelTest() {
     ) {
         HttpClient(
             MockEngine { request ->
-                if (request.url.encodedPath == ApiPaths.ME) unauthenticated()
-                else error(HttpStatusCode.BadRequest, "TOKEN_INVALID")
+                when (request.url.encodedPath) {
+                    ApiPaths.ME -> unauthenticated()
+                    ApiPaths.INVITATIONS_INSPECT -> error(HttpStatusCode.Gone, "INVITATION_INVALID")
+                    else -> error(HttpStatusCode.BadRequest, "TOKEN_INVALID")
+                }
             },
         )
     }

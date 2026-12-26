@@ -9,7 +9,7 @@
 #      ne continue) ; au premier déploiement, la base est d'abord créée ;
 #   3. la base et la configuration sont à jour, l'API garde son image actuelle ;
 #   4. Job de migration avec la nouvelle image ;
-#   5. l'API passe à la nouvelle image, copie par copie, sans coupure ;
+#   5. l'API passe à la nouvelle image, copie par copie, sans coupure ; le site (C-215) est à jour ;
 #   6. la version répond, et la 0.20 répond toujours.
 # shellcheck source=lib.sh
 . "$(dirname "$0")/lib.sh"
@@ -71,6 +71,7 @@ render "$commit" "$commit" | "$KUBECTL" apply -f -
 k rollout status deployment/serelina-api --timeout=300s \
   || die "les nouvelles copies ne sont pas prêtes (les anciennes servent toujours). Retour arrière : scripts/rollback.sh $api_tag"
 k rollout status deployment/serelina-tunnel --timeout=120s
+k rollout status deployment/serelina-site --timeout=120s
 
 step "6. Vérifications"
 api_version

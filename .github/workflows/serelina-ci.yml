@@ -12,6 +12,7 @@ on:
       - "docs/v1/postman/*.json"
       - ".github/workflows/serelina-ci.yml"
       - ".github/scripts/ci-utile.sh"
+      - ".github/scripts/site-test.sh"
   push:
     branches: [main]
     paths: *paths
@@ -93,7 +94,9 @@ jobs:
       - name: Manifestes k3s et scripts d'exploitation (B-116)
         run: |
           kubectl kustomize deploy/k3s/base > /dev/null
-          shellcheck -x -S warning deploy/k3s/scripts/*.sh deploy/backup/*.sh
+          shellcheck -x -S warning deploy/k3s/scripts/*.sh deploy/backup/*.sh ../.github/scripts/site-test.sh
+      - name: Le site des liens répond comme Apple et Google l'attendent (C-215)
+        run: ../.github/scripts/site-test.sh
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

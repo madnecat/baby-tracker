@@ -12,7 +12,7 @@ android {
     namespace = "fr.candelaresi.serelina.android"
 
     defaultConfig {
-        // À confirmer avant la première publication (HB-002, identifiant d'app) : ensuite, il ne change plus jamais.
+        // Définitif (HB-002), le même que sur l'iPhone.
         applicationId = "fr.candelaresi.serelina"
         versionCode = 1
         versionName = version.toString()
