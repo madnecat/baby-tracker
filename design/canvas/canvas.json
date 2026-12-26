@@ -802,6 +802,14 @@
       "page": "hf",
       "title": "H10 · Tablettes et web (2) : Tendances, Foyer, compte, web · 6/6 (premier jet, à revoir)"
     },
+    "HF-Tailles2-7.dc.html": {
+      "x": 16020,
+      "y": 40111,
+      "w": 1700,
+      "h": 1362,
+      "page": "hf",
+      "title": "H10 · Tablettes et web (2) : un graphique en grand"
+    },
     "Ref-Assets.dc.html": {
       "x": 15120,
       "y": 0,
@@ -1174,6 +1182,7 @@
     "HF-Reglages-2.dc.html",
     "HF-Reglages-3.dc.html",
     "HF-Tailles2-6.dc.html",
+    "HF-Tailles2-7.dc.html",
     "Ref-Assets.dc.html"
   ],
   "pages": [
