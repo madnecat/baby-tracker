@@ -187,7 +187,7 @@ flowchart TD
 **Comment les autres familles utilisent la v1.0 avant la publication** :
 - **Android** : le test fermé de Google Play ;
 - **iPhone** : TestFlight avec des testeurs externes. La première version passe une revue d'Apple (légère), et chaque version expire après 90 jours : il faut en envoyer une nouvelle au moins tous les trois mois jusqu'à la publication ;
-- **le web**, sur `serelina.candelaresi.fr`, en secours (reporté après la v1.0 : d'ici là, cette adresse n'ouvre que les liens des e-mails).
+- **le web**, sur `serelina.candelaresi.fr`, en secours (P-27 ; d'ici là, cette adresse n'ouvre que les liens des e-mails).
 
 ### Étapes finales
 

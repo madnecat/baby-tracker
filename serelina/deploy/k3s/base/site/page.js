@@ -13,12 +13,8 @@ const TEXTS = {
     unknown: ["Page introuvable", ""],
     incomplete: "Ce lien est incomplet. L’ouvrir à nouveau depuis le message reçu.",
     open: "Ouvrir dans l’app",
-    copy: "Copier le lien",
-    copied: "Lien copié",
-    help: "Si l’app ne s’ouvre pas : l’installer, ou y coller le lien dans « Une invitation ? ».",
-    helpForgot: "Aussi dans l’app : « Mot de passe oublié ? » sur l’écran de connexion.",
-    address: "Lien",
-    computer: "À ouvrir sur le téléphone où Serelina est installée.",
+    help: "Si l’app ne s’ouvre pas : l’installer, puis rouvrir ce lien.",
+    computer: "Ouvrir ce lien sur le téléphone où Serelina est installée.",
   },
   en: {
     "verify-email": ["Confirm your address", "To finish creating your account in the Serelina app."],
@@ -29,12 +25,8 @@ const TEXTS = {
     unknown: ["Page not found", ""],
     incomplete: "This link is incomplete. Open it again from the message you received.",
     open: "Open in the app",
-    copy: "Copy the link",
-    copied: "Link copied",
-    help: "If the app doesn’t open: install it, or paste the link under “Got an invitation?”.",
-    helpForgot: "Also in the app: “Forgot password?” on the login screen.",
-    address: "Link",
-    computer: "Open it on the phone where Serelina is installed.",
+    help: "If the app doesn’t open: install it, then open this link again.",
+    computer: "Open this link on the phone where Serelina is installed.",
   },
 };
 
@@ -69,44 +61,16 @@ function render() {
   document.title = title === "Serelina" ? title : `${title} · Serelina`;
   show("title", title);
   show("text", text);
-  for (const id of ["open", "copy", "address", "help"]) element(id).hidden = true;
+  for (const id of ["open", "help"]) element(id).hidden = true;
   if (!known || page === "home" || page === "unknown") return;
 
   const token = location.hash.match(/^#token=[A-Za-z0-9_-]+$/)?.[0];
   if (page !== "forgot-password" && !token) return show("text", texts.incomplete);
-
-  const fragment = token ?? "";
-  if (isPhoneOrTablet()) {
-    show("open", texts.open);
-    element("open").href = appAddress(page, fragment);
-    show("help", token ? texts.help : texts.helpForgot);
-  } else {
-    show("text", texts.computer);
-  }
-  // Sans jeton, le lien ne sert à rien d'autre qu'à ouvrir l'app.
-  if (token) offerCopy(`${location.origin}/${page}${token}`, texts);
-}
-
-/** « Copier le lien », pour le coller dans l'app. */
-function offerCopy(link, texts) {
-  show("copy", texts.copy);
-  element("address").setAttribute("aria-label", texts.address);
-  element("copy").onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(link);
-      show("copy", texts.copied);
-      element("status").textContent = texts.copied;
-      setTimeout(() => {
-        show("copy", texts.copy);
-        element("status").textContent = "";
-      }, 2000);
-    } catch {
-      // Le navigateur d'une messagerie refuse souvent la copie : le lien s'affiche, déjà sélectionné.
-      element("address").hidden = false;
-      element("address").value = link;
-      element("address").select();
-    }
-  };
+  // En attendant l'app web, où ces liens se termineront (P-27).
+  if (!isPhoneOrTablet()) return show("text", texts.computer);
+  show("open", texts.open);
+  element("open").href = appAddress(page, token ?? "");
+  show("help", texts.help);
 }
 
 render();

@@ -88,5 +88,4 @@ Les reports d'une carte d'écran sont dans `design/todo.md`. Ceux-ci n'ont pas d
 - **PostgreSQL 19** : avant la première bascule d'une famille, si la 19.1 est sortie (`operations.md`, « Ce qui n'est pas fait ici »).
 - **Répétition à blanc de la migration** (`scripts/migrate-020.sh rehearse`) : jamais lancée sur le vrai VPS ; à refaire juste avant la première bascule.
 - **Avant d'arrêter la 0.20** : retirer `check_020` des scripts, sinon `deploy.sh` refuse de tourner (`operations.md`, « Arrêter la 0.20 »).
-- **Avant de mettre l'app web en ligne** : construire son image, et ajouter une adresse par écran, le bouton retour du navigateur et les raccourcis clavier, que Navigation 3 ne fournit pas encore.
 - **Version minimale des apps** : rien ne prévoit d'obliger une app trop ancienne à se mettre à jour. À décider avant la sortie.

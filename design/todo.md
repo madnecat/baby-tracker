@@ -55,7 +55,7 @@ Les détails relevés pendant les essais, à reprendre avant la sortie.
 - (B-114) H10.19 : états manquants : compte bloqué, pas confirmé (sans foyer), administrateur (ni bloquer ni supprimer), aucun compte à cette adresse, journal vide. « Dernière connexion » devient « Dernier usage », vide sans session ouverte. Dessiner la confirmation : mot de passe de l'admin, et motif (abus, demande RGPD, autre) pour bloquer et supprimer ; erreurs « mot de passe faux » et « trop d'essais ». « Réversible : vérifié à chaque connexion » devient « Réversible. Ferme ses sessions et annule ses invitations en attente. » Journal : « demande RGPD », sans « par e-mail ». Avant de supprimer, dire si le foyer part aussi (`lastParent`).
 - (B-114) H10.18 « Annonce » : retirer les pastilles Info, Maintenance, Nouvelle version ; un champ Message par langue (l'un vide : l'autre s'affiche) ; « Du » vide = tout de suite, « Au » vide = jusqu'au retrait. Montrer l'annonce programmée, en cours ou terminée, avec « Retirer ». Publier remplace la précédente et la remontre à ceux qui l'avaient fermée : le dire. L'aperçu, fait par l'app, montre le message entier (500 caractères, plusieurs lignes). Changer l'exemple « les saisies attendent la fin » : pas de hors-ligne en v1.0.
 
-#### App web (après la v1.0)
+#### P-27 (Mettre l'app web en ligne)
 
 - (C-204) « Lien copié » s'affiche même si le navigateur a refusé la copie : ne le dire qu'après la réussite.
 
