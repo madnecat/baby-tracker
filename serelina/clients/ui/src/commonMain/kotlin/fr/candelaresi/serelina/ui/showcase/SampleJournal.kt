@@ -47,9 +47,16 @@ import kotlinx.serialization.json.JsonObject
  * Le Journal de la page de démonstration : rien ne part au serveur, mais corriger, ajouter et effacer marchent. Ses
  * comptes imitent ceux du serveur, en plus simple.
  */
-internal class SampleJournal(private val person: MePerson, private val clock: HouseholdClock, authors: Map<String, String>) : JournalReader {
-    private var events = sampleJournalEvents(person, clock)
+internal class SampleJournal(private val person: MePerson, private val clock: HouseholdClock, authors: Map<String, String>, private val contractions: SampleContractions?) : JournalReader {
+    private var noted = sampleJournalEvents(person, clock)
+
+    /** Celles de [contractions] vivent à part : le grand bouton les change aussi. */
+    private val events get() = noted + contractions?.events(person.id).orEmpty()
     private val answers = mutableMapOf<JournalQuery<*>, MutableStateFlow<Resource<*>>>()
+
+    init {
+        contractions?.onChanged = ::recompute
+    }
 
     override val authors = MutableStateFlow(authors)
     override val missed: ApiProblem? = null
@@ -79,11 +86,17 @@ internal class SampleJournal(private val person: MePerson, private val clock: Ho
         override fun remove(eventId: String) = update(eventId) { list -> list.filter { it.id != eventId } }
 
         private fun update(id: String, change: (List<EventResponse>) -> List<EventResponse>) {
-            events = change(events)
-            answers.forEach { (query, answer) -> answer.value = Resource(compute(query)) }
+            val changed = change(events)
+            if (events.any { it.id == id && it.kind == EventKind.Contraction }) contractions?.edit(id, changed.find { it.id == id })
+            else {
+                noted = changed.filter { it.kind != EventKind.Contraction }
+                recompute()
+            }
             done = id
         }
     }
+
+    private fun recompute() = answers.forEach { (query, answer) -> answer.value = Resource(compute(query)) }
 
     private fun compute(query: JournalQuery<*>): Any = when (query) {
         is JournalQuery.Day -> day(query)

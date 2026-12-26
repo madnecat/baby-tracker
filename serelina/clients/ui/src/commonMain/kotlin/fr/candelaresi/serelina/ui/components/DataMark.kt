@@ -45,7 +45,7 @@ internal fun DataMark(kind: TimerKind) {
 
 /** Le repère d'une contraction : un bloc. Sans sémantique. */
 @Composable
-internal fun BlockMark(width: Dp) = Box(Modifier.size(width, height = 8.dp).background(Serelina.colors.data.other, RoundedCornerShape(2.dp)))
+private fun BlockMark(width: Dp) = Box(Modifier.size(width, height = 8.dp).background(Serelina.colors.data.other, RoundedCornerShape(2.dp)))
 
 /** La bande hachurée d'une sortie, dans le rectangle donné. */
 internal fun DrawScope.hatch(color: Color, topLeft: Offset, size: Size) =

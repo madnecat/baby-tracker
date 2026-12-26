@@ -16,6 +16,7 @@ import fr.candelaresi.serelina.ui.main.MainScreen
 import fr.candelaresi.serelina.ui.main.People
 import fr.candelaresi.serelina.ui.main.isChild
 import fr.candelaresi.serelina.ui.main.nightTrialChoice
+import fr.candelaresi.serelina.ui.main.followsContractions
 import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
 import fr.candelaresi.serelina.ui.platform.AppLanguage
@@ -80,7 +81,7 @@ internal fun SampleMain(
     val freezer = remember(clock, case.emptyFreezer) { SampleFreezer(clock, case.emptyFreezer) }
     val log = rememberSampleLog(noted, TodayState(notedToday), clock, freezer, contractions::start) { case = case.copy(timers = case.timers + it) }
 
-    val journal = remember(person.id, clock) { SampleJournal(person, clock, Authors) }
+    val journal = remember(person.id, clock) { SampleJournal(person, clock, Authors, contractions.takeIf { person.followsContractions }) }
     val trends = remember(person.id, clock) { SampleTrends(person, clock) }
     val growth = remember(noted.id, trends) { if (noted.id == person.id) trends.session.growth else SampleGrowth(noted, clock).session }
     val currentCase by rememberUpdatedState(case)

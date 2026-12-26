@@ -82,7 +82,7 @@ internal fun MainScreen(
                 when (screen) {
                     is Screen.Root -> RootScreen(screen.tab, navigator, data, today, actions, journal, places, night, banner)
                     Screen.EditCards -> EditCardsScreen(data.cards, data.cardsProblem, actions.onCards, actions.onRetryCards) { navigator.back(screen) }
-                    is Screen.JournalEntry -> EntryScreen(screen.eventId, navigator, data.journal, journal)
+                    is Screen.JournalEntry -> EntryScreen(screen, navigator, data.journal, journal)
                     is Screen.JournalAdd -> AddScreen(screen, navigator, data.journal, journal)
                     is Screen.Contractions -> ContractionsScreen(screen, navigator, data.person.id, data.contractions)
                     is Screen.TrendChart -> TrendChartScreen(screen, navigator, data.trends, places.period) { places.period = it }

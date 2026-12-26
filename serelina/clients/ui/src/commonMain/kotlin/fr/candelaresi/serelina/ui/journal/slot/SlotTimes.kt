@@ -35,6 +35,7 @@ import fr.candelaresi.serelina.ui.journal.lane.rounded
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.entry_time
 import fr.candelaresi.serelina.ui.resources.slot_end
+import fr.candelaresi.serelina.ui.resources.slot_length
 import fr.candelaresi.serelina.ui.resources.slot_running
 import fr.candelaresi.serelina.ui.resources.slot_start
 import fr.candelaresi.serelina.ui.theme.Serelina
@@ -44,60 +45,105 @@ import fr.candelaresi.serelina.ui.theme.Space
 import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
 import fr.candelaresi.serelina.ui.time.dayAndMonth
 import fr.candelaresi.serelina.ui.time.listTime
+import fr.candelaresi.serelina.ui.time.preciseDurationText
 import kotlin.math.roundToInt
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
-/** Ce que la roue propose de part et d'autre de l'heure choisie. */
-private val WheelReach = 12.hours
+/** Ce que la roue propose de part et d'autre de l'heure choisie. À la minute, moins loin : la liste serait trop longue. */
+private val Slot.wheelReach get() = if (step == SlotStep) 12.hours else 3.hours
 
-/** Début et fin, côte à côte (planche H3.6). Toucher une heure ouvre sa roue : le même réglage, sans la frise. [day] : le jour affiché. */
+/** Les durées d'une contraction : à 5 s près jusqu'à 5 min, puis à la minute pour raccourcir celle qu'on a oublié d'arrêter. */
+private val FineLengths = (1..60).map { 5.seconds * it }
+
+/**
+ * Début et fin, côte à côte (planche H3.6) ; pour une contraction, début et durée. Toucher une case ouvre sa roue : le même
+ * réglage, sans la frise. [day] : le jour affiché.
+ */
 @Composable
 internal fun SlotTimes(slot: Slot, day: LocalDate, now: Instant, onChange: (Slot) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
     var open by rememberSaveable { mutableStateOf<Edge?>(null) }
+    val toggle = { edge: Edge -> open = edge.takeIf { open != it } }
     val startName = stringResource(if (slot.single) Res.string.entry_time else Res.string.slot_start)
+    val second = if (slot.byLength) Edge.Length else Edge.End
+    val secondName = stringResource(if (slot.byLength) Res.string.slot_length else Res.string.slot_end)
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
-        TimeBox(startName, slot.start, day, open == Edge.Start) { open = Edge.Start.takeIf { open != it } }
-        if (slot.end != null) TimeBox(stringResource(Res.string.slot_end), slot.end, day, open == Edge.End) { open = Edge.End.takeIf { open != it } }
-        if (slot.running) TimeBox(stringResource(Res.string.slot_end), null, day, open = false, onClick = null)
+        TimeBox(startName, slot.start, day, open == Edge.Start) { toggle(Edge.Start) }
+        if (slot.end != null) {
+            if (slot.byLength) ValueBox(secondName, preciseDurationText(slot.end - slot.start), open == second) { toggle(second) }
+            else TimeBox(secondName, slot.end, day, open == second) { toggle(second) }
+        }
+        if (slot.running) ValueBox(secondName, null, open = false, onClick = null)
     }
     Appearing(open?.takeIf { it == Edge.Start || slot.end != null }) { edge ->
-        val time = if (edge == Edge.Start) slot.start else slot.end ?: return@Appearing
-        // Fixée à l'ouverture : les heures ne glissent pas sous le doigt. Une par côté.
-        val times = remember(edge) { wheelTimes(time, now) }
-        val clock = LocalHouseholdClock.current
-        Wheel(
-            times.map { listTime(it) + clock.local(it).date.let { date -> if (date == day) "" else SEPARATOR + dayAndMonth(date) } },
-            ((time - times.first()) / SlotStep).roundToInt().coerceIn(times.indices),
-            { index -> if (open == edge) onChange(if (edge == Edge.Start) slot.startingAt(times[index], now) else slot.endingAt(times[index], now)) },
-            if (edge == Edge.Start) startName else stringResource(Res.string.slot_end),
-            Modifier.padding(horizontal = WheelMargin),
-        )
+        val name = if (edge == Edge.Start) startName else secondName
+        when (edge) {
+            Edge.Start -> TimeWheel(edge, slot.start, slot, day, now, name) { if (open == edge) onChange(if (slot.byLength) slot.movedTo(it, now) else slot.startingAt(it, now)) }
+            Edge.End -> TimeWheel(edge, slot.end ?: return@Appearing, slot, day, now, name) { if (open == edge) onChange(slot.endingAt(it, now)) }
+            Edge.Length -> LengthWheel((slot.end ?: return@Appearing) - slot.start, name) { if (open == edge) onChange(slot.lasting(it, now)) }
+        }
     }
 }
 
-private enum class Edge { Start, End }
+private enum class Edge { Start, End, Length }
 
-private fun wheelTimes(around: Instant, now: Instant): List<Instant> {
-    val middle = around.rounded()
-    val reach = (WheelReach / SlotStep).toInt()
-    return (-reach..reach).map { middle + SlotStep * it }.filter { it <= now }.ifEmpty { listOf(middle) }
+@Composable
+private fun TimeWheel(edge: Edge, time: Instant, slot: Slot, day: LocalDate, now: Instant, name: String, onTime: (Instant) -> Unit) {
+    // Fixée à l'ouverture : les heures ne glissent pas sous le doigt. Une par côté.
+    val times = remember(edge) { slot.wheelTimes(time, now) }
+    val clock = LocalHouseholdClock.current
+    Wheel(
+        times.map { listTime(it) + clock.local(it).date.let { date -> if (date == day) "" else SEPARATOR + dayAndMonth(date) } },
+        ((time - times.first()) / slot.step).roundToInt().coerceIn(times.indices),
+        { onTime(times[it]) },
+        name,
+        Modifier.padding(horizontal = WheelMargin),
+    )
 }
 
-/** [time] : `null` pour un minuteur, qui n'a pas de fin. */
 @Composable
-private fun RowScope.TimeBox(name: String, time: Instant?, day: LocalDate, open: Boolean, onClick: (() -> Unit)?) =
+private fun LengthWheel(length: Duration, name: String, onLength: (Duration) -> Unit) {
+    // Sa vraie durée d'abord, à la seconde : ouvrir la roue ne la change pas.
+    val lengths = remember { (FineLengths + (6..length.inWholeMinutes.toInt()).map { it.minutes } + length).distinct().sorted() }
+    Wheel(
+        lengths.map { preciseDurationText(it) },
+        lengths.indices.minBy { (lengths[it] - length).absoluteValue },
+        { onLength(lengths[it]) },
+        name,
+        Modifier.padding(horizontal = WheelMargin),
+    )
+}
+
+private fun Slot.wheelTimes(around: Instant, now: Instant): List<Instant> {
+    val middle = if (step == SlotStep) around.rounded() else around
+    val reach = (wheelReach / step).toInt()
+    // Une contraction garde sa durée : elle ne peut pas commencer plus tard que ce qui la ferait finir après maintenant.
+    val latest = if (byLength && end != null) now - (end - start) else now
+    return (-reach..reach).map { middle + step * it }.filter { it <= latest }.ifEmpty { listOf(middle) }
+}
+
+@Composable
+private fun RowScope.TimeBox(name: String, time: Instant, day: LocalDate, open: Boolean, onClick: () -> Unit) {
+    val date = LocalHouseholdClock.current.local(time).date
+    ValueBox(if (date == day) name else name + SEPARATOR + dayAndMonth(date), listTime(time), open, onClick)
+}
+
+/** [value] : `null` pour un minuteur, qui n'a pas de fin. */
+@Composable
+private fun RowScope.ValueBox(name: String, value: String?, open: Boolean, onClick: (() -> Unit)?) =
     Column(Modifier.weight(1f).clip(Shapes.field).then(if (onClick == null) Modifier.semantics(mergeDescendants = true) {} else Modifier.clickable(role = Role.Button, onClick = onClick)), Arrangement.spacedBy(3.dp)) {
-        val date = time?.let { LocalHouseholdClock.current.local(it).date }
-        CardLabel(if (date == null || date == day) name else name + SEPARATOR + dayAndMonth(date))
+        CardLabel(name)
         Box(
             Modifier.fillMaxWidth().heightIn(min = Sizes.touch).insetSurface(Shapes.field)
                 .then(if (open) Modifier.border(Sizes.focusLine, Serelina.colors.text, Shapes.field) else Modifier),
             Alignment.Center,
         ) {
-            if (time != null) Text(listTime(time), style = Serelina.type.timerBar)
+            if (value != null) Text(value, style = Serelina.type.timerBar)
             else Text(stringResource(Res.string.slot_running), color = Serelina.colors.text2, style = Serelina.type.body)
         }
     }

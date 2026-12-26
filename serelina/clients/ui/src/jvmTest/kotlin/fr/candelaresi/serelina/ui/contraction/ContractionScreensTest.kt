@@ -3,9 +3,11 @@ package fr.candelaresi.serelina.ui.contraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
@@ -13,8 +15,11 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
 import fr.candelaresi.serelina.ui.ModelTest
@@ -22,6 +27,7 @@ import fr.candelaresi.serelina.ui.showcase.SampleMain
 import fr.candelaresi.serelina.ui.theme.ThemeMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** Les contractions, avec les données d'exemple. Les tests s'affichent en français ou en anglais selon la machine. */
 @OptIn(ExperimentalTestApi::class)
@@ -125,5 +131,28 @@ class ContractionScreensTest : ModelTest() {
         waitForIdle()
         onNode(isSelectable() and hasText("2", substring = true)).assertDoesNotExist()
         onNode(hasText("7", substring = true) and hasText("contractions", substring = true)).assertIsDisplayed()
+    }
+
+    /** Retour de Thomas : corriger une contraction n'était possible que par « Jour ». */
+    @Test
+    fun une_contraction_se_corrige_depuis_sa_serie() = onPhone {
+        showMom()
+        onNode(isSelectable() and hasText("Journal")).performClick()
+        waitForIdle()
+        onNode(hasClickAction() and (hasText("Hier", substring = true) or hasText("Yesterday", substring = true))).performClick()
+        waitForIdle()
+        val rows = hasClickAction() and hasText("45\u00A0s", substring = true)
+        onAllNodes(rows).assertCountEquals(7)
+        onAllNodes(rows).onFirst().performScrollTo().performClick()
+        waitForIdle()
+        onNode(hasClickAction() and either("Durée", "Length")).performScrollTo().performClick()
+        waitForIdle()
+        onNode(hasContentDescription("Durée") or hasContentDescription("Length")).performSemanticsAction(SemanticsActions.SetProgress) { set -> assertTrue(set(12f)) }
+        waitForIdle()
+        onNode(hasClickAction() and either("Enregistrer", "Save")).performScrollTo().performClick()
+        waitForIdle()
+        // De retour sur la série, corrigée.
+        onAllNodes(rows).assertCountEquals(6)
+        onNode(hasClickAction() and hasText("1\u00A0min\u00A005", substring = true)).assertExists()
     }
 }

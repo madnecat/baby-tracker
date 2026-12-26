@@ -16,6 +16,8 @@ import fr.candelaresi.serelina.ui.contraction.Contractions
 import fr.candelaresi.serelina.ui.contraction.Intensity
 import fr.candelaresi.serelina.ui.contraction.start
 import fr.candelaresi.serelina.ui.event.EventKind
+import fr.candelaresi.serelina.ui.event.end
+import fr.candelaresi.serelina.ui.event.start
 import fr.candelaresi.serelina.ui.live.Resource
 import fr.candelaresi.serelina.ui.time.HouseholdClock
 import kotlin.time.Duration
@@ -26,6 +28,8 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /** Les écarts de la série en cours, en minutes, de la plus ancienne contraction à la plus récente (planche H8.5). */
 private val Gaps = listOf(11.0, 10.5, 9.5, 9.0, 8.0, 8.5, 7.5, 7.0, 6.5, 6.0, 6.0, 5.5, 5.5, 5.0, 5.5, 5.0, 5.0)
@@ -33,7 +37,7 @@ private val Gaps = listOf(11.0, 10.5, 9.5, 9.0, 8.0, 8.5, 7.5, 7.0, 6.5, 6.0, 6.
 /** Les contractions des planches H8.1 à H8.6 : rien ne part au serveur, mais le grand bouton et l'intensité marchent. */
 internal class SampleContractions(private val clock: HouseholdClock) : Contractions {
     private var ongoing by mutableStateOf(ongoingSeries(clock.now() - 4.minutes))
-    private val past = listOf(series("hier", clock.now() - 17.hours, List(6) { 8.0 + 2 * it }), series("lundi", clock.now() - 3.days, listOf(12.0, 13.0, 14.0)))
+    private var past = listOf(series("hier", clock.now() - 17.hours, List(6) { 8.0 + 2 * it }), series("lundi", clock.now() - 3.days, listOf(12.0, 13.0, 14.0)))
     private val answers = mutableMapOf<String?, MutableStateFlow<Resource<ContractionsResponse>>>()
 
     override val chosen: Map<String, Intensity?> = emptyMap()
@@ -48,6 +52,23 @@ internal class SampleContractions(private val clock: HouseholdClock) : Contracti
     fun stop() = change { it.dropLast(1) + it.last().copy(endedAt = "${clock.now()}", durationSeconds = secondsSince(it.last())) }
     fun cancel() = change { it.dropLast(1) }
 
+    /** Les siennes au Journal. [onChanged] : elles ont changé d'ici. */
+    var onChanged: () -> Unit = {}
+    fun events(personId: String): List<EventResponse> = (past + listOf(ongoing)).flatten().map { one ->
+        val details = one.intensity?.let { JsonObject(mapOf("intensity" to JsonPrimitive(it))) } ?: JsonObject(emptyMap())
+        sampleEvent(one.id, personId, EventKind.Contraction.code, one.start, one.endedAt?.let(Instant::parse), details = details)
+    }
+
+    /** Corrigée ou effacée ([event] : `null`) au Journal. Les écarts se recomptent. */
+    fun edit(id: String, event: EventResponse?) {
+        fun List<ContractionResponse>.edited() = mapNotNull { one ->
+            if (one.id != id) one
+            else event?.let { ContractionResponse(id, it.startedAt, it.endedAt, it.end?.let { end -> (end - it.start).inWholeSeconds }, null, (it.details["intensity"] as? JsonPrimitive)?.content) }
+        }.sortedBy { it.start }.let { list -> list.mapIndexed { index, one -> one.copy(gapSeconds = list.getOrNull(index - 1)?.let { (one.start - it.start).inWholeSeconds }) } }
+        past = past.map { it.edited() }.filter { it.isNotEmpty() }
+        change { it.edited() }
+    }
+
     private fun secondsSince(contraction: ContractionResponse) = (clock.now() - contraction.start).inWholeSeconds
 
     /** Celle qui tourne, comme un minuteur d'Aujourd'hui. */
@@ -59,6 +80,7 @@ internal class SampleContractions(private val clock: HouseholdClock) : Contracti
     private fun change(change: (List<ContractionResponse>) -> List<ContractionResponse>) {
         ongoing = change(ongoing)
         answers.forEach { (id, answer) -> answer.value = Resource(compute(id)) }
+        onChanged()
     }
 
     private fun compute(seriesId: String?): ContractionsResponse {

@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import fr.candelaresi.serelina.contract.ContractionResponse
 import fr.candelaresi.serelina.contract.ContractionSeriesDetailResponse
 import fr.candelaresi.serelina.contract.ContractionSeriesResponse
 import fr.candelaresi.serelina.contract.ContractionsResponse
@@ -32,6 +33,7 @@ import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.contractions_since
 import fr.candelaresi.serelina.ui.resources.group_contractions
 import fr.candelaresi.serelina.ui.theme.Space
+import fr.candelaresi.serelina.ui.time.LocalHouseholdClock
 import fr.candelaresi.serelina.ui.time.durationText
 import fr.candelaresi.serelina.ui.time.listTime
 import kotlin.time.Duration
@@ -72,7 +74,8 @@ internal fun ContractionsScreen(screen: Screen.Contractions, navigator: Navigato
                 ReloadEveryMinute(contractions)
                 Views(series.summary, view) { chosen = it }
             }
-            SeriesContent(response, series, view)
+            val clock = LocalHouseholdClock.current
+            SeriesContent(response, series, view) { navigator.open(Screen.JournalEntry(it.id, clock.local(it.start).date)) }
         }
     }
 }
@@ -87,7 +90,7 @@ private fun Views(series: ContractionSeriesResponse, view: SeriesView, onView: (
 )
 
 @Composable
-private fun SeriesContent(response: ContractionsResponse, series: ContractionSeriesDetailResponse, view: SeriesView) {
+private fun SeriesContent(response: ContractionsResponse, series: ContractionSeriesDetailResponse, view: SeriesView, onOpen: (ContractionResponse) -> Unit) {
     // L'heure de la réponse, et non celle de l'écran : les blocs dessinés sont ceux que les chiffres comptent.
     val now = Instant.parse(response.serverNow)
     val shown = view.window?.let { window -> series.contractions.filter { it.start > now - window } } ?: series.contractions
@@ -106,10 +109,10 @@ private fun SeriesContent(response: ContractionsResponse, series: ContractionSer
     BoxWithConstraints {
         if (maxWidth < SideBySideWidth) Column(verticalArrangement = Arrangement.spacedBy(Space.m)) {
             figures()
-            ContractionList(shown)
+            ContractionList(shown, onOpen)
         } else Row(horizontalArrangement = Arrangement.spacedBy(Space.l)) {
             Box(Modifier.weight(1f)) { figures() }
-            Box(Modifier.weight(1f)) { ContractionList(shown) }
+            Box(Modifier.weight(1f)) { ContractionList(shown, onOpen) }
         }
     }
 }

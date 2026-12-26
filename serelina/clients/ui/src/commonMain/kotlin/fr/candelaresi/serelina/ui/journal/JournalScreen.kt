@@ -76,7 +76,10 @@ internal fun JournalScreen(navigator: Navigator, session: JournalSession, contra
     }
 }
 
-private fun Navigator.closeDetail() = current.takeIf { it.isDetail }?.let(::back)
+/** Une contraction s'ouvre par-dessus sa série : les deux se ferment. */
+private fun Navigator.closeDetail() {
+    while (current.isDetail) back()
+}
 
 /** « Contractions » ou « Jour ». Un parent n'a ni semaine ni mois. */
 @Composable

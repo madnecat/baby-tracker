@@ -22,14 +22,15 @@ internal fun connectedContractions(app: AppModel, account: String, household: Me
 
 /** Les modèles du Journal, pour [person] : la personne affichée. */
 @Composable
-internal fun connectedJournal(app: AppModel, account: String, household: MeHousehold, person: MePerson): JournalSession {
+internal fun connectedJournal(app: AppModel, account: String, household: MeHousehold, person: MePerson, contractions: Contractions): JournalSession {
     val key = PersonKey(household.id, person.id)
     val name = "$account/${person.id}/${household.timezone}"
     val today = todayModel(app, account, key, household.timezone)
     val journal = viewModel(key = "journal/$name") { JournalModel(app.api, app.live, key) }
     val onChanged = suspend {
-        // Aujourd'hui aussi : ses cartes comptent cette saisie.
+        // Aujourd'hui et les séries aussi : ils comptent cette saisie.
         today.retry()
+        contractions.reload()
         journal.refresh()
     }
     return JournalSession(
