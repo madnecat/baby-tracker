@@ -29,16 +29,16 @@ private val Edge = 8.dp
 
 /** Les 48 dernières heures : les températures reliées, et un losange en bas par prise de médicament. Aucun seuil : c'est au médecin de juger. */
 @Composable
-internal fun TemperatureChart(marks: List<TemperatureMark>, now: Instant, height: Dp, modifier: Modifier = Modifier, touch: ChartTouch? = null) {
+internal fun TemperatureChart(marks: List<TemperatureMark>, now: Instant, height: Dp, modifier: Modifier, touch: ChartTouch, bubbleAbove: Boolean) {
     val metric = LocalUnits.current == Units.Metric
     val scale = remember(marks, now, metric) { TemperatureScale(marks, now, metric) }
-    val touched = touch?.shown?.let(marks::getOrNull)
-    val gestures = if (touch == null) Modifier else Modifier.chartTouch(touch) { x, y -> marks.nearest(scale, x, y) }
+    val touched = touch.shown?.let(marks::getOrNull)
+    val gestures = Modifier.chartTouch(touch) { x, y -> marks.nearest(scale, x, y) }
     Column(modifier, Arrangement.spacedBy(Space.xs)) {
         Box(Modifier.fillMaxWidth()) {
             Levels(scale, Modifier.fillMaxWidth().height(height))
             Box(Modifier.padding(start = TextSpace)) {
-                WithBubble(touched?.let { bubbleOf(it) }, touched?.let { columnAround(scale.x(it)) }) {
+                WithBubble(touched?.let { bubbleOf(it) }, touched?.let { columnAround(scale.x(it)) }, bubbleAbove) {
                     Marks(marks, scale, touched, Modifier.fillMaxWidth().height(height).then(gestures))
                 }
             }

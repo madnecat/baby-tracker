@@ -32,10 +32,10 @@ private const val POINT_REACH = 0.03f
 
 /**
  * Pose la bulle de [text] à côté de la colonne touchée, sans la cacher : à droite, ou à gauche quand elle n'y tient pas.
- * [column] : les bords de la colonne, de 0 à 1.
+ * [column] : les bords de la colonne, de 0 à 1. [above] : dans une carte basse, au-dessus du dessin, sur le chiffre : aucune barre n'est cachée.
  */
 @Composable
-internal fun WithBubble(text: BubbleText?, column: ClosedFloatingPointRange<Float>?, chart: @Composable () -> Unit) {
+internal fun WithBubble(text: BubbleText?, column: ClosedFloatingPointRange<Float>?, above: Boolean = false, chart: @Composable () -> Unit) {
     val lift = Space.xl
     Layout({
         chart()
@@ -43,11 +43,15 @@ internal fun WithBubble(text: BubbleText?, column: ClosedFloatingPointRange<Floa
     }) { elements, constraints ->
         val drawn = elements.first().measure(constraints)
         // Du côté le plus large, et jamais plus large que lui : la colonne touchée reste visible.
-        val side = if (column == null) 1f else maxOf(column.start, 1 - column.endInclusive)
+        val side = if (column == null || above) 1f else maxOf(column.start, 1 - column.endInclusive)
         val bubble = elements.getOrNull(1)?.measure(Constraints(maxWidth = (side * drawn.width).toInt()))
         layout(drawn.width, drawn.height) {
             drawn.place(0, 0)
             if (bubble == null || column == null) return@layout
+            if (above) {
+                val middle = ((column.start + column.endInclusive) / 2 * drawn.width).roundToInt()
+                return@layout bubble.place((middle - bubble.width / 2).coerceIn(0, drawn.width - bubble.width), -bubble.height)
+            }
             val right = (column.endInclusive * drawn.width).roundToInt()
             val left = (column.start * drawn.width).roundToInt() - bubble.width
             val x = if (right + bubble.width <= drawn.width) right else left.coerceAtLeast(0)

@@ -10,7 +10,7 @@ internal class BarLayer(val values: List<Long?>, val color: Color, val outlined:
 
 /** Ce que dessine un graphique à barres. [average] : le trait en pointillés. */
 @Immutable
-internal class BarChart(val layers: List<BarLayer>, val average: Double?, scale: BarScale) {
+internal class BarChart(val layers: List<BarLayer>, val average: Double?, val scale: BarScale) {
     val count = layers.first().values.size
 
     /** La valeur tout en haut du dessin. Il part de zéro : deux fois plus haut, c'est deux fois plus. */

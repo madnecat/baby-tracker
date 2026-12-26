@@ -40,14 +40,33 @@ class TrendsScreensTest : ModelTest() {
 
     private fun ComposeUiTest.press(french: String, english: String) = onAllNodes(hasClickAction() and (hasText(french) or hasText(english))).onFirst().performClick()
 
+    /** Par son titre : au milieu de la carte, c'est le graphique qui se touche. */
+    private fun ComposeUiTest.openChart(french: String, english: String) =
+        onAllNodes(hasClickAction() and (hasText(french) or hasText(english))).onFirst().performTouchInput { click(Offset(40f, 40f)) }
+
     private fun ComposeUiTest.action(french: String, english: String) = onNode(hasClickAction() and (hasContentDescription(french) or hasContentDescription(english)))
 
     @Test
     fun toucher_une_barre_dit_son_jour() = onTrends(390.dp) {
-        press("Couches par jour", "Nappies per day")
+        openChart("Couches par jour", "Nappies per day")
         // Aujourd'hui, à moitié passé : le bout droit du graphique.
         onNode(hasContentDescription("Couches par jour") or hasContentDescription("Nappies per day")).performTouchInput { click(Offset(width - 4f, height / 2f)) }
         onNode(hasText("Mardi 2 déc.", substring = true) or hasText("Tue", substring = true), useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    /** Dans la 0.20, une bulle ouverte ne se fermait plus. */
+    @Test
+    fun la_bulle_se_ferme_en_touchant_ailleurs_ou_la_meme_barre() = onTrends(390.dp) {
+        openChart("Couches par jour", "Nappies per day")
+        val bubble = onNode(hasText("Mardi 2 déc.", substring = true) or hasText("Tue", substring = true), useUnmergedTree = true)
+        fun touchToday() = onNode(hasContentDescription("Couches par jour") or hasContentDescription("Nappies per day")).performTouchInput { click(Offset(width - 4f, height / 2f)) }
+        touchToday()
+        bubble.assertIsDisplayed()
+        touchToday()
+        bubble.assertDoesNotExist()
+        touchToday()
+        onRoot().performTouchInput { click(Offset(width / 8f, height * 0.7f)) }
+        bubble.assertDoesNotExist()
     }
 
     @Test

@@ -30,7 +30,6 @@ internal fun OpeningOnReturn(
     today: TodayModel,
     fade: AnswerFade,
     known: KnownNight,
-    born: Boolean,
     mode: ThemeMode,
     writing: () -> Boolean,
 ) {
@@ -38,7 +37,7 @@ internal fun OpeningOnReturn(
         // Rien encore à l'écran : c'est un premier chargement, qui continue.
         if (today.today.value.value == null) return@ReturnToApp
         fade.expect()
-        val night = born && known.isNight(today.clock)
+        val night = known.isNight(today.clock)
         when (val theme = coverTheme(opening.isLong(absence), writing(), night, mode)) {
             null -> today.refresh()
             else -> opening.coverWhile(theme) {

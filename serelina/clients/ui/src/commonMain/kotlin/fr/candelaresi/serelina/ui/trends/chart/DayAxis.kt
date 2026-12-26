@@ -14,7 +14,7 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Les jours sous un graphique : chacun sur une semaine, un par semaine sur un mois, puis le premier de chaque mois. */
+/** Les jours sous un graphique : chacun sur une semaine, un par semaine sur un mois, puis le premier de chaque mois et celui où tout commence. */
 @Composable
 internal fun DayAxis(dates: List<LocalDate>, modifier: Modifier = Modifier) {
     val days = stringArrayResource(Res.array.days_short)
@@ -28,7 +28,7 @@ internal fun DayAxis(dates: List<LocalDate>, modifier: Modifier = Modifier) {
         val text = when {
             index == last -> today
             dates.size <= 7 -> days.getOrElse(date.dayOfWeek.ordinal) { "" }.lowercase()
-            dates.size > 31 -> month(date)
+            dates.size > 31 && date.day == 1 -> month(date)
             index == 0 || date.day <= 7 -> dayAndMonth(date)
             else -> "${date.day}"
         }
@@ -41,5 +41,9 @@ internal fun DayAxis(dates: List<LocalDate>, modifier: Modifier = Modifier) {
 internal fun labelledDays(dates: List<LocalDate>): List<Int> = when {
     dates.size <= 7 -> dates.indices.toList()
     dates.size <= 31 -> dates.indices.filter { it % 7 == 0 && it != dates.lastIndex } + dates.lastIndex
-    else -> dates.indices.filter { dates[it].day == 1 && it != dates.lastIndex } + dates.lastIndex
+    else -> {
+        val months = dates.indices.filter { dates[it].day == 1 && it != dates.lastIndex }
+        // Le premier jour aussi, quand les données commencent en cours de mois et que le mois suivant est assez loin.
+        listOfNotNull(0.takeIf { it !in months && (months.firstOrNull() ?: dates.lastIndex) >= dates.size / 5 }) + months + dates.lastIndex
+    }
 }

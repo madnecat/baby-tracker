@@ -12,21 +12,30 @@ import kotlinx.datetime.LocalDate
 internal class Trends(response: TrendsResponse) {
     val receivedAt = Instant.parse(response.serverNow)
 
+    /** Les jours d'avant la toute première saisie, qui n'ont rien à montrer. Il reste au moins une semaine : une barre seule ne dit rien. */
+    private val skipped = response.dates.indices
+        .firstOrNull { day -> response.charts.any { chart -> chart.series.any { it.values.getOrNull(day) != null } } }
+        ?.coerceAtMost((response.dates.size - DAYS_AT_LEAST).coerceAtLeast(0)) ?: 0
+
     /** Du plus ancien à aujourd'hui. */
-    private val dates = response.dates.map(LocalDate::parse)
+    private val dates = response.dates.drop(skipped).map(LocalDate::parse)
     val lastDay = dates.last()
-    val charts = response.charts.mapNotNull { chart -> TrendKind.of(chart.chart)?.let { TrendData(it, dates, chart) } }
+    val charts = response.charts.mapNotNull { chart -> TrendKind.of(chart.chart)?.let { TrendData(it, dates, chart, skipped) } }
     val available = response.available.mapNotNull(TrendKind::of)
     val suggestion: SuggestionCard? = response.suggestion
 
     operator fun get(kind: TrendKind) = charts.find { it.kind == kind }
+
+    private companion object {
+        const val DAYS_AT_LEAST = 7
+    }
 }
 
-/** Un graphique : une valeur par jour de [dates], et ses chiffres. */
+/** Un graphique : une valeur par jour de [dates], et ses chiffres. [skipped] : les jours de [response] d'avant [dates]. */
 @Immutable
-internal class TrendData(val kind: TrendKind, val dates: List<LocalDate>, private val response: TrendChartResponse) {
+internal class TrendData(val kind: TrendKind, val dates: List<LocalDate>, private val response: TrendChartResponse, private val skipped: Int = 0) {
     /** `null` : avant la première saisie, ou rien à mesurer ce jour-là. */
-    fun values(key: String): List<Long?> = response.series.find { it.key == key }?.values ?: List(dates.size) { null }
+    fun values(key: String): List<Long?> = response.series.find { it.key == key }?.values?.drop(skipped) ?: List(dates.size) { null }
 
     /** Par jour, sur les jours finis. `null` : aucun ne l'est encore. */
     fun average(key: String): Double? = response.series.find { it.key == key }?.average

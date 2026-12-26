@@ -72,7 +72,7 @@ internal fun SampleMain(mode: ThemeMode, onMode: (ThemeMode) -> Unit, onNight: (
         case = case.copy(timers = sampleTimers(person.id, clock.now()).take(count))
     }
     MainScreen(
-        MainData(people, person, TodayState(today), log, journal.session, trends.session, growth, clock, Units.Metric, case.cards),
+        MainData(people, person, TodayState(today), log, journal.session, trends.session, growth, clock, Units.Metric, case.cards, nightAtHome = moment == SampleMoment.Night),
         MainActions(
             timers,
             onPerson = { personId = it.id },

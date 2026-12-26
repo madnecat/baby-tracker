@@ -1,7 +1,10 @@
 package fr.candelaresi.serelina.ui.trends.chart
 
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -29,13 +32,22 @@ internal class ChartTouch(pinned: MutableState<Int?>) {
     var pinned by pinned
     var hovered by mutableStateOf<Int?>(null)
     val shown get() = hovered ?: pinned
+
+    /** Le doigt est sur ce graphique : c'est lui qui décide de sa bulle. */
+    var held = false
 }
 
 /** [key] : un autre graphique ou une autre période n'a plus rien de touché. */
 @Composable
 internal fun rememberChartTouch(vararg key: Any): ChartTouch {
     val pinned = rememberSaveable(*key) { mutableStateOf<Int?>(null) }
-    return remember(pinned) { ChartTouch(pinned) }
+    val touch = remember(pinned) { ChartTouch(pinned) }
+    val bubbles = LocalOpenBubbles.current
+    DisposableEffect(bubbles, touch) {
+        bubbles.add(touch)
+        onDispose { bubbles.remove(touch) }
+    }
+    return touch
 }
 
 /**
@@ -50,6 +62,19 @@ internal fun Modifier.chartTouch(touch: ChartTouch, indexAt: (x: Float, y: Float
 }
 
 private fun Modifier.chartGestures(touch: ChartTouch, indexAt: (x: Float, y: Float?) -> Int?): Modifier = this
+    .pointerInput(touch) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false)
+            touch.held = true
+            try {
+                do {
+                    val event = awaitPointerEvent()
+                } while (event.changes.any { it.pressed })
+            } finally {
+                touch.held = false
+            }
+        }
+    }
     .pointerInput(touch) {
         detectTapGestures { at -> indexAt(at.x / size.width, at.y / size.height).let { touch.pinned = if (it == touch.pinned) null else it } }
     }

@@ -62,7 +62,7 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
 
     RefreshWhileVisible(today)
     OpeningWhileLoading(opening, today)
-    OpeningOnReturn(opening, today, fade, app.night, person.isBorn, scope.mode, writing = { navigator.writing })
+    OpeningOnReturn(opening, today, fade, app.night, scope.mode, writing = { navigator.writing })
     Box(fade.modifier) {
         MainScreen(
             MainData(
@@ -80,7 +80,7 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
                 cardsProblem = display.problem,
                 birth = BirthSending(birth.sending, birth.problem),
                 unseen = unseen.panel,
-                nightBeforeAnswer = app.night.isNight(today.clock),
+                nightAtHome = app.night.isNight(today.clock),
             ),
             MainActions(
                 today = today,

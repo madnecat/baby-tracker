@@ -64,10 +64,10 @@ private val LengthSteps = listOf(1, 2, 5, 10, 20, 50)
 
 /**
  * Les mesures d'un enfant sur les courbes de l'OMS (planches H4.6, H4.11 et H10.4). Ni centile de la mesure, ni verdict.
- * Toucher un point dit sa valeur et son jour.
+ * Toucher un point dit sa valeur et son jour. [small] : dans une carte, moins de chiffres pour qu'ils ne se touchent pas.
  */
 @Composable
-internal fun GrowthChart(kind: MeasureKind, growth: GrowthResponse, ageMonths: Float, height: Dp) {
+internal fun GrowthChart(kind: MeasureKind, growth: GrowthResponse, ageMonths: Float, height: Dp, small: Boolean = false) {
     val scale = remember(kind, growth, ageMonths) { GrowthScale.of(kind, growth, ageMonths) }
     val measured = remember(kind, growth) { growth.measurements.filter { kind.of(it) != null } }
     val touch = rememberChartTouch(kind)
@@ -76,9 +76,9 @@ internal fun GrowthChart(kind: MeasureKind, growth: GrowthResponse, ageMonths: F
     val spoken = stringResource(Res.string.growth_chart_spoken, stringResource(kind.label))
     Column(Modifier.chartSemantics(touch, measured.size, spoken, described), Arrangement.spacedBy(Space.xs)) {
         Box {
-            Curves(kind, growth, scale, Modifier.fillMaxWidth().height(height))
+            Curves(kind, growth, scale, small, Modifier.fillMaxWidth().height(height))
             Box(Modifier.padding(start = LeftSpace, end = RightSpace)) {
-                WithBubble(described.takeIf { touched != null }, touched?.let { columnAround(it.ageMonths / scale.months) }) {
+                WithBubble(described.takeIf { touched != null }, touched?.let { columnAround(it.ageMonths / scale.months) }, above = small) {
                     Measures(kind, measured, scale, touch.shown, Modifier.fillMaxWidth().height(height).chartTouch(touch) { place, _ ->
                         measured.indices.minByOrNull { abs(measured[it].ageMonths / scale.months - place) }
                     })
@@ -90,7 +90,7 @@ internal fun GrowthChart(kind: MeasureKind, growth: GrowthResponse, ageMonths: F
 }
 
 @Composable
-private fun Curves(kind: MeasureKind, growth: GrowthResponse, scale: GrowthScale, modifier: Modifier) {
+private fun Curves(kind: MeasureKind, growth: GrowthResponse, scale: GrowthScale, small: Boolean, modifier: Modifier) {
     val colors = Serelina.colors
     val texts = rememberPlotText()
     val unit = unitOf(kind)
@@ -98,14 +98,15 @@ private fun Curves(kind: MeasureKind, growth: GrowthResponse, scale: GrowthScale
     Canvas(modifier) {
         val plot = Plot(size, 0f..scale.months, scale.values, LeftSpace.toPx(), RightSpace.toPx())
         val steps = if (kind == MeasureKind.Weight) WeightSteps else LengthSteps
-        val levels = GrowthScale.levels(scale.values.start / unit..scale.values.endInclusive / unit, steps, MAX_LEVELS)
+        val levels = GrowthScale.levels(scale.values.start / unit..scale.values.endInclusive / unit, steps, if (small) MAX_LEVELS / 2 else MAX_LEVELS)
         // Avec les courbes, les filets se confondraient avec elles.
         levels.forEach { drawLevel(plot, it * unit, "$it", texts, if (curve.isEmpty()) colors.line else Color.Transparent) }
         growth.percentiles.forEachIndexed { index, percentile ->
             val points = curve.mapNotNull { point -> point.values.getOrNull(index)?.let { plot.at(point.ageMonths.toFloat(), it.toFloat()) } }
             val median = percentile == MeasureKind.MEDIAN
             if (median) drawCurve(points, colors.text3, 1.5.dp, smooth = true, dashed = true) else drawCurve(points, colors.line, 1.25.dp, smooth = true)
-            points.lastOrNull()?.let { end ->
+            // Les deux bords et le milieu suffisent.
+            if (!small || median || index == 0 || index == growth.percentiles.lastIndex) points.lastOrNull()?.let { end ->
                 val label = texts.measurer.measure("$percentile", texts.style)
                 drawText(label, topLeft = Offset(end.x + 6.dp.toPx(), end.y - label.size.height / 2))
             }

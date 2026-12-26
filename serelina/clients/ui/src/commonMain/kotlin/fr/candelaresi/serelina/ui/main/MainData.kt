@@ -35,13 +35,16 @@ internal class MainData(
     val birth: BirthSending = BirthSending(),
     /** À dire dès qu'aucune feuille n'est ouverte : un envoi raté après la fermeture de la sienne. */
     val unseen: Panel? = null,
-    /** Fait-il nuit, tant qu'Aujourd'hui n'a pas répondu : à 3 h du matin, une seconde d'écran clair éblouit. */
-    val nightBeforeAnswer: Boolean = false,
+    /**
+     * Fait-il nuit au foyer, d'après la dernière plage connue ? Le serveur ne le dit que pour un enfant né. Sert aussi tant
+     * qu'Aujourd'hui n'a pas répondu : à 3 h du matin, une seconde d'écran clair éblouit.
+     */
+    val nightAtHome: Boolean = false,
 ) {
     val hasTabs get() = people.caregiver == null
 
-    /** La plage de nuit, dans tous les onglets. */
-    val night: Boolean get() = if (today.today != null) today.night else person.isBorn && nightBeforeAnswer
+    /** Les couleurs de nuit, dans tous les onglets et pour tout le monde : passer d'un enfant à un parent ne rallume pas l'écran. */
+    val night: Boolean get() = if (person.isBorn && today.today != null) today.night else nightAtHome
 }
 
 /** Ce que les onglets changent. */

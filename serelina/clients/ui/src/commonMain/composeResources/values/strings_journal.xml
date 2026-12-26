@@ -102,7 +102,7 @@
     <string name="month_more">+\u00A0%1$s compared with %2$s</string>
     <string name="month_less">−\u00A0%1$s compared with %2$s</string>
     <string name="month_same">same as in %1$s</string>
-    <string name="month_longest_night">longest night stretch: %1$s, on %2$s</string>
+    <string name="month_longest_night">longest night sleep: %1$s, on %2$s</string>
     <string name="month_nothing">Nothing logged this month.</string>
     <!-- Les jours en tête de colonne ; les mois en titre. -->
     <string-array name="days_letter">
