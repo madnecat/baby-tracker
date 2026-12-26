@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -135,8 +136,15 @@ private fun ScreenHeader(title: String, overline: String?, back: BackLink?, cont
 }
 
 @Composable
-private fun Overline(text: String, maxLines: Int = Int.MAX_VALUE) =
-    Text(text, color = Serelina.colors.text2, overflow = TextOverflow.Ellipsis, maxLines = maxLines, style = Serelina.type.label)
+private fun Overline(text: String, maxLines: Int = Int.MAX_VALUE) = Text(
+    text,
+    // Vide, le lecteur d'écran ne s'y arrête pas.
+    if (text.isEmpty()) Modifier.clearAndSetSemantics {} else Modifier,
+    color = Serelina.colors.text2,
+    overflow = TextOverflow.Ellipsis,
+    maxLines = maxLines,
+    style = Serelina.type.label,
+)
 
 /** La place de la ligne de retour, pour garder le titre près du haut (planche H6.1). Le doigt, lui, a toujours 48. */
 private val BackLineHeight = 28.dp
