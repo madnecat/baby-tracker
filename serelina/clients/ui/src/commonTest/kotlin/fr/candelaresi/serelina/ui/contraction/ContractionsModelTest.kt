@@ -90,7 +90,9 @@ class ContractionsModelTest : ModelTest() {
         model.choose("a", Intensity.Strong)
         model.choose("b", Intensity.Moderate)
         answerAll()
-        assertEquals(listOf("a" to "\"mild\"", "a" to "\"strong\"", "b" to "\"moderate\""), sent())
+        // Sans fil principal unique dans un test, « a » et « b » peuvent partir dans un ordre ou dans l'autre.
+        assertEquals(listOf("\"mild\"", "\"strong\""), sent().filter { it.first == "a" }.map { it.second })
+        assertEquals(listOf("b" to "\"moderate\""), sent().filter { it.first == "b" })
     }
 
     /** L'autre parent l'a annulée entre-temps. */
