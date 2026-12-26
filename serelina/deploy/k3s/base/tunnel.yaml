@@ -2,7 +2,8 @@
 #
 # Rien n'est ouvert sur Internet : cloudflared appelle Cloudflare de l'intérieur, et Cloudflare lui
 # renvoie les requêtes de api-serelina.candelaresi.fr. Dans le tableau de bord Cloudflare, le nom
-# public pointe vers http://serelina-api.serelina:8080 (le Service de api.yaml).
+# public pointe vers http://serelina-api.serelina:8080 (le Service de api.yaml). De même,
+# serelina.candelaresi.fr pointe vers http://serelina-site.serelina:8080 (site.yaml).
 # Pas de Traefik : k3s est installé sans (--disable traefik), le tunnel parle directement au Service.
 apiVersion: apps/v1
 kind: Deployment

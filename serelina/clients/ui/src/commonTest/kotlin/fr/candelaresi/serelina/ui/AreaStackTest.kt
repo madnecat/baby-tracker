@@ -60,6 +60,13 @@ class AreaStackTest {
     }
 
     @Test
+    fun une_session_perdue_ne_ferme_pas_le_lien_qui_vient_de_s_ouvrir() {
+        val stack = stack(Area.Main, Area.NewPassword("jeton"))
+        stack.follow(SessionState.SignedOut)
+        assertEquals(listOf(Area.Welcome, Area.NewPassword("jeton")), stack.areas)
+    }
+
+    @Test
     fun un_vieux_lien_ouvert_une_fois_connecte_ne_ramene_pas_a_la_connexion() {
         val stack = stack(Area.Welcome, Area.VerifyEmail("jeton"))
         stack.follow(SessionState.SignedIn(me()))

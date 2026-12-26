@@ -9,7 +9,7 @@
 
 - Toute la v1.0 vit dans **un dossier `serelina/`**, avec un seul build Gradle. La 0.20 (`server/`, `web/`, `Dockerfile`, `config.yaml`, `deploy/compose/`) n'est pas touchée.
 - Sur le VPS, la 0.20 reste en **Docker Compose** sur `baby.candelaresi.fr`, et la v1.0 tourne dans **k3s** sur `serelina.candelaresi.fr`. Les deux sont sur la même machine, sans port public : tout passe par Cloudflare Tunnel, comme aujourd'hui.
-- L'app web est sur `serelina.candelaresi.fr`, l'API sur `api-serelina.candelaresi.fr`. Les deux restent sur le même site (`candelaresi.fr`), donc les cookies de session marchent ; l'API n'accepte les appels du navigateur que depuis l'adresse du web (CORS). Le temps réel passe par une connexion WebSocket vers l'API, que Cloudflare Tunnel transporte ; entre les deux pods, PostgreSQL relaie les avis de changement (`LISTEN` / `NOTIFY`), sans autre service (B-006).
+- L'app web sera sur `serelina.candelaresi.fr` (après la v1.0 ; d'ici là, un petit site y ouvre les liens des e-mails : C-215), l'API sur `api-serelina.candelaresi.fr`. Les deux restent sur le même site (`candelaresi.fr`), donc les cookies de session marchent ; l'API n'accepte les appels du navigateur que depuis l'adresse du web (CORS). Le temps réel passe par une connexion WebSocket vers l'API, que Cloudflare Tunnel transporte ; entre les deux pods, PostgreSQL relaie les avis de changement (`LISTEN` / `NOTIFY`), sans autre service (B-006).
 - GitHub Actions construit les images et les publie dans le registre GitHub (GHCR). k3s les récupère de là.
 - Branches courtes partant de `main`, mergées dans `main`.
 
@@ -89,7 +89,7 @@ flowchart LR
     end
     subgraph K3S["k3s — v1.0"]
       C2 -- "api-serelina" --> B["conteneur backend<br/>Ktor, :8080"]
-      C2 -- "serelina" --> W["conteneur web<br/>fichiers statiques"]
+      C2 -- "serelina" --> W["site des liens, puis app web<br/>fichiers statiques"]
       B --- D2[("volume persistant<br/>base v1.0")]
     end
   end
@@ -137,7 +137,7 @@ Le code est open source et doit pouvoir être partagé. On part donc du principe
 - les plans réseau internes du VPS et les réglages du pare-feu.
 
 **Comment on s'y tient** :
-- **Manifestes k3s génériques** dans `serelina/deploy/k3s/` : n'importe qui peut s'en servir pour sa propre instance. Ce qui est propre à notre instance reste hors des manifestes : le nom de domaine dans Cloudflare (tunnel), le reste dans les Secrets (B-116).
+- **Manifestes k3s génériques** dans `serelina/deploy/k3s/` : n'importe qui peut s'en servir pour sa propre instance. Ce qui est propre à notre instance reste hors des manifestes : le nom de domaine dans Cloudflare (tunnel), le reste dans les Secrets (B-116). Seule exception : `base/site/`, qui nomme notre app et son domaine (C-215).
 - **Secrets Kubernetes créés sur le VPS** (`scripts/create-secrets.sh`), jamais commités. GitHub Actions n'a que ce qui lui est strictement nécessaire, dans ses secrets chiffrés : aujourd'hui, seulement le droit de publier les images.
 - **Garde-fous automatiques, gratuits pour un dépôt public** : détection de secrets de GitHub avec blocage du push, Dependabot pour les dépendances. L'analyse CodeQL du code Kotlin passe après la v1.0 (P-08, voir `veille.md`).
 - **Revue de sécurité avant chaque version** (avec le skill `security-review`), et des tests dédiés : un membre d'un foyer ne peut jamais lire un autre foyer, limitation des tentatives de connexion, sessions.

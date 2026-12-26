@@ -15,7 +15,8 @@ internal sealed interface AppLink {
     data object ForgotPassword : AppLink
 
     companion object {
-        private val WithToken = Regex("""/(verify-email|reset-password|invitation)#token=([A-Za-z0-9_-]+)""")
+        // Certaines messageries ajoutent leurs paramètres de suivi (`?…`) avant le `#`.
+        private val WithToken = Regex("""/(verify-email|reset-password|invitation)(?:\?[^#\s]*)?#token=([A-Za-z0-9_-]+)""")
         private val WithoutToken = Regex("""://[^/\s]+/forgot-password(?![\w/-])""")
 
         /** Le lien contenu dans [text] : un message collé en entier convient aussi. `null` : aucun. */

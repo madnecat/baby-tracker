@@ -8,7 +8,7 @@
 
 - La v1.0 tourne dans **k3s** sur le VPS, **à côté de la 0.20** qui reste en Docker Compose. Les deux ne partagent rien : ni conteneur, ni réseau, ni tunnel, ni données, ni sauvegardes.
 - **Rien ne se lance tout seul.** Thomas lance chaque étape en SSH, avec les scripts de `serelina/deploy/k3s/scripts/`. Chaque script vérifie que la 0.20 répond **avant et après** ce qu'il fait, et s'arrête à la première erreur.
-- **Ce qui tourne** : PostgreSQL (une copie, son disque sur le VPS), l'API (deux copies), le connecteur du tunnel Cloudflare `serelina`, et chaque nuit une sauvegarde.
+- **Ce qui tourne** : PostgreSQL (une copie, son disque sur le VPS), l'API (deux copies), le site des liens d'app (C-215), le connecteur du tunnel Cloudflare `serelina`, et chaque nuit une sauvegarde.
 - **Mise à jour** : `scripts/deploy.sh`, sans rien d'autre, trouve la dernière version du serveur, fait une sauvegarde, joue les migrations, puis remplace les copies de l'API une par une, sans coupure.
 - **Secrets** : créés une fois sur le VPS par `scripts/create-secrets.sh`, jamais dans le dépôt.
 
@@ -22,6 +22,7 @@ flowchart LR
   end
   subgraph K3S [k3s - namespace serelina]
     C2 -->|port 8080| API1[serelina-api, 2 copies]
+    C2 -->|port 8080| SITE[serelina-site]
     API1 --> DB[(serelina-db PostgreSQL)]
     MIG[Job serelina-migrate] --> DB
     BK[CronJob serelina-backup] --> DB
@@ -30,7 +31,7 @@ flowchart LR
   G[GHCR, images de la CI] -.->|téléchargées par k3s| API1
 ```
 
-Les deux blocs tournent sur le même VPS. Le nom public `api-serelina.candelaresi.fr` arrive par le tunnel `serelina` ; la sauvegarde tourne chaque nuit.
+Les deux blocs tournent sur le même VPS. Les noms publics `api-serelina.candelaresi.fr` et `serelina.candelaresi.fr` arrivent par le tunnel `serelina` ; la sauvegarde tourne chaque nuit.
 
 ## k3s, expliqué à partir de .NET et de Docker Compose
 
@@ -161,7 +162,9 @@ Dans le tableau de bord Cloudflare (Zero Trust → Networks → Tunnels) :
 
 4. Au même endroit, une seconde route pour le site des liens (C-215) : **`serelina.candelaresi.fr`** → service **`http://serelina-site.serelina:8080`**. À ajouter une fois `scripts/deploy.sh` passé avec une version qui a le site (0.31.0 ou plus). Rien ne doit se mettre devant ce nom : ni Cloudflare Access, ni redirection, ni page de vérification (« Bot Fight Mode »), sinon Apple ne peut pas lire son fichier.
 
-Vérifier depuis n'importe quel ordinateur, dans un clone du dépôt : `.github/scripts/site-test.sh https://serelina.candelaresi.fr`. Puis ce que voit Apple, qui peut mettre jusqu'à un jour à prendre un changement : `curl https://app-site-association.cdn-apple.com/a/v1/serelina.candelaresi.fr`.
+Vérifier depuis n'importe quel ordinateur, dans un clone du dépôt (avec `jq` installé) : `.github/scripts/site-test.sh https://serelina.candelaresi.fr`. Puis ce que voit Apple, qui peut mettre jusqu'à un jour à prendre un changement : `curl https://app-site-association.cdn-apple.com/a/v1/serelina.candelaresi.fr`.
+
+**Avant de donner l'app iPhone à une famille**, essayer les liens avec la version de TestFlight : la version de test ne les reçoit pas. Demander « Mot de passe oublié », vérifier que le lien de l'e-mail commence bien par `https://serelina.candelaresi.fr/` (le fournisseur d'e-mails ne doit pas le réécrire), puis le toucher depuis Mail, app fermée puis ouverte. Si la page de secours s'ouvre à la place, essayer « Ouvrir dans l'app ».
 
 ### 4. Les images de GHCR
 
@@ -265,7 +268,7 @@ Pour déployer un commit précis : `scripts/deploy.sh <commit complet>`. Prendre
 | 3 | la base et la configuration sont mises à jour ; **l'API garde son image** | pas de migration, l'API n'a pas changé |
 | 4 | le Job `serelina-migrate` joue les migrations avec le compte propriétaire | l'API tourne toujours avec l'ancienne image : voir « Si une migration échoue » |
 | 5 | l'API passe à la nouvelle image : une nouvelle copie démarre, reçoit du trafic quand `/health/ready` répond, puis une ancienne s'arrête ; et ainsi de suite | les anciennes copies servent toujours ; le script donne la commande de retour arrière |
-| 6 | la version répond ; la 0.20 répond | — |
+| 6 | le site des liens tourne ; la version répond ; la 0.20 répond | un site en panne est signalé sans rien arrêter |
 
 **Pourquoi l'ancienne API supporte la nouvelle base** : entre l'étape 4 et la fin de l'étape 5, l'ancienne image tourne sur le nouveau schéma. Chaque migration doit donc rester compatible avec la version d'avant : on ajoute d'abord (colonne, table), on supprime dans une version suivante (`base-de-donnees.md`). C'est la règle qui permet la mise à jour sans coupure, et le retour arrière sans restauration.
 

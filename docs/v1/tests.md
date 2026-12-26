@@ -284,6 +284,7 @@ Un nouveau workflow, `serelina-ci.yml`. Tous ses jobs tournent sur `ubuntu-lates
 - **Monter la version ne lance pas l'autre CI.** La version est commune (`serelina/gradle.properties`, et `Serelina.xcconfig` pour l'iPhone) : un premier job court (`.github/scripts/ci-utile.sh`) regarde si autre chose que cette ligne a changé, et sinon les gros jobs sont sautés. Une carte d'app ne lance donc pas la CI du backend, ni l'inverse. Le code et les fichiers Gradle communs (`shared/`, `build-logic/`, `libs.versions.toml`, etc.) lancent les deux. Sur `main`, la comparaison part aussi de la dernière CI verte : un merge des apps qui monte la version rattrape une image du backend qui n'a pas pu être publiée.
 - **Les scénarios Postman** (`docs/v1/postman/*.json`) relancent aussi la CI, même modifiés seuls.
 - **Le fichier du workflow lui-même** fait partie des deux filtres : le modifier relance la CI.
+- **Le site des liens** (`.github/scripts/site-test.sh`, C-215) : lancé et interrogé par la CI du backend ; celle des apps vérifie que ses fichiers vont avec les identifiants et les adresses des apps.
 - **Les PR Dependabot** passent par la même CI (`veille.md`).
 - **Le cache Gradle** (action officielle `gradle/actions/setup-gradle`) garde les dépendances entre deux exécutions.
 - **Les PR de documentation** (`docs/`, `design/`, `*.md`, hors scénarios Postman) ne lancent pas cette CI et ne changent aucune version.

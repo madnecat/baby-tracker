@@ -9,8 +9,8 @@
 #      ne continue) ; au premier déploiement, la base est d'abord créée ;
 #   3. la base et la configuration sont à jour, l'API garde son image actuelle ;
 #   4. Job de migration avec la nouvelle image ;
-#   5. l'API passe à la nouvelle image, copie par copie, sans coupure ; le site (C-215) est à jour ;
-#   6. la version répond, et la 0.20 répond toujours.
+#   5. l'API passe à la nouvelle image, copie par copie, sans coupure ;
+#   6. le site des liens tourne, la version répond, et la 0.20 répond toujours.
 # shellcheck source=lib.sh
 . "$(dirname "$0")/lib.sh"
 # shellcheck source=lib-latest.sh
@@ -71,9 +71,11 @@ render "$commit" "$commit" | "$KUBECTL" apply -f -
 k rollout status deployment/serelina-api --timeout=300s \
   || die "les nouvelles copies ne sont pas prêtes (les anciennes servent toujours). Retour arrière : scripts/rollback.sh $api_tag"
 k rollout status deployment/serelina-tunnel --timeout=120s
-k rollout status deployment/serelina-site --timeout=120s
 
 step "6. Vérifications"
+# Un site en panne n'arrête rien : l'API est déjà à jour, et les liens se collent dans l'app en attendant.
+k rollout status deployment/serelina-site --timeout=120s \
+  || printf '\n\033[31mATTENTION : le site des liens (serelina-site) ne tourne pas. Voir : kubectl -n serelina describe pod -l app=serelina-site\033[0m\n'
 api_version
 echo
 check_020 "après"

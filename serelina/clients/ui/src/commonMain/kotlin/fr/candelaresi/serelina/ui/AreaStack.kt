@@ -64,7 +64,10 @@ internal class AreaStack(val areas: SnapshotStateList<Area>) {
             }
             SessionState.SignedOut -> {
                 home = Area.Welcome
-                if (areas.any { it is Area.NeedsAccount }) restart(Area.Welcome)
+                if (areas.any { it is Area.NeedsAccount }) {
+                    val link = current as? Area.FromLink
+                    if (link == null) restart(Area.Welcome) else restart(Area.Welcome, link)
+                }
             }
             SessionState.Starting, is SessionState.Unavailable -> Unit
         }

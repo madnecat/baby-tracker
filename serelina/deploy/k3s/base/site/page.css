@@ -26,10 +26,12 @@ p { margin: 0; }
 .button.main { border-color: var(--main); background: var(--main); color: var(--on-main); }
 .button:active { opacity: 0.5; }
 .button:focus-visible, input:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
-input { min-height: 48px; padding: 0 12px; border: 1px solid var(--text-2); border-radius: 12px; background: none; color: var(--text); font: inherit; }
+input:focus-visible { outline-offset: -1px; }
+input { min-height: 48px; padding: 0 14px; border: 1px solid var(--text-2); border-radius: 12px; background: none; color: var(--text); font: inherit; }
+.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .help { color: var(--text-2); font-size: 0.9375rem; }
 /* Tablette et ordinateur : tout au milieu, comme les écrans de compte de l'app. */
 @media (min-width: 600px) {
-  main { justify-content: center; }
+  main { justify-content: center; max-width: 468px; padding-left: 24px; padding-right: 24px; }
   .actions { margin-top: 0; padding-top: 20px; }
 }

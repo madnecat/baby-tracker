@@ -17,6 +17,7 @@ on:
       - "!serelina/**/*.md"
       - ".github/workflows/serelina-clients-ci.yml"
       - ".github/scripts/ci-utile.sh"
+      - ".github/scripts/site-test.sh"
   push:
     branches: [main]
     paths: *paths
@@ -78,6 +79,8 @@ jobs:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v6
+      - name: Les liens des apps sont ceux du site (C-215)
+        run: ../.github/scripts/site-test.sh files
       - name: Tests du code commun et des composants, code Kotlin de l'iPhone, règles de dépendance, app Android (debug), app web
         run: >
           ./gradlew --no-daemon
@@ -86,6 +89,7 @@ jobs:
           :clients:ui:compileKotlinIosArm64
           :architecture-tests:test
           :clients:android:assembleDebug
+          :clients:android:processReleaseMainManifest
           :clients:web:wasmJsBrowserDistribution
       - name: Rapports en cas d'échec
         if: failure()

@@ -18,6 +18,10 @@ internal sealed interface Area {
     @Serializable
     sealed interface NeedsAccount : Area
 
+    /** Ouvert par un lien et son jeton : perdre la session ne le ferme pas, il n'en a pas besoin. */
+    @Serializable
+    sealed interface FromLink : Area
+
     @Serializable
     data object Welcome : Area
 
@@ -31,7 +35,7 @@ internal sealed interface Area {
 
     /** Le lien de confirmation vient d'être ouvert. */
     @Serializable
-    data class VerifyEmail(val token: String) : Area
+    data class VerifyEmail(val token: String) : FromLink
 
     @Serializable
     data class Login(val email: String = "", val invitation: String? = null) : Area
@@ -44,7 +48,7 @@ internal sealed interface Area {
     data class ResetLinkSent(val email: String, val invitation: String? = null) : Area
 
     @Serializable
-    data class NewPassword(val token: String) : Area
+    data class NewPassword(val token: String) : FromLink
 
     @Serializable
     data object PasswordChanged : NeedsAccount
@@ -54,7 +58,7 @@ internal sealed interface Area {
     data object Join : Area
 
     @Serializable
-    data class Invitation(val token: String) : Area
+    data class Invitation(val token: String) : FromLink
 
     // Les premiers pas. `firstSteps` : faux quand l'écran est ouvert plus tard, depuis l'app.
     @Serializable

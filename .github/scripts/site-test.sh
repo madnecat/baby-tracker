@@ -3,6 +3,7 @@
 # reçoivent (docs/v1/emails.md, « Les liens d'app »).
 #   .github/scripts/site-test.sh          avec Docker, l'image de site.yaml
 #   .github/scripts/site-test.sh <url>    contre un site déjà lancé, ou en ligne
+#   .github/scripts/site-test.sh files    les fichiers seulement, comparés à ceux des apps
 set -euo pipefail
 cd "$(dirname "$0")/../../serelina"
 site=deploy/k3s/base/site
@@ -16,10 +17,17 @@ app=$(jq -r '.applinks.details[0].appIDs[0]' "$site/apple-app-site-association")
 apple=$(jq -r '.applinks.details[0].components[]."/"' "$site/apple-app-site-association" | sort)
 android=$(sed -n 's/.*android:path="\([^"]*\)".*/\1/p' clients/android/src/release/AndroidManifest.xml | sort)
 [ "$apple" = "$android" ] || fail "les liens de l'iPhone et d'Android ne sont pas les mêmes"
+android_id=$(sed -n 's/^ *applicationId = "\(.*\)"/\1/p' clients/android/build.gradle.kts)
+[ "$android_id" = "$bundle" ] && grep -q "package=$android_id;" "$site/page.js" || fail "l'identifiant de l'app Android n'est pas le même partout"
+scheme=$(sed -n 's/^SERELINA_LINK_SCHEME = //p' clients/ios/Config/Serelina.xcconfig)
+grep -q "\`$scheme://open/" "$site/page.js" || fail "page.js n'ouvre pas l'app iPhone par $scheme://"
+listed=$(sed -n 's/^ *- .*\(site\/[^ ]*\)$/\1/p' deploy/k3s/base/kustomization.yaml | sort)
+[ "$listed" = "$(cd "$site" && printf 'site/%s\n' * | sort)" ] || fail "kustomization.yaml ne liste pas tous les fichiers de site/"
 jq -e 'type == "array"' "$site/assetlinks.json" >/dev/null || fail "assetlinks.json n'est pas une liste"
 # kubectl apply garde une copie de la ConfigMap dans une annotation, limitée à 256 Ko (les images y sont en base64).
-size=$(cat "$site"/* | base64 -w0 | wc -c)
+size=$(cat "$site"/* | base64 | tr -d "\n" | wc -c)
 [ "$size" -lt 240000 ] || fail "le site fait $size octets en base64 : kubectl apply le refuserait"
+[ "${1:-}" != files ] || { echo "Les fichiers du site et ceux des apps vont ensemble."; exit 0; }
 
 # --- Le site qui tourne ---
 if [ $# -gt 0 ]; then

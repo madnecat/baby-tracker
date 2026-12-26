@@ -25,6 +25,11 @@ class AppLinkTest {
     }
 
     @Test
+    fun les_parametres_de_suivi_ne_cachent_pas_le_jeton() {
+        assertEquals(AppLink.Invitation("E3"), AppLink.parse("https://app.example.test/invitation?fbclid=1&x=2#token=E3"))
+    }
+
+    @Test
     fun un_message_colle_en_entier_convient() {
         val message = "Camille vous invite sur Serelina :\nhttps://app.example.test/invitation#token=abc123.\nÀ bientôt !"
         assertEquals(AppLink.Invitation("abc123"), AppLink.parse(message))
