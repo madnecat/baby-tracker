@@ -20,6 +20,7 @@ import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import fr.candelaresi.serelina.contract.ApiPaths
 import fr.candelaresi.serelina.ui.api.MemoryTokenStore
 import fr.candelaresi.serelina.ui.api.error
+import fr.candelaresi.serelina.ui.api.me
 import fr.candelaresi.serelina.ui.api.session
 import fr.candelaresi.serelina.ui.api.unauthenticated
 import fr.candelaresi.serelina.ui.platform.AppLanguage
@@ -79,7 +80,7 @@ class LanguageTest : ModelTest() {
                             logins++
                             session("jeton")
                         }
-                        ApiPaths.ME.substringAfter("/v1") -> unauthenticated()
+                        ApiPaths.ME.substringAfter("/v1") -> if (logins == 0) unauthenticated() else me()
                         else -> error(HttpStatusCode.ServiceUnavailable, "INTERNAL")
                     }
                 },
