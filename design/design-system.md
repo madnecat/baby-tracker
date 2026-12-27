@@ -125,4 +125,4 @@ Une note avec une icône (« Le rôle est choisi à l'invitation… ») a toujou
 
 Le logo n'apparaît pas dans l'interface au quotidien (règle d'Apple) : ouverture de l'app (la fleur et les points tournent en sens inverse, `decisions.md`, « Ouverture de l'app »), bienvenue, À propos, barre latérale du web, site, icône d'app. Le + reste un +. Fichiers dans `assets/svg/`.
 
-Taille dans l'icône d'app (P-22) : le symbole occupe 72 % de la largeur visible, sur iOS comme sur Android, où il reste dans la zone sûre (56 sur 66). Le PNG de l'iPhone (`AppIcon.appiconset/icone-1024.png`) se tire de `serelina-icone-app-1024.svg`, sans transparence ; les fichiers Android reprennent les SVG `serelina-android-*`.
+Taille dans l'icône d'app (P-22) : le symbole occupe 72 % de la largeur visible, sur iOS comme sur Android, où il reste dans la zone sûre (55 sur 66). Le PNG de l'iPhone (`AppIcon.appiconset/icone-1024.png`) se tire de `serelina-icone-app-1024.svg`, sans transparence ; les fichiers Android reprennent les SVG `serelina-android-*`.
