@@ -102,7 +102,7 @@ En debug, l'identifiant des apps finit par `.dev`.
 
 **Essayer les liens des e-mails sur un vrai iPhone** : une version de test ne reçoit pas les vrais liens. `python3 tools/essai-liens.py` sert une page, à ouvrir dans Safari sur l'iPhone, qui crée des liens neufs dans la base locale et les ouvre dans l'app de test.
 
-**Envoyer sur TestFlight** (Mac, compte Apple payant ajouté dans Xcode > Settings > Apple Accounts) : mettre dans `Signature.local.xcconfig` l'identifiant de l'équipe **payante** (celui de l'équipe « Personal Team » gratuite est différent), activer Associated Domains sur l'identifiant de l'app chez Apple, puis :
+**Envoyer sur TestFlight** (Mac, compte Apple payant ajouté dans Xcode > Settings > Apple Accounts) : mettre dans `Signature.local.xcconfig` l'identifiant de l'équipe **payante** (celui de l'équipe « Personal Team » gratuite est différent), activer Associated Domains sur l'identifiant de l'app chez Apple, et avoir au moins un iPhone enregistré dans cette équipe (lancer une fois l'app depuis Xcode sur l'iPhone branché suffit), puis :
 
 ```sh
 clients/ios/testflight.sh             # construit la version Release et la vérifie (équipe, liens, minuteur), n'envoie rien

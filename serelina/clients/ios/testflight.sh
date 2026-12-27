@@ -50,6 +50,7 @@ case "${1:-}" in
     ;;
   --envoyer)
     [ -d "$ARCHIVE" ] || die "rien à envoyer : lancer d'abord sans --envoyer"
+    check_archive
     echo "Envoi à Apple : $(describe)"
     # Xcode choisit un numéro de build libre (manageAppVersionAndBuildNumber).
     cat >"$OUT/envoi.plist" <<PLIST
