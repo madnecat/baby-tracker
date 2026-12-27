@@ -24,4 +24,10 @@ internal object SettingKeys {
 
     /** Le dernier foyer affiché, par compte. */
     const val LAST_HOUSEHOLD = "last-household"
+
+    /** Les minuteurs déjà montrés sur l'écran verrouillé, par identifiant ([fr.candelaresi.serelina.ui.lockscreen.LockScreenSync]). */
+    const val LOCK_SCREEN = "lock-screen"
+
+    /** L'heure de la dernière lecture montrée sur l'écran verrouillé, par personne. */
+    const val LOCK_SCREEN_READS = "lock-screen-reads"
 }

@@ -53,4 +53,7 @@
     <string name="series_none">No contraction logged.</string>
     <string name="series_note">A new series starts after 1\u00A0h without a contraction.</string>
     <string name="series_choose">Choose a series to see its details.</string>
+    <!-- Sur l’écran verrouillé : au-dessus du temps écoulé (« 02:15 »), et dessous (« écart moyen 5 min 30 · 1 min »). -->
+    <string name="lock_contraction_since">Time since last contraction</string>
+    <string name="lock_contraction_averages">average gap %1$s · %2$s</string>
 </resources>

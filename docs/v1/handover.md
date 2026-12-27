@@ -2,13 +2,13 @@
 
 Ce fichier dit où on en est, quoi lire et quels pièges éviter. **Il doit rester court (moins de 10 Ko).** On n'y raconte pas les cartes finies : leur détail est dans les PR et dans git. La PR d'une carte y change l'état et la prochaine carte, ajoute un piège seulement s'il sert à d'autres cartes, et retire ce qui n'est plus vrai.
 
-## Où on en est (26 décembre 2026)
+## Où on en est (27 décembre 2026)
 
 - **0.20** : en service sur le VPS (Docker Compose). Ne jamais y toucher.
 - **API de la v1.0** : finie (lots 0, 1 et 2) et en ligne en k3s à côté de la 0.20. Aucune famille n'est migrée.
-- **Apps** (`serelina/clients/`, version 0.31.0) : le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206), l'onglet Journal (C-207), l'ouverture et le passage nuit / jour (C-219), l'onglet Tendances et la croissance (C-208), le Foyer et le congélateur (C-209), les Réglages (C-210), les Contractions (C-211), les liens d'e-mail et d'invitation qui ouvrent l'app (C-215). Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
-- **À déployer** : la 0.31.0, avec le site des liens (C-215) et, si ce n'est pas fait, les changements d'API de C-209 et C-211. Puis la route Cloudflare du site (`operations.md`, « 3. Le tunnel »), avant d'installer l'app chez les familles.
-- **Prochaine carte** : au choix de Thomas, C-212 (Minuteur sur l'écran verrouillé) ou C-217 (Écrans d'administration). Une carte à la fois.
+- **Apps** (`serelina/clients/`, version 0.32.0) : le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206), l'onglet Journal (C-207), l'ouverture et le passage nuit / jour (C-219), l'onglet Tendances et la croissance (C-208), le Foyer et le congélateur (C-209), les Réglages (C-210), les Contractions (C-211), les liens d'e-mail et d'invitation qui ouvrent l'app (C-215), le minuteur sur l'écran verrouillé (C-212). Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
+- **En ligne** : l'API 0.31.0 et le site des liens (C-215). C-212 ne change pas l'API.
+- **Prochaine carte** : au choix de Thomas, C-213 (Langues), C-214 (Stores) ou C-217 (Écrans d'administration). Une carte à la fois.
 
 ## Quoi lire
 
@@ -44,7 +44,7 @@ section docs/v1/api.md "Compte et connexion"
 | la bascule des familles de la 0.20 | `operations.md`, « Migrer une famille depuis la 0.20 » ; `migration-0.20.md` au besoin |
 | les e-mails, les logs | `emails.md`, `logs.md` |
 | l'ordre des cartes | `plan.md` : « Les jalons » |
-| C-212 (Minuteur sur l'écran verrouillé), C-213 (Langues) | `backlog.md`, section de la carte |
+| C-213 (Langues) | `backlog.md`, section de la carte |
 | C-214 (Stores : assets et publication) | `plan.md` : « Cartes à ajouter », « Étapes finales ». L'identifiant d'app est définitif : `fr.candelaresi.serelina` (HB-002) |
 | les liens d'app | `emails.md`, « Les liens d'app » ; `operations.md`, « 3. Le tunnel » |
 
@@ -65,6 +65,7 @@ Le code commun est dans `serelina/clients/ui`. Lancer les apps, foyer de démo :
 - **Charger un écran** : un `ViewModel` et `app.live.resource(…)` (exemple dans `LiveUpdates.kt`). Il recharge aux avis du temps réel et à chaque reconnexion, et garde la dernière réponse en cas d'échec. Un bouton reste occupé (`busy`) jusqu'à la nouvelle lecture (`TodayModel.act`).
 - **Essayer un cas rare** (la nuit en plein jour) : un `TestChoice`, en bas des Réglages des versions de test.
 - **Ouverture, retour dans l'app, passage nuit / jour** : paquet `opening`.
+- **Écran verrouillé** : le paquet `lockscreen` décide de tout (quoi montrer, textes, boutons) ; la carte iPhone est dessinée en Swift (`clients/ios/SerelinaTimers`), la notification dans `TimerNotifications`.
 - **Graphiques** : `trends/chart`. Un écran à plusieurs périodes ou jours : `LiveAnswers`.
 - **Session** : `AccountSession`, une seule pour l'app (`Starting`, `SignedOut`, `Unavailable`, `SignedIn`). Une panne ne déconnecte jamais.
 - **Tests** : `./gradlew :clients:ui:jvmTest`, sans téléphone, pour les composants et la mise en forme. Pas de test d'écran automatique : l'écran se vérifie à la main sur le foyer de démo (`tests.md`, « Clients »).

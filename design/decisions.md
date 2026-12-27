@@ -114,6 +114,13 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 
 - Ne bloquent jamais l'app. Carte en haut d'Aujourd'hui, mini-barre sur les autres onglets, écran verrouillé (Live Activity iOS, notification en cours Android).
 - Deux minuteurs possibles en même temps (ex. sortie et sommeil), empilés.
+- (C-212) Écran verrouillé : les boutons agissent sans ouvrir l'app. iPhone verrouillé, iOS demande Face ID ou le code à l'appui (vu sur l'iPhone de Thomas) : Apple l'impose, une app ne peut pas l'éviter. Sur iPhone, à partir d'iOS 17 ; avant, pas de carte. Texte et boutons dans la langue de l'app, écrits dans la police du système. Tailles de texte fixes, réduites au besoin : iOS coupe une carte à 160 points. Dynamic Island : le repère et le chrono ; dépliée, le prénom, le titre et les mêmes boutons.
+- (C-212) **Seulement les minuteurs lancés par ce compte** : sans serveur de notifications, rien ne préviendrait l'autre téléphone de l'arrêt, et sa carte mentirait. De même, un minuteur arrêté sur un autre appareil reste affiché jusqu'à la prochaine ouverture de l'app ou au prochain appui.
+- (C-212) Une carte fermée à la main ne revient pas pour ce minuteur (ou pour cette série de contractions). Sur iPhone, iOS arrête une carte au bout de 8 heures : elle est remplacée à la prochaine ouverture de l'app. Un téléphone redémarré pendant un minuteur perd sa carte, pas le minuteur.
+- (C-212) La carte d'un minuteur est toujours sombre et opaque, lisible sur tout fond d'écran et douce la nuit (H2.5) ; celle des contractions suit le thème du téléphone (H8.7). En pause : « Reprendre », en plein, et « Arrêter ». La mini-barre dit aussi « Tétée en pause · gauche », le chrono en texte-3.
+- (C-212) Contractions : la carte s'ouvre à la première contraction lancée par ce compte et reste jusqu'à la fin de la série. Sur iPhone, elle reste ensuite sans la moyenne, jusqu'à la prochaine ouverture de l'app : iOS ne permet pas de la fermer seule. Entre deux, le temps depuis la dernière est un chrono (« 2:15 ») et non « 2 min » : le système le fait avancer seul. En-tête comme les minuteurs : le prénom sans capitales, et sans l'heure.
+- (C-212) Sans réseau, l'appui est réessayé quelques secondes, puis la carte dit « Connexion impossible. Réessayez. ». L'heure envoyée est celle de l'appui.
+- (C-212) Après « Arrêter » depuis l'écran verrouillé, la feuille « Comment ça s'est passé ? » d'une tétée ne s'ouvre pas : la qualité se dit dans le Journal.
 
 ## Saisies
 

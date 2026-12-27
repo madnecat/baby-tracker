@@ -9,6 +9,7 @@ import fr.candelaresi.serelina.ui.api.SessionState
 import fr.candelaresi.serelina.ui.household.KnownHousehold
 import fr.candelaresi.serelina.ui.live.ApiLiveSocket
 import fr.candelaresi.serelina.ui.live.LiveUpdates
+import fr.candelaresi.serelina.ui.lockscreen.LockScreenSync
 import fr.candelaresi.serelina.ui.platform.AppPlatform
 import fr.candelaresi.serelina.ui.settings.AccountPreferences
 import fr.candelaresi.serelina.ui.time.KnownNight
@@ -36,6 +37,9 @@ internal class AppModel(platform: AppPlatform) : ViewModel() {
     /** La langue, l'apparence et les unités du compte, connues dès l'ouverture. */
     val preferences = AccountPreferences(session, platform.settings, viewModelScope)
 
+    /** Les minuteurs sur l'écran verrouillé. */
+    val lockScreen = LockScreenSync(platform.lockScreen, platform.settings)
+
     init {
         // L'app a pu être arrêtée pendant un partage.
         platform.device.forgetSharedFile()
@@ -43,6 +47,7 @@ internal class AppModel(platform: AppPlatform) : ViewModel() {
             session.state.collect {
                 if (it == SessionState.SignedOut) {
                     night.forget()
+                    lockScreen.clear()
                     platform.device.forgetSharedFile()
                 }
             }

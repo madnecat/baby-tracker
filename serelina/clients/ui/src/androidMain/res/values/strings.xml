@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Les réglages de notification d’Android : dans la langue du téléphone, pas celle de l’app. -->
+    <string name="timer_channel">Timers</string>
+</resources>

@@ -4,6 +4,7 @@ import android.content.Context
 import fr.candelaresi.serelina.contract.ApiHeaders
 import fr.candelaresi.serelina.ui.api.LIVE_PING_MILLIS
 import fr.candelaresi.serelina.ui.links.ReceivedLinks
+import fr.candelaresi.serelina.ui.lockscreen.TimerNotifications
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import java.util.concurrent.TimeUnit
@@ -13,7 +14,7 @@ import java.util.concurrent.TimeUnit
  *
  * [testApiUrl] : l'API d'une version de test ; `null` dans l'app publiée.
  */
-fun androidPlatform(context: Context, testApiUrl: String?, links: ReceivedLinks) = AppPlatform(
+fun androidPlatform(context: Context, testApiUrl: String?, links: ReceivedLinks = ReceivedLinks()) = AppPlatform(
     apiBaseUrl = testApiUrl ?: PRODUCTION_API,
     testBuild = testApiUrl != null,
     clientName = ApiHeaders.CLIENT_ANDROID,
@@ -22,6 +23,7 @@ fun androidPlatform(context: Context, testApiUrl: String?, links: ReceivedLinks)
     settings = AndroidSettings(context.applicationContext),
     device = AndroidDevice(context.applicationContext),
     links = links,
+    lockScreen = TimerNotifications(context.applicationContext),
     // Le délai du temps réel : OkHttp ignore celui que règle `ApiClient`.
     httpClient = { HttpClient(OkHttp) { engine { config { pingInterval(LIVE_PING_MILLIS, TimeUnit.MILLISECONDS) } } } },
 )

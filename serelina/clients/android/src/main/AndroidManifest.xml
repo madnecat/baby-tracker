@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Le minuteur sur l'écran verrouillé. La seconde, accordée d'office, le met en avant (Android 16 et plus). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
 
     <!-- Des données de santé ne partent ni dans la sauvegarde Google (allowBackup), ni vers un nouveau téléphone
          (dataExtractionRules, Android 12 et plus) : on se reconnecte. -->
@@ -21,6 +24,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Les boutons de la notification d'un minuteur (TimerNotifications.ACTION_PRESS). -->
+        <receiver
+            android:name=".TimerPressReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="fr.candelaresi.serelina.TIMER_PRESS" />
+                <data android:scheme="serelina-timer" />
+            </intent-filter>
+        </receiver>
         <!-- Prête un fichier exporté à l'app choisie dans la feuille de partage. -->
         <provider
             android:name="androidx.core.content.FileProvider"
