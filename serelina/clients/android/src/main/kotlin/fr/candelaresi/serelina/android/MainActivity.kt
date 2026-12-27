@@ -34,7 +34,10 @@ class MainActivity : ComponentActivity() {
         // Avant le premier affichage : les icônes de l'écran de bienvenue.
         drawUnderBars(SystemBars.Welcome)
         val platform = androidPlatform(this, BuildConfig.TEST_API_URL, links)
-        setContent { SerelinaApp(platform, onSystemBars = ::drawUnderBars) }
+        setContent {
+            SerelinaApp(platform, onSystemBars = ::drawUnderBars)
+            AskForNotifications(this)
+        }
     }
 
     /** Un lien d'e-mail ou d'invitation, l'app déjà ouverte. */

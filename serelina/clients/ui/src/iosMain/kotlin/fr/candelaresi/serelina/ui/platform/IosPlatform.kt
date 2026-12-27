@@ -2,6 +2,8 @@ package fr.candelaresi.serelina.ui.platform
 
 import fr.candelaresi.serelina.contract.ApiHeaders
 import fr.candelaresi.serelina.ui.links.ReceivedLinks
+import fr.candelaresi.serelina.ui.lockscreen.LockScreen
+import fr.candelaresi.serelina.ui.lockscreen.NoLockScreen
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.darwin.Darwin
 import kotlin.experimental.ExperimentalNativeApi
@@ -12,7 +14,7 @@ private const val SIMULATOR_API = "http://localhost:8090"
 
 /** L'app iPhone. En Debug, l'adresse de l'API vient du projet Xcode (`SERELINA_TEST_API_URL`, Serelina.xcconfig). */
 @OptIn(ExperimentalNativeApi::class)
-internal fun iosPlatform(links: ReceivedLinks): AppPlatform {
+internal fun iosPlatform(lockScreen: LockScreen?, links: ReceivedLinks = ReceivedLinks()): AppPlatform {
     val testBuild = Platform.isDebugBinary
     return AppPlatform(
         apiBaseUrl = if (testBuild) testApi() else PRODUCTION_API,
@@ -22,6 +24,7 @@ internal fun iosPlatform(links: ReceivedLinks): AppPlatform {
         settings = IosSettings(),
         device = IosDevice(),
         links = links,
+        lockScreen = lockScreen ?: NoLockScreen,
         httpClient = ::iosHttpClient,
     )
 }

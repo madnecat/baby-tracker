@@ -6,6 +6,9 @@
 	<!-- 120 images par seconde sur les iPhone Pro. Compose refuse de démarrer sans cette ligne. -->
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<!-- Le minuteur sur l'écran verrouillé (SerelinaTimers). -->
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>

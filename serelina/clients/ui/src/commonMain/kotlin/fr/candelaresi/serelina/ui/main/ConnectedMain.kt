@@ -20,6 +20,7 @@ import fr.candelaresi.serelina.ui.AreaScope
 import fr.candelaresi.serelina.ui.api.PersonKey
 import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.event.Side
+import fr.candelaresi.serelina.ui.lockscreen.TimersOnLockScreen
 import fr.candelaresi.serelina.ui.navigation.Navigator
 import fr.candelaresi.serelina.ui.navigation.rememberNavigator
 import fr.candelaresi.serelina.ui.nochild.NoChildActions
@@ -73,6 +74,7 @@ internal fun ConnectedMain(scope: AreaScope, me: MeResponse, household: MeHouseh
     ) { unseen.panel = it }
 
     RefreshWhileVisible(today)
+    TimersOnLockScreen(app.lockScreen, today, people, person, household.id, scope.language.current)
     OpeningWhileLoading(opening, today)
     OpeningOnReturn(opening, today, fade, app.night, scope.mode, writing = { navigator.writing })
     val contractions = connectedContractions(app, account, household, person, today)

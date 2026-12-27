@@ -12,7 +12,11 @@ import fr.candelaresi.serelina.ui.resources.timer_resume
 import fr.candelaresi.serelina.ui.resources.timer_sleep
 import fr.candelaresi.serelina.ui.resources.timer_stop
 import fr.candelaresi.serelina.ui.resources.timer_wake
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+
+/** Le code d'API du changement de côté d'une tétée. */
+internal const val SWITCH_SIDE = "switchSide"
 
 /** Les boutons d'un minuteur ; changer de côté se choisit à part. [code] : la valeur de l'API (`TimerActionRequest`). */
 internal enum class TimerAction(val code: String) { Pause("pause"), Resume("resume"), Stop("stop") }
@@ -40,25 +44,29 @@ internal fun timerTitle(event: EventResponse): String = when (event.kind) {
     else -> eventName(event, emptyList())
 }
 
-/** Plus court, sur les autres onglets : « Tétée · gauche ». */
+/** Plus court, sur les autres onglets : « Tétée · gauche », « Tétée en pause ». */
 @Composable
 internal fun shortTimerTitle(event: EventResponse): String =
-    listOfNotNull(eventName(event, emptyList()), event.currentSide?.let { stringResource(it.label) }).joinToString(SEPARATOR)
+    event.shortTitle.map { stringResource(it) }.joinToString(SEPARATOR).ifEmpty { event.type }
+
+/** Les morceaux de [shortTimerTitle], que l'écran verrouillé lit hors de tout écran. Vide : un type inconnu de cette version. */
+internal val EventResponse.shortTitle: List<StringResource>
+    get() = if (paused) listOf(Res.string.timer_breastfeeding_paused) else listOfNotNull(kind?.label, currentSide?.label)
 
 /** Ce que dit le bouton qui l'arrête : « Réveil », « Terminer », « Arrêter ». */
 @Composable
-internal fun stopLabel(event: EventResponse): String = stringResource(
-    when (event.kind) {
-        EventKind.Sleep -> Res.string.timer_wake
-        EventKind.Outing, EventKind.TummyTime -> Res.string.timer_finish
-        else -> Res.string.timer_stop
-    },
-)
+internal fun stopLabel(event: EventResponse): String = actionLabel(event, TimerAction.Stop)
 
 /** Ce que dit le bouton de cette action. */
 @Composable
-internal fun actionLabel(event: EventResponse, action: TimerAction): String = when (action) {
-    TimerAction.Pause -> stringResource(Res.string.timer_pause)
-    TimerAction.Resume -> stringResource(Res.string.timer_resume)
-    TimerAction.Stop -> stopLabel(event)
+internal fun actionLabel(event: EventResponse, action: TimerAction): String = stringResource(event.labelOf(action))
+
+internal fun EventResponse.labelOf(action: TimerAction): StringResource = when (action) {
+    TimerAction.Pause -> Res.string.timer_pause
+    TimerAction.Resume -> Res.string.timer_resume
+    TimerAction.Stop -> when (kind) {
+        EventKind.Sleep -> Res.string.timer_wake
+        EventKind.Outing, EventKind.TummyTime -> Res.string.timer_finish
+        else -> Res.string.timer_stop
+    }
 }

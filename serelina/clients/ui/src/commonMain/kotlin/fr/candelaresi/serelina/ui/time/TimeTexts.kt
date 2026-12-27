@@ -19,6 +19,8 @@ import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 // Les heures et les durées de toute l'app, selon la langue (design-system.md, § 2).
@@ -35,11 +37,17 @@ internal fun durationText(duration: Duration): String = duration.toComponents { 
 
 /** Une durée courte, à la seconde : « 5 min 30 », « 1 min », « 40 s ». */
 @Composable
-internal fun preciseDurationText(duration: Duration): String = duration.toComponents { minutes, seconds, _ ->
+internal fun preciseDurationText(duration: Duration): String = duration.precisely { resource, args -> stringResource(resource, *args) }
+
+/** Le même texte, hors de tout écran : pour l'écran verrouillé. */
+internal suspend fun loadPreciseDuration(duration: Duration): String = duration.precisely { resource, args -> getString(resource, *args) }
+
+/** `inline` : [text] peut être `@Composable` ou `suspend`, comme l'appelant. */
+private inline fun Duration.precisely(text: (StringResource, Array<Any>) -> String): String = toComponents { minutes, seconds, _ ->
     when {
-        minutes == 0L -> stringResource(Res.string.duration_seconds, seconds)
-        seconds == 0 -> stringResource(Res.string.duration_minutes, minutes)
-        else -> stringResource(Res.string.duration_minutes_seconds, minutes, twoDigits(seconds))
+        minutes == 0L -> text(Res.string.duration_seconds, arrayOf(seconds))
+        seconds == 0 -> text(Res.string.duration_minutes, arrayOf(minutes))
+        else -> text(Res.string.duration_minutes_seconds, arrayOf(minutes, twoDigits(seconds)))
     }
 }
 

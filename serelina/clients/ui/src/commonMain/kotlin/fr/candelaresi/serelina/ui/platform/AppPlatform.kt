@@ -1,6 +1,8 @@
 package fr.candelaresi.serelina.ui.platform
 
 import fr.candelaresi.serelina.ui.links.ReceivedLinks
+import fr.candelaresi.serelina.ui.lockscreen.LockScreen
+import fr.candelaresi.serelina.ui.lockscreen.NoLockScreen
 import fr.candelaresi.serelina.ui.theme.Serelina
 import io.ktor.client.HttpClient
 import io.ktor.http.Url
@@ -19,6 +21,7 @@ const val PRODUCTION_API = "https://api-serelina.candelaresi.fr"
  * @property settings les petits réglages gardés sur l'appareil.
  * @property device ce que l'app demande à l'appareil : messagerie, partage, appareil photo.
  * @property links les liens d'e-mail et d'invitation qui ouvrent l'app, ou lui arrivent pendant qu'elle est ouverte.
+ * @property lockScreen les minuteurs sur l'écran verrouillé ; rien sur le web.
  * @property httpClient fabrique le client HTTP, avec les réglages propres à la plateforme.
  */
 class AppPlatform internal constructor(
@@ -29,6 +32,7 @@ class AppPlatform internal constructor(
     internal val settings: LocalSettings,
     internal val device: Device,
     internal val links: ReceivedLinks = ReceivedLinks(),
+    internal val lockScreen: LockScreen = NoLockScreen,
     internal val httpClient: () -> HttpClient,
 ) {
     init {
