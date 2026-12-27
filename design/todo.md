@@ -4,7 +4,7 @@
 
 ## Design
 
-**B-011 « Adapter le design aux décisions prises » : planches à jour le 22 déc.** Les écrans qui manquaient ont été dessinés par groupe, validés par Thomas, puis intégrés dans les planches HF : foyer et personnes, congélateur et médicaments, Aujourd'hui et croissance. Les corrections simples sont faites aussi. La maquette des e-mails se fait dans B-118 « E-mails aux couleurs de Serelina ».
+**B-011 « Adapter le design aux décisions prises » : planches à jour le 22 déc.** Les écrans qui manquaient ont été dessinés par groupe, validés par Thomas, puis intégrés dans les planches HF : foyer et personnes, congélateur et médicaments, Aujourd'hui et croissance. Les corrections simples sont faites aussi. La maquette des e-mails est la planche `HF-Emails` (H11, B-118).
 
 Les planches HF font foi. Les planches basse fidélité (`Foyer`, `Tailles-Foyer`, `Tendances`, `Today`, `Tailles-Web`…) gardent d'anciens choix. On ne « supprime » pas un enfant, on écrit « Supprimer le profil de Léa ».
 

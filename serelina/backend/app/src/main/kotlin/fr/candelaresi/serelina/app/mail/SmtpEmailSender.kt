@@ -2,11 +2,16 @@ package fr.candelaresi.serelina.app.mail
 
 import fr.candelaresi.serelina.app.config.MailOptions
 import fr.candelaresi.serelina.app.config.SmtpSecurity
+import jakarta.activation.DataHandler
 import jakarta.mail.Message
+import jakarta.mail.Part
 import jakarta.mail.Session
 import jakarta.mail.Transport
 import jakarta.mail.internet.InternetAddress
+import jakarta.mail.internet.MimeBodyPart
 import jakarta.mail.internet.MimeMessage
+import jakarta.mail.internet.MimeMultipart
+import jakarta.mail.util.ByteArrayDataSource
 import java.time.Clock
 import java.util.Date
 import java.util.Properties
@@ -28,7 +33,7 @@ class SmtpEmailSender(
             setFrom(InternetAddress(options.fromAddress, FROM_NAME, "UTF-8"))
             setRecipient(Message.RecipientType.TO, InternetAddress(email.to, true))
             setSubject(email.subject, "UTF-8")
-            setText(email.text, "UTF-8")
+            setContent(content(email))
             sentDate = Date.from(clock.instant())
             setHeader("Content-Language", email.language.code)
             // Un e-mail envoyé par une machine : les répondeurs automatiques ne répondent pas (RFC 3834).
@@ -41,7 +46,33 @@ class SmtpEmailSender(
         }
     }
 
+    /**
+     * Le texte et le HTML ensemble : la messagerie affiche la dernière version qu'elle sait lire, donc le
+     * HTML en second. Le bandeau est rangé avec le HTML (`related`), pas en pièce jointe à ouvrir.
+     */
+    private fun content(email: OutgoingEmail): MimeMultipart {
+        val htmlWithBanner = MimeMultipart(
+            "related",
+            MimeBodyPart().apply { setText(email.html, "UTF-8", "html") },
+            MimeBodyPart().apply {
+                dataHandler = DataHandler(ByteArrayDataSource(banner, "image/png"))
+                contentID = "<${EmailHtml.BANNER_CID}>"
+                disposition = Part.INLINE
+            },
+        )
+        return MimeMultipart(
+            "alternative",
+            MimeBodyPart().apply { setText(email.text, "UTF-8") },
+            MimeBodyPart().apply { setContent(htmlWithBanner) },
+        )
+    }
+
     companion object {
+        /** Tiré de `design/assets/svg/serelina-bandeau-email.svg`, en double taille pour les écrans fins. */
+        private val banner: ByteArray = checkNotNull(SmtpEmailSender::class.java.getResource("/mail/banner.png")) {
+            "mail/banner.png is missing"
+        }.readBytes()
+
         const val FROM_NAME = "Serelina"
         private const val TIMEOUT_MS = "15000"
 

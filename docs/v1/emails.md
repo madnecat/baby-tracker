@@ -1,4 +1,4 @@
-# E-mails transactionnels (B-115)
+# E-mails transactionnels (B-115, B-118)
 
 Ce que la v1.0 envoie par e-mail, comment, et ce que les cartes suivantes doivent en faire.
 Code : `serelina/backend/app/src/main/kotlin/fr/candelaresi/serelina/app/mail/`.
@@ -12,13 +12,24 @@ Code : `serelina/backend/app/src/main/kotlin/fr/candelaresi/serelina/app/mail/`.
 | `exists` · « Vous avez déjà un compte Serelina » | inscription sur une adresse qui a déjà un compte **confirmé** (`api.md`, `POST /auth/signup`) ; ajouté par Thomas le 14 décembre | `<webOrigin>/forgot-password` (sans jeton) | — | B-103 (comptes et connexion par e-mail) |
 
 - **En français et en anglais**, selon `accounts.language` (une valeur inconnue donne l'anglais).
-- **Texte brut**, comme la 0.20 : lisible partout, sans image ni pisteur. Un e-mail HTML pourra venir après la v1.0.
+- **Deux versions dans chaque e-mail** (B-118) : le texte brut, et le même message en HTML aux couleurs de Serelina. La messagerie affiche celle qu'elle sait lire.
 - Chaque e-mail dit quoi faire, combien de temps marche le lien, et quoi faire si on n'a rien demandé. Le texte du mot de passe oublié annonce que les autres appareils seront déconnectés (B-104).
 - **Même vocabulaire que les écrans** (`design/canvas/HF-Onboarding.dc.html`, `HF-Onboarding-3.dc.html`) : « terminer la création de votre compte » (H7.2 bis), « choisir un nouveau mot de passe », « valable 1 heure et ne sert qu'une fois », « par sécurité, vos autres appareils … déconnectés » (H7.12 à H7.14). Vouvoiement, sans accord au masculin ou au féminin (le parent n'a pas de genre dans l'app). Signature « Serelina », sans capitales (seul le logotype en a).
 - **Les comptes repris de la 0.20** ne reçoivent aucun e-mail de confirmation : ils sont créés confirmés (`migration-0.20.md`).
 - **Pourquoi `exists`** : l'inscription répond toujours `202`, pour ne pas révéler à un inconnu qu'une adresse est inscrite. Sans cet e-mail, le parent qui a oublié son compte attendrait un e-mail qui n'arrive jamais. C'est la pratique recommandée par l'OWASP.
 - Aucun autre e-mail : ni rappel, ni invitation (lien ou QR code, B-105), ni alerte de poche. La seule autre alerte, « la sauvegarde a échoué », part du script de sauvegarde, pas de l'API (B-116).
 - Les durées viennent de `EmailLinkValidity` (`backend/domain`) : l'e-mail et la date d'expiration du jeton lisent la même valeur.
+
+## La version HTML (B-118)
+
+Maquette : `design/canvas/HF-Emails.dc.html` (H11), validée par Thomas le 27 décembre.
+
+- **Trois fichiers** : `EmailBodies` (les textes, raccourcis là où le bouton remplace « ouvrez ce lien »), `EmailHtml` (la mise en page, la même pour les trois), `SmtpEmailSender` (assemble texte, HTML et bandeau). Changer un texte, c'est le changer dans `EmailTemplates` **et** dans `EmailBodies`.
+- **Une seule image, le bandeau**, jointe à l'e-mail (`cid:`) : rien n'est téléchargé, donc aucun pisteur possible. Bloquée, elle laisse place au mot « Serelina ». Elle vient de `design/assets/svg/serelina-bandeau-email.svg` (le logo horizontal sur fond sombre du design system), exportée en 960 × 188 dans `backend/app/src/main/resources/mail/banner.png`.
+- **Tableaux et styles en ligne** : certaines messageries ignorent `<style>`, qui ne porte que le mode sombre et la largeur du bouton sur ordinateur.
+- **Mode sombre** : nos couleurs dans les messageries qui lisent `prefers-color-scheme` (Mail sur iPhone et Mac). Gmail et Outlook peuvent recalculer les couleurs eux-mêmes ; le bandeau garde les siennes, son fond fait partie de l'image.
+- **Le prénom est échappé** : il vient du parent et ne peut pas ajouter une balise.
+- **Le lien reste écrit en entier** sous le bouton, pour l'ouvrir sur un autre appareil.
 
 ## Comment ils partent
 

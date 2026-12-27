@@ -4,7 +4,8 @@ import fr.candelaresi.serelina.domain.account.EmailLinkValidity
 import kotlin.time.Duration
 
 /**
- * Le texte des trois e-mails, en français et en anglais (docs/v1/backlog.md, B-115 ; docs/v1/emails.md).
+ * Les trois e-mails, en français et en anglais (docs/v1/backlog.md, B-115 ; docs/v1/emails.md) : la
+ * version texte est ici, celle de la version HTML dans [EmailBodies].
  *
  * Le ton suit l'app : vouvoiement, phrases courtes, rien d'alarmant. Chaque e-mail dit ce qu'il faut
  * faire, combien de temps le lien marche, et quoi faire si on n'a rien demandé.
@@ -13,6 +14,7 @@ object EmailTemplates {
     fun verify(to: String, displayName: String, language: EmailLanguage, link: String): OutgoingEmail {
         val hello = greeting(displayName, language)
         val validity = hours(EmailLinkValidity.ADDRESS_VERIFICATION, language)
+        val body = EmailBodies.verify(language, hello, validity, link)
         return when (language) {
             EmailLanguage.FR -> OutgoingEmail(
                 to, EmailTemplate.VERIFY, language,
@@ -30,6 +32,7 @@ object EmailTemplates {
                     |
                     |Serelina
                 """.trimMargin(),
+                html = EmailHtml.render("Confirmez votre adresse e-mail", body),
             )
             EmailLanguage.EN -> OutgoingEmail(
                 to, EmailTemplate.VERIFY, language,
@@ -47,6 +50,7 @@ object EmailTemplates {
                     |
                     |Serelina
                 """.trimMargin(),
+                html = EmailHtml.render("Confirm your email address", body),
             )
         }
     }
@@ -54,6 +58,7 @@ object EmailTemplates {
     fun reset(to: String, displayName: String, language: EmailLanguage, link: String): OutgoingEmail {
         val hello = greeting(displayName, language)
         val validity = hours(EmailLinkValidity.PASSWORD_RESET, language)
+        val body = EmailBodies.reset(language, hello, validity, link)
         return when (language) {
             EmailLanguage.FR -> OutgoingEmail(
                 to, EmailTemplate.RESET, language,
@@ -71,6 +76,7 @@ object EmailTemplates {
                     |
                     |Serelina
                 """.trimMargin(),
+                html = EmailHtml.render("Choisissez un nouveau mot de passe", body),
             )
             EmailLanguage.EN -> OutgoingEmail(
                 to, EmailTemplate.RESET, language,
@@ -88,6 +94,7 @@ object EmailTemplates {
                     |
                     |Serelina
                 """.trimMargin(),
+                html = EmailHtml.render("Choose a new password", body),
             )
         }
     }
@@ -99,6 +106,7 @@ object EmailTemplates {
      */
     fun accountExists(to: String, displayName: String, language: EmailLanguage, forgotPasswordLink: String): OutgoingEmail {
         val hello = greeting(displayName, language)
+        val body = EmailBodies.accountExists(language, hello, forgotPasswordLink)
         return when (language) {
             EmailLanguage.FR -> OutgoingEmail(
                 to, EmailTemplate.ACCOUNT_EXISTS, language,
@@ -116,6 +124,7 @@ object EmailTemplates {
                     |
                     |Serelina
                 """.trimMargin(),
+                html = EmailHtml.render("Vous avez déjà un compte Serelina", body),
             )
             EmailLanguage.EN -> OutgoingEmail(
                 to, EmailTemplate.ACCOUNT_EXISTS, language,
@@ -133,6 +142,7 @@ object EmailTemplates {
                     |
                     |Serelina
                 """.trimMargin(),
+                html = EmailHtml.render("You already have a Serelina account", body),
             )
         }
     }
