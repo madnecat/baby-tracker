@@ -865,6 +865,14 @@
       "h": 5012,
       "page": "hf",
       "title": "H4 · Tendances · 2/2 (B-011, validé)"
+    },
+    "HF-Emails.dc.html": {
+      "x": 17800,
+      "y": 0,
+      "w": 1700,
+      "h": 4609,
+      "page": "hf",
+      "title": "H11 · E-mails (B-118, validé)"
     }
   },
   "createdOnFiles": {
@@ -1183,7 +1191,8 @@
     "HF-Reglages-3.dc.html",
     "HF-Tailles2-6.dc.html",
     "HF-Tailles2-7.dc.html",
-    "Ref-Assets.dc.html"
+    "Ref-Assets.dc.html",
+    "HF-Emails.dc.html"
   ],
   "pages": [
     {

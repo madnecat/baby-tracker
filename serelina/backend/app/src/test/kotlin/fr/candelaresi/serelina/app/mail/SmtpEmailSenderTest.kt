@@ -8,6 +8,8 @@ import fr.candelaresi.serelina.app.config.MailOptions
 import fr.candelaresi.serelina.app.config.SmtpSecurity
 import jakarta.mail.MessagingException
 import jakarta.mail.internet.InternetAddress
+import jakarta.mail.internet.MimeBodyPart
+import jakarta.mail.internet.MimeMultipart
 import javax.net.ssl.SSLException
 import javax.net.ssl.SSLHandshakeException
 import kotlin.test.AfterTest
@@ -52,10 +54,23 @@ class SmtpEmailSenderTest {
         assertEquals("auto-generated", received.getHeader("Auto-Submitted").single())
         assertEquals("fr", received.getHeader("Content-Language").single())
         assertEquals(FIXED_CLOCK.instant(), received.sentDate.toInstant())
-        assertTrue(received.contentType.startsWith("text/plain"), received.contentType)
-        val body = received.content as String
-        assertContains(body, "Bonjour Cléo,")
-        assertContains(body, link)
+        // Les deux versions partent, le texte d'abord ; le bandeau est joint à la version HTML.
+        val versions = received.content as MimeMultipart
+        assertTrue(versions.contentType.startsWith("multipart/alternative"), versions.contentType)
+        assertEquals(2, versions.count)
+        val text = versions.getBodyPart(0)
+        assertTrue(text.isMimeType("text/plain"), text.contentType)
+        assertContains(text.content as String, "Bonjour Cléo,")
+        assertContains(text.content as String, link)
+        val related = versions.getBodyPart(1).content as MimeMultipart
+        val html = related.getBodyPart(0)
+        assertTrue(html.isMimeType("text/html"), html.contentType)
+        assertContains(html.content as String, "Bonjour Cléo,")
+        assertContains(html.content as String, "src=\"cid:${EmailHtml.BANNER_CID}\"")
+        val banner = related.getBodyPart(1) as MimeBodyPart
+        assertTrue(banner.isMimeType("image/png"), banner.contentType)
+        assertEquals("<${EmailHtml.BANNER_CID}>", banner.contentID)
+        assertEquals("inline", banner.disposition)
         assertTrue(GreenMailUtil.getBody(received).isNotBlank())
         // Le Message-ID finit par le domaine d'expédition, pas par le nom de la machine.
         assertTrue(received.messageID.endsWith("@example.test>"), received.messageID)

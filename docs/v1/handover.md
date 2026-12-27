@@ -6,9 +6,9 @@ Ce fichier dit où on en est, quoi lire et quels pièges éviter. **Il doit rest
 
 - **0.20** : en service sur le VPS (Docker Compose). Ne jamais y toucher.
 - **API de la v1.0** : finie (lots 0, 1 et 2) et en ligne en k3s à côté de la 0.20. Aucune famille n'est migrée.
-- **Apps** (`serelina/clients/`, version 0.32.2) : le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206), l'onglet Journal (C-207), l'ouverture et le passage nuit / jour (C-219), l'onglet Tendances et la croissance (C-208), le Foyer et le congélateur (C-209), les Réglages (C-210), les Contractions (C-211), les liens d'e-mail et d'invitation qui ouvrent l'app (C-215), le minuteur sur l'écran verrouillé (C-212). Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
+- **Apps** (`serelina/clients/`, version 0.33.0) : le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206), l'onglet Journal (C-207), l'ouverture et le passage nuit / jour (C-219), l'onglet Tendances et la croissance (C-208), le Foyer et le congélateur (C-209), les Réglages (C-210), les Contractions (C-211), les liens d'e-mail et d'invitation qui ouvrent l'app (C-215), le minuteur sur l'écran verrouillé (C-212). Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
 - **TestFlight** (P-25) : `clients/ios/testflight.sh` (`serelina/README.md`). `--envoyer` : accord de Thomas d'abord.
-- **En ligne** : l'API 0.31.0 et le site des liens (C-215). C-212 ne change pas l'API.
+- **En ligne** : l'API 0.31.0 et le site des liens (C-215). B-118 (e-mails) : à déployer.
 - **Prochaine carte** : au choix de Thomas, C-213 (Langues), C-214 (Stores) ou C-217 (Écrans d'administration). Une carte à la fois.
 
 ## Quoi lire

@@ -19,7 +19,7 @@ La source de travail reste le canvas Claude Design « Baby Tracker → v1.0 — 
 Chaque fichier `canvas/*.dc.html` s'ouvre directement dans un navigateur. Les planches les plus utiles :
 
 - **Référence du design system** (ce qui est décidé, à plat) : `Charte-Couleurs`, `Ref-Typo`, `Ref-Espaces`, `Ref-Icones`, `Ref-Navigation`, `Ref-Composants`, `Ref-Minuteur`, `Ref-Graphiques`, `Ref-Feuilles`, `Ref-Assets`.
-- **Haute fidélité, téléphone** : `HF-Onboarding*`, `HF-Aujourdhui*`, `HF-Saisie*`, `HF-Journal`, `HF-Tendances`, `HF-Foyer*`, `HF-Reglages*`, `HF-Contractions`.
+- **Haute fidélité, téléphone** : `HF-Onboarding*`, `HF-Aujourdhui*`, `HF-Saisie*`, `HF-Journal`, `HF-Tendances`, `HF-Foyer*`, `HF-Reglages*`, `HF-Contractions`, `HF-Emails`.
 - **Haute fidélité, tablettes et web** : `HF-Tailles1*`, `HF-Tailles2*`.
 - **Basse fidélité** : `Nav-*`, `Today`, `Journal`, `Tendances`, `Foyer`, `Onboarding`, `Reglages`, `Contractions`, `Tailles-*`, `Compte-MotDePasse`.
 - **Récapitulatifs des décisions** : `Recap-*`.

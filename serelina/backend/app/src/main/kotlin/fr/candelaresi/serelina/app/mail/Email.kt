@@ -11,10 +11,12 @@ data class OutgoingEmail(
     val template: EmailTemplate,
     val language: EmailLanguage,
     val subject: String,
-    /** Texte brut : lisible partout, sans image ni pisteur, comme les e-mails de la 0.20. */
+    /** Texte brut : pour les messageries sans HTML, et ce que lisent les tests. */
     val text: String,
+    /** Le même message aux couleurs de Serelina (B-118) ; les deux versions partent ensemble. */
+    val html: String,
 ) {
-    /** Affichable sans risque : ni l'adresse, ni le texte (il contient le lien et son jeton). */
+    /** Affichable sans risque : ni l'adresse, ni le contenu (il contient le lien et son jeton). */
     override fun toString(): String = "OutgoingEmail(template=${template.code}, language=${language.code})"
 }
 
