@@ -18,6 +18,7 @@ import fr.candelaresi.serelina.ui.api.SerelinaApi
 import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.api.refusal
 import fr.candelaresi.serelina.ui.event.EventKind
+import fr.candelaresi.serelina.ui.event.SWITCH_SIDE
 import fr.candelaresi.serelina.ui.event.Side
 import fr.candelaresi.serelina.ui.event.TimerAction
 import fr.candelaresi.serelina.ui.event.kind
@@ -60,7 +61,8 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
         private set
 
     /** Sans tolérance, pour ce qui part au serveur : il refuse un minuteur qui commence dans le futur. */
-    private var exactClock = clock
+    var exactClock = clock
+        private set
 
     override var endedFeed by mutableStateOf<EventResponse?>(null)
         private set
@@ -178,7 +180,5 @@ internal class TodayModel(private val api: SerelinaApi, live: LiveUpdates, priva
         }
     }
 }
-
-private const val SWITCH_SIDE = "switchSide"
 
 private val AlreadyDone = setOf(ErrorCode.NOT_FOUND, ErrorCode.TIMER_NOT_RUNNING)

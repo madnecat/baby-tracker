@@ -52,16 +52,17 @@ fun RepositoryHandler.useMirror() = all {
     if (this is MavenArtifactRepository && "repo.maven.apache.org" in url.toString()) setUrl(mirror)
 }
 
-// Le portail des plugins renvoie lui aussi vers Maven Central : le miroir passe avant lui.
+// Le portail des plugins renvoie lui aussi vers Maven Central : le miroir passe avant lui, et Google pour les outils d'Android.
 fun RepositoryHandler.pluginsFromMirror() {
     maven(mirror)
-    gradlePluginPortal()
     google()
+    gradlePluginPortal()
 }
 
 beforeSettings {
     pluginManagement.repositories.pluginsFromMirror()
     dependencyResolutionManagement.repositories.maven(mirror)
+    dependencyResolutionManagement.repositories.google()
     dependencyResolutionManagement.repositories.useMirror()
 }
 allprojects {

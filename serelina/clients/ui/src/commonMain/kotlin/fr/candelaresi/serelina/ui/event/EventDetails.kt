@@ -28,6 +28,8 @@ internal enum class Side(val code: String, val label: StringResource, val tile: 
     Right("right", Res.string.side_right, Res.string.side_right_tile),
     ;
 
+    val other: Side get() = if (this == Left) Right else Left
+
     companion object {
         fun of(code: String?): Side? = entries.find { it.code == code }
     }
