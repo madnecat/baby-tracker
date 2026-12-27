@@ -1,6 +1,7 @@
 import AppIntents
 
-/// Un appui sur un bouton de la carte. iOS l'exécute dans l'app, sans l'ouvrir ni déverrouiller l'iPhone ; il la relance au besoin.
+/// Un appui sur un bouton de la carte. iOS l'exécute dans l'app sans l'ouvrir, et la relance au besoin. iPhone verrouillé, il demande
+/// d'abord Face ID ou le code, quelle que soit `authenticationPolicy`.
 @available(iOS 17.0, *)
 struct TimerPressIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Timer"

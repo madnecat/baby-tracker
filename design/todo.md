@@ -32,7 +32,7 @@ Les détails relevés pendant les essais, à reprendre avant la sortie.
 
 #### P-26 (App Android : version à installer et premier essai)
 
-- (C-212) Le minuteur sur l'écran verrouillé n'a jamais tourné sur un téléphone : la question d'Android au premier minuteur, le chrono, les trois boutons app fermée, l'effacement d'une carte.
+- (C-212) Le minuteur sur l'écran verrouillé n'a jamais tourné sur un téléphone Android : la question d'Android au premier minuteur, le chrono, les trois boutons app fermée, l'effacement d'une carte.
 
 #### P-14 (Politique de confidentialité)
 
