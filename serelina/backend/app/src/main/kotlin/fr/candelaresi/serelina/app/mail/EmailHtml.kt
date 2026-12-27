@@ -53,7 +53,7 @@ internal object EmailHtml {
             |</style>
             |</head>
             |<body class="page" style="margin:0;padding:0;background-color:$CREAM">
-            |<div style="display:none;max-height:0;overflow:hidden">${escape(body.preview)}${"&#847;&zwnj;&nbsp;".repeat(PREVIEW_PADDING)}</div>
+            |<div style="display:none;mso-hide:all;max-height:0;overflow:hidden">${escape(body.preview)}${"&#847;&zwnj;&nbsp;".repeat(PREVIEW_PADDING)}</div>
             |<table role="presentation" class="page" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:$CREAM"><tr><td align="center">
             |<!--[if mso]><table role="presentation" width="480" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
             |<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px">
@@ -85,7 +85,7 @@ internal object EmailHtml {
         val cell = if (body.secondary) "border:1.5px solid $INDIGO" else "background-color:$INDIGO"
         val color = if (body.secondary) INDIGO else CREAM
         return """<table role="presentation" class="button" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px;border-collapse:separate"><tr>""" +
-            """<td class="$kind" align="center" style="border-radius:26px;$cell">""" +
+            """<td class="$kind" align="center" style="border-radius:26px;mso-padding-alt:14px 12px;$cell">""" +
             """<a href="$link" style="display:block;padding:14px 12px;$FONT;font-size:16px;font-weight:600;line-height:24px;color:$color;text-decoration:none">${escape(body.button)}</a>""" +
             "</td></tr></table>"
     }
