@@ -21,8 +21,10 @@ struct TimerActivityAttributes: ActivityAttributes {
         let zeroAt: Date
         /// Le chrono arrêté d'un minuteur en pause.
         let pausedTime: String?
-        /// Une ligne de plus, ou un appui qui n'a pas abouti.
-        var note: String?
+        /// Une ligne de plus, vraie jusqu'à la date de péremption.
+        let note: String?
+        /// Un appui qui n'a pas abouti.
+        var warning: String?
         let actions: [Action]
     }
 

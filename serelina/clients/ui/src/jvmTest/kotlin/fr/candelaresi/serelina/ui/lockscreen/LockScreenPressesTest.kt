@@ -17,6 +17,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
 import kotlinx.io.IOException
 
@@ -28,6 +30,7 @@ class LockScreenPressesTest {
     private var running = listOf<EventResponse>()
     private var failures = 0
     private var refusal: String? = null
+    private var onSent = {}
 
     private val presses = LockScreenPresses(
         AppPlatform("https://api.example.test", testBuild = true, clientName = null, tokens, settings, FakeDevice(), lockScreen = screen) {
@@ -35,6 +38,7 @@ class LockScreenPressesTest {
                 MockEngine { request ->
                     if (request.url.encodedPath.endsWith("/today")) return@MockEngine json(ApiJson.encodeToString(today(*running.toTypedArray())))
                     sent += "${request.method.value} ${request.url.encodedPath.substringAfter("/events/")} ${(request.body as TextContent).text}"
+                    onSent()
                     if (failures-- > 0) throw IOException("pas de réseau")
                     when (refusal) {
                         null -> json(ApiJson.encodeToString(sleep))
@@ -51,7 +55,7 @@ class LockScreenPressesTest {
 
     /** Ouvre la carte du sommeil, puis touche « Réveil ». */
     private fun wake() = runBlocking {
-        LockScreenSync(screen, settings).show("lea", LockScreenCards(owner, kotlin.time.Duration.ZERO).of(today(sleep)))
+        LockScreenSync(screen, settings).show("lea", Instant.parse(NOW), LockScreenCards(owner, Duration.ZERO).of(today(sleep)))
         presses.handle(screen.cards.getValue(id).buttons.single().press)
     }
 
@@ -94,5 +98,16 @@ class LockScreenPressesTest {
         wake()
         assertEquals(emptyList(), screen.shown())
         assertEquals("jeton", tokens.token)
+    }
+
+    @Test
+    fun deconnecte_pendant_l_appui_aucune_carte_ne_revient() {
+        running = listOf(sleep)
+        onSent = {
+            tokens.token = null
+            LockScreenSync(screen, settings).clear()
+        }
+        wake()
+        assertEquals(emptyList(), screen.shown())
     }
 }

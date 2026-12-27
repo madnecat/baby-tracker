@@ -43,6 +43,7 @@ internal fun MiniTimerBar(
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
     stopping: Boolean = false,
+    paused: Boolean = false,
 ) {
     OnCard {
         Row(
@@ -56,7 +57,7 @@ internal fun MiniTimerBar(
         ) {
             DataMark(kind)
             Text(title, Modifier.weight(1f), style = Serelina.type.body, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            TimerText(time, Serelina.type.timerBar, Serelina.colors.text)
+            TimerText(time, Serelina.type.timerBar, if (paused) Serelina.colors.text3 else Serelina.colors.text)
             StopButton(onStop, stopping)
         }
     }

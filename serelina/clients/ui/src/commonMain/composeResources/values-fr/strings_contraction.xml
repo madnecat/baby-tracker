@@ -54,6 +54,6 @@
     <string name="series_note">Une nouvelle série commence après 1\u00A0h sans contraction.</string>
     <string name="series_choose">Choisir une série pour voir son détail.</string>
     <!-- Sur l’écran verrouillé : au-dessus du temps écoulé (« 02:15 »), et dessous (« écart moyen 5 min 30 · 1 min »). -->
-    <string name="lock_contraction_since">Dernière contraction il y a</string>
+    <string name="lock_contraction_since">Depuis la dernière contraction</string>
     <string name="lock_contraction_averages">écart moyen %1$s · %2$s</string>
 </resources>

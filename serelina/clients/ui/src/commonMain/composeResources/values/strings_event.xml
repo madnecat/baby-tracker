@@ -36,6 +36,6 @@
     <string name="timer_finish">Finish</string>
     <!-- Sur l’écran verrouillé : changer de côté, puis un appui qui n’a pas abouti. Une ligne courte. -->
     <string name="lock_switch_side">Switch</string>
-    <string name="lock_unreachable">No connection. Try again.</string>
+    <string name="lock_unreachable">Can’t connect. Try again.</string>
     <string name="lock_failed">That didn’t work. Open the app.</string>
 </resources>

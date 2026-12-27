@@ -49,11 +49,11 @@ private val AccessEnded = setOf(ErrorCode.FORBIDDEN_ROLE, ErrorCode.NOT_FOUND)
 class LockScreenPresses(private val platform: AppPlatform) {
     private val sync = LockScreenSync(platform.lockScreen, platform.settings)
 
-    /** [press] : celui du bouton touché. [onDone] : la carte est à jour, le système peut rendormir l'app. */
-    fun press(press: String, onDone: () -> Unit) {
+    /** [text] : le `press` du bouton touché. [onDone] : la carte est à jour, le système peut rendormir l'app. */
+    fun press(text: String, onDone: () -> Unit) {
         MainScope().launch {
             try {
-                handle(press)
+                handle(text)
             } finally {
                 onDone()
             }
@@ -63,28 +63,32 @@ class LockScreenPresses(private val platform: AppPlatform) {
     internal suspend fun handle(text: String) {
         val press = LockScreenPress.decode(text) ?: return
         // L'heure de l'appui, pas celle de l'envoi : une contraction ne dure qu'une minute.
-        val at = Clock.System.now() + press.serverAhead.milliseconds
+        val at = Clock.System.now() + press.serverAheadMillis.milliseconds
         val finished = withTimeoutOrNull(TimeLimit) {
-            oneAtATime.withLock { ApiClient(platform).use { handle(press, at, it) } }
+            oneAtATime.withLock { ApiClient(platform).use { sendThenRefresh(press, at, it) } }
         }
         if (finished == null) sync.warn(press.cardId, getString(Res.string.lock_unreachable))
     }
 
-    private suspend fun handle(press: LockScreenPress, at: Instant, client: ApiClient) {
+    private suspend fun sendThenRefresh(press: LockScreenPress, at: Instant, client: ApiClient) {
         // Le coffre du téléphone n'a pas répondu : la session n'est pas perdue pour autant.
         if (client.token == null) return sync.warn(press.cardId, getString(Res.string.lock_failed))
         val api = SerelinaApi(client)
         val sent = retrying { api.send(press, at) }.problem
         if (sent != null && sent.refusal !in AlreadyDone) return failed(press, sent)
         when (val today = retrying { api.today(press.owner.householdId, press.owner.personId) }) {
-            is ApiResult.Success -> refresh(press.owner, today.value)
-            is ApiResult.Failure -> if (today.problem.refusal in AccessEnded) sync.show(press.owner.personId, emptyList()) else failed(press, today.problem)
+            // Déconnecté pendant l'appui : l'app vient de fermer toutes les cartes, ne pas en rouvrir une.
+            is ApiResult.Success -> if (platform.tokens.read() == client.token) refresh(press.owner, today.value)
+            is ApiResult.Failure -> when (today.problem.refusal) {
+                in AccessEnded -> sync.show(press.owner.personId, at, emptyList())
+                else -> failed(press, today.problem)
+            }
         }
     }
 
     private suspend fun refresh(owner: LockScreenOwner, today: TodayResponse) {
-        val serverAhead = Instant.parse(today.serverNow) - Clock.System.now()
-        sync.show(owner.personId, LockScreenCards(owner, serverAhead).of(today))
+        val serverNow = Instant.parse(today.serverNow)
+        sync.show(owner.personId, serverNow, LockScreenCards(owner, serverAhead = serverNow - Clock.System.now()).of(today))
     }
 
     private suspend fun failed(press: LockScreenPress, problem: ApiProblem) = when {

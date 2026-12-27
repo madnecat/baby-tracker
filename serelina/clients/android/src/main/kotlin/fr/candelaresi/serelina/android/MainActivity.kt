@@ -36,7 +36,7 @@ class MainActivity : ComponentActivity() {
         val platform = androidPlatform(this, BuildConfig.TEST_API_URL, links)
         setContent {
             SerelinaApp(platform, onSystemBars = ::drawUnderBars)
-            AskForNotifications(this)
+            AskForNotifications()
         }
     }
 

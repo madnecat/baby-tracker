@@ -23,7 +23,12 @@ struct TimerLiveActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(timer.note ?? timer.title).font(.system(size: 15, weight: .semibold)).foregroundStyle(CardColors.dark.text)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(timer.title).font(.system(size: 15, weight: .semibold)).foregroundStyle(CardColors.dark.text)
+                            if let line = timer.line(isStale: context.isStale) {
+                                Text(line).font(.system(size: 13)).foregroundStyle(CardColors.dark.text2)
+                            }
+                        }
                         ActionRow(actions: timer.actions, colors: .dark)
                     }
                 }

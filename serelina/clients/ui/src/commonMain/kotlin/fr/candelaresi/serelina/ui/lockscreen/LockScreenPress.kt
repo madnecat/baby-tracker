@@ -11,8 +11,8 @@ internal data class LockScreenOwner(val accountId: String, val householdId: Stri
 /**
  * Ce que fait un bouton. Il voyage en texte dans la carte, et revient à l'appui, parfois dans une app relancée pour lui.
  *
- * [action] : une action de minuteur de l'API, ou [START]. [side] : le côté voulu. [serverAhead] : l'avance du serveur sur cet appareil, en
- * millisecondes.
+ * [action] : une action de minuteur de l'API, ou [START]. [side] : le côté voulu. [serverAheadMillis] : l'avance du serveur sur
+ * cet appareil.
  */
 @Serializable
 internal data class LockScreenPress(
@@ -20,8 +20,8 @@ internal data class LockScreenPress(
     val cardId: String,
     val eventId: String,
     val action: String,
-    val side: String? = null,
-    val serverAhead: Long = 0,
+    val side: String?,
+    val serverAheadMillis: Long,
 ) {
     fun encode(): String = ApiJson.encodeToString(serializer(), this)
 

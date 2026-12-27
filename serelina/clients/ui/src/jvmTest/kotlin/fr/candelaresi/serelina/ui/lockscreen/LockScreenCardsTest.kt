@@ -1,11 +1,8 @@
 package fr.candelaresi.serelina.ui.lockscreen
 
-import fr.candelaresi.serelina.contract.ApiJson
 import fr.candelaresi.serelina.contract.ContractionResponse
 import fr.candelaresi.serelina.contract.ContractionWindowResponse
 import fr.candelaresi.serelina.contract.ContractionsLastHourCard
-import fr.candelaresi.serelina.contract.EventResponse
-import fr.candelaresi.serelina.contract.QuickEntryResponse
 import fr.candelaresi.serelina.contract.TodayResponse
 import java.util.Locale
 import kotlin.test.AfterTest
@@ -18,16 +15,6 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.json.JsonObject
-
-internal const val NOW = "2026-12-20T14:20:00Z"
-internal val owner = LockScreenOwner("camille", "foyer", "lea", "Léa")
-
-internal fun timer(id: String, type: String, startedAt: String, details: String = "{}", by: String? = "camille") =
-    EventResponse(id, "lea", type, startedAt, null, null, ApiJson.decodeFromString(JsonObject.serializer(), details), by, startedAt, startedAt)
-
-internal fun today(vararg timers: EventResponse, contractions: ContractionsLastHourCard? = null) =
-    TodayResponse(NOW, "lea", "day", "day", emptyList(), timers.toList(), contractionsLastHour = contractions, quickEntry = QuickEntryResponse(emptyList()))
 
 private val feed = timer("t", "breastfeeding", "2026-12-20T14:00:00Z", """{"currentSide":"left","sideSince":"2026-12-20T14:08:00Z","sides":{"left":0,"right":300}}""")
 private val pausedFeed = timer("t", "breastfeeding", "2026-12-20T14:00:00Z", """{"currentSide":"left","sideSince":null,"sides":{"left":822,"right":300}}""")
@@ -61,7 +48,7 @@ class LockScreenCardsTest {
     @Test
     fun en_pause_on_reprend_ou_on_arrete() {
         val card = cards(today(pausedFeed)).single().card
-        assertEquals("Tétée en pause", card.title)
+        assertEquals("Tétée en pause · gauche", card.title)
         assertEquals("18:42", card.pausedTime)
         assertEquals(listOf("Reprendre" to true, "Arrêter" to false), card.buttons.map { it.label to it.main })
     }
@@ -91,7 +78,7 @@ class LockScreenCardsTest {
         val wanted = cards(today(contractions = lastHour(endedAt = "2026-12-20T14:18:00Z"))).single()
         assertFalse(wanted.opens)
         val card = wanted.card
-        assertEquals("Dernière contraction il y a", card.title)
+        assertEquals("Depuis la dernière contraction", card.title)
         assertEquals("écart moyen 5 min 30 · 1 min", card.note?.replace('\u00A0', ' '))
         assertEquals(millis("2026-12-20T14:08:00Z"), card.zeroAt)
         assertEquals(millis("2026-12-20T15:08:00Z"), card.staleAt)

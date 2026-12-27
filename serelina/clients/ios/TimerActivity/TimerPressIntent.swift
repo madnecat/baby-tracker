@@ -6,6 +6,7 @@ struct TimerPressIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Timer"
     /// Pas dans l'app Raccourcis : seule une carte sait remplir `press`.
     static let isDiscoverable = false
+    static let authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
     @Parameter(title: "Press")
     var press: String

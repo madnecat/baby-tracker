@@ -24,7 +24,6 @@ struct LockScreenCardView: View {
         .padding(.horizontal, 16)
         // iOS coupe une carte de plus de 160 points de haut.
         .padding(.vertical, 14)
-        .dynamicTypeSize(...DynamicTypeSize.large)
         .activityBackgroundTint(colors.ground)
         .activitySystemActionForegroundColor(colors.text)
     }
@@ -40,10 +39,11 @@ struct LockScreenCardView: View {
     }
 
     @ViewBuilder private var running: some View {
-        HStack(alignment: .firstTextBaseline) {
+        // La dernière ligne : un titre sur deux lignes monte à côté du chrono, la carte ne grandit pas.
+        HStack(alignment: .lastTextBaseline) {
             // Un appui qui n'a pas abouti le dit à la place du titre : une ligne de plus ne tiendrait pas.
-            Text(timer.note ?? timer.title)
-                .font(.system(size: timer.note == nil ? 17 : 15, weight: .semibold))
+            Text(timer.warning ?? timer.title)
+                .font(.system(size: timer.warning == nil ? 17 : 15, weight: .semibold))
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
                 .foregroundStyle(colors.text)
@@ -58,9 +58,8 @@ struct LockScreenCardView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(timer.title).font(.system(size: 13)).foregroundStyle(colors.text2)
                 Chrono(timer: timer, size: 28, colors: colors, alignment: .leading)
-                // Une heure après la dernière, la moyenne ne dit plus rien.
-                if let note = timer.note, !isStale {
-                    Text(note).font(.system(size: 13)).foregroundStyle(colors.text2).lineLimit(2)
+                if let line = timer.line(isStale: isStale) {
+                    Text(line).font(.system(size: 13)).foregroundStyle(colors.text2).lineLimit(2)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -69,26 +68,7 @@ struct LockScreenCardView: View {
     }
 }
 
-/// Le temps écoulé, que le système fait avancer sans l'app ; arrêté et plus pâle en pause.
-struct Chrono: View {
-    let timer: TimerActivityAttributes.ContentState
-    let size: CGFloat
-    let colors: CardColors
-    let alignment: TextAlignment
-
-    var body: some View {
-        Group {
-            if let paused = timer.pausedTime {
-                Text(paused).foregroundStyle(colors.text2)
-            } else {
-                Text(timer.zeroAt, style: .timer).foregroundStyle(colors.text)
-            }
-        }
-        .font(.system(size: size, weight: .bold))
-        .monospacedDigit()
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
-        // Un chrono du système prend toute la largeur qu'on lui laisse.
-        .multilineTextAlignment(alignment)
-    }
+extension TimerActivityAttributes.ContentState {
+    /// Sous le chrono. Une heure après la dernière contraction, la moyenne ne dit plus rien.
+    func line(isStale: Bool) -> String? { warning ?? (isStale ? nil : note) }
 }

@@ -44,14 +44,14 @@ internal fun timerTitle(event: EventResponse): String = when (event.kind) {
     else -> eventName(event, emptyList())
 }
 
-/** Plus court, sur les autres onglets : « Tétée · gauche », « Tétée en pause ». */
+/** Plus court, sur les autres onglets : « Tétée · gauche », « Tétée en pause · gauche ». */
 @Composable
 internal fun shortTimerTitle(event: EventResponse): String =
     event.shortTitle.map { stringResource(it) }.joinToString(SEPARATOR).ifEmpty { event.type }
 
 /** Les morceaux de [shortTimerTitle], que l'écran verrouillé lit hors de tout écran. Vide : un type inconnu de cette version. */
 internal val EventResponse.shortTitle: List<StringResource>
-    get() = if (paused) listOf(Res.string.timer_breastfeeding_paused) else listOfNotNull(kind?.label, currentSide?.label)
+    get() = listOfNotNull(if (paused) Res.string.timer_breastfeeding_paused else kind?.label, currentSide?.label)
 
 /** Ce que dit le bouton qui l'arrête : « Réveil », « Terminer », « Arrêter ». */
 @Composable
@@ -61,6 +61,7 @@ internal fun stopLabel(event: EventResponse): String = actionLabel(event, TimerA
 @Composable
 internal fun actionLabel(event: EventResponse, action: TimerAction): String = stringResource(event.labelOf(action))
 
+/** Le même texte, à lire hors de tout écran. */
 internal fun EventResponse.labelOf(action: TimerAction): StringResource = when (action) {
     TimerAction.Pause -> Res.string.timer_pause
     TimerAction.Resume -> Res.string.timer_resume

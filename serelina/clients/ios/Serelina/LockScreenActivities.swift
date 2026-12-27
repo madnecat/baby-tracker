@@ -10,15 +10,18 @@ final class LockScreenActivities: NSObject, @preconcurrency LockScreen {
     /// Le dernier changement demandé. Chacun attend le précédent : iOS ne garantit pas leur ordre.
     private var lastChange: Task<Void, Never>?
 
+    /// Au premier appui seulement : après un redémarrage de l'iPhone, iOS peut lancer l'app avant qu'on l'ait déverrouillé, et la
+    /// session n'est alors pas lisible.
+    private lazy var presses = MainViewControllerKt.lockScreenPresses(lockScreen: self)
+
     /// Branche les boutons des cartes sur le code commun.
     func receivePresses() {
-        let presses = MainViewControllerKt.lockScreenPresses(lockScreen: self)
-        TimerPresses.handler = { [weak self] press in
+        TimerPresses.handler = { [self] press in
             await withCheckedContinuation { done in
-                presses.press(press: press) { done.resume() }
+                presses.press(text: press) { done.resume() }
             }
             // iOS peut rendormir l'app dès la fin de l'appui : la carte doit être à jour avant.
-            await self?.lastChange?.value
+            await lastChange?.value
         }
     }
 
@@ -30,7 +33,7 @@ final class LockScreenActivities: NSObject, @preconcurrency LockScreen {
         let id = card.id
         let state = TimerActivityAttributes.ContentState(card)
         let staleDate = card.staleAt.map { Date(milliseconds: $0.int64Value) }
-        let open = TimerActivity.activities.first { $0.attributes.id == id }
+        let open = TimerActivity.activities.first { $0.attributes.id == id && $0.activityState != .dismissed }
         if let open, open.activityState != .ended {
             change { await Self.update(id, state, staleDate) }
             return true
@@ -45,13 +48,13 @@ final class LockScreenActivities: NSObject, @preconcurrency LockScreen {
     func warn(id: String, text: String) {
         guard let content = TimerActivity.activities.first(where: { $0.attributes.id == id })?.content else { return }
         var state = content.state
-        state.note = text
+        state.warning = text
         let staleDate = content.staleDate
         change { [state] in await Self.update(id, state, staleDate) }
     }
 
     func remove(id: String) {
-        // Celles d'aujourd'hui seulement : une neuve du même nom peut s'ouvrir juste après.
+        // Seulement celles ouvertes en ce moment : une neuve du même nom peut s'ouvrir juste après.
         let old = Set(TimerActivity.activities.filter { $0.attributes.id == id }.map(\.id))
         change { await Self.end(old) }
     }
@@ -84,8 +87,10 @@ private extension TimerActivityAttributes.ContentState {
             mark: card.mark,
             title: card.title,
             zeroAt: Date(milliseconds: card.zeroAt),
-            pausedTime: card.pausedTime,
+            // « 8:42 », comme le chrono d'iOS ; l'app écrit « 08:42 ».
+            pausedTime: card.pausedTime.map { $0.hasPrefix("0") ? String($0.dropFirst()) : $0 },
             note: card.note,
+            warning: nil,
             actions: card.buttons.map { Action(label: $0.label, isMain: $0.main, press: $0.press) }
         )
     }

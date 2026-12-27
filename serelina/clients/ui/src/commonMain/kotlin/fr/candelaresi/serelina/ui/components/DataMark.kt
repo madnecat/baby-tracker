@@ -19,7 +19,7 @@ import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
 import kotlin.math.sqrt
 
-/** Ce que mesure un minuteur. */
+/** Ce que mesure un minuteur. Ces noms, en minuscules, vont tels quels à la carte de l'iPhone (TypeMark.swift). */
 internal enum class TimerKind { Sleep, Feeding, Outing, Contraction, Other }
 
 /** Le repère de type devant un minuteur : un point, une bande hachurée pour une sortie, un bloc pour une contraction. Sans sémantique. */

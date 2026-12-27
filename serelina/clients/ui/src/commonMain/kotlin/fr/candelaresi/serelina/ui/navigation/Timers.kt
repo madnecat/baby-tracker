@@ -49,7 +49,7 @@ internal fun MiniTimers(
 
 @Composable
 private fun MiniTimer(timer: RunningTimer, onOpen: () -> Unit, onStop: () -> Unit) =
-    MiniTimerBar(timer.kind, timer.title, chronoText(timer.chrono), onOpen, onStop, stopping = timer.stopping)
+    MiniTimerBar(timer.kind, timer.title, chronoText(timer.chrono), onOpen, onStop, stopping = timer.stopping, paused = timer.chrono.since == null)
 
 /** Large : le rappel dans la barre latérale. Il mène à Aujourd'hui (Ref-Navigation, § 2) ; son bouton arrête, comme au téléphone. */
 @Composable

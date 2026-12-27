@@ -11,5 +11,3 @@ fun pressTimer(context: Context, testApiUrl: String?, press: String, onDone: () 
     platform.settings.read(SettingKeys.LANGUAGE)?.let { Locale.setDefault(Locale.forLanguageTag(it)) }
     LockScreenPresses(platform).press(press, onDone)
 }
-
-fun timerNotifications(context: Context) = TimerNotifications(context.applicationContext)
