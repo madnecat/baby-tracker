@@ -1,7 +1,7 @@
 // Réglages de l'app iOS qui peuvent changer. Le reste est dans le projet Xcode.
 
 // La même version que serelina/gradle.properties (vérifié par la CI des apps).
-MARKETING_VERSION = 0.32.1
+MARKETING_VERSION = 0.32.2
 CURRENT_PROJECT_VERSION = 1
 
 // Définitif : réservé chez Apple le 26 décembre 2026 (HB-002). Aussi dans le fichier d'Apple du site des liens

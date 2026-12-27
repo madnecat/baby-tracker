@@ -1,3 +1,4 @@
 Config/Signature.local.xcconfig
 xcuserdata/
 *.xcuserstate
+build/
