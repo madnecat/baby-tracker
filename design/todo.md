@@ -1,6 +1,6 @@
 # Ouvert et à faire — Serelina v1.0
 
-État au 26 décembre 2026.
+État au 27 décembre 2026.
 
 ## Design
 
@@ -30,9 +30,9 @@ Les détails relevés pendant les essais, à reprendre avant la sortie.
 - (C-211) une contraction oubliée ne peut pas s'ajouter après coup : la frise va par pas de 5 min, plus long qu'une contraction. À ouvrir si le besoin se confirme.
 - (C-210) à l'inscription depuis les États-Unis, le Liberia ou la Birmanie, choisir d'office les unités impériales. Pour l'instant, tout le monde commence en métrique.
 
-#### C-212 (Minuteur sur l'écran verrouillé)
+#### P-26 (App Android : version à installer et premier essai)
 
-- (B-107) l'état « en pause » d'une tétée (`Ref-Minuteur` §1) n'est pas dessiné en haute fidélité dans la mini-barre et sur l'écran verrouillé (H2.4, H2.5) : « Pause » doit y devenir « Reprendre ».
+- (C-212) Le minuteur sur l'écran verrouillé n'a jamais tourné sur un téléphone : la question d'Android au premier minuteur, le chrono, les trois boutons app fermée, l'effacement d'une carte.
 
 #### P-14 (Politique de confidentialité)
 
