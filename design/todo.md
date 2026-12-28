@@ -29,7 +29,6 @@ Les détails relevés pendant les essais, à reprendre avant la sortie.
 - (C-207) un biberon, une couche, une température ou une prise de plus de 24 h ne peuvent pas s'ajouter : la roue de « Quand » s'arrête à 24 h, et « Ajouter après coup » ne dessine que des durées. À ouvrir si le besoin se confirme.
 - (C-211) une contraction oubliée ne peut pas s'ajouter après coup : la frise va par pas de 5 min, plus long qu'une contraction. À ouvrir si le besoin se confirme.
 - (C-210) à l'inscription depuis les États-Unis, le Liberia ou la Birmanie, choisir d'office les unités impériales. Pour l'instant, tout le monde commence en métrique.
-- (P-14) La case de l'accord santé, à l'inscription, ne parle que des enfants. L'app garde aussi des données de santé des parents (médicaments, contractions, allaitement) : écrire « de mon foyer » à la place de « de mes enfants », dans les deux langues.
 - (P-14) « Mentions légales » dans « À propos » (H6.10) : ouvrir `https://serelina.candelaresi.fr/conditions#mentions`.
 - (P-14) Ouvrir les pages légales dans la langue de l'app : ajouter `?lang=fr` ou `?lang=en` à leur adresse (`LegalLinks.kt`). Sans lui, c'est la langue du téléphone.
 
