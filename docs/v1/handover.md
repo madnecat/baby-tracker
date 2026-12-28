@@ -79,7 +79,7 @@ Le code commun est dans `serelina/clients/ui`. Lancer les apps, foyer de démo :
 - **La CI joue tous les scénarios Postman à chaque PR du backend** : en local, lancer au plus les dossiers concernés.
 - **Migration de base** : elle doit rester compatible avec la version d'avant (`operations.md`, « Mettre à jour »).
 - **Où on travaille** : Claude code dans un clone cloud, pousse une branche et ouvre la PR. Le dépôt de Thomas est sur son Mac, dans `~/workspace/baby-tracker` ; il fait `git pull`. Pour compiler les apps dans le cloud : `bash serelina/tools/prepare-cloud.sh`. L'image Docker de l'API ne s'y construit pas : la CI la vérifie.
-- **Pages légales** (`serelina/deploy/k3s/base/site/*.html`) : une carte qui ajoute une donnée gardée, un prestataire ou une durée les met à jour, dans les deux langues, avec leur date.
+- **Pages légales** (`serelina/deploy/k3s/base/site/*.html`) : une donnée gardée, un prestataire ou une durée de plus s'y écrit, dans les deux langues.
 - **Dépôt public** : ni secret, ni adresse du serveur, ni faille non corrigée, ni donnée réelle.
 - **Le skill `deploy` du dépôt est périmé** : il vise encore le Pi. La v1.0 se déploie avec `operations.md`.
 
@@ -91,5 +91,5 @@ Les reports d'une carte d'écran sont dans `design/todo.md`. Ceux-ci n'ont pas d
 - **PostgreSQL 19** : avant la première bascule d'une famille, si la 19.1 est sortie (`operations.md`, « Ce qui n'est pas fait ici »).
 - **Répétition à blanc de la migration** (`scripts/migrate-020.sh rehearse`) : à refaire juste avant la première bascule.
 - **Avant d'arrêter la 0.20** : retirer `check_020` des scripts, sinon `deploy.sh` refuse de tourner (`operations.md`, « Arrêter la 0.20 »).
-- **Comptes inutilisés depuis deux ans** : la politique de confidentialité promet de les supprimer, après un e-mail. Rien ne le fait tout seul : une carte avant fin 2028.
+- **Comptes inutilisés depuis deux ans** : la politique de confidentialité promet de les supprimer. Rien ne le fait encore : une carte avant fin 2028.
 - **Version minimale des apps** : rien ne prévoit d'obliger une app trop ancienne à se mettre à jour. À décider avant la sortie.

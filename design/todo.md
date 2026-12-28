@@ -39,7 +39,7 @@ Les détails relevés pendant les essais, à reprendre avant la sortie.
 
 #### C-214 (Stores)
 
-- (P-14) Adresses à donner aux stores : `/confidentialite` et `/conditions`. Pour le lien de suppression du compte exigé par Google : la partie « Supprimer votre compte » de `/confidentialite`.
+- (P-14) Adresses à donner aux stores : `/confidentialite` et `/conditions`. Pour le lien de suppression du compte exigé par Google : la partie « Supprimer votre compte, ou quitter un foyer » de `/confidentialite`.
 - (C-215) `assetlinks.json` (`serelina/deploy/k3s/base/site`) : y mettre l'empreinte SHA-256 de la clé de signature de Google Play, pas celle d'envoi. Sans elle, un lien n'ouvre pas l'app Android directement.
 - (C-210) Licence AGPL : vérifier avant la publication les conditions de réutilisation des tables de croissance de l'OMS, et celles du scanner de QR code de Google sur Android, qui n'est pas libre.
 - (C-204) badges App Store et Google Play, et liens légaux, au pied de la connexion en grand écran (H10.16) : pas affichés.
