@@ -229,6 +229,7 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - (C-204) Un message d'erreur arrive et repart en douceur, en poussant la suite.
 - (C-204) Un aidant dans un foyer sans enfant voit seulement qu'un parent doit en ajouter un.
 - (C-204) Copier un lien a l'icône « copier », puis une coche ; l'icône de partage reste au partage.
+- (P-20, 28 déc.) L'accord santé couvre « mes données de santé et celles de mes enfants », contractions comprises : chacun donne son accord pour lui et ses enfants, pas pour l'autre parent. La feuille « Consentement santé » des Réglages dit la même chose.
 - (C-204) La touche de validation du clavier le ferme toujours, dans tous les champs. À l'inscription, elle n'envoie pas : elle laisse voir les cases à cocher (essai de Thomas du 23 déc.).
 - (C-204) « Ouvrir la messagerie » propose les messageries installées (demande de Thomas du 23 déc.). Sur iPhone, qui n'a pas de sélecteur : une feuille avec Mail, Gmail, Outlook, Yahoo Mail, Proton Mail et Spark, celles qui sont là ; une seule s'ouvre directement. Sur iPad aussi, une feuille du bas : les écrans de compte n'ont pas de panneau à droite. Sur Android : le sélecteur du système.
 - (C-204) Partager une invitation envoie une phrase, qui invite et à quoi, puis le lien. Rien de plus : ni description de l'app, ni durée, qui reste écrite sur l'écran (Thomas, 23 déc.). Il est dans la langue de l'app de la personne qui invite, ne tutoie ni ne vouvoie, et ne donne jamais le nom de l'enfant. Là où le partage n'existe pas, « Copier le lien » copie le lien seul.
@@ -253,7 +254,7 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - (C-210) Un aidant n'a ni la personne affichée, ni la plage de nuit, le fuseau ou l'export. Planche H6.16.
 - (C-210, Thomas, 26 déc.) Licence du code : **AGPL version 3**, fichier `LICENSE` à la racine, pour les deux versions. Chacun peut lire et réutiliser le code ; qui publie sa version, ou la fait tourner en ligne, partage aussi son code. « Open source », sur Bienvenue et dans « À propos », est donc exact. Titulaire : le compte GitHub madnecat.
 - (C-210) L'adresse e-mail s'écrit sous « E-mail », pas à droite (H6.14) : une longue adresse n'y tiendrait pas. « Données et confidentialité » garde le titre court « Données » dans son écran.
-- (C-210) « Mentions légales » (H6.10) n'est pas affiché : la page n'existe pas encore (P-14).
+- (C-210) « Mentions légales » (H6.10) n'est pas affiché : reporté à P-20 (Peaufinage des écrans). La page existe depuis P-14 : `/conditions#mentions`.
 - (C-210) Changer de langue garde l'écran ouvert et ce qui est en cours.
 - (C-210, Thomas, 26 déc.) Pendant la plage de nuit, l'écran « Apparence » n'ajoute aucun message : la note « La nuit est à part » suffit.
 - (C-210) Le rendu de nuit à toute heure reste dans les versions de test, tout en bas des Réglages.

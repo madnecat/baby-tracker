@@ -1,5 +1,6 @@
 # Le site serelina.candelaresi.fr (C-215) : les deux fichiers par lesquels Apple et Google savent que les liens des
-# e-mails s'ouvrent dans nos apps (docs/v1/emails.md, « Les liens d'app »). L'app web prendra sa place (P-27).
+# e-mails s'ouvrent dans nos apps (docs/v1/emails.md, « Les liens d'app »), et les pages légales (P-14). L'app web prendra
+# sa place (P-27).
 #
 # Des fichiers fixes, donc pas d'image à construire : nginx (l'équivalent d'un site statique IIS) lit ceux du dossier
 # site/, que Kustomize range dans une ConfigMap. Un fichier modifié change le nom de la ConfigMap, et le pod redémarre.

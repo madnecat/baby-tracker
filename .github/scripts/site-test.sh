@@ -49,5 +49,20 @@ expect() { # <chemin> <statut> [type]
 expect /.well-known/apple-app-site-association 200 application/json
 expect /.well-known/assetlinks.json 200 application/json
 expect /nulle-part 404
+expect /confidentialite 200 text/html
+expect /conditions 200 text/html
+expect /pages.css 200 text/css
+expect /bandeau.svg 200 image/svg+xml
+language() { # <chemin> <langue du navigateur> <langue attendue>
+  curl -sS -H "Accept-Language: $2" "$url$1" | grep -q "<html lang=\"$3\">" || fail "$1 avec un navigateur en « $2 » n'est pas en « $3 »"
+}
+for page in /confidentialite /conditions; do
+  language "$page" fr-FR,fr fr
+  language "$page" en-GB,en en
+  language "$page" de-DE,de en
+  language "$page?lang=en" fr-FR,fr en
+  language "$page?lang=fr" en-GB,en fr
+done
+echo "ok : les pages légales, en français et en anglais"
 curl -sS "$url/.well-known/apple-app-site-association" | cmp - "$site/apple-app-site-association" || fail "le fichier d'Apple est modifié en route"
 echo "Le site répond comme prévu."

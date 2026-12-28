@@ -83,7 +83,7 @@
     <string name="data_privacy">Politique de confidentialité</string>
     <string name="data_terms">Conditions d’utilisation</string>
     <string name="data_delete_note">La suppression du compte est en bas des Réglages.</string>
-    <string name="consent_text">Serelina conserve des données de santé\u00A0: repas, sommeil, médicaments, température… Sans votre accord, elle ne peut pas fonctionner.</string>
+    <string name="consent_text">Serelina conserve vos données de santé et celles de vos enfants\u00A0: repas, sommeil, médicaments, contractions, température… Sans votre accord, elle ne peut pas fonctionner.</string>
     <string name="consent_withdraw_text">Retirer votre accord revient à supprimer votre compte. La page suivante montre ce qui sera supprimé et demande le mot de passe.</string>
     <string name="consent_withdraw">Continuer vers la suppression du compte</string>
     <!-- Exporter le foyer (H6.8). -->

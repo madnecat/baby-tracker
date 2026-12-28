@@ -16,7 +16,7 @@
     <string name="signup_name">Prénom</string>
     <string name="signup_name_wrong">Prénom incorrect</string>
     <string name="signup_email_wrong">Adresse e-mail incorrecte</string>
-    <string name="signup_health">J’accepte que les données de santé de mes enfants (repas, sommeil, médicaments, température…) soient conservées sur le serveur de Serelina pour faire fonctionner l’app. %1$s</string>
+    <string name="signup_health">J’accepte que mes données de santé et celles de mes enfants (repas, sommeil, médicaments, contractions, température…) soient conservées sur le serveur de Serelina pour faire fonctionner l’app. %1$s</string>
     <string name="signup_privacy">Confidentialité</string>
     <string name="signup_terms">J’accepte les %1$s</string>
     <string name="signup_terms_link">conditions d’utilisation</string>

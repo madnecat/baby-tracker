@@ -16,7 +16,7 @@
     <string name="signup_name">First name</string>
     <string name="signup_name_wrong">Invalid first name</string>
     <string name="signup_email_wrong">Invalid email address</string>
-    <string name="signup_health">I agree that my children’s health data (feeds, sleep, medicines, temperature…) is stored on the Serelina server to make the app work. %1$s</string>
+    <string name="signup_health">I agree that my health data and my children’s (feeds, sleep, medicines, contractions, temperature…) is stored on the Serelina server to make the app work. %1$s</string>
     <string name="signup_privacy">Privacy</string>
     <string name="signup_terms">I accept the %1$s</string>
     <string name="signup_terms_link">terms of use</string>

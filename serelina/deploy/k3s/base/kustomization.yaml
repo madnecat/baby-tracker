@@ -26,6 +26,12 @@ configMapGenerator:
     files:
       - site/apple-app-site-association
       - site/assetlinks.json
+      - site/bandeau.svg
+      - site/pages.css
+      - site/privacy.en.html
+      - site/privacy.fr.html
+      - site/terms.en.html
+      - site/terms.fr.html
   - name: serelina-site-config
     files:
       - default.conf=site/nginx.conf

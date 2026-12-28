@@ -83,7 +83,7 @@
     <string name="data_privacy">Privacy policy</string>
     <string name="data_terms">Terms of use</string>
     <string name="data_delete_note">To delete your account, see the bottom of Settings.</string>
-    <string name="consent_text">Serelina stores health data: feeds, sleep, medicines, temperature… Without your consent, it can’t work.</string>
+    <string name="consent_text">Serelina stores your health data and your children’s: feeds, sleep, medicines, contractions, temperature… Without your consent, it can’t work.</string>
     <string name="consent_withdraw_text">Withdrawing it means deleting your account. The next page shows what will be deleted and asks for your password.</string>
     <string name="consent_withdraw">Continue to account deletion</string>
     <!-- Exporter le foyer (H6.8). -->
