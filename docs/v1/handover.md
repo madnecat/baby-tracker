@@ -6,9 +6,9 @@ Ce fichier dit où on en est, quoi lire et quels pièges éviter. **Il doit rest
 
 - **0.20** : en service sur le VPS (Docker Compose). Ne jamais y toucher.
 - **API de la v1.0** : finie (lots 0, 1 et 2) et en ligne en k3s à côté de la 0.20. Aucune famille n'est migrée.
-- **Apps** (`serelina/clients/`, version 0.33.0) : le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206), l'onglet Journal (C-207), l'ouverture et le passage nuit / jour (C-219), l'onglet Tendances et la croissance (C-208), le Foyer et le congélateur (C-209), les Réglages (C-210), les Contractions (C-211), les liens d'e-mail et d'invitation qui ouvrent l'app (C-215), le minuteur sur l'écran verrouillé (C-212). Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
+- **Apps** (`serelina/clients/`, version 0.34.0) : le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206), l'onglet Journal (C-207), l'ouverture et le passage nuit / jour (C-219), l'onglet Tendances et la croissance (C-208), le Foyer et le congélateur (C-209), les Réglages (C-210), les Contractions (C-211), les liens d'e-mail et d'invitation qui ouvrent l'app (C-215), le minuteur sur l'écran verrouillé (C-212). Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
 - **TestFlight** (P-25) : `clients/ios/testflight.sh` (`serelina/README.md`). `--envoyer` : accord de Thomas d'abord.
-- **En ligne** : l'API 0.31.0 et le site des liens (C-215). B-118 (e-mails) : à déployer.
+- **En ligne** : l'API 0.33.0 et le site des liens (C-215). Pages légales (P-14) : à déployer.
 - **Prochaine carte** : au choix de Thomas, C-213 (Langues), C-214 (Stores) ou C-217 (Écrans d'administration). Une carte à la fois.
 
 ## Quoi lire
@@ -79,6 +79,7 @@ Le code commun est dans `serelina/clients/ui`. Lancer les apps, foyer de démo :
 - **La CI joue tous les scénarios Postman à chaque PR du backend** : en local, lancer au plus les dossiers concernés.
 - **Migration de base** : elle doit rester compatible avec la version d'avant (`operations.md`, « Mettre à jour »).
 - **Où on travaille** : Claude code dans un clone cloud, pousse une branche et ouvre la PR. Le dépôt de Thomas est sur son Mac, dans `~/workspace/baby-tracker` ; il fait `git pull`. Pour compiler les apps dans le cloud : `bash serelina/tools/prepare-cloud.sh`. L'image Docker de l'API ne s'y construit pas : la CI la vérifie.
+- **Pages légales** (`serelina/deploy/k3s/base/site/*.html`) : une carte qui ajoute une donnée gardée, un prestataire ou une durée les met à jour, dans les deux langues, avec leur date.
 - **Dépôt public** : ni secret, ni adresse du serveur, ni faille non corrigée, ni donnée réelle.
 - **Le skill `deploy` du dépôt est périmé** : il vise encore le Pi. La v1.0 se déploie avec `operations.md`.
 
@@ -88,6 +89,7 @@ Les reports d'une carte d'écran sont dans `design/todo.md`. Ceux-ci n'ont pas d
 
 - **Supprimer la colonne `households.freezer_enabled`** par une migration : possible depuis que la 0.17.1 est en ligne, si aucun retour à une version d'avant n'est prévu (`base-de-donnees.md`, « Fait en B-119 »).
 - **PostgreSQL 19** : avant la première bascule d'une famille, si la 19.1 est sortie (`operations.md`, « Ce qui n'est pas fait ici »).
-- **Répétition à blanc de la migration** (`scripts/migrate-020.sh rehearse`) : jamais lancée sur le vrai VPS ; à refaire juste avant la première bascule.
+- **Répétition à blanc de la migration** (`scripts/migrate-020.sh rehearse`) : à refaire juste avant la première bascule.
 - **Avant d'arrêter la 0.20** : retirer `check_020` des scripts, sinon `deploy.sh` refuse de tourner (`operations.md`, « Arrêter la 0.20 »).
+- **Comptes inutilisés depuis deux ans** : la politique de confidentialité promet de les supprimer, après un e-mail. Rien ne le fait tout seul : une carte avant fin 2028.
 - **Version minimale des apps** : rien ne prévoit d'obliger une app trop ancienne à se mettre à jour. À décider avant la sortie.

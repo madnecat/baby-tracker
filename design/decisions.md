@@ -253,7 +253,7 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - (C-210) Un aidant n'a ni la personne affichée, ni la plage de nuit, le fuseau ou l'export. Planche H6.16.
 - (C-210, Thomas, 26 déc.) Licence du code : **AGPL version 3**, fichier `LICENSE` à la racine, pour les deux versions. Chacun peut lire et réutiliser le code ; qui publie sa version, ou la fait tourner en ligne, partage aussi son code. « Open source », sur Bienvenue et dans « À propos », est donc exact. Titulaire : le compte GitHub madnecat.
 - (C-210) L'adresse e-mail s'écrit sous « E-mail », pas à droite (H6.14) : une longue adresse n'y tiendrait pas. « Données et confidentialité » garde le titre court « Données » dans son écran.
-- (C-210) « Mentions légales » (H6.10) n'est pas affiché : la page n'existe pas encore (P-14).
+- (C-210) « Mentions légales » (H6.10) n'est pas affiché : reporté à P-20 (Peaufinage des écrans). La page existe depuis P-14 : `/conditions#mentions`.
 - (C-210) Changer de langue garde l'écran ouvert et ce qui est en cours.
 - (C-210, Thomas, 26 déc.) Pendant la plage de nuit, l'écran « Apparence » n'ajoute aucun message : la note « La nuit est à part » suffit.
 - (C-210) Le rendu de nuit à toute heure reste dans les versions de test, tout en bas des Réglages.

@@ -8,7 +8,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import io.ktor.http.Url
 
-/** Les pages que les cases de l'écran « Le compte » font lire. Elles restent à écrire (P-14). */
+/** Les pages que les cases de l'écran « Le compte » font lire (P-14) : `deploy/k3s/base/site`, qui choisit la langue du téléphone. */
 internal const val PRIVACY_URL = "https://serelina.candelaresi.fr/confidentialite"
 internal const val TERMS_URL = "https://serelina.candelaresi.fr/conditions"
 

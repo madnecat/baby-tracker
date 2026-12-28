@@ -29,20 +29,17 @@ Les détails relevés pendant les essais, à reprendre avant la sortie.
 - (C-207) un biberon, une couche, une température ou une prise de plus de 24 h ne peuvent pas s'ajouter : la roue de « Quand » s'arrête à 24 h, et « Ajouter après coup » ne dessine que des durées. À ouvrir si le besoin se confirme.
 - (C-211) une contraction oubliée ne peut pas s'ajouter après coup : la frise va par pas de 5 min, plus long qu'une contraction. À ouvrir si le besoin se confirme.
 - (C-210) à l'inscription depuis les États-Unis, le Liberia ou la Birmanie, choisir d'office les unités impériales. Pour l'instant, tout le monde commence en métrique.
+- (P-14) La case de l'accord santé, à l'inscription, ne parle que des enfants. L'app garde aussi des données de santé des parents (médicaments, contractions, allaitement) : écrire « de mon foyer » à la place de « de mes enfants », dans les deux langues.
+- (P-14) « Mentions légales » dans « À propos » (H6.10) : ouvrir `https://serelina.candelaresi.fr/conditions#mentions`.
+- (P-14) Ouvrir les pages légales dans la langue de l'app : ajouter `?lang=fr` ou `?lang=en` à leur adresse (`LegalLinks.kt`). Sans lui, c'est la langue du téléphone.
 
 #### P-26 (App Android : version à installer et premier essai)
 
 - (C-212) Le minuteur sur l'écran verrouillé n'a jamais tourné sur un téléphone Android : la question d'Android au premier minuteur, le chrono, les trois boutons app fermée, l'effacement d'une carte.
 
-#### P-14 (Politique de confidentialité)
-
-- (B-113) Y écrire aussi que les sauvegardes chiffrées gardent une copie des données supprimées, un an au plus.
-
-- (C-204) les pages `/confidentialite` et `/conditions`, ouvertes depuis « Le compte », n'existent pas encore. (C-210) « Données et confidentialité » les ouvre aussi.
-- (C-210) Mentions légales (qui édite l'app, qui l'héberge) : à écrire, et à ouvrir depuis « À propos ».
-
 #### C-214 (Stores)
 
+- (P-14) Adresses à donner aux stores : `/confidentialite` et `/conditions`. Pour le lien de suppression du compte exigé par Google : la partie « Supprimer votre compte » de `/confidentialite`.
 - (C-215) `assetlinks.json` (`serelina/deploy/k3s/base/site`) : y mettre l'empreinte SHA-256 de la clé de signature de Google Play, pas celle d'envoi. Sans elle, un lien n'ouvre pas l'app Android directement.
 - (C-210) Licence AGPL : vérifier avant la publication les conditions de réutilisation des tables de croissance de l'OMS, et celles du scanner de QR code de Google sur Android, qui n'est pas libre.
 - (C-204) badges App Store et Google Play, et liens légaux, au pied de la connexion en grand écran (H10.16) : pas affichés.
@@ -56,6 +53,7 @@ Les détails relevés pendant les essais, à reprendre avant la sortie.
 
 #### P-27 (Mettre l'app web en ligne)
 
+- (P-14) Garder `/confidentialite` et `/conditions` (`serelina/deploy/k3s/base/site`), en français et en anglais.
 - (C-204) Aperçu d'un lien d'invitation dans une messagerie (demande de Thomas du 23 déc.) : titre, courte description et image de la marque, par les balises Open Graph du HTML servi. Le même pour toutes les invitations : le jeton est derrière le `#`, le serveur ne le voit pas, donc ni nom ni enfant.
 - (C-215) Sur téléphone, un bouton « Ouvrir dans l'app » par `serelina://open/…` (iPhone) ; dans Safari, un lien https vers le même site resterait dans le navigateur.
 - (C-204) « Lien copié » s'affiche même si le navigateur a refusé la copie : ne le dire qu'après la réussite.
