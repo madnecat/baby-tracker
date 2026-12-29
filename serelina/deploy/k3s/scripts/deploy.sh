@@ -4,7 +4,7 @@
 #   scripts/deploy.sh <commit>    ce commit de main, sans toucher au clone
 #
 # Dans l'ordre, et on s'arrête à la première erreur :
-#   1. la 0.20 répond ; les Secrets existent ;
+#   1. la 0.20 répond ; les Secrets et le nom du représentant existent ;
 #   2. sauvegarde d'avant migration, avant de toucher à quoi que ce soit dans k3s (si elle échoue, rien
 #      ne continue) ; au premier déploiement, la base est d'abord créée ;
 #   3. la base et la configuration sont à jour, l'API garde son image actuelle ;
@@ -41,6 +41,7 @@ ok "manifestes pris dans le commit $commit"
 "$KUBECTL" apply -f "$MANIFESTS/base/namespace.yaml" >/dev/null
 require_secrets
 ok "Secrets présents"
+require_representative
 
 if [ -n "$api_now" ]; then
   step "2. Sauvegarde d'avant migration (rien n'a encore changé dans k3s)"

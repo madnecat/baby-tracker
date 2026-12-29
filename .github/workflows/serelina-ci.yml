@@ -93,7 +93,8 @@ jobs:
         run: cmp backend/persistence/src/main/resources/db/bootstrap/01-roles.sql deploy/k3s/base/postgres/01-roles.sql
       - name: Manifestes k3s et scripts d'exploitation (B-116)
         run: |
-          kubectl kustomize deploy/k3s/base > /dev/null
+          # La marque remplacée au déploiement doit rester entière dans le YAML, une fois par langue.
+          test "$(kubectl kustomize deploy/k3s/base | grep -o '@@REPRESENTATIVE@@' | wc -l)" = 2
           shellcheck -x -S warning deploy/k3s/scripts/*.sh deploy/backup/*.sh ../.github/scripts/site-test.sh
       - name: Le site des liens répond comme Apple et Google l'attendent (C-215)
         run: ../.github/scripts/site-test.sh

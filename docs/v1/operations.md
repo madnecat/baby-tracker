@@ -196,6 +196,14 @@ Il crée cinq Secrets dans k3s, et n'écrit rien sur le disque :
 
 Dans les options, `trustedProxies` vaut `["10.42."]` (le réseau des pods de k3s) : l'API croit l'en-tête `CF-Connecting-IP` du tunnel, et compte les tentatives de connexion par vraie adresse. Seul le tunnel peut joindre l'API (`network-policies.yaml`), donc personne d'autre ne peut se faire passer pour lui.
 
+**Le représentant dans l'Union européenne** : la politique de confidentialité donne son nom (article 27 du RGPD), qui n'est pas dans le dépôt. Le poser une fois sur le VPS, avant le déploiement de la 0.38.0 :
+
+```sh
+read -rp 'Nom : ' NOM && kubectl -n serelina create configmap serelina-representative --from-literal=name="$NOM"
+```
+
+`deploy.sh` l'écrit dans la page, et s'arrête avant de changer quoi que ce soit s'il manque. Pour le changer : `kubectl -n serelina delete configmap serelina-representative`, la même commande, puis `scripts/deploy.sh`. L'adresse `representant-ue@candelaresi.fr` est une redirection chez OVH.
+
 ### 6. Le premier déploiement
 
 ```sh
@@ -274,7 +282,7 @@ Pour déployer un commit précis : `scripts/deploy.sh <commit complet>`. Prendre
 
 | Étape | Ce qui se passe | Si ça échoue |
 |---|---|---|
-| 1 | la 0.20 répond ; les images du commit existent dans GHCR ; les manifestes sont pris dans le commit ; les Secrets existent | rien n'est fait |
+| 1 | la 0.20 répond ; les images du commit existent dans GHCR ; les manifestes sont pris dans le commit ; les Secrets et le nom du représentant existent | rien n'est fait |
 | 2 | sauvegarde d'avant migration (`serelina-backup-pre-migration-…`), **avant de toucher à quoi que ce soit dans k3s** | rien n'a changé |
 | 3 | la base et la configuration sont mises à jour ; **l'API garde son image** | pas de migration, l'API n'a pas changé |
 | 4 | le Job `serelina-migrate` joue les migrations avec le compte propriétaire | l'API tourne toujours avec l'ancienne image : voir « Si une migration échoue » |
