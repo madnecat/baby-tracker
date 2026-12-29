@@ -164,7 +164,7 @@ Tout à **No** ou **None**, sauf :
 
 | Question | Réponse | Pourquoi |
 |---|---|---|
-| Medical or Treatment Information | **Infrequent** | la prochaine heure possible d'un médicament et le repère affiché en cas de fièvre. « None » se discuterait |
+| Medical or Treatment Information | **Infrequent** | la prochaine heure possible d'un médicament, et l'avertissement quand une dose est notée trop tôt : calculés d'après ce que le parent a tapé, mais Apple cite « medication guidance ». « None » se discuterait |
 | Age Categories and Override | **Override to Higher Age Rating : 16+** | obligatoire : nos conditions demandent 16 ans, et [Apple exige](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating/) une note au moins égale |
 
 À ne pas cocher : **Made for Kids** (l'app s'adresse aux adultes, et ce choix est définitif), **Parental Controls** (l'app ne limite rien pour un enfant), **User-Generated Content** et **Messaging and Chat** (les saisies ne sortent pas du foyer).
