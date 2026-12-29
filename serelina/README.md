@@ -106,12 +106,15 @@ En debug, l'identifiant des apps finit par `.dev`.
 
 ```sh
 clients/ios/testflight.sh             # construit la version Release et la vérifie (équipe, liens, minuteur), n'envoie rien
-clients/ios/testflight.sh --envoyer   # l'envoie à Apple
+clients/ios/testflight.sh --envoyer   # l'envoie à Apple, pour les testeurs internes
+clients/ios/testflight.sh --app-store # l'envoie à Apple, pour l'App Store
 ```
 
-Xcode choisit le numéro de build. Une version envoyée ainsi va aux testeurs internes seulement et s'arrête au bout de 90 jours : en envoyer une autre avant.
+Xcode choisit le numéro de build. Une version envoyée par `--envoyer` va aux testeurs internes seulement (Apple ne la laisse pas partir sur l'App Store) et s'arrête au bout de 90 jours : en envoyer une autre avant.
 
 **Les images des stores** : `./gradlew :clients:ui:storeImages`, puis `clients/ui/build/stores` ([docs/v1/stores.md](../docs/v1/stores.md)).
+
+**Le compte de démonstration du relecteur d'Apple** : `python3 tools/demo-apple` le crée, puis le remet à neuf avant chaque envoi ([docs/v1/stores.md](../docs/v1/stores.md)).
 
 **La page de démonstration du design system** : dans une version de test (debug, ou le web sur localhost), appui long sur le logo de l'écran de bienvenue. Sa première ligne, « Onglets, retour et panneau », ouvre les onglets avec des données d'exemple (parent ou aidant, jour, matin ou nuit, minuteurs) ; « Clair », « Sombre » et « Nuit » s'appliquent aussi aux vrais écrans une fois la page fermée. Pour ouvrir le foyer de démo, passer par « Se connecter ».
 

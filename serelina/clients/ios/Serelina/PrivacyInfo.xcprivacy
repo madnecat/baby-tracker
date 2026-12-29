@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Ce que l'app déclare à Apple. Sans les raisons d'API, App Store Connect refuse l'envoi. À relire avec la fiche
-     « Confidentialité de l'app » avant l'App Store. -->
+<!-- Ce que l'app déclare à Apple. Sans les raisons d'API, App Store Connect refuse l'envoi. Les mêmes types
+     de données que les réponses de docs/v1/fiche-app-store.md : les changer ensemble. -->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>
@@ -26,6 +26,19 @@
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeName</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- Le numéro du compte, que le serveur garde aussi dans ses journaux. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeUserID</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
 			<true/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>
