@@ -86,6 +86,26 @@ kotlin {
     }
 }
 
+// Les images des stores (docs/v1/stores.md) : dessinées à la demande, jamais avec les tests.
+val storeImages = "**/ui/stores/**"
+tasks.named<Test>("jvmTest") { exclude(storeImages) }
+tasks.register<Test>("storeImages") {
+    description = "Dessine les images de l'App Store et de Google Play dans build/stores."
+    val tests = tasks.named<Test>("jvmTest").get()
+    testClassesDirs = tests.testClassesDirs
+    classpath = tests.classpath
+    include(storeImages)
+    // Une langue par processus.
+    maxParallelForks = 2
+    val folder = layout.buildDirectory.dir("stores")
+    val svg = rootProject.layout.projectDirectory.dir("../design/assets/svg")
+    inputs.dir(svg)
+    outputs.dir(folder)
+    doFirst { folder.get().asFile.deleteRecursively() }
+    systemProperty("serelina.stores.folder", folder.get().asFile.path)
+    systemProperty("serelina.stores.svg", svg.asFile.path)
+}
+
 compose.resources {
     packageOfResClass = "fr.candelaresi.serelina.ui.resources"
 }

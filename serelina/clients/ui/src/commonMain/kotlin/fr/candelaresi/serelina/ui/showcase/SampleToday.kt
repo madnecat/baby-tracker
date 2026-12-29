@@ -214,5 +214,10 @@ internal fun sampleEvent(id: String, personId: String, type: String, start: Inst
 
 private val Names = listOf(MedicationNameResponse("paracetamol", "Paracétamol", "paracetamol"), MedicationNameResponse("iron", "Fer", "iron"))
 private val Freezer = FreezerSummary(bagCount = 7, totalMl = 820, expiringSoonCount = 3)
-private val Bags = listOf(12 to "2025-12-04", 9 to "2025-12-06", 14 to "2025-12-07")
-    .map { (reference, day) -> FreezerBagResponse("$reference", reference, 120, "2025-06-04", day, "frozen") }
+
+/** Les plus urgentes de [SampleFreezer]. */
+private val Bags = listOf(
+    FreezerBagResponse("3", 3, 100, "2025-08-02", "2025-12-02", "frozen"),
+    FreezerBagResponse("4", 4, 90, "2025-08-04", "2025-12-04", "frozen"),
+    FreezerBagResponse("5", 5, 120, "2025-08-06", "2025-12-06", "frozen"),
+)

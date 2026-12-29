@@ -95,6 +95,6 @@ private class SampleJournalDay(private val personId: String, private val date: L
         val end = start + length.minutes
         if (start > now) return null
         return sampleEvent("$date-${kind.code}-$hour", personId, kind.code, start, end.takeIf { it <= now }, medicationId, buildJsonObject(details))
-            .copy(enteredBy = if ((hour + date.day) % 2 == 0) "thomas" else "mom", createdAt = "${minOf(end, now)}")
+            .copy(enteredBy = if ((hour + date.day) % 2 == 0) FIRST_PARENT else SECOND_PARENT, createdAt = "${minOf(end, now)}")
     }
 }

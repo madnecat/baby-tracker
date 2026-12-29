@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Ce que l'app déclare à Apple. Sans les raisons d'API, App Store Connect refuse l'envoi. À relire avec la fiche
-     « Confidentialité de l'app » avant l'App Store (C-214). -->
+     « Confidentialité de l'app » avant l'App Store. -->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>

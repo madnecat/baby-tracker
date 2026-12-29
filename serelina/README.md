@@ -111,6 +111,8 @@ clients/ios/testflight.sh --envoyer   # l'envoie à Apple
 
 Xcode choisit le numéro de build. Une version envoyée ainsi va aux testeurs internes seulement et s'arrête au bout de 90 jours : en envoyer une autre avant.
 
+**Les images des stores** : `./gradlew :clients:ui:storeImages`, puis `clients/ui/build/stores` ([docs/v1/stores.md](../docs/v1/stores.md)).
+
 **La page de démonstration du design system** : dans une version de test (debug, ou le web sur localhost), appui long sur le logo de l'écran de bienvenue. Sa première ligne, « Onglets, retour et panneau », ouvre les onglets avec des données d'exemple (parent ou aidant, jour, matin ou nuit, minuteurs) ; « Clair », « Sombre » et « Nuit » s'appliquent aussi aux vrais écrans une fois la page fermée. Pour ouvrir le foyer de démo, passer par « Se connecter ».
 
 **Le build du web échoue sur `kotlinWasmStoreYarnLock`** : les versions des paquets npm ont changé. `./gradlew kotlinWasmUpgradeYarnLock` réécrit `kotlin-js-store/wasm/yarn.lock`, à commiter avec le changement qui en est la cause.

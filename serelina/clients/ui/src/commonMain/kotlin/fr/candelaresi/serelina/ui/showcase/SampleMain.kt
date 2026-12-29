@@ -9,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.ui.main.MainActions
 import fr.candelaresi.serelina.ui.main.MainData
 import fr.candelaresi.serelina.ui.main.MainScreen
@@ -32,25 +31,9 @@ import fr.candelaresi.serelina.ui.welcome.LanguageChoice
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** Ce compte : Thomas, dans un foyer d'exemple. */
-private const val ME = "thomas"
-private const val CAREGIVER = "Nounou"
-
-private val ChildFeatures = listOf("breastfeeding", "bottle", "diapers", "sleep", "outings", "tummy_time", "medication_temperature", "growth")
-
-private val Lea = MePerson("lea", "child", "Léa", "female", birthDate = "2025-09-14", features = ChildFeatures)
-private val Tom = MePerson("tom", "child", "Tom", "male", birthDate = "2023-03-02", features = ChildFeatures + "night_and_naps")
-private val Charlie = MePerson("charlie", "child", "Charlie", "unspecified", birthDate = "2025-10-20", features = ChildFeatures)
-private val Expected = MePerson("expected", "child", dueDate = "2026-01-14", features = emptyList())
-private val Thomas = MePerson(ME, "adult", "Thomas", accountId = ME, features = listOf("medication_temperature"))
-private val Mom = MePerson("mom", "adult", "Maman", accountId = "mom", features = listOf("medication_temperature", "contractions"))
-
-/** Qui a noté, par compte. */
-private val Authors = mapOf(ME to "Thomas", "mom" to "Maman")
-
 /**
  * Les onglets avec des données d'exemple, depuis la page de démonstration : chaque cas des planches se choisit dans les
- * Réglages. Rien ne part au serveur, mais les minuteurs répondent.
+ * Réglages. Rien ne part au serveur, mais les minuteurs répondent. [family], [start] : le foyer et le cas du départ.
  */
 @Composable
 internal fun SampleMain(
@@ -58,17 +41,19 @@ internal fun SampleMain(
     onMode: (ThemeMode) -> Unit,
     onNight: (Boolean) -> Unit = {},
     language: LanguageChoice = LanguageChoice(AppLanguage.of(currentLanguage())) {},
+    family: SampleFamily = DemoFamily,
+    start: SampleCase = SampleCase(),
     onQuit: () -> Unit,
 ) {
     val navigator = rememberNavigator()
-    var case by remember { mutableStateOf(SampleCase()) }
-    var momentIndex by rememberSaveable { mutableIntStateOf(0) }
-    var personId by rememberSaveable { mutableStateOf(Lea.id) }
+    var case by remember { mutableStateOf(start) }
+    var momentIndex by rememberSaveable { mutableIntStateOf(start.moment.ordinal) }
+    var personId by rememberSaveable { mutableStateOf(family.persons.first().id) }
     val moment = SampleMoment.entries[momentIndex]
     val clock = remember(moment) { clockAt(moment) }
-    val persons = remember { SamplePersons(listOf(Lea, Tom, Charlie, Expected, Thomas, Mom)) }
+    val persons = remember { SamplePersons(family.persons) }
     val (children, parents) = persons.all.partition { it.isChild }
-    val people = People(children, if (case.caregiver) emptyList() else parents, ME, CAREGIVER.takeIf { case.caregiver })
+    val people = People(children, if (case.caregiver) emptyList() else parents, family.me, family.caregiver.takeIf { case.caregiver })
     val person = people.shown(personId)
     val noted = people.all.find { it.id == navigator.notedPersonId } ?: person
     val contractions = remember(clock) { SampleContractions(clock) }
@@ -77,11 +62,11 @@ internal fun SampleMain(
     val notedToday = remember(case, noted, person, clock) {
         if (noted == person) today else sampleToday(noted, case.copy(moment = moment, timers = emptyList()), clock.now(), contractions)
     }
-    val household = remember(clock) { SampleHousehold(persons, ME, clock) }
+    val household = remember(clock) { SampleHousehold(persons, family, clock) }
     val freezer = remember(clock, case.emptyFreezer) { SampleFreezer(clock, case.emptyFreezer) }
     val log = rememberSampleLog(noted, TodayState(notedToday), clock, freezer, contractions::start) { case = case.copy(timers = case.timers + it) }
 
-    val journal = remember(person.id, clock) { SampleJournal(person, clock, Authors, contractions.takeIf { person.followsContractions }) }
+    val journal = remember(person.id, clock) { SampleJournal(person, clock, family.authors, contractions.takeIf { person.followsContractions }) }
     val trends = remember(person.id, clock) { SampleTrends(person, clock) }
     val growth = remember(noted.id, trends) { if (noted.id == person.id) trends.session.growth else SampleGrowth(noted, clock).session }
     val currentCase by rememberUpdatedState(case)

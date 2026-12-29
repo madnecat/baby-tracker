@@ -9,7 +9,7 @@ Ce fichier dit où on en est, quoi lire et quels pièges éviter. **Il doit rest
 - **Apps** (`serelina/clients/`, version 0.36.0) : le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206), l'onglet Journal (C-207), l'ouverture et le passage nuit / jour (C-219), l'onglet Tendances et la croissance (C-208), le Foyer et le congélateur (C-209), les Réglages (C-210), les Contractions (C-211), les liens d'e-mail et d'invitation qui ouvrent l'app (C-215), le minuteur sur l'écran verrouillé (C-212). Essayées sur iPhone, jamais sur Android.
 - **TestFlight** (P-25) : `clients/ios/testflight.sh` (`serelina/README.md`). `--envoyer` : accord de Thomas d'abord.
 - **En ligne** : l'API 0.34.1, le site des liens (C-215) et les pages légales (P-14). Depuis la 0.35.0, créer un compte demande une app 0.35.0 ou plus.
-- **Prochaine carte** : au choix de Thomas, C-213 (Langues), C-214 (Stores) ou C-217 (Écrans d'administration).
+- **Prochaine carte** : au choix de Thomas, C-213 (Langues) ou C-217 (Écrans d'administration).
 
 ## Quoi lire
 
@@ -46,7 +46,7 @@ section docs/v1/api.md "Compte et connexion"
 | les e-mails, les logs | `emails.md`, `logs.md` |
 | l'ordre des cartes | `plan.md` : « Les jalons » |
 | C-213 (Langues) | `backlog.md`, section de la carte |
-| C-214 (Stores : assets et publication) | `plan.md` : « Cartes à ajouter », « Étapes finales ». L'identifiant d'app est définitif : `fr.candelaresi.serelina` (HB-002) |
+| les images des stores, la publication | `stores.md` : `./gradlew :clients:ui:storeImages` les redessine. L'identifiant d'app est définitif : `fr.candelaresi.serelina` (HB-002) |
 | les liens d'app | `emails.md`, « Les liens d'app » ; `operations.md`, « 3. Le tunnel » |
 
 ## Écrire un écran
