@@ -10,6 +10,7 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.install
 import io.ktor.server.plugins.BadRequestException
+import io.ktor.server.plugins.CannotTransformContentToTypeException
 import io.ktor.server.plugins.PayloadTooLargeException
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.respond
@@ -24,6 +25,12 @@ fun Application.installErrorHandling() {
             call.respondError(e.code, e.message, e.field)
         }
         exception<PayloadTooLargeException> { call, _ -> call.respondTooLarge() }
+        // Corps absent, `Content-Type` manquant ou autre que JSON : une requête mal formée, pas une erreur du
+        // serveur. Sans ça, elle tombait dans le `Throwable` plus bas (`500` + pile en ERROR à chaque appel, même
+        // sans compte sur `login` : un inconnu remplissait les logs d'erreurs), P-15.
+        exception<CannotTransformContentToTypeException> { call, _ ->
+            call.respondError(ErrorCode.VALIDATION_FAILED, "Request is malformed")
+        }
         exception<BadRequestException> { call, e ->
             // Un corps trop gros, sans taille annoncée, arrive parfois emballé dans cette erreur-ci par Ktor.
             if (generateSequence(e.cause) { it.cause }.any { it is PayloadTooLargeException }) return@exception call.respondTooLarge()
