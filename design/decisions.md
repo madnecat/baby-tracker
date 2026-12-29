@@ -143,7 +143,7 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - (C-206) « Noter » : choisir une autre personne dans la feuille ne change pas la personne affichée dessous, sauf si on lance un minuteur pour elle (sa carte est sur son Aujourd'hui). La tuile « Plus… » de H2.1 n'est pas faite : elle ne menait à rien.
 - (C-206) Un minuteur déjà en cours : sa tuile dit « en cours » et y mène. Avec deux minuteurs, la feuille l'explique et propose « Voir les minuteurs », au lieu d'un refus.
 - (C-206) Sortie et Temps sur le ventre : même feuille que Sommeil. La tuile Contraction n'ouvre pas de feuille : la contraction commence à l'appui, et l'app montre Aujourd'hui de cette personne, avec « Terminée » (C-211, essai de Thomas du 26 déc.).
-- (P-20, essai de Thomas du 23 déc.) La roue : une valeur grandit et fonce peu à peu en arrivant au milieu, au lieu de changer d'un coup ; lancée, elle ralentit et se pose plus doucement. Pour toutes les roues.
+- (P-20, essai de Thomas du 23 déc.) La roue : une valeur grandit et se détache peu à peu en arrivant au milieu, au lieu de changer d'un coup ; lancée, elle ralentit et se pose plus doucement. Pour toutes les roues.
 - (C-206) Points de départ sans saisie d'avant : 100 ml pour un biberon, 37,0 °C pour une température. « Quand » : à l'instant, il y a 10 min, il y a 30 min, ou une roue sur 24 h par pas de 5 min.
 - (C-206) La quantité se tape aussi au clavier en touchant le nombre (souligné de points), en plus de − / +. Un nombre trop grand ne se tape pas ; un nombre vide bloque « Enregistrer ».
 - (C-206) Un nom suggéré tapé sous « Autre… » (« paracetamol ») ouvre la fiche existante, ou crée la fiche suggérée : jamais deux fiches pour un même médicament.
@@ -226,7 +226,7 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - (C-204) Changer de rôle refait l'invitation et annule la précédente, sauf si elle a déjà été partagée. « Passer » devient « Terminer » après un partage.
 - (C-204) États ajoutés sur le modèle des planches : ouverture, serveur injoignable, lien de confirmation expiré, invitation expirée ou annulée, déjà membre du foyer, déjà dans un autre foyer, compte bloqué, trop d'essais.
 - (P-20, Thomas, 27 déc.) Bienvenue : une seule phrase sous la marque, « Le carnet calme des premiers mois. ». « Gratuit, open source, sans pub » n'y est plus : c'était trop lourd.
-- (P-20, Thomas, 29 déc.) Un écran ouvert par un lien d'e-mail a toujours « Retour » : vers l'écran d'avant, donc Bienvenue, ou l'app si l'on est connecté. « Mot de passe modifié » (H7.14) garde son seul bouton : c'est la fin du parcours.
+- (P-20, Thomas, 29 déc.) Un écran ouvert par un lien d'e-mail a toujours « Retour » : vers l'écran d'avant ; si l'app vient de s'ouvrir, Bienvenue, ou l'app si l'on est connecté. Pendant l'envoi du nouveau mot de passe, il attend la réponse : le serveur l'a peut-être déjà changé. « Mot de passe modifié » (H7.14) garde son seul bouton : c'est la fin du parcours.
 - (P-16) Le lien de confirmation (H7.2 bis) demande le mot de passe de l'inscription quand l'app ne l'a plus : fermée entre-temps, ou autre appareil. Sur le modèle de H7.2 bis et H7.9, pas de planche.
 - (C-204) Mot de passe affiché : l'icône devient un œil barré, « Masquer le mot de passe » (absent des planches, accord de Thomas du 23 déc.).
 - (C-204) La marque est à la même place à l'ouverture et sur Bienvenue : elle ne saute pas de l'une à l'autre.
@@ -256,11 +256,11 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - (C-210, Thomas, 25 déc.) « À propos » finit par la version de l'app et celle du serveur ; sans réseau, celle de l'app seule.
 - (C-210) L'avertissement médical anglais dit « the emergency services », pas « 15 » : le numéro dépend du pays.
 - (C-210) Un aidant n'a ni la personne affichée, ni la plage de nuit, le fuseau ou l'export. Planche H6.16.
-- (C-210, Thomas, 26 déc.) Licence du code : **AGPL version 3**, fichier `LICENSE` à la racine, pour les deux versions. Chacun peut lire et réutiliser le code ; qui publie sa version, ou la fait tourner en ligne, partage aussi son code. « Open source », sur Bienvenue et dans « À propos », est donc exact. Titulaire : le compte GitHub madnecat.
+- (C-210, Thomas, 26 déc.) Licence du code : **AGPL version 3**, fichier `LICENSE` à la racine, pour les deux versions. Chacun peut lire et réutiliser le code ; qui publie sa version, ou la fait tourner en ligne, partage aussi son code. « Open source », dans « À propos », est donc exact. Titulaire : le compte GitHub madnecat.
 - (C-210) L'adresse e-mail s'écrit sous « E-mail », pas à droite (H6.14) : une longue adresse n'y tiendrait pas. « Données et confidentialité » garde le titre court « Données » dans son écran.
 - (P-20) « Mentions légales » (H6.10) ouvre la partie du même nom des conditions, sur le site.
 - (P-20) Les pages légales s'ouvrent dans la langue de l'app, pas dans celle du téléphone.
-- (P-20) Un compte créé sur un appareil réglé aux États-Unis, au Liberia ou en Birmanie commence en unités impériales ; partout ailleurs, Royaume-Uni compris, en métrique. Sur le web, toujours en métrique : le navigateur ne dit pas le pays.
+- (P-20) Un compte créé sur un appareil réglé aux États-Unis, au Liberia ou en Birmanie commence en unités impériales ; partout ailleurs, Royaume-Uni compris, en métrique. Sur le web, toujours en métrique : le navigateur ne dit pas le pays. Limites acceptées : un Android réglé en « English (United States) » passe pour américain ; un compte confirmé par « Mot de passe oublié » reste en métrique.
 - (C-210) Changer de langue garde l'écran ouvert et ce qui est en cours.
 - (C-210, Thomas, 26 déc.) Pendant la plage de nuit, l'écran « Apparence » n'ajoute aucun message : la note « La nuit est à part » suffit.
 - (C-210) Le rendu de nuit à toute heure reste dans les versions de test, tout en bas des Réglages.

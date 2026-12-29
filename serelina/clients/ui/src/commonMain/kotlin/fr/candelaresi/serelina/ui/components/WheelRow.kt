@@ -17,19 +17,16 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.tabular
 import kotlinx.coroutines.launch
-
-/** Entre la valeur et son unité, comme [ValueWithUnit]. */
-private val UnitGap = 6.dp
 
 /**
  * Une valeur de la roue : grande et en gras au milieu, avec [unit] ; plus petite et plus pâle en s'éloignant.
@@ -62,10 +59,13 @@ private fun rememberWheelText(value: String, unit: String?, large: Boolean): Whe
     val type = Serelina.type
     val colors = Serelina.colors
     val chosen = if (large) type.wheelValue else type.figure
-    val sizes = if (large) WheelSizes(chosen.fontSize.value, near = 20f, far = 17f) else WheelSizes(chosen.fontSize.value, near = 17f, far = 15f)
-    val neighbour = type.body.copy(fontSize = sizes.near.sp).tabular()
+    val near = if (large) 20.sp else 17.sp
+    val far = if (large) 17.sp else 15.sp
+    // En pixels : Android agrandit moins les grands textes que les petits.
+    val sizes = with(LocalDensity.current) { WheelSizes(chosen.fontSize.toPx(), near.toPx(), far.toPx()) }
+    val neighbour = type.body.copy(fontSize = near).tabular()
     val unitStyle = (if (large) type.title else type.body).copy(fontWeight = type.body.fontWeight)
-    return remember(measurer, value, unit, chosen, neighbour, unitStyle, colors) {
+    return remember(measurer, value, unit, chosen, neighbour, unitStyle, sizes, colors) {
         WheelText(
             sizes,
             chosen = measurer.measure(value, chosen, softWrap = false, maxLines = 1),
@@ -76,8 +76,8 @@ private fun rememberWheelText(value: String, unit: String?, large: Boolean): Whe
     }
 }
 
-/** Les tailles d'écriture d'une valeur choisie, d'une voisine, et des suivantes. */
-private class WheelSizes(val chosen: Float, val near: Float, val far: Float) {
+/** Les tailles d'écriture, en pixels, d'une valeur choisie, d'une voisine, et des suivantes. */
+private data class WheelSizes(val chosen: Float, val near: Float, val far: Float) {
     fun at(distance: Float) = if (distance < 1) lerp(chosen, near, distance) else lerp(near, far, (distance - 1).coerceAtMost(1f))
 }
 

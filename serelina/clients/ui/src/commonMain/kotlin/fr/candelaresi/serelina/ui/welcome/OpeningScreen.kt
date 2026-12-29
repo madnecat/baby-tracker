@@ -72,8 +72,8 @@ internal fun OpeningScreen(
             mark = {
                 mark()
                 Box(contentAlignment = Alignment.TopCenter) {
-                    // Invisibles, les phrases de Bienvenue tiennent leur place. L'échec s'y lit : le Sable du bas est trop clair.
-                    Promise(Modifier.alpha(0f).clearAndSetSemantics {})
+                    // Invisible, la phrase de Bienvenue tient sa place. L'échec s'y lit : le Sable du bas est trop clair.
+                    Promise(Modifier.heightIn(min = PromiseHeight).alpha(0f).clearAndSetSemantics {})
                     if (problem != null) Problem(problem) else if (reducedMotion) LateNote()
                 }
             },

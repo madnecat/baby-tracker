@@ -16,6 +16,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.ui.api.ApiResult
 import fr.candelaresi.serelina.ui.api.problem
@@ -43,6 +46,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun NewPasswordScreen(model: NewPasswordModel, onBack: () -> Unit, onChanged: () -> Unit, onNewLink: () -> Unit) {
     OnDone(model) { onChanged() }
+    // Revenir couperait l'appel, alors que le serveur a peut-être déjà changé le mot de passe.
+    NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None), isBackEnabled = model.sending) {}
     Crossfade(model.expired) { expired ->
         if (expired) LinkExpiredScreen(onBack, onNewLink) else NewPasswordForm(model, onBack)
     }
@@ -58,7 +63,7 @@ private fun NewPasswordForm(model: NewPasswordModel, onBack: () -> Unit) {
 
     FlowScreen(
         stringResource(Res.string.new_password_title),
-        onBack,
+        { if (!model.sending) onBack() },
         footer = {
             when {
                 email != null -> PrimaryButton(
