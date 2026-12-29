@@ -2,6 +2,7 @@ package fr.candelaresi.serelina.app.export
 
 import fr.candelaresi.serelina.app.LogCapture
 import fr.candelaresi.serelina.app.account.updateMe
+import fr.candelaresi.serelina.app.auth.CONSENT_VERSION
 import fr.candelaresi.serelina.app.auth.authClient
 import fr.candelaresi.serelina.app.auth.errorCode
 import fr.candelaresi.serelina.app.auth.withBearer
@@ -78,6 +79,7 @@ class ExportTest {
             val data = client.exportOf(alix)
             assertEquals(1, data.formatVersion)
             assertEquals("Alix", data.account.displayName)
+            assertEquals(CONSENT_VERSION, data.account.consentVersion)
             assertEquals(setOf("Alix", "Camille"), data.members.map { it.displayName }.toSet())
             assertEquals(setOf("Alix", "Camille", "Léa"), data.persons.map { it.displayName }.toSet())
             assertEquals(listOf("sleep", "medication", "temperature"), data.events.sortedBy { it.startedAt + it.type }.map { it.type })

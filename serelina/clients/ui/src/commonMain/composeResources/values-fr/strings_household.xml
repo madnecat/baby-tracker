@@ -37,7 +37,7 @@
     <!-- Supprimer un profil (H5.17), ou retirer celui d’un enfant à venir (H5.19). -->
     <string name="profile_remove_title">Supprimer le profil %1$s ?</string>
     <string name="profile_remove_text">Le profil et toutes ses données partent, pour tous les membres du foyer : saisies, mesures, médicaments. Sans retour possible.</string>
-    <string name="profile_remove_backups">Les sauvegardes chiffrées gardent une copie un an au plus.</string>
+    <string name="profile_remove_backups">Les sauvegardes chiffrées gardent une copie treize mois au plus.</string>
     <string name="profile_remove_agree">Supprimer le profil et ses données</string>
     <string name="profile_remove_confirm">Supprimer définitivement</string>
     <string name="profile_remove_expected_title">Retirer ce profil ?</string>

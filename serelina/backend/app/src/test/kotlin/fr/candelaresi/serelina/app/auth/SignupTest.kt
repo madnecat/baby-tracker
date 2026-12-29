@@ -90,6 +90,24 @@ class SignupTest {
     }
 
     @Test
+    fun `la version des textes acceptes est gardee, et vide pour une app qui ne l'envoie pas`() {
+        serelinaTest(testDeps()) {
+            val client = authClient()
+            val (recent, old) = uniqueEmail() to uniqueEmail()
+            assertEquals(202, client.signup(signupRequest(recent)).status.value)
+            assertEquals(202, client.signup(signupRequest(old).copy(consentVersion = null)).status.value)
+            assertEquals(listOf(CONSENT_VERSION, null), listOf(recent, old).map(::consentVersionOf))
+        }
+    }
+
+    private fun consentVersionOf(email: String): String? = TestPostgres.connect(TestPostgres.appSettings).use { conn ->
+        conn.prepareStatement("SELECT consent_version FROM accounts WHERE email = ?").use {
+            it.setString(1, email)
+            it.executeQuery().use { rs -> check(rs.next()); rs.getString(1) }
+        }
+    }
+
+    @Test
     fun `une adresse deja confirmee recoit vous avez deja un compte, et rien ne change`() {
         val mailbox = InMemoryEmailSender()
         val clock = TestClock()
@@ -207,6 +225,7 @@ class SignupTest {
                 ok.copy(email = "pas-une-adresse") to ErrorCode.VALIDATION_FAILED,
                 ok.copy(displayName = "  ") to ErrorCode.VALIDATION_FAILED,
                 ok.copy(language = "de") to ErrorCode.VALIDATION_FAILED,
+                ok.copy(consentVersion = "la dernière") to ErrorCode.VALIDATION_FAILED,
             )
             for ((request, code) in cases) assertEquals(code, client.signup(request).errorCode(), request.toString())
         }

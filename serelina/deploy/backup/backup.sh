@@ -127,13 +127,17 @@ dump_bytes="$(printf '%s' "$summary" | grep -o '"total_bytes_processed":[0-9]*' 
 
 # 3. L'historique gardé. Celles de la nuit, comme la 0.20 : 7 jours, 4 semaines, 12 mois. Celles d'avant
 #    migration et celles lancées à la main : les 10 dernières de chaque sorte (une sauvegarde à la main
-#    n'efface donc jamais celle de la nuit, ni la précédente faite à la main).
+#    n'efface donc jamais celle de la nuit, ni la précédente faite à la main). Puis, quelle que soit la sorte,
+#    rien de plus vieux que 360 jours, et rien d'inutilisé (sans --max-unused 0, restic garde des restes) : la politique de confidentialité le promet (treize mois, avec les 30 jours
+#    de la corbeille de Google Drive). L'an se compte depuis la sauvegarde qu'on vient de faire : si elles
+#    échouent toutes, les anciennes restent.
 step=forget
 if [ "$tag" = nightly ]; then
-  restic forget --retry-lock 10m --host serelina --tag nightly --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --prune --quiet
+  restic forget --retry-lock 10m --host serelina --tag nightly --keep-daily 7 --keep-weekly 4 --keep-monthly 12 --quiet
 else
-  restic forget --retry-lock 10m --host serelina --tag "$tag" --keep-last 10 --prune --quiet
+  restic forget --retry-lock 10m --host serelina --tag "$tag" --keep-last 10 --quiet
 fi
+restic forget --retry-lock 10m --host serelina --group-by host --keep-within 360d --prune --max-unused 0 --quiet
 
 # 4. La taille de toutes les sauvegardes gardées, telle qu'elle occupe Google Drive : c'est la « Taille des
 #    sauvegardes » de l'écran « Serveur ». Si restic ne sait pas la donner, la sauvegarde reste réussie, sans taille.

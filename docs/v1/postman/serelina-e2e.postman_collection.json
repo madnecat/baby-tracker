@@ -798,7 +798,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1415,7 +1415,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2196,7 +2196,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3285,7 +3285,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3349,7 +3349,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"de\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"de\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3413,7 +3413,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"pas-une-adresse\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"pas-une-adresse\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3476,7 +3476,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"court\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"court\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3539,7 +3539,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": false,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": false,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3601,7 +3601,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4141,7 +4141,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4364,7 +4364,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"{{displayName}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4473,7 +4473,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Un inconnu\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{newPassword}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Un inconnu\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{newPassword}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4806,7 +4806,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -5026,7 +5026,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6226,7 +6226,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6847,7 +6847,7 @@
             "description": "Répond toujours 202. Le jeton de l'invitation est gardé (haché) jusqu'à la confirmation de l'adresse.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"invitationToken\": \"{{inviteToken}}\"\n}",
+              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\",\n  \"invitationToken\": \"{{inviteToken}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7179,7 +7179,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -7399,7 +7399,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -8862,7 +8862,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -9082,7 +9082,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -11417,7 +11417,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -11637,7 +11637,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -13405,7 +13405,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -13625,7 +13625,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -15343,7 +15343,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -15563,7 +15563,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -17398,7 +17398,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -17618,7 +17618,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -19210,7 +19210,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -19430,7 +19430,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -21435,7 +21435,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -21655,7 +21655,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Sacha\",\n  \"email\": \"{{emailB}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -23193,7 +23193,7 @@
             "description": "Répond toujours 202.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true\n}",
+              "raw": "{\n  \"displayName\": \"Alix\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"language\": \"{{language}}\",\n  \"healthConsent\": true,\n  \"termsAccepted\": true,\n  \"consentVersion\": \"{{consentVersion}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -24936,6 +24936,11 @@
       "key": "timezone",
       "value": "Europe/Paris",
       "description": "Repli si l'environnement n'en donne pas."
+    },
+    {
+      "key": "consentVersion",
+      "value": "2027-01-01",
+      "description": "La version des textes acceptés (P-30). La toute première inscription ne l'envoie pas, comme une app d'avant la 0.38.0."
     }
   ]
 }

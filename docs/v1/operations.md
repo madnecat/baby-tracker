@@ -7,7 +7,7 @@
 ## En bref
 
 - La v1.0 tourne dans **k3s** sur le VPS, **à côté de la 0.20** qui reste en Docker Compose. Les deux ne partagent rien : ni conteneur, ni réseau, ni tunnel, ni données, ni sauvegardes.
-- **Rien ne se lance tout seul.** Thomas lance chaque étape en SSH, avec les scripts de `serelina/deploy/k3s/scripts/`. Chaque script vérifie que la 0.20 répond **avant et après** ce qu'il fait, et s'arrête à la première erreur.
+- **Rien ne se lance tout seul**, sauf la sauvegarde de la nuit et le renouvellement mensuel des journaux. Thomas lance chaque étape en SSH, avec les scripts de `serelina/deploy/k3s/scripts/`. Ceux qui déploient, restaurent ou migrent vérifient que la 0.20 répond **avant et après**, et s'arrête à la première erreur.
 - **Ce qui tourne** : PostgreSQL (une copie, son disque sur le VPS), l'API (deux copies), le site des liens d'app (C-215), le connecteur du tunnel Cloudflare `serelina`, et chaque nuit une sauvegarde.
 - **Mise à jour** : `scripts/deploy.sh`, sans rien d'autre, trouve la dernière version du serveur, fait une sauvegarde, joue les migrations, puis remplace les copies de l'API une par une, sans coupure.
 - **Secrets** : créés une fois sur le VPS par `scripts/create-secrets.sh`, jamais dans le dépôt.
@@ -244,6 +244,17 @@ Dans la zone DNS de `candelaresi.fr` (chez Cloudflare), pour le domaine d'expéd
 
 Vérifier en s'inscrivant avec une vraie adresse Gmail : l'e-mail de confirmation doit arriver en boîte de réception, et « Afficher l'original » doit dire `SPF: PASS`, `DKIM: PASS`, `DMARC: PASS`. Le lien de l'e-mail mène à `serelina.candelaresi.fr/verify-email` (`webOrigin`, `emails.md`) : il ouvre l'app (étape 3).
 
+### 9. Renouveler les journaux chaque mois
+
+k3s garde les journaux d'un conteneur tant qu'il n'est pas remplacé, et la politique de confidentialité promet 90 jours au plus (`logs.md`). Une seule fois, une fois la 0.38.0 déployée :
+
+```sh
+scripts/renew-logs.sh            # essai : remplace les conteneurs un par un, sans coupure
+scripts/renew-logs.sh schedule   # puis le 1er de chaque mois à 4 h 45, par la crontab ; le relancer ne crée pas de doublon
+```
+
+`crontab -l` montre la ligne. Le résultat du dernier passage est dans `~/renew-logs.log` ; personne n'est prévenu d'un échec. `scripts/status.sh` donne l'âge de chaque copie : plus de 31 jours pour l'API, le tunnel ou le site, et le passage du mois n'a pas eu lieu.
+
 ## Mettre à jour
 
 ```sh
@@ -327,7 +338,7 @@ Il demande de taper « restaurer », arrête l'API et la sauvegarde de la nuit, 
 
 - **Quand** : chaque nuit à 4 h 15 (heure de Paris, `backup.yaml` : hors de l'heure qui saute ou se répète au changement d'heure), et avant chaque migration.
 - **Comment** : restic lance `pg_dump` avec le compte `serelina_backup` (lecture seule, mais il voit tous les foyers : `BYPASSRLS`) et lit sa sortie, sans fichier en clair ; si `pg_dump` échoue, aucune sauvegarde tronquée n'est enregistrée. La copie est chiffré, puis copié par rclone dans Google Drive, dossier `serelina-backups`. Mêmes outils et mêmes versions que la 0.20, dépôt et mot de passe séparés.
-- **Ce qu'on garde** : 7 sauvegardes de nuit quotidiennes, 4 hebdomadaires, 12 mensuelles (comme la 0.20) ; les 10 dernières sauvegardes d'avant migration ; les 10 dernières lancées à la main.
+- **Ce qu'on garde** : 7 sauvegardes de nuit quotidiennes, 4 hebdomadaires, 12 mensuelles (comme la 0.20) ; les 10 dernières sauvegardes d'avant migration ; les 10 dernières lancées à la main. Rien de plus de 360 jours, quelle que soit la sorte (P-30) : avec les 30 jours de la corbeille de Google Drive, aucune sauvegarde ne dépasse treize mois, comme le dit la politique de confidentialité. Si elles échouent toutes, les anciennes restent : réparer vite.
 - **Ce qui est écrit** : une ligne dans `backup_runs` (type, début, fin, résultat `ok` ou `failed`, taille, espace libre du disque), que l'écran « Serveur » de l'administration (B-114) affiche en « Dernière sauvegarde », « Taille des sauvegardes » et « Espace disque libre ». La taille est celle de **toutes les sauvegardes gardées** dans Google Drive (`restic stats --mode raw-data`), pas celle de la dernière copie ; vide si la sauvegarde a échoué. Logs `backup.started`, `backup.succeeded` (avec la taille de la copie et celle du dépôt), `backup.failed` (avec l'étape), sans aucune donnée.
 - **Si elle échoue** (de nuit ou d'avant migration) : un e-mail « Serelina : la sauvegarde a échoué » part vers l'adresse d'alerte. Il dit laquelle (de la nuit, d'avant migration), ce qui a raté en clair (dépôt introuvable, copie de la base, effacement des anciennes sauvegardes), l'heure de début (heure de Paris) et la commande pour lire le log ; aucune donnée. Pas de nouvel essai automatique.
 - **Lancer une sauvegarde maintenant** : `scripts/backup-now.sh`.

@@ -1,5 +1,7 @@
 package fr.candelaresi.serelina.domain.account
 
+import java.time.LocalDate
+
 /**
  * Les règles d'un compte, à l'inscription (docs/v1/api.md, `POST /auth/signup`) et dans les Réglages ([ProfileChanges]).
  */
@@ -29,6 +31,9 @@ object AccountRules {
     fun isValidEmail(email: String): Boolean =
         email.length <= EMAIL_MAX && EMAIL.matches(email) && !email.startsWith('.') && !email.contains("..") &&
             !email.substringBefore('@').endsWith('.')
+
+    /** La version des textes acceptés : une date, `AAAA-MM-JJ` (P-30). L'app l'envoie, le serveur la garde sans la comparer. */
+    fun isConsentVersion(version: String): Boolean = version.length == 10 && runCatching { LocalDate.parse(version) }.isSuccess
 
     /** Le prénom tel qu'on le garde : sans espaces autour. */
     fun normalizeDisplayName(name: String): String = name.trim()

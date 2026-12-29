@@ -40,7 +40,7 @@
     <string name="feature_sleep">Sommeil</string>
     <string name="feature_medication">Médicaments et température</string>
     <string name="feature_outings">Sorties</string>
-    <string name="feature_growth">Croissance (OMS)</string>
+    <string name="feature_growth">Croissance</string>
     <string name="invite_intro">Chacun son compte, le même foyer.</string>
     <string name="invite_role">Rôle</string>
     <string name="invite_role_parent">Parent</string>

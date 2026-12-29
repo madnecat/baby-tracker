@@ -17,12 +17,22 @@ import org.jetbrains.compose.resources.stringResource
 /** Un travail d'autrui livré avec l'app. [file] : le texte de sa licence, dans `files/licences`. */
 private class ThirdParty(val name: String, val licence: String, val file: String)
 
-/** Leurs licences demandent toutes d'être lisibles dans l'app. Une bibliothèque ajoutée au build s'ajoute ici. */
+/**
+ * Leurs licences demandent toutes d'être lisibles dans l'app. Une bibliothèque ajoutée au build s'ajoute ici : la liste vaut
+ * pour toutes les apps (js-joda ne sert qu'au web, SLF4J qu'à Android). Skia dessine l'app sur iPhone et le web, avec des
+ * bibliothèques incluses dans son code. Le scanner de QR code d'Android est à Google, sous ses propres conditions.
+ */
 private val ThirdParties = listOf(
-    ThirdParty("Kotlin, Compose Multiplatform, AndroidX, Ktor, OkHttp", "Apache 2.0", "apache-2.txt"),
+    ThirdParty("Kotlin, Compose Multiplatform, AndroidX, Ktor, OkHttp, Okio, kaml", "Apache 2.0", "apache-2.txt"),
     ThirdParty("Inter", "SIL Open Font License 1.1", "inter-ofl.txt"),
     ThirdParty("Lucide", "ISC", "lucide-isc.txt"),
     ThirdParty("QRose", "MIT", "qrose-mit.txt"),
+    ThirdParty("Skia", "BSD", "skia-bsd.txt"),
+    ThirdParty("ICU", "Unicode", "icu-unicode.txt"),
+    ThirdParty("HarfBuzz, FreeType, Expat", "MIT, FreeType", "text-libraries.txt"),
+    ThirdParty("libjpeg-turbo, libpng, libwebp, zlib", "IJG, BSD, libpng, zlib", "image-libraries.txt"),
+    ThirdParty("js-joda", "BSD", "js-joda-bsd.txt"),
+    ThirdParty("SLF4J", "MIT", "slf4j-mit.txt"),
 )
 
 /** « Bibliothèques tierces », ouvert depuis « À propos ». Le texte d'une licence se déplie sur place. */

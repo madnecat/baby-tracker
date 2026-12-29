@@ -47,8 +47,8 @@ class SignupScreenTest {
         submit.assertIsNotEnabled()
         onNodeWithText("données de santé", substring = true).performScrollTo().performClick()
         submit.assertIsNotEnabled()
-        // Sur la case : au milieu de cette ligne courte, il y a le lien.
-        onNodeWithText("J’accepte les conditions", substring = true).performScrollTo().performTouchInput { click(centerLeft + Offset(20f, 0f)) }
+        // Sur la case : au milieu de cette ligne, il peut y avoir le lien.
+        onNodeWithText("j’accepte les conditions", substring = true).performScrollTo().performTouchInput { click(centerLeft + Offset(20f, 0f)) }
         submit.assertIsEnabled()
         Locale.setDefault(before)
     }

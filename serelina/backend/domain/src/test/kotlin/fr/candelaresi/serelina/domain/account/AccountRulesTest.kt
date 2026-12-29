@@ -39,6 +39,12 @@ class AccountRulesTest {
     }
 
     @Test
+    fun `la version des textes acceptes est une date`() {
+        assertTrue(AccountRules.isConsentVersion("2027-01-01"))
+        for (bad in listOf("", "1", "2027-13-01", "2027-02-31", "2027-1-1", "2027-01-01 ", "la dernière")) assertFalse(AccountRules.isConsentVersion(bad), bad)
+    }
+
+    @Test
     fun `une session n'est prolongee qu'une fois par heure au plus`() {
         val hour = 3_600_000L
         assertFalse(SessionRules.needsRefresh(lastUsedMillis = 0, nowMillis = hour - 1))

@@ -34,6 +34,8 @@ data class ExportedAccount(
     val units: String,
     val theme: String? = null,
     val healthConsentAt: String? = null,
+    /** La version des textes acceptés ; vide pour un compte d'avant la 0.38.0 ou repris de la 0.20. */
+    val consentVersion: String? = null,
 )
 
 @Serializable

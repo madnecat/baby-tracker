@@ -39,7 +39,8 @@ fun Route.authRoutes(signup: SignupService, sessions: SessionService, me: MeServ
         summary = "Create an account"
         description = "Public. Always answers 202, whether the address already has an account or not. " +
             "Sends the verification e-mail (24 h), or « you already have an account » to a verified address. " +
-            "language: fr or en. password: 12 to 1024 characters. healthConsent and termsAccepted: true."
+            "language: fr or en. password: 12 to 1024 characters. healthConsent and termsAccepted: true. " +
+            "consentVersion: date of the accepted texts (YYYY-MM-DD), absent from apps before 0.38.0."
         tag("auth")
         requiresClientHeader()
         requestBody { schema = jsonSchema<SignupRequest>() }

@@ -40,6 +40,8 @@ class AccountModelsTest : ModelTest() {
         model.signup("Camille", "  camille@example.test ", "fr", healthConsent = true, termsAccepted = true)
         await { !model.sending }
         assertEquals("camille@example.test", model.done)
+        // La version des textes acceptés part avec l'inscription.
+        assertTrue("\"consentVersion\":\"$LEGAL_VERSION\"" in (server.requests.single().body as TextContent).text)
     }
 
     @Test

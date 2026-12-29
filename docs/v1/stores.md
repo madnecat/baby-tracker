@@ -87,7 +87,7 @@ WHAT TO TRY
 At night (7 pm to 7 am, adjustable in Settings), the app switches to a dark, simpler screen. This is intended. The demo household is set to California time.
 
 MEDICINES
-Serelina is not a medical device and does not calculate, suggest or recommend any dose. It suggests a few medicine names, never a dose or an interval. Parents may type a usual dose, a time between two doses and a daily maximum themselves, from their prescription or the leaflet. The app records what was given. It shows the next possible time, and a warning if a dose is logged too soon, only from the interval and the maximum typed by the parent. The medicines screen reads "A guide only, not medical advice. If in doubt, ask a doctor."
+Serelina is not a medical device and does not calculate, suggest or recommend any dose. It suggests a few medicine names. It never fills in a dose, an interval or a maximum: the parent chooses them, from common values that are the same for every medicine, or by typing. The app records what was given. It shows the next possible time, and a warning if a dose is logged too soon, only from the interval and the maximum set by the parent. The medicines screen reads "A guide only, not medical advice. If in doubt, ask a doctor."
 
 ESTIMATES AND GROWTH
 The next sleep is labelled as an estimate and is based on the child's age and the sleeps already logged. Temperatures are typed by the parent: the app measures nothing. Growth charts show the World Health Organization curves, with the source named in the app.
@@ -101,4 +101,4 @@ Capture du minuteur sur l'écran verrouillé, si on la veut dans la fiche : c'es
 
 ## Ce qui manque pour publier
 
-Pour l'App Store : la relecture juridique des textes publics (P-30), puis les étapes du haut. Pour Google Play, remis après la v1 (P-33) : la fiche, le formulaire de confidentialité, la déclaration d'app de santé, la clé de signature et le test fermé. Les reports déjà connus sont dans `design/todo.md`, « Publication sur les stores ».
+Pour l'App Store : le serveur en 0.38.0 et une version 0.38.0 ou plus de l'app (P-30), puis les étapes du haut. Pour Google Play, remis après la v1 (P-33) : la fiche, le formulaire de confidentialité, la déclaration d'app de santé, la clé de signature et le test fermé. Les reports déjà connus sont dans `design/todo.md`, « Publication sur les stores ».

@@ -16,6 +16,7 @@ import fr.candelaresi.serelina.domain.account.SessionRules
 import fr.candelaresi.serelina.domain.account.SignInRefusal
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.account.deleteAllSessions
+import fr.candelaresi.serelina.persistence.account.deleteExpiredEmailTokens
 import fr.candelaresi.serelina.persistence.account.deleteExpiredSessions
 import fr.candelaresi.serelina.persistence.account.deleteOtherSessions
 import fr.candelaresi.serelina.persistence.account.deleteSession
@@ -117,6 +118,7 @@ class SessionService(
         val token = EmailToken.generate()
         val expiresAt = now.plus(SessionRules.IDLE_LIFETIME.toJavaDuration())
         deleteExpiredSessions(now)
+        deleteExpiredEmailTokens(now)
         insertSession(EmailToken.hash(token), accountId, now, expiresAt)
         return OpenedSession(token, expiresAt, accountId)
     }

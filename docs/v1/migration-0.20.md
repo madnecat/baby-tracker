@@ -65,7 +65,7 @@ Lu dans le code (`server/schema.sql`, version 8 de `migrations.js`) :
 | `users.language` | `accounts.language` | Copié ; vide → `en`, comme la 0.20 (`getUserLanguage`). |
 | `users.theme` | `accounts.theme` | Copié ; vide = automatique dans les deux. |
 | — | `accounts.units` | `metric` : la 0.20 ne connaît que le métrique. |
-| — | `accounts.health_consent_at` | **L'heure de l'import** : Thomas a déjà l'accord écrit de chaque famille pour ses données de santé. Rien n'est redemandé à la première connexion. |
+| — | `accounts.health_consent_at` | **L'heure de l'import** : Thomas a déjà l'accord écrit de chaque famille pour ses données de santé. Rien n'est redemandé à la première connexion. `consent_version` reste vide : l'accord est écrit, pas celui de l'app. |
 | `users.created_at` | `accounts.created_at` | Copié, lu comme UTC. |
 | chaque parent repris | `memberships` (`role` = `parent`) | Tous les comptes de la 0.20 sont des parents. Chaque adhésion pointe vers la fiche adulte du parent (`person_id`). |
 | `sessions` | rien | Non repris : chacun se reconnecte une fois. |

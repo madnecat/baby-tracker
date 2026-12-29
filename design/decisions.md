@@ -233,7 +233,10 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - (C-204) Un message d'erreur arrive et repart en douceur, en poussant la suite.
 - (C-204) Un aidant dans un foyer sans enfant voit seulement qu'un parent doit en ajouter un.
 - (C-204) Copier un lien a l'icône « copier », puis une coche ; l'icône de partage reste au partage.
-- (P-20, 28 déc.) L'accord santé couvre « mes données de santé et celles de mes enfants », contractions comprises : chacun donne son accord pour lui et ses enfants, pas pour l'autre parent. La feuille « Consentement santé » des Réglages dit la même chose.
+- (P-30, Thomas, 29 déc.) L'accord santé, le même pour un parent et un aidant : « J'accepte que Serelina enregistre les données de santé que je saisis, et celles que mon foyer saisit sur moi, pour les partager avec mon foyer. Je peux retirer cet accord dans les Réglages, ce qui supprime mon compte. » La feuille « Consentement santé » des Réglages dit la même chose. L'autre case dit aussi « J'ai au moins 16 ans ».
+- (P-30, Thomas, 29 déc.) Aucun numéro d'urgence dans « À propos » ni dans les conditions : ils changent d'un pays à l'autre. « En cas d'urgence, appelez les secours. »
+- (P-30, Thomas, 29 déc.) Une ligne en bas de la vue contractions : « En cas de doute, appeler la maternité. » Elle ne dépend jamais des chiffres. Rien de tel sur Croissance.
+- (P-30, Thomas, 29 déc.) La carte « Croissance (OMS) » s'appelle « Croissance ». La source complète des courbes et celle des 4 mois du lait congelé sont dans « À propos », pas sur les écrans.
 - (C-204) La touche de validation du clavier le ferme toujours, dans tous les champs. À l'inscription, elle n'envoie pas : elle laisse voir les cases à cocher (essai de Thomas du 23 déc.).
 - (C-204) « Ouvrir la messagerie » propose les messageries installées (demande de Thomas du 23 déc.). Sur iPhone, qui n'a pas de sélecteur : une feuille avec Mail, Gmail, Outlook, Yahoo Mail, Proton Mail et Spark, celles qui sont là ; une seule s'ouvre directement. Sur iPad aussi, une feuille du bas : les écrans de compte n'ont pas de panneau à droite. Sur Android : le sélecteur du système.
 - (C-204) Partager une invitation envoie une phrase, qui invite et à quoi, puis le lien. Rien de plus : ni description de l'app, ni durée, qui reste écrite sur l'écran (Thomas, 23 déc.). Il est dans la langue de l'app de la personne qui invite, ne tutoie ni ne vouvoie, et ne donne jamais le nom de l'enfant. Là où le partage n'existe pas, « Copier le lien » copie le lien seul.
@@ -254,7 +257,6 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - (C-210) Supprimer son compte attend de savoir s'il y a un autre parent : le texte n'est pas le même quand tout le foyer part.
 - (C-210) Les réponses de l'aide et les licences se déplient sur place.
 - (C-210, Thomas, 25 déc.) « À propos » finit par la version de l'app et celle du serveur ; sans réseau, celle de l'app seule.
-- (C-210) L'avertissement médical anglais dit « the emergency services », pas « 15 » : le numéro dépend du pays.
 - (C-210) Un aidant n'a ni la personne affichée, ni la plage de nuit, le fuseau ou l'export. Planche H6.16.
 - (C-210, Thomas, 26 déc.) Licence du code : **AGPL version 3**, fichier `LICENSE` à la racine, pour les deux versions. Chacun peut lire et réutiliser le code ; qui publie sa version, ou la fait tourner en ligne, partage aussi son code. « Open source », dans « À propos », est donc exact. Titulaire : le compte GitHub madnecat.
 - (C-210) L'adresse e-mail s'écrit sous « E-mail », pas à droite (H6.14) : une longue adresse n'y tiendrait pas. « Données et confidentialité » garde le titre court « Données » dans son écran.
@@ -269,7 +271,7 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 
 - Fonction de la personne enceinte, avant la naissance ; n'importe quel parent peut noter pour elle.
 - Un très grand bouton (pilule de 120), intensité facultative à l'arrêt ; carte « Dernière heure » ; graphique de série ; nouvelle série après 1 h sans contraction.
-- Totalement neutre : aucun repère, aucune consigne, aucun bouton d'appel.
+- Neutre : aucun repère, aucun seuil, aucun bouton d'appel. Une seule consigne, la même quels que soient les chiffres (P-30, plus haut).
 - (C-211) **Intensité sur l'écran, sans feuille** (Thomas, 26 déc.) : trois choix juste au-dessus du grand bouton, un appui enregistre, un second appui l'enlève. Ils restent 10 min après la fin, ou jusqu'à la contraction suivante. Rien ne se ferme tout seul. Elle se corrige aussi dans le détail, au Journal.
 - (C-211) Le grand bouton reste au même endroit du début à la fin, en bas d'Aujourd'hui (en large, à gauche des cartes, avec l'intensité et le graphique de la série dessous), dès que la personne suit ses contractions, même avant la première. « Annuler (appui par erreur) » efface la contraction en cours. Un second appui dans la demi-seconde ne compte pas.
 - (C-211) Vue Contractions : les onglets 1 h / 2 h / « Depuis 02:15 » n'existent que pour une série en cours ; une série passée montre son graphique et son résumé. La liste des contractions est sous chaque vue. Graphique à partir de deux écarts ; une intensité non dite y est un petit cercle vide. Les moyennes sont arrondies (30 s pour un écart, 5 s pour une durée). « Toutes les 5 min environ… » disparaît quand la dernière contraction est plus loin que deux écarts : la phrase ne serait plus vraie. Pas de nombre « par 10 min » (Thomas, 26 déc.).

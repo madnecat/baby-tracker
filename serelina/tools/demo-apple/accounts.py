@@ -18,6 +18,9 @@ KEEPER, REVIEWER = "keeper", "reviewer"
 NAMES = {KEEPER: "Camille", REVIEWER: "Alex"}
 OWNERS = {KEEPER: "du second parent, que vous gardez", REVIEWER: "du relecteur d'Apple"}
 
+# La version des textes acceptés, comme l'app (LEGAL_VERSION, clients/ui/.../account/LegalLinks.kt).
+CONSENT_VERSION = "2027-01-01"
+
 # Un compte connecté : ses appels, son identifiant et le foyer où il est.
 Session = namedtuple("Session", "api account_id household")
 
@@ -98,7 +101,7 @@ class Accounts:
         account = self.saved.get(role) or {"email": self._ask_address(role), "password": secrets.token_urlsafe(12)}
         self.api.call("POST", "/auth/signup", {
             "displayName": NAMES[role], "email": account["email"], "password": account["password"], "language": "en",
-            "healthConsent": True, "termsAccepted": True,
+            "healthConsent": True, "termsAccepted": True, "consentVersion": CONSENT_VERSION,
         })
         print(f"\nUn e-mail de Serelina vient de partir vers {account['email']}.")
         token = _token_in(input("Copier le lien de son bouton (sans l'ouvrir) et le coller ici : "))

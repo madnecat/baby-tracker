@@ -16,6 +16,8 @@ object AccountsTable : Table("accounts") {
     val units = text("units")
     val theme = text("theme").nullable()
     val healthConsentAt = instant("health_consent_at").nullable()
+    /** V009 (P-30) : la version des textes acceptés ce jour-là. */
+    val consentVersion = text("consent_version").nullable()
     val blockedAt = instant("blocked_at").nullable()
     /** V004 (B-105) : le hachage de l'invitation qui attend la confirmation de l'adresse. */
     val pendingInvitationHash = text("pending_invitation_hash").nullable()

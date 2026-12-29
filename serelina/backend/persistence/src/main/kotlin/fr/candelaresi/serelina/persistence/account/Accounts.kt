@@ -43,6 +43,7 @@ private fun ResultRow.toAccount() = Account(
     units = this[AccountsTable.units],
     theme = this[AccountsTable.theme],
     healthConsentAt = this[AccountsTable.healthConsentAt],
+    consentVersion = this[AccountsTable.consentVersion],
     blockedAt = this[AccountsTable.blockedAt],
 )
 
@@ -77,6 +78,7 @@ fun JdbcTransaction.insertAccount(account: Account, now: Instant) {
         it[displayName] = account.displayName
         it[language] = account.language
         it[healthConsentAt] = account.healthConsentAt
+        it[consentVersion] = account.consentVersion
         it[createdAt] = now
         it[updatedAt] = now
     }
@@ -93,6 +95,7 @@ fun JdbcTransaction.saveAccount(account: Account, now: Instant) {
         it[displayName] = account.displayName
         it[language] = account.language
         it[healthConsentAt] = account.healthConsentAt
+        it[consentVersion] = account.consentVersion
         val verified = AccountsTable.emailVerifiedAt
         it[verified] = Coalesce<Instant?, Instant?>(verified, verified.wrap(account.emailVerifiedAt))
         it[updatedAt] = now

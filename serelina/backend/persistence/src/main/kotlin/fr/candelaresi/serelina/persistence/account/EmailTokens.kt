@@ -5,8 +5,11 @@ import fr.candelaresi.serelina.persistence.schema.EmailTokensTable
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.greater
+import org.jetbrains.exposed.v1.core.inSubQuery
 import org.jetbrains.exposed.v1.core.isNull
+import org.jetbrains.exposed.v1.core.lessEq
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.update
@@ -61,3 +64,9 @@ fun JdbcTransaction.findValidEmailToken(tokenHash: String, purpose: EmailTokenPu
     EmailTokensTable.select(EmailTokensTable.accountId)
         .where { validToken(tokenHash, purpose, now) }
         .singleOrNull()?.get(EmailTokensTable.accountId)
+
+/** Les liens expirés, utilisés ou non, effacés au passage comme les sessions ([deleteExpiredSessions]). */
+fun JdbcTransaction.deleteExpiredEmailTokens(now: Instant, limit: Int = 100): Int {
+    val expired = EmailTokensTable.select(EmailTokensTable.tokenHash).where { EmailTokensTable.expiresAt lessEq now }.limit(limit)
+    return EmailTokensTable.deleteWhere { tokenHash inSubQuery expired }
+}
