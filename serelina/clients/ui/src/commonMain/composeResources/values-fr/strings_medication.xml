@@ -33,6 +33,7 @@
     <!-- Une dose trop proche d’une autre. -->
     <string name="warning_too_soon">Plus tôt que prévu sur la fiche</string>
     <string name="warning_just_given">Une dose vient d’être notée</string>
+    <string name="warning_already_logged">Une dose est déjà notée</string>
     <string name="warning_last">Dernière dose</string>
     <string name="warning_last_value">%1$s, %2$s</string>
     <string name="warning_next">Prochaine possible</string>

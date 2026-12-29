@@ -45,6 +45,9 @@ internal class DoseRule(private val interval: Duration?, private val daily: Bool
         return close || sameDay || full
     }
 
+    /** Vrai si une dose est notée depuis moins d'une heure, quelle que soit l'heure de celle qu'on veut ajouter. */
+    fun justGiven(now: Instant) = given.any { it > now - JustGiven }
+
     companion object {
         private val Day = 24.hours
         private val JustGiven = 1.hours

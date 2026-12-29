@@ -33,6 +33,7 @@
     <!-- Une dose trop proche d’une autre. -->
     <string name="warning_too_soon">Sooner than the card says</string>
     <string name="warning_just_given">A dose was just logged</string>
+    <string name="warning_already_logged">A dose is already logged</string>
     <string name="warning_last">Last dose</string>
     <string name="warning_last_value">%1$s, %2$s</string>
     <string name="warning_next">Next possible</string>

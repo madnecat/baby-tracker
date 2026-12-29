@@ -18,6 +18,7 @@ import fr.candelaresi.serelina.ui.components.PrimaryButton
 import fr.candelaresi.serelina.ui.components.TextAction
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_circle_alert
+import fr.candelaresi.serelina.ui.resources.warning_already_logged
 import fr.candelaresi.serelina.ui.resources.warning_just_given
 import fr.candelaresi.serelina.ui.resources.warning_last
 import fr.candelaresi.serelina.ui.resources.warning_last_value
@@ -44,15 +45,21 @@ internal fun WarningSheet(medication: MedicationResponse, onLateDose: () -> Unit
     val now = currentMinute()
     val rule = DoseRule.of(medication, LocalHouseholdClock.current)
     val next = rule.nextPossible()
-    // Sinon, rien ne l'attend : une dose vient juste d'être notée, par l'autre parent peut-être.
     val tooSoon = next != null && next > now
+    val title = when {
+        tooSoon -> Res.string.warning_too_soon
+        // Rien ne l'attend, mais une dose vient juste d'être notée, par l'autre parent peut-être.
+        rule.justGiven(now) -> Res.string.warning_just_given
+        // La dernière dose est plus ancienne : on en note une à une heure passée, ou la feuille est restée ouverte.
+        else -> Res.string.warning_already_logged
+    }
     Column(
         Modifier.fillMaxWidth().border(Sizes.buttonLine, Serelina.colors.text, Shapes.card).padding(Space.l).semantics(mergeDescendants = true) {},
         Arrangement.spacedBy(Space.m),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(Space.s), verticalAlignment = Alignment.CenterVertically) {
             Icon(Res.drawable.ic_circle_alert, label = null, size = 20.dp)
-            Text(stringResource(if (tooSoon) Res.string.warning_too_soon else Res.string.warning_just_given), style = Serelina.type.button)
+            Text(stringResource(title), style = Serelina.type.button)
         }
         medication.doses.maxOrNull()?.let {
             Fact(stringResource(Res.string.warning_last), stringResource(Res.string.warning_last_value, dayTime(it, now), agoText(it, now)))
