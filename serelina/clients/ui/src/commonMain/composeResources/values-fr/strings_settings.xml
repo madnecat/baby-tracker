@@ -125,6 +125,7 @@
     <string name="about_growth_detail">source\u00A0: OMS</string>
     <string name="about_licences">Bibliothèques tierces</string>
     <string name="about_licences_intro">Serelina est faite avec ces travaux, dont nous remercions les auteurs.</string>
+    <string name="about_legal">Mentions légales</string>
     <string name="about_version_app">Version de l’app\u00A0: %1$s</string>
     <string name="about_version_api">Version du serveur\u00A0: %1$s</string>
     <!-- Supprimer le compte (H6.11). -->

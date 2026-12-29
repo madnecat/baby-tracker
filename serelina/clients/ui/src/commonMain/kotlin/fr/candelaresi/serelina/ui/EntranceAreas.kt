@@ -49,6 +49,7 @@ internal fun EntranceAreas(area: Area, scope: AreaScope) {
         )
         is Area.VerifyEmail -> VerifyEmailScreen(
             viewModel { VerifyEmailModel(app.session, app.api, area.token) },
+            back,
             onVerified = { stack.restart(if (it.hasOwnEmptyHousehold) Area.NowWhat else Area.Main) },
             onResent = { stack.restart(Area.Welcome, Area.ConfirmEmail(it)) },
             onLogin = { stack.login() },
@@ -79,6 +80,7 @@ internal fun EntranceAreas(area: Area, scope: AreaScope) {
         )
         is Area.NewPassword -> NewPasswordScreen(
             viewModel { NewPasswordModel(app.session, app.api, area.token) },
+            back,
             onChanged = { stack.restart(Area.PasswordChanged) },
             onNewLink = { stack.restart(Area.Welcome, Area.ForgotPassword()) },
         )

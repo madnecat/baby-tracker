@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Bienvenue, et le gabarit des écrans d'avant les onglets (C-204). -->
 <resources>
-    <string name="welcome_tagline">Log everything one-handed, understand it all at a glance.</string>
-    <string name="welcome_promise">Free · open source · no ads\nFor both parents, equally</string>
+    <string name="welcome_tagline">The calm journal for the first months.</string>
     <string name="welcome_signup">Create an account</string>
     <string name="welcome_login">Log in</string>
     <string name="welcome_invitation">Got an invitation? Scan the QR code</string>

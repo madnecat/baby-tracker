@@ -1,7 +1,5 @@
 package fr.candelaresi.serelina.ui.components
 
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,19 +8,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -30,16 +24,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Shapes
-import fr.candelaresi.serelina.ui.theme.tabular
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlinx.coroutines.launch
 
 /** De chaque côté d'une roue posée dans une feuille. */
 internal val WheelMargin = 30.dp
@@ -67,10 +57,10 @@ internal fun Wheel(
     large: Boolean = false,
 ) {
     val list = rememberLazyListState(initialFirstVisibleItemIndex = selectedIndex)
-    val centered by remember(list) { derivedStateOf { list.centeredIndex() } }
+    val centered = remember(list) { derivedStateOf { list.centeredIndex() } }
     // La ligne grandit avec la taille de texte du téléphone.
     val rowHeight = with(LocalDensity.current) { 40.sp.toDp() }.coerceAtLeast(40.dp)
-    SyncSelection(list, selectedIndex, onSelect) { centered }
+    SyncSelection(list, selectedIndex, onSelect) { centered.value }
 
     Box(modifier.wheelSemantics(label, values, unit, selectedIndex, onSelect), Alignment.Center) {
         Box(
@@ -82,55 +72,20 @@ internal fun Wheel(
             state = list,
             // Le vide en haut et en bas laisse la première et la dernière valeur venir au milieu.
             contentPadding = PaddingValues(vertical = rowHeight * NEIGHBOURS),
-            flingBehavior = rememberSnapFlingBehavior(list),
+            flingBehavior = rememberWheelFling(list),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             items(values.size) { index ->
-                WheelRow(values[index], unit, abs(index - centered), large, rowHeight, list, index)
+                WheelRow(values[index], unit, large, rowHeight, distance = { abs(index - list.centeredPosition()) }) {
+                    // Toucher une valeur voisine l'amène au milieu.
+                    list.settleOn(index)
+                }
             }
         }
     }
 }
 
-@Composable
-private fun WheelRow(
-    value: String,
-    unit: String?,
-    distance: Int,
-    large: Boolean,
-    height: Dp,
-    list: LazyListState,
-    index: Int,
-) {
-    val scope = rememberCoroutineScope()
-    val type = Serelina.type
-    val colors = Serelina.colors
-    Box(
-        // Toucher une valeur voisine l'amène au milieu.
-        Modifier.fillMaxWidth().height(height).pointerInput(index) {
-            detectTapGestures { scope.launch { list.animateScrollToItem(index) } }
-        },
-        contentAlignment = Alignment.Center,
-    ) {
-        if (distance == 0) {
-            ValueWithUnit(value, unit, if (large) type.wheelValue else type.figure, if (large) type.title else type.body)
-        } else {
-            // Plus on s'éloigne du milieu, plus la valeur est petite et pâle.
-            val near = distance == 1
-            val size = if (large) { if (near) 20 else 17 } else { if (near) 17 else 15 }
-            Text(
-                value,
-                color = if (near) colors.text2 else colors.text3,
-                style = type.body.copy(fontSize = size.sp).tabular(),
-            )
-        }
-    }
-}
-
-private fun LazyListState.centeredIndex(): Int {
-    val row = layoutInfo.visibleItemsInfo.firstOrNull()?.size ?: return firstVisibleItemIndex
-    return firstVisibleItemIndex + (firstVisibleItemScrollOffset.toFloat() / row).roundToInt()
-}
+private fun LazyListState.centeredIndex(): Int = centeredPosition().roundToInt()
 
 private fun Modifier.wheelSemantics(
     label: String,

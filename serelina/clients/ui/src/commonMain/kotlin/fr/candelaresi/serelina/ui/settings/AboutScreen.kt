@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import fr.candelaresi.serelina.ui.account.LegalPage
 import fr.candelaresi.serelina.ui.components.Appearing
 import fr.candelaresi.serelina.ui.components.Card
 import fr.candelaresi.serelina.ui.components.CardLabel
@@ -27,6 +28,7 @@ import fr.candelaresi.serelina.ui.platform.APP_VERSION
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.about_growth
 import fr.candelaresi.serelina.ui.resources.about_growth_detail
+import fr.candelaresi.serelina.ui.resources.about_legal
 import fr.candelaresi.serelina.ui.resources.about_licences
 import fr.candelaresi.serelina.ui.resources.about_source
 import fr.candelaresi.serelina.ui.resources.about_source_licence
@@ -37,6 +39,7 @@ import fr.candelaresi.serelina.ui.resources.about_warning_text
 import fr.candelaresi.serelina.ui.resources.app_name
 import fr.candelaresi.serelina.ui.resources.ic_chart_line
 import fr.candelaresi.serelina.ui.resources.ic_code
+import fr.candelaresi.serelina.ui.resources.ic_file_text
 import fr.candelaresi.serelina.ui.resources.ic_package
 import fr.candelaresi.serelina.ui.resources.wordmark_cream
 import fr.candelaresi.serelina.ui.theme.Serelina
@@ -64,7 +67,8 @@ internal fun AboutScreen(place: SettingsPlace, serverVersion: String?) = Setting
             divider = true,
         )
         LinkRow(stringResource(Res.string.about_growth), Res.drawable.ic_chart_line, GROWTH_STANDARDS, detail = stringResource(Res.string.about_growth_detail), divider = true)
-        ListRow(stringResource(Res.string.about_licences), icon = Res.drawable.ic_package) { place.navigator.open(Screen.Setting(SettingKind.Licences)) }
+        ListRow(stringResource(Res.string.about_licences), icon = Res.drawable.ic_package, divider = true) { place.navigator.open(Screen.Setting(SettingKind.Licences)) }
+        LinkRow(stringResource(Res.string.about_legal), Res.drawable.ic_file_text, LegalPage.Notice.url())
     }
     Versions(serverVersion)
 }

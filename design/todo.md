@@ -1,6 +1,6 @@
 # Ouvert et à faire — Serelina v1.0
 
-État au 27 décembre 2026.
+État au 29 décembre 2026.
 
 ## Design
 
@@ -15,22 +15,16 @@ Les planches HF font foi. Les planches basse fidélité (`Foyer`, `Tailles-Foyer
 
 - (C-203) pliant à moitié ouvert pendant un minuteur (chrono en haut, boutons en bas) : pas géré, et aucun pliant pour l'essayer. À faire avant la sortie sur Android, ou à abandonner.
 
-- (C-204) phrase de marque en anglais, à valider par Thomas : « Log everything one-handed, understand it all at a glance. »
-
 ### Consignes pour les cartes d'écran
 
 Rien à redessiner avant de coder : chaque carte lit sa liste au démarrage, et « À trancher » juste au-dessus. Un report vers une carte d'écran s'écrit ici, dans sa liste.
 
 #### P-20 (Peaufinage des écrans)
 
-Les détails relevés pendant les essais, à reprendre avant la sortie.
+Faite le 29 déc. Restent deux manques mis de côté, à reprendre si le besoin se confirme.
 
-- (C-206, essai de Thomas sur iPhone, 23 déc.) la roue de la température : son animation est un peu sèche, à adoucir.
 - (C-207) un biberon, une couche, une température ou une prise de plus de 24 h ne peuvent pas s'ajouter : la roue de « Quand » s'arrête à 24 h, et « Ajouter après coup » ne dessine que des durées. À ouvrir si le besoin se confirme.
 - (C-211) une contraction oubliée ne peut pas s'ajouter après coup : la frise va par pas de 5 min, plus long qu'une contraction. À ouvrir si le besoin se confirme.
-- (C-210) à l'inscription depuis les États-Unis, le Liberia ou la Birmanie, choisir d'office les unités impériales. Pour l'instant, tout le monde commence en métrique.
-- (P-14) « Mentions légales » dans « À propos » (H6.10) : ouvrir `https://serelina.candelaresi.fr/conditions#mentions`.
-- (P-14) Ouvrir les pages légales dans la langue de l'app : ajouter `?lang=fr` ou `?lang=en` à leur adresse (`LegalLinks.kt`). Sans lui, c'est la langue du téléphone.
 
 #### P-26 (App Android : version à installer et premier essai)
 

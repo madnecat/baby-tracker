@@ -1,13 +1,18 @@
 package fr.candelaresi.serelina.ui.api
 
+import fr.candelaresi.serelina.contract.ApiJson
 import fr.candelaresi.serelina.contract.ErrorCode
+import fr.candelaresi.serelina.contract.MeResponse
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.TextContent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -157,5 +162,29 @@ class AccountSessionTest {
         late.complete(Unit)
         refresh.join()
         assertEquals(SessionState.SignedIn(me("foyer-2")), session.state.value)
+    }
+
+    @Test
+    fun un_compte_cree_aux_etats_unis_commence_en_unites_imperiales() = runTest {
+        val changed = ApiJson.encodeToString(me().copy(units = "imperial"))
+        val server = FakeServer { if (it.method == HttpMethod.Patch) json(changed) else session("jeton") }
+        val session = AccountSession(server.client) { "US" }
+        assertEquals("imperial", (session.verifyEmail("lien", "secret") as ApiResult.Success).value.units)
+        assertTrue("\"units\":\"imperial\"" in (server.requests.last().body as TextContent).text)
+        assertEquals("imperial", (session.state.value as SessionState.SignedIn).me.units)
+    }
+
+    @Test
+    fun si_les_unites_ne_partent_pas_le_compte_est_confirme_quand_meme() = runTest {
+        val server = FakeServer { if (it.method == HttpMethod.Patch) throw Error("hors ligne") else session("jeton") }
+        val result = AccountSession(server.client) { "US" }.verifyEmail("lien", "secret")
+        assertEquals("metric", assertIs<ApiResult.Success<MeResponse>>(result).value.units)
+    }
+
+    @Test
+    fun ailleurs_les_unites_restent_metriques_sans_autre_appel() = runTest {
+        val server = FakeServer { session("jeton") }
+        AccountSession(server.client) { "GB" }.verifyEmail("lien", "secret")
+        assertEquals(1, server.requests.size)
     }
 }

@@ -24,7 +24,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Le lien de confirmation ne vaut plus : on en demande un autre en donnant son adresse. */
 @Composable
-internal fun ExpiredConfirmation(model: ResendVerificationModel, onResent: (String) -> Unit, onLogin: () -> Unit) {
+internal fun ExpiredConfirmation(model: ResendVerificationModel, onBack: () -> Unit, onResent: (String) -> Unit, onLogin: () -> Unit) {
     val email = rememberTextFieldState()
     val filled = email.text.isNotBlank()
     val submit = { if (filled) model.resend(email.text.toString()) }
@@ -34,6 +34,7 @@ internal fun ExpiredConfirmation(model: ResendVerificationModel, onResent: (Stri
 
     FlowScreen(
         stringResource(Res.string.verify_expired_title),
+        onBack,
         footer = {
             PrimaryButton(stringResource(Res.string.confirm_resend), submit, Modifier.fillMaxWidth(), enabled = filled, busy = model.sending)
             // L'adresse est peut-être déjà confirmée.

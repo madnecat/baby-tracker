@@ -94,14 +94,14 @@ private fun Consents(health: Boolean, onHealth: (Boolean) -> Unit, terms: Boolea
     val privacy = stringResource(Res.string.signup_privacy)
     val conditions = stringResource(Res.string.signup_terms_link)
     Checkbox(
-        linked(stringResource(Res.string.signup_health, privacy), privacy, PRIVACY_URL),
+        linked(stringResource(Res.string.signup_health, privacy), privacy, LegalPage.Privacy.url()),
         health,
         onHealth,
         Modifier.fillMaxWidth(),
         longText = true,
     )
     Checkbox(
-        linked(stringResource(Res.string.signup_terms, conditions), conditions, TERMS_URL),
+        linked(stringResource(Res.string.signup_terms, conditions), conditions, LegalPage.Terms.url()),
         terms,
         onTerms,
         Modifier.fillMaxWidth(),

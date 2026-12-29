@@ -28,11 +28,12 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Le lien est bon, mais l'app n'a plus le mot de passe de l'inscription : elle s'est fermée, ou c'est un autre appareil. */
 @Composable
-internal fun ConfirmationPassword(model: VerifyEmailModel, onForgot: () -> Unit) {
+internal fun ConfirmationPassword(model: VerifyEmailModel, onBack: () -> Unit, onForgot: () -> Unit) {
     val wrong = model.typed && model.refusal == ErrorCode.INVALID_CREDENTIALS
     val problem = model.problem
     FlowScreen(
         stringResource(Res.string.confirm_title),
+        onBack,
         footer = {
             PrimaryButton(
                 stringResource(Res.string.confirm_title),

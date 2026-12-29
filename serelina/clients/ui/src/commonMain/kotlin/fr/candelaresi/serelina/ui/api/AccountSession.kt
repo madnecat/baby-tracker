@@ -11,7 +11,9 @@ import fr.candelaresi.serelina.contract.SessionResponse
 import fr.candelaresi.serelina.contract.SignupRequest
 import fr.candelaresi.serelina.contract.UpdateMeRequest
 import fr.candelaresi.serelina.contract.VerifyEmailRequest
+import fr.candelaresi.serelina.ui.platform.deviceRegion
 import fr.candelaresi.serelina.ui.time.deviceTimeZone
+import fr.candelaresi.serelina.ui.units.Units
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,7 +30,7 @@ internal sealed interface SessionState {
 }
 
 /** Le compte connecté sur cet appareil. Une seule instance pour toute l'app. */
-internal class AccountSession(private val client: ApiClient) {
+internal class AccountSession(private val client: ApiClient, private val region: () -> String? = ::deviceRegion) {
     private val current = MutableStateFlow<SessionState>(SessionState.Starting)
 
     /** Un `StateFlow` est une valeur qu'on peut observer, comme un `BehaviorSubject` : l'affichage suit chaque changement. */
@@ -100,7 +102,15 @@ internal class AccountSession(private val client: ApiClient) {
      */
     suspend fun verifyEmail(token: String, password: String?): ApiResult<MeResponse> {
         val request = VerifyEmailRequest(token, deviceTimeZone(), password ?: signupPassword.orEmpty())
-        return keepSession(client.post(ApiPaths.AUTH_VERIFY_EMAIL, request))
+        val verified = keepSession(client.post(ApiPaths.AUTH_VERIFY_EMAIL, request))
+        return if (verified is ApiResult.Success) withLocalUnits(verified) else verified
+    }
+
+    /** Un compte neuf est en métrique : il prend les unités du pays. En cas d'échec il y reste, et cela se change dans les Réglages. */
+    private suspend fun withLocalUnits(verified: ApiResult.Success<MeResponse>): ApiResult<MeResponse> {
+        val units = Units.ofRegion(region())
+        if (units.code == verified.value.units) return verified
+        return update(UpdateMeRequest(units = units.code)) as? ApiResult.Success ?: verified
     }
 
     /** Mot de passe oublié : le nouveau. Ferme les autres sessions du compte, et ouvre celle-ci. */

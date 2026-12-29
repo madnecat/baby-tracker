@@ -5,8 +5,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import fr.candelaresi.serelina.ui.account.PRIVACY_URL
-import fr.candelaresi.serelina.ui.account.TERMS_URL
+import fr.candelaresi.serelina.ui.account.LegalPage
 import fr.candelaresi.serelina.ui.components.Card
 import fr.candelaresi.serelina.ui.components.CardTitle
 import fr.candelaresi.serelina.ui.components.ListCard
@@ -62,8 +61,8 @@ internal fun DataScreen(place: SettingsPlace) = SettingScreen(place, SettingKind
             icon = Res.drawable.ic_file_check,
             divider = true,
         ) { navigator.openPanel(Panel.HealthConsent) }
-        LinkRow(stringResource(Res.string.data_privacy), Res.drawable.ic_shield_check, PRIVACY_URL, divider = true)
-        LinkRow(stringResource(Res.string.data_terms), Res.drawable.ic_file_text, TERMS_URL)
+        LinkRow(stringResource(Res.string.data_privacy), Res.drawable.ic_shield_check, LegalPage.Privacy.url(), divider = true)
+        LinkRow(stringResource(Res.string.data_terms), Res.drawable.ic_file_text, LegalPage.Terms.url())
     }
     HintLine(stringResource(Res.string.data_delete_note))
 }

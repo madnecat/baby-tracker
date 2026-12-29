@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
@@ -37,7 +38,6 @@ import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_qr_code
 import fr.candelaresi.serelina.ui.resources.welcome_invitation
 import fr.candelaresi.serelina.ui.resources.welcome_login
-import fr.candelaresi.serelina.ui.resources.welcome_promise
 import fr.candelaresi.serelina.ui.resources.welcome_signup
 import fr.candelaresi.serelina.ui.resources.welcome_tagline
 import fr.candelaresi.serelina.ui.theme.BrandColors
@@ -72,7 +72,7 @@ internal fun WelcomeScreen(
             top = { WelcomeAnnouncement(announcement) },
             mark = {
                 mark()
-                Promise()
+                Promise(Modifier.heightIn(min = PromiseHeight))
             },
         ) { DoorsOnGradient(doors, language, linkColor = BrandColors.Indigo) }
         // L'Ardoise descend plus bas : ici, les portes sont au milieu de l'écran, et leur texte Crème doit s'y lire.
@@ -80,7 +80,7 @@ internal fun WelcomeScreen(
             Column(Modifier.widthIn(max = FormWidth), Arrangement.spacedBy(Space.xl), Alignment.CenterHorizontally) {
                 WelcomeAnnouncement(announcement)
                 mark()
-                Promise()
+                Promise(large = true)
                 DoorsOnGradient(doors, language, linkColor = BrandColors.Cream)
             }
         }
@@ -93,7 +93,7 @@ internal fun WelcomeScreen(
             ) {
                 CompositionLocalProvider(LocalContentColor provides BrandColors.Cream) {
                     mark()
-                    Promise()
+                    Promise(large = true)
                 }
             }
             Column(
@@ -105,20 +105,17 @@ internal fun WelcomeScreen(
     }
 }
 
-/** Les deux phrases sous la marque. */
+/** Sur téléphone, la place de deux lignes : celle d'un échec à l'ouverture. La marque ne bouge pas d'un écran à l'autre. */
+internal val PromiseHeight = 48.dp
+
+/** La phrase sous la marque. [large] : hors du téléphone. */
 @Composable
-internal fun Promise(modifier: Modifier = Modifier) = Column(
-    modifier.widthIn(max = 300.dp),
-    Arrangement.spacedBy(Space.xl),
-    Alignment.CenterHorizontally,
-) {
-    Text(
-        stringResource(Res.string.welcome_tagline),
-        textAlign = TextAlign.Center,
-        style = Serelina.type.body.copy(fontSize = 17.sp, lineHeight = 24.sp),
-    )
-    Text(stringResource(Res.string.welcome_promise), textAlign = TextAlign.Center, style = Serelina.type.label)
-}
+internal fun Promise(modifier: Modifier = Modifier, large: Boolean = false) = Text(
+    stringResource(Res.string.welcome_tagline),
+    modifier.widthIn(max = 340.dp),
+    textAlign = TextAlign.Center,
+    style = Serelina.type.body.copy(fontSize = if (large) 20.sp else 17.sp, lineHeight = if (large) 29.sp else 24.sp),
+)
 
 @Composable
 private fun DoorsOnGradient(doors: WelcomeDoors, language: LanguageChoice, linkColor: Color) = Column(

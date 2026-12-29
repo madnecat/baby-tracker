@@ -72,5 +72,6 @@ class SettingsScreensTest : ModelTest() {
         press("À propos", "About")
         onNode(text("Version de l’app : $APP_VERSION", "App version $APP_VERSION")).assertIsDisplayed()
         onNode(text("Version du serveur : $APP_VERSION", "Server version $APP_VERSION")).assertIsDisplayed()
+        onNode(hasClickAction() and text("Mentions légales", "Legal notice")).assertIsDisplayed()
     }
 }
