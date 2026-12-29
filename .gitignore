@@ -7,3 +7,4 @@ server/data-dev/
 *.db-shm
 **/*.local.md
 server/.env.local
+__pycache__/

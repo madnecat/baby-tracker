@@ -1,6 +1,30 @@
-# Images et note pour les stores
+# Publier sur les stores
 
-Ce que demandent l'App Store et Google Play en images, comment les refaire, et la note à donner au relecteur d'Apple. Rien ici n'envoie quoi que ce soit.
+Les étapes pour l'App Store, le compte de démonstration et la note du relecteur d'Apple, et les images des deux stores. Les textes et les réponses à coller dans App Store Connect : [`fiche-app-store.md`](fiche-app-store.md).
+
+## Envoyer une version sur l'App Store
+
+C'est Thomas qui envoie. Dans l'ordre :
+
+1. **Images** : les refaire si un écran a changé (plus bas).
+2. **Construire et envoyer** depuis le Mac : `clients/ios/testflight.sh`, puis `clients/ios/testflight.sh --app-store`. Une version envoyée par `--envoyer` est réservée aux testeurs internes : Apple ne la propose pas pour l'App Store.
+3. **Essayer** cette version par TestFlight : refaire les quatre gestes de la note au relecteur.
+4. **Remettre à neuf le compte de démonstration**, juste avant l'envoi : `python3 serelina/tools/demo-apple`.
+5. **Remplir App Store Connect** : la fiche, la version, l'adresse et le mot de passe que le script affiche (« Sign-in required »), la note. Choisir la publication **manuelle** : une app acceptée attend alors qu'on appuie sur le bouton.
+6. **Envoyer à la relecture.** Si elle tarde de plus d'un jour ou deux, relancer le script : l'écran Aujourd'hui ne montre que les dernières 24 heures. Éviter la journée de Californie (17 h à 3 h à Paris), où un relecteur peut être en train d'essayer.
+
+## Le compte de démonstration
+
+```sh
+python3 serelina/tools/demo-apple     # une minute au plus, rien à installer
+```
+
+- **La première fois**, il crée le compte d'un second parent, puis celui du relecteur, et leurs mots de passe. Pour chacun, il demande une adresse e-mail, puis de coller le lien de l'e-mail de confirmation. Un lien mal collé : attendre une minute et relancer. Deux adresses qui arrivent dans la même boîte suffisent (`nom+demo1@…`, `nom+demo2@…`). Créer les comptes ainsi vaut accord sur les conditions et les données de santé : elles sont inventées.
+- **Ensuite**, il efface tout ce que le relecteur a laissé, puis note un mois de saisies jusqu'à l'heure qu'il est : Léa, trois mois et demi, Tom, presque trois ans, leurs mesures, une vitamine D, un paracétamol d'il y a trois jours, sept poches de lait. Il ne demande plus rien. Les réglages reviennent aussi : anglais, heure de Californie, nuit de 19 h à 7 h.
+- **Il ne peut toucher que ce foyer.** Il passe par l'API, comme l'app, avec un compte de démonstration : l'API ne lui ouvre que le foyer de ce compte. En plus, il ne retient qu'un foyer vide, et s'arrête si le compte est administrateur ou si son foyer contient des données sans être celui-là.
+- **Les adresses et les mots de passe** sont dans `~/.serelina-demo-apple.json`, sur l'ordinateur, et dans App Store Connect. Jamais dans le dépôt. Fichier perdu : recommencer avec deux autres adresses, ou d'abord supprimer les deux comptes dans l'app (après « Mot de passe oublié »).
+- **Si le relecteur supprime son compte**, le foyer reste, grâce au second parent. Le script lui rouvre un compte aux mêmes identifiants : un seul lien à coller. S'il quitte le foyer, ou en retire l'autre parent, le script répare seul. S'il change son mot de passe, le script dit quoi faire.
+- **Pour un essai sans rien toucher en ligne** : `--api http://localhost:8090/v1 --comptes /tmp/demo.json`, avec l'API de `docker compose` ; les e-mails sont dans Mailpit.
 
 ## Refaire les images
 
@@ -35,7 +59,7 @@ Vérifié le 29 décembre 2026 : [captures d'Apple](https://developer.apple.com/
 
 - aucun prix, aucun classement, aucun « gratuit », aucune invitation à télécharger ;
 - aucun téléphone dessiné autour de l'écran : Apple impose ses propres cadres, Google les déconseille ;
-- aucune promesse médicale. « Vitamine D à donner » reste : c'est un rappel réglé par le parent. La carte « À venir » (prochaine heure possible d'un médicament) est masquée : hors contexte, elle se lirait comme un calcul de dose (règle 1.4.2 d'Apple).
+- aucune promesse médicale. « Vitamine D à donner » reste : c'est un rappel réglé par le parent. La carte « À venir » (prochaine heure possible d'un médicament) n'est pas dans l'image : elle demande une explication, donnée dans la note au relecteur.
 
 ## Badges « Télécharger dans l'App Store » et « Disponible sur Google Play »
 
@@ -58,7 +82,7 @@ WHAT TO TRY
 1. Tap the + button, choose Breastfeed, then tap a side: the timer starts.
 2. Lock the iPhone (iOS 17 or later): the timer is on the Lock Screen (Live Activity). "Pause", "Switch" and "Finish" work without opening the app; iOS asks to unlock the iPhone first.
 3. Journal shows the entries by day, week and month. Trends shows charts over 7 days, 30 days and 3 months.
-4. Household lists the children, the parents and the caregivers, and the milk freezer.
+4. Household lists the children and the two parents, and opens the milk freezer. Another parent or a caregiver can be invited from there.
 
 At night (7 pm to 7 am, adjustable in Settings), the app switches to a dark, simpler screen. This is intended. The demo household is set to California time.
 
@@ -73,14 +97,8 @@ An account is needed because the journal is shared between several people. Healt
 Privacy policy: https://serelina.candelaresi.fr/confidentialite?lang=en
 ```
 
-**Avant de l'envoyer** :
-
-- créer le compte de démonstration sur l'API en ligne (un foyer, deux enfants, une semaine de saisies inventées) et vérifier qu'il s'ouvre : Apple refuse un compte qui expire ;
-- mettre ce foyer au fuseau de Los Angeles, comme le dit la note : à l'heure de Paris, un relecteur en Californie ne verrait que l'écran de nuit de 10 h à 22 h ;
-- y mettre un second parent : si le relecteur essaie « Supprimer mon compte », le foyer reste, et on peut rouvrir un accès au relecteur suivant ;
-- refaire les quatre gestes de la note sur l'iPhone, avec la version envoyée ;
-- ajouter la capture du minuteur sur l'écran verrouillé, si on la veut dans la fiche : c'est du Swift, elle se prend sur un iPhone.
+Capture du minuteur sur l'écran verrouillé, si on la veut dans la fiche : c'est du Swift, elle se prend sur un iPhone.
 
 ## Ce qui manque pour publier
 
-Hors de C-214 : la fiche (nom, sous-titre, description, mots-clés), les formulaires de confidentialité, la déclaration d'app de santé de Google, la clé de signature Android et le test fermé de Google Play (`plan.md`, « Risques et parades »). Les reports déjà connus sont dans `design/todo.md`, « Publication sur les stores ».
+Pour l'App Store : la relecture juridique des textes publics (P-30), puis les étapes du haut. Pour Google Play, remis après la v1 (P-33) : la fiche, le formulaire de confidentialité, la déclaration d'app de santé, la clé de signature et le test fermé (`plan.md`, « Risques et parades »). Les reports déjà connus sont dans `design/todo.md`, « Publication sur les stores ».

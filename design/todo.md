@@ -32,11 +32,11 @@ Faite le 29 déc. Restent deux manques mis de côté, à reprendre si le besoin 
 
 #### Publication sur les stores
 
-Les images et la note au relecteur d'Apple sont faites (C-214, `docs/v1/stores.md`). Il reste :
+Les images, la note au relecteur d'Apple et son compte de démonstration (`docs/v1/stores.md`), la fiche de l'App Store (`docs/v1/fiche-app-store.md`) sont faits (C-214, P-32). Il reste :
 
 - (P-14) Adresses à donner aux stores : `/confidentialite` et `/conditions`. Pour le lien de suppression du compte exigé par Google : la partie « Supprimer votre compte, ou quitter un foyer » de `/confidentialite`.
 - (C-215) `assetlinks.json` (`serelina/deploy/k3s/base/site`) : y mettre l'empreinte SHA-256 de la clé de signature de Google Play, pas celle d'envoi. Sans elle, un lien n'ouvre pas l'app Android directement.
-- (C-210) Licence AGPL : vérifier avant la publication les conditions de réutilisation des tables de croissance de l'OMS, et celles du scanner de QR code de Google sur Android, qui n'est pas libre.
+- (C-210) Licence AGPL : faire confirmer par P-30 (Relecture juridique des textes publics) la réutilisation des tables de croissance de l'OMS ([usage non commercial, source citée](https://www.who.int/about/policies/publishing/copyright)). Les [conditions de l'OMS sur ses données](https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions) demandent une citation complète (titre, année, date de consultation, pays) et limitent l'usage de son nom, alors qu'« À propos » n'affiche que « source : OMS » : dire si les libellés de l'app (« courbes OMS », « Croissance (OMS) ») suffisent et sont permis. Vérifier aussi les conditions du scanner de QR code de Google sur Android, qui n'est pas libre.
 - (C-204) badges App Store et Google Play, et liens légaux, au pied de la connexion en grand écran (H10.16) : pas affichés.
 
 #### C-217 (Écrans d'administration)
