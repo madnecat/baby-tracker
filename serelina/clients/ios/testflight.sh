@@ -1,11 +1,11 @@
 #!/bin/sh
 # Construit la version publiée de l'app iPhone et l'envoie à Apple, sur un Mac connecté au compte Apple payant
 # dans Xcode (README, « Envoyer sur TestFlight »).
-#   clients/ios/testflight.sh            construit et vérifie, n'envoie rien
-#   clients/ios/testflight.sh --envoyer  l'envoie à TestFlight, pour les testeurs internes seulement : elle ne peut pas
-#                                        partir sur l'App Store par erreur
+#   clients/ios/testflight.sh              construit et vérifie, n'envoie rien
+#   clients/ios/testflight.sh --envoyer    l'envoie à TestFlight, pour les testeurs internes seulement : elle ne peut pas
+#                                          partir sur l'App Store par erreur
 #   clients/ios/testflight.sh --app-store  l'envoie pour l'App Store (docs/v1/stores.md) ; TestFlight la reçoit aussi. Rien
-#                                        n'est publié : elle attend d'être choisie dans App Store Connect
+#                                          n'est publié : elle attend d'être choisie dans App Store Connect
 set -eu
 cd "$(dirname "$0")"
 OUT=build/testflight
@@ -52,7 +52,7 @@ case "${1:-}" in
     ;;
   --envoyer | --app-store)
     if [ "$1" = --app-store ]; then internal=false; else internal=true; fi
-    [ -d "$ARCHIVE" ] || die "rien à envoyer : lancer d'abord sans --envoyer"
+    [ -d "$ARCHIVE" ] || die "rien à envoyer : lancer d'abord clients/ios/testflight.sh sans option"
     check_archive
     echo "Envoi à Apple : $(describe)"
     # Xcode choisit un numéro de build libre (manageAppVersionAndBuildNumber).

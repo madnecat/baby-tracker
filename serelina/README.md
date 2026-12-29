@@ -114,7 +114,7 @@ Xcode choisit le numéro de build. Une version envoyée par `--envoyer` va aux t
 
 **Les images des stores** : `./gradlew :clients:ui:storeImages`, puis `clients/ui/build/stores` ([docs/v1/stores.md](../docs/v1/stores.md)).
 
-**Le compte de démonstration du relecteur d'Apple** : `python3 tools/demo-apple` le crée, puis le remet à neuf avant chaque envoi ([docs/v1/stores.md](../docs/v1/stores.md)).
+**Le compte de démonstration du relecteur d'Apple** : `python3 tools/demo-apple` le crée, puis le remet à neuf avant chaque envoi ([docs/v1/stores.md](../docs/v1/stores.md)). Son test se lance à la main (la CI ne regarde pas `tools/`) : `python3 -m unittest discover tools/demo-apple`.
 
 **La page de démonstration du design system** : dans une version de test (debug, ou le web sur localhost), appui long sur le logo de l'écran de bienvenue. Sa première ligne, « Onglets, retour et panneau », ouvre les onglets avec des données d'exemple (parent ou aidant, jour, matin ou nuit, minuteurs) ; « Clair », « Sombre » et « Nuit » s'appliquent aussi aux vrais écrans une fois la page fermée. Pour ouvrir le foyer de démo, passer par « Se connecter ».
 

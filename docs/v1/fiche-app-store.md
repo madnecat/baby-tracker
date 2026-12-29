@@ -23,7 +23,7 @@ Le carnet de bébé partagé
 Texte promotionnel (170 au plus, modifiable sans nouvelle version) :
 
 ```text
-Tétées, sommeil, couches, médicaments : notez-les d'une main, et toute la famille les voit aussitôt.
+Tétées, sommeil, couches, médicaments : notez-les d’une main, et toute la famille les voit aussitôt.
 ```
 
 Mots-clés (100 octets au plus ; ne pas y répéter le nom ni le sous-titre) :
@@ -37,28 +37,28 @@ Description (4 000 au plus) :
 ```text
 « Elle a mangé à quelle heure ? » Avec Serelina, la réponse est la même sur tous les téléphones de la famille.
 
-Serelina est le carnet que les parents d'un bébé tiennent à deux, avec les personnes qui le gardent. Ce que l'un note, les autres le voient aussitôt.
+Serelina est le carnet que les parents d’un bébé tiennent à deux, avec les personnes qui le gardent. Ce que l’un note, les autres le voient aussitôt.
 
-TOUT NOTER, D'UNE MAIN
+TOUT NOTER, D’UNE MAIN
 • Tétées avec un minuteur par côté, biberons, couches, sommeil
 • Temps sur le ventre, sorties, température, médicaments, croissance
-• Le minuteur reste sur l'écran verrouillé : pause, changement de côté et fin sans ouvrir l'app
+• Le minuteur reste sur l’écran verrouillé (iOS 17 ou plus récent) : pause, changement de côté et fin sans ouvrir l’app
 
-SAVOIR OÙ L'ON EN EST
+SAVOIR OÙ L’ON EN EST
 • La dernière tétée et son côté, la dernière couche, le dernier réveil
-• Une estimation du prochain sommeil, d'après l'âge de l'enfant et ses sommeils notés
+• Une estimation du prochain sommeil, d’après l’âge de l’enfant et ses sommeils notés
 • Les dernières 24 heures sur une frise
 
-LA NUIT, JUSTE L'ESSENTIEL
-• Le soir, l'écran s'assombrit et ne garde que l'utile, avec de gros boutons
+LA NUIT, JUSTE L’ESSENTIEL
+• Le soir, l’écran s’assombrit et ne garde que l’utile, avec de gros boutons
 
-VOIR LE RYTHME S'INSTALLER
+VOIR LE RYTHME S’INSTALLER
 • Le journal par jour, par semaine et par mois
 • Les tendances du sommeil, des repas et des couches sur 7 jours, 30 jours et 3 mois
 • Les courbes de croissance
 
 À PLUSIEURS
-• Un parent voit tout ; une nounou ou un grand-parent, seulement la journée des enfants
+• Un parent voit tout ; une nounou ou un grand-parent, seulement la journée des enfants et le lait congelé
 • Une invitation par lien ou par QR code
 • Plusieurs enfants dans le même foyer
 
@@ -68,12 +68,12 @@ ET AUSSI
 
 VOS DONNÉES RESTENT LES VÔTRES
 • Aucune publicité, aucun pistage, aucune revente
-• Un parent exporte tout quand il veut ; chacun supprime son compte dans l'app
+• Un parent exporte tout quand il veut ; chacun supprime son compte dans l’app
 • Le code est public
 
-Serelina n'est pas un dispositif médical. Elle ne pose aucun diagnostic et ne conseille aucun médicament ni aucune dose : elle montre ce que vous avez noté. Pour toute question de santé, parlez-en à un médecin ou à une sage-femme.
+Serelina n’est pas un dispositif médical. Elle ne pose aucun diagnostic et ne conseille aucun médicament ni aucune dose : elle montre ce que vous avez noté. Pour toute question de santé, parlez-en à un médecin ou à une sage-femme.
 
-Il faut avoir 16 ans pour créer un compte.
+Il faut avoir au moins 16 ans pour créer un compte.
 ```
 
 ### English (U.K.)
@@ -99,18 +99,18 @@ newborn,breastfeeding,nursing,bottle,feeding,sleep,nap,nappy,diaper,growth,milk,
 Description:
 
 ```text
-"When did she last eat?" With Serelina, the answer is the same on every phone in the family.
+“When did she last eat?” With Serelina, the answer is the same on every phone in the family.
 
-Serelina is the journal that a baby's parents keep together, with the people who help look after them. What one person logs, the others see straight away.
+Serelina is the journal that a baby’s parents keep together, with the people who help look after them. What one person logs, the others see straight away.
 
 LOG EVERYTHING WITH ONE HAND
 • Breastfeeds with a timer for each side, bottles, nappies, sleep
 • Tummy time, outings, temperature, medicines, growth
-• The timer stays on the Lock Screen: pause, switch sides and finish without opening the app
+• The timer stays on the Lock Screen (iOS 17 or later): pause, switch sides and finish without opening the app
 
 KNOW WHERE THINGS STAND
 • The last feed and its side, the last nappy, the last wake-up
-• An estimate of the next sleep, based on your child's age and the sleeps you have logged
+• An estimate of the next sleep, based on your child’s age and the sleeps you have logged
 • The last 24 hours on a timeline
 
 AT NIGHT, JUST THE ESSENTIALS
@@ -122,7 +122,7 @@ SEE THE RHYTHM TAKE SHAPE
 • Growth curves
 
 TOGETHER
-• Parents see everything; a nanny or a grandparent sees only the children's day
+• Parents see everything; a nanny or a grandparent sees only the children’s day and the frozen milk
 • Invite someone with a link or a QR code
 • Several children in one household
 
@@ -171,7 +171,7 @@ Tout à **No** ou **None**, sauf :
 
 ## La confidentialité (App Privacy)
 
-« Do you or your third-party partners collect data from this app? » : **Yes**. Cocher ces six types, et seulement eux :
+« Do you or your third-party partners collect data from this app? » : **Yes**. Cocher ces huit types, et seulement eux :
 
 | Type chez Apple | Ce que c'est dans Serelina |
 |---|---|
@@ -181,6 +181,8 @@ Tout à **No** ou **None**, sauf :
 | Sensitive Info > **Sensitive Info** | date prévue, contractions, naissance : Apple range ici la grossesse |
 | User Content > **Other User Content** | les textes libres : lieu d'une sortie, notes |
 | Identifiers > **User ID** | le numéro du compte, gardé aussi dans les journaux du serveur |
+| Usage Data > **Other Usage Data** | les journaux du serveur : le type d'action et l'heure, avec le numéro du compte |
+| Other Data > **Other Data Types** | sexe et date de naissance de l'enfant, langue, unités, fuseau, plage de nuit |
 
 Pour **chacun**, les mêmes trois réponses :
 
@@ -190,14 +192,14 @@ Pour **chacun**, les mêmes trois réponses :
 
 Ces réponses suivent les [définitions d'Apple](https://developer.apple.com/app-store/app-privacy-details/) et disent la même chose que la politique de confidentialité et que `PrivacyInfo.xcprivacy`. Changer l'un, c'est changer les trois.
 
-**Ce qu'on ne déclare pas, et pourquoi** : l'adresse IP (jamais gardée ; les compteurs de tentatives n'en ont qu'une empreinte illisible, un jour environ), la caméra (aucune image gardée), les pannes et l'usage (l'app n'a aucun outil de mesure), la position (jamais demandée).
+**Ce qu'on ne déclare pas, et pourquoi** : l'adresse IP (jamais gardée ; les compteurs de tentatives n'en ont qu'une empreinte illisible, un jour environ), la caméra (aucune image gardée), les pannes (l'app n'a aucun outil qui les envoie), la position (jamais demandée).
 
 ## Le risque connu
 
 La [règle 5.1.1 (ix)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage) dit que les apps des domaines très réglementés, santé comprise, ou qui demandent des données sensibles « should be submitted by a legal entity », et non par un particulier. Serelina est un carnet tenu par les parents, pas un service de soins, mais un relecteur peut l'invoquer. Réponse à lui faire :
 
 ```text
-Serelina does not provide a healthcare service. It is a journal that parents keep about their own baby's day (feeds, sleep, nappies), in the Lifestyle category. No healthcare professional is involved, the app gives no diagnosis and recommends no medicine or dose, and it sells nothing. Entries are typed by the parents and visible only to their own household. They are never shared, sold or used for advertising or research. The publisher is named in the privacy policy, and any user can export or delete their data in the app.
+Serelina does not provide a healthcare service. It is a journal that parents keep about their own baby’s day (feeds, sleep, nappies), in the Lifestyle category. No healthcare professional is involved, the app gives no diagnosis and recommends no medicine or dose, and it sells nothing. Entries are typed by the parents and the caregivers they invite, and other households cannot see them. They are never sold or used for advertising or research. The publisher and the service providers are named in the privacy policy. A parent can export the household’s data, and any user can delete their account, in the app.
 ```
 
 Si Apple maintient son refus, il faudra publier au nom d'une structure (société ou association) : une décision de Thomas, à ne prendre qu'à ce moment-là.

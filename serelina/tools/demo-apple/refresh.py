@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+from accounts import KEEPER, NAMES, REVIEWER
 from family import BAGS_ML, CHILDREN, NIGHT, TIMEZONE, entries, medicines
 
 
@@ -18,25 +19,31 @@ class Refresh:
         """`member_ids` : les deux comptes de démonstration, les seuls membres à garder."""
         content = self.keeper.call("GET", f"{self.path}/export?format=json")
         household = self.keeper.call("GET", self.path)
-        children = {person["id"] for person in content["persons"] if person["kind"] == "child"}
+        child_ids = {person["id"] for person in content["persons"] if person["kind"] == "child"}
+        parent_ids = {person["id"] for person in content["persons"]} - child_ids
         # Un enfant part avec toutes ses saisies ; les fiches des parents restent, leurs saisies s'effacent une à une.
-        paths = [f"{self.path}/persons/{child}" for child in children]
-        paths += [f"{self.path}/events/{event['id']}" for event in content["events"] if event["personId"] not in children]
+        paths = [f"{self.path}/persons/{child_id}" for child_id in child_ids]
+        paths += [f"{self.path}/events/{event['id']}" for event in content["events"] if event["personId"] in parent_ids]
         paths += [f"{self.path}/medications/{sheet['id']}" for sheet in content["medications"]
-                  if sheet["personId"] not in children and not sheet["archived"]]
+                  if sheet["personId"] in parent_ids and not sheet["archived"]]
         paths += [f"{self.path}/invitations/{invitation['id']}" for invitation in household["invitations"]]
         paths += [f"{self.path}/members/{member['accountId']}" for member in household["members"] if member["accountId"] not in member_ids]
         for path in paths:
             self.keeper.call("DELETE", path)
-        for parent in {person["id"] for person in content["persons"]} - children:
-            self.keeper.call("PUT", f"{self.path}/persons/{parent}/features/contractions", {"enabled": False})
+        for parent_id in parent_ids:
+            self._features(parent_id, ("medication_temperature",), ("contractions",))
 
     def settings(self):
+        """Après `fill` : l'app s'ouvre sur Léa."""
+        persons = self.keeper.call("GET", self.path)["persons"]
+        first = next(person["id"] for person in persons if person.get("displayName") == CHILDREN[0].name and person["kind"] == "child")
         self.keeper.call("PATCH", self.path, {"timezone": TIMEZONE, **NIGHT})
-        for api, name in ((self.keeper, "Camille"), (self.reviewer, "Alex")):
+        for api, name in ((self.keeper, NAMES[KEEPER]), (self.reviewer, NAMES[REVIEWER])):
             api.call("PATCH", "/me", {"displayName": name, "language": "en", "units": "metric", "theme": "auto"})
             api.call("PATCH", f"{self.path}/display-preferences", {
-                "todayCards": {"mode": "auto", "order": [], "hidden": []}, "trendCharts": [], "dismissedSuggestions": [],
+                "displayedPersonId": first,
+                "todayCards": {"mode": "auto", "order": [], "hidden": []},
+                "trendCharts": [], "dismissedSuggestions": [],
             })
 
     def fill(self):
@@ -45,25 +52,31 @@ class Refresh:
 
     def _child(self, child):
         born = self.now.date() - timedelta(days=child.age_days)
-        person = self.keeper.call("POST", f"{self.path}/persons", {"displayName": child.name, "birthDate": born.isoformat(), "sex": child.sex})["id"]
-        for features, enabled in ((child.features_on, True), (child.features_off, False)):
-            for feature in features:
-                self.keeper.call("PUT", f"{self.path}/persons/{person}/features/{feature}", {"enabled": enabled})
+        profile = {"displayName": child.name, "birthDate": born.isoformat(), "sex": child.sex}
+        person_id = self.keeper.call("POST", f"{self.path}/persons", profile)["id"]
+        self._features(person_id, child.features_on, child.features_off)
         for days, weight, length, head in child.growth:
-            self.keeper.call("POST", f"{self.path}/persons/{person}/growth", {
+            self.keeper.call("POST", f"{self.path}/persons/{person_id}/growth", {
                 "measuredOn": (born + timedelta(days=days)).isoformat(), "weightG": weight, "lengthMm": length, "headCircumferenceMm": head,
             })
-        requests = [self._entry(person, entry) for entry in entries(child, self.now)]
+        requests = [self._entry(person_id, entry) for entry in entries(child, self.now)]
         for medicine in medicines(child, self.now):
-            sheet = self.keeper.call("POST", f"{self.path}/persons/{person}/medications", medicine.sheet)["id"]
-            requests += [(self.keeper, {"personId": person, "type": "medication", "startedAt": _utc(dose), "medicationId": sheet}) for dose in medicine.doses]
+            sheet_id = self.keeper.call("POST", f"{self.path}/persons/{person_id}/medications", medicine.sheet)["id"]
+            requests += [self._dose(person_id, sheet_id, dose) for dose in medicine.doses]
         # Quatre envois à la fois : assez pour aller vite, trop peu pour gêner les familles.
         with ThreadPoolExecutor(4) as pool:
             list(pool.map(lambda request: request[0].call("PUT", f"{self.path}/events/{uuid.uuid4()}", request[1]), requests))
         return len(requests)
 
-    def _entry(self, person, entry):
-        body = {"personId": person, "type": entry.type, "startedAt": _utc(entry.start), "details": entry.details}
+    def _features(self, person_id, on, off):
+        for feature in on + off:
+            self.keeper.call("PUT", f"{self.path}/persons/{person_id}/features/{feature}", {"enabled": feature in on})
+
+    def _dose(self, person_id, sheet_id, taken_at):
+        return self.keeper, {"personId": person_id, "type": "medication", "startedAt": _utc(taken_at), "medicationId": sheet_id}
+
+    def _entry(self, person_id, entry):
+        body = {"personId": person_id, "type": entry.type, "startedAt": _utc(entry.start), "details": entry.details}
         if entry.end:
             body["endedAt"] = _utc(entry.end)
         return (self.reviewer if entry.by_reviewer else self.keeper), body

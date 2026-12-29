@@ -10,7 +10,7 @@ class ApiError(Exception):
 
     def __init__(self, status, code, path):
         super().__init__(f"{path} : {status} {code}")
-        self.status, self.code = status, code
+        self.code = code
 
 
 class Api:
@@ -42,7 +42,11 @@ class Api:
 
     def login(self, email, password):
         """Rend une connexion à ce compte, et sa réponse `GET /me`."""
-        answer = self.call("POST", "/auth/login", {"email": email, "password": password})
+        return self.open("/auth/login", {"email": email, "password": password})
+
+    def open(self, path, body):
+        """Un appel qui ouvre une session : la connexion, ou la confirmation d'une adresse."""
+        answer = self.call("POST", path, body)
         return Api(self.base, answer["token"]), answer["me"]
 
 
