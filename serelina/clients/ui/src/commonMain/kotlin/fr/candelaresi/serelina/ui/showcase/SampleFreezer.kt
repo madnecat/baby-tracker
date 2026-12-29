@@ -24,17 +24,19 @@ import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
-/** Le congélateur des planches H5.9 et H5.21 : le trier, décongeler, jeter et annuler marchent. */
-internal class SampleFreezer(private val clock: HouseholdClock, empty: Boolean = false) : FreezerReader {
+/** Le congélateur des planches H5.9 et H5.21 : le trier, décongeler, jeter et annuler marchent. [since] : aucune poche plus vieille. */
+internal class SampleFreezer(private val clock: HouseholdClock, empty: Boolean = false, since: LocalDate? = null) : FreezerReader {
     private val today = clock.today()
-    private val flow = MutableStateFlow(Resource(if (empty) stock(emptyList(), emptyList()) else stock(startBags(), startHistory())))
+    private val flow = MutableStateFlow(Resource(if (empty) stock(emptyList(), emptyList()) else stock(startBags().since(since), startHistory().since(since))))
     override val freezer: StateFlow<Resource<FreezerResponse>> = flow
 
-    private val current get() = flow.value.value!!
+    /** Le stock du moment, pour Aujourd'hui. */
+    val current get() = flow.value.value!!
 
     override fun retry() = Unit
 
@@ -59,6 +61,8 @@ internal class SampleFreezer(private val clock: HouseholdClock, empty: Boolean =
         val expiry = today.plus(daysLeft, DateTimeUnit.DAY)
         return FreezerBagResponse("$reference", reference, ml, "${expiry.minus(KEEP_MONTHS, DateTimeUnit.MONTH)}", "$expiry", "frozen")
     }
+
+    private fun List<FreezerBagResponse>.since(date: LocalDate?) = filter { date == null || LocalDate.parse(it.frozenOn) >= date }
 
     private fun startBags() = listOf(bag(3, 100, 0), bag(4, 90, 2), bag(5, 120, 4), bag(8, 110, 61), bag(9, 130, 79), bag(10, 150, 99), bag(12, 120, 119))
 

@@ -5,7 +5,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import fr.candelaresi.serelina.contract.CreateInvitationResponse
-import fr.candelaresi.serelina.contract.HouseholdMember
 import fr.candelaresi.serelina.contract.HouseholdResponse
 import fr.candelaresi.serelina.contract.MePerson
 import fr.candelaresi.serelina.contract.PendingInvitation
@@ -42,8 +41,8 @@ internal class SamplePersons(initial: List<MePerson>) {
     }
 }
 
-/** Le Foyer de la page de démonstration : tout y marche, sauf ajouter un enfant et scanner. [me] : le compte connecté. */
-internal class SampleHousehold(private val persons: SamplePersons, private val me: String, clock: HouseholdClock) : HouseholdReader {
+/** Le Foyer de la page de démonstration : tout y marche, sauf ajouter un enfant et scanner. */
+internal class SampleHousehold(private val persons: SamplePersons, private val family: SampleFamily, clock: HouseholdClock) : HouseholdReader {
     private val now = clock.now()
     private val flow = MutableStateFlow(
         Resource(
@@ -53,12 +52,8 @@ internal class SampleHousehold(private val persons: SamplePersons, private val m
                 "19:00",
                 "07:00",
                 emptyList(),
-                listOf(
-                    HouseholdMember(me, "Thomas", "parent", "2025-09-02T08:00:00Z", 214),
-                    HouseholdMember("mom", "Maman", "parent", "2025-09-02T09:00:00Z", 301),
-                    HouseholdMember("nanny", "Nounou", "caregiver", "2025-10-14T08:00:00Z", 126),
-                ),
-                listOf(PendingInvitation("invitation", "caregiver", (now - 2.days).toString(), (now + 5.days).toString())),
+                family.members,
+                listOf(PendingInvitation("invitation", "caregiver", (now - 2.days).toString(), (now + 5.days).toString())).filter { family.invites },
             ),
         ),
     )
@@ -112,7 +107,7 @@ internal class SampleHousehold(private val persons: SamplePersons, private val m
     private inner class MemberLeaves : SampleSending<Unit>(), MemberRemoval {
         override fun remove(accountId: String) {
             // Quitter le foyer viderait la démonstration.
-            if (accountId != me) {
+            if (accountId != family.me) {
                 update { it.copy(members = it.members.filter { member -> member.accountId != accountId }) }
                 persons.all.find { it.accountId == accountId }?.let { persons.remove(it.id) }
             }

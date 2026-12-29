@@ -30,7 +30,9 @@ Faite le 29 déc. Restent deux manques mis de côté, à reprendre si le besoin 
 
 - (C-212) Le minuteur sur l'écran verrouillé n'a jamais tourné sur un téléphone Android : la question d'Android au premier minuteur, le chrono, les trois boutons app fermée, l'effacement d'une carte.
 
-#### C-214 (Stores)
+#### Publication sur les stores
+
+Les images et la note au relecteur d'Apple sont faites (C-214, `docs/v1/stores.md`). Il reste :
 
 - (P-14) Adresses à donner aux stores : `/confidentialite` et `/conditions`. Pour le lien de suppression du compte exigé par Google : la partie « Supprimer votre compte, ou quitter un foyer » de `/confidentialite`.
 - (C-215) `assetlinks.json` (`serelina/deploy/k3s/base/site`) : y mettre l'empreinte SHA-256 de la clé de signature de Google Play, pas celle d'envoi. Sans elle, un lien n'ouvre pas l'app Android directement.
@@ -70,8 +72,7 @@ Faite le 29 déc. Restent deux manques mis de côté, à reprendre si le besoin 
 ## Assets
 
 - (C-201) le SVG du mot-symbole rogne le S de quelques dixièmes : agrandir son cadre.
-- PNG aux tailles exigées par les stores : à générer depuis `assets/svg/` au moment du développement
-- Badges officiels App Store et Google Play : à prendre chez Apple et Google (non redessinés)
+- Badges officiels App Store et Google Play : à prendre chez Apple et Google (non redessinés), une fois l'app publiée (`docs/v1/stores.md`)
 
 ## Actions de Thomas
 
