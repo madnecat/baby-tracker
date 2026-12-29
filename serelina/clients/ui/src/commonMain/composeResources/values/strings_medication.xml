@@ -31,13 +31,13 @@
     <string name="dose_save_without">Save without a dose</string>
     <string name="medication_card">card</string>
     <!-- Une dose trop proche d’une autre. -->
-    <string name="warning_too_soon">Too soon for another dose</string>
+    <string name="warning_too_soon">Sooner than the card says</string>
     <string name="warning_just_given">A dose was just logged</string>
     <string name="warning_last">Last dose</string>
     <string name="warning_last_value">%1$s, %2$s</string>
     <string name="warning_next">Next possible</string>
     <string name="warning_rule">The card says: %1$s.</string>
-    <string name="warning_do_not_give">Do not give</string>
+    <string name="warning_log_nothing">Don’t log</string>
     <string name="warning_late_dose">Log a dose already given</string>
     <string name="late_dose">Dose already given</string>
     <string name="late_dose_note">%1$s. A dose is already logged: %2$s. Only log another dose here, already given.</string>

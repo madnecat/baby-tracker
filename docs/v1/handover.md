@@ -6,7 +6,7 @@ Ce fichier dit où on en est, quoi lire et quels pièges éviter. **Il doit rest
 
 - **0.20** : en service sur le VPS (Docker Compose). Ne jamais y toucher.
 - **API de la v1.0** : finie (lots 0, 1 et 2) et en ligne en k3s à côté de la 0.20. Aucune famille n'est migrée.
-- **Apps** (`serelina/clients/`, version 0.37.1) : tous les écrans des parents et des aidants, les liens d'e-mail et d'invitation, le minuteur sur l'écran verrouillé. Essayées sur iPhone, jamais sur Android.
+- **Apps** (`serelina/clients/`, version 0.37.2) : tous les écrans des parents et des aidants, les liens d'e-mail et d'invitation, le minuteur sur l'écran verrouillé. Essayées sur iPhone, jamais sur Android.
 - **TestFlight** (P-25) : `clients/ios/testflight.sh` (`serelina/README.md`). `--envoyer` : accord de Thomas d'abord.
 - **En ligne** : l'API 0.37.0, le site des liens (C-215) et les pages légales (P-14). Depuis la 0.35.0, créer un compte demande une app 0.35.0 ou plus.
 - **App Store** (P-32) : fiche, réponses et compte de démonstration prêts (`stores.md`, `fiche-app-store.md`), rien n'est envoyé.
