@@ -74,4 +74,18 @@ class ErrorsTest {
         assertEquals(ErrorCode.VALIDATION_FAILED, response.error().code)
         assertFalse(response.bodyAsText().contains("Alice"))
     }
+
+    @Test
+    fun `un corps sans Content-Type JSON donne VALIDATION_FAILED, pas 500 (P-15)`() = serelinaTest(extra = routesForTests) {
+        // Content-Type autre que JSON (ou absent) : la requête est mal formée, pas une erreur du serveur.
+        // Sans ce traitement, elle tombait en 500 et écrivait une pile en ERROR à chaque appel.
+        val response = api().post("/v1/test/body") {
+            header(ApiHeaders.REQUESTED_WITH, ApiHeaders.REQUESTED_WITH_VALUE)
+            contentType(ContentType.Text.Plain)
+            setBody("""{"name": "Alice Exemple"}""")
+        }
+        assertEquals(400, response.status.value)
+        assertEquals(ErrorCode.VALIDATION_FAILED, response.error().code)
+        assertFalse(response.bodyAsText().contains("Alice"))
+    }
 }

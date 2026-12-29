@@ -1,8 +1,10 @@
 package fr.candelaresi.serelina.domain.event
 
 import fr.candelaresi.serelina.domain.AccountId
+import fr.candelaresi.serelina.domain.EventId
 import fr.candelaresi.serelina.domain.MedicationId
 import java.math.BigDecimal
+import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -31,6 +33,18 @@ class EventTest {
         // Un minuteur ne démarre pas dans le futur ; dans le passé, oui (H2.9).
         assertEquals(EventProblem.TIMES_INVALID, create(draft(EventType.SLEEP, start = "14:01:00")).refusal().problem)
         assertTrue(create(draft(EventType.SLEEP, start = "13:30:00")).ok().isRunning)
+    }
+
+    @Test
+    fun `heures - une saisie avant l'an 2000 est refusee (debordement des calculs de dates, P-15)`() {
+        fun sleepFrom(start: Instant) = EventDraft(EventId.random(), PERSON, EventType.SLEEP, start, null, null, json("{}"))
+        // Un minuteur commencé en l'an -5000 (horloge déréglée, client forgé) débordait `Instant.toEpochMilli`
+        // dans l'estimation du sommeil : Aujourd'hui, les Tendances, le Journal et l'export tombaient en 500.
+        val tooOld = Event.create(sleepFrom(Instant.parse("1999-12-31T23:59:59Z")), ACCOUNT, NOW, null).refusal()
+        assertEquals(EventProblem.TIMES_INVALID, tooOld.problem)
+        assertEquals("startedAt", tooOld.field)
+        // La borne elle-même passe.
+        assertTrue(Event.create(sleepFrom(Event.MIN_TIME), ACCOUNT, NOW, null).ok().isRunning)
     }
 
     @Test

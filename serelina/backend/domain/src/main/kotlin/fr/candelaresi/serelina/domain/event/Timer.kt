@@ -36,7 +36,7 @@ object Timer {
     /** Une action à [at] (déjà au moins le début, au plus 5 minutes dans le futur). [side] : voir [switched]. */
     fun act(event: Event, action: TimerAction, at: Instant, now: Instant, side: Side? = null): EventOutcome<Event> = checked {
         if (!event.isRunning) refuse(EventProblem.TIMER_NOT_RUNNING, null, "This entry is not a running timer")
-        Event.checkNotAhead("at", at, now)
+        Event.checkRealistic("at", at, now)
         if (at < event.startedAt) refuse(EventProblem.TIMES_INVALID, "at", "Before the start of the timer")
         if (action == TimerAction.STOP) return@checked stopped(event, at, now, field = "at")
         val feed = event.details as? BreastfeedingDetails ?: invalid("action", "Only a breastfeeding timer pauses or switches side")
@@ -55,7 +55,7 @@ object Timer {
     internal fun stopped(event: Event, at: Instant, now: Instant, field: String): Event {
         if (!event.isRunning) refuse(EventProblem.TIMER_NOT_RUNNING, null, "This entry is not a running timer")
         if (at < event.startedAt) refuse(EventProblem.TIMES_INVALID, field, "End must be after start")
-        Event.checkNotAhead(field, at, now)
+        Event.checkRealistic(field, at, now)
         val feed = event.details as? BreastfeedingDetails ?: return event.copy(endedAt = at)
         val end = maxOf(at, feed.lastChange(event.startedAt))
         return event.copy(endedAt = end, details = feed.stoppedAt(end).fittedTo(event.startedAt, end))
