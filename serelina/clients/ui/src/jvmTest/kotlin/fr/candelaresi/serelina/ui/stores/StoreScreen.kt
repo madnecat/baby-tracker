@@ -65,7 +65,7 @@ internal enum class StoreScreen(val caption: Words, val alt: Words, val start: S
         presses = listOf(Words("Tendances", "Trends"), Words("Plus tard", "Later")),
     ),
     Household(
-        Words("Parents et aidants,\nun seul carnet", "Parents, caregivers,\none journal"),
+        Words("Parents et aidants,\nun seul carnet", "Shared by parents\nand caregivers"),
         Words(
             "L’onglet Foyer : les enfants, les deux parents et un aidant.",
             "The Household tab: the children, both parents and a caregiver.",
