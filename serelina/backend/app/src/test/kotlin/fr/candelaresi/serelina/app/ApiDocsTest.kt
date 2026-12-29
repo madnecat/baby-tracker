@@ -41,6 +41,11 @@ class ApiDocsTest {
     }
 
     @Test
+    fun `sans l'option, ni page ni description`() = serelinaTest(testDeps(apiDocs = false)) {
+        for (path in listOf("/docs", "/docs/openapi.json")) assertEquals(404, api().get(path).status.value, path)
+    }
+
+    @Test
     fun `la page de l'API s'affiche`() = serelinaTest {
         val response = api().get("/docs")
         assertEquals(200, response.status.value)

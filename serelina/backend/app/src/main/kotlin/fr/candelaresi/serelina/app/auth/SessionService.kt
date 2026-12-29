@@ -9,6 +9,7 @@ import fr.candelaresi.serelina.app.mail.EmailToken
 import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.contract.LoginRequest
 import fr.candelaresi.serelina.domain.AccountId
+import fr.candelaresi.serelina.domain.account.Account
 import fr.candelaresi.serelina.domain.account.AttemptLimit
 import fr.candelaresi.serelina.domain.account.EmailAddress
 import fr.candelaresi.serelina.domain.account.SessionRules
@@ -22,10 +23,12 @@ import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.account.findAccountByEmail
 import fr.candelaresi.serelina.persistence.account.findSession
 import fr.candelaresi.serelina.persistence.account.insertSession
+import fr.candelaresi.serelina.persistence.account.lockAccount
 import fr.candelaresi.serelina.persistence.account.touchSession
 import fr.candelaresi.serelina.persistence.account.updatePasswordHash
 import fr.candelaresi.serelina.persistence.live.LiveSignal
 import fr.candelaresi.serelina.persistence.live.publishLive
+import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import java.time.Clock
 import java.time.Instant
 import kotlin.time.toJavaDuration
@@ -89,24 +92,32 @@ class SessionService(
             }
             null -> Unit
         }
-        if (hasher.needsRehash(account.passwordHash)) {
-            val newHash = hasher.hash(request.password)
-            database.central { updatePasswordHash(account.id, newHash, Instant.now(clock)) }
-        }
-        val session = open(account.id)
+        val newHash = if (hasher.needsRehash(account.passwordHash)) hasher.hash(request.password) else null
+        val session = openAfterPassword(account, newHash)
+            ?: throw ApiException(ErrorCode.INVALID_CREDENTIALS, "E-mail or password is wrong")
         withAccount(account.id) { AppLog.info(LogEvent.AUTH_LOGIN_SUCCEEDED) }
         return session
     }
 
     /** Ouvre une session de 90 jours (à la connexion, ou au lien de confirmation de [SignupService]), repoussés à chaque usage, et fait le ménage des sessions expirées. */
-    fun open(accountId: AccountId): OpenedSession {
-        val token = EmailToken.generate()
+    fun open(accountId: AccountId): OpenedSession = database.central { insertNewSession(accountId, Instant.now(clock)) }
+
+    /**
+     * La session d'une connexion, ou `null` si le mot de passe a changé pendant qu'on le vérifiait : l'ancien ne doit ni
+     * ouvrir une session, ni revenir en base par son nouveau hachage [newHash].
+     */
+    private fun openAfterPassword(verified: Account, newHash: String?): OpenedSession? = database.central {
+        if (lockAccount(verified.id)?.passwordHash != verified.passwordHash) return@central null
         val now = Instant.now(clock)
+        if (newHash != null) updatePasswordHash(verified.id, newHash, now)
+        insertNewSession(verified.id, now)
+    }
+
+    private fun JdbcTransaction.insertNewSession(accountId: AccountId, now: Instant): OpenedSession {
+        val token = EmailToken.generate()
         val expiresAt = now.plus(SessionRules.IDLE_LIFETIME.toJavaDuration())
-        database.central {
-            deleteExpiredSessions(now)
-            insertSession(EmailToken.hash(token), accountId, now, expiresAt)
-        }
+        deleteExpiredSessions(now)
+        insertSession(EmailToken.hash(token), accountId, now, expiresAt)
         return OpenedSession(token, expiresAt, accountId)
     }
 

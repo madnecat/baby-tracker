@@ -34,6 +34,7 @@
     <string name="confirm_change_email">Modifier l’adresse</string>
     <string name="resend_wait">%1$s · dans %2$d s</string>
     <string name="verify_pending">Confirmation en cours…</string>
+    <string name="verify_password">Le mot de passe choisi à la création du compte.</string>
     <string name="verify_expired_title">Lien de confirmation expiré</string>
     <string name="verify_expired">Ce lien n’est plus valable : il a déjà servi ou date de plus de 24 heures.</string>
     <string name="verify_login">Se connecter</string>

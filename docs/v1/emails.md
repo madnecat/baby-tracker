@@ -28,7 +28,7 @@ Maquette : `design/canvas/HF-Emails.dc.html` (H11), validée par Thomas le 27 d�
 - **Une seule image, le bandeau**, jointe à l'e-mail (`cid:`) : rien n'est téléchargé, donc aucun pisteur de notre part. Chez le fournisseur SMTP, le suivi des ouvertures et des clics doit rester désactivé : réécrits, les liens n'ouvriraient plus l'app. Bloquée, elle laisse place au mot « Serelina ». Elle vient de `design/assets/svg/serelina-bandeau-email.svg` (le logo horizontal sur fond sombre du design system), exportée en 960 × 188 dans `backend/app/src/main/resources/mail/banner.png`.
 - **Tableaux et styles en ligne** : certaines messageries ignorent `<style>`, qui ne porte que le mode sombre et la largeur du bouton sur ordinateur.
 - **Mode sombre** : nos couleurs dans les messageries qui lisent `prefers-color-scheme` (Mail sur iPhone et Mac). Gmail et Outlook peuvent recalculer les couleurs eux-mêmes ; le bandeau garde les siennes, son fond fait partie de l'image.
-- **Le prénom est échappé** : il vient du parent et ne peut pas ajouter une balise.
+- **Le prénom est échappé** : il vient du parent et ne peut pas ajouter une balise. S'il ressemble à une phrase ou à un lien, l'e-mail dit seulement « Bonjour, » (P-16).
 - **Le lien reste écrit en entier** sous le bouton, pour l'ouvrir sur un autre appareil.
 
 ## Comment ils partent

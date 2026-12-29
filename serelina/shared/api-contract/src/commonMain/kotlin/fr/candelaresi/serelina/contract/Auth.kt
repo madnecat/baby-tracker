@@ -35,6 +35,11 @@ data class VerifyEmailRequest(
      * créé à ce moment-là. Il se change ensuite dans les réglages du foyer.
      */
     val timezone: String = "",
+    /**
+     * Le mot de passe choisi à l'inscription. L'app le garde en mémoire et l'envoie seule ; si elle ne l'a plus, elle le
+     * demande. Absent : `VALIDATION_FAILED` sur `password`, sans utiliser le lien.
+     */
+    val password: String = "",
 )
 
 /** `POST /v1/auth/verify-email/resend`. Répond toujours `202`, sans corps. */

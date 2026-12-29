@@ -1,5 +1,6 @@
 package fr.candelaresi.serelina.app.household
 
+import fr.candelaresi.serelina.app.auth.PASSWORD
 import fr.candelaresi.serelina.app.auth.appToken
 import fr.candelaresi.serelina.app.auth.signup
 import fr.candelaresi.serelina.app.auth.signupRequest
@@ -44,7 +45,7 @@ suspend fun HttpClient.someone(
     mailbox.awaitEmail(email)
     val response = post(ApiPaths.AUTH_VERIFY_EMAIL) {
         header(ApiHeaders.CLIENT, ApiHeaders.CLIENT_ANDROID)
-        setBody(VerifyEmailRequest(token = mailbox.lastTokenFor(email), timezone = timezone))
+        setBody(VerifyEmailRequest(token = mailbox.lastTokenFor(email), timezone = timezone, password = PASSWORD))
     }
     assertEquals(200, response.status.value, "lien de confirmation")
     val me = response.body<SessionResponse>().me

@@ -43,6 +43,7 @@ class ErrorCodeTest {
         "MEDICATION_ALREADY_EXISTS" to 409,
         "FREEZER_UNDO_UNAVAILABLE" to 409,
         "ADMIN_ACCOUNT_PROTECTED" to 409,
+        "REQUEST_TOO_LARGE" to 413,
     )
 
     @Test

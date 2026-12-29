@@ -10,6 +10,7 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.install
 import io.ktor.server.plugins.BadRequestException
+import io.ktor.server.plugins.PayloadTooLargeException
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.respond
 
@@ -22,7 +23,10 @@ fun Application.installErrorHandling() {
         exception<ApiException> { call, e ->
             call.respondError(e.code, e.message, e.field)
         }
-        exception<BadRequestException> { call, _ ->
+        exception<PayloadTooLargeException> { call, _ -> call.respondTooLarge() }
+        exception<BadRequestException> { call, e ->
+            // Un corps trop gros, sans taille annoncée, arrive parfois emballé dans cette erreur-ci par Ktor.
+            if (generateSequence(e.cause) { it.cause }.any { it is PayloadTooLargeException }) return@exception call.respondTooLarge()
             // Corps illisible, paramètre au mauvais format : le message de Ktor recopie ce qu'il a reçu.
             call.respondError(ErrorCode.VALIDATION_FAILED, "Request is malformed")
         }
@@ -38,6 +42,9 @@ fun Application.installErrorHandling() {
         }
     }
 }
+
+private suspend fun ApplicationCall.respondTooLarge() =
+    respondError(ErrorCode.REQUEST_TOO_LARGE, "Request body is too large")
 
 suspend fun ApplicationCall.respondError(code: ErrorCode, message: String, field: String? = null) {
     respond(HttpStatusCode.fromValue(code.httpStatus), ApiError(code, message, field))

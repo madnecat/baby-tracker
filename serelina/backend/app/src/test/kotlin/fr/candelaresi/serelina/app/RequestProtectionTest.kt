@@ -3,21 +3,28 @@ package fr.candelaresi.serelina.app
 import fr.candelaresi.serelina.contract.ApiError
 import fr.candelaresi.serelina.contract.ApiHeaders
 import fr.candelaresi.serelina.contract.ApiJson
+import fr.candelaresi.serelina.contract.ApiPaths
 import fr.candelaresi.serelina.contract.ErrorCode
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.options
 import io.ktor.client.request.post
 import io.ktor.client.request.request
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
+import io.ktor.http.content.ChannelWriterContent
+import io.ktor.http.content.OutgoingContent
+import io.ktor.http.content.TextContent
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.patch
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
 import io.ktor.server.routing.routing
+import io.ktor.utils.io.writeStringUtf8
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -96,5 +103,24 @@ class RequestProtectionTest {
         assertEquals("nosniff", response.headers["X-Content-Type-Options"])
         assertEquals("no-referrer", response.headers["Referrer-Policy"])
         assertEquals("no-store", response.headers[HttpHeaders.CacheControl])
+        assertEquals("max-age=31536000", response.headers[HttpHeaders.StrictTransportSecurity])
+    }
+
+    @Test
+    fun `un corps trop gros est refuse, taille annoncee ou non`() = serelinaTest {
+        suspend fun login(body: OutgoingContent) = api().post(ApiPaths.AUTH_LOGIN) {
+            header(ApiHeaders.REQUESTED_WITH, ApiHeaders.REQUESTED_WITH_VALUE)
+            setBody(body)
+        }
+        fun json(size: Int) = """{"email":"","password":"${"x".repeat(size)}"}"""
+        val announced = login(TextContent(json(300_000), ContentType.Application.Json))
+        assertEquals(413, announced.status.value)
+        assertEquals(ErrorCode.REQUEST_TOO_LARGE, ApiJson.decodeFromString<ApiError>(announced.bodyAsText()).code)
+
+        val streamed = login(ChannelWriterContent({ writeStringUtf8(json(300_000)) }, ContentType.Application.Json))
+        assertEquals(413, streamed.status.value)
+
+        // En dessous, la requête est lue : ici, refusée pour son e-mail vide.
+        assertEquals(400, login(TextContent(json(100_000), ContentType.Application.Json)).status.value)
     }
 }

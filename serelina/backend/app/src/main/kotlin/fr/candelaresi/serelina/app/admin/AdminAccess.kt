@@ -37,6 +37,7 @@ class AdminAccess(
     }
 
     /** Le mot de passe de l'administrateur, redemandé à chaque action sur un compte : 5 faux en 15 minutes au plus. */
-    fun confirmPassword(admin: AccountId, password: String) =
+    fun confirmPassword(admin: AccountId, password: String) {
         passwords.confirmPassword(admin, password, "adminPassword", ErrorCode.ADMIN_PASSWORD_WRONG)
+    }
 }

@@ -101,6 +101,8 @@ class AppDependencies(
     val attemptsKey: ByteArray,
     /** Les relais dont on croit `CF-Connecting-IP` (`trustedProxies` des options). */
     val trustedProxies: List<String> = emptyList(),
+    /** La page `/docs` (`apiDocs` des options). */
+    val apiDocs: Boolean = false,
     /** Argon2id ; les tests le règlent plus léger. */
     val passwordHasher: PasswordHasher = PasswordHasher(),
     val shutdown: ShutdownState = ShutdownState(),
@@ -199,7 +201,7 @@ fun Application.serelina(deps: AppDependencies) {
             adminStatsRoutes(adminAccess, adminStats)
             adminAccountRoutes(adminAccess, adminAccounts)
             liveRoutes(live, hub, deps.liveRecheck)
-            apiDocs(deps.version)
+            if (deps.apiDocs) apiDocs(deps.version)
         }
     }
 }

@@ -66,7 +66,7 @@ def invitation():
 
 STEPS = [
     ("mot-de-passe", reset, "1. Mot de passe oublié", "Compte : Gaby. L'app ouvre « Nouveau mot de passe », pour gaby.demo@example.test. En choisir un (12 caractères) : connecté."),
-    ("confirmation", verify, "2. Confirmer l'adresse", "Un compte neuf, Alix. L'app le confirme toute seule et ouvre « Et maintenant ? » : choisir « Plus tard »."),
+    ("confirmation", verify, "2. Confirmer l'adresse", "Un compte neuf, Alix, créé hors de l'app : elle demande son mot de passe, celui des comptes de démo, et ouvre « Et maintenant ? » : choisir « Plus tard »."),
     ("invitation", invitation, "3. Invitation", "Juste après le 2, connecté avec Alix. L'app montre l'invitation de Camille, comme aidant : « Rejoindre le foyer » ouvre celui d'Ilona."),
 ]
 

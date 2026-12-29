@@ -24,6 +24,7 @@ import fr.candelaresi.serelina.persistence.account.EmailTokenPurpose
 import fr.candelaresi.serelina.persistence.account.deleteAllSessions
 import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.account.findAccountByEmail
+import fr.candelaresi.serelina.persistence.account.lockAccount
 import fr.candelaresi.serelina.persistence.account.saveAccount
 import fr.candelaresi.serelina.persistence.live.LiveSignal
 import fr.candelaresi.serelina.persistence.live.publishLive
@@ -98,7 +99,7 @@ class PasswordResetService(
         val now = Instant.now(clock)
         val result = database.central {
             val id = consumeLink(request.token, EmailTokenPurpose.RESET_PASSWORD, now) ?: return@central null
-            val account = findAccount(id) ?: return@central null
+            val account = lockAccount(id) ?: return@central null
             if (account.isBlocked) throw blocked()
             saveAccount(account.resetPassword(newHash, now), now)
             // Le lien vient de confirmer l'adresse : le foyer du parent est créé, comme à la confirmation. L'invitation

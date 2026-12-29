@@ -101,7 +101,7 @@ class SignupInvitationTest {
     private suspend fun HttpClient.verify(token: String): String? {
         val response = post(ApiPaths.AUTH_VERIFY_EMAIL) {
             header(ApiHeaders.CLIENT, ApiHeaders.CLIENT_ANDROID)
-            setBody(VerifyEmailRequest(token = token, timezone = "Europe/Paris"))
+            setBody(VerifyEmailRequest(token = token, timezone = "Europe/Paris", password = PASSWORD))
         }
         assertEquals(200, response.status.value)
         return response.body<SessionResponse>().me.household?.id

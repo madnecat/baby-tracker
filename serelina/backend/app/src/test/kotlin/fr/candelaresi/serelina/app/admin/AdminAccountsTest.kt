@@ -152,7 +152,7 @@ class AdminAccountsTest {
             val id = client.adminSearch(admin, email).body<AdminAccountResponse>().id
             assertEquals(204, client.adminBlock(admin, id).status.value)
             assertEquals("blocked", client.adminSearch(admin, email).body<AdminAccountResponse>().status)
-            assertEquals(ErrorCode.ACCOUNT_BLOCKED, client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(link, "Europe/Paris")) }.errorCode())
+            assertEquals(ErrorCode.ACCOUNT_BLOCKED, client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(link, "Europe/Paris", PASSWORD)) }.errorCode())
 
             // Le lien a expiré : le compte n'est pas effacé, et l'inscription ne renvoie pas d'e-mail.
             clock.advance(Duration.ofHours(25))

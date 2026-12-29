@@ -19,6 +19,7 @@ import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.core.notExists
 import org.jetbrains.exposed.v1.core.stringParam
+import org.jetbrains.exposed.v1.core.vendors.ForUpdateOption
 import org.jetbrains.exposed.v1.core.wrap
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
@@ -46,13 +47,25 @@ private fun ResultRow.toAccount() = Account(
 )
 
 /** Le compte de cette adresse, sans tenir compte des majuscules (index `accounts_email_key`, sur `lower(email)`). */
-fun JdbcTransaction.findAccountByEmail(email: EmailAddress): Account? =
-    AccountsTable.selectAll()
-        .where { AccountsTable.email.lowerCase() eq stringParam(email.value).lowerCase() }
-        .singleOrNull()?.toAccount()
+fun JdbcTransaction.findAccountByEmail(email: EmailAddress): Account? = byEmail(email).singleOrNull()?.toAccount()
 
-fun JdbcTransaction.findAccount(id: AccountId): Account? =
-    AccountsTable.selectAll().where { AccountsTable.id eq id }.singleOrNull()?.toAccount()
+fun JdbcTransaction.findAccount(id: AccountId): Account? = byId(id).singleOrNull()?.toAccount()
+
+/**
+ * Le compte, verrouillé jusqu'à la fin de la transaction : à utiliser quand on décide d'après ce qu'on lit, puis qu'on
+ * écrit. Une confirmation ou un changement de mot de passe en cours est attendu, et on lit son résultat.
+ */
+fun JdbcTransaction.lockAccount(id: AccountId): Account? =
+    byId(id).forUpdate(ForUpdateOption.PostgreSQL.ForNoKeyUpdate).singleOrNull()?.toAccount()
+
+/** Comme [lockAccount], par l'adresse. */
+fun JdbcTransaction.lockAccountByEmail(email: EmailAddress): Account? =
+    byEmail(email).forUpdate(ForUpdateOption.PostgreSQL.ForNoKeyUpdate).singleOrNull()?.toAccount()
+
+private fun byId(id: AccountId) = AccountsTable.selectAll().where { AccountsTable.id eq id }
+
+private fun byEmail(email: EmailAddress) =
+    AccountsTable.selectAll().where { AccountsTable.email.lowerCase() eq stringParam(email.value).lowerCase() }
 
 /** Un nouveau compte (`Account.signup`). Unités et thème prennent la valeur par défaut de la base. */
 fun JdbcTransaction.insertAccount(account: Account, now: Instant) {

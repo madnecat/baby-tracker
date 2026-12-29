@@ -14,7 +14,7 @@ docker compose up --build
 | Quoi | Adresse |
 |---|---|
 | API | http://localhost:8090/v1/version |
-| Page de l'API (OpenAPI, générée à partir du code) | http://localhost:8090/docs |
+| Page de l'API (OpenAPI, générée à partir du code ; en local seulement, option `apiDocs`) | http://localhost:8090/docs |
 | Sondes de santé | http://localhost:8091/health/live, http://localhost:8091/health/ready |
 | PostgreSQL (compte `postgres`, mot de passe `local-superuser-password`) | `localhost:5433`, base `serelina` |
 
@@ -151,6 +151,7 @@ L'app lit ses réglages dans un fichier JSON dont le chemin est dans la variable
 | `httpPort` | 8080 | port de l'API |
 | `healthPort` | 8081 | port des sondes, jamais publié |
 | `webOrigin` | `https://serelina.candelaresi.fr` | seule origine autorisée par CORS |
+| `apiDocs` | `false` | page `/docs` et description OpenAPI, en local seulement |
 | `logLevel` | `INFO` | niveau des logs de l'app (les bibliothèques restent à `WARN`) |
 | `database.jdbcUrl`, `.user`, `.password` | — | connexion avec le compte applicatif `serelina_app` |
 | `database.maxPoolSize` | 10 | taille du pool de connexions |

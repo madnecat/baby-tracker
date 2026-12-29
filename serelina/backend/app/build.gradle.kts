@@ -20,6 +20,7 @@ dependencies {
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.ktor.server.call.id)
     implementation(libs.ktor.server.status.pages)
+    implementation(libs.ktor.server.body.limit)
     implementation(libs.ktor.server.cors)
     implementation(libs.ktor.server.routing.openapi)
     implementation(libs.ktor.server.swagger)

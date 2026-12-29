@@ -2,12 +2,14 @@ package fr.candelaresi.serelina.app.auth
 
 import fr.candelaresi.serelina.app.auth.EmailLinks.consumeLink
 import fr.candelaresi.serelina.app.auth.EmailLinks.issueLink
+import fr.candelaresi.serelina.app.auth.EmailLinks.peekLink
 import fr.candelaresi.serelina.app.household.InvitationLinks
 import fr.candelaresi.serelina.app.household.Joining.settleVerifiedAccount
 import fr.candelaresi.serelina.app.household.logJoined
 import fr.candelaresi.serelina.app.http.ApiException
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
+import fr.candelaresi.serelina.app.logging.LogField
 import fr.candelaresi.serelina.app.logging.withAccount
 import fr.candelaresi.serelina.app.mail.EmailLanguage
 import fr.candelaresi.serelina.app.mail.EmailToken
@@ -29,6 +31,8 @@ import fr.candelaresi.serelina.persistence.account.deleteAbandonedAccounts
 import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.account.findAccountByEmail
 import fr.candelaresi.serelina.persistence.account.insertAccount
+import fr.candelaresi.serelina.persistence.account.lockAccount
+import fr.candelaresi.serelina.persistence.account.lockAccountByEmail
 import fr.candelaresi.serelina.persistence.account.pendingInvitation
 import fr.candelaresi.serelina.persistence.account.saveAccount
 import fr.candelaresi.serelina.persistence.account.setPendingInvitation
@@ -82,7 +86,8 @@ class SignupService(
         val now = Instant.now(clock)
         val outcome: SignupOutcome = database.central {
             deleteAbandonedAccounts(now)
-            val existing = findAccountByEmail(email)
+            // Verrouillé : une confirmation en cours se termine d'abord, et un compte confirmé ne change plus ici.
+            val existing = lockAccountByEmail(email)
             if (existing == null) {
                 val account = Account.signup(email, passwordHash, displayName, request.language, now)
                 insertAccount(account, now)
@@ -156,14 +161,18 @@ class SignupService(
      * l'invitation notée à l'inscription si elle est encore valable (B-105), sinon crée le foyer du parent
      * (avec le fuseau envoyé par l'app), et ouvre une session : le lien ouvre directement l'app (H7.2 bis).
      * Un lien inconnu, déjà utilisé ou expiré : `TOKEN_INVALID`.
+     *
+     * Le lien prouve la boîte, le mot de passe prouve l'inscription : il faut les deux ([checkSignupPassword]).
      */
-    fun verifyEmail(request: VerifyEmailRequest): OpenedSession {
+    fun verifyEmail(request: VerifyEmailRequest, clientIp: String): OpenedSession {
         val timezone = HouseholdTimezone.parse(request.timezone)
             ?: invalid("timezone", "Timezone must be an IANA region, like Europe/Paris")
         val now = Instant.now(clock)
+        checkSignupPassword(request, clientIp, now)
+        // Une nouvelle inscription entre-temps annule le lien : il ne sert qu'avec le mot de passe qu'on vient de vérifier.
         val (accountId, joined) = database.central {
             val id = consumeLink(request.token, EmailTokenPurpose.VERIFY_EMAIL, now) ?: return@central null
-            val account = findAccount(id) ?: return@central null
+            val account = lockAccount(id) ?: return@central null
             if (account.signInRefusal() == SignInRefusal.BLOCKED) throw blocked()
             saveAccount(account.verify(now), now)
             id to settleVerifiedAccount(account, timezone, now, useInvitation = true)
@@ -173,5 +182,22 @@ class SignupService(
             joined?.let(::logJoined)
         }
         return sessions.open(accountId)
+    }
+
+    /**
+     * La personne qui ouvre le lien est bien celle qui s'est inscrite (P-16). Un mot de passe absent ou faux n'utilise pas
+     * le lien ; faux, il compte comme une connexion ratée.
+     */
+    private fun checkSignupPassword(request: VerifyEmailRequest, clientIp: String, now: Instant) {
+        val account = database.central { peekLink(request.token, EmailTokenPurpose.VERIFY_EMAIL, now)?.let { findAccount(it) } }
+            ?: throw tokenInvalid()
+        if (account.isBlocked) throw blocked()
+        if (request.password.isEmpty()) invalid("password", "The password chosen at signup is required")
+        val attempt = limiter.take(AttemptLimit.LOGIN_PER_IP, clientIp)
+        if (!hasher.matches(request.password, account.passwordHash)) {
+            AppLog.info(LogEvent.AUTH_LOGIN_FAILED, LogField.REASON to "bad_password")
+            throw ApiException(ErrorCode.INVALID_CREDENTIALS, "Password is wrong")
+        }
+        limiter.forgive(attempt)
     }
 }

@@ -94,6 +94,7 @@ private fun runApi() {
         database = database,
         attemptsKey = attemptsKey,
         trustedProxies = options.trustedProxies,
+        apiDocs = options.apiDocs,
         shutdown = shutdown,
         clock = clock,
     )

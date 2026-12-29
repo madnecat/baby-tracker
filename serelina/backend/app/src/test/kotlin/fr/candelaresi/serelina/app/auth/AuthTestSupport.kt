@@ -72,7 +72,7 @@ suspend fun HttpClient.signupAndVerify(
     val token = mailbox.lastTokenFor(email)
     val response = post(ApiPaths.AUTH_VERIFY_EMAIL) {
         if (app) header(ApiHeaders.CLIENT, ApiHeaders.CLIENT_ANDROID)
-        setBody(VerifyEmailRequest(token = token, timezone = timezone))
+        setBody(VerifyEmailRequest(token = token, timezone = timezone, password = PASSWORD))
     }
     assertEquals(200, response.status.value, "lien de confirmation")
     return response

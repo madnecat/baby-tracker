@@ -2,14 +2,14 @@
 
 Ce fichier dit où on en est, quoi lire et quels pièges éviter. **Il doit rester court (moins de 10 Ko).** On n'y raconte pas les cartes finies : leur détail est dans les PR et dans git. La PR d'une carte y change l'état et la prochaine carte, ajoute un piège seulement s'il sert à d'autres cartes, et retire ce qui n'est plus vrai.
 
-## Où on en est (27 décembre 2026)
+## Où on en est (29 décembre 2026)
 
 - **0.20** : en service sur le VPS (Docker Compose). Ne jamais y toucher.
 - **API de la v1.0** : finie (lots 0, 1 et 2) et en ligne en k3s à côté de la 0.20. Aucune famille n'est migrée.
-- **Apps** (`serelina/clients/`, version 0.34.1) : le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206), l'onglet Journal (C-207), l'ouverture et le passage nuit / jour (C-219), l'onglet Tendances et la croissance (C-208), le Foyer et le congélateur (C-209), les Réglages (C-210), les Contractions (C-211), les liens d'e-mail et d'invitation qui ouvrent l'app (C-215), le minuteur sur l'écran verrouillé (C-212). Essayées sur l'iPhone de Thomas ; Android jamais essayé sur un téléphone.
+- **Apps** (`serelina/clients/`, version 0.35.0) : le socle (C-201, C-202, C-203, C-216, C-218), les écrans d'avant les onglets (C-204), l'onglet Aujourd'hui (C-205), le + avec ses feuilles (C-206), l'onglet Journal (C-207), l'ouverture et le passage nuit / jour (C-219), l'onglet Tendances et la croissance (C-208), le Foyer et le congélateur (C-209), les Réglages (C-210), les Contractions (C-211), les liens d'e-mail et d'invitation qui ouvrent l'app (C-215), le minuteur sur l'écran verrouillé (C-212). Essayées sur iPhone, jamais sur Android.
 - **TestFlight** (P-25) : `clients/ios/testflight.sh` (`serelina/README.md`). `--envoyer` : accord de Thomas d'abord.
-- **En ligne** : l'API 0.33.0 et le site des liens (C-215). Pages légales (P-14) : à déployer.
-- **Prochaine carte** : au choix de Thomas, C-213 (Langues), C-214 (Stores) ou C-217 (Écrans d'administration). Une carte à la fois.
+- **En ligne** : l'API 0.34.1, le site des liens (C-215) et les pages légales (P-14). Depuis la 0.35.0, créer un compte demande une app 0.35.0 ou plus.
+- **Prochaine carte** : au choix de Thomas, C-213 (Langues), C-214 (Stores) ou C-217 (Écrans d'administration).
 
 ## Quoi lire
 
@@ -51,7 +51,7 @@ section docs/v1/api.md "Compte et connexion"
 
 ## Écrire un écran
 
-Le code commun est dans `serelina/clients/ui`. Lancer les apps, foyer de démo : `serelina/README.md`.
+Le code commun est dans `serelina/clients/ui`. Le lancer : `serelina/README.md`.
 
 - **Apparence** : les composants de `components`, les couleurs par `Serelina.colors` et `Serelina.surface`. Jamais un composant Material nu ni une couleur en dur.
 - **Effet d'appui** : `clickable` s'écrit avant `background`, sinon l'effet ne se voit pas.
@@ -78,7 +78,7 @@ Le code commun est dans `serelina/clients/ui`. Lancer les apps, foyer de démo :
 - **Une version de test ne parle jamais à l'API en ligne** : un essai d'inscription y créerait un vrai compte.
 - **La CI joue tous les scénarios Postman à chaque PR du backend** : en local, lancer au plus les dossiers concernés.
 - **Migration de base** : elle doit rester compatible avec la version d'avant (`operations.md`, « Mettre à jour »).
-- **Où on travaille** : Claude code dans un clone cloud, pousse une branche et ouvre la PR. Le dépôt de Thomas est sur son Mac, dans `~/workspace/baby-tracker` ; il fait `git pull`. Pour compiler les apps dans le cloud : `bash serelina/tools/prepare-cloud.sh`. L'image Docker de l'API ne s'y construit pas : la CI la vérifie.
+- **Où on travaille** : Claude code dans un clone cloud, pousse une branche et ouvre la PR. Le dépôt de Thomas est sur son Mac, dans `~/workspace/baby-tracker` ; il fait `git pull`. Pour y compiler les apps : `bash serelina/tools/prepare-cloud.sh`. L'image Docker de l'API, elle, ne s'y construit pas.
 - **Pages légales** (`serelina/deploy/k3s/base/site/*.html`) : une donnée gardée, un prestataire ou une durée de plus s'y écrit, dans les deux langues.
 - **Dépôt public** : ni secret, ni adresse du serveur, ni faille non corrigée, ni donnée réelle.
 - **Le skill `deploy` du dépôt est périmé** : il vise encore le Pi. La v1.0 se déploie avec `operations.md`.
