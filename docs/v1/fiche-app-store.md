@@ -6,7 +6,7 @@ Les textes et les réponses à coller dans App Store Connect (P-32). Les étapes
 
 - aucun prix ni « gratuit », aucune autre marque ni autre téléphone, pas de « pour les enfants », réservé à la catégorie Enfants ([règles 2.3](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata)) ;
 - aucune promesse médicale, et un rappel de voir un médecin (règle 1.4.1) ;
-- l'OMS n'est pas citée : elle [refuse](https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions) que son nom serve à promouvoir un produit. L'app, elle, la cite comme source.
+- les textes et les images de la fiche ne citent pas l'OMS : ses [conditions](https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions) refusent que son nom serve à promouvoir un produit. Dans l'app, « courbes OMS » reste : c'est la source (à confirmer par P-30, Relecture juridique des textes publics).
 
 ## Les textes
 
