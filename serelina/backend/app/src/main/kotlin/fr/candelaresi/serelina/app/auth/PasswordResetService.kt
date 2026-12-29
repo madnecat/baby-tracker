@@ -3,9 +3,7 @@ package fr.candelaresi.serelina.app.auth
 import fr.candelaresi.serelina.app.auth.EmailLinks.consumeLink
 import fr.candelaresi.serelina.app.auth.EmailLinks.issueLink
 import fr.candelaresi.serelina.app.auth.EmailLinks.peekLink
-import fr.candelaresi.serelina.app.household.Joining
 import fr.candelaresi.serelina.app.household.Joining.settleVerifiedAccount
-import fr.candelaresi.serelina.app.household.logJoined
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
 import fr.candelaresi.serelina.app.logging.LogField
@@ -103,22 +101,21 @@ class PasswordResetService(
             val account = findAccount(id) ?: return@central null
             if (account.isBlocked) throw blocked()
             saveAccount(account.resetPassword(newHash, now), now)
-            // Le lien vient de confirmer l'adresse : comme à la confirmation, le foyer de l'invitation notée à
-            // l'inscription, ou le foyer du parent (B-105).
+            // Le lien vient de confirmer l'adresse : le foyer du parent est créé, comme à la confirmation. L'invitation
+            // notée à l'inscription n'est pas utilisée ici ([settleVerifiedAccount]).
             val justVerified = !account.isVerified
-            val joined = if (justVerified) settleVerifiedAccount(account, timezone, now) else null
+            if (justVerified) settleVerifiedAccount(account, timezone, now, useInvitation = false)
             val ended = deleteAllSessions(id)
             publishLive(LiveSignal.Access(id))
-            ResetDone(id, ended, justVerified, joined)
+            ResetDone(id, ended, justVerified)
         } ?: throw tokenInvalid()
         limiter.forgive(attempt)
         withAccount(result.accountId) {
             if (result.justVerified) AppLog.info(LogEvent.ACCOUNT_VERIFIED)
-            result.joined?.let(::logJoined)
             AppLog.info(LogEvent.AUTH_PASSWORD_RESET, LogField.SESSIONS_ENDED to result.sessionsEnded)
         }
         return sessions.open(result.accountId)
     }
 
-    private class ResetDone(val accountId: AccountId, val sessionsEnded: Int, val justVerified: Boolean, val joined: Joining.Outcome.Joined?)
+    private class ResetDone(val accountId: AccountId, val sessionsEnded: Int, val justVerified: Boolean)
 }

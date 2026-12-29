@@ -29,6 +29,7 @@ import fr.candelaresi.serelina.persistence.account.deleteAbandonedAccounts
 import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.account.findAccountByEmail
 import fr.candelaresi.serelina.persistence.account.insertAccount
+import fr.candelaresi.serelina.persistence.account.pendingInvitation
 import fr.candelaresi.serelina.persistence.account.saveAccount
 import fr.candelaresi.serelina.persistence.account.setPendingInvitation
 import java.time.Clock
@@ -92,9 +93,9 @@ class SignupService(
             when (val again = existing.signupAgain(passwordHash, displayName, request.language, now)) {
                 is SignupAgain.Replaced -> {
                     saveAccount(again.account, now)
-                    // L'invitation notée à la première inscription reste (décision de Thomas du 2026-12-20) :
-                    // sinon, qui connaît l'adresse pourrait faire entrer la vraie personne dans son propre
-                    // foyer par sa confirmation. Une autre invitation s'accepte une fois connecté.
+                    // L'invitation notée ne reste que si cette inscription porte la même. Sinon la personne reçoit son propre
+                    // foyer, et accepte son invitation une fois connectée (docs/v1/api.md).
+                    if (pendingInvitation(existing.id) != invitationHash) setPendingInvitation(existing.id, null)
                     issueLink(existing.id, EmailTokenPurpose.VERIFY_EMAIL, token, now)
                     SignupOutcome.Replaced(again.account)
                 }
@@ -165,7 +166,7 @@ class SignupService(
             val account = findAccount(id) ?: return@central null
             if (account.signInRefusal() == SignInRefusal.BLOCKED) throw blocked()
             saveAccount(account.verify(now), now)
-            id to settleVerifiedAccount(account, timezone, now)
+            id to settleVerifiedAccount(account, timezone, now, useInvitation = true)
         } ?: throw tokenInvalid()
         withAccount(accountId) {
             AppLog.info(LogEvent.ACCOUNT_VERIFIED)

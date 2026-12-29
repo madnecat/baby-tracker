@@ -89,10 +89,12 @@ internal object Joining {
      * L'adresse de [account] vient d'être confirmée : il rejoint le foyer de l'invitation notée à
      * l'inscription si elle est encore valable, sinon il reçoit son propre foyer (avec [timezone]).
      * Rien s'il a déjà un foyer. Le foyer rejoint, s'il y en a un, pour le log.
+     * [useInvitation] faux (mot de passe oublié) : l'invitation est effacée sans servir. Ce lien prouve l'adresse,
+     * pas que cette personne a fait l'inscription ; elle peut toujours accepter l'invitation une fois connectée.
      * (Le choix « invitation sinon son propre foyer » est une règle métier : à porter dans `domain` par P-09.)
      */
-    fun JdbcTransaction.settleVerifiedAccount(account: Account, timezone: HouseholdTimezone, now: Instant): Outcome.Joined? {
-        val pending = takePendingInvitation(account.id)
+    fun JdbcTransaction.settleVerifiedAccount(account: Account, timezone: HouseholdTimezone, now: Instant, useInvitation: Boolean): Outcome.Joined? {
+        val pending = takePendingInvitation(account.id)?.takeIf { useInvitation }
         if (findMembership(account.id) != null) return null
         val joined = pending?.let { joinByInvitation(account.id, it, now) as? Outcome.Joined }
         if (joined == null) createHouseholdForParent(account.id, account.displayName, timezone, now)

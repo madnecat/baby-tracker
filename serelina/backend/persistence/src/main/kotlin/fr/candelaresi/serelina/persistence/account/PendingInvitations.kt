@@ -9,8 +9,13 @@ import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.update
 
 // L'invitation qui attend la confirmation de l'adresse (B-105 ; migration V004) : `POST /auth/signup`
-// avec `invitationToken` la note sur le compte, le lien de confirmation (ou du mot de passe oublié)
-// l'utilise. Seul le hachage du lien est gardé. À appeler dans `Database.central { … }`.
+// avec `invitationToken` la note sur le compte, le lien de confirmation l'utilise (celui du mot de passe
+// oublié l'efface sans l'utiliser). Seul le hachage du lien est gardé. À appeler dans `Database.central { … }`.
+
+/** Le hachage de l'invitation notée sur ce compte, ou `null`. */
+fun JdbcTransaction.pendingInvitation(accountId: AccountId): String? =
+    AccountsTable.select(AccountsTable.pendingInvitationHash).where { AccountsTable.id eq accountId }
+        .singleOrNull()?.get(AccountsTable.pendingInvitationHash)
 
 /** Note l'invitation (son hachage) sur un compte pas encore confirmé ; `null` l'efface. */
 fun JdbcTransaction.setPendingInvitation(accountId: AccountId, tokenHash: String?) {
