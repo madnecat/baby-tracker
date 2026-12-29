@@ -7,10 +7,10 @@
 
 ## En bref
 
-- **Un ordre, six jalons et deux étapes finales, sans date promise.** Thomas développe seul, sur son temps libre, avec un bébé. La 0.20 continue de tourner : une pause ne coûte rien aux familles.
+- **Un ordre, six jalons et deux étapes finales, sans date promise.** La 0.20 continue de tourner : une pause ne coûte rien aux familles.
 - **Le backend d'abord, jusqu'à « API utilisable par un client ».** Les écrans attendent que l'API sache créer un compte, un foyer, un enfant et des saisies.
 - **Deux risques levés tôt, dans le jalon « Fondations »** : Kotlin et Gradle (point d'arrêt possible après le squelette), et Compose Multiplatform sur Android, iOS et le web (C-201 « projet Kotlin Multiplatform » juste après le squelette).
-- **Deux files au plus** : une carte backend et une carte client. Au-delà, Thomas ne peut plus relire.
+- **Deux files au plus** : une carte backend et une carte client. Au-delà, la relecture ne suit plus.
 - **Le foyer de Thomas est le pilote** : il passe le premier, avec Android et iOS en test interne, deux semaines avant toute autre famille.
 - **Les familles migrent avant la publication sur les stores**, par les canaux de test d'Android et d'iOS (le web en secours). La publication et l'arrêt de la 0.20 sont deux étapes finales simples.
 - **Estimation** : 45 à 70 sessions, soit **6 à 12 mois environ** à 1 ou 2 sessions par semaine. C'est un ordre de grandeur, recalé après « Fondations ».
@@ -241,18 +241,18 @@ Trouvées en reliant les cartes aux documents. Elles ne sont pas encore au backl
 
 | Risque | Ce qui peut arriver | Parade |
 |---|---|---|
-| **Kotlin, Gradle et Ktor sont nouveaux** | le squelette traîne ; du code que Thomas ne comprend pas | point d'arrêt dans « Fondations » ; règle du double ; code lisible plutôt que malin ; skill de conventions avec B-101 (squelette du backend) ; relecture de chaque PR |
+| **Kotlin, Gradle et Ktor sont nouveaux** | le squelette traîne ; du code difficile à relire | point d'arrêt dans « Fondations » ; règle du double ; code lisible plutôt que malin ; skill de conventions avec B-101 (squelette du backend) ; relecture de chaque PR |
 | **Compose Multiplatform sur iOS et le web** | un composant qui manque sur iOS ; le web lent ou refusé par un vieux navigateur (Safari ne fait tourner ce type d'app que depuis ses versions récentes) | C-201 (projet Kotlin Multiplatform) dès « Fondations », sur les trois plateformes ; iOS par lots ; le web est la première coupe |
 | **Mac trop ancien** | Xcode trop vieux pour Kotlin et Compose, ou pour publier | vérifier macOS et Xcode avant C-201 ; si le Mac ne suit pas, le savoir avant d'avoir écrit les écrans |
-| **Google Play, nouveau compte personnel** | la production exige un **test fermé avec au moins 12 testeurs inscrits pendant 14 jours d'affilée** ; le nombre de parents de la 0.20 ne suffira peut-être pas | ouvrir le compte tôt ; les parents des familles migrées sont testeurs ; **compléter avec des amis** ; la migration ne dépend pas de la publication |
-| **Revues et obligations des stores** | revue d'Apple plus stricte pour la santé ; formulaires de confidentialité incomplets ; statut de « professionnel » au sens du règlement européen sur les services numériques (DSA) : s'il est déclaré, adresse et téléphone deviennent publics sur la fiche | carte des stores avant la première soumission ; textes légaux dès B-011 (adapter le design) ; comptes personnels et statut « non professionnel » (décision de Thomas) ; jamais de photo, aucun conseil médical (« repère indicatif », `api.md`) |
+| **Google Play, nouveau compte personnel** | la production exige un **test fermé avec au moins 12 testeurs inscrits pendant 14 jours d'affilée** | ouvrir le compte tôt ; la migration ne dépend pas de la publication |
+| **Obligations des stores** | formulaires de confidentialité et déclarations à remplir | carte des stores avant la première soumission ; textes légaux dès B-011 (adapter le design) ; jamais de photo, aucun conseil médical (« repère indicatif », `api.md`) |
 | **iPhone des autres familles avant la publication** | revue de la version TestFlight externe ; versions qui expirent après 90 jours | une nouvelle version TestFlight au moins tous les trois mois ; le web en secours |
 | **Temps réel avec deux pods** | un avis émis sur un pod n'arrive pas à l'autre ; Cloudflare coupe les WebSocket inactives | `LISTEN` sur une connexion dédiée, rouverte si elle tombe ; ping régulier ; le client recharge à chaque reconnexion et au retour au premier plan (`api.md`) ; vérification à la main en ligne à J2 (le test automatique à deux instances vient après la v1.0, `tests.md`). Si le temps réel tombe, les données restent justes |
 | **Migration des familles** | donnée mal rattachée, adresse mal recopiée, saisie dans l'ancienne app | procédure de B-007 (plan de migration de la 0.20) : mode essai, répétition à blanc, une famille à la fois, pilote d'abord, adresses relues avec la famille, vérification à J + 1, retour arrière tant que la 0.20 tourne |
 | **La 0.20 gênée pendant les travaux** | k3s ou un déploiement perturbe la 0.20 | vérification avant et après chaque étape sur le VPS ; tunnels séparés ; rien de la v1.0 ne touche à ses dossiers, son conteneur ni ses sauvegardes |
-| **Un seul développeur, avec un bébé** | des semaines sans session ; fatigue, envie d'arrêter | cartes courtes, chacune mergée seule ; `main` toujours déployable ; règle des 4 semaines ; coupes écrites d'avance ; aucune date promise ; la 0.20 tourne |
+| **Un seul développeur** | des semaines sans session | cartes courtes, chacune mergée seule ; `main` toujours déployable ; règle des 4 semaines ; coupes écrites d'avance ; aucune date promise ; la 0.20 tourne |
 | **Une seule machine de développement** | PC en panne ou perdu, travail non poussé | pas de modification non commitée en fin de session (règle du backlog) : tout est sur GitHub ; secrets dans le gestionnaire de mots de passe, jamais seulement sur le PC |
-| **Thomas ne suit plus la relecture** | des PR mergées sans être comprises | deux files au plus ; chaque PR dit ce qu'elle change et comment la vérifier |
+| **La relecture ne suit plus** | des PR mergées sans être comprises | deux files au plus ; chaque PR dit ce qu'elle change et comment la vérifier |
 | **Le périmètre gonfle** | une idée en route, un écran « presque » dessiné | seulement ce qui est dessiné ; le reste va dans « Après la v1.0 » |
 | **VPS** | k3s pas encore installé ; fin du contrat sans renouvellement | installation pendant le lot 0 ; sauvegardes chiffrées hors du VPS ; décider du renouvellement bien avant l'échéance |
 

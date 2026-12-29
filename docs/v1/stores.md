@@ -11,7 +11,7 @@ C'est Thomas qui envoie. Dans l'ordre :
 3. **Essayer** cette version par TestFlight : refaire les quatre gestes de la note au relecteur.
 4. **Remettre à neuf le compte de démonstration**, juste avant l'envoi : `python3 serelina/tools/demo-apple`.
 5. **Remplir App Store Connect** : la fiche, la version, l'adresse et le mot de passe que le script affiche (« Sign-in required »), la note. Choisir la publication **manuelle** : une app acceptée attend alors qu'on appuie sur le bouton.
-6. **Envoyer à la relecture.** Si elle tarde de plus d'un jour ou deux, relancer le script : l'écran Aujourd'hui ne montre que les dernières 24 heures. Éviter la journée de Californie (17 h à 3 h à Paris), où un relecteur peut être en train d'essayer.
+6. **Envoyer à la relecture.** Si elle tarde de plus d'un jour ou deux, relancer le script : l'écran Aujourd'hui ne montre que les dernières 24 heures.
 
 ## Le compte de démonstration
 
@@ -101,4 +101,4 @@ Capture du minuteur sur l'écran verrouillé, si on la veut dans la fiche : c'es
 
 ## Ce qui manque pour publier
 
-Pour l'App Store : la relecture juridique des textes publics (P-30), puis les étapes du haut. Pour Google Play, remis après la v1 (P-33) : la fiche, le formulaire de confidentialité, la déclaration d'app de santé, la clé de signature et le test fermé (`plan.md`, « Risques et parades »). Les reports déjà connus sont dans `design/todo.md`, « Publication sur les stores ».
+Pour l'App Store : la relecture juridique des textes publics (P-30), puis les étapes du haut. Pour Google Play, remis après la v1 (P-33) : la fiche, le formulaire de confidentialité, la déclaration d'app de santé, la clé de signature et le test fermé. Les reports déjà connus sont dans `design/todo.md`, « Publication sur les stores ».

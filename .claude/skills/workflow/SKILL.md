@@ -77,6 +77,6 @@ bash .claude/skills/workflow/preflight.sh deploy
 ```
 
 This refuses unless it is run from the main checkout, on `main`, clean, and identical to `origin/main`.
-**Never deploy from a branch or a worktree**, whatever the state of the code there. Then follow the
-`deploy` skill from step 1; its step 0 is this script. The version on the Pi (`ha apps info`) must be exactly
-one step below the version in `config.yaml`; if it is not, stop and tell the user before touching anything.
+**Never deploy from a branch or a worktree**, whatever the state of the code there. The 0.20 runs
+on a server with Docker Compose: `docs/server.md` and `docs/operations.md`. Serelina v1.0 is deployed with
+`docs/v1/operations.md`.

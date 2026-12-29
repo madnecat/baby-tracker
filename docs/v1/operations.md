@@ -107,7 +107,7 @@ export CHECK_020_URL=https://baby.candelaresi.fr/   # une page publique de la 0.
 scripts/preflight.sh
 ```
 
-Il ne change rien. Il vérifie que la 0.20 est en bonne santé, que les réseaux de Docker ne chevauchent pas ceux de k3s (`10.42.0.0/16` pour les pods, `10.43.0.0/16` pour les Services), que les ports de k3s sont libres, et affiche le pare-feu, la mémoire et le disque. Le pare-feu doit n'autoriser que le port 22 en entrée.
+Il ne change rien. Il vérifie que la 0.20 est en bonne santé, que les réseaux de Docker ne chevauchent pas ceux de k3s (`10.42.0.0/16` pour les pods, `10.43.0.0/16` pour les Services), que les ports de k3s sont libres, et affiche le pare-feu, la mémoire et le disque. Le pare-feu ne doit laisser entrer que SSH.
 
 ### 2. Installer k3s
 
@@ -483,10 +483,10 @@ Pas besoin de se reconnecter : l'API relit ce droit à chaque requête.
 
 Un compte PostgreSQL à soi, en lecture seule (comme un login SQL Server avec `db_datareader`), pour ne pas utiliser `postgres`.
 
-1. Une fois, sur le VPS : `scripts/create-db-user.sh thomas`. Il demande un mot de passe ; le relancer le change.
+1. Une fois, sur le VPS : `scripts/create-db-user.sh <nom>`. Il demande un mot de passe ; le relancer le change.
 2. Sur le VPS, ouvrir le passage vers la base, et le laisser ouvert : `kubectl -n serelina port-forward pod/serelina-db-0 15432:5432`.
-3. Sur le Mac, dans un autre terminal : `ssh -N -L 15432:127.0.0.1:15432 deploy@<VPS>`.
-4. Se connecter à `localhost:15432`, base `serelina`, compte `thomas` (DBeaver, VS Code, `psql`…).
+3. Sur le Mac, dans un autre terminal : `ssh -N -L 15432:127.0.0.1:15432 <utilisateur>@<VPS>`.
+4. Se connecter à `localhost:15432`, base `serelina`, compte `<nom>` (DBeaver, VS Code, `psql`…).
 
 - **Les tables des foyers paraissent vides** : la règle par ligne s'applique à ce compte aussi. Les comptes, les sauvegardes et le journal se lisent.
 - **Garder ce mot de passe comme celui de `postgres`** : ce compte n'écrit rien, mais il lit les adresses e-mail et les empreintes des mots de passe.
