@@ -125,6 +125,7 @@
     <string name="about_growth_detail">source: WHO</string>
     <string name="about_licences">Third-party libraries</string>
     <string name="about_licences_intro">Serelina is built with these works, whose authors we thank.</string>
+    <string name="about_legal">Legal notice</string>
     <string name="about_version_app">App version %1$s</string>
     <string name="about_version_api">Server version %1$s</string>
     <!-- Supprimer le compte (H6.11). -->

@@ -20,8 +20,14 @@ internal enum class Units(val code: String) {
     companion object {
         /** [code] : `MeResponse.units`. */
         fun of(code: String) = entries.find { it.code == code } ?: Metric
+
+        /** Les unités d'un nouveau compte. [region] : le pays de l'appareil. Au Royaume-Uni, un biberon se compte en ml. */
+        fun ofRegion(region: String?) = if (region in ImperialRegions) Imperial else Metric
     }
 }
+
+/** Les États-Unis, le Liberia et la Birmanie. */
+private val ImperialRegions = setOf("US", "LR", "MM")
 
 internal val LocalUnits = staticCompositionLocalOf { Units.Metric }
 

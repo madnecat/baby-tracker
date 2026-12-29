@@ -37,7 +37,6 @@ import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_qr_code
 import fr.candelaresi.serelina.ui.resources.welcome_invitation
 import fr.candelaresi.serelina.ui.resources.welcome_login
-import fr.candelaresi.serelina.ui.resources.welcome_promise
 import fr.candelaresi.serelina.ui.resources.welcome_signup
 import fr.candelaresi.serelina.ui.resources.welcome_tagline
 import fr.candelaresi.serelina.ui.theme.BrandColors
@@ -105,20 +104,14 @@ internal fun WelcomeScreen(
     }
 }
 
-/** Les deux phrases sous la marque. */
+/** La phrase sous la marque. */
 @Composable
-internal fun Promise(modifier: Modifier = Modifier) = Column(
+internal fun Promise(modifier: Modifier = Modifier) = Text(
+    stringResource(Res.string.welcome_tagline),
     modifier.widthIn(max = 300.dp),
-    Arrangement.spacedBy(Space.xl),
-    Alignment.CenterHorizontally,
-) {
-    Text(
-        stringResource(Res.string.welcome_tagline),
-        textAlign = TextAlign.Center,
-        style = Serelina.type.body.copy(fontSize = 17.sp, lineHeight = 24.sp),
-    )
-    Text(stringResource(Res.string.welcome_promise), textAlign = TextAlign.Center, style = Serelina.type.label)
-}
+    textAlign = TextAlign.Center,
+    style = Serelina.type.body.copy(fontSize = 17.sp, lineHeight = 24.sp),
+)
 
 @Composable
 private fun DoorsOnGradient(doors: WelcomeDoors, language: LanguageChoice, linkColor: Color) = Column(

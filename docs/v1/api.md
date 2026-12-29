@@ -339,7 +339,7 @@ Les sondes `/health/live` et `/health/ready` ne font pas partie de l'API : elles
 |---|---|
 | H7.1 Bienvenue, H10.16 web non connecté | `GET /announcement` |
 | H7.2 Le compte, H10.21 | `POST /auth/signup` |
-| H7.2 bis Confirmer l'adresse | `POST /auth/verify-email/resend` ; le lien : `POST /auth/verify-email` |
+| H7.2 bis Confirmer l'adresse | `POST /auth/verify-email/resend` ; le lien : `POST /auth/verify-email`, puis `PATCH /me` si l'appareil est dans un pays en unités impériales (P-20) |
 | H7.3 Et maintenant ? | rien (choix local) |
 | H7.3 bis à quinquies, H1.8 Sans enfant | `GET /me`, `GET /households/{h}` |
 | H7.3 sexies Le + sans enfant | `GET …/persons/{p}/today` (fiche adulte : `quickEntry`) |

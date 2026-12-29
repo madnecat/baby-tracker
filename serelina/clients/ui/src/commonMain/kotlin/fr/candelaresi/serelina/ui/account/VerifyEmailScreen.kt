@@ -33,6 +33,7 @@ private enum class Verification { Pending, Password, Expired, Failed }
 @Composable
 internal fun VerifyEmailScreen(
     model: VerifyEmailModel,
+    onBack: () -> Unit,
     onVerified: (MeResponse) -> Unit,
     onResent: (String) -> Unit,
     onLogin: () -> Unit,
@@ -47,13 +48,14 @@ internal fun VerifyEmailScreen(
     }
     Crossfade(state) {
         when (it) {
-            Verification.Pending -> FlowScreen(stringResource(Res.string.confirm_title)) {
+            Verification.Pending -> FlowScreen(stringResource(Res.string.confirm_title), onBack) {
                 FlowMessage(Res.drawable.ic_mail, AnnotatedString(stringResource(Res.string.verify_pending)))
             }
-            Verification.Password -> ConfirmationPassword(model, onForgot)
-            Verification.Expired -> ExpiredConfirmation(viewModel { model.resendModel() }, onResent, onLogin)
+            Verification.Password -> ConfirmationPassword(model, onBack, onForgot)
+            Verification.Expired -> ExpiredConfirmation(viewModel { model.resendModel() }, onBack, onResent, onLogin)
             Verification.Failed -> FlowScreen(
                 stringResource(Res.string.confirm_title),
+                onBack,
                 footer = {
                     PrimaryButton(stringResource(Res.string.flow_retry), { model.verify() }, Modifier.fillMaxWidth())
                     TextAction(stringResource(Res.string.verify_login), onLogin)

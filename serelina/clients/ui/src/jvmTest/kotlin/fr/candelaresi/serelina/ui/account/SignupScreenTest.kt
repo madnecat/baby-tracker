@@ -19,6 +19,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import fr.candelaresi.serelina.ui.api.AccountSession
 import fr.candelaresi.serelina.ui.api.FakeServer
 import fr.candelaresi.serelina.ui.components.Checkbox
+import fr.candelaresi.serelina.ui.platform.AppLanguage
 import fr.candelaresi.serelina.ui.platform.provideLanguage
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme
 import io.ktor.client.engine.mock.respond
@@ -27,6 +28,8 @@ import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+
+private val TERMS = LegalPage.Terms.url(AppLanguage.French)
 
 @OptIn(ExperimentalTestApi::class)
 class SignupScreenTest {
@@ -61,11 +64,11 @@ class SignupScreenTest {
         }
         setContent {
             CompositionLocalProvider(LocalUriHandler provides handler) {
-                SerelinaTheme { Checkbox(linked("conditions", "conditions", TERMS_URL), false, { checked = it }, longText = true) }
+                SerelinaTheme { Checkbox(linked("conditions", "conditions", TERMS), false, { checked = it }, longText = true) }
             }
         }
         onNodeWithText("conditions").performFirstLinkClick()
-        assertEquals(listOf(TERMS_URL), opened)
+        assertEquals(listOf(TERMS), opened)
         assertFalse(checked)
         // Un appui sur le texte même du lien, comme un doigt : il n'est pas pris par la ligne.
         onNodeWithText("conditions", useUnmergedTree = true).performTouchInput { click(centerLeft + Offset(5f, 0f)) }

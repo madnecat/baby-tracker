@@ -41,15 +41,15 @@ import org.jetbrains.compose.resources.stringResource
 
 /** « Nouveau mot de passe » (planche H7.13), qui devient « Lien expiré » (H7.15) quand le lien ne vaut plus. */
 @Composable
-internal fun NewPasswordScreen(model: NewPasswordModel, onChanged: () -> Unit, onNewLink: () -> Unit) {
+internal fun NewPasswordScreen(model: NewPasswordModel, onBack: () -> Unit, onChanged: () -> Unit, onNewLink: () -> Unit) {
     OnDone(model) { onChanged() }
     Crossfade(model.expired) { expired ->
-        if (expired) LinkExpiredScreen(onNewLink) else NewPasswordForm(model)
+        if (expired) LinkExpiredScreen(onBack, onNewLink) else NewPasswordForm(model, onBack)
     }
 }
 
 @Composable
-private fun NewPasswordForm(model: NewPasswordModel) {
+private fun NewPasswordForm(model: NewPasswordModel, onBack: () -> Unit) {
     val link = model.link
     val email = (link as? ApiResult.Success)?.value?.email
     val filled = email != null && model.password.state.text.isNotEmpty()
@@ -58,6 +58,7 @@ private fun NewPasswordForm(model: NewPasswordModel) {
 
     FlowScreen(
         stringResource(Res.string.new_password_title),
+        onBack,
         footer = {
             when {
                 email != null -> PrimaryButton(
