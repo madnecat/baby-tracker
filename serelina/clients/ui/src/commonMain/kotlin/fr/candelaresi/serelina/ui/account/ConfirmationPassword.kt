@@ -53,7 +53,7 @@ internal fun ConfirmationPassword(model: VerifyEmailModel, onForgot: () -> Unit)
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
             onKeyboardAction = { model.verifyWithPassword() },
         )
-        if (problem != null && model.refusal != ErrorCode.INVALID_CREDENTIALS && model.refusedField != "password") {
+        if (problem != null && !model.passwordRefused) {
             ProblemNote(flowProblemText(problem))
         }
         // Décalé de sa marge : le texte s'aligne sur le champ.

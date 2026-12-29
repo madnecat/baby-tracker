@@ -224,6 +224,7 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - (C-204) L'invitation se scanne ou se colle : le champ « Lien d'invitation » est toujours là, pour qui a reçu un message. Il accepte aussi les liens des e-mails.
 - (C-204) Changer de rôle refait l'invitation et annule la précédente, sauf si elle a déjà été partagée. « Passer » devient « Terminer » après un partage.
 - (C-204) États ajoutés sur le modèle des planches : ouverture, serveur injoignable, lien de confirmation expiré, invitation expirée ou annulée, déjà membre du foyer, déjà dans un autre foyer, compte bloqué, trop d'essais.
+- (P-16) Le lien de confirmation (H7.2 bis) demande le mot de passe de l'inscription quand l'app ne l'a plus : fermée entre-temps, ou autre appareil. Sur le modèle de H7.2 bis et H7.9, pas de planche.
 - (C-204) Mot de passe affiché : l'icône devient un œil barré, « Masquer le mot de passe » (absent des planches, accord de Thomas du 23 déc.).
 - (C-204) La marque est à la même place à l'ouverture et sur Bienvenue : elle ne saute pas de l'une à l'autre.
 - (C-204) Un message d'erreur arrive et repart en douceur, en poussant la suite.

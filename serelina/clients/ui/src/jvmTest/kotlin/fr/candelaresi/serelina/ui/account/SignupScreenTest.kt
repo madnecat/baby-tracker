@@ -16,8 +16,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
-import fr.candelaresi.serelina.ui.api.FakeServer
 import fr.candelaresi.serelina.ui.api.AccountSession
+import fr.candelaresi.serelina.ui.api.FakeServer
 import fr.candelaresi.serelina.ui.components.Checkbox
 import fr.candelaresi.serelina.ui.platform.provideLanguage
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme

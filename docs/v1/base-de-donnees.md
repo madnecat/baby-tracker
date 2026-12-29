@@ -357,7 +357,6 @@ Ces règles ne sont pas dans la base, mais elles touchent aux mêmes données :
 ### Risques acceptés
 
 - **Les données ne sont pas chiffrées sur le disque du VPS.** Les sauvegardes le sont (restic), mais l'hébergeur pourrait techniquement lire le volume. Le chiffrement du disque n'est pas simple sur ce VPS : risque accepté par Thomas le 2026-12-08.
-- **Une adresse réinscrite avant d'être confirmée** (B-103) : la nouvelle inscription remplace le mot de passe. Le risque accepté le 2026-12-15 n'existe plus depuis la 0.35.0 : le lien demande aussi le mot de passe de l'inscription (`api.md`, `POST /auth/verify-email`).
 
 ## Couverture des écrans
 

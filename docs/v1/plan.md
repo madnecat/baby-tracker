@@ -219,9 +219,9 @@ Tailles du backlog : **S** une session courte, **M** une session, **L** une ou d
 - **Après chaque jalon** : une ligne dans ce document (date, sessions réellement passées).
 
 **Ordre des coupes, écrit d'avance** :
-1. **Le web (Wasm, en bêta)**. Conséquences : les écrans d'administration, qui sont des écrans web, partent avec lui (administration par la page OpenAPI et `kubectl`) ; les familles sur iPhone passent par TestFlight ; les liens des e-mails ouvrent l'app (App Links, Universal Links), et une page minimale reste pour qui n'a pas l'app.
+1. **Le web (Wasm, en bêta)**. Conséquences : les écrans d'administration, qui sont des écrans web, partent avec lui (administration par des appels à l'API et `kubectl`) ; les familles sur iPhone passent par TestFlight ; les liens des e-mails ouvrent l'app (App Links, Universal Links), et une page minimale reste pour qui n'a pas l'app.
 2. **C-212 (minuteur sur l'écran verrouillé)**, le minuteur sur l'écran verrouillé.
-3. **Les écrans d'administration** (C-217), si le web est resté : administration par la page OpenAPI et `kubectl`.
+3. **Les écrans d'administration** (C-217), si le web est resté : administration par des appels à l'API et `kubectl`.
 
 ## Cartes à ajouter
 

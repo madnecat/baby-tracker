@@ -9,6 +9,7 @@ import fr.candelaresi.serelina.app.household.logJoined
 import fr.candelaresi.serelina.app.http.ApiException
 import fr.candelaresi.serelina.app.logging.AppLog
 import fr.candelaresi.serelina.app.logging.LogEvent
+import fr.candelaresi.serelina.app.logging.LogField
 import fr.candelaresi.serelina.app.logging.withAccount
 import fr.candelaresi.serelina.app.mail.EmailLanguage
 import fr.candelaresi.serelina.app.mail.EmailToken
@@ -30,6 +31,8 @@ import fr.candelaresi.serelina.persistence.account.deleteAbandonedAccounts
 import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.account.findAccountByEmail
 import fr.candelaresi.serelina.persistence.account.insertAccount
+import fr.candelaresi.serelina.persistence.account.lockAccount
+import fr.candelaresi.serelina.persistence.account.lockAccountByEmail
 import fr.candelaresi.serelina.persistence.account.pendingInvitation
 import fr.candelaresi.serelina.persistence.account.saveAccount
 import fr.candelaresi.serelina.persistence.account.setPendingInvitation
@@ -83,7 +86,8 @@ class SignupService(
         val now = Instant.now(clock)
         val outcome: SignupOutcome = database.central {
             deleteAbandonedAccounts(now)
-            val existing = findAccountByEmail(email)
+            // Verrouillé : une confirmation en cours se termine d'abord, et un compte confirmé ne change plus ici.
+            val existing = lockAccountByEmail(email)
             if (existing == null) {
                 val account = Account.signup(email, passwordHash, displayName, request.language, now)
                 insertAccount(account, now)
@@ -168,7 +172,7 @@ class SignupService(
         // Une nouvelle inscription entre-temps annule le lien : il ne sert qu'avec le mot de passe qu'on vient de vérifier.
         val (accountId, joined) = database.central {
             val id = consumeLink(request.token, EmailTokenPurpose.VERIFY_EMAIL, now) ?: return@central null
-            val account = findAccount(id) ?: return@central null
+            val account = lockAccount(id) ?: return@central null
             if (account.signInRefusal() == SignInRefusal.BLOCKED) throw blocked()
             saveAccount(account.verify(now), now)
             id to settleVerifiedAccount(account, timezone, now, useInvitation = true)
@@ -191,6 +195,7 @@ class SignupService(
         if (request.password.isEmpty()) invalid("password", "The password chosen at signup is required")
         val attempt = limiter.take(AttemptLimit.LOGIN_PER_IP, clientIp)
         if (!hasher.matches(request.password, account.passwordHash)) {
+            AppLog.info(LogEvent.AUTH_LOGIN_FAILED, LogField.REASON to "bad_password")
             throw ApiException(ErrorCode.INVALID_CREDENTIALS, "Password is wrong")
         }
         limiter.forgive(attempt)

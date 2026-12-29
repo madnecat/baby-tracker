@@ -47,13 +47,25 @@ private fun ResultRow.toAccount() = Account(
 )
 
 /** Le compte de cette adresse, sans tenir compte des majuscules (index `accounts_email_key`, sur `lower(email)`). */
-fun JdbcTransaction.findAccountByEmail(email: EmailAddress): Account? =
-    AccountsTable.selectAll()
-        .where { AccountsTable.email.lowerCase() eq stringParam(email.value).lowerCase() }
-        .singleOrNull()?.toAccount()
+fun JdbcTransaction.findAccountByEmail(email: EmailAddress): Account? = byEmail(email).singleOrNull()?.toAccount()
 
-fun JdbcTransaction.findAccount(id: AccountId): Account? =
-    AccountsTable.selectAll().where { AccountsTable.id eq id }.singleOrNull()?.toAccount()
+fun JdbcTransaction.findAccount(id: AccountId): Account? = byId(id).singleOrNull()?.toAccount()
+
+/**
+ * Le compte, verrouillé jusqu'à la fin de la transaction : à utiliser quand on décide d'après ce qu'on lit, puis qu'on
+ * écrit. Une confirmation ou un changement de mot de passe en cours est attendu, et on lit son résultat.
+ */
+fun JdbcTransaction.lockAccount(id: AccountId): Account? =
+    byId(id).forUpdate(ForUpdateOption.PostgreSQL.ForNoKeyUpdate).singleOrNull()?.toAccount()
+
+/** Comme [lockAccount], par l'adresse. */
+fun JdbcTransaction.lockAccountByEmail(email: EmailAddress): Account? =
+    byEmail(email).forUpdate(ForUpdateOption.PostgreSQL.ForNoKeyUpdate).singleOrNull()?.toAccount()
+
+private fun byId(id: AccountId) = AccountsTable.selectAll().where { AccountsTable.id eq id }
+
+private fun byEmail(email: EmailAddress) =
+    AccountsTable.selectAll().where { AccountsTable.email.lowerCase() eq stringParam(email.value).lowerCase() }
 
 /** Un nouveau compte (`Account.signup`). Unités et thème prennent la valeur par défaut de la base. */
 fun JdbcTransaction.insertAccount(account: Account, now: Instant) {
@@ -106,12 +118,6 @@ fun JdbcTransaction.updateProfile(id: AccountId, changes: ProfileChanges, now: I
  * Faux si le compte n'existe déjà plus.
  */
 fun JdbcTransaction.deleteAccount(id: AccountId): Boolean = AccountsTable.deleteWhere { AccountsTable.id eq id } > 0
-
-/** L'empreinte du mot de passe, le compte verrouillé jusqu'à la fin de la transaction : un changement de mot de passe attend. */
-fun JdbcTransaction.lockPasswordHash(id: AccountId): String? =
-    AccountsTable.select(AccountsTable.passwordHash).where { AccountsTable.id eq id }
-        .forUpdate(ForUpdateOption.PostgreSQL.ForNoKeyUpdate)
-        .singleOrNull()?.get(AccountsTable.passwordHash)
 
 fun JdbcTransaction.updatePasswordHash(id: AccountId, passwordHash: String, now: Instant) {
     AccountsTable.update({ AccountsTable.id eq id }) {

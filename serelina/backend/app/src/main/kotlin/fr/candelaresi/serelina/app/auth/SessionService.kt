@@ -23,8 +23,8 @@ import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.account.findAccountByEmail
 import fr.candelaresi.serelina.persistence.account.findSession
 import fr.candelaresi.serelina.persistence.account.insertSession
+import fr.candelaresi.serelina.persistence.account.lockAccount
 import fr.candelaresi.serelina.persistence.account.touchSession
-import fr.candelaresi.serelina.persistence.account.lockPasswordHash
 import fr.candelaresi.serelina.persistence.account.updatePasswordHash
 import fr.candelaresi.serelina.persistence.live.LiveSignal
 import fr.candelaresi.serelina.persistence.live.publishLive
@@ -107,7 +107,7 @@ class SessionService(
      * ouvrir une session, ni revenir en base par son nouveau hachage [newHash].
      */
     private fun openAfterPassword(verified: Account, newHash: String?): OpenedSession? = database.central {
-        if (lockPasswordHash(verified.id) != verified.passwordHash) return@central null
+        if (lockAccount(verified.id)?.passwordHash != verified.passwordHash) return@central null
         val now = Instant.now(clock)
         if (newHash != null) updatePasswordHash(verified.id, newHash, now)
         insertNewSession(verified.id, now)

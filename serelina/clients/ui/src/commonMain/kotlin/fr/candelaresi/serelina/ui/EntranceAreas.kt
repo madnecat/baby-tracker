@@ -52,7 +52,7 @@ internal fun EntranceAreas(area: Area, scope: AreaScope) {
             onVerified = { stack.restart(if (it.hasOwnEmptyHousehold) Area.NowWhat else Area.Main) },
             onResent = { stack.restart(Area.Welcome, Area.ConfirmEmail(it)) },
             onLogin = { stack.login() },
-            onForgot = { stack.restart(Area.Welcome, Area.ForgotPassword()) },
+            onForgot = { stack.open(Area.ForgotPassword()) },
         )
         is Area.Login -> LoginScreen(
             area.email,

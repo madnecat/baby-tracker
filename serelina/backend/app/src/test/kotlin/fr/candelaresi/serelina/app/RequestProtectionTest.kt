@@ -107,7 +107,7 @@ class RequestProtectionTest {
     }
 
     @Test
-    fun `un corps trop gros est refuse sans etre lu en entier, taille annoncee ou non`() = serelinaTest {
+    fun `un corps trop gros est refuse, taille annoncee ou non`() = serelinaTest {
         suspend fun login(body: OutgoingContent) = api().post(ApiPaths.AUTH_LOGIN) {
             header(ApiHeaders.REQUESTED_WITH, ApiHeaders.REQUESTED_WITH_VALUE)
             setBody(body)

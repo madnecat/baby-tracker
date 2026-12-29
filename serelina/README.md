@@ -151,6 +151,7 @@ L'app lit ses réglages dans un fichier JSON dont le chemin est dans la variable
 | `httpPort` | 8080 | port de l'API |
 | `healthPort` | 8081 | port des sondes, jamais publié |
 | `webOrigin` | `https://serelina.candelaresi.fr` | seule origine autorisée par CORS |
+| `apiDocs` | `false` | page `/docs` et description OpenAPI, en local seulement |
 | `logLevel` | `INFO` | niveau des logs de l'app (les bibliothèques restent à `WARN`) |
 | `database.jdbcUrl`, `.user`, `.password` | — | connexion avec le compte applicatif `serelina_app` |
 | `database.maxPoolSize` | 10 | taille du pool de connexions |

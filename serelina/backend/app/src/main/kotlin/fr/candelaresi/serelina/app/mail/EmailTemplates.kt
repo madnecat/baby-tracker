@@ -163,8 +163,8 @@ object EmailTemplates {
         return if (PLAIN_NAME.matches(name)) "$hello $name," else "$hello,"
     }
 
-    /** Trois mots courts au plus (« Anne-Lise », « J. P. », « Zoé O'Brien »), sans point au milieu d'un mot : une adresse web en a un. */
-    private val PLAIN_NAME = Regex("[\\p{L}\\p{M}\\p{N}'’-]{1,20}\\.?( [\\p{L}\\p{M}\\p{N}'’-]{1,20}\\.?){0,2}")
+    /** Trois mots courts au plus (« Anne-Lise », « J. P. », « Zoé O'Brien »), sans point au milieu d'un mot (une adresse web en a un) ni trois chiffres de suite (un numéro). */
+    private val PLAIN_NAME = Regex("(?!.*\\p{N}{3})[\\p{L}\\p{M}\\p{N}'’-]{1,20}\\.?( [\\p{L}\\p{M}\\p{N}'’-]{1,20}\\.?){0,2}")
 
     /** « 24 heures », « 1 heure », « 24 hours », « 1 hour ». */
     private fun hours(duration: Duration, language: EmailLanguage): String {

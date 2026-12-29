@@ -22,7 +22,10 @@ internal class VerifyEmailModel(private val session: AccountSession, private val
     var typed by mutableStateOf(false)
         private set
 
-    val asksPassword: Boolean get() = typed || refusedField == "password" || refusal == ErrorCode.INVALID_CREDENTIALS
+    /** Il manque le mot de passe, ou ce n'est pas le bon. */
+    val passwordRefused: Boolean get() = refusedField == "password" || refusal == ErrorCode.INVALID_CREDENTIALS
+
+    val asksPassword: Boolean get() = typed || passwordRefused
 
     init {
         verify()
