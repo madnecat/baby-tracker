@@ -22,6 +22,14 @@ android_id=$(sed -n 's/^ *applicationId = "\(.*\)"/\1/p' clients/android/build.g
 listed=$(sed -n 's/^ *- .*\(site\/[^ ]*\)$/\1/p' deploy/k3s/base/kustomization.yaml | sort)
 [ "$listed" = "$(cd "$site" && printf 'site/%s\n' * | sort)" ] || fail "kustomization.yaml ne liste pas tous les fichiers de site/"
 jq -e 'type == "array"' "$site/assetlinks.json" >/dev/null || fail "assetlinks.json n'est pas une liste"
+# La version gardée avec le compte (P-30) est la date des quatre pages légales.
+legal=$(sed -n 's/^internal const val LEGAL_VERSION = "\(.*\)"/\1/p' clients/ui/src/commonMain/kotlin/fr/candelaresi/serelina/ui/account/LegalLinks.kt)
+for page in privacy terms; do
+  for lang in fr en; do
+    grep -qF "<time datetime=\"${legal:?LEGAL_VERSION introuvable}\">" "$site/$page.$lang.html" || fail "$page.$lang.html n'a pas la date $legal de LEGAL_VERSION"
+  done
+done
+grep -qF "CONSENT_VERSION = \"$legal\"" tools/demo-apple/accounts.py || fail "tools/demo-apple/accounts.py n'a pas la date $legal de LEGAL_VERSION"
 [ "${1:-}" != files ] || { echo "Les fichiers du site et ceux des apps vont ensemble."; exit 0; }
 
 # --- Le site qui tourne ---

@@ -553,7 +553,7 @@ Saisies, minuteurs et temps réel. Pas de migration : la table `events` de V002 
 1. **Migration V007** : `persons.account_id` (à quel compte est une fiche adulte, `ON DELETE CASCADE`), rempli pour les fiches actuelles d'après `memberships` ; des index sur les colonnes qui désignent un compte, parcourues à chaque suppression. Une fiche détachée avant V007 n'a pas de compte. Langue, unités, thème, plage de nuit et fuseau avaient déjà leurs colonnes ; « Auto » est un `theme` vide.
 2. **Supprimer un compte** (`app/account/AccountDeletion`, une seule transaction) : le foyer est verrouillé, `Household.closeAccount` (domaine) dit s'il reste, puis les fiches adultes, ou le foyer entier, partent par les clés étrangères `ON DELETE CASCADE`. La suppression par l'administration (B-114) appelle le même code.
 3. **Export** (`HouseholdExportRows.kt`) : lu sous la règle de sécurité par ligne (RLS) du foyer, saisies au fil de l'eau, en une transaction qui verrouille le foyer (fichier cohérent). Rien n'est écrit sur le disque du serveur.
-4. **Sauvegardes** : une donnée supprimée reste dans les sauvegardes chiffrées jusqu'à leur expiration (`serelina/deploy/backup/backup.sh` : 7 quotidiennes, 4 hebdomadaires, 12 mensuelles, et rien de plus d'un an). Écrit dans la politique de confidentialité ; après une restauration, les comptes supprimés depuis la sauvegarde sont à supprimer de nouveau.
+4. **Sauvegardes** : une donnée supprimée reste dans les sauvegardes chiffrées jusqu'à leur expiration (`serelina/deploy/backup/backup.sh` : 7 quotidiennes, 4 hebdomadaires, 12 mensuelles, et rien de plus de 360 jours). Écrit dans la politique de confidentialité ; après une restauration, les comptes supprimés depuis la sauvegarde sont à supprimer de nouveau.
 
 ## Fait en B-114 (2026-12-22)
 
@@ -572,6 +572,6 @@ Saisies, minuteurs et temps réel. Pas de migration : la table `events` de V002 
 ## Fait en P-30 (2026-12-29)
 
 1. **Migration V009** : `accounts.consent_version`, du texte de 20 caractères au plus. L'app envoie la date « En vigueur depuis » des pages légales (`LEGAL_VERSION`, `clients/ui/.../account/LegalLinks.kt`) ; l'API vérifie que c'est une date et ne la compare à rien. La colonne accepte le vide : l'API d'avant continue d'écrire pendant un déploiement.
-2. **`email_tokens`** : les liens expirés s'effacent, par paquets de 100, quand quelqu'un se connecte ou demande un e-mail. Il n'y a pas de tâche planifiée.
-3. **Sauvegardes** : en plus du tri par sorte, tout ce qui a plus d'un an est effacé, sauvegardes d'avant migration et à la main comprises. Google Drive garde encore 30 jours ce qu'on y supprime : d'où « treize mois » dans les textes.
+2. **`email_tokens`** : les liens expirés s'effacent, par paquets de 100, quand quelqu'un se connecte, s'inscrit ou demande un e-mail. Il n'y a pas de tâche planifiée.
+3. **Sauvegardes** : en plus du tri par sorte, tout ce qui a plus de 360 jours est effacé, sauvegardes d'avant migration et à la main comprises. Google Drive garde encore 30 jours ce qu'on y supprime : d'où « treize mois » dans les textes.
 4. **Tables de croissance** : les six tables ont été comparées, valeur par valeur, à celles que publie l'OMS (consultées le 29 décembre 2026). Aucune différence.

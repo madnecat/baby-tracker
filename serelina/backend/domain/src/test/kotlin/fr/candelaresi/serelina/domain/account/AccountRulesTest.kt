@@ -41,7 +41,7 @@ class AccountRulesTest {
     @Test
     fun `la version des textes acceptes est une date`() {
         assertTrue(AccountRules.isConsentVersion("2027-01-01"))
-        for (bad in listOf("", "1", "2027-13-01", "2027-1-1", "2027-01-01 ", "la dernière")) assertFalse(AccountRules.isConsentVersion(bad), bad)
+        for (bad in listOf("", "1", "2027-13-01", "2027-02-31", "2027-1-1", "2027-01-01 ", "la dernière")) assertFalse(AccountRules.isConsentVersion(bad), bad)
     }
 
     @Test

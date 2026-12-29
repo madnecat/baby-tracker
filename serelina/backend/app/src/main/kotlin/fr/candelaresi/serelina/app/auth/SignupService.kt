@@ -28,6 +28,7 @@ import fr.candelaresi.serelina.domain.household.HouseholdTimezone
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.account.EmailTokenPurpose
 import fr.candelaresi.serelina.persistence.account.deleteAbandonedAccounts
+import fr.candelaresi.serelina.persistence.account.deleteExpiredEmailTokens
 import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.account.findAccountByEmail
 import fr.candelaresi.serelina.persistence.account.insertAccount
@@ -73,7 +74,8 @@ class SignupService(
         if (!request.healthConsent || !request.termsAccepted) {
             throw ApiException(ErrorCode.CONSENT_REQUIRED, "Health data consent and terms must both be accepted")
         }
-        if (request.consentVersion?.let(AccountRules::isConsentVersion) == false) invalid("consentVersion", "Consent version must be a date, like 2027-01-01")
+        val version = request.consentVersion
+        if (version != null && !AccountRules.isConsentVersion(version)) invalid("consentVersion", "Consent version must be a date, like 2027-01-01")
         // L'invitation éventuelle (B-105) : seulement son hachage, utilisé à la confirmation de l'adresse.
         val invitationHash = request.invitationToken?.let {
             InvitationLinks.hashOf(it) ?: invalid("invitationToken", "Invitation token is not valid")
@@ -87,6 +89,7 @@ class SignupService(
         val now = Instant.now(clock)
         val outcome: SignupOutcome = database.central {
             deleteAbandonedAccounts(now)
+            deleteExpiredEmailTokens(now)
             // Verrouillé : une confirmation en cours se termine d'abord, et un compte confirmé ne change plus ici.
             val existing = lockAccountByEmail(email)
             if (existing == null) {
@@ -150,6 +153,8 @@ class SignupService(
         val token = EmailToken.generate()
         val now = Instant.now(clock)
         val account = database.central {
+            // Avant de chercher le compte : le même travail, que l'adresse en ait un ou non.
+            deleteExpiredEmailTokens(now)
             val account = findAccountByEmail(email)?.takeIf { it.signInRefusal() == SignInRefusal.UNVERIFIED } ?: return@central null
             issueLink(account.id, EmailTokenPurpose.VERIFY_EMAIL, token, now)
             account

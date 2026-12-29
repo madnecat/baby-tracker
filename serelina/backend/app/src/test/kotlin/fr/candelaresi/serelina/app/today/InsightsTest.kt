@@ -173,7 +173,7 @@ class InsightsTest {
             // Le même choix ne donne rien pour sa fiche adulte : ses graphiques par défaut (la température).
             assertEquals(listOf("temperature"), client.trends(parent, adult).body<TrendsResponse>().charts.map { it.chart })
 
-            // La carte « Croissance (OMS) » se place comme les autres (H4.5), sans données ici (`…/growth`).
+            // La carte « Croissance » se place comme les autres (H4.5), sans données ici (`…/growth`).
             assertEquals(200, client.savePreferences(parent, PatchDisplayPreferencesRequest(trendCharts = listOf("growth", "sleep"))).status.value)
             val withGrowth = client.trends(parent, lea).body<TrendsResponse>()
             assertEquals(listOf("growth", "sleep"), withGrowth.charts.map { it.chart })

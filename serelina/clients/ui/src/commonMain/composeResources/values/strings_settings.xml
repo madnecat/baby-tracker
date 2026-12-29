@@ -119,7 +119,7 @@
     <!-- À propos (H6.10). -->
     <string name="about_warning">Warning</string>
     <string name="about_warning_text">Serelina is not a medical device. It helps you log and see, it does not diagnose. If in doubt, ask a health professional. In an emergency, call the emergency services.</string>
-    <string name="about_frozen_milk">Frozen milk: 4 months at -18\u00A0°C, according to Santé publique France. A guide only, to adapt.</string>
+    <string name="about_frozen_milk">Frozen milk: 4 months at −18\u00A0°C, according to Santé publique France. This is a guide: adapt it to your situation.</string>
     <string name="about_source">Source code</string>
     <string name="about_source_licence">open source, AGPL licence\n%1$s</string>
     <string name="about_growth">Growth curves</string>

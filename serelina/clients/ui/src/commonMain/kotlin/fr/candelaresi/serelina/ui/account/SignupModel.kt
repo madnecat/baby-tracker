@@ -16,8 +16,9 @@ internal class SignupModel(private val session: AccountSession, private val invi
         if (!password.accepted()) return
         val address = email.trim()
         val request = SignupRequest(
-            displayName.trim(), address, password.state.text.toString(), language, healthConsent, termsAccepted, invitation,
-            LEGAL_VERSION,
+            displayName.trim(), address, password.state.text.toString(), language, healthConsent, termsAccepted,
+            invitationToken = invitation,
+            consentVersion = LEGAL_VERSION,
         )
         send { session.signup(request).map { address } }
     }

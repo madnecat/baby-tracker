@@ -22,6 +22,7 @@ import fr.candelaresi.serelina.domain.household.HouseholdTimezone
 import fr.candelaresi.serelina.persistence.Database
 import fr.candelaresi.serelina.persistence.account.EmailTokenPurpose
 import fr.candelaresi.serelina.persistence.account.deleteAllSessions
+import fr.candelaresi.serelina.persistence.account.deleteExpiredEmailTokens
 import fr.candelaresi.serelina.persistence.account.findAccount
 import fr.candelaresi.serelina.persistence.account.findAccountByEmail
 import fr.candelaresi.serelina.persistence.account.lockAccount
@@ -59,6 +60,8 @@ class PasswordResetService(
         val token = EmailToken.generate()
         val now = Instant.now(clock)
         val account = database.central {
+            // Avant de chercher le compte : le même travail, que l'adresse en ait un ou non.
+            deleteExpiredEmailTokens(now)
             val account = findAccountByEmail(email)?.takeIf { !it.isBlocked } ?: return@central null
             issueLink(account.id, EmailTokenPurpose.RESET_PASSWORD, token, now)
             account

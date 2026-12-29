@@ -119,7 +119,7 @@
     <!-- À propos (H6.10). -->
     <string name="about_warning">Avertissement</string>
     <string name="about_warning_text">Serelina n’est pas un dispositif médical. Elle aide à noter et à montrer, sans diagnostiquer. En cas de doute, demandez l’avis d’un professionnel de santé. En cas d’urgence, appelez les secours.</string>
-    <string name="about_frozen_milk">Lait congelé\u00A0: 4 mois à -18\u00A0°C, d’après Santé publique France. C’est un repère, à adapter.</string>
+    <string name="about_frozen_milk">Lait congelé\u00A0: 4 mois à −18\u00A0°C, d’après Santé publique France. C’est un repère, à adapter.</string>
     <string name="about_source">Code source</string>
     <string name="about_source_licence">open source, licence AGPL\n%1$s</string>
     <string name="about_growth">Courbes de croissance</string>

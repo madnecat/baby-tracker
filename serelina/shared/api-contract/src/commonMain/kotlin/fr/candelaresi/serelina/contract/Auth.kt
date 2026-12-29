@@ -25,7 +25,7 @@ data class SignupRequest(
     val invitationToken: String? = null,
     /**
      * La version des textes acceptés (accord santé, conditions, politique) : la date de leur entrée en vigueur,
-     * `AAAA-MM-JJ`. Absente : une app d'avant la 0.38.0, qui montrait les textes du 28 décembre 2026.
+     * `AAAA-MM-JJ`. Absente : une app d'avant la 0.38.0.
      */
     val consentVersion: String? = null,
 )

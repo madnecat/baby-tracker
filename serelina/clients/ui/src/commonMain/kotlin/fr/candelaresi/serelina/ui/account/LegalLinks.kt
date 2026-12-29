@@ -12,7 +12,7 @@ import fr.candelaresi.serelina.ui.platform.currentLanguage
 
 /**
  * La version des textes acceptés à l'inscription, gardée avec le compte (P-30) : la date « En vigueur depuis » des pages
- * légales. À changer avec elle, quand un des textes ou la phrase des cases change.
+ * légales (`site-test.sh` les compare). À changer avec elle, quand un des textes ou la phrase des cases change.
  */
 internal const val LEGAL_VERSION = "2027-01-01"
 

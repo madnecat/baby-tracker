@@ -257,7 +257,6 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 - (C-210) Supprimer son compte attend de savoir s'il y a un autre parent : le texte n'est pas le même quand tout le foyer part.
 - (C-210) Les réponses de l'aide et les licences se déplient sur place.
 - (C-210, Thomas, 25 déc.) « À propos » finit par la version de l'app et celle du serveur ; sans réseau, celle de l'app seule.
-- (C-210) L'avertissement médical anglais dit « the emergency services », pas « 15 » : le numéro dépend du pays.
 - (C-210) Un aidant n'a ni la personne affichée, ni la plage de nuit, le fuseau ou l'export. Planche H6.16.
 - (C-210, Thomas, 26 déc.) Licence du code : **AGPL version 3**, fichier `LICENSE` à la racine, pour les deux versions. Chacun peut lire et réutiliser le code ; qui publie sa version, ou la fait tourner en ligne, partage aussi son code. « Open source », dans « À propos », est donc exact. Titulaire : le compte GitHub madnecat.
 - (C-210) L'adresse e-mail s'écrit sous « E-mail », pas à droite (H6.14) : une longue adresse n'y tiendrait pas. « Données et confidentialité » garde le titre court « Données » dans son écran.
@@ -272,7 +271,7 @@ Maquette animée validée par Thomas le 25 déc. 2026 (C-219). La fleur du logo 
 
 - Fonction de la personne enceinte, avant la naissance ; n'importe quel parent peut noter pour elle.
 - Un très grand bouton (pilule de 120), intensité facultative à l'arrêt ; carte « Dernière heure » ; graphique de série ; nouvelle série après 1 h sans contraction.
-- Totalement neutre : aucun repère, aucune consigne, aucun bouton d'appel.
+- Neutre : aucun repère, aucun seuil, aucun bouton d'appel. Une seule consigne, la même quels que soient les chiffres (P-30, plus haut).
 - (C-211) **Intensité sur l'écran, sans feuille** (Thomas, 26 déc.) : trois choix juste au-dessus du grand bouton, un appui enregistre, un second appui l'enlève. Ils restent 10 min après la fin, ou jusqu'à la contraction suivante. Rien ne se ferme tout seul. Elle se corrige aussi dans le détail, au Journal.
 - (C-211) Le grand bouton reste au même endroit du début à la fin, en bas d'Aujourd'hui (en large, à gauche des cartes, avec l'intensité et le graphique de la série dessous), dès que la personne suit ses contractions, même avant la première. « Annuler (appui par erreur) » efface la contraction en cours. Un second appui dans la demi-seconde ne compte pas.
 - (C-211) Vue Contractions : les onglets 1 h / 2 h / « Depuis 02:15 » n'existent que pour une série en cours ; une série passée montre son graphique et son résumé. La liste des contractions est sous chaque vue. Graphique à partir de deux écarts ; une intensité non dite y est un petit cercle vide. Les moyennes sont arrondies (30 s pour un écart, 5 s pour une durée). « Toutes les 5 min environ… » disparaît quand la dernière contraction est plus loin que deux écarts : la phrase ne serait plus vraie. Pas de nombre « par 10 min » (Thomas, 26 déc.).

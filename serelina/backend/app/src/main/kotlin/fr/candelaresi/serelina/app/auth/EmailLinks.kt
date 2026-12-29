@@ -5,7 +5,6 @@ import fr.candelaresi.serelina.domain.AccountId
 import fr.candelaresi.serelina.domain.account.EmailLinkValidity
 import fr.candelaresi.serelina.persistence.account.EmailTokenPurpose
 import fr.candelaresi.serelina.persistence.account.consumeEmailToken
-import fr.candelaresi.serelina.persistence.account.deleteExpiredEmailTokens
 import fr.candelaresi.serelina.persistence.account.findValidEmailToken
 import fr.candelaresi.serelina.persistence.account.insertEmailToken
 import fr.candelaresi.serelina.persistence.account.revokeEmailTokens
@@ -28,7 +27,6 @@ internal object EmailLinks {
      * pour que la réponse prenne le même temps.
      */
     fun JdbcTransaction.issueLink(accountId: AccountId, purpose: EmailTokenPurpose, token: String, now: Instant) {
-        deleteExpiredEmailTokens(now)
         revokeEmailTokens(accountId, purpose, now)
         insertEmailToken(EmailToken.hash(token), accountId, purpose, now.plus(validity(purpose).toJavaDuration()), now)
     }
