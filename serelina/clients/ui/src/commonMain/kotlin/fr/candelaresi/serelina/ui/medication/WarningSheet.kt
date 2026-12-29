@@ -50,7 +50,7 @@ internal fun WarningSheet(medication: MedicationResponse, onLateDose: () -> Unit
         tooSoon -> Res.string.warning_too_soon
         // Rien ne l'attend, mais une dose vient juste d'être notée, par l'autre parent peut-être.
         rule.justGiven(now) -> Res.string.warning_just_given
-        // L'heure choisie est passée, et proche d'une dose notée il y a longtemps.
+        // La dernière dose est plus ancienne : on en note une à une heure passée, ou la feuille est restée ouverte.
         else -> Res.string.warning_already_logged
     }
     Column(
