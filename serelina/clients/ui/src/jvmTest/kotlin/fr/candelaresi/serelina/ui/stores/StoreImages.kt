@@ -30,33 +30,33 @@ internal abstract class StoreImages(private val language: AppLanguage) : ModelTe
     fun restore() = Locale.setDefault(before)
 
     @Test
-    fun captures() = StoreFormat.entries.forEach { format -> StoreScreen.entries.forEach { screen -> draw(format, screen) } }
+    fun captures() = StoreFormat.entries.forEach { format -> format.screens.forEach { draw(format, it) } }
 
     @Test
     fun textes_alternatifs() = storeFile(language, "google-play/textes-alternatifs.txt").writeText(
         StoreScreen.entries.joinToString("\n", postfix = "\n") { screen ->
             val alt = screen.alt.of(language)
             check(alt.length <= 140) { "Trop long pour Google Play : $alt" }
-            "${screen.fileName} : $alt"
+            "${screen.name.lowercase()} : $alt"
         },
     )
 
     private fun draw(format: StoreFormat, screen: StoreScreen) {
-        val target = storeFile(language, "${format.folder}/${screen.fileName}.png")
-        val frame = format.frame ?: return capture(format.width, format.height, format.density, screen).save(target)
+        val target = storeFile(language, "${format.folder}/${format.screens.indexOf(screen) + 1}-${screen.name.lowercase()}.png")
+        val frame = format.frame ?: return capture(format, format.width, format.height, format.density, screen).save(target)
         val width = format.width - (2 * frame.side * format.density).roundToInt()
-        val height = format.height - ((frame.caption + frame.top + frame.bottom) * format.density).roundToInt()
+        val height = format.height - ((frame.captionHeight + frame.top + frame.bottom) * format.density).roundToInt()
         // Dessinée à la taille de son cadre, l'app reste nette.
-        val app = capture(width, height, width / frame.appWidth.toFloat(), screen)
+        val app = capture(format, width, height, width / frame.appWidth.toFloat(), screen)
         picture(language, format.width, format.height, format.density) { FramedScreen(frame.caption(screen.caption.of(language)), app, frame) }.save(target)
     }
 
-    private fun capture(width: Int, height: Int, density: Float, screen: StoreScreen) = picture(
+    private fun capture(format: StoreFormat, width: Int, height: Int, density: Float, screen: StoreScreen) = picture(
         language,
         width,
         height,
         density,
-        prepare = { screen.presses.forEach { press(it.of(language)) } },
+        prepare = { (screen.presses + screen.widePresses.filter { format.isWide }).forEach { press(it.of(language)) } },
     ) { SampleMain(ThemeMode.Light, {}, family = StoreFamily, start = screen.start, onQuit = {}) }
 
     /** Sans pointeur : un vrai appui laisserait son voile sur l'image. */

@@ -57,13 +57,13 @@ internal fun SampleMain(
     val person = people.shown(personId)
     val noted = people.all.find { it.id == navigator.notedPersonId } ?: person
     val contractions = remember(clock) { SampleContractions(clock) }
+    val freezer = remember(clock, case.emptyFreezer) { SampleFreezer(clock, case.emptyFreezer, family.bagsSince) }
     // Pas de `remember` : le grand bouton des contractions change aussi la réponse.
-    val today = sampleToday(person, case.copy(moment = moment), remember(case, person, clock) { clock.now() }, contractions)
+    val today = sampleToday(person, case.copy(moment = moment), remember(case, person, clock) { clock.now() }, contractions, freezer.current)
     val notedToday = remember(case, noted, person, clock) {
-        if (noted == person) today else sampleToday(noted, case.copy(moment = moment, timers = emptyList()), clock.now(), contractions)
+        if (noted == person) today else sampleToday(noted, case.copy(moment = moment, timers = emptyList()), clock.now(), contractions, freezer.current)
     }
     val household = remember(clock) { SampleHousehold(persons, family, clock) }
-    val freezer = remember(clock, case.emptyFreezer) { SampleFreezer(clock, case.emptyFreezer) }
     val log = rememberSampleLog(noted, TodayState(notedToday), clock, freezer, contractions::start) { case = case.copy(timers = case.timers + it) }
 
     val journal = remember(person.id, clock) { SampleJournal(person, clock, family.authors, contractions.takeIf { person.followsContractions }) }

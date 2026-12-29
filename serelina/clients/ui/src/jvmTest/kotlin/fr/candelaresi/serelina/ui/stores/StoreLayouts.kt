@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,7 +24,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.Text
 import fr.candelaresi.serelina.ui.theme.BrandColors
 import fr.candelaresi.serelina.ui.theme.Serelina
 import fr.candelaresi.serelina.ui.theme.Space
@@ -34,7 +34,7 @@ private val FrameShape = RoundedCornerShape(28.dp)
 /** Une capture de l'app sous sa phrase. Pas de téléphone dessiné : Apple impose les siens, Google les déconseille. */
 @Composable
 internal fun FramedScreen(caption: String, app: ImageBitmap, frame: Frame) = Column(Modifier.fillMaxSize().background(BrandColors.Indigo)) {
-    Box(Modifier.fillMaxWidth().height(frame.caption.dp).padding(horizontal = Space.xl), Alignment.Center) {
+    Box(Modifier.fillMaxWidth().height(frame.captionHeight.dp).padding(horizontal = Space.xl), Alignment.Center) {
         Text(caption, color = BrandColors.Cream, style = Serelina.type.screenTitle, textAlign = TextAlign.Center, onTextLayout = {
             check(it.lineCount <= 2) { "Trop long pour deux lignes : $caption" }
         })

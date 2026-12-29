@@ -11,7 +11,7 @@ cd serelina
 
 Elles arrivent dans `serelina/clients/ui/build/stores/fr` et `…/en`, un dossier par store et par taille. **Elles ne sont pas dans git** : elles se redessinent depuis le code, et chaque version ajouterait 12 Mo pour toujours. À relancer avant chaque envoi où un écran a changé.
 
-Ce sont les vrais écrans de l'app, dessinés par le même moteur que sur l'iPhone, avec un foyer inventé (`StoreFamily`). Le code est dans `serelina/clients/ui/src/jvmTest/…/ui/stores` : `StoreScreen` (écrans, phrases, textes alternatifs), `StoreFormat` (tailles), `StoreImage` (mise en page).
+Ce sont les vrais écrans de l'app, dessinés par le même moteur que sur l'iPhone, avec un foyer inventé (`StoreFamily`). Le code est dans `serelina/clients/ui/src/jvmTest/…/ui/stores` : `StoreScreen` (écrans, phrases, textes alternatifs), `StoreFormat` (tailles), `StoreLayouts` (mise en page).
 
 ## Ce qui est demandé
 
@@ -24,8 +24,8 @@ Vérifié le 29 décembre 2026 : [captures d'Apple](https://developer.apple.com/
 | iPad 13 pouces, **obligatoire** : l'app s'installe sur iPad | 2752 × 2064 | `app-store/ipad-13` |
 | Icône de l'App Store | 1024 × 1024 | déjà dans l'app (`AppIcon.appiconset`) |
 | Téléphone Android (2 à 8, 9:16, texte ajouté sur 20 % de l'image au plus) | 1080 × 1920 | `google-play/telephone` |
-| Tablettes 7 et 10 pouces, Chromebook (4 au moins, 16:9, sans texte ajouté) : les mêmes pour les trois | 2560 × 1440 | `google-play/tablette` |
-| Icône de Google Play : carré plein, Google arrondit les coins | 512 × 512 | `google-play/icone.png` |
+| Tablettes 7 et 10 pouces, Chromebook (4 au moins, 16:9, sans texte ajouté, sans l'écran de nuit, presque vide en grand) : les mêmes pour les trois | 2560 × 1440 | `google-play/tablette` |
+| Icône de Google Play : carré plein, Google [arrondit les coins](https://developer.android.com/distribute/google-play/resources/icon-design-specifications) | 512 × 512 | `google-play/icone.png` |
 | Bannière de Google Play | 1024 × 500 | `google-play/banniere.png` |
 | Textes alternatifs de Google Play (140 caractères au plus) | | `google-play/textes-alternatifs.txt` |
 
@@ -35,7 +35,7 @@ Vérifié le 29 décembre 2026 : [captures d'Apple](https://developer.apple.com/
 
 - aucun prix, aucun classement, aucun « gratuit », aucune invitation à télécharger ;
 - aucun téléphone dessiné autour de l'écran : Apple impose ses propres cadres, Google les déconseille ;
-- aucune promesse médicale. La carte « À venir » (prochaine heure possible d'un médicament) est masquée : hors contexte, elle se lirait comme un calcul de dose (règle 1.4.2 d'Apple).
+- aucune promesse médicale. « Vitamine D à donner » reste : c'est un rappel réglé par le parent. La carte « À venir » (prochaine heure possible d'un médicament) est masquée : hors contexte, elle se lirait comme un calcul de dose (règle 1.4.2 d'Apple).
 
 ## Badges « Télécharger dans l'App Store » et « Disponible sur Google Play »
 
@@ -56,26 +56,28 @@ The demo account opens a household with two children. All its data is fictional.
 
 WHAT TO TRY
 1. Tap the + button, choose Breastfeed, then tap a side: the timer starts.
-2. Lock the iPhone: the timer is on the Lock Screen (Live Activity), with buttons to pause, switch side or stop without opening the app.
-3. Journal and Trends show the entries by day, week and month.
+2. Lock the iPhone (iOS 17 or later): the timer is on the Lock Screen (Live Activity). "Pause", "Switch" and "Finish" work without opening the app; iOS asks to unlock the iPhone first.
+3. Journal shows the entries by day, week and month. Trends shows charts over 7 days, 30 days and 3 months.
 4. Household lists the children, the parents and the caregivers, and the milk freezer.
 
-At night (7 pm to 7 am in the household's time zone, adjustable in Settings), the app switches to a dark, simpler screen. This is intended.
+At night (7 pm to 7 am, adjustable in Settings), the app switches to a dark, simpler screen. This is intended. The demo household is set to California time.
 
 MEDICINES
-Serelina is not a medical device and does not calculate, suggest or recommend any dose. Parents type the usual dose and the minimum time between two doses themselves, from their prescription or the leaflet. The app only records what was given and shows when the interval typed by the parent has passed. The medicines screen reads "A guide only, not medical advice. If in doubt, ask a doctor."
+Serelina is not a medical device and does not calculate, suggest or recommend any dose. It suggests a few medicine names, never a dose or an interval. Parents may type a usual dose, a time between two doses and a daily maximum themselves, from their prescription or the leaflet. The app records what was given. It shows the next possible time, and a warning if a dose is logged too soon, only from the interval and the maximum typed by the parent. The medicines screen reads "A guide only, not medical advice. If in doubt, ask a doctor."
 
 ESTIMATES AND GROWTH
-The next sleep is labelled as an estimate and is based on the sleeps already logged. Temperatures are typed by the parent: the app measures nothing. Growth charts show the World Health Organization curves, with the source named in the app.
+The next sleep is labelled as an estimate and is based on the child's age and the sleeps already logged. Temperatures are typed by the parent: the app measures nothing. Growth charts show the World Health Organization curves, with the source named in the app.
 
 PRIVACY AND ACCOUNT DELETION
-An account is needed because the journal is shared between several people. Health data is used only to make the app work. It can be exported from Settings, and the account can be deleted in Settings, "Delete my account".
+An account is needed because the journal is shared between several people. Health data is used only to make the app work. A parent can export it from Settings, and the account can be deleted in Settings, "Delete my account".
 Privacy policy: https://serelina.candelaresi.fr/confidentialite?lang=en
 ```
 
 **Avant de l'envoyer** :
 
 - créer le compte de démonstration sur l'API en ligne (un foyer, deux enfants, une semaine de saisies inventées) et vérifier qu'il s'ouvre : Apple refuse un compte qui expire ;
+- mettre ce foyer au fuseau de Los Angeles, comme le dit la note : à l'heure de Paris, un relecteur en Californie ne verrait que l'écran de nuit de 10 h à 22 h ;
+- y mettre un second parent : si le relecteur essaie « Supprimer mon compte », le foyer reste, et on peut rouvrir un accès au relecteur suivant ;
 - refaire les quatre gestes de la note sur l'iPhone, avec la version envoyée ;
 - ajouter la capture du minuteur sur l'écran verrouillé, si on la veut dans la fiche : c'est du Swift, elle se prend sur un iPhone.
 

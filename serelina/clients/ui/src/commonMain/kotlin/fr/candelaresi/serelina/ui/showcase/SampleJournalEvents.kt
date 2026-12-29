@@ -40,7 +40,7 @@ private class SampleJournalDay(private val personId: String, private val date: L
         lasting(EventKind.Sleep, 3, 10, 130 + drift),
         lasting(EventKind.Sleep, 6, 55, 75 + drift),
         lasting(EventKind.Sleep, 11, 10, 65),
-        lasting(EventKind.Outing, 14, 0, 120),
+        lasting(EventKind.Outing, 14, 10, 120),
         lasting(EventKind.Sleep, 14, 20, 70),
         lasting(EventKind.Sleep, 20, 20 + drift / 2, 370 - drift),
         lasting(EventKind.TummyTime, 10, 20, 10).takeIf { date.day % 2 == 0 },
@@ -54,7 +54,7 @@ private class SampleJournalDay(private val personId: String, private val date: L
         diaper(9, 5, dirty = false),
         diaper(12, 40, dirty = false),
         diaper(17, 5, dirty = date.day % 3 == 0),
-        instant(EventKind.Medication, 8, 15, "vitamin_d") { put("doseAmount", 3); put("doseUnit", "drop") },
+        instant(EventKind.Medication, 18, 15, "vitamin_d") { put("doseAmount", 3); put("doseUnit", "drop") },
         instant(EventKind.Temperature, 18, 30) { put("tenthsC", 372) }.takeIf { date.day % 6 == 0 },
     )
 

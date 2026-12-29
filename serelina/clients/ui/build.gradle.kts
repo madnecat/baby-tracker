@@ -101,6 +101,8 @@ tasks.register<Test>("storeImages") {
     val svg = rootProject.layout.projectDirectory.dir("../design/assets/svg")
     inputs.dir(svg)
     outputs.dir(folder)
+    // Ses chemins sont ceux de cette machine.
+    outputs.cacheIf { false }
     doFirst { folder.get().asFile.deleteRecursively() }
     systemProperty("serelina.stores.folder", folder.get().asFile.path)
     systemProperty("serelina.stores.svg", svg.asFile.path)
