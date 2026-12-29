@@ -87,7 +87,7 @@ data class Event(
 
     private fun retimed(newStart: Instant?, newEnd: Instant?, now: Instant): Event {
         val start = newStart ?: startedAt
-        checkNotAhead("startedAt", start, now)
+        checkRealistic("startedAt", start, now)
         if (!type.isTimer) {
             if (newEnd != null && newEnd != start) refuse(EventProblem.TIMES_INVALID, "endedAt", "This entry has no duration")
             return copy(startedAt = start, endedAt = start)
@@ -109,6 +109,15 @@ data class Event(
         /** Une horloge de téléphone un peu en avance passe ; une saisie « demain » non. */
         val MAX_AHEAD: Duration = Duration.ofMinutes(5)
 
+        /**
+         * Le plus tôt qu'une saisie peut porter : bien avant toute donnée réelle (Serelina et la 0.20 sont
+         * récentes), mais assez tard pour que les calculs de dates ne débordent jamais. Une horloge de téléphone
+         * déréglée, ou un client forgé, pouvait sinon enregistrer un minuteur commencé en l'an -5000 : son début
+         * entrait dans l'estimation du sommeil, où `Instant.toEpochMilli` déborde, et Aujourd'hui, les Tendances,
+         * le Journal et l'export tombaient en `500` pour cette personne tant que la saisie restait (P-15).
+         */
+        val MIN_TIME: Instant = Instant.parse("2000-01-01T00:00:00Z")
+
         /** Après l'arrêt d'un minuteur, l'aidant peut encore le compléter (qualité, « Après ») pendant ce temps. */
         val CAREGIVER_AFTER_STOP: Duration = Duration.ofMinutes(15)
 
@@ -122,7 +131,7 @@ data class Event(
             if ((type == EventType.MEDICATION) != (draft.medicationId != null)) {
                 invalid("medicationId", if (draft.medicationId == null) "A medication entry needs medicationId" else "Only a medication entry has medicationId")
             }
-            checkNotAhead("startedAt", draft.startedAt, now)
+            checkRealistic("startedAt", draft.startedAt, now)
             val endedAt = when {
                 !type.isTimer -> draft.endedAt?.takeIf { it != draft.startedAt }?.let {
                     refuse(EventProblem.TIMES_INVALID, "endedAt", "This entry has no duration")
@@ -148,19 +157,21 @@ data class Event(
          */
         fun imported(draft: EventDraft, enteredBy: AccountId?, now: Instant): EventOutcome<Event> = checked {
             val endedAt = draft.endedAt ?: refuse(EventProblem.TIMES_INVALID, "endedAt", "An imported entry is finished")
-            checkNotAhead("startedAt", draft.startedAt, now)
+            checkRealistic("startedAt", draft.startedAt, now)
             checkTimes(draft.startedAt, endedAt, now)
             val details = EventDetails.read(draft.type, draft.details)
             Event(draft.id, draft.personId, draft.type, draft.startedAt, endedAt, draft.medicationId, details, enteredBy).also { it.checkSidesFit() }
         }
 
-        internal fun checkNotAhead(field: String, at: Instant, now: Instant) {
+        /** Un instant plausible : ni trop dans le futur ([MAX_AHEAD]), ni avant [MIN_TIME] (débordement des calculs de dates). */
+        internal fun checkRealistic(field: String, at: Instant, now: Instant) {
             if (at > now.plus(MAX_AHEAD)) refuse(EventProblem.TIMES_INVALID, field, "At most 5 minutes in the future")
+            if (at < MIN_TIME) refuse(EventProblem.TIMES_INVALID, field, "Before the year 2000")
         }
 
         internal fun checkTimes(start: Instant, end: Instant, now: Instant) {
             if (end < start) refuse(EventProblem.TIMES_INVALID, "endedAt", "End must be after start")
-            checkNotAhead("endedAt", end, now)
+            checkRealistic("endedAt", end, now)
         }
     }
 }
