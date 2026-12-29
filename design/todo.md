@@ -36,7 +36,7 @@ Les images, la note au relecteur d'Apple et son compte de démonstration (`docs/
 
 - (P-14) Adresses à donner aux stores : `/confidentialite` et `/conditions`. Pour le lien de suppression du compte exigé par Google : la partie « Supprimer votre compte, ou quitter un foyer » de `/confidentialite`.
 - (C-215) `assetlinks.json` (`serelina/deploy/k3s/base/site`) : y mettre l'empreinte SHA-256 de la clé de signature de Google Play, pas celle d'envoi. Sans elle, un lien n'ouvre pas l'app Android directement.
-- (C-210) Licences des contenus tiers (tables de croissance, scanner de QR code sur Android) : relues avec P-30 (Relecture juridique des textes publics).
+- (C-210) Licences des contenus tiers (tables de croissance, scanner de QR code sur Android) : à relire avec P-30 (Relecture juridique des textes publics).
 - (C-204) badges App Store et Google Play, et liens légaux, au pied de la connexion en grand écran (H10.16) : pas affichés.
 
 #### C-217 (Écrans d'administration)

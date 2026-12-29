@@ -11,7 +11,7 @@ C'est Thomas qui envoie. Dans l'ordre :
 3. **Essayer** cette version par TestFlight : refaire les quatre gestes de la note au relecteur.
 4. **Remettre à neuf le compte de démonstration**, juste avant l'envoi : `python3 serelina/tools/demo-apple`.
 5. **Remplir App Store Connect** : la fiche, la version, l'adresse et le mot de passe que le script affiche (« Sign-in required »), la note. Choisir la publication **manuelle** : une app acceptée attend alors qu'on appuie sur le bouton.
-6. **Envoyer à la relecture.** Si elle tarde de plus d'un jour ou deux, relancer le script : l'écran Aujourd'hui ne montre que les dernières 24 heures.
+6. **Envoyer à la relecture.** Si elle tarde de plus d'un jour ou deux, relancer le script : l'écran Aujourd'hui ne montre que les dernières 24 heures. Le relancer plutôt le matin, heure de Paris : il remet le compte à zéro.
 
 ## Le compte de démonstration
 
