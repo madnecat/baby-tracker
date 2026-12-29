@@ -6,7 +6,7 @@ Les textes et les réponses à coller dans App Store Connect (P-32). Les étapes
 
 - aucun prix ni « gratuit », aucune autre marque ni autre téléphone, pas de « pour les enfants », réservé à la catégorie Enfants ([règles 2.3](https://developer.apple.com/app-store/review/guidelines/#accurate-metadata)) ;
 - aucune promesse médicale, et un rappel de voir un médecin (règle 1.4.1) ;
-- les textes et les images de la fiche ne citent pas l'OMS : ses [conditions](https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions) refusent que son nom serve à promouvoir un produit. Dans l'app, « courbes OMS » reste : c'est la source (à confirmer par P-30, Relecture juridique des textes publics).
+- les textes et les images de la fiche ne citent pas l'OMS : ses [conditions](https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions) refusent que son nom serve à promouvoir un produit. Dans l'app, « courbes OMS » reste : c'est la source.
 
 ## Les textes
 
@@ -145,16 +145,17 @@ You must be at least 16 to create an account.
 | Champ | Réponse | Pourquoi |
 |---|---|---|
 | Catégorie principale | **Lifestyle** (Style de vie) | Apple y range les apps pour parents : « [parenting](https://developer.apple.com/app-store/categories/) » |
-| Catégorie secondaire | aucune | facultative. Serelina n'est pas un dispositif médical : si Apple demande [ce statut](https://developer.apple.com/help/app-store-connect/manage-app-information/declare-regulated-medical-device-status/), répondre **No** |
+| Catégorie secondaire | aucune | facultative |
 | Privacy Policy URL | `https://serelina.candelaresi.fr/confidentialite?lang=en`, et `…?lang=fr` en français | |
 | Support URL | `https://serelina.candelaresi.fr/conditions?lang=en`, et `…?lang=fr` | l'adresse de contact y est, dans les mentions légales ; Apple exige un vrai contact |
 | Marketing URL, Privacy Choices URL | vides | facultatifs |
 | Copyright | `2026 Thomas Candelaresi` | Apple ajoute le © |
 | Prix | Free | |
-| Content Rights | l'app montre du contenu tiers, et en a le droit | les tables de croissance de l'OMS, usage non commercial, source citée ; à confirmer par P-30 |
+| Content Rights | l'app montre du contenu tiers, et en a le droit | les tables de croissance de l'OMS, usage non commercial, source citée |
 | License Agreement | celle d'Apple | |
 | Chiffrement | rien à répondre | déjà déclaré dans l'app (`Info.plist`) |
-| Digital Services Act (Business > Agreements) | **This is not a trader account** | app sans revenu, faite par un particulier hors de son métier. [Apple laisse chacun juger](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/) ; un « trader » aurait son adresse et son téléphone affichés |
+| Statut de dispositif médical, [si demandé](https://developer.apple.com/help/app-store-connect/manage-app-information/declare-regulated-medical-device-status/) | **No** | Serelina n'est pas un dispositif médical |
+| Digital Services Act (Business > Agreements) | **This is not a trader account** | app sans revenu, faite par un particulier hors de son métier. [Définition d'Apple](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/) |
 | Pays | Royaume-Uni, France, Luxembourg, Belgique, Suisse, Irlande pour commencer | ceux des langues et des textes légaux ; les autres s'ajoutent d'un clic. Jamais la Chine continentale sans [numéro ICP](https://developer.apple.com/help/app-store-connect/reference/app-information/app-and-compliance-information/) |
 | Publication | **Manually release this version** | |
 

@@ -9,7 +9,7 @@
 - Refonte complète de Baby Tracker 0.20, qui devient **Serelina v1.0**. Les fonctions de la 0.20 restent (la v1.0 en reprend au moins toutes les fonctions), la forme change.
 - Apps iOS et Android pour le grand public, **en priorité** ; le site web ensuite (14 déc.), sans page de présentation.
 - Gratuit et open source, sans modèle économique. Le don viendra après la v1.0 : **« Soutenir Serelina » est retiré de la v1.0 (14 déc.)**, aucune ligne « bientôt » dans les Réglages.
-- Nom : Serelina (clin d'œil à Serena), inventé, multilingue. Promesse : « Tout noter d'une main, tout comprendre d'un coup d'œil. » Signature : le carnet calme des premiers mois (en anglais « The calm journal for the first months. »).
+- Nom : Serelina, inventé, multilingue. Promesse : « Tout noter d'une main, tout comprendre d'un coup d'œil. » Signature : le carnet calme des premiers mois (en anglais « The calm journal for the first months. »).
 - Public : les deux parents à égalité, ton neutre voire masculin, jamais « rose ».
 - Ton : calme, précis, simple. L'app ne s'adresse pas à l'utilisateur ; vouvoiement si nécessaire. Phrases courtes, chiffres d'abord, prénom de l'enfant. Accords selon le sexe de l'enfant, neutres si non précisé.
 - Identité : symbole E5 (douze points qui grandissent en cercle, cinq pétales ronds), couleurs « Aube » (indigo → ardoise → sable), logotype SERELINA en Inter Medium capitales espacées.

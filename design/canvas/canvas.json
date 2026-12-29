@@ -920,7 +920,7 @@
     "retour-parents": {
       "fill": "orange",
       "size": 24,
-      "text": "Retour de Thomas et sa femme (1er déc.)\n\nCe qu’on déteste : les apps bébé sont moches et payantes. On veut une app GRATUITE et belle.\n→ décidé : gratuit et open source, avec un bouton de don\n\nSons et noms : pas d’idée, carte blanche.\n\nInspirations :\n• Oura — organisation, dashboards qui changent selon l’heure\n• Home Assistant — graphiques affichables à la carte\n• Design arrondi et transparent, type Liquid Glass\n• Barre de recherche en bas, comme les apps Apple\n\nRecherche faite → planche 05.",
+      "text": "Premiers retours (1er déc.)\n\nCe qu’on déteste : les apps bébé sont moches et payantes. On veut une app GRATUITE et belle.\n→ décidé : gratuit et open source, avec un bouton de don\n\nSons et noms : pas d’idée, carte blanche.\n\nInspirations :\n• Oura — organisation, dashboards qui changent selon l’heure\n• Home Assistant — graphiques affichables à la carte\n• Design arrondi et transparent, type Liquid Glass\n• Barre de recherche en bas, comme les apps Apple\n\nRecherche faite → planche 05.",
       "w": 560,
       "x": 5062,
       "y": 0,
@@ -932,7 +932,7 @@
       "w": 520,
       "size": "m",
       "fill": "green",
-      "text": "NOM VALIDÉ (1er déc.) : SERELINA\n\nClin d’œil à Serena, sonne doux, se prononce pareil en FR / EN / ES / IT / PT / DE.\n\n✓ App Store : aucune app de ce nom (13 pays)\n✓ Google Play : rien trouvé (à confirmer dans l’app Play Store)\n✓ Aucune marque « Serelina » trouvée\n\nÀ vérifier : Serelys (compléments santé femme, FR) commence pareil → recherche TMview classes 5, 9, 10.\n\nAlternative : Serenka (« petite Serena »).\n\nÀ faire :\n• Réserver sur l’App Store (fiche dans App Store Connect)\n• Choisir l’identifiant d’app (ex. fr.candelaresi.serelina)\n• Recherche TMview\n\nCode : reste sur le dépôt GitHub madnecat/baby-tracker.",
+      "text": "NOM VALIDÉ (1er déc.) : SERELINA\n\nSonne doux, se prononce pareil en FR / EN / ES / IT / PT / DE.\n\n✓ App Store : aucune app de ce nom (13 pays)\n✓ Google Play : rien trouvé (à confirmer dans l’app Play Store)\n✓ Aucune marque « Serelina » trouvée\n\nAlternative : Serenka.\n\nÀ faire :\n• Réserver sur l’App Store (fiche dans App Store Connect)\n• Choisir l’identifiant d’app (ex. fr.candelaresi.serelina)\n• Recherche TMview\n\nCode : reste sur le dépôt GitHub madnecat/baby-tracker.",
       "page": "identite"
     },
     "serelina-titre": {
