@@ -10,6 +10,7 @@ import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationCall
 import io.ktor.server.application.install
 import io.ktor.server.plugins.BadRequestException
+import io.ktor.server.plugins.PayloadTooLargeException
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.response.respond
 
@@ -21,6 +22,9 @@ fun Application.installErrorHandling() {
     install(StatusPages) {
         exception<ApiException> { call, e ->
             call.respondError(e.code, e.message, e.field)
+        }
+        exception<PayloadTooLargeException> { call, _ ->
+            call.respondError(ErrorCode.REQUEST_TOO_LARGE, "Request body is too large")
         }
         exception<BadRequestException> { call, _ ->
             // Corps illisible, paramètre au mauvais format : le message de Ktor recopie ce qu'il a reçu.

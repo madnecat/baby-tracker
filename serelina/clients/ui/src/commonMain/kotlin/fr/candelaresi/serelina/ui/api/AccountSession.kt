@@ -8,6 +8,7 @@ import fr.candelaresi.serelina.contract.LoginRequest
 import fr.candelaresi.serelina.contract.MeResponse
 import fr.candelaresi.serelina.contract.PasswordResetConfirmRequest
 import fr.candelaresi.serelina.contract.SessionResponse
+import fr.candelaresi.serelina.contract.SignupRequest
 import fr.candelaresi.serelina.contract.UpdateMeRequest
 import fr.candelaresi.serelina.contract.VerifyEmailRequest
 import fr.candelaresi.serelina.ui.time.deviceTimeZone
@@ -32,6 +33,12 @@ internal class AccountSession(private val client: ApiClient) {
 
     /** Un `StateFlow` est une valeur qu'on peut observer, comme un `BehaviorSubject` : l'affichage suit chaque changement. */
     val state: StateFlow<SessionState> = current.asStateFlow()
+
+    /**
+     * Le mot de passe d'un compte pas encore confirmé, à joindre au lien de l'e-mail pour que la confirmation se fasse
+     * toute seule. En mémoire seulement : l'app fermée entre-temps, l'écran du lien le redemande.
+     */
+    private var signupPassword: String? = null
 
     /** Change quand un appel a donné un compte plus récent que ce qu'une demande déjà partie peut rapporter. */
     private var revision = 0
@@ -61,8 +68,19 @@ internal class AccountSession(private val client: ApiClient) {
         return result is ApiResult.Success
     }
 
-    suspend fun login(email: String, password: String): ApiResult<MeResponse> =
-        keepSession(client.post(ApiPaths.AUTH_LOGIN, LoginRequest(email, password)))
+    /** Crée le compte, à confirmer par le lien de l'e-mail. Répond pareil que l'adresse soit inscrite ou non. */
+    suspend fun signup(request: SignupRequest): ApiResult<Unit> {
+        val result = client.post<_, Unit>(ApiPaths.AUTH_SIGNUP, request)
+        if (result is ApiResult.Success) signupPassword = request.password
+        return result
+    }
+
+    suspend fun login(email: String, password: String): ApiResult<MeResponse> {
+        val result = keepSession(client.post(ApiPaths.AUTH_LOGIN, LoginRequest(email, password)))
+        // Le bon mot de passe, sur une adresse pas confirmée : le lien va suivre.
+        if (result.problem.refusal == ErrorCode.EMAIL_NOT_VERIFIED) signupPassword = password
+        return result
+    }
 
     /**
      * En cas de panne, la personne reste connectée et on le lui dit : sinon elle croirait sa session fermée, alors que
@@ -76,9 +94,14 @@ internal class AccountSession(private val client: ApiClient) {
         return ApiResult.Success(Unit)
     }
 
-    /** Le lien de confirmation : crée le foyer au fuseau de l'appareil, ou rejoint celui de l'invitation. */
-    suspend fun verifyEmail(token: String): ApiResult<MeResponse> =
-        keepSession(client.post(ApiPaths.AUTH_VERIFY_EMAIL, VerifyEmailRequest(token, deviceTimeZone())))
+    /**
+     * Le lien de confirmation : crée le foyer au fuseau de l'appareil, ou rejoint celui de l'invitation. [password] : celui
+     * de l'inscription, `null` pour celui que l'app a gardé.
+     */
+    suspend fun verifyEmail(token: String, password: String?): ApiResult<MeResponse> {
+        val request = VerifyEmailRequest(token, deviceTimeZone(), password ?: signupPassword.orEmpty())
+        return keepSession(client.post(ApiPaths.AUTH_VERIFY_EMAIL, request))
+    }
 
     /** Mot de passe oublié : le nouveau. Ferme les autres sessions du compte, et ouvre celle-ci. */
     suspend fun resetPassword(token: String, password: String): ApiResult<MeResponse> =
@@ -113,6 +136,7 @@ internal class AccountSession(private val client: ApiClient) {
     private fun keepSession(result: ApiResult<SessionResponse>): ApiResult<MeResponse> {
         if (result is ApiResult.Success) {
             client.keepToken(result.value.token)
+            signupPassword = null
             current.value = SessionState.SignedIn(result.value.me)
         }
         return result.map { it.me }

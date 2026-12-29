@@ -24,18 +24,25 @@ import fr.candelaresi.serelina.ui.resources.verify_pending
 import org.jetbrains.compose.resources.stringResource
 
 /** Ce que montre l'écran du lien de confirmation. */
-private enum class Verification { Pending, Expired, Failed }
+private enum class Verification { Pending, Password, Expired, Failed }
 
 /**
  * Le lien de confirmation vient d'être ouvert. Pas de planche : la mise en page de « Confirmer l'adresse » (H7.2 bis)
  * et du lien expiré (H7.15).
  */
 @Composable
-internal fun VerifyEmailScreen(model: VerifyEmailModel, onVerified: (MeResponse) -> Unit, onResent: (String) -> Unit, onLogin: () -> Unit) {
+internal fun VerifyEmailScreen(
+    model: VerifyEmailModel,
+    onVerified: (MeResponse) -> Unit,
+    onResent: (String) -> Unit,
+    onLogin: () -> Unit,
+    onForgot: () -> Unit,
+) {
     OnDone(model, onVerified)
     val state = when {
+        !model.sending && model.refusal == ErrorCode.TOKEN_INVALID -> Verification.Expired
+        model.asksPassword -> Verification.Password
         model.sending || model.problem == null -> Verification.Pending
-        model.refusal == ErrorCode.TOKEN_INVALID -> Verification.Expired
         else -> Verification.Failed
     }
     Crossfade(state) {
@@ -43,6 +50,7 @@ internal fun VerifyEmailScreen(model: VerifyEmailModel, onVerified: (MeResponse)
             Verification.Pending -> FlowScreen(stringResource(Res.string.confirm_title)) {
                 FlowMessage(Res.drawable.ic_mail, AnnotatedString(stringResource(Res.string.verify_pending)))
             }
+            Verification.Password -> ConfirmationPassword(model, onForgot)
             Verification.Expired -> ExpiredConfirmation(viewModel { model.resendModel() }, onResent, onLogin)
             Verification.Failed -> FlowScreen(
                 stringResource(Res.string.confirm_title),

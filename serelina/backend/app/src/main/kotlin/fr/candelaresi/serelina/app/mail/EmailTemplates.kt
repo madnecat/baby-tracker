@@ -150,6 +150,9 @@ object EmailTemplates {
     /**
      * « Bonjour Alice, » avec le prénom tel que saisi, sans caractère de contrôle : un retour à la
      * ligne dans le prénom ne casse pas le texte.
+     *
+     * Sans le prénom s'il ressemble à une phrase ou à un lien : l'adresse n'est pas encore confirmée, et l'e-mail ne porte
+     * que nos mots.
      */
     private fun greeting(displayName: String, language: EmailLanguage): String {
         val name = displayName.replace(Regex("\\p{Cntrl}+"), " ").trim()
@@ -157,8 +160,11 @@ object EmailTemplates {
             EmailLanguage.FR -> "Bonjour"
             EmailLanguage.EN -> "Hello"
         }
-        return if (name.isEmpty()) "$hello," else "$hello $name,"
+        return if (PLAIN_NAME.matches(name)) "$hello $name," else "$hello,"
     }
+
+    /** Trois mots courts au plus (« Anne-Lise », « J. P. », « Zoé O'Brien »), sans point au milieu d'un mot : une adresse web en a un. */
+    private val PLAIN_NAME = Regex("[\\p{L}\\p{M}\\p{N}'’-]{1,20}\\.?( [\\p{L}\\p{M}\\p{N}'’-]{1,20}\\.?){0,2}")
 
     /** « 24 heures », « 1 heure », « 24 hours », « 1 hour ». */
     private fun hours(duration: Duration, language: EmailLanguage): String {

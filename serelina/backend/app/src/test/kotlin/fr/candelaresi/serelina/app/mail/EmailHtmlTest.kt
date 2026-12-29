@@ -46,9 +46,11 @@ class EmailHtmlTest {
 
     @Test
     fun `un prenom ne peut pas ajouter une balise`() {
-        for (email in all("<a href=\"https://evil.example\">Alice</a> & Bob")) {
-            assertFalse(email.html.contains("<a href=\"https://evil.example"), email.toString())
-            assertContains(email.html, "&lt;a href=&quot;https://evil.example&quot;&gt;Alice&lt;/a&gt; &amp; Bob,")
-        }
+        val name = "<a href=\"https://evil.example\">Alice</a> & Bob"
+        for (email in all(name)) assertFalse("evil.example" in email.html, email.toString())
+        // Un tel prénom n'est plus repris ; s'il l'était, la mise en page l'écrirait sans l'exécuter.
+        val html = EmailHtml.render("Sujet", EmailBodies.verify(EmailLanguage.FR, "Bonjour $name,", "24 heures", "https://serelina.example.test/"))
+        assertFalse("<a href=\"https://evil.example" in html)
+        assertContains(html, "&lt;a href=&quot;https://evil.example&quot;&gt;Alice&lt;/a&gt; &amp; Bob,")
     }
 }

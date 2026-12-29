@@ -43,6 +43,11 @@ data class Options(
      * la boucle locale et les réseaux privés de Docker (172.16.0.0/12), comme la 0.20.
      */
     val trustedProxies: List<String> = emptyList(),
+    /**
+     * La page `/docs` et sa description OpenAPI. En local seulement : elle charge son JavaScript depuis un autre site, qui
+     * n'a rien à faire à l'adresse de l'API en ligne.
+     */
+    val apiDocs: Boolean = false,
 ) {
     init {
         require(httpPort != healthPort) { "httpPort and healthPort must differ" }
@@ -58,7 +63,7 @@ data class Options(
 
     /** Affichable sans risque : sans mot de passe. */
     override fun toString(): String =
-        "Options(httpPort=$httpPort, healthPort=$healthPort, webOrigin=$webOrigin, logLevel=$logLevel, database=$database, mail=$mail, attemptsKey=${if (attemptsKey == null) "absent" else "set"}, trustedProxies=$trustedProxies)"
+        "Options(httpPort=$httpPort, healthPort=$healthPort, webOrigin=$webOrigin, logLevel=$logLevel, database=$database, mail=$mail, attemptsKey=${if (attemptsKey == null) "absent" else "set"}, trustedProxies=$trustedProxies, apiDocs=$apiDocs)"
 }
 
 @Serializable

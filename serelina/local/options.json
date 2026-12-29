@@ -4,6 +4,7 @@
   "healthPort": 8081,
   "webOrigin": "http://localhost:8092",
   "logLevel": "INFO",
+  "apiDocs": true,
   "database": {
     "jdbcUrl": "jdbc:postgresql://db:5432/serelina",
     "user": "serelina_app",

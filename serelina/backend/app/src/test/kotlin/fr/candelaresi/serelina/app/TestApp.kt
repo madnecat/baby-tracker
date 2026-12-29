@@ -40,6 +40,7 @@ fun testDeps(
     clock: Clock = FIXED_CLOCK,
     trustedProxies: List<String> = emptyList(),
     httpPort: Int = API_PORT,
+    apiDocs: Boolean = true,
 ) = AppDependencies(
     version = "9.9.9-test",
     httpPort = httpPort,
@@ -50,6 +51,7 @@ fun testDeps(
     database = TEST_DATABASE,
     attemptsKey = TEST_ATTEMPTS_KEY,
     trustedProxies = trustedProxies,
+    apiDocs = apiDocs,
     passwordHasher = TEST_HASHER,
     shutdown = shutdown,
     clock = clock,

@@ -7,6 +7,7 @@ import io.ktor.http.HttpMethod
 import io.ktor.server.application.Application
 import io.ktor.server.application.createApplicationPlugin
 import io.ktor.server.application.install
+import io.ktor.server.plugins.bodylimit.RequestBodyLimit
 import io.ktor.server.plugins.cors.routing.CORS
 import io.ktor.server.request.httpMethod
 import java.net.URI
@@ -46,6 +47,9 @@ fun Application.installCors(webOrigin: String) {
     }
 }
 
+/** La taille maximale d'un corps de requête, lu en entier en mémoire. La plus grosse vraie requête (50 poches de lait et leurs notes) est loin en dessous. */
+private const val MAX_BODY_BYTES = 256L * 1024
+
 /** En-têtes de sécurité de toutes les réponses de l'API (comme securityHeaders.js de la 0.20). */
 val SecurityHeaders = createApplicationPlugin("SecurityHeaders") {
     onCall { call ->
@@ -53,6 +57,8 @@ val SecurityHeaders = createApplicationPlugin("SecurityHeaders") {
         call.response.headers.append("Referrer-Policy", "no-referrer")
         call.response.headers.append("X-Frame-Options", "DENY")
         call.response.headers.append(HttpHeaders.CacheControl, "no-store")
+        // Un navigateur déjà venu ne repasse plus jamais par http. Les apps, elles, ne connaissent que https.
+        call.response.headers.append(HttpHeaders.StrictTransportSecurity, "max-age=31536000")
     }
 }
 
@@ -60,4 +66,5 @@ fun Application.installRequestProtection(webOrigin: String) {
     install(SecurityHeaders)
     installCors(webOrigin)
     install(ClientHeaderCheck)
+    install(RequestBodyLimit) { bodyLimit { MAX_BODY_BYTES } }
 }

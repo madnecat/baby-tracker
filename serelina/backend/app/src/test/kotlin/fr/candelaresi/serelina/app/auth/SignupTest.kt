@@ -134,10 +134,10 @@ class SignupTest {
             mailbox.awaitEmail(email, n = 2)
             val newToken = mailbox.lastTokenFor(email)
 
-            val old = client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(oldToken, "Europe/Paris")) }
+            val old = client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(oldToken, "Europe/Paris", PASSWORD)) }
             assertEquals(ErrorCode.TOKEN_INVALID, old.errorCode())
             assertEquals(410, old.status.value)
-            assertEquals(200, client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(newToken, "Europe/Paris")) }.status.value)
+            assertEquals(200, client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(newToken, "Europe/Paris", "nouveau-mot-de-passe")) }.status.value)
             assertEquals(200, client.post(ApiPaths.AUTH_LOGIN) { setBody(LoginRequest(email, "nouveau-mot-de-passe")) }.status.value)
         }
     }
@@ -152,10 +152,10 @@ class SignupTest {
             client.signup(signupRequest(first))
             mailbox.awaitEmail(first)
             val token = mailbox.lastTokenFor(first)
-            assertEquals(200, client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(token, "Europe/Paris")) }.status.value)
+            assertEquals(200, client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(token, "Europe/Paris", PASSWORD)) }.status.value)
             assertEquals(
                 ErrorCode.TOKEN_INVALID,
-                client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(token, "Europe/Paris")) }.errorCode(),
+                client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(token, "Europe/Paris", PASSWORD)) }.errorCode(),
             )
 
             val late = uniqueEmail()
@@ -164,12 +164,12 @@ class SignupTest {
             clock.advance(Duration.ofHours(24).plusSeconds(1))
             assertEquals(
                 ErrorCode.TOKEN_INVALID,
-                client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(mailbox.lastTokenFor(late), "Europe/Paris")) }.errorCode(),
+                client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(mailbox.lastTokenFor(late), "Europe/Paris", PASSWORD)) }.errorCode(),
             )
             // Un jeton mal formé ne va pas jusqu'à la base.
             assertEquals(
                 ErrorCode.TOKEN_INVALID,
-                client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest("court", "Europe/Paris")) }.errorCode(),
+                client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest("court", "Europe/Paris", PASSWORD)) }.errorCode(),
             )
         }
     }
@@ -183,13 +183,13 @@ class SignupTest {
             client.signup(signupRequest(email))
             mailbox.awaitEmail(email)
             for (zone in listOf("", "+02:00", "CEST", "Europe/Nulle-Part", "Etc/GMT+2", "SystemV/EST5", "UTC")) {
-                val response = client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(mailbox.lastTokenFor(email), zone)) }
+                val response = client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(mailbox.lastTokenFor(email), zone, PASSWORD)) }
                 assertEquals(ErrorCode.VALIDATION_FAILED, response.errorCode(), zone)
             }
             // Le lien n'a pas été consommé par les essais refusés.
             assertEquals(
                 200,
-                client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(mailbox.lastTokenFor(email), "Europe/London")) }.status.value,
+                client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(mailbox.lastTokenFor(email), "Europe/London", PASSWORD)) }.status.value,
             )
         }
     }
@@ -237,8 +237,8 @@ class SignupTest {
             val unknown = uniqueEmail("inconnu")
             assertEquals(202, client.post(ApiPaths.AUTH_VERIFY_EMAIL_RESEND) { setBody(ResendVerificationRequest(unknown)) }.status.value)
 
-            assertEquals(ErrorCode.TOKEN_INVALID, client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(first, "Europe/Paris")) }.errorCode())
-            assertEquals(200, client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(second, "Europe/Paris")) }.status.value)
+            assertEquals(ErrorCode.TOKEN_INVALID, client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(first, "Europe/Paris", PASSWORD)) }.errorCode())
+            assertEquals(200, client.post(ApiPaths.AUTH_VERIFY_EMAIL) { setBody(VerifyEmailRequest(second, "Europe/Paris", PASSWORD)) }.status.value)
             assertTrue(mailbox.sent.none { it.to == unknown })
         }
     }

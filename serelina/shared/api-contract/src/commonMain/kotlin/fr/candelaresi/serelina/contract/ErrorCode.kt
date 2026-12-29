@@ -61,4 +61,8 @@ enum class ErrorCode(val httpStatus: Int) {
     // Ajouté par B-114 (administration).
     /** Bloquer ou supprimer un compte administrateur depuis l'administration : refusé (on s'enfermerait dehors). */
     ADMIN_ACCOUNT_PROTECTED(409),
+
+    // Ajouté par P-16 (revue de sécurité).
+    /** Corps de requête plus grand que ce que l'API accepte. */
+    REQUEST_TOO_LARGE(413),
 }

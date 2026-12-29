@@ -82,6 +82,15 @@ class EmailTemplatesTest {
     }
 
     @Test
+    fun `un prenom qui est une phrase ou un lien n'est pas repris`() {
+        fun hello(name: String) = EmailTemplates.verify("a@example.test", name, EmailLanguage.FR, link).text.lines().first()
+        for (name in listOf("Anne-Lise", "J. P.", "Zoé O'Brien", "محمد", "Papa 2")) assertEquals("Bonjour $name,", hello(name))
+        for (name in listOf("https://autre.example/x", "Alice autre.example", "www.autre.example", "Votre colis attend chez nous", "<b>Alice</b>", "a@autre.example")) {
+            assertEquals("Bonjour,", hello(name), name)
+        }
+    }
+
+    @Test
     fun `une langue inconnue donne l'anglais, comme la valeur par defaut des comptes`() {
         assertEquals(EmailLanguage.FR, EmailLanguage.fromCode("fr"))
         assertEquals(EmailLanguage.EN, EmailLanguage.fromCode("de"))

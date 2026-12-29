@@ -17,6 +17,10 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import org.bouncycastle.crypto.generators.OpenBSDBCrypt
 import java.time.Duration
 import java.util.UUID
@@ -172,6 +176,38 @@ class LoginTest {
             val stored = assertNotNull(passwordHashOf(id))
             assertTrue(stored.startsWith("\$argon2id\$"), "converti")
             assertEquals(200, authClient().post(ApiPaths.AUTH_LOGIN) { setBody(login(email)) }.status.value)
+        }
+
+    @Test
+    fun `un mot de passe change pendant la connexion n'ouvre rien avec l'ancien, et l'ancien ne revient pas`() =
+        serelinaTest(testDeps()) {
+            val old = mapOf(
+                "a rehacher" to OpenBSDBCrypt.generate("2b", PASSWORD.toCharArray(), ByteArray(16) { it.toByte() }, 4),
+                "a jour" to TEST_HASHER.hash(PASSWORD),
+            )
+            for ((case, hash) in old) {
+                val email = uniqueEmail()
+                val id = confirmedAccount(email, hash)
+                val changed = TEST_HASHER.hash("$PASSWORD-2")
+                val answer = TestPostgres.connect(TestPostgres.appSettings).use { conn ->
+                    // Le changement est écrit mais pas validé : la connexion lit encore l'ancien, puis attend.
+                    conn.autoCommit = false
+                    conn.prepareStatement("UPDATE accounts SET password_hash = ? WHERE id = ?").use {
+                        it.setString(1, changed)
+                        it.setObject(2, id)
+                        it.executeUpdate()
+                    }
+                    coroutineScope {
+                        val attempt = async(Dispatchers.IO) { authClient().post(ApiPaths.AUTH_LOGIN) { setBody(login(email)) } }
+                        withContext(Dispatchers.IO) { Thread.sleep(1_000) }
+                        assertTrue(attempt.isActive, "$case : la connexion attend le changement")
+                        conn.commit()
+                        attempt.await()
+                    }
+                }
+                assertEquals(ErrorCode.INVALID_CREDENTIALS, answer.errorCode(), case)
+                assertEquals(changed, passwordHashOf(id), case)
+            }
         }
 
     @Test

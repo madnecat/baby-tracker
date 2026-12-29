@@ -57,12 +57,14 @@ fun Route.authRoutes(signup: SignupService, sessions: SessionService, me: MeServ
 
     post(ApiPaths.AUTH_VERIFY_EMAIL) {
         val request = call.receive<VerifyEmailRequest>()
-        val session = blocking { signup.verifyEmail(request) }
+        val ip = clientAddress.of(call)
+        val session = blocking { signup.verifyEmail(request, ip) }
         call.respondSession(session, me)
     }.describe {
         summary = "Verify the e-mail address"
         description = "Public. With the token of the e-mail link: verifies the address, creates the household " +
-            "with the given timezone, and opens a session (like login)."
+            "with the given timezone, and opens a session (like login). password: the one chosen at signup; " +
+            "missing or wrong, the link is not used, and a wrong one counts like a failed login."
         tag("auth")
         requiresClientHeader()
         requestBody { schema = jsonSchema<VerifyEmailRequest>() }
@@ -71,7 +73,14 @@ fun Route.authRoutes(signup: SignupService, sessions: SessionService, me: MeServ
                 description = "Signed in. The token is in the body only for apps (X-Client header)."
                 schema = jsonSchema<SessionResponse>()
             }
-            errors(ErrorCode.CLIENT_HEADER_MISSING, ErrorCode.VALIDATION_FAILED, ErrorCode.TOKEN_INVALID, ErrorCode.ACCOUNT_BLOCKED)
+            errors(
+                ErrorCode.CLIENT_HEADER_MISSING,
+                ErrorCode.VALIDATION_FAILED,
+                ErrorCode.INVALID_CREDENTIALS,
+                ErrorCode.TOKEN_INVALID,
+                ErrorCode.ACCOUNT_BLOCKED,
+                ErrorCode.TOO_MANY_ATTEMPTS,
+            )
         }
     }
 

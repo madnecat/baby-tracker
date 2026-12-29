@@ -2,6 +2,7 @@ package fr.candelaresi.serelina.app.auth
 
 import fr.candelaresi.serelina.app.auth.EmailLinks.consumeLink
 import fr.candelaresi.serelina.app.auth.EmailLinks.issueLink
+import fr.candelaresi.serelina.app.auth.EmailLinks.peekLink
 import fr.candelaresi.serelina.app.household.InvitationLinks
 import fr.candelaresi.serelina.app.household.Joining.settleVerifiedAccount
 import fr.candelaresi.serelina.app.household.logJoined
@@ -156,11 +157,15 @@ class SignupService(
      * l'invitation notée à l'inscription si elle est encore valable (B-105), sinon crée le foyer du parent
      * (avec le fuseau envoyé par l'app), et ouvre une session : le lien ouvre directement l'app (H7.2 bis).
      * Un lien inconnu, déjà utilisé ou expiré : `TOKEN_INVALID`.
+     *
+     * Le lien prouve la boîte, le mot de passe prouve l'inscription : il faut les deux ([checkSignupPassword]).
      */
-    fun verifyEmail(request: VerifyEmailRequest): OpenedSession {
+    fun verifyEmail(request: VerifyEmailRequest, clientIp: String): OpenedSession {
         val timezone = HouseholdTimezone.parse(request.timezone)
             ?: invalid("timezone", "Timezone must be an IANA region, like Europe/Paris")
         val now = Instant.now(clock)
+        checkSignupPassword(request, clientIp, now)
+        // Une nouvelle inscription entre-temps annule le lien : il ne sert qu'avec le mot de passe qu'on vient de vérifier.
         val (accountId, joined) = database.central {
             val id = consumeLink(request.token, EmailTokenPurpose.VERIFY_EMAIL, now) ?: return@central null
             val account = findAccount(id) ?: return@central null
@@ -173,5 +178,21 @@ class SignupService(
             joined?.let(::logJoined)
         }
         return sessions.open(accountId)
+    }
+
+    /**
+     * La personne qui ouvre le lien est bien celle qui s'est inscrite (P-16). Un mot de passe absent ou faux n'utilise pas
+     * le lien ; faux, il compte comme une connexion ratée.
+     */
+    private fun checkSignupPassword(request: VerifyEmailRequest, clientIp: String, now: Instant) {
+        val account = database.central { peekLink(request.token, EmailTokenPurpose.VERIFY_EMAIL, now)?.let { findAccount(it) } }
+            ?: throw tokenInvalid()
+        if (account.isBlocked) throw blocked()
+        if (request.password.isEmpty()) invalid("password", "The password chosen at signup is required")
+        val attempt = limiter.take(AttemptLimit.LOGIN_PER_IP, clientIp)
+        if (!hasher.matches(request.password, account.passwordHash)) {
+            throw ApiException(ErrorCode.INVALID_CREDENTIALS, "Password is wrong")
+        }
+        limiter.forgive(attempt)
     }
 }

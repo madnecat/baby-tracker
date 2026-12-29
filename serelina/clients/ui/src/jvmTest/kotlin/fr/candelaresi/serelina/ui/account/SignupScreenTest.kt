@@ -17,7 +17,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import fr.candelaresi.serelina.ui.api.FakeServer
-import fr.candelaresi.serelina.ui.api.SerelinaApi
+import fr.candelaresi.serelina.ui.api.AccountSession
 import fr.candelaresi.serelina.ui.components.Checkbox
 import fr.candelaresi.serelina.ui.platform.provideLanguage
 import fr.candelaresi.serelina.ui.theme.SerelinaTheme
@@ -33,7 +33,7 @@ class SignupScreenTest {
     @Test
     fun le_bouton_attend_les_champs_et_les_deux_cases() = runComposeUiTest {
         val before = Locale.getDefault()
-        val model = SignupModel(SerelinaApi(FakeServer { respond("", HttpStatusCode.Accepted) }.client), null)
+        val model = SignupModel(AccountSession(FakeServer { respond("", HttpStatusCode.Accepted) }.client), null)
         setContent {
             CompositionLocalProvider(provideLanguage("fr")) { SerelinaTheme { SignupScreen("", model, {}, {}) } }
         }

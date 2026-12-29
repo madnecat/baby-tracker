@@ -34,7 +34,6 @@ import fr.candelaresi.serelina.contract.PatchEventRequest
 import fr.candelaresi.serelina.contract.PutEventRequest
 import fr.candelaresi.serelina.contract.ResendVerificationRequest
 import fr.candelaresi.serelina.contract.SetFeatureRequest
-import fr.candelaresi.serelina.contract.SignupRequest
 import fr.candelaresi.serelina.contract.ThawPlanResponse
 import fr.candelaresi.serelina.contract.TimerActionRequest
 import fr.candelaresi.serelina.contract.TodayResponse
@@ -58,8 +57,6 @@ internal class SerelinaApi(private val client: ApiClient) {
         client.get("${ApiPaths.ANNOUNCEMENT}?language=$language")
 
     // Le compte, sans connexion. Le serveur répond pareil que l'adresse soit inscrite ou non.
-    suspend fun signup(request: SignupRequest): ApiResult<Unit> = client.post(ApiPaths.AUTH_SIGNUP, request)
-
     suspend fun resendVerification(email: String): ApiResult<Unit> =
         client.post(ApiPaths.AUTH_VERIFY_EMAIL_RESEND, ResendVerificationRequest(email))
 

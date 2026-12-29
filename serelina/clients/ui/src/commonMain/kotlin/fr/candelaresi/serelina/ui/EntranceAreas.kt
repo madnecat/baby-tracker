@@ -34,7 +34,7 @@ internal fun EntranceAreas(area: Area, scope: AreaScope) {
     when (area) {
         is Area.Signup -> SignupScreen(
             area.email,
-            viewModel { SignupModel(app.api, area.invitation) },
+            viewModel { SignupModel(app.session, area.invitation) },
             back,
             // Le compte est créé : revenir en arrière mène à Bienvenue, où l'on se connecte, et pas au formulaire.
             onSent = { stack.restart(Area.Welcome, Area.ConfirmEmail(it, area.invitation)) },
@@ -52,6 +52,7 @@ internal fun EntranceAreas(area: Area, scope: AreaScope) {
             onVerified = { stack.restart(if (it.hasOwnEmptyHousehold) Area.NowWhat else Area.Main) },
             onResent = { stack.restart(Area.Welcome, Area.ConfirmEmail(it)) },
             onLogin = { stack.login() },
+            onForgot = { stack.restart(Area.Welcome, Area.ForgotPassword()) },
         )
         is Area.Login -> LoginScreen(
             area.email,

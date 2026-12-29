@@ -10,6 +10,7 @@ import fr.candelaresi.serelina.ui.api.error
 import fr.candelaresi.serelina.ui.api.json
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.TextContent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -24,7 +25,7 @@ class AccountModelsTest : ModelTest() {
     @Test
     fun un_mot_de_passe_trop_court_n_envoie_rien() = runTest {
         val server = FakeServer { respond("", HttpStatusCode.Accepted) }
-        val model = SignupModel(SerelinaApi(server.client), invitation = null)
+        val model = SignupModel(AccountSession(server.client), invitation = null)
         model.password.state.setTextAndPlaceCursorAtEnd("court")
         model.signup("Camille", "camille@example.test", "fr", healthConsent = true, termsAccepted = true)
         assertTrue(model.password.triedTooShort)
@@ -34,7 +35,7 @@ class AccountModelsTest : ModelTest() {
     @Test
     fun l_inscription_rend_l_adresse_sans_les_espaces() = runTest {
         val server = FakeServer { respond("", HttpStatusCode.Accepted) }
-        val model = SignupModel(SerelinaApi(server.client), invitation = "jeton")
+        val model = SignupModel(AccountSession(server.client), invitation = "jeton")
         model.password.state.setTextAndPlaceCursorAtEnd("douze caracteres")
         model.signup("Camille", "  camille@example.test ", "fr", healthConsent = true, termsAccepted = true)
         await { !model.sending }
@@ -88,6 +89,36 @@ class AccountModelsTest : ModelTest() {
         val model = VerifyEmailModel(AccountSession(server.client), SerelinaApi(server.client), "jeton")
         await { !model.sending }
         assertEquals(ErrorCode.TOKEN_INVALID, model.refusal)
+    }
+
+    @Test
+    fun le_lien_porte_le_mot_de_passe_garde_depuis_l_inscription() = runTest {
+        val server = FakeServer { respond("", HttpStatusCode.Accepted) }
+        val session = AccountSession(server.client)
+        val signup = SignupModel(session, invitation = null)
+        signup.password.state.setTextAndPlaceCursorAtEnd("douze caracteres")
+        signup.signup("Camille", "camille@example.test", "fr", healthConsent = true, termsAccepted = true)
+        await { !signup.sending }
+
+        VerifyEmailModel(session, SerelinaApi(server.client), "jeton")
+        await { server.requests.size == 2 }
+        assertTrue("\"password\":\"douze caracteres\"" in (server.requests.last().body as TextContent).text)
+    }
+
+    @Test
+    fun sans_mot_de_passe_garde_l_ecran_du_lien_le_demande() = runTest {
+        val server = FakeServer { error(HttpStatusCode.BadRequest, "VALIDATION_FAILED", "password") }
+        val model = VerifyEmailModel(AccountSession(server.client), SerelinaApi(server.client), "jeton")
+        await { !model.sending }
+        assertTrue(model.asksPassword)
+        assertFalse(model.typed)
+
+        server.answer = { error(HttpStatusCode.Unauthorized, "INVALID_CREDENTIALS") }
+        model.password.setTextAndPlaceCursorAtEnd("autre mot de passe")
+        model.verifyWithPassword()
+        await { !model.sending }
+        assertTrue(model.asksPassword && model.typed)
+        assertTrue("autre mot de passe" in (server.requests.last().body as TextContent).text)
     }
 
     @Test

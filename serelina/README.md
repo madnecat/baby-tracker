@@ -14,7 +14,7 @@ docker compose up --build
 | Quoi | Adresse |
 |---|---|
 | API | http://localhost:8090/v1/version |
-| Page de l'API (OpenAPI, générée à partir du code) | http://localhost:8090/docs |
+| Page de l'API (OpenAPI, générée à partir du code ; en local seulement, option `apiDocs`) | http://localhost:8090/docs |
 | Sondes de santé | http://localhost:8091/health/live, http://localhost:8091/health/ready |
 | PostgreSQL (compte `postgres`, mot de passe `local-superuser-password`) | `localhost:5433`, base `serelina` |
 

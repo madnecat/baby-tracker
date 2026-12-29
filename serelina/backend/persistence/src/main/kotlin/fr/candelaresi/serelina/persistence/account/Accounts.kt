@@ -19,6 +19,7 @@ import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.lowerCase
 import org.jetbrains.exposed.v1.core.notExists
 import org.jetbrains.exposed.v1.core.stringParam
+import org.jetbrains.exposed.v1.core.vendors.ForUpdateOption
 import org.jetbrains.exposed.v1.core.wrap
 import org.jetbrains.exposed.v1.jdbc.JdbcTransaction
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
@@ -105,6 +106,12 @@ fun JdbcTransaction.updateProfile(id: AccountId, changes: ProfileChanges, now: I
  * Faux si le compte n'existe déjà plus.
  */
 fun JdbcTransaction.deleteAccount(id: AccountId): Boolean = AccountsTable.deleteWhere { AccountsTable.id eq id } > 0
+
+/** L'empreinte du mot de passe, le compte verrouillé jusqu'à la fin de la transaction : un changement de mot de passe attend. */
+fun JdbcTransaction.lockPasswordHash(id: AccountId): String? =
+    AccountsTable.select(AccountsTable.passwordHash).where { AccountsTable.id eq id }
+        .forUpdate(ForUpdateOption.PostgreSQL.ForNoKeyUpdate)
+        .singleOrNull()?.get(AccountsTable.passwordHash)
 
 fun JdbcTransaction.updatePasswordHash(id: AccountId, passwordHash: String, now: Instant) {
     AccountsTable.update({ AccountsTable.id eq id }) {
