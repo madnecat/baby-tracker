@@ -51,6 +51,7 @@ internal class PeopleConversion(private val household: LegacyHousehold, private 
             units = "metric",
             theme = theme,
             healthConsentAt = request.now,
+            consentVersion = null, // accord donné par écrit, hors de l'app (migration-0.20.md)
             blockedAt = null,
         )
     }

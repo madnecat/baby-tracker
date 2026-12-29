@@ -60,6 +60,7 @@ private fun Account.toExport() = ExportedAccount(
     units = units,
     theme = theme,
     healthConsentAt = healthConsentAt?.toString(),
+    consentVersion = consentVersion,
 )
 
 private fun HouseholdRow.toExport() = ExportedHousehold(

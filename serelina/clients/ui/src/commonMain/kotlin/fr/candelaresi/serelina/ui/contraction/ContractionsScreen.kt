@@ -21,6 +21,7 @@ import fr.candelaresi.serelina.contract.ContractionsResponse
 import fr.candelaresi.serelina.contract.ErrorCode
 import fr.candelaresi.serelina.ui.api.problem
 import fr.candelaresi.serelina.ui.api.refusal
+import fr.candelaresi.serelina.ui.components.CardLabel
 import fr.candelaresi.serelina.ui.components.SegmentedControl
 import fr.candelaresi.serelina.ui.loading.NothingYet
 import fr.candelaresi.serelina.ui.loading.StaleNote
@@ -30,6 +31,7 @@ import fr.candelaresi.serelina.ui.navigation.Screen
 import fr.candelaresi.serelina.ui.navigation.ScrollingColumn
 import fr.candelaresi.serelina.ui.navigation.backToList
 import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.contractions_doubt
 import fr.candelaresi.serelina.ui.resources.contractions_since
 import fr.candelaresi.serelina.ui.resources.group_contractions
 import fr.candelaresi.serelina.ui.theme.Space
@@ -76,6 +78,7 @@ internal fun ContractionsScreen(screen: Screen.Contractions, navigator: Navigato
             }
             val clock = LocalHouseholdClock.current
             SeriesContent(response, series, view) { navigator.open(Screen.JournalEntry(it.id, clock.local(it.start).date)) }
+            CardLabel(stringResource(Res.string.contractions_doubt))
         }
     }
 }

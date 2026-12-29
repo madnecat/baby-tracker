@@ -88,4 +88,4 @@ server is described in [docs/operations.md](docs/operations.md).
 Open source under the [GNU Affero General Public License, version 3](LICENSE).
 Copyright (C) 2026 madnecat. This covers both versions. Third-party work keeps
 its own license, and the WHO growth tables belong to the World Health
-Organization.
+Organization. The Serelina name and logo are not covered by the AGPL.

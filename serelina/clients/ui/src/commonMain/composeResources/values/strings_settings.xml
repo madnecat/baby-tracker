@@ -74,7 +74,7 @@
     <!-- Données et confidentialité (H6.8). -->
     <string name="data_title">Data</string>
     <string name="data_where">Where your data is</string>
-    <string name="data_where_text">On Serelina’s server, in the United Kingdom (UK GDPR). A single database, where each household is kept apart from the others, backed up and encrypted every night. No ads, no tracking, no resale.</string>
+    <string name="data_where_text">On Serelina’s server, in the United Kingdom (UK GDPR). A single database, where each household is kept apart from the others, backed up every night to an encrypted copy. No ads, no tracking, no resale.</string>
     <string name="data_export">Export</string>
     <string name="data_export_detail">the whole household, at any time</string>
     <string name="data_consent">Health data consent</string>
@@ -83,7 +83,7 @@
     <string name="data_privacy">Privacy policy</string>
     <string name="data_terms">Terms of use</string>
     <string name="data_delete_note">To delete your account, see the bottom of Settings.</string>
-    <string name="consent_text">Serelina stores your health data and your children’s: feeds, sleep, medicines, contractions, temperature… Without your consent, it can’t work.</string>
+    <string name="consent_text">Serelina stores the health data you enter, and the health data your household enters about you, to share it with your household. Without your consent, it can’t work.</string>
     <string name="consent_withdraw_text">Withdrawing it means deleting your account. The next page shows what will be deleted and asks for your password.</string>
     <string name="consent_withdraw">Continue to account deletion</string>
     <!-- Exporter le foyer (H6.8). -->
@@ -118,11 +118,12 @@
     <string name="help_mail_body">What happened:\n\n\nWhat I expected:\n\n\n—\nSerelina %1$s · %2$s</string>
     <!-- À propos (H6.10). -->
     <string name="about_warning">Warning</string>
-    <string name="about_warning_text">Serelina is not a medical device. It helps you log and see, it does not diagnose. If in doubt, call a doctor or the emergency services.</string>
+    <string name="about_warning_text">Serelina is not a medical device. It helps you log and see, it does not diagnose. If in doubt, ask a health professional. In an emergency, call the emergency services.</string>
+    <string name="about_frozen_milk">Frozen milk: 4 months at -18\u00A0°C, according to Santé publique France. A guide only, to adapt.</string>
     <string name="about_source">Source code</string>
     <string name="about_source_licence">open source, AGPL licence\n%1$s</string>
     <string name="about_growth">Growth curves</string>
-    <string name="about_growth_detail">source: WHO</string>
+    <string name="about_growth_detail">Curves: WHO Child Growth Standards, 2006 and 2007, accessed 29 December 2026. Data: Brazil, Ghana, India, Norway, Oman, United States. WHO is not affiliated with Serelina and does not endorse it.</string>
     <string name="about_licences">Third-party libraries</string>
     <string name="about_licences_intro">Serelina is built with these works, whose authors we thank.</string>
     <string name="about_legal">Legal notice</string>
@@ -134,5 +135,5 @@
     <string name="delete_last_parent">%1$s’s account and the whole household: people, entries, medicines, measurements, freezer. Caregivers lose access.</string>
     <string name="delete_caregiver">%1$s’s account. The household stays, and so do the entries %1$s logged, without a name.</string>
     <string name="delete_password">Password to confirm</string>
-    <string name="delete_final">Immediate and permanent, it can’t be undone. Encrypted backups keep a copy, for one year at most.</string>
+    <string name="delete_final">Immediate and permanent, it can’t be undone. Encrypted backups keep a copy, for thirteen months at most.</string>
 </resources>

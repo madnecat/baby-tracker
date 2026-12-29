@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Les contractions (paquet contraction ; planches H8.1 à H8.6). Des faits, jamais un repère ni une consigne. -->
+<!-- Les contractions (paquet contraction ; planches H8.1 à H8.6). Des faits, jamais un seuil : la seule consigne est contractions_doubt (P-30). -->
 <resources>
     <!-- La carte « Dernière heure » (H8.1), et ses trois chiffres (H8.4). -->
     <string name="contractions_last_hour">Dernière heure</string>
@@ -48,6 +48,8 @@
     <string name="series_gap_change">Écart passé de %1$s à %2$s</string>
     <string name="series_length_one">durée de %1$s</string>
     <string name="series_length_change">durée de %1$s à %2$s</string>
+    <!-- En bas de la vue contractions, quels que soient les chiffres. -->
+    <string name="contractions_doubt">En cas de doute, appeler la maternité.</string>
     <!-- Les séries, dans le Journal (H8.6). -->
     <string name="series_ongoing">Série en cours · depuis %1$s</string>
     <string name="series_none">Aucune contraction notée.</string>

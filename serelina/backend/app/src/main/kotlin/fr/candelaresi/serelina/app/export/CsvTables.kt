@@ -52,8 +52,8 @@ private class CsvNames(data: HouseholdExport) {
 
 private fun CsvNames.accountTable(data: HouseholdExport) = CsvTable(
     "account",
-    listOf("displayName", "email", "language", "units", "theme", "healthConsentAt"),
-    sequenceOf(data.account.run { listOf(displayName, email, language, units, theme, local(healthConsentAt)) }),
+    listOf("displayName", "email", "language", "units", "theme", "healthConsentAt", "consentVersion"),
+    sequenceOf(data.account.run { listOf(displayName, email, language, units, theme, local(healthConsentAt), consentVersion) }),
 )
 
 private fun householdTable(data: HouseholdExport) = CsvTable(

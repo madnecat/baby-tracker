@@ -29,6 +29,9 @@ import kotlin.test.assertEquals
 
 // Outils des tests de comptes et de connexion (B-103). Données fictives : adresses en @example.test.
 
+/** La version des textes acceptés par les comptes de test. */
+const val CONSENT_VERSION = "2027-01-01"
+
 /** Le mot de passe fictif des comptes de test. */
 const val PASSWORD = "mot-de-passe-fictif-1"
 
@@ -56,7 +59,15 @@ fun ApplicationTestBuilder.authClient(
 fun uniqueEmail(prefix: String = "parent"): String = "$prefix.${UUID.randomUUID().toString().take(12)}@example.test"
 
 fun signupRequest(email: String, password: String = PASSWORD, displayName: String = "Alix", language: String = "fr") =
-    SignupRequest(displayName = displayName, email = email, password = password, language = language, healthConsent = true, termsAccepted = true)
+    SignupRequest(
+        displayName = displayName,
+        email = email,
+        password = password,
+        language = language,
+        healthConsent = true,
+        termsAccepted = true,
+        consentVersion = CONSENT_VERSION,
+    )
 
 suspend fun HttpClient.signup(request: SignupRequest): HttpResponse = post(ApiPaths.AUTH_SIGNUP) { setBody(request) }
 

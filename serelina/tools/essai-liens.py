@@ -53,7 +53,7 @@ def reset():
 def verify():
     address = f"nouveau-{time.strftime('%H%M%S')}@example.test"
     call(f"{API}/auth/signup", {"displayName": "Alix", "email": address, "password": PASSWORD, "language": "fr",
-                                "healthConsent": True, "termsAccepted": True})
+                                "healthConsent": True, "termsAccepted": True, "consentVersion": "2027-01-01"})
     return "/verify-email#token=" + mailed_token(address, set())
 
 

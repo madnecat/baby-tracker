@@ -26,6 +26,7 @@ import fr.candelaresi.serelina.ui.opening.Turning
 import fr.candelaresi.serelina.ui.opening.TurningSymbol
 import fr.candelaresi.serelina.ui.platform.APP_VERSION
 import fr.candelaresi.serelina.ui.resources.Res
+import fr.candelaresi.serelina.ui.resources.about_frozen_milk
 import fr.candelaresi.serelina.ui.resources.about_growth
 import fr.candelaresi.serelina.ui.resources.about_growth_detail
 import fr.candelaresi.serelina.ui.resources.about_legal
@@ -57,6 +58,7 @@ internal fun AboutScreen(place: SettingsPlace, serverVersion: String?) = Setting
     Card(Modifier.fillMaxWidth()) {
         CardTitle(stringResource(Res.string.about_warning))
         Text(stringResource(Res.string.about_warning_text), style = Serelina.type.body)
+        Text(stringResource(Res.string.about_frozen_milk), style = Serelina.type.body)
     }
     ListCard {
         LinkRow(

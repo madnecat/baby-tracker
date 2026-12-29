@@ -73,6 +73,7 @@ class SignupService(
         if (!request.healthConsent || !request.termsAccepted) {
             throw ApiException(ErrorCode.CONSENT_REQUIRED, "Health data consent and terms must both be accepted")
         }
+        if (request.consentVersion?.let(AccountRules::isConsentVersion) == false) invalid("consentVersion", "Consent version must be a date, like 2027-01-01")
         // L'invitation éventuelle (B-105) : seulement son hachage, utilisé à la confirmation de l'adresse.
         val invitationHash = request.invitationToken?.let {
             InvitationLinks.hashOf(it) ?: invalid("invitationToken", "Invitation token is not valid")
@@ -89,13 +90,13 @@ class SignupService(
             // Verrouillé : une confirmation en cours se termine d'abord, et un compte confirmé ne change plus ici.
             val existing = lockAccountByEmail(email)
             if (existing == null) {
-                val account = Account.signup(email, passwordHash, displayName, request.language, now)
+                val account = Account.signup(email, passwordHash, displayName, request.language, request.consentVersion, now)
                 insertAccount(account, now)
                 setPendingInvitation(account.id, invitationHash)
                 issueLink(account.id, EmailTokenPurpose.VERIFY_EMAIL, token, now)
                 return@central SignupOutcome.Created(account)
             }
-            when (val again = existing.signupAgain(passwordHash, displayName, request.language, now)) {
+            when (val again = existing.signupAgain(passwordHash, displayName, request.language, request.consentVersion, now)) {
                 is SignupAgain.Replaced -> {
                     saveAccount(again.account, now)
                     // L'invitation notée ne reste que si cette inscription porte la même. Sinon la personne reçoit son propre

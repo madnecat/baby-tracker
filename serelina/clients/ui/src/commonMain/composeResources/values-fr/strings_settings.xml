@@ -74,7 +74,7 @@
     <!-- Données et confidentialité (H6.8). -->
     <string name="data_title">Données</string>
     <string name="data_where">Où sont les données</string>
-    <string name="data_where_text">Sur le serveur de Serelina, au Royaume-Uni (RGPD britannique). Une seule base, où chaque foyer est isolé des autres, sauvegardée et chiffrée chaque nuit. Ni publicité, ni pistage, ni revente.</string>
+    <string name="data_where_text">Sur le serveur de Serelina, au Royaume-Uni (RGPD britannique). Une seule base, où chaque foyer est isolé des autres, sauvegardée chaque nuit dans une copie chiffrée. Ni publicité, ni pistage, ni revente.</string>
     <string name="data_export">Exporter</string>
     <string name="data_export_detail">tout le foyer, à tout moment</string>
     <string name="data_consent">Consentement santé</string>
@@ -83,7 +83,7 @@
     <string name="data_privacy">Politique de confidentialité</string>
     <string name="data_terms">Conditions d’utilisation</string>
     <string name="data_delete_note">La suppression du compte est en bas des Réglages.</string>
-    <string name="consent_text">Serelina conserve vos données de santé et celles de vos enfants\u00A0: repas, sommeil, médicaments, contractions, température… Sans votre accord, elle ne peut pas fonctionner.</string>
+    <string name="consent_text">Serelina enregistre les données de santé que vous saisissez, et celles que votre foyer saisit sur vous, pour les partager avec votre foyer. Sans votre accord, elle ne peut pas fonctionner.</string>
     <string name="consent_withdraw_text">Retirer votre accord revient à supprimer votre compte. La page suivante montre ce qui sera supprimé et demande le mot de passe.</string>
     <string name="consent_withdraw">Continuer vers la suppression du compte</string>
     <!-- Exporter le foyer (H6.8). -->
@@ -118,11 +118,12 @@
     <string name="help_mail_body">Ce qui s’est passé\u00A0:\n\n\nCe que j’attendais\u00A0:\n\n\n—\nSerelina %1$s · %2$s</string>
     <!-- À propos (H6.10). -->
     <string name="about_warning">Avertissement</string>
-    <string name="about_warning_text">Serelina n’est pas un dispositif médical. Elle aide à noter et à montrer, sans diagnostiquer. En cas de doute, appeler le médecin ou le 15.</string>
+    <string name="about_warning_text">Serelina n’est pas un dispositif médical. Elle aide à noter et à montrer, sans diagnostiquer. En cas de doute, demandez l’avis d’un professionnel de santé. En cas d’urgence, appelez les secours.</string>
+    <string name="about_frozen_milk">Lait congelé\u00A0: 4 mois à -18\u00A0°C, d’après Santé publique France. C’est un repère, à adapter.</string>
     <string name="about_source">Code source</string>
     <string name="about_source_licence">open source, licence AGPL\n%1$s</string>
     <string name="about_growth">Courbes de croissance</string>
-    <string name="about_growth_detail">source\u00A0: OMS</string>
+    <string name="about_growth_detail">Courbes\u00A0: OMS, Normes de croissance de l’enfant, 2006 et 2007, consultées le 29 décembre 2026. Données\u00A0: Brésil, Ghana, Inde, Norvège, Oman, États-Unis. L’OMS n’est pas liée à Serelina et ne l’approuve pas.</string>
     <string name="about_licences">Bibliothèques tierces</string>
     <string name="about_licences_intro">Serelina est faite avec ces travaux, dont nous remercions les auteurs.</string>
     <string name="about_legal">Mentions légales</string>
@@ -134,5 +135,5 @@
     <string name="delete_last_parent">Le compte %1$s et tout le foyer\u00A0: personnes, saisies, médicaments, mesures, congélateur. Les aidants perdent l’accès.</string>
     <string name="delete_caregiver">Le compte %1$s. Le foyer reste\u202F; ses saisies aussi, sans son nom.</string>
     <string name="delete_password">Mot de passe pour confirmer</string>
-    <string name="delete_final">Immédiat et définitif, sans retour possible. Les sauvegardes chiffrées gardent une copie, un an au plus.</string>
+    <string name="delete_final">Immédiat et définitif, sans retour possible. Les sauvegardes chiffrées gardent une copie, treize mois au plus.</string>
 </resources>

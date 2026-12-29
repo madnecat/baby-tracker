@@ -37,7 +37,7 @@
     <!-- Supprimer un profil (H5.17), ou retirer celui d’un enfant à venir (H5.19). -->
     <string name="profile_remove_title">Delete %1$s’s profile?</string>
     <string name="profile_remove_text">The profile and all its data go away, for every member of the household: entries, measurements, medication. This cannot be undone.</string>
-    <string name="profile_remove_backups">Encrypted backups keep a copy for one year at most.</string>
+    <string name="profile_remove_backups">Encrypted backups keep a copy for thirteen months at most.</string>
     <string name="profile_remove_agree">Delete the profile and its data</string>
     <string name="profile_remove_confirm">Delete permanently</string>
     <string name="profile_remove_expected_title">Remove this profile?</string>

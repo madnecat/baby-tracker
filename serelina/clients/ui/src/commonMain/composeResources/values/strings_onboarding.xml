@@ -40,7 +40,7 @@
     <string name="feature_sleep">Sleep</string>
     <string name="feature_medication">Medication and temperature</string>
     <string name="feature_outings">Outings</string>
-    <string name="feature_growth">Growth (WHO)</string>
+    <string name="feature_growth">Growth</string>
     <string name="invite_intro">An account each, one shared household.</string>
     <string name="invite_role">Role</string>
     <string name="invite_role_parent">Parent</string>

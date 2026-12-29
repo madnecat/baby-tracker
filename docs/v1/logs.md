@@ -24,7 +24,7 @@ La v1.0 est un MVP : le minimum pour comprendre une panne, sans rien installer d
 | Format | texte libre, une quarantaine de `console.log` | JSON structuré (Logback et son encodeur JSON) |
 | Suivre une requête | impossible | `correlationId` sur chaque ligne |
 | Où les lire | aujourd'hui `docker compose logs`, sur le VPS (Docker Compose depuis le passage du 2026-11-29) ; avant, le journal de l'add-on dans Home Assistant | `kubectl logs`, sur le VPS |
-| Durée de conservation | 5 fichiers de 10 Mo, tant que le conteneur n'est pas recréé | tant que le pod existe (jusqu'au déploiement suivant) |
+| Durée de conservation | 5 fichiers de 10 Mo, tant que le conteneur n'est pas recréé | tant que le pod existe : jusqu'au déploiement suivant, un mois au plus sans déploiement (`renew-logs.sh`) |
 | Santé | aucune sonde | `/health/live`, `/health/ready` |
 | Alertes | e-mail si la sauvegarde échoue, ou n'a pas tourné depuis 48 h ; e-mail mensuel « tout va bien » | seulement « la sauvegarde a échoué » ; le reste après la v1.0 (P-06) |
 
@@ -111,7 +111,7 @@ En SSH sur le VPS :
 - `--previous` après un redémarrage de conteneur ;
 - en JSON avec `jq` : `kubectl logs … | jq 'select(.correlationId=="5b1e…")'`.
 
-k3s garde 5 fichiers de 10 Mo par conteneur. Ils survivent au redémarrage d'un conteneur, pas au remplacement du pod : un déploiement efface les logs d'avant (accepté pour la v1.0, collecteur en P-05). Ils ne sont pas sauvegardés.
+k3s garde 5 fichiers de 10 Mo par conteneur. Ils survivent au redémarrage d'un conteneur, pas au remplacement du pod : un déploiement efface les logs d'avant (accepté pour la v1.0, collecteur en P-05). k3s ne les efface jamais selon leur âge : sur le VPS, `scripts/renew-logs.sh` remplace chaque mois les conteneurs de l'API, du tunnel et du site, pour tenir les « 90 jours au plus » de la politique de confidentialité (P-30). Ceux de la base tournent seuls en quelques jours. Ils ne sont pas sauvegardés.
 
 ## Santé
 

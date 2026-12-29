@@ -20,6 +20,8 @@ data class Account(
     val units: String,
     val theme: String?,
     val healthConsentAt: Instant?,
+    /** Les textes acceptés à cette date (P-30) ; vide : app d'avant la 0.38.0, ou accord écrit d'une famille de la 0.20. */
+    val consentVersion: String?,
     val blockedAt: Instant?,
 ) {
     val isVerified: Boolean get() = emailVerifiedAt != null
@@ -47,11 +49,19 @@ data class Account(
      * une adresse en l'inscrivant sans la confirmer), et ses anciens liens sont annulés par le service. Bloqué avant
      * d'être confirmé (B-114) : rien ne change, sinon une nouvelle inscription lèverait le blocage.
      */
-    fun signupAgain(passwordHash: String, displayName: String, language: String, now: Instant): SignupAgain =
+    fun signupAgain(passwordHash: String, displayName: String, language: String, consentVersion: String?, now: Instant): SignupAgain =
         when {
             isVerified -> SignupAgain.AlreadyVerified
             isBlocked -> SignupAgain.Blocked
-            else -> SignupAgain.Replaced(copy(passwordHash = passwordHash, displayName = displayName, language = language, healthConsentAt = now))
+            else -> SignupAgain.Replaced(
+                copy(
+                    passwordHash = passwordHash,
+                    displayName = displayName,
+                    language = language,
+                    healthConsentAt = now,
+                    consentVersion = consentVersion,
+                ),
+            )
         }
 
     /** L'adresse est confirmée (le lien de l'e-mail l'a prouvée). Un compte bloqué ne l'est pas. */
@@ -70,7 +80,14 @@ data class Account(
 
     companion object {
         /** Un compte tout juste inscrit : pas encore confirmé, consentement santé donné maintenant. */
-        fun signup(email: EmailAddress, passwordHash: String, displayName: String, language: String, now: Instant) = Account(
+        fun signup(
+            email: EmailAddress,
+            passwordHash: String,
+            displayName: String,
+            language: String,
+            consentVersion: String?,
+            now: Instant,
+        ) = Account(
             id = AccountId.random(),
             email = email,
             emailVerifiedAt = null,
@@ -80,6 +97,7 @@ data class Account(
             units = "metric",
             theme = null,
             healthConsentAt = now,
+            consentVersion = consentVersion,
             blockedAt = null,
         )
     }

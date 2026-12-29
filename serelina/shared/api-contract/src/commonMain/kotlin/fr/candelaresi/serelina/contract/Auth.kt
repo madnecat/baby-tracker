@@ -23,6 +23,11 @@ data class SignupRequest(
      * La confirmation de l'adresse fait alors rejoindre ce foyer, avec le rôle annoncé, au lieu d'en créer un.
      */
     val invitationToken: String? = null,
+    /**
+     * La version des textes acceptés (accord santé, conditions, politique) : la date de leur entrée en vigueur,
+     * `AAAA-MM-JJ`. Absente : une app d'avant la 0.38.0, qui montrait les textes du 28 décembre 2026.
+     */
+    val consentVersion: String? = null,
 )
 
 /** `POST /v1/auth/verify-email`, quand le parent ouvre le lien de l'e-mail. Répond une [SessionResponse]. */

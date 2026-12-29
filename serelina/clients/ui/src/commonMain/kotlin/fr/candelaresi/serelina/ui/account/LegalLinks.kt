@@ -10,6 +10,12 @@ import androidx.compose.ui.text.style.TextDecoration
 import fr.candelaresi.serelina.ui.platform.AppLanguage
 import fr.candelaresi.serelina.ui.platform.currentLanguage
 
+/**
+ * La version des textes acceptés à l'inscription, gardée avec le compte (P-30) : la date « En vigueur depuis » des pages
+ * légales. À changer avec elle, quand un des textes ou la phrase des cases change.
+ */
+internal const val LEGAL_VERSION = "2027-01-01"
+
 /** Les pages légales (P-14) : `deploy/k3s/base/site`. */
 internal enum class LegalPage(private val path: String, private val anchor: String = "") {
     Privacy("confidentialite"),

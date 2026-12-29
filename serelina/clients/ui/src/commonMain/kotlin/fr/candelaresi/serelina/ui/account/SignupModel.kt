@@ -17,6 +17,7 @@ internal class SignupModel(private val session: AccountSession, private val invi
         val address = email.trim()
         val request = SignupRequest(
             displayName.trim(), address, password.state.text.toString(), language, healthConsent, termsAccepted, invitation,
+            LEGAL_VERSION,
         )
         send { session.signup(request).map { address } }
     }

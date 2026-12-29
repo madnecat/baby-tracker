@@ -66,4 +66,25 @@ class EmailTokensTest {
             }
         }
     }
+
+    @Test
+    fun `les liens expires sont effaces, utilises ou non, et un lien valable reste`() {
+        val account = TestData().use { it.unCompte() }
+        // Loin dans le passé : les liens des autres tests, plus récents, ne sont pas touchés.
+        val then = Instant.parse("2020-01-01T00:00:00Z")
+        Database(TestPostgres.appSettings).use { db ->
+            val (expired, used, valid) = listOf("e", "f", "0").map { it.repeat(60) + UUID.randomUUID().toString().take(4) }
+            db.central {
+                insertEmailToken(expired, account, EmailTokenPurpose.RESET_PASSWORD, then, then.minusSeconds(60))
+                insertEmailToken(used, account, EmailTokenPurpose.VERIFY_EMAIL, then, then.minusSeconds(60))
+                assertNotNull(consumeEmailToken(used, EmailTokenPurpose.VERIFY_EMAIL, then.minusSeconds(30)))
+                insertEmailToken(valid, account, EmailTokenPurpose.RESET_PASSWORD, then.plusSeconds(3600), then)
+            }
+            db.central {
+                assertEquals(2, deleteExpiredEmailTokens(then))
+                assertEquals(0, deleteExpiredEmailTokens(then))
+                assertNotNull(findValidEmailToken(valid, EmailTokenPurpose.RESET_PASSWORD, then))
+            }
+        }
+    }
 }

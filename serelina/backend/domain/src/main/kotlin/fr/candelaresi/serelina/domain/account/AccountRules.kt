@@ -30,6 +30,11 @@ object AccountRules {
         email.length <= EMAIL_MAX && EMAIL.matches(email) && !email.startsWith('.') && !email.contains("..") &&
             !email.substringBefore('@').endsWith('.')
 
+    /** La version des textes acceptés : une date, `AAAA-MM-JJ` (P-30). L'app l'envoie, le serveur la garde sans la comparer. */
+    fun isConsentVersion(version: String): Boolean = CONSENT_VERSION.matches(version)
+
+    private val CONSENT_VERSION = Regex("20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])")
+
     /** Le prénom tel qu'on le garde : sans espaces autour. */
     fun normalizeDisplayName(name: String): String = name.trim()
 
