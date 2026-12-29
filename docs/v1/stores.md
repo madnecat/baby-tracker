@@ -59,7 +59,7 @@ Vérifié le 29 décembre 2026 : [captures d'Apple](https://developer.apple.com/
 
 - aucun prix, aucun classement, aucun « gratuit », aucune invitation à télécharger ;
 - aucun téléphone dessiné autour de l'écran : Apple impose ses propres cadres, Google les déconseille ;
-- aucune promesse médicale. « Vitamine D à donner » reste : c'est un rappel réglé par le parent. La carte « À venir » (prochaine heure possible d'un médicament) est masquée : hors contexte, elle se lirait comme un calcul de dose (règle 1.4.2 d'Apple).
+- aucune promesse médicale. « Vitamine D à donner » reste : c'est un rappel réglé par le parent. La carte « À venir » (prochaine heure possible d'un médicament) n'est pas dans l'image : elle demande une explication, donnée dans la note au relecteur.
 
 ## Badges « Télécharger dans l'App Store » et « Disponible sur Google Play »
 

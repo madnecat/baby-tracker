@@ -145,7 +145,7 @@ You must be at least 16 to create an account.
 | Champ | Réponse | Pourquoi |
 |---|---|---|
 | Catégorie principale | **Lifestyle** (Style de vie) | Apple y range les apps pour parents : « [parenting](https://developer.apple.com/app-store/categories/) » |
-| Catégorie secondaire | aucune | « Medical » ou « Health & Fitness » obligeraient à [déclarer un statut de dispositif médical](https://developer.apple.com/help/app-store-connect/manage-app-information/declare-regulated-medical-device-status/) et attireraient une relecture plus sévère. Si Apple le demande quand même : **No** |
+| Catégorie secondaire | aucune | facultative. Serelina n'est pas un dispositif médical : si Apple demande [ce statut](https://developer.apple.com/help/app-store-connect/manage-app-information/declare-regulated-medical-device-status/), répondre **No** |
 | Privacy Policy URL | `https://serelina.candelaresi.fr/confidentialite?lang=en`, et `…?lang=fr` en français | |
 | Support URL | `https://serelina.candelaresi.fr/conditions?lang=en`, et `…?lang=fr` | l'adresse de contact y est, dans les mentions légales ; Apple exige un vrai contact |
 | Marketing URL, Privacy Choices URL | vides | facultatifs |
@@ -164,7 +164,7 @@ Tout à **No** ou **None**, sauf :
 
 | Question | Réponse | Pourquoi |
 |---|---|---|
-| Medical or Treatment Information | **Infrequent** | la prochaine heure possible d'un médicament, et l'avertissement quand une dose est notée trop tôt : calculés d'après ce que le parent a tapé, mais Apple cite « medication guidance ». « None » se discuterait |
+| Medical or Treatment Information | **Infrequent** | la prochaine heure possible d'un médicament, et l'avertissement quand une dose est notée trop tôt : calculés d'après ce que le parent a tapé. Apple cite « medication guidance » |
 | Age Categories and Override | **Override to Higher Age Rating : 16+** | obligatoire : nos conditions demandent 16 ans, et [Apple exige](https://developer.apple.com/help/app-store-connect/manage-app-information/set-an-app-age-rating/) une note au moins égale |
 
 À ne pas cocher : **Made for Kids** (l'app s'adresse aux adultes, et ce choix est définitif), **Parental Controls** (l'app ne limite rien pour un enfant), **User-Generated Content** et **Messaging and Chat** (les saisies ne sortent pas du foyer).
@@ -193,13 +193,3 @@ Pour **chacun**, les mêmes trois réponses :
 Ces réponses suivent les [définitions d'Apple](https://developer.apple.com/app-store/app-privacy-details/) et disent la même chose que la politique de confidentialité et que `PrivacyInfo.xcprivacy`. Changer l'un, c'est changer les trois.
 
 **Ce qu'on ne déclare pas, et pourquoi** : l'adresse IP (jamais gardée ; les compteurs de tentatives n'en ont qu'une empreinte illisible, un jour environ), la caméra (aucune image gardée), les pannes (l'app n'a aucun outil qui les envoie), la position (jamais demandée).
-
-## Le risque connu
-
-La [règle 5.1.1 (ix)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage) dit que les apps des domaines très réglementés, santé comprise, ou qui demandent des données sensibles « should be submitted by a legal entity », et non par un particulier. Serelina est un carnet tenu par les parents, pas un service de soins, mais un relecteur peut l'invoquer. Réponse à lui faire :
-
-```text
-Serelina does not provide a healthcare service. It is a journal that parents keep about their own baby’s day (feeds, sleep, nappies), in the Lifestyle category. No healthcare professional is involved, the app gives no diagnosis and recommends no medicine or dose, and it sells nothing. Entries are typed by the parents and the caregivers they invite, and other households cannot see them. They are never sold or used for advertising or research. The publisher and the service providers are named in the privacy policy. A parent can export the household’s data, and any user can delete their account, in the app.
-```
-
-Si Apple maintient son refus, il faudra publier au nom d'une structure (société ou association) : une décision de Thomas, à ne prendre qu'à ce moment-là.
