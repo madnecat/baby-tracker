@@ -43,7 +43,7 @@ internal enum class StoreScreen(
             "The Household tab: the children, both parents and a caregiver.",
         ),
         presses = listOf(Words("Foyer", "Household")),
-        widePresses = listOf(Words("Camille", "Camille")),
+        widePresses = listOf(Words("Inviter un parent ou un aidant", "Invite a parent or a caregiver")),
     ),
     Night(
         Words("La nuit,\njuste l’essentiel", "At night,\njust the essentials"),
