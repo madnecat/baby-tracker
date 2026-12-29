@@ -18,11 +18,11 @@ import fr.candelaresi.serelina.ui.components.PrimaryButton
 import fr.candelaresi.serelina.ui.components.TextAction
 import fr.candelaresi.serelina.ui.resources.Res
 import fr.candelaresi.serelina.ui.resources.ic_circle_alert
-import fr.candelaresi.serelina.ui.resources.warning_do_not_give
 import fr.candelaresi.serelina.ui.resources.warning_just_given
 import fr.candelaresi.serelina.ui.resources.warning_last
 import fr.candelaresi.serelina.ui.resources.warning_last_value
 import fr.candelaresi.serelina.ui.resources.warning_late_dose
+import fr.candelaresi.serelina.ui.resources.warning_log_nothing
 import fr.candelaresi.serelina.ui.resources.warning_next
 import fr.candelaresi.serelina.ui.resources.warning_rule
 import fr.candelaresi.serelina.ui.resources.warning_too_soon
@@ -36,7 +36,7 @@ import fr.candelaresi.serelina.ui.time.currentMinute
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * « Trop tôt pour une autre dose » (planche H2.22), sous le nom du médicament : dit ce qui est déjà noté, avant qu'on donne deux fois la même dose.
+ * « Plus tôt que prévu sur la fiche » (planche H2.22), sous le nom du médicament : dit ce qui est déjà noté, avant qu'on donne deux fois la même dose.
  * Ne bloque pas : la prescription peut différer.
  */
 @Composable
@@ -64,7 +64,7 @@ internal fun WarningSheet(medication: MedicationResponse, onLateDose: () -> Unit
         color = Serelina.colors.text2,
         style = Serelina.type.label,
     )
-    PrimaryButton(stringResource(Res.string.warning_do_not_give), close, Modifier.fillMaxWidth())
+    PrimaryButton(stringResource(Res.string.warning_log_nothing), close, Modifier.fillMaxWidth())
     TextAction(stringResource(Res.string.warning_late_dose), onLateDose, Modifier.fillMaxWidth())
 }
 

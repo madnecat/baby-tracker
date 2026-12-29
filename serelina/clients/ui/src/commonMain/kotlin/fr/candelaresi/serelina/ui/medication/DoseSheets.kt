@@ -74,8 +74,8 @@ internal fun DoseSheet(medication: MedicationResponse, doses: DoseForm, onCard: 
 }
 
 /**
- * « Dose déjà donnée » (planche H2.23) : après « Trop tôt », noter quand même une autre dose, en disant quand. [start] : la
- * dose déjà réglée dans la feuille d'avant.
+ * « Dose déjà donnée » (planche H2.23) : après « Plus tôt que prévu sur la fiche », noter quand même une autre dose,
+ * en disant quand. [start] : la dose déjà réglée dans la feuille d'avant.
  */
 @Composable
 internal fun LateDoseSheet(medication: MedicationResponse, start: Dose?, doses: DoseForm, onCancel: () -> Unit, close: () -> Unit) {

@@ -81,7 +81,7 @@ class LogSheetsTest {
     fun trop_tot_previent_puis_laisse_noter_une_dose_deja_donnee() = onPhone {
         tap("Médicament", "Medicine")
         tap("Ibuprofène", "Ibuprofen")
-        button("Ne pas donner", "Do not give").assertIsDisplayed()
+        button("Ne rien noter", "Don’t log").assertIsDisplayed()
         button("Noter une dose déjà donnée", "Log a dose already given").performClick()
         button("Choisir l’heure", "Choose the time").performScrollTo().assertIsNotEnabled()
         tap("−1\u00A0h", "−1\u00A0h")

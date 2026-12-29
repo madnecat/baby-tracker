@@ -31,13 +31,13 @@
     <string name="dose_save_without">Enregistrer sans dose</string>
     <string name="medication_card">fiche</string>
     <!-- Une dose trop proche d’une autre. -->
-    <string name="warning_too_soon">Trop tôt pour une autre dose</string>
+    <string name="warning_too_soon">Plus tôt que prévu sur la fiche</string>
     <string name="warning_just_given">Une dose vient d’être notée</string>
     <string name="warning_last">Dernière dose</string>
     <string name="warning_last_value">%1$s, %2$s</string>
     <string name="warning_next">Prochaine possible</string>
     <string name="warning_rule">Règle de la fiche : %1$s.</string>
-    <string name="warning_do_not_give">Ne pas donner</string>
+    <string name="warning_log_nothing">Ne rien noter</string>
     <string name="warning_late_dose">Noter une dose déjà donnée</string>
     <string name="late_dose">Dose déjà donnée</string>
     <string name="late_dose_note">%1$s. Une dose est déjà notée : %2$s. Noter ici seulement une autre dose, déjà donnée.</string>

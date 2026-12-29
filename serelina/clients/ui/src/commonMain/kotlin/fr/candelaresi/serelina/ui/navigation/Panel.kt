@@ -134,7 +134,7 @@ internal enum class MedicationStep {
     /** Noter une dose, en choisissant sa quantité et son heure. */
     Dose,
 
-    /** « Trop tôt pour une autre dose », ou une dose notée il y a peu. */
+    /** « Plus tôt que prévu sur la fiche », ou une dose notée il y a peu. */
     Warning,
 
     /** Noter quand même une dose, déjà donnée. */
