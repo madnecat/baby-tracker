@@ -21,7 +21,8 @@ resources:
   - backup.yaml
   - network-policies.yaml
 configMapGenerator:
-  # Le site : ses fichiers, et la configuration de nginx (site.yaml).
+  # Le site : ses fichiers, et la configuration de nginx (site.yaml). Dans privacy.*.html, @@REPRESENTATIVE@@ est
+  # remplacé au déploiement (render, scripts/lib.sh).
   - name: serelina-site-files
     files:
       - site/apple-app-site-association

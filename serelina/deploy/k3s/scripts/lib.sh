@@ -70,12 +70,31 @@ require_images() { # <commit>
     || die "les images du commit $1 n'existent pas : la CI de ce commit est-elle verte ? (voir operations.md, « Mettre à jour »)"
 }
 
-# Les manifestes de base/, avec « :main » remplacé par le commit à déployer.
+# Le nom du représentant dans l'Union européenne, affiché dans la politique de confidentialité. Il reste hors du
+# dépôt : une ConfigMap posée à la main sur le VPS (operations.md, « Le représentant dans l'Union européenne »).
+representative_name() {
+  k get configmap serelina-representative -o jsonpath='{.data.name}' 2>/dev/null || true
+}
+
+# À vérifier avant de changer quoi que ce soit : sinon la page publique afficherait @@REPRESENTATIVE@@. Une version
+# d'avant la 0.38.0 n'en a pas besoin.
+require_representative() {
+  grep -q '@@REPRESENTATIVE@@' "$MANIFESTS"/base/site/privacy.*.html || return 0
+  [ -n "$(representative_name)" ] \
+    || die "le nom du représentant dans l'Union européenne manque, la politique de confidentialité en a besoin. Rien n'a changé. Le donner avec cette commande, puis relancer :
+  read -rp 'Nom : ' NOM && kubectl -n $NS create configmap serelina-representative --from-literal=name=\"\$NOM\""
+}
+
+# Les manifestes de base/, avec « :main » remplacé par le commit à déployer, et le nom du représentant.
 #   render <commit de l'API> <commit de la sauvegarde>
 render() {
+  local name
+  # Échappé pour le HTML, puis pour sed.
+  name="$(representative_name | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' | sed -e 's/[\\&#]/\\&/g')"
   "$KUBECTL" kustomize "$MANIFESTS/base" \
     | sed -e "s#ghcr.io/madnecat/serelina-backend:main#$IMAGES/serelina-backend:$1#" \
-          -e "s#ghcr.io/madnecat/serelina-backup:main#$IMAGES/serelina-backup:$2#"
+          -e "s#ghcr.io/madnecat/serelina-backup:main#$IMAGES/serelina-backup:$2#" \
+          -e "s#@@REPRESENTATIVE@@#$name#"
 }
 
 # L'image qui tourne aujourd'hui (vide au premier déploiement).

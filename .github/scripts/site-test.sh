@@ -30,6 +30,11 @@ for page in privacy terms; do
   done
 done
 grep -qF "CONSENT_VERSION = \"$legal\"" tools/demo-apple/accounts.py || fail "tools/demo-apple/accounts.py n'a pas la date $legal de LEGAL_VERSION"
+# Le nom du représentant n'est pas dans le dépôt : deploy.sh le met à la place de cette marque.
+mark=@@REPRESENTATIVE@@
+for lang in fr en; do
+  [ "$(grep -cF "$mark, <a href=\"mailto:representant-ue@candelaresi.fr\">" "$site/privacy.$lang.html")" = 1 ] || fail "privacy.$lang.html n'a pas la ligne du représentant"
+done
 [ "${1:-}" != files ] || { echo "Les fichiers du site et ceux des apps vont ensemble."; exit 0; }
 
 # --- Le site qui tourne ---
@@ -71,6 +76,13 @@ for page in /confidentialite /conditions; do
   language "$page?lang=en" fr-FR,fr en
   language "$page?lang=fr" en-GB,en fr
 done
+for lang in fr en; do
+  page=$(curl -sS "$url/confidentialite?lang=$lang")
+  grep -qF representant-ue@candelaresi.fr <<<"$page" || fail "/confidentialite en « $lang » ne donne pas le représentant"
+  if [ $# -gt 0 ] && grep -qF "$mark" <<<"$page"; then fail "/confidentialite en « $lang » affiche $mark au lieu du nom"; fi
+done
+headers=$(curl -sS -o /dev/null -D - "$url/confidentialite")
+grep -qi '^x-robots-tag: noindex' <<<"$headers" || fail "/confidentialite n'est pas exclue des moteurs de recherche"
 echo "ok : les pages légales, en français et en anglais"
 curl -sS "$url/.well-known/apple-app-site-association" | cmp - "$site/apple-app-site-association" || fail "le fichier d'Apple est modifié en route"
 echo "Le site répond comme prévu."
