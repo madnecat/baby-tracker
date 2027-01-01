@@ -84,7 +84,7 @@ internal abstract class StoreImages(private val language: AppLanguage) : ModelTe
     @Test
     fun resultats_de_recherche_de_l_app_store() {
         val logo = svgImage("serelina-logo-horizontal-sur-fond-sombre.svg", width = 960)
-        val width = SearchScreenWidth * 3
+        val width = SEARCH_SCREEN_WIDTH * 3
         val (day, night) = listOf(StoreScreen.Today to 750, StoreScreen.Night to 600)
             .map { (screen, height) -> capture(StoreFormat.IphoneMedium, width, height * 3, width / 402f, screen) }
         picture(language, 3840, 2560, density = 3f) { SearchCard(logo, stringResource(Res.string.welcome_tagline), day, night) }

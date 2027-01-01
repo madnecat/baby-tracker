@@ -74,9 +74,9 @@ internal fun SearchCard(logo: ImageBitmap, tagline: String, day: ImageBitmap, ni
 
 @Composable
 private fun SearchScreen(app: ImageBitmap, x: Int, y: Int) =
-    AppFrame(app, top = 12, Modifier.offset(x.dp, y.dp).width(SearchScreenWidth.dp).fillMaxHeight())
+    AppFrame(app, top = 12, Modifier.offset(x.dp, y.dp).width(SEARCH_SCREEN_WIDTH.dp).fillMaxHeight())
 
-internal const val SearchScreenWidth = 304
+internal const val SEARCH_SCREEN_WIDTH = 304
 
 /** La bannière des deux stores. Rien d'important au bord : ils la recadrent. */
 @Composable
