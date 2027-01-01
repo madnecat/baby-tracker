@@ -159,7 +159,7 @@ jobs:
           docker push "$image:${{ github.sha }}"
           docker push "$image:main"
 
-  # L'image de la sauvegarde (pg_dump, restic, rclone : deploy/backup/), lancée par le CronJob de k3s.
+  # L'image de la sauvegarde (pg_dump, restic : deploy/backup/), lancée par le CronJob de k3s.
   # Construite à chaque PR (elle est petite), publiée au merge avec la même étiquette que le backend :
   # scripts/deploy.sh déploie les deux images du même commit.
   backup-image:
@@ -175,7 +175,7 @@ jobs:
       - name: Construit l'image et vérifie ses outils
         run: |
           docker build -t serelina-backup:local deploy/backup
-          docker run --rm --entrypoint bash serelina-backup:local -c 'restic version && rclone version | head -1 && pg_dump --version && curl --version | head -1 && test "$(id -u)" = 999'
+          docker run --rm --entrypoint bash serelina-backup:local -c 'restic version && pg_dump --version && curl --version | head -1 && test "$(id -u)" = 999'
       - name: Publie l'image dans GHCR
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |

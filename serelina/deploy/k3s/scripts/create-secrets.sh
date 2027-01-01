@@ -54,13 +54,13 @@ ask_secret smtp_password "Mot de passe SMTP"
 ask from_address "Adresse d'expédition"
 ask alert_to "Adresse qui reçoit l'e-mail « la sauvegarde a échoué »"
 
-step "Les sauvegardes (restic + rclone, comme la 0.20, mais dans un autre dossier)"
-ask restic_repository "Dépôt restic" "rclone:gdrive:serelina-backups"
-gdrive_token=""
-if [[ "$restic_repository" == rclone:gdrive:* ]]; then
-  echo "   Le jeton Google Drive : ce que « rclone authorize drive » a affiché (le même que pour la 0.20 convient)."
-  ask_secret gdrive_token "Jeton Google Drive"
-fi
+step "Les sauvegardes (restic, chez Cloudflare R2 : un bucket de juridiction UE, une clé limitée à ce bucket)"
+ask r2_account "Identifiant du compte Cloudflare (Account ID)"
+ask r2_bucket "Nom du bucket" "serelina-backups"
+ask r2_key_id "Access Key ID"
+ask_secret r2_secret "Secret Access Key"
+[[ -n "$r2_account" && -n "$r2_key_id" && -n "$r2_secret" ]] || die "Account ID ou clé de R2 vide"
+restic_repository="s3:https://$r2_account.eu.r2.cloudflarestorage.com/$r2_bucket"
 
 case "$smtp_security" in TLS) smtp_url="smtps://$smtp_host:$smtp_port" ;; *) smtp_url="smtp://$smtp_host:$smtp_port" ;; esac
 
@@ -94,7 +94,9 @@ k create secret generic serelina-tunnel --from-file=token=<(printf '%s' "$tunnel
 k create secret generic serelina-backup --from-file=restic-password=<(printf '%s' "$restic_password")
 k create secret generic serelina-backup-env \
   --from-file=RESTIC_REPOSITORY=<(printf '%s' "$restic_repository") \
-  --from-file=RCLONE_GDRIVE_TOKEN=<(printf '%s' "$gdrive_token") \
+  --from-literal=AWS_DEFAULT_REGION=auto \
+  --from-file=AWS_ACCESS_KEY_ID=<(printf '%s' "$r2_key_id") \
+  --from-file=AWS_SECRET_ACCESS_KEY=<(printf '%s' "$r2_secret") \
   --from-file=SMTP_URL=<(printf '%s' "$smtp_url") \
   --from-file=SMTP_USER=<(printf '%s' "$smtp_user") \
   --from-file=SMTP_PASSWORD=<(printf '%s' "$smtp_password") \

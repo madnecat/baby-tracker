@@ -1,4 +1,4 @@
-# La sauvegarde de la nuit : pg_dump → restic (chiffré) → rclone (Google Drive), hors de l'API.
+# La sauvegarde de la nuit : pg_dump → restic (chiffré) → Cloudflare R2, hors de l'API.
 #
 # Analogie : un CronJob, c'est une tâche planifiée Windows (ou une ligne de crontab) qui lance un
 # conteneur, attend qu'il finisse, et garde ses logs. Le script est dans l'image serelina-backup
@@ -58,7 +58,7 @@ spec:
                 - name: DISK_PATH
                   value: /tmp
               envFrom:
-                # RESTIC_REPOSITORY, RCLONE_GDRIVE_TOKEN, SMTP_URL, SMTP_USER, SMTP_PASSWORD,
+                # RESTIC_REPOSITORY, AWS_* (la clé de R2), SMTP_URL, SMTP_USER, SMTP_PASSWORD,
                 # ALERT_FROM, ALERT_TO : créés par scripts/create-secrets.sh, jamais commités.
                 - secretRef:
                     name: serelina-backup-env

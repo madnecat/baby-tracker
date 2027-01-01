@@ -9,11 +9,12 @@ set -Eeuo pipefail
 
 snapshot="${1:?usage: restore.sh <snapshot|latest>}"
 # shellcheck source=lib.sh
-. "$(dirname "$0")/lib.sh" # log, use_pg_password_file, réglages restic et rclone
+. "$(dirname "$0")/lib.sh" # log, use_pg_password_file, wait_for_db, réglages de restic
 trap 'log ERROR backup.restore.failed' ERR
 use_pg_password_file
 
 log INFO backup.restore.started
+wait_for_db
 # COMMIT n'est envoyé qu'une fois la copie lue en entier : si restic ou pg_restore s'arrête en route, psql se
 # ferme sans l'avoir reçu et PostgreSQL annule tout.
 {

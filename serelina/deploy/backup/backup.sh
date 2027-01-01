@@ -1,6 +1,6 @@
 #!/bin/bash
 # Sauvegarde de la base v1.0 (B-116, docs/v1/operations.md) :
-#   pg_dump (compte serelina_backup, lecture seule) → restic (chiffre, garde l'historique) → rclone (Google Drive)
+#   pg_dump (compte serelina_backup, lecture seule) → restic (chiffre, garde l'historique) → Cloudflare R2
 # Lancée par k3s : la nuit (CronJob serelina-backup) et avant chaque migration (deploy.sh).
 # Écrit une ligne dans backup_runs (écran « Serveur ») et envoie un e-mail si elle échoue.
 # Logs : une ligne JSON par événement (backup.started, backup.succeeded, backup.failed), jamais de donnée.
@@ -9,7 +9,7 @@
 #   BACKUP_KIND       nightly | pre_migration | manual (sinon déduit du nom du Job : serelina-backup-pre-migration-…,
 #                     serelina-backup-manual-… ; les autres sont celles du CronJob, donc de la nuit)
 #   PGHOST, PGDATABASE, PGUSER, PGPASSWORD_FILE
-#   RESTIC_REPOSITORY, RESTIC_PASSWORD_FILE, RCLONE_GDRIVE_TOKEN (si le dépôt est rclone:gdrive:…)
+#   RESTIC_REPOSITORY (s3:https://…), RESTIC_PASSWORD_FILE, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_DEFAULT_REGION
 #   SMTP_URL, SMTP_USER, SMTP_PASSWORD, ALERT_FROM, ALERT_TO (facultatifs : l'e-mail d'échec)
 #   DISK_PATH         un dossier sur le disque de la base, pour l'espace libre (facultatif)
 # Pas de `set -E` : le piège ERR ne doit pas être hérité par les $(…), sinon fail() tournerait deux fois.
@@ -32,7 +32,7 @@ case "$tag" in
 esac
 
 # shellcheck source=lib.sh
-. "$(dirname "$0")/lib.sh" # log, use_pg_password_file, réglages restic et rclone
+. "$(dirname "$0")/lib.sh" # log, use_pg_password_file, wait_for_db, réglages de restic
 # shellcheck disable=SC2034 # LOG_FIELDS est lu par log (lib.sh) : chaque ligne porte le type
 LOG_FIELDS=",\"kind\":\"$tag\""
 use_pg_password_file
@@ -64,7 +64,8 @@ alert() { # l'e-mail « la sauvegarde a échoué » : sans donnée, seulement l'
   local mail=/tmp/alert.eml kind_label step_label
   case "$tag" in nightly) kind_label="de la nuit" ;; manual) kind_label="lancée à la main" ;; *) kind_label="d'avant migration" ;; esac
   case "$step" in
-    repository) step_label="le dépôt des sauvegardes est introuvable ou illisible (Google Drive, mot de passe restic)" ;;
+    database) step_label="la base ne répond pas" ;;
+    repository) step_label="le dépôt des sauvegardes est introuvable ou illisible (Cloudflare R2, sa clé d'accès, mot de passe restic)" ;;
     dump) step_label="la copie de la base n'a pas pu être faite ou envoyée" ;;
     forget) step_label="la copie est faite, mais les anciennes sauvegardes n'ont pas pu être effacées" ;;
     *) step_label="étape « $step »" ;;
@@ -104,6 +105,9 @@ trap fail ERR
 
 log INFO backup.started
 
+step=database
+wait_for_db
+
 # 1. Le dépôt restic : créé à la première sauvegarde seulement. Ensuite, « pas de dépôt » est une erreur
 #    (dossier supprimé, mauvais mot de passe) : on ne recrée jamais un dépôt vide par-dessus.
 step=repository
@@ -128,8 +132,8 @@ dump_bytes="$(printf '%s' "$summary" | grep -o '"total_bytes_processed":[0-9]*' 
 # 3. L'historique gardé. Celles de la nuit, comme la 0.20 : 7 jours, 4 semaines, 12 mois. Celles d'avant
 #    migration et celles lancées à la main : les 10 dernières de chaque sorte (une sauvegarde à la main
 #    n'efface donc jamais celle de la nuit, ni la précédente faite à la main). Puis, quelle que soit la sorte,
-#    rien de plus vieux que 360 jours, et rien d'inutilisé (sans --max-unused 0, restic garde des restes) : la politique de confidentialité le promet (treize mois, avec les 30 jours
-#    de la corbeille de Google Drive). L'an se compte depuis la sauvegarde qu'on vient de faire : si elles
+#    rien de plus vieux que 360 jours, et rien d'inutilisé (sans --max-unused 0, restic garde des restes) : la politique de confidentialité le promet (treize mois au plus,
+#    avec de la marge). L'an se compte depuis la sauvegarde qu'on vient de faire : si elles
 #    échouent toutes, les anciennes restent.
 step=forget
 if [ "$tag" = nightly ]; then
@@ -139,7 +143,7 @@ else
 fi
 restic forget --retry-lock 10m --host serelina --group-by host --keep-within 360d --prune --max-unused 0 --quiet
 
-# 4. La taille de toutes les sauvegardes gardées, telle qu'elle occupe Google Drive : c'est la « Taille des
+# 4. La taille de toutes les sauvegardes gardées, telle qu'elle occupe Cloudflare R2 : c'est la « Taille des
 #    sauvegardes » de l'écran « Serveur ». Si restic ne sait pas la donner, la sauvegarde reste réussie, sans taille.
 step=record
 trap - ERR

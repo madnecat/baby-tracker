@@ -272,7 +272,7 @@ Le script, lui, montre à Thomas les noms de dossiers (`list`) et les identifian
 
 **La confirmation** : après quelques jours d'usage, Thomas demande à la famille si tout y est (historique, croissance, médicaments, congélateur). Sans réponse, rien n'est supprimé. Une fois qu'elle a dit oui, il supprime son fichier 0.20 : `operations.md`, « Supprimer le fichier 0.20 d'une famille ».
 
-**Les sauvegardes de la 0.20** (dossier `baby-tracker-backups` du Drive, chiffré) gardent encore une copie de ce fichier : jusqu'à environ 13 mois si on les laisse vieillir (12 copies mensuelles, puis la corbeille du Drive). Ce ménage est fait par la 0.20 elle-même : **si on l'arrête sans supprimer le dossier, les copies restent pour toujours.** D'où sa suppression à la main, en tout dernier. Celles de la v1.0 (`serelina-backups`) sont un autre dossier : on n'y touche pas.
+**Les sauvegardes de la 0.20** (dossier `baby-tracker-backups` du Drive, chiffré) gardent encore une copie de ce fichier : jusqu'à environ 13 mois si on les laisse vieillir (12 copies mensuelles, puis la corbeille du Drive). Ce ménage est fait par la 0.20 elle-même : **si on l'arrête sans supprimer le dossier, les copies restent pour toujours.** D'où sa suppression à la main, en tout dernier. Celles de la v1.0 sont chez Cloudflare R2.
 
 ## Retour arrière
 
