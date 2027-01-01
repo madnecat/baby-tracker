@@ -81,6 +81,16 @@ internal abstract class StoreImages(private val language: AppLanguage) : ModelTe
             .save(storeFile(language, "app-store/banniere.png"))
     }
 
+    @Test
+    fun resultats_de_recherche_de_l_app_store() {
+        val logo = svgImage("serelina-logo-horizontal-sur-fond-sombre.svg", width = 960)
+        val width = SearchScreenWidth * 3
+        val (day, night) = listOf(StoreScreen.Today to 750, StoreScreen.Night to 600)
+            .map { (screen, height) -> capture(StoreFormat.IphoneMedium, width, height * 3, width / 402f, screen) }
+        picture(language, 3840, 2560, density = 3f) { SearchCard(logo, stringResource(Res.string.welcome_tagline), day, night) }
+            .save(storeFile(language, "app-store/resultats-de-recherche.png"))
+    }
+
     /** La même pour toutes les langues. Celle de l'App Store part avec l'app. */
     @Test
     fun icone_de_google_play() = svgImage("serelina-icone-app-1024.svg", width = 512).save(storeFile(language, "google-play/icone.png"), opaque = false)
