@@ -71,7 +71,7 @@ internal enum class StoreScreen(
             "The Trends tab: sleep, feeds and nappies, day by day.",
         ),
         presses = listOf(Words("Tendances", "Trends"), Words("Plus tard", "Later")),
-        // Sans la croissance : dans une colonne si étroite, « 5,2 kg · 57 cm » se coupe mal.
+        // Sans la croissance : en anglais, « 5.2 kg · 57 cm » se coupe sur trois lignes dans une colonne si étroite.
         duoPresses = listOf(Words("Personnaliser", "Customize"), Words("Retirer Croissance", "Remove Growth"), Words("Tendances", "Trends")),
     ),
     Freezer(

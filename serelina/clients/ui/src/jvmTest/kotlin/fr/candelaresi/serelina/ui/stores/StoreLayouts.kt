@@ -50,7 +50,7 @@ internal fun FramedScreen(caption: String, app: ImageBitmap, frame: Frame) = Col
     }
 }
 
-/** La bannière de Google Play. Rien d'important au bord : il la recadre. */
+/** La bannière des deux stores. Rien d'important au bord : ils la recadrent. */
 @Composable
 internal fun FeatureGraphic(logo: ImageBitmap, tagline: String) = Column(
     Modifier.fillMaxSize().background(brandGradient()),
