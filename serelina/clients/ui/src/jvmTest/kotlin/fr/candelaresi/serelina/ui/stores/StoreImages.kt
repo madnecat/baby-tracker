@@ -56,7 +56,7 @@ internal abstract class StoreImages(private val language: AppLanguage) : ModelTe
         width,
         height,
         density,
-        prepare = { (screen.presses + screen.widePresses.filter { format.isWide }).forEach { press(it.of(language)) } },
+        prepare = { format.pressesFor(screen).forEach { press(it.of(language)) } },
     ) { SampleMain(ThemeMode.Light, {}, family = StoreFamily, start = screen.start, onQuit = {}) }
 
     /** Sans pointeur : un vrai appui laisserait son voile sur l'image. */
@@ -71,6 +71,24 @@ internal abstract class StoreImages(private val language: AppLanguage) : ModelTe
         val logo = svgImage("serelina-logo-horizontal-sur-fond-sombre.svg", width = 560)
         picture(language, 1024, 500, density = 1f) { FeatureGraphic(logo, stringResource(Res.string.welcome_tagline)) }
             .save(storeFile(language, "google-play/banniere.png"))
+    }
+
+    /** Celle de Google Play en plus grand : le logo et la phrase tiennent dans la zone sûre d'Apple, 1646 × 661 au centre. */
+    @Test
+    fun banniere_de_l_app_store() {
+        val logo = svgImage("serelina-logo-horizontal-sur-fond-sombre.svg", width = 1500)
+        picture(language, 3840, 1646, density = 2.68f) { FeatureGraphic(logo, stringResource(Res.string.welcome_tagline)) }
+            .save(storeFile(language, "app-store/banniere.png"))
+    }
+
+    @Test
+    fun resultats_de_recherche_de_l_app_store() {
+        val logo = svgImage("serelina-logo-horizontal-sur-fond-sombre.svg", width = 960)
+        val width = SEARCH_SCREEN_WIDTH * 3
+        val (day, night) = listOf(StoreScreen.Today to 750, StoreScreen.Night to 600)
+            .map { (screen, height) -> capture(StoreFormat.IphoneMedium, width, height * 3, width / 402f, screen) }
+        picture(language, 3840, 2560, density = 3f) { SearchCard(logo, stringResource(Res.string.welcome_tagline), day, night) }
+            .save(storeFile(language, "app-store/resultats-de-recherche.png"))
     }
 
     /** La même pour toutes les langues. Celle de l'App Store part avec l'app. */

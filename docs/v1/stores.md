@@ -33,19 +33,23 @@ cd serelina
 ./gradlew :clients:ui:storeImages     # moins d'une minute, sans téléphone ni Mac
 ```
 
-Elles arrivent dans `serelina/clients/ui/build/stores/fr` et `…/en`, un dossier par store et par taille. **Elles ne sont pas dans git** : elles se redessinent depuis le code, et chaque version ajouterait 12 Mo pour toujours. À relancer avant chaque envoi où un écran a changé.
+Elles arrivent dans `serelina/clients/ui/build/stores/fr` et `…/en`, un dossier par store et par taille. **Elles ne sont pas dans git** : elles se redessinent depuis le code, et chaque version ajouterait 20 Mo pour toujours. À relancer avant chaque envoi où un écran a changé.
 
 Ce sont les vrais écrans de l'app, dessinés par le même moteur que sur l'iPhone, avec un foyer inventé (`StoreFamily`). Le code est dans `serelina/clients/ui/src/jvmTest/…/ui/stores` : `StoreScreen` (écrans, phrases, textes alternatifs), `StoreFormat` (tailles), `StoreLayouts` (mise en page).
 
 ## Ce qui est demandé
 
-Vérifié le 29 décembre 2026 : [captures d'Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [images de Google Play](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en). À revérifier avant l'envoi : Apple change ces tailles presque chaque année.
+Vérifié le 29 décembre 2026, et le 1er janvier 2027 pour l'iPhone Duo, la bannière et l'image de recherche : [captures d'Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [bannière d'Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications), [images de Google Play](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en). À revérifier avant l'envoi : Apple change ces tailles presque chaque année.
 
 | Image | Taille | Dossier |
 |---|---|---|
 | iPhone moyen à Dynamic Island, **obligatoire** (1 à 10) | 1206 × 2622 | `app-store/iphone-moyen` |
 | Grand iPhone à Dynamic Island : sinon Apple exige l'ancien grand format | 1320 × 2868 | `app-store/iphone-grand` |
 | iPad 13 pouces, **obligatoire** : l'app s'installe sur iPad | 2752 × 2064 | `app-store/ipad-13` |
+| iPhone Duo fermé : facultatif jusqu'en avril 2027 | 1398 × 2034 | `app-store/iphone-duo-exterieur` |
+| iPhone Duo ouvert : facultatif jusqu'en avril 2027 | 2007 × 2853 | `app-store/iphone-duo-interieur` |
+| Bannière de la fiche (« product page header »), facultative ; logo et phrase dans la zone sûre, 1646 × 661 au centre | 3840 × 1646 | `app-store/banniere.png` |
+| Résultats de recherche, facultative : elle y [remplace les captures](https://developer.apple.com/videos/play/wwdc2026/205/) ; zone sûre 2168 × 1030 au centre | 3840 × 2560 | `app-store/resultats-de-recherche.png` |
 | Icône de l'App Store | 1024 × 1024 | déjà dans l'app (`AppIcon.appiconset`) |
 | Téléphone Android (2 à 8, 9:16, texte ajouté sur 20 % de l'image au plus) | 1080 × 1920 | `google-play/telephone` |
 | Tablettes 7 et 10 pouces, Chromebook (4 au moins, 16:9, sans texte ajouté, sans l'écran de nuit, presque vide en grand) : les mêmes pour les trois | 2560 × 1440 | `google-play/tablette` |
@@ -53,7 +57,7 @@ Vérifié le 29 décembre 2026 : [captures d'Apple](https://developer.apple.com/
 | Bannière de Google Play | 1024 × 500 | `google-play/banniere.png` |
 | Textes alternatifs de Google Play (140 caractères au plus) | | `google-play/textes-alternatifs.txt` |
 
-**iPhone Duo** : Apple exigera ses captures à partir d'avril 2027 pour une app construite avec le SDK iOS 27.1 ou plus récent (écran extérieur 1398 × 2034, écran intérieur 2007 × 2853). Il suffira de deux lignes dans `StoreFormat`.
+**iPhone Duo** : Apple exigera ses captures à partir d'avril 2027 pour une app construite avec le SDK iOS 27.1 ou plus récent. Dès qu'on les fournit, la fiche affiche un badge « conçue pour iPhone Duo » : essayer l'app sur cet iPhone, ou dans son simulateur, avant de les envoyer.
 
 **Règles suivies**, à garder si une image change :
 

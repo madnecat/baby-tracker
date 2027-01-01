@@ -11,15 +11,17 @@ import kotlin.time.Instant
  * Les écrans montrés dans les stores, dans l'ordre de la fiche.
  *
  * [caption] : la phrase au-dessus de l'écran, en deux lignes. [alt] : le texte alternatif de Google Play, 140 caractères au plus.
- * [start] : le cas d'exemple. [presses] : les boutons à toucher pour y arriver ; [widePresses] : ensuite, sur une tablette,
- * pour remplir le panneau de droite.
+ * [start] : le cas d'exemple. [presses] : les boutons à toucher pour y arriver ;
+ * [largePresses] : ensuite, sur une tablette ou un iPhone Duo ouvert, pour remplir le panneau de droite ;
+ * [duoPresses] : ensuite, sur un iPhone Duo ouvert seulement.
  */
 internal enum class StoreScreen(
     val caption: Words,
     val alt: Words,
     val start: SampleCase = StoreDay,
     val presses: List<Words> = emptyList(),
-    val widePresses: List<Words> = emptyList(),
+    val largePresses: List<Words> = emptyList(),
+    val duoPresses: List<Words> = emptyList(),
 ) {
     Today(
         Words("La journée de bébé\nd’un coup d’œil", "Your baby’s day\nat a glance"),
@@ -43,7 +45,7 @@ internal enum class StoreScreen(
             "The Household tab: the children, both parents and a caregiver.",
         ),
         presses = listOf(Words("Foyer", "Household")),
-        widePresses = listOf(Words("Inviter un parent ou un aidant", "Invite a parent or a caregiver")),
+        largePresses = listOf(Words("Inviter un parent ou un aidant", "Invite a parent or a caregiver")),
     ),
     Night(
         Words("La nuit,\njuste l’essentiel", "At night,\njust the essentials"),
@@ -60,7 +62,7 @@ internal enum class StoreScreen(
             "The Journal tab: the day’s entries on a timeline, then in a list.",
         ),
         presses = listOf(Words("Journal", "Journal")),
-        widePresses = listOf(Words("Tétée", "Breastfeed")),
+        largePresses = listOf(Words("Tétée", "Breastfeed")),
     ),
     Trends(
         Words("Voir le rythme\ns’installer", "See the rhythm\ntake shape"),
@@ -69,6 +71,8 @@ internal enum class StoreScreen(
             "The Trends tab: sleep, feeds and nappies, day by day.",
         ),
         presses = listOf(Words("Tendances", "Trends"), Words("Plus tard", "Later")),
+        // Sans la croissance : en anglais, « 5.2 kg · 57 cm » se coupe sur trois lignes dans une colonne si étroite.
+        duoPresses = listOf(Words("Personnaliser", "Customize"), Words("Retirer Croissance", "Remove Growth"), Words("Tendances", "Trends")),
     ),
     Freezer(
         Words("Le lait congelé,\nbien rangé", "Frozen milk,\nall in order"),
