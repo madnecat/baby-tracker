@@ -105,7 +105,7 @@ flowchart LR
 - **Docker et k3s sur la même machine** : k3s a son propre moteur de conteneurs (containerd) et ne touche pas à Docker. Avant l'installation, on vérifie sur le VPS que les réseaux internes de k3s ne chevauchent pas celui de Docker Compose, et que le pare-feu laisse passer le trafic interne de k3s.
 - **Mémoire** : la 0.20 est limitée à 1 Go. En v1.0 (limites des manifestes, B-116) : 640 Mo par copie de l'API (deux copies), 1 Go pour PostgreSQL, 512 Mo pour la sauvegarde la nuit, 128 Mo par connecteur du tunnel, 64 Mo pour le site des liens, plus k3s lui-même (environ 500 Mo).
 - **Tests avant la prod** : d'abord en local (backend et web lancés sur le PC, données fictives). Un environnement de test en ligne n'est ajouté **que s'il reste simple** : les mêmes images et les mêmes manifestes dans un namespace k3s séparé, une adresse de plus sur le tunnel, Cloudflare Access (gratuit) pour que seul Thomas y entre. B-116 le met en place si cela tient en une demi-journée, sinon on s'en tient au local.
-- **Sauvegardes** : un CronJob k3s la nuit, hors de l'API (la v1.0 n'a pas de tâche planifiée dans l'application), avec restic et rclone comme la 0.20. Le détail : `operations.md` (B-116).
+- **Sauvegardes** : un CronJob k3s la nuit, hors de l'API (la v1.0 n'a pas de tâche planifiée dans l'application), avec restic, comme la 0.20, vers Cloudflare R2 (P-10). Le détail : `operations.md` (B-116).
 - **Pas de Traefik** (B-116) : k3s est installé sans (`--disable traefik --disable servicelb`), donc sans port 80 / 443 ouvert sur la machine. Le tunnel envoie chaque nom public directement au Service voulu.
 
 ## Déploiement

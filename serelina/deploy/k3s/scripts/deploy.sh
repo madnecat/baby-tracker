@@ -58,7 +58,7 @@ else
   render "$commit" "$commit" | "$KUBECTL" apply -f -
   k rollout status statefulset/serelina-db --timeout=300s
   step "3. Première sauvegarde (crée le dépôt des sauvegardes)"
-  run_backup pre-migration || die "la première sauvegarde a échoué : vérifier le dépôt restic et le jeton Google Drive"
+  run_backup pre-migration || die "la première sauvegarde a échoué : vérifier le dépôt restic et la clé de Cloudflare R2"
 fi
 ok "base prête"
 

@@ -149,7 +149,7 @@ run_backup() {
   local job
   job="serelina-backup-$1-$(date +%Y%m%d-%H%M%S)"
   k create job "$job" --from=cronjob/serelina-backup
-  # Les logs en direct (comme tail -f) : la sauvegarde parle à Google Drive et peut être longue.
+  # Les logs en direct (comme tail -f) : la sauvegarde parle à Cloudflare R2 et peut être longue.
   k wait pod -l "batch.kubernetes.io/job-name=$job" --for=condition=Ready --timeout=300s >/dev/null 2>&1 || true
   k logs -f "job/$job" 2>/dev/null || true
   wait_job "$job" 1800 0

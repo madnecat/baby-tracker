@@ -24,7 +24,7 @@
 | Panne d'un pod | coupure le temps que k3s le redémarre | l'autre pod continue de répondre |
 | Isolation entre foyers | **physique** : chaque foyer est dans son fichier | par le code, avec une seconde barrière dans la base (voir « Isolation des foyers ») et des tests dédiés |
 | Migrations | rejouées sur chaque fichier de foyer au démarrage (comme la 0.20) | une seule fois, sur une seule base |
-| Sauvegardes | copie des fichiers, restic et rclone (comme la 0.20) | copie de la base chaque nuit (`pg_dump`), restic et rclone |
+| Sauvegardes | copie des fichiers, restic et rclone (comme la 0.20) | copie de la base chaque nuit (`pg_dump`), restic |
 | Supprimer un foyer | supprimer son fichier | supprimer ses lignes (en cascade) |
 | À exploiter en plus | rien | un service de plus : PostgreSQL, ~150 Mo de RAM, une mise à jour majeure par an environ |
 | Statistiques de l'admin (tous foyers) | il faut ouvrir tous les fichiers | une requête |
@@ -573,5 +573,5 @@ Saisies, minuteurs et temps réel. Pas de migration : la table `events` de V002 
 
 1. **Migration V009** : `accounts.consent_version`, du texte de 20 caractères au plus. L'app envoie la date « En vigueur depuis » des pages légales (`LEGAL_VERSION`, `clients/ui/.../account/LegalLinks.kt`) ; l'API vérifie que c'est une date et ne la compare à rien. La colonne accepte le vide : l'API d'avant continue d'écrire pendant un déploiement.
 2. **`email_tokens`** : les liens expirés s'effacent, par paquets de 100, quand quelqu'un se connecte, s'inscrit ou demande un e-mail. Il n'y a pas de tâche planifiée.
-3. **Sauvegardes** : en plus du tri par sorte, tout ce qui a plus de 360 jours est effacé, sauvegardes d'avant migration et à la main comprises. Google Drive garde encore 30 jours ce qu'on y supprime : d'où « treize mois » dans les textes.
+3. **Sauvegardes** : en plus du tri par sorte, tout ce qui a plus de 360 jours est effacé, sauvegardes d'avant migration et à la main comprises. Les textes disent « treize mois au plus ».
 4. **Tables de croissance** : les six tables ont été comparées, valeur par valeur, à celles que publie l'OMS (consultées le 29 décembre 2026). Aucune différence.

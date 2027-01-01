@@ -27,7 +27,7 @@ flowchart LR
     MIG[Job serelina-migrate] --> DB
     BK[CronJob serelina-backup] --> DB
   end
-  BK -->|chiffré par restic| GD[Google Drive serelina-backups]
+  BK -->|chiffré par restic| R2[Cloudflare R2, Union européenne]
   G[GHCR, images de la CI] -.->|téléchargées par k3s| API1
 ```
 
@@ -62,10 +62,10 @@ Trois commandes suffisent pour regarder : `kubectl -n serelina get pods` (ce qui
 
 ```
 serelina/deploy/
-├── backup/                     image de la sauvegarde (PostgreSQL 18 + restic + rclone + curl)
+├── backup/                     image de la sauvegarde (PostgreSQL 18 + restic + curl)
 │   ├── Dockerfile
-│   ├── lib.sh                  commun aux quatre scripts : logs JSON, réglages restic et rclone
-│   ├── backup.sh               pg_dump → restic → Google Drive ; ligne dans backup_runs ; e-mail si échec
+│   ├── lib.sh                  commun aux quatre scripts : logs JSON, réglages de restic
+│   ├── backup.sh               pg_dump → restic → Cloudflare R2 ; ligne dans backup_runs ; e-mail si échec
 │   ├── restore.sh              restic → pg_restore, en une seule transaction
 │   └── snapshots.sh            la liste des sauvegardes (restic snapshots)
 └── k3s/
@@ -180,7 +180,7 @@ docker pull ghcr.io/madnecat/serelina-backend:main && docker pull ghcr.io/madnec
 scripts/create-secrets.sh
 ```
 
-Il tire au hasard les mots de passe de la base et la clé des tentatives de connexion, puis demande : le jeton du tunnel, le serveur SMTP (le même fournisseur que la 0.20 convient), l'adresse d'expédition, l'adresse qui reçoit l'alerte « la sauvegarde a échoué », et le jeton Google Drive des sauvegardes (ce que `rclone authorize drive` a affiché ; celui de la 0.20 convient, les sauvegardes vont dans un autre dossier, `serelina-backups`).
+Il tire au hasard les mots de passe de la base et la clé des tentatives de connexion, puis demande : le jeton du tunnel, le serveur SMTP (le même fournisseur que la 0.20 convient), l'adresse d'expédition, l'adresse qui reçoit l'alerte « la sauvegarde a échoué », et l'accès à Cloudflare R2 pour les sauvegardes : l'identifiant du compte, le bucket (créé avec la juridiction « Union européenne », qui ne se change plus ensuite) et une clé « Object Read & Write » limitée à ce bucket.
 
 À la fin, il affiche **le mot de passe des sauvegardes** : le ranger tout de suite dans le gestionnaire de mots de passe. Sans lui, les sauvegardes sont illisibles.
 
@@ -192,7 +192,7 @@ Il crée cinq Secrets dans k3s, et n'écrit rien sur le disque :
 | `serelina-options` | `options.json` (API) et `options-migrate.json` (migration) | l'API, le Job de migration |
 | `serelina-tunnel` | le jeton du tunnel | le connecteur du tunnel |
 | `serelina-backup` | le mot de passe restic | la sauvegarde, la restauration |
-| `serelina-backup-env` | dépôt restic, jeton Google Drive, SMTP de l'alerte | la sauvegarde, la restauration |
+| `serelina-backup-env` | dépôt restic, clé de Cloudflare R2, SMTP de l'alerte | la sauvegarde, la restauration |
 
 Dans les options, `trustedProxies` vaut `["10.42."]` (le réseau des pods de k3s) : l'API croit l'en-tête `CF-Connecting-IP` du tunnel, et compte les tentatives de connexion par vraie adresse. Seul le tunnel peut joindre l'API (`network-policies.yaml`), donc personne d'autre ne peut se faire passer pour lui.
 
@@ -338,16 +338,16 @@ scripts/snapshots.sh            # la liste : date, type (nightly, pre_migration)
 scripts/restore.sh <identifiant>
 ```
 
-Il demande de taper « restaurer », arrête l'API et la sauvegarde de la nuit, rejoue la sauvegarde (le superutilisateur `postgres` supprime tout le schéma `serelina`, puis recrée celui de la sauvegarde, **en une seule transaction** : si une étape échoue, la base reste comme avant), puis redémarre l'API et la sauvegarde ; il les redémarre aussi s'il s'arrête en route (erreur, Ctrl-C). Tout ce qui a été écrit après la sauvegarde est perdu. L'image de l'API doit accepter le schéma de la sauvegarde : pour revenir avant une migration, faire d'abord le retour arrière (section précédente).
+Il demande de taper « restaurer », arrête l'API et la sauvegarde de la nuit, attend que la base réponde (une minute au plus), rejoue la sauvegarde (le superutilisateur `postgres` supprime tout le schéma `serelina`, puis recrée celui de la sauvegarde, **en une seule transaction** : si une étape échoue, la base reste comme avant), puis redémarre l'API et la sauvegarde ; il les redémarre aussi s'il s'arrête en route (erreur, Ctrl-C). Tout ce qui a été écrit après la sauvegarde est perdu. L'image de l'API doit accepter le schéma de la sauvegarde : pour revenir avant une migration, faire d'abord le retour arrière (section précédente).
 
 **Si le VPS est perdu** : réinstaller k3s (étapes 1 et 2), recréer les Secrets avec `create-secrets.sh` en donnant **le même dépôt restic**, puis remplacer le mot de passe restic tiré au hasard par celui du gestionnaire de mots de passe (« Changer un secret »), déployer, et restaurer la dernière sauvegarde.
 
 ## Les sauvegardes
 
 - **Quand** : chaque nuit à 4 h 15 (heure de Paris, `backup.yaml` : hors de l'heure qui saute ou se répète au changement d'heure), et avant chaque migration.
-- **Comment** : restic lance `pg_dump` avec le compte `serelina_backup` (lecture seule, mais il voit tous les foyers : `BYPASSRLS`) et lit sa sortie, sans fichier en clair ; si `pg_dump` échoue, aucune sauvegarde tronquée n'est enregistrée. La copie est chiffré, puis copié par rclone dans Google Drive, dossier `serelina-backups`. Mêmes outils et mêmes versions que la 0.20, dépôt et mot de passe séparés.
-- **Ce qu'on garde** : 7 sauvegardes de nuit quotidiennes, 4 hebdomadaires, 12 mensuelles (comme la 0.20) ; les 10 dernières sauvegardes d'avant migration ; les 10 dernières lancées à la main. Rien de plus de 360 jours, quelle que soit la sorte (P-30) : avec les 30 jours de la corbeille de Google Drive, aucune sauvegarde ne dépasse treize mois, comme le dit la politique de confidentialité. Si elles échouent toutes, les anciennes restent : réparer vite.
-- **Ce qui est écrit** : une ligne dans `backup_runs` (type, début, fin, résultat `ok` ou `failed`, taille, espace libre du disque), que l'écran « Serveur » de l'administration (B-114) affiche en « Dernière sauvegarde », « Taille des sauvegardes » et « Espace disque libre ». La taille est celle de **toutes les sauvegardes gardées** dans Google Drive (`restic stats --mode raw-data`), pas celle de la dernière copie ; vide si la sauvegarde a échoué. Logs `backup.started`, `backup.succeeded` (avec la taille de la copie et celle du dépôt), `backup.failed` (avec l'étape), sans aucune donnée.
+- **Comment** : restic lance `pg_dump` avec le compte `serelina_backup` (lecture seule, mais il voit tous les foyers : `BYPASSRLS`) et lit sa sortie, sans fichier en clair ; si `pg_dump` échoue, aucune sauvegarde tronquée n'est enregistrée. restic chiffre la copie, puis l'envoie lui-même à Cloudflare R2 (S3), dans un bucket de juridiction européenne (P-10). Même version de restic que la 0.20, dépôt et mot de passe séparés.
+- **Ce qu'on garde** : 7 sauvegardes de nuit quotidiennes, 4 hebdomadaires, 12 mensuelles (comme la 0.20) ; les 10 dernières sauvegardes d'avant migration ; les 10 dernières lancées à la main. Rien de plus de 360 jours, quelle que soit la sorte (P-30) : aucune sauvegarde ne dépasse donc les treize mois de la politique de confidentialité. Si elles échouent toutes, les anciennes restent : réparer vite.
+- **Ce qui est écrit** : une ligne dans `backup_runs` (type, début, fin, résultat `ok` ou `failed`, taille, espace libre du disque), que l'écran « Serveur » de l'administration (B-114) affiche en « Dernière sauvegarde », « Taille des sauvegardes » et « Espace disque libre ». La taille est celle de **toutes les sauvegardes gardées** chez Cloudflare R2 (`restic stats --mode raw-data`), pas celle de la dernière copie ; vide si la sauvegarde a échoué. Logs `backup.started`, `backup.succeeded` (avec la taille de la copie et celle du dépôt), `backup.failed` (avec l'étape), sans aucune donnée.
 - **Si elle échoue** (de nuit ou d'avant migration) : un e-mail « Serelina : la sauvegarde a échoué » part vers l'adresse d'alerte. Il dit laquelle (de la nuit, d'avant migration), ce qui a raté en clair (dépôt introuvable, copie de la base, effacement des anciennes sauvegardes), l'heure de début (heure de Paris) et la commande pour lire le log ; aucune donnée. Pas de nouvel essai automatique.
 - **Lancer une sauvegarde maintenant** : `scripts/backup-now.sh`.
 
@@ -484,7 +484,7 @@ sudo docker compose down
 sudo rm -r data secrets
 ```
 
-5. Dans Google Drive, supprimer le dossier **`baby-tracker-backups`**, puis vider la corbeille (sinon il y reste 30 jours). **Ne pas toucher à `serelina-backups`** : ce sont les sauvegardes de la v1.0. Vérifier ensuite que celles-ci sont toujours là : `scripts/snapshots.sh`.
+5. Dans Google Drive, supprimer le dossier **`baby-tracker-backups`**, puis vider la corbeille (sinon il y reste 30 jours). Les sauvegardes de la v1.0 n'y sont plus : elles sont chez Cloudflare R2 (P-10).
 6. S'il reste une ancienne sauvegarde Home Assistant du Pi, elle contient aussi ces données : la supprimer.
 
 ## Devenir administrateur
