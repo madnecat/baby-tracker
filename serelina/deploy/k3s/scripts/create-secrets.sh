@@ -59,6 +59,7 @@ ask r2_account "Identifiant du compte Cloudflare (Account ID)"
 ask r2_bucket "Nom du bucket" "serelina-backups"
 ask r2_key_id "Access Key ID"
 ask_secret r2_secret "Secret Access Key"
+[[ -n "$r2_account" && -n "$r2_key_id" && -n "$r2_secret" ]] || die "Account ID ou clé de R2 vide"
 restic_repository="s3:https://$r2_account.eu.r2.cloudflarestorage.com/$r2_bucket"
 
 case "$smtp_security" in TLS) smtp_url="smtps://$smtp_host:$smtp_port" ;; *) smtp_url="smtp://$smtp_host:$smtp_port" ;; esac

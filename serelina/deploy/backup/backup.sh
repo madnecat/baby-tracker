@@ -32,7 +32,7 @@ case "$tag" in
 esac
 
 # shellcheck source=lib.sh
-. "$(dirname "$0")/lib.sh" # log, use_pg_password_file, réglages de restic
+. "$(dirname "$0")/lib.sh" # log, use_pg_password_file, wait_for_db, réglages de restic
 # shellcheck disable=SC2034 # LOG_FIELDS est lu par log (lib.sh) : chaque ligne porte le type
 LOG_FIELDS=",\"kind\":\"$tag\""
 use_pg_password_file
@@ -64,6 +64,7 @@ alert() { # l'e-mail « la sauvegarde a échoué » : sans donnée, seulement l'
   local mail=/tmp/alert.eml kind_label step_label
   case "$tag" in nightly) kind_label="de la nuit" ;; manual) kind_label="lancée à la main" ;; *) kind_label="d'avant migration" ;; esac
   case "$step" in
+    database) step_label="la base ne répond pas" ;;
     repository) step_label="le dépôt des sauvegardes est introuvable ou illisible (Cloudflare R2, sa clé d'accès, mot de passe restic)" ;;
     dump) step_label="la copie de la base n'a pas pu être faite ou envoyée" ;;
     forget) step_label="la copie est faite, mais les anciennes sauvegardes n'ont pas pu être effacées" ;;
@@ -103,6 +104,9 @@ fail() {
 trap fail ERR
 
 log INFO backup.started
+
+step=database
+wait_for_db
 
 # 1. Le dépôt restic : créé à la première sauvegarde seulement. Ensuite, « pas de dépôt » est une erreur
 #    (dossier supprimé, mauvais mot de passe) : on ne recrée jamais un dépôt vide par-dessus.

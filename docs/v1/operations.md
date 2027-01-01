@@ -338,9 +338,9 @@ scripts/snapshots.sh            # la liste : date, type (nightly, pre_migration)
 scripts/restore.sh <identifiant>
 ```
 
-Il demande de taper « restaurer », arrête l'API et la sauvegarde de la nuit, attend que la base réponde (une minute au plus), rejoue la sauvegarde (le superutilisateur `postgres` supprime tout le schéma `serelina`, puis recrée celui de la sauvegarde, **en une seule transaction** : si une étape échoue, la base reste comme avant), puis redémarre l'API et la sauvegarde ; il les redémarre aussi s'il s'arrête en route (erreur, Ctrl-C). Tout ce qui a été écrit après la sauvegarde est perdu. L'image de l'API doit accepter le schéma de la sauvegarde : pour revenir avant une migration, faire d'abord le retour arrière (section précédente).
+Il demande de taper « restaurer », arrête l'API et la sauvegarde de la nuit, attend que la base réponde (environ une minute au plus), rejoue la sauvegarde (le superutilisateur `postgres` supprime tout le schéma `serelina`, puis recrée celui de la sauvegarde, **en une seule transaction** : si une étape échoue, la base reste comme avant), puis redémarre l'API et la sauvegarde ; il les redémarre aussi s'il s'arrête en route (erreur, Ctrl-C). Tout ce qui a été écrit après la sauvegarde est perdu. L'image de l'API doit accepter le schéma de la sauvegarde : pour revenir avant une migration, faire d'abord le retour arrière (section précédente).
 
-**Si le VPS est perdu** : réinstaller k3s (étapes 1 et 2), recréer les Secrets avec `create-secrets.sh` en donnant **le même dépôt restic**, puis remplacer le mot de passe restic tiré au hasard par celui du gestionnaire de mots de passe (« Changer un secret »), déployer, et restaurer la dernière sauvegarde.
+**Si le VPS est perdu** : réinstaller k3s (étapes 1 et 2), recréer les Secrets avec `create-secrets.sh` en donnant **le même compte Cloudflare et le même bucket** (et une nouvelle clé R2 si l'ancienne est perdue), puis remplacer le mot de passe restic tiré au hasard par celui du gestionnaire de mots de passe (« Changer un secret »), déployer, et restaurer la dernière sauvegarde.
 
 ## Les sauvegardes
 

@@ -9,18 +9,12 @@ set -Eeuo pipefail
 
 snapshot="${1:?usage: restore.sh <snapshot|latest>}"
 # shellcheck source=lib.sh
-. "$(dirname "$0")/lib.sh" # log, use_pg_password_file, réglages de restic
+. "$(dirname "$0")/lib.sh" # log, use_pg_password_file, wait_for_db, réglages de restic
 trap 'log ERROR backup.restore.failed' ERR
 use_pg_password_file
 
 log INFO backup.restore.started
-# Dans les premières secondes d'un conteneur, la base peut refuser la connexion : k3s n'a pas encore appliqué à ce
-# conteneur la règle réseau qui lui ouvre la base (base/network-policies.yaml). On attend donc, une minute au plus.
-waited=0
-until pg_isready --quiet --timeout=3; do
-  if [ "$waited" -ge 30 ]; then log ERROR backup.restore.db.unreachable; false; fi
-  waited=$((waited + 1)); sleep 2
-done
+wait_for_db
 # COMMIT n'est envoyé qu'une fois la copie lue en entier : si restic ou pg_restore s'arrête en route, psql se
 # ferme sans l'avoir reçu et PostgreSQL annule tout.
 {
